@@ -33,6 +33,12 @@ const CORPS = [0, 4, 5, 6, 7, 8]; // le tour : sommet, gauche, gauche-bas, bas, 
 const FACE: V = [(OEIL_G[0] + OEIL_D[0]) / 2, (OEIL_G[1] + OEIL_D[1]) / 2];
 const ANGLE = Math.atan2(OEIL_D[1] - OEIL_G[1], OEIL_D[0] - OEIL_G[0]);
 const ECART = Math.hypot(OEIL_D[0] - OEIL_G[0], OEIL_D[1] - OEIL_G[1]);
+/** Le chemin du serpent : la ligne du logo, puis le retour au sommet et la descente vers l'étoile de gauche. */
+const SERPENT: V[] = [...ETOILES, ETOILES[0]!, ETOILES[4]!];
+const longueur = (pts: V[]) => pts.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - pts[i]![0], p[1] - pts[i]![1]), 0);
+const LONG_LOGO = longueur(ETOILES);
+const LONG_QUEUE = longueur(ETOILES.slice(0, 5)); // du sommet à l'étoile de gauche, en passant par le visage
+const LONG_RALLONGE = longueur([ETOILES[8]!, ETOILES[0]!, ETOILES[4]!]); // de la dernière étoile au sommet, puis à gauche
 const CENTRE: V = [100, 110]; // un peu bas dans le cadre, pour laisser la place au reflet
 const SOL = 184; // la ligne du sol, pour l'ombre et l'ancrage de la respiration
 const MARGE = 1.9; // la toile est 1,9 fois plus grande que le cadre de Teodor : rien n'est coupé
@@ -291,12 +297,14 @@ export function Teodor({
       const humeur = humeurActuelle.current;
       if (tDefait < 0 && t > 2.4 && (charge || t > 6)) tDefait = t;
       const tv = tDefait < 0 ? -1 : t - tDefait; // temps depuis le début de la transformation
-      const pDefait = tv < 0 ? 0 : clamp(tv / 0.55); // la ligne du logo se retire
-      const pRelie = clamp((tv - 0.25) / 0.85); // le contour se dessine
-      const pCouleur = clamp((tv - 0.85) / 0.55); // le bleu apparaît en fondu
-      const pVisage = metro(clamp((tv - 1.05) / 0.5)); // puis le visage
-      const vivant = tv >= 1.55;
-      const vie = vivant ? tv - 1.55 : -1; // temps depuis qu'il est « né »
+      // la ligne du logo glisse comme un serpent : sa queue quitte le sommet et le visage,
+      // sa tête remonte de la dernière étoile jusqu'au sommet puis redescend à gauche : le tour est fermé
+      const pSerpent = tv < 0 ? 0 : ease(clamp(tv / 1.35));
+      const pRelie = clamp((tv - 1.2) / 0.3); // le trait s'arrondit en corps de Teodor
+      const pCouleur = clamp((tv - 1.3) / 0.55); // le bleu apparaît en fondu
+      const pVisage = metro(clamp((tv - 1.45) / 0.5)); // les étoiles du visage deviennent les yeux et la bouche
+      const vivant = tv >= 1.95;
+      const vie = vivant ? tv - 1.95 : -1; // temps depuis qu'il est « né »
       if (vie >= 0.35 && !annonce) {
         annonce = true;
         pret.current?.();
@@ -307,7 +315,7 @@ export function Teodor({
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, W, W);
       // il grandit en se formant, d'un seul mouvement
-      echelle = 0.66 + 0.34 * metro(clamp(tv / 1.5));
+      echelle = 0.66 + 0.34 * ease(clamp(tv / 1.6));
       const s = (W / MARGE / 200) * echelle;
       ctx.setTransform(s, 0, 0, s, W / 2 - CENTRE[0] * s, W / 2 - CENTRE[1] * s);
       ctx.lineCap = "round";
@@ -317,25 +325,35 @@ export function Teodor({
         c.style.setProperty("--lueur", pCouleur.toFixed(2));
       }
 
-      // ===== 1. le logo se dessine, comme d'habitude, puis sa ligne se retire =====
-      if (pDefait < 1) {
-        const trace = (calme ? 1 : ease(clamp((t - 0.2) / 1.6))) * (1 - ease(pDefait));
+      // ===== 1. le logo se dessine, comme d'habitude, puis sa ligne glisse et devient le tour de Teodor =====
+      if (pRelie < 1) {
+        const trace = calme ? 1 : ease(clamp((t - 0.2) / 1.6));
+        const queue = pSerpent * LONG_QUEUE;
+        const tete = trace * LONG_LOGO + pSerpent * LONG_RALLONGE;
         ctx.strokeStyle = "#fff";
-        ctx.lineWidth = 1.8;
-        const longs = ETOILES.slice(1).map((p, i) => Math.hypot(p[0] - ETOILES[i]![0], p[1] - ETOILES[i]![1]));
-        const total = longs.reduce((a, b) => a + b, 0);
-        let parcouru = 0;
+        ctx.lineWidth = 1.8 + 1.8 * pSerpent;
+        ctx.globalAlpha = 1 - pRelie;
         ctx.beginPath();
-        longs.forEach((L, i) => {
-          const a = ETOILES[i]!;
-          const b = ETOILES[i + 1]!;
-          const vu = clamp((trace * total - parcouru) / L);
+        let parcouru = 0;
+        let premier = true;
+        for (let k = 0; k < SERPENT.length - 1; k++) {
+          const a = SERPENT[k]!;
+          const b = SERPENT[k + 1]!;
+          const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          const d0 = clamp((queue - parcouru) / L);
+          const d1 = clamp((tete - parcouru) / L);
           parcouru += L;
-          if (vu <= 0) return;
-          ctx.moveTo(a[0], a[1]);
-          ctx.lineTo(a[0] + (b[0] - a[0]) * vu, a[1] + (b[1] - a[1]) * vu);
-        });
+          if (d1 <= d0) continue;
+          const x0 = a[0] + (b[0] - a[0]) * d0;
+          const y0 = a[1] + (b[1] - a[1]) * d0;
+          if (premier) {
+            ctx.moveTo(x0, y0);
+            premier = false;
+          }
+          ctx.lineTo(a[0] + (b[0] - a[0]) * d1, a[1] + (b[1] - a[1]) * d1);
+        }
         ctx.stroke();
+        ctx.globalAlpha = 1;
       }
 
       // ===== l'humeur et les réactions =====
@@ -509,10 +527,9 @@ export function Teodor({
         ctx.restore();
       }
 
-      // ===== 3. une nouvelle ligne part du sommet et entoure les étoiles du tour =====
+      // ===== 3. le tour s'arrondit, le bleu apparaît =====
       if (pRelie > 0) {
         if (pCouleur > 0) {
-          // 4. le bleu apparaît en fondu
           ctx.globalAlpha = metro(pCouleur);
           ctx.fillStyle = mix(teinte, teinte, 1);
           chemin();
@@ -521,28 +538,18 @@ export function Teodor({
         }
         ctx.strokeStyle = couleurCorps;
         ctx.lineWidth = 3.6;
-        if (pRelie >= 1) {
-          chemin();
-          ctx.stroke();
-        } else {
-          // des deux côtés à la fois
-          const N = tour.length;
-          const m = Math.max(1, Math.round((N * ease(pRelie)) / 2));
-          const at = (i: number) => tour[(i + 4 + N) % N]!; // l'indice 4 : le milieu du coin du sommet
-          ctx.beginPath();
-          ctx.moveTo(at(-m)[0], at(-m)[1]);
-          for (let i = -m + 1; i <= m; i++) ctx.lineTo(at(i)[0], at(i)[1]);
-          ctx.stroke();
-        }
+        ctx.globalAlpha = pRelie;
+        chemin();
+        ctx.stroke();
+        ctx.globalAlpha = 1;
       }
 
-      // les ronds du logo : ils apparaissent, avalent leur ligne, puis fondent dans Teodor
+      // les ronds du logo : ils apparaissent, puis fondent dans Teodor
       ETOILES.forEach((p, i) => {
         const apparu = calme ? 1 : ressort(clamp((t - 0.2 - RONDS[i]![2] * 1.6) / 0.45));
         const visage = i >= 1 && i <= 3;
-        const k = CORPS.indexOf(i);
-        const atteint = k <= 0 ? 0 : Math.min(k, 6 - k) / 3; // le trait les atteint dans cet ordre
-        const fond = visage ? pVisage : metro(clamp((ease(pRelie) - atteint * 0.9) / 0.18 + (k === 0 ? 0.4 : 0)));
+        // les étoiles du tour fondent dans le corps, celles du visage deviennent les yeux et la bouche
+        const fond = visage ? pVisage : metro(pRelie);
         const r = 4 * apparu * (1 - fond);
         if (r <= 0.05) return;
         ctx.fillStyle = "#fff";
