@@ -37,6 +37,22 @@ const longueur = (pts: V[]) => pts.slice(1).reduce((n, p, i) => n + Math.hypot(p
 const LONG_LOGO = longueur(ETOILES);
 /** L'ordre dans lequel la vague bleue atteint les étoiles du tour (0 → 1), en partant de l'étoile de gauche. */
 const ORDRE_BLEU: Record<number, number> = { 4: 0, 5: 0.08, 6: 0.25, 7: 0.45, 8: 0.62, 0: 0.85, 1: 1, 2: 1, 3: 1 };
+/** Le trajet de l'encre depuis le sommet jusqu'à chaque coin du tour (par le plus court des deux côtés). */
+const ARRIVEE: number[] = (() => {
+  const coins = [0, 4, 5, 6, 7, 8].map((i) => ETOILES[i]!);
+  const n = coins.length;
+  const cotes = coins.map((p, i) => Math.hypot(coins[(i + 1) % n]![0] - p[0], coins[(i + 1) % n]![1] - p[1]));
+  const total = cotes.reduce((a, b) => a + b, 0);
+  return coins.map((_, i) => {
+    const sens = cotes.slice(0, i).reduce((a, b) => a + b, 0);
+    return Math.min(sens, total - sens);
+  });
+})();
+const ARRIVEE_MAX = (() => {
+  const coins = [0, 4, 5, 6, 7, 8].map((i) => ETOILES[i]!);
+  const total = coins.reduce((n, p, i) => n + Math.hypot(coins[(i + 1) % 6]![0] - p[0], coins[(i + 1) % 6]![1] - p[1]), 0);
+  return total / 2 + 20; // les deux coulées se rejoignent à mi-chemin, tout en bas
+})();
 const CENTRE: V = [100, 110]; // un peu bas dans le cadre, pour laisser la place au reflet
 const SOL = 184; // la ligne du sol, pour l'ombre et l'ancrage de la respiration
 const MARGE = 1.4; // la toile déborde du cadre (pour le reflet) ; le halo, lui, est un dégradé CSS derrière
@@ -318,8 +334,8 @@ export function Teodor({
       // 1. le serpent (le croquis de Franck) : la ligne glisse et ferme le tour
       // 1. la fine ligne du logo s'efface, les points restent
       const pEfface = tv < 0 ? 0 : doux(clamp(tv / 0.35));
-      // 2. les points coulent les uns vers les autres comme des gouttes et se relient en une ligne épaisse
-      const pGoutte = (k: number) => (tv < 0 ? 0 : doux(clamp((tv - 0.2 - k * 0.09) / 0.7)));
+      // 2. une encre liquide part du sommet et coule le long du tour, des deux côtés, jusqu'en bas
+      const pLiaison = tv < 0 ? 0 : doux(clamp((tv - 0.15) / 1.05));
       // 2. le tour devient bleu, en vague, étoile après étoile
       // 3. la ligne se colore depuis le haut : blanc, blanc bleuté, puis bleu
       const pBleu = clamp((tv - 1.0) / 0.75);
@@ -385,45 +401,48 @@ export function Teodor({
         ctx.globalAlpha = 1;
       }
       if (tv >= 0 && pForme === 0) {
-        // les gouttes : des cercles le long de chaque côté, regroupés par couleur
+        // l'encre coule depuis le sommet : chaque point du tour est atteint après un trajet le long des côtés
         const pinceaux = new Map<string, Path2D>();
         const goutte = (x: number, y: number, r: number) => {
-          if (r < 0.15) return;
+          if (r < 0.12) return;
           const c = teinteA(y);
           let p = pinceaux.get(c);
           if (!p) pinceaux.set(c, (p = new Path2D()));
           p.moveTo(x + r, y);
           p.arc(x, y, r, 0, Math.PI * 2);
         };
-        const nb = CORPS.length;
-        // le rayon de chaque point : il se fond dans la ligne quand ses deux côtés sont reliés
-        const rayonPoint = (k: number) => {
-          const fini = Math.min(pGoutte(k), pGoutte((k - 1 + nb) % nb));
-          return 4 + (RL - 4) * doux(clamp((fini - 0.7) / 0.3));
+        const avance = pLiaison * ARRIVEE_MAX; // jusqu'où l'encre est arrivée (en longueur de trajet)
+        const POINTE = 16; // la longueur de la pointe qui avance
+        // l'épaisseur selon l'avance : une pointe fine et douce, une petite perle à l'avant, puis la ligne pleine
+        const epaisseur = (arrivee: number) => {
+          const dd = avance - arrivee;
+          if (dd <= 0) return 0;
+          if (dd >= POINTE) return RL;
+          const k = dd / POINTE;
+          return RL * (Math.sqrt(k) * (1 + 0.35 * Math.sin(Math.PI * k)));
         };
+        const nb = CORPS.length;
         for (let k = 0; k < nb; k++) {
           const A = ETOILES[CORPS[k]!]!;
           const B = ETOILES[CORPS[(k + 1) % nb]!]!;
-          const q = pGoutte(k);
           const L = Math.hypot(B[0] - A[0], B[1] - A[1]);
-          const ra = rayonPoint(k);
-          const rb = rayonPoint((k + 1) % nb);
-          const ext = 0.5 * q; // chaque goutte avance jusqu'au milieu
-          const plein = doux(clamp((q - 0.72) / 0.28)); // puis le col s'épaissit
-          const n = Math.ceil(L / 1.1);
+          const aA = ARRIVEE[k]!;
+          const aB = ARRIVEE[(k + 1) % nb]!;
+          const n = Math.ceil(L / 0.9);
           for (let m = 0; m <= n; m++) {
             const u = m / n;
-            const da = u;
-            const db = 1 - u;
-            const ga = ext > 0 && da <= ext ? ra * Math.pow(1 - da / ext, 0.35) : 0;
-            const gb = ext > 0 && db <= ext ? rb * Math.pow(1 - db / ext, 0.35) : 0;
-            let r = Math.max(ga, gb);
-            r = r + (RL - r) * plein;
-            // la surface tremble un peu, comme un liquide, puis se calme
-            r *= 1 + 0.09 * Math.sin(u * L * 0.45 + t * 7 + k) * (1 - plein * 0.85);
+            const arrivee = Math.min(aA + u * L, aB + (1 - u) * L);
+            const r = epaisseur(arrivee) * (1 + 0.05 * Math.sin(u * L * 0.5 + t * 6) * (1 - pLiaison));
             goutte(A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, r);
           }
-          goutte(A[0], A[1], ra);
+        }
+        // les points : ils attendent l'encre, gonflent doucement quand elle les touche, puis se fondent dans la ligne
+        for (let k = 0; k < nb; k++) {
+          const P = ETOILES[CORPS[k]!]!;
+          const dd = avance - ARRIVEE[k]!;
+          const touche = doux(clamp(dd / 22));
+          const r = 4 + (RL - 4) * touche + 1.2 * Math.sin(Math.PI * touche);
+          goutte(P[0], P[1], r);
         }
         pinceaux.forEach((p, c) => {
           ctx.fillStyle = c;
