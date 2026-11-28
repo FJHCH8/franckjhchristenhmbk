@@ -1,4 +1,4 @@
 /* Page 404 : tout est dans components/teodor/teodor.css ; ici, juste le fond de la page. */
-html, body { margin: 0; background: #0a0a0a; color: #fff; }
+html, body { margin: 0; background: #000; color: #fff; }
 .e404 .teo-texte .teo-bas::before { display: none; }
 .e404 .teo-texte .teo-bas { display: block; margin: 0 0 8px; }

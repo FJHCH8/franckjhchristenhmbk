@@ -1,5 +1,5 @@
 /* Page test 18 : Teodor dépasse à gauche, le texte défile à droite */
-.t18 { min-height: 100svh; background: #0a0a0a; color: #fff; font-family: "Helvetica Neue", Helvetica, system-ui, sans-serif; overflow-x: hidden; }
+.t18 { min-height: 100svh; background: #000; color: #fff; font-family: "Helvetica Neue", Helvetica, system-ui, sans-serif; overflow-x: hidden; }
 .t18-teodor { position: fixed; z-index: 0; left: -34vw; top: 50%; translate: 0 -55%; pointer-events: auto; }
 .t18-teodor .teodor { width: min(86vw, 440px); }
 .t18-texte { position: relative; z-index: 1; margin-left: max(44vw, calc(100vw - 560px)); padding: 26svh 22px 30svh 0; max-width: 460px; }

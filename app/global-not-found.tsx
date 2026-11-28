@@ -8,7 +8,7 @@ import { Protection } from "@/components/Protection";
 const chakra = Chakra_Petch({ subsets: ["latin", "latin-ext"], weight: ["500", "700"], variable: "--p2" });
 const mono = Share_Tech_Mono({ subsets: ["latin"], weight: "400", variable: "--f-mono" });
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: "#0a0a0a" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: "#000000" };
 
 export const metadata: Metadata = {
   title: "404",

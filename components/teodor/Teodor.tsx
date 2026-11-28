@@ -124,12 +124,11 @@ export function Teodor({
     const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let dpr = 1;
     const mesure = () => {
-      dpr = Math.min(2, window.devicePixelRatio || 1) * (c.clientWidth > 600 ? 0.85 : 1);
+      dpr = Math.min(window.devicePixelRatio || 1, c.clientWidth > 600 ? 1.25 : 1.6);
       c.width = Math.round(c.clientWidth * dpr);
       c.height = Math.round(c.clientWidth * dpr);
     };
     mesure();
-    c.style.setProperty("--teinte", teinte.map((v) => Math.round(v * 0.85)).join(", "));
     const ro = new ResizeObserver(mesure);
     ro.observe(c);
 
@@ -286,7 +285,6 @@ export function Teodor({
     window.addEventListener("teodor-espoir", espoir);
 
     let avant = debut;
-    let lueurPosee = -1;
     let frame = 0;
     const dessine = () => {
       frame = requestAnimationFrame(dessine);
@@ -299,12 +297,12 @@ export function Teodor({
       const tv = tDefait < 0 ? -1 : t - tDefait; // temps depuis le début de la transformation
       // la ligne du logo glisse comme un serpent : sa queue quitte le sommet et le visage,
       // sa tête remonte de la dernière étoile jusqu'au sommet puis redescend à gauche : le tour est fermé
-      const pSerpent = tv < 0 ? 0 : ease(clamp(tv / 1.35));
-      const pRelie = clamp((tv - 1.2) / 0.3); // le trait s'arrondit en corps de Teodor
-      const pCouleur = clamp((tv - 1.3) / 0.55); // le bleu apparaît en fondu
-      const pVisage = metro(clamp((tv - 1.45) / 0.5)); // les étoiles du visage deviennent les yeux et la bouche
-      const vivant = tv >= 1.95;
-      const vie = vivant ? tv - 1.95 : -1; // temps depuis qu'il est « né »
+      const pSerpent = tv < 0 ? 0 : ease(clamp(tv / 1.5));
+      const pRelie = ease(clamp((tv - 1.15) / 0.55)); // le trait s'arrondit en corps de Teodor
+      const pCouleur = clamp((tv - 1.3) / 0.75); // le bleu apparaît en fondu
+      const pVisage = metro(clamp((tv - 1.55) / 0.6)); // les étoiles du visage deviennent les yeux et la bouche
+      const vivant = tv >= 2.15;
+      const vie = vivant ? tv - 2.15 : -1; // temps depuis qu'il est « né »
       if (vie >= 0.35 && !annonce) {
         annonce = true;
         pret.current?.();
@@ -315,15 +313,11 @@ export function Teodor({
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, W, W);
       // il grandit en se formant, d'un seul mouvement
-      echelle = 0.66 + 0.34 * ease(clamp(tv / 1.6));
+      echelle = 0.66 + 0.34 * ease(clamp(tv / 2));
       const s = (W / MARGE / 200) * echelle;
       ctx.setTransform(s, 0, 0, s, W / 2 - CENTRE[0] * s, W / 2 - CENTRE[1] * s);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      if (Math.abs(pCouleur - lueurPosee) > 0.01 || (pCouleur === 1 && lueurPosee !== 1)) {
-        lueurPosee = pCouleur;
-        c.style.setProperty("--lueur", pCouleur.toFixed(2));
-      }
 
       // ===== 1. le logo se dessine, comme d'habitude, puis sa ligne glisse et devient le tour de Teodor =====
       if (pRelie < 1) {
@@ -505,6 +499,19 @@ export function Teodor({
         tour.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
         ctx.closePath();
       };
+
+      // le halo : une lumière douce de sa couleur, derrière lui (dessinée, pas filtrée : fluide sur iPhone)
+      if (pCouleur > 0) {
+        const cx = pts.reduce((n, p) => n + p[0], 0) / pts.length;
+        const cy = pts.reduce((n, p) => n + p[1], 0) / pts.length;
+        const rgb = teinte.join(",");
+        const halo = ctx.createRadialGradient(cx, cy, 20, cx, cy, 120);
+        halo.addColorStop(0, `rgba(${rgb},${0.42 * metro(pCouleur)})`);
+        halo.addColorStop(0.45, `rgba(${rgb},${0.16 * metro(pCouleur)})`);
+        halo.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = halo;
+        ctx.fillRect(cx - 130, cy - 130, 260, 260);
+      }
 
       // le reflet sur un sol brillant : Teodor à l'envers, qui s'efface en s'éloignant du sol.
       // Quand il saute, son reflet s'éloigne.
