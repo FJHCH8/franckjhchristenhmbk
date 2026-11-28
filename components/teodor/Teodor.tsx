@@ -300,9 +300,9 @@ export function Teodor({
       const pSerpent = tv < 0 ? 0 : ease(clamp(tv / 1.5));
       const pRelie = ease(clamp((tv - 1.15) / 0.55)); // le trait s'arrondit en corps de Teodor
       const pCouleur = clamp((tv - 1.3) / 0.75); // le bleu apparaît en fondu
-      const pVisage = metro(clamp((tv - 1.55) / 0.6)); // les étoiles du visage deviennent les yeux et la bouche
-      const vivant = tv >= 2.15;
-      const vie = vivant ? tv - 2.15 : -1; // temps depuis qu'il est « né »
+      const pVisage = clamp((tv - 1.5) / 0.8); // les étoiles du visage s'étirent en yeux et en bouche // les étoiles du visage deviennent les yeux et la bouche
+      const vivant = tv >= 2.3;
+      const vie = vivant ? tv - 2.3 : -1; // temps depuis qu'il est « né »
       if (vie >= 0.35 && !annonce) {
         annonce = true;
         pret.current?.();
@@ -421,7 +421,6 @@ export function Teodor({
         }
       }
       // le réveil : les yeux restent fermés, s'entrouvrent, se referment, puis s'ouvrent grand
-      if (reveil) paupiere = vie < 0.15 ? 1 : 1 - metro(clamp((vie - 0.15) / 0.35)); // il ouvre les yeux, simplement
       // « non » de la tête : deux allers-retours en 1,2 s, puis une pause d'1,3 s
       let non = 0;
       if (humeur === "non" && vivant && !fache && !content) {
@@ -556,7 +555,8 @@ export function Teodor({
         const apparu = calme ? 1 : ressort(clamp((t - 0.2 - RONDS[i]![2] * 1.6) / 0.45));
         const visage = i >= 1 && i <= 3;
         // les étoiles du tour fondent dans le corps, celles du visage deviennent les yeux et la bouche
-        const fond = visage ? pVisage : metro(pRelie);
+        if (visage && pVisage > 0) return;
+        const fond = visage ? 0 : metro(pRelie);
         const r = 4 * apparu * (1 - fond);
         if (r <= 0.05) return;
         ctx.fillStyle = "#fff";
@@ -567,13 +567,19 @@ export function Teodor({
 
       // ===== le visage =====
       if (pVisage > 0) {
-        const apparition = pVisage;
+        // la naissance du visage : chaque étoile s'étire (comme une goutte) jusqu'à sa forme
+        const k = pVisage;
+        const m = ease(k); // la position et la forme
+        const etire = Math.sin(Math.PI * clamp(k * 1.15)); // l'étirement, fort au milieu puis relâché
+        const R0 = 4 / VISAGE; // le rayon d'une étoile dans le repère du visage
+        const apparition = 1;
+        const encre = (x: number) => mix(BLANC, couleurVisage.match(/\d+/g)!.map(Number), x);
         const fx = visageR.x;
         const fy = visageR.y;
         ctx.save();
         ctx.translate(fx, fy);
         ctx.rotate(ANGLE + e.penche * 0.2);
-        const sv = VISAGE * (0.88 + 0.12 * apparition);
+        const sv = VISAGE;
         ctx.scale(sv, sv);
         ctx.globalAlpha = apparition;
         const yeux: [number, number][] = [
@@ -582,11 +588,13 @@ export function Teodor({
         ];
         // fermeture totale de l'œil : clignement, sursaut
         const ferme = clamp(Math.max(paupiere, e.aie));
-        yeux.forEach(([ox, cote]) => {
-          const rx = 3.5 * (1 + 0.12 * e.grand);
-          const ry = 4.3 * (1 + 0.16 * e.grand);
+        yeux.forEach(([ox0, cote]) => {
+          // depuis l'étoile (plus près du centre) jusqu'à la place de l'œil
+          const ox = (ox0 / VISAGE) * (1 - m) + ox0 * m;
+          const rx = (R0 + (3.5 * (1 + 0.12 * e.grand) - R0) * m) * (1 - 0.2 * etire);
+          const ry = (R0 + (4.3 * (1 + 0.16 * e.grand) - R0) * m) * (1 + 0.32 * etire);
           ctx.save();
-          ctx.translate(ox + regardX * 0.4, regardY * 0.3);
+          ctx.translate(ox + regardX * 0.4 * m, regardY * 0.3 * m);
           // la paupière du haut : elle descend pour cligner, et penche quand il est triste
           // triste : le coin intérieur remonte ; vexé : il descend (les yeux froncés)
           const pente = e.triste * 1.4 - e.fache * 1.9;
@@ -599,14 +607,14 @@ export function Teodor({
           ctx.lineTo(-9, haut + pente * cote);
           ctx.closePath();
           ctx.clip();
-          ctx.fillStyle = couleurVisage;
+          ctx.fillStyle = encre(clamp(m * 1.6));
           ctx.beginPath();
           ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
           ctx.fill();
-          // la pupille brillante bouge avec le regard
+          // la pupille brillante bouge avec le regard (elle apparaît à la fin de l'étirement)
           ctx.fillStyle = couleurCorps;
           ctx.beginPath();
-          ctx.arc(-1.1 + regardX * 0.9, -1.6 + regardY * 0.8, 1 + 0.4 * e.grand + 0.3 * e.espoir, 0, Math.PI * 2);
+          ctx.arc(-1.1 + regardX * 0.9, -1.6 + regardY * 0.8, (1 + 0.4 * e.grand + 0.3 * e.espoir) * metro(clamp((k - 0.55) / 0.45)), 0, Math.PI * 2);
           ctx.fill();
           if (e.espoir > 0.3) {
             ctx.beginPath();
@@ -645,23 +653,26 @@ export function Teodor({
         });
         // joues roses
         if (e.rose > 0.02) {
-          ctx.fillStyle = `rgba(255,122,184,${0.55 * clamp(e.rose) * pCouleur})`;
+          ctx.fillStyle = `rgba(255,122,184,${0.55 * clamp(e.rose) * pCouleur * m})`;
           [-1, 1].forEach((k) => {
             ctx.beginPath();
             ctx.ellipse(k * (ECART / 2 + 2.6), 5.6 - 0.8 * e.heureux, 2.6, 1.4, 0, 0, Math.PI * 2);
             ctx.fill();
           });
         }
-        // la bouche (sur l'étoile de la bouche) : une seule forme qui s'ouvre et se ferme en continu
-        const mx = ((BOUCHE[0] - FACE[0]) * Math.cos(-ANGLE) - (BOUCHE[1] - FACE[1]) * Math.sin(-ANGLE)) * 0.3 + regardX * 0.25 + e.mefiance * 1.1;
-        const mw = 7.4 * (1 - 0.15 * e.triste) * (1 + 0.15 * e.heureux) * (1 - 0.25 * e.aie) * (1 - 0.3 * e.fache);
-        const my = 8.4 + regardY * 0.2;
-        const courbe = e.sourire * 4.2;
-        const ouv = clamp(e.bouche, 0, 1.2) * 5.5;
+        // la bouche : l'étoile s'étire en trait, puis le trait se courbe en sourire
+        const bx = ((BOUCHE[0] - FACE[0]) * Math.cos(-ANGLE) - (BOUCHE[1] - FACE[1]) * Math.sin(-ANGLE)) / VISAGE;
+        const by = ((BOUCHE[0] - FACE[0]) * Math.sin(-ANGLE) + (BOUCHE[1] - FACE[1]) * Math.cos(-ANGLE)) / VISAGE;
+        const mx0 = bx * VISAGE * 0.3 + regardX * 0.25 + e.mefiance * 1.1;
+        const mx = bx * (1 - m) + mx0 * m;
+        const mw = 7.4 * (1 - 0.15 * e.triste) * (1 + 0.15 * e.heureux) * (1 - 0.25 * e.aie) * (1 - 0.3 * e.fache) * ease(clamp(k * 1.35)) * (1 + 0.18 * etire);
+        const my = by * (1 - m) + (8.4 + regardY * 0.2) * m;
+        const courbe = e.sourire * 4.2 * ease(clamp((k - 0.35) / 0.65));
+        const ouv = clamp(e.bouche, 0, 1.2) * 5.5 * m;
         const bout = my - courbe * 0.25;
-        ctx.strokeStyle = couleurVisage;
-        ctx.fillStyle = couleurVisage;
-        ctx.lineWidth = 3.1;
+        ctx.strokeStyle = encre(clamp(m * 1.6));
+        ctx.fillStyle = encre(clamp(m * 1.6));
+        ctx.lineWidth = 2 * R0 + (3.1 - 2 * R0) * ease(clamp(k * 1.2));
         ctx.beginPath();
         ctx.moveTo(mx - mw / 2, bout);
         ctx.quadraticCurveTo(mx + e.mefiance * 1.6, my + courbe, mx + mw / 2, bout - e.mefiance * 0.8); // une moue en coin quand il se méfie
