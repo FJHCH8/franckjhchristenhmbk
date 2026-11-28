@@ -322,16 +322,16 @@ export function Teodor({
       // 2. le tour devient bleu, en vague, étoile après étoile
       const pBleu = clamp((tv - 1.35) / 0.65);
       // 3. il se déforme pour prendre la forme de Teodor (coins arrondis, étirement élastique)
-      const pForme = clamp((tv - 1.9) / 0.6);
+      const pForme = clamp((tv - 2.0) / 0.6);
       const pRelie = pForme > 0 ? 1 : 0;
-      const pCouleur = clamp((tv - 2.2) / 0.6); // 4. il se remplit de bleu
-      const pVisage = clamp((tv - 2.45) / 0.7); // les étoiles du visage s'étirent en yeux et en bouche // les étoiles du visage deviennent les yeux et la bouche
+      const pCouleur = clamp((tv - 2.3) / 0.6); // 4. il se remplit de bleu
+      const pVisage = clamp((tv - 2.55) / 0.7); // les étoiles du visage s'étirent en yeux et en bouche // les étoiles du visage deviennent les yeux et la bouche
       // 5. il se réveille : il s'étire en baillant, les yeux fermés, puis se détend et ouvre les yeux
       // l'étirement en trois temps : il monte lentement, tient un instant (avec un petit frisson d'effort), puis se relâche
       const etirementReveil = 0;
       const enReveil = false;
-      const vivant = tv >= 3.15;
-      const vie = vivant ? tv - 3.15 : -1; // temps depuis qu'il est « né »
+      const vivant = tv >= 3.25;
+      const vie = vivant ? tv - 3.25 : -1; // temps depuis qu'il est « né »
       if (vie >= 0.35 && !annonce) {
         annonce = true;
         pret.current?.();
@@ -503,6 +503,7 @@ export function Teodor({
       // ===== les étoiles du tour et la respiration =====
       const souffle = calme ? 0 : Math.sin((t * 2 * Math.PI) / 3.6);
       const tremble = (k: number) => Math.sin(t * 37 + k * 1.7) * 0.55 + Math.sin(t * 23 + k * 2.9) * 0.45;
+      const eveil = vivant ? ease(clamp(vie / 1.5)) : 0;
       const cibleCorps = (p: V, k: number): V => {
         // il respire depuis le sol : en inspirant il s'étire vers le haut, en expirant il s'élargit
         const inspire = 0.028 * souffle;
@@ -528,12 +529,13 @@ export function Teodor({
           x += dx * (0.24 * w + 0.05) * e.calin + Math.sin(t * 18) * 0.3 * e.calin;
           y += dy * (0.24 * w + 0.05) * e.calin;
         }
-        return [x, y];
+        // avant d'être vivant : pile sur les étoiles du logo (aucun saut entre le dessin et Teodor)
+        return [p[0] + (x - p[0]) * eveil, p[1] + (y - p[1]) * eveil];
       };
       const cibles = CORPS.map((i) => cibleCorps(ETOILES[i]!, i));
       if (!ressorts) ressorts = cibles.map(([x, y]) => ({ x, y, vx: 0, vy: 0 }));
       // les ressorts : raides au début (la forme doit rester exacte), souples une fois vivant
-      const souple = vivant ? ease(clamp(vie / 1.2)) : 0;
+      const souple = eveil;
       const raideur = 900 + (230 - 900) * souple;
       const amorti = 60 + (13 - 60) * souple;
       for (let pas = 0; pas < 2; pas++) {
@@ -643,10 +645,11 @@ export function Teodor({
         // la naissance du visage : chaque étoile s'étire (comme une goutte) jusqu'à sa forme
         const k = pVisage;
         const m = ease(k); // la position et la forme
-        const etire = Math.sin(Math.PI * clamp(k * 1.15)); // l'étirement, fort au milieu puis relâché
+        const etire = Math.sin(Math.PI * clamp(k * 1.1)) * 0.6; // un étirement léger, fort au milieu puis relâché
+        // l'encre : un noir qui naît au cœur de chaque étoile blanche et grandit jusqu'à la remplir (pas de gris)
+        const coeur = ease(clamp((k - 0.2) / 0.65));
         const R0 = 4 / VISAGE; // le rayon d'une étoile dans le repère du visage
         const apparition = 1;
-        const encre = (x: number) => mix(BLANC, NUIT, x);
         const fx = visageR.x;
         const fy = visageR.y;
         ctx.save();
@@ -680,9 +683,15 @@ export function Teodor({
           ctx.lineTo(-9, haut + pente * cote);
           ctx.closePath();
           ctx.clip();
-          ctx.fillStyle = encre(clamp(m * 1.6));
+          if (coeur < 1) {
+            ctx.fillStyle = "#fff";
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = "#000";
           ctx.beginPath();
-          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, rx * coeur, ry * coeur, 0, 0, Math.PI * 2);
           ctx.fill();
           // la pupille brillante bouge avec le regard (elle apparaît à la fin de l'étirement)
           ctx.fillStyle = couleurCorps;
@@ -743,15 +752,25 @@ export function Teodor({
         const courbe = e.sourire * 4.2 * ease(clamp((k - 0.35) / 0.65));
         const ouv = clamp(e.bouche, 0, 1.2) * 5.5 * m;
         const bout = my - courbe * 0.25;
-        ctx.strokeStyle = encre(clamp(m * 1.6));
-        ctx.fillStyle = encre(clamp(m * 1.6));
-        ctx.lineWidth = 2 * R0 + (3.1 - 2 * R0) * ease(clamp(k * 1.2));
-        ctx.beginPath();
-        ctx.moveTo(mx - mw / 2, bout);
-        ctx.quadraticCurveTo(mx + e.mefiance * 1.6, my + courbe, mx + mw / 2, bout - e.mefiance * 0.8); // une moue en coin quand il se méfie
-        ctx.quadraticCurveTo(mx + e.mefiance * 1.6, my + courbe + (e.sourire >= 0 ? ouv : -ouv * 0.8), mx - mw / 2, bout);
-        ctx.fill();
-        ctx.stroke();
+        const epais = 2 * R0 + (3.1 - 2 * R0) * ease(clamp(k * 1.2));
+        const bouche = () => {
+          ctx.beginPath();
+          ctx.moveTo(mx - mw / 2, bout);
+          ctx.quadraticCurveTo(mx + e.mefiance * 1.6, my + courbe, mx + mw / 2, bout - e.mefiance * 0.8); // une moue en coin quand il se méfie
+          ctx.quadraticCurveTo(mx + e.mefiance * 1.6, my + courbe + (e.sourire >= 0 ? ouv : -ouv * 0.8), mx - mw / 2, bout);
+        };
+        if (coeur < 1) {
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = epais;
+          bouche();
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "#000";
+        ctx.fillStyle = "#000";
+        ctx.lineWidth = epais * coeur;
+        bouche();
+        if (coeur > 0.6) ctx.fill();
+        if (coeur > 0) ctx.stroke();
         ctx.restore();
 
       }
