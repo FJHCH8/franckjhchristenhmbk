@@ -22,7 +22,7 @@ import { useEffect, useRef } from "react";
 import { AnneauPS2 } from "@/components/AnneauPS2";
 import { RONDS } from "@/components/Logo";
 
-export type Humeur = "joie" | "curieux" | "non";
+export type Humeur = "joie" | "curieux" | "non" | "pensif" | "surpris";
 
 type V = [number, number];
 const ETOILES: V[] = RONDS.map(([x, y]) => [x, y]);
@@ -85,14 +85,30 @@ function dedans(poly: V[], x: number, y: number) {
 
 type Ressort = { x: number; y: number; vx: number; vy: number };
 
-export function Teodor({ humeur, onPret, className, teinte = BLEU }: { humeur: Humeur; onPret?: () => void; className?: string; teinte?: number[] }) {
+export function Teodor({
+  humeur,
+  onPret,
+  className,
+  teinte = BLEU,
+  ouverture = true,
+}: {
+  humeur: Humeur;
+  onPret?: () => void;
+  className?: string;
+  teinte?: number[];
+  /** false : pas d'ouverture (logo, anneau), Teodor est là tout de suite */
+  ouverture?: boolean;
+}) {
   const toile = useRef<HTMLCanvasElement>(null);
   const cadre = useRef<HTMLDivElement>(null);
   const anneau = useRef<HTMLDivElement>(null);
   const pret = useRef(onPret);
+  // l'humeur peut changer sans tout recommencer (il passe d'une expression à l'autre)
+  const humeurActuelle = useRef(humeur);
   useEffect(() => {
     pret.current = onPret;
-  }, [onPret]);
+    humeurActuelle.current = humeur;
+  }, [onPret, humeur]);
 
   useEffect(() => {
     const c = toile.current;
@@ -116,7 +132,7 @@ export function Teodor({ humeur, onPret, className, teinte = BLEU }: { humeur: H
     let charge = document.readyState === "complete";
     const surCharge = () => (charge = true);
     window.addEventListener("load", surCharge, { once: true });
-    let tDefait = calme ? -10 : -1;
+    let tDefait = calme || !ouverture ? -10 : -1;
     let annonce = false;
 
     // ---- l'état de Teodor ----
@@ -272,6 +288,7 @@ export function Teodor({ humeur, onPret, className, teinte = BLEU }: { humeur: H
       const dt = Math.min(0.04, (now - avant) / 1000);
       avant = now;
       const t = (now - debut) / 1000;
+      const humeur = humeurActuelle.current;
       if (tDefait < 0 && t > 2.4 && (charge || t > 6)) tDefait = t;
       const tv = tDefait < 0 ? -1 : t - tDefait; // temps depuis le début de la transformation
       const pDefait = tv < 0 ? 0 : clamp(tv / 0.55); // la ligne du logo se retire
@@ -331,7 +348,13 @@ export function Teodor({ humeur, onPret, className, teinte = BLEU }: { humeur: H
       const reveil = vivant && vie < 0.5;
       const cible = { sourire: 0, bouche: 0, heureux: 0, triste: 0, grand: 0, rose: 0, frisson: 0, regard: 0, calin: 0, fache: 0, aie: 0, espoir: 0, mefiance: 0, penche: 0 };
       if (humeur === "joie") Object.assign(cible, { sourire: 0.8, bouche: 0.12, rose: 0.3 });
-      else if (humeur === "non") {
+      else if (humeur === "pensif") {
+        // il réfléchit : regarde en l'air sur le côté, la tête penchée, la bouche en coin
+        Object.assign(cible, { sourire: -0.05, mefiance: 0.25, penche: 0.7, regard: -0.9 });
+      } else if (humeur === "surpris") {
+        // étonné : grands yeux, bouche en « o »
+        Object.assign(cible, { sourire: 0, bouche: 0.7, grand: 1, penche: -0.2 });
+      } else if (humeur === "non") {
         // « Dommage. » : déçu mais ferme, il secoue la tête (voir plus bas)
         Object.assign(cible, { sourire: -0.45, triste: 0.35, mefiance: 0.25 });
       } else {
@@ -363,7 +386,7 @@ export function Teodor({ humeur, onPret, className, teinte = BLEU }: { humeur: H
         e[k] += v * dt;
       });
       // quand l'humeur change, il cligne (comme nous)
-      const etat = fache ? 3 : aie ? 4 : content ? 2 : fete ? 1 : 0;
+      const etat = (fache ? 3 : aie ? 4 : content ? 2 : fete ? 1 : 0) * 10 + ["joie", "curieux", "non", "pensif", "surpris"].indexOf(humeur);
       if (etat !== etatAvant) {
         if (etatAvant >= 0 && clignement > 0.25) clignement = 0.12;
         etatAvant = etat;
@@ -653,7 +676,7 @@ export function Teodor({ humeur, onPret, className, teinte = BLEU }: { humeur: H
       z.removeEventListener("touchend", toucheFin);
       z.removeEventListener("touchcancel", toucheFin);
     };
-  }, [humeur, teinte]);
+  }, [teinte, ouverture]);
 
   return (
     <div ref={cadre} className={["teodor", className].filter(Boolean).join(" ")}>
