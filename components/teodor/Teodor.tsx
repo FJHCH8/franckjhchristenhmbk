@@ -99,7 +99,7 @@ export function Teodor({
   className,
   teinte = BLEU,
   ouverture = true,
-  coins = "ronds",
+  coins = "etoiles",
 }: {
   humeur: Humeur;
   onPret?: () => void;

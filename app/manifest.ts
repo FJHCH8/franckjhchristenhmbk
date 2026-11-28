@@ -12,9 +12,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#000000",
     lang: "fr",
     icons: [
-      { src: "/icon-192.png?v=teodor", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icon-512.png?v=teodor", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/apple-touch-icon.png?v=teodor", sizes: "180x180", type: "image/png" },
+      { src: "/icon-192.png?v=teodor2", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png?v=teodor2", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/apple-touch-icon.png?v=teodor2", sizes: "180x180", type: "image/png" },
     ],
   };
 }
