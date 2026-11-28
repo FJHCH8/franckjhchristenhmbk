@@ -12,6 +12,9 @@ import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
 import "./introuvable.css";
 
+/** Teodor en lave orange et rouge sur la page d'erreur */
+const LAVE = [255, 90, 31];
+
 export function Page404() {
   const t = useTraduire();
   const [pret, setPret] = useState(false);
@@ -66,7 +69,7 @@ export function Page404() {
           </p>
         ))}
       </div>
-      <Teodor humeur="curieux" onPret={() => setPret(true)} />
+      <Teodor humeur="curieux" teinte={LAVE} lave onPret={() => setPret(true)} />
       <div className="teo-texte">
         <small className="teo-bas" style={{ marginTop: 0 }}>{t("Erreur étrange")}</small>
         <h1>{t("Cette page n’existe pas.")}</h1>

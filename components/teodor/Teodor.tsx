@@ -100,6 +100,7 @@ export function Teodor({
   teinte = BLEU,
   ouverture = true,
   coins = "etoiles",
+  lave = false,
 }: {
   humeur: Humeur;
   onPret?: () => void;
@@ -109,6 +110,8 @@ export function Teodor({
   ouverture?: boolean;
   /** ronds : coins arrondis ; pointus : coins nets ; etoiles : coins nets avec les points du logo gardés */
   coins?: "ronds" | "pointus" | "etoiles";
+  /** de la lave orange et rouge qui bouge lentement à l'intérieur (page d'erreur) */
+  lave?: boolean;
 }) {
   const toile = useRef<HTMLCanvasElement>(null);
   const cadre = useRef<HTMLDivElement>(null);
@@ -658,9 +661,36 @@ export function Teodor({
       if (pRelie > 0) {
         if (pCouleur > 0) {
           ctx.globalAlpha = doux(pCouleur);
-          ctx.fillStyle = mix(teinte, teinte, 1);
-          chemin();
-          ctx.fill();
+          if (lave) {
+            // la lave : un cœur clair qui se promène dans le rouge, et deux taches qui flottent
+            const lx = 100 + 32 * Math.sin(t * 0.55);
+            const ly = 100 + 30 * Math.cos(t * 0.43);
+            const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 150);
+            g.addColorStop(0, "#ffb347");
+            g.addColorStop(0.45, "#ff5a1f");
+            g.addColorStop(1, "#c3121c");
+            ctx.fillStyle = g;
+            chemin();
+            ctx.fill();
+            ctx.save();
+            chemin();
+            ctx.clip();
+            const tache = (x: number, y: number, r: number, c: string) => {
+              const gt = ctx.createRadialGradient(x, y, 0, x, y, r);
+              gt.addColorStop(0, c);
+              gt.addColorStop(1, c.replace(/[\d.]+\)$/, "0)"));
+              ctx.fillStyle = gt;
+              ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+            };
+            tache(80 + 42 * Math.sin(t * 0.71), 125 + 32 * Math.cos(t * 0.53), 52, "rgba(255,210,122,0.5)");
+            tache(140 + 24 * Math.cos(t * 0.62), 72 + 32 * Math.sin(t * 0.48), 46, "rgba(255,42,42,0.55)");
+            tache(110 + 30 * Math.cos(t * 0.37 + 2), 150 + 18 * Math.sin(t * 0.66), 40, "rgba(255,140,40,0.45)");
+            ctx.restore();
+          } else {
+            ctx.fillStyle = mix(teinte, teinte, 1);
+            chemin();
+            ctx.fill();
+          }
           ctx.globalAlpha = 1;
         }
         ctx.strokeStyle = couleurCorps;
@@ -845,7 +875,7 @@ export function Teodor({
       z.removeEventListener("touchend", toucheFin);
       z.removeEventListener("touchcancel", toucheFin);
     };
-  }, [ouverture, coins]);
+  }, [ouverture, coins, lave]);
 
   return (
     <div ref={cadre} className={["teodor", className].filter(Boolean).join(" ")}>
