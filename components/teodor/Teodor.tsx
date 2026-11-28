@@ -41,7 +41,7 @@ const LONG_QUEUE = longueur(ETOILES.slice(0, 5)); // du sommet à l'étoile de g
 const LONG_RALLONGE = longueur([ETOILES[8]!, ETOILES[0]!, ETOILES[4]!]); // de la dernière étoile au sommet, puis à gauche
 const CENTRE: V = [100, 110]; // un peu bas dans le cadre, pour laisser la place au reflet
 const SOL = 184; // la ligne du sol, pour l'ombre et l'ancrage de la respiration
-const MARGE = 1.4; // la toile déborde du cadre (pour le reflet) ; le halo, lui, est un dégradé CSS derrière
+const MARGE = 1.3; // la toile déborde du cadre (pour le reflet) ; le halo, lui, est un dégradé CSS derrière
 const VISAGE = 1.3; // le visage, un peu plus grand que les étoiles pour bien lire ses émotions
 
 const BLEU = [53, 80, 255];
@@ -128,14 +128,29 @@ export function Teodor({
     if (!c || !z || !ctx) return;
     const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let dpr = 1;
+    // la pleine définition de l'écran, et une toile calée pile sur les pixels de l'écran
+    // (sinon le navigateur la rééchantillonne d'un demi-pixel et elle paraît floue)
     const mesure = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      c.width = Math.round(c.clientWidth * dpr);
-      c.height = Math.round(c.clientWidth * dpr);
+      dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const cadre = z.getBoundingClientRect().width;
+      const taille = Math.round(cadre * MARGE);
+      const decal = Math.round((cadre - taille) / 2);
+      c.style.width = `${taille}px`;
+      c.style.height = `${taille}px`;
+      c.style.left = `${decal}px`;
+      c.style.top = `${decal}px`;
+      c.style.transform = "none";
+      const r = c.getBoundingClientRect();
+      const fx = ((r.left * dpr) % 1 + 1) % 1;
+      const fy = ((r.top * dpr) % 1 + 1) % 1;
+      c.style.transform = `translate3d(${(-fx / dpr).toFixed(4)}px, ${(-fy / dpr).toFixed(4)}px, 0)`;
+      c.width = Math.round(taille * dpr);
+      c.height = Math.round(taille * dpr);
     };
     mesure();
     const ro = new ResizeObserver(mesure);
-    ro.observe(c);
+    ro.observe(z);
+    window.addEventListener("resize", mesure);
 
     // ---- le temps de l'ouverture ----
     const debut = performance.now();
@@ -801,6 +816,7 @@ export function Teodor({
     return () => {
       cancelAnimationFrame(frame);
       ro.disconnect();
+      window.removeEventListener("resize", mesure);
       window.removeEventListener("load", surCharge);
       window.removeEventListener("pointermove", regarde);
       window.removeEventListener("pointerdown", regarde);

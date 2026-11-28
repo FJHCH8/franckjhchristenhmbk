@@ -17,7 +17,7 @@ export function AnneauPS2({ taille = 120, className }: { taille?: number; classN
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const px = Math.round(taille * dpr);
     canvas.width = px;
     canvas.height = px;
