@@ -177,7 +177,6 @@ export function Teodor({
     let saccadeY = 0;
     let prochaineSaccade = 0;
     // de temps en temps, un petit sautillement de bonne humeur
-    let prochainSautillement = 6;
 
     // ---- le toucher ----
     let appui: { x: number; y: number; t: number; dist: number; px: number; py: number } | null = null;
@@ -321,12 +320,16 @@ export function Teodor({
       // 2. le tour devient bleu, en vague, étoile après étoile
       const pBleu = clamp((tv - 1.35) / 0.65);
       // 3. il se déforme pour prendre la forme de Teodor (coins arrondis, étirement élastique)
-      const pForme = clamp((tv - 1.9) / 0.75);
+      const pForme = clamp((tv - 1.9) / 0.6);
       const pRelie = pForme > 0 ? 1 : 0;
-      const pCouleur = clamp((tv - 2.35) / 0.6); // 4. il se remplit de bleu
-      const pVisage = clamp((tv - 2.6) / 0.8); // les étoiles du visage s'étirent en yeux et en bouche // les étoiles du visage deviennent les yeux et la bouche
-      const vivant = tv >= 3.45;
-      const vie = vivant ? tv - 3.45 : -1; // temps depuis qu'il est « né »
+      const pCouleur = clamp((tv - 2.2) / 0.6); // 4. il se remplit de bleu
+      const pVisage = clamp((tv - 2.45) / 0.7); // les étoiles du visage s'étirent en yeux et en bouche // les étoiles du visage deviennent les yeux et la bouche
+      // 5. il se réveille : il s'étire en baillant, les yeux fermés, puis se détend et ouvre les yeux
+      const pEtire = clamp((tv - 3.05) / 1.15);
+      const pYeux = clamp((tv - 4.05) / 0.45);
+      const enReveil = tv >= 3.0 && tv < 4.5;
+      const vivant = tv >= 4.5;
+      const vie = vivant ? tv - 4.5 : -1; // temps depuis qu'il est « né »
       if (vie >= 0.35 && !annonce) {
         annonce = true;
         pret.current?.();
@@ -380,7 +383,7 @@ export function Teodor({
       const caressé = now - caresseA < 650;
       if (caressé) heureuxJusque = now + 1400;
       const content = now < heureuxJusque;
-      const fete = humeur === "joie" && vie >= 0.5 && vie < 2.1;
+      const fete = false;
       const reveil = vivant && vie < 0.5;
       const cible = { sourire: 0, bouche: 0, heureux: 0, triste: 0, grand: 0, rose: 0, frisson: 0, regard: 0, calin: 0, fache: 0, aie: 0, espoir: 0, mefiance: 0, penche: 0 };
       if (humeur === "joie") Object.assign(cible, { sourire: 0.8, bouche: 0.12, rose: 0.3 });
@@ -413,7 +416,10 @@ export function Teodor({
       // vexé : les yeux froncés, la bouche pincée, il détourne le regard (il ne pleure pas)
       if (fache) Object.assign(cible, { sourire: -0.45, bouche: 0, heureux: 0, triste: 0, grand: 0, rose: 0, frisson: 0, regard: 1.1, calin: 0, fache: 1, espoir: 0, mefiance: 0, penche: 0 });
       if (aie) Object.assign(cible, { aie: 1, sourire: -0.6, bouche: 0.3 });
-      if (!vivant || reveil) Object.assign(cible, { sourire: reveil ? 0.35 : 0.2, bouche: 0, heureux: 0, triste: 0, grand: 0, rose: 0, frisson: 0, regard: 0, mefiance: 0, penche: 0 });
+      if (enReveil) {
+        const baille = Math.sin(Math.PI * clamp((tv - 3.05) / 1.1));
+        Object.assign(cible, { sourire: 0.3 * (1 - baille), bouche: 1.05 * baille, heureux: 0, triste: 0, grand: 0, rose: 0.25 * baille, frisson: 0, regard: 0, mefiance: 0, penche: 0.35 * baille });
+      } else if (!vivant || reveil) Object.assign(cible, { sourire: reveil ? 0.35 : 0.2, bouche: 0, heureux: 0, triste: 0, grand: 0, rose: 0, frisson: 0, regard: 0, mefiance: 0, penche: 0 });
       (Object.keys(cible) as (keyof typeof cible)[]).forEach((k) => {
         // raideur : vite pour le sursaut, lent pour le câlin, naturel pour le reste
         const raid = k === "aie" ? 520 : k === "regard" ? 160 : k === "calin" ? 45 : k === "rose" ? 30 : k === "penche" ? 40 : 90;
@@ -483,19 +489,8 @@ export function Teodor({
       regardX = vers(regardX, lx + e.regard * 1.3 + non * 1.8 + saccadeX * (vise ? 0.3 : 1) - elan * 1.2, dt, 14);
       regardY = vers(regardY, ly + saccadeY * (vise ? 0.3 : 1), dt, 14);
 
-      // un petit sautillement de bonne humeur de temps en temps (les ressorts font le rebond)
-      if (vivant && ressorts && vie > prochainSautillement) {
-        prochainSautillement = vie + 7 + Math.random() * 6;
-        if ((humeur === "joie" || humeur === "surpris") && !fache && !content) {
-          ressorts.forEach((r, k) => {
-            r.vy -= k === 0 ? 150 : 120;
-          });
-          visageR.vy -= 150;
-        }
-      }
-
       // le petit saut de joie (deux fois)
-      const saut = fete ? -6 * Math.abs(Math.sin((vie - 0.5) * Math.PI * 2.5)) * clamp(1 - (vie - 0.5) / 1.6) : 0;
+      const saut = 0;
 
       // ===== les étoiles du tour et la respiration =====
       const souffle = calme ? 0 : Math.sin((t * 2 * Math.PI) / 3.6);
@@ -504,7 +499,11 @@ export function Teodor({
         // il respire depuis le sol : en inspirant il s'étire vers le haut, en expirant il s'élargit
         const inspire = 0.028 * souffle;
         let x = CENTRE[0] + (p[0] - CENTRE[0]) * (1 - inspire * 0.45) + 0.6 * Math.sin(t * 1.7 + k * 1.3);
-        let y = SOL + (p[1] - SOL) * (1 + inspire);
+        // le réveil : un long étirement vers le haut, puis il se relâche (une seule courbe douce, sans rebond)
+        const etirement = Math.sin(Math.PI * ease(pEtire));
+        const haut0 = clamp((SOL - p[1]) / 160);
+        let y = SOL + (p[1] - SOL) * (1 + inspire + 0.14 * etirement);
+        x = CENTRE[0] + (x - CENTRE[0]) * (1 - 0.07 * etirement) + 5 * etirement * haut0;
         x += e.frisson * 0.9 * tremble(k);
         y += e.frisson * 0.6 * tremble(k + 4) + saut;
         if (k === 0) x += e.penche * 4.5 + non * 6; // la pointe suit la tête
@@ -547,15 +546,12 @@ export function Teodor({
       const pts: V[] = ressorts.map((r) => [r.x, r.y]);
       let tour = contour(pts, 12);
       if (pForme < 1) {
-        // les coins s'arrondissent (en dépassant un peu), et il s'étire vers le haut puis se tasse
-        const k = ressort(pForme);
+        // les coins s'arrondissent doucement
+        const k = ease(pForme);
         const anguleux = contour(pts, 0);
-        const etire = Math.sin(Math.PI * pForme) * (1 - pForme * 0.4);
         tour = tour.map(([x, y], i) => {
           const [ax, ay] = anguleux[i]!;
-          const mx = ax + (x - ax) * k;
-          const my = ay + (y - ay) * k;
-          return [CENTRE[0] + (mx - CENTRE[0]) * (1 - 0.06 * etire), SOL + (my - SOL) * (1 + 0.1 * etire)] as V;
+          return [ax + (x - ax) * k, ay + (y - ay) * k] as V;
         });
       }
       corpsActuel = tour;
@@ -660,7 +656,7 @@ export function Teodor({
           [ECART / 2, -1],
         ];
         // fermeture totale de l'œil : clignement, sursaut
-        const ferme = clamp(Math.max(paupiere, e.aie));
+        const ferme = clamp(Math.max(paupiere, e.aie, tv >= 3.1 && tv < 4.5 ? ease(clamp((tv - 3.1) / 0.15)) * (1 - ease(pYeux)) : 0));
         yeux.forEach(([ox0, cote]) => {
           // depuis l'étoile (plus près du centre) jusqu'à la place de l'œil
           const ox = (ox0 / VISAGE) * (1 - m) + ox0 * m;
