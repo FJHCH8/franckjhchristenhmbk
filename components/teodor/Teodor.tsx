@@ -99,6 +99,7 @@ export function Teodor({
   className,
   teinte = BLEU,
   ouverture = true,
+  coins = "ronds",
 }: {
   humeur: Humeur;
   onPret?: () => void;
@@ -106,6 +107,8 @@ export function Teodor({
   teinte?: number[];
   /** false : pas d'ouverture (logo, anneau), Teodor est là tout de suite */
   ouverture?: boolean;
+  /** ronds : coins arrondis ; pointus : coins nets ; etoiles : coins nets avec les points du logo gardés */
+  coins?: "ronds" | "pointus" | "etoiles";
 }) {
   const toile = useRef<HTMLCanvasElement>(null);
   const cadre = useRef<HTMLDivElement>(null);
@@ -365,7 +368,7 @@ export function Teodor({
       const s = (W / MARGE / 200) * echelle;
       ctx.setTransform(s, 0, 0, s, W / 2 - CENTRE[0] * s, W / 2 - CENTRE[1] * s);
       ctx.lineCap = "round";
-      ctx.lineJoin = "round";
+      ctx.lineJoin = coins === "ronds" ? "round" : "miter";
 
       // ===== 1. le logo se dessine ; puis ses points coulent en gouttes et se relient =====
       const bleu = couleur.map(Math.round);
@@ -416,7 +419,7 @@ export function Teodor({
           CORPS.forEach((i) => {
             const P = ETOILES[i]!;
             const demi = ctx.lineWidth / 2;
-            const r = Math.max(demi, 4 - (4 - RL) * pEpais);
+            const r = coins === "etoiles" ? 4 : Math.max(demi, 4 - (4 - RL) * pEpais);
             ctx.fillStyle = pBleu > 0 ? teinteA(P[1]) : "#fff";
             ctx.beginPath();
             ctx.arc(P[0], P[1], r, 0, Math.PI * 2);
@@ -599,7 +602,7 @@ export function Teodor({
         visageR.y += visageR.vy * h;
       }
       const pts: V[] = ressorts.map((r) => [r.x, r.y]);
-      let tour = contour(pts, 12);
+      let tour = contour(pts, coins === "ronds" ? 12 : 0);
       if (pForme < 1) {
         // les coins s'arrondissent doucement
         const k = ease(pForme);
@@ -687,6 +690,16 @@ export function Teodor({
         ctx.fill();
         ctx.globalAlpha = 1;
       });
+
+      // les points du logo gardés aux coins (variante « etoiles »)
+      if (coins === "etoiles" && tv >= 0 && pForme > 0) {
+        ctx.fillStyle = couleurCorps;
+        pts.forEach(([x, y]) => {
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
 
       // ===== le visage =====
       if (pVisage > 0) {
@@ -832,7 +845,7 @@ export function Teodor({
       z.removeEventListener("touchend", toucheFin);
       z.removeEventListener("touchcancel", toucheFin);
     };
-  }, [ouverture]);
+  }, [ouverture, coins]);
 
   return (
     <div ref={cadre} className={["teodor", className].filter(Boolean).join(" ")}>
