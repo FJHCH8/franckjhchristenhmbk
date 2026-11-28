@@ -54,7 +54,7 @@ export function Page404() {
           <i />
           <i />
           <i />
-          <span>teodor — zsh</span>
+          <span>franckjhchristen.com</span>
         </div>
         {lignes.map((l, i) => (
           <p key={i} className={i === 1 ? "err" : undefined}>

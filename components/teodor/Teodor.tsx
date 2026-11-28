@@ -126,12 +126,12 @@ export function Teodor({
   useEffect(() => {
     const c = toile.current;
     const z = cadre.current;
-    const ctx = c?.getContext("2d", { desynchronized: true });
+    const ctx = c?.getContext("2d");
     if (!c || !z || !ctx) return;
     const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let dpr = 1;
     const mesure = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 3);
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       c.width = Math.round(c.clientWidth * dpr);
       c.height = Math.round(c.clientWidth * dpr);
     };
@@ -315,25 +315,25 @@ export function Teodor({
       avant = now;
       const t = (now - debut) / 1000;
       const humeur = humeurActuelle.current;
-      if (tDefait === -1 && t > 2.4 && (charge || t > 6)) tDefait = t;
+      if (tDefait === -1 && t > 1.85 && (charge || t > 6)) tDefait = t;
       const tv = tDefait === -1 ? -1 : t - tDefait; // temps depuis le début de la transformation
       // la ligne du logo glisse comme un serpent : sa queue quitte le sommet et le visage,
       // sa tête remonte de la dernière étoile jusqu'au sommet puis redescend à gauche : le tour est fermé
       // 1. le serpent (le croquis de Franck) : la ligne glisse et ferme le tour
-      const pSerpent = tv < 0 ? 0 : ease(clamp(tv / 1.5));
+      const pSerpent = tv < 0 ? 0 : ease(clamp(tv / 1.4));
       // 2. le tour devient bleu, en vague, étoile après étoile
-      const pBleu = clamp((tv - 1.3) / 0.5);
+      const pBleu = clamp((tv - 0.5) / 0.8); // le bleu coule pendant que le tour se ferme
       // 3. il se déforme pour prendre la forme de Teodor (coins arrondis, étirement élastique)
-      const pForme = clamp((tv - 1.8) / 0.55);
+      const pForme = clamp((tv - 1.3) / 0.6);
       const pRelie = pForme > 0 ? 1 : 0;
-      const pCouleur = clamp((tv - 2.0) / 0.5); // 4. il se remplit de bleu
-      const pVisage = clamp((tv - 2.25) / 0.85); // les étoiles du visage s'étirent en yeux et en bouche // les étoiles du visage deviennent les yeux et la bouche
+      const pCouleur = clamp((tv - 1.5) / 0.65); // 4. il se remplit de bleu
+      const pVisage = clamp((tv - 1.8) / 0.85); // les étoiles du visage s'étirent en yeux et en bouche // les étoiles du visage deviennent les yeux et la bouche
       // 5. il se réveille : il s'étire en baillant, les yeux fermés, puis se détend et ouvre les yeux
       // l'étirement en trois temps : il monte lentement, tient un instant (avec un petit frisson d'effort), puis se relâche
       const etirementReveil = 0;
       const enReveil = false;
-      const vivant = tv >= 3.1;
-      const vie = vivant ? tv - 3.1 : -1; // temps depuis qu'il est « né »
+      const vivant = tv >= 2.65;
+      const vie = vivant ? tv - 2.65 : -1; // temps depuis qu'il est « né »
       if (vie >= 0.35 && !annonce) {
         annonce = true;
         pret.current?.();
@@ -344,7 +344,7 @@ export function Teodor({
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, W, W);
       // il grandit en se formant, d'un seul mouvement
-      echelle = 0.66 + 0.34 * ease(clamp(tv / 2.4));
+      echelle = 0.66 + 0.34 * doux(clamp(tv / 2.2));
       const s = (W / MARGE / 200) * echelle;
       ctx.setTransform(s, 0, 0, s, W / 2 - CENTRE[0] * s, W / 2 - CENTRE[1] * s);
       ctx.lineCap = "round";
