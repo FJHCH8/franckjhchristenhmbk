@@ -6,7 +6,7 @@
  * de la nouveauté. Un grand numéro fin en haut, le texte en bas, une ligne de progression.
  */
 import { useEffect, useRef, useState } from "react";
-import { useTraduire } from "@/components/Locale";
+import { useLocale, useTraduire, type LocaleName } from "@/components/Locale";
 import { Teodor, type Humeur } from "./Teodor";
 
 const NOUVEAUTES: { tag: string; titre: string; texte: string; couleur: number[]; humeur: Humeur }[] = [
@@ -19,8 +19,17 @@ const NOUVEAUTES: { tag: string; titre: string; texte: string; couleur: number[]
 
 const rgb = (c: number[], a = 1) => `rgba(${c.join(",")},${a})`;
 
-export function Nouveautes({ ouvert, fermer }: { ouvert: boolean; fermer: () => void }) {
+/** Les langues dans lesquelles on peut lire les explications. */
+const LANGUES: { code: LocaleName; nom: string }[] = [
+  { code: "de", nom: "DE" },
+  { code: "fr", nom: "FR" },
+  { code: "sv", nom: "SV" },
+  { code: "br", nom: "BR" },
+];
+
+export function Nouveautes({ ouvert, fermer, origine }: { ouvert: boolean; fermer: () => void; origine?: { x: number; y: number } }) {
   const t = useTraduire();
+  const { locale, setLocale } = useLocale();
   const [i, setI] = useState(0);
   const piste = useRef<HTMLDivElement>(null);
   const n = NOUVEAUTES[i]!;
@@ -54,11 +63,24 @@ export function Nouveautes({ ouvert, fermer }: { ouvert: boolean; fermer: () => 
   }, [ouvert, i, fermer]);
 
   return (
-    <div className={`nv${ouvert ? " est-ouvert" : ""}`} aria-hidden={!ouvert} role="dialog" aria-label={t("Nouveautés")} style={{ ["--c" as string]: rgb(n.couleur) }}>
+    <div
+      className={`nv${ouvert ? " est-ouvert" : ""}`}
+      aria-hidden={!ouvert}
+      role="dialog"
+      aria-label={t("Nouveautés")}
+      style={{ ["--c" as string]: rgb(n.couleur), ["--ox" as string]: `${origine?.x ?? 50}px`, ["--oy" as string]: `${origine?.y ?? 600}px` }}
+    >
       <div className="nv-fond" style={{ background: `radial-gradient(70% 42% at 50% 40%, ${rgb(n.couleur, 0.28)}, transparent 70%)` }} />
       <header className="nv-haut">
         <div className="nv-numero" key={i}>
           {String(i + 1).padStart(2, "0")}
+        </div>
+        <div className="nv-langues" role="group" aria-label={t("Langue")} translate="no">
+          {LANGUES.map((l) => (
+            <button key={l.code} type="button" className={locale === l.code ? "on" : undefined} onClick={() => setLocale(l.code)} aria-pressed={locale === l.code}>
+              {l.nom}
+            </button>
+          ))}
         </div>
         <button type="button" className="nv-fermer" onClick={fermer} aria-label={t("Fermer")}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
