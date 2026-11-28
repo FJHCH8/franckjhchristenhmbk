@@ -123,12 +123,12 @@ export function Teodor({
   useEffect(() => {
     const c = toile.current;
     const z = cadre.current;
-    const ctx = c?.getContext("2d");
+    const ctx = c?.getContext("2d", { desynchronized: true });
     if (!c || !z || !ctx) return;
     const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let dpr = 1;
     const mesure = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, c.clientWidth > 600 ? 1.25 : 1.6);
+      dpr = Math.min(window.devicePixelRatio || 1, c.clientWidth > 600 ? 1.1 : 1.3);
       c.width = Math.round(c.clientWidth * dpr);
       c.height = Math.round(c.clientWidth * dpr);
     };
@@ -362,17 +362,23 @@ export function Teodor({
           const d0 = clamp((queue - parcouru) / L);
           const d1 = clamp((tete - parcouru) / L);
           // découpé en petits morceaux pour que la couleur avance le long du trait
-          const n = Math.max(1, Math.ceil(((d1 - d0) * L) / 4));
+          const n = pBleu > 0 && pBleu < 1 ? Math.max(1, Math.ceil(((d1 - d0) * L) / 4)) : 1;
+          let teinteEnCours = -1;
           for (let m = 0; m < n && d1 > d0; m++) {
             const u0 = d0 + ((d1 - d0) * m) / n;
             const u1 = d0 + ((d1 - d0) * (m + 1)) / n;
             const pos = (parcouru + u1 * L - queue) / Math.max(1, tete - queue);
-            ctx.strokeStyle = mix(BLANC, bleu, vague(pos));
-            ctx.beginPath();
-            ctx.moveTo(a[0] + (b[0] - a[0]) * u0, a[1] + (b[1] - a[1]) * u0);
+            const q = pBleu <= 0 ? 0 : Math.round(vague(pos) * 24) / 24; // 25 nuances suffisent
+            if (q !== teinteEnCours) {
+              if (teinteEnCours >= 0) ctx.stroke();
+              teinteEnCours = q;
+              ctx.strokeStyle = mix(BLANC, bleu, q);
+              ctx.beginPath();
+              ctx.moveTo(a[0] + (b[0] - a[0]) * u0, a[1] + (b[1] - a[1]) * u0);
+            }
             ctx.lineTo(a[0] + (b[0] - a[0]) * u1, a[1] + (b[1] - a[1]) * u1);
-            ctx.stroke();
           }
+          if (teinteEnCours >= 0) ctx.stroke();
           parcouru += L;
         }
       }
