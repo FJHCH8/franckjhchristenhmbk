@@ -608,11 +608,11 @@ export function Teodor({
       };
 
       // le halo : un dégradé CSS derrière la toile ; on ne touche au style que quand ça change
-      const haloCle = `${teinte.join(",")}|${Math.round(doux(pCouleur) * 60)}`;
+      const haloCle = `${teinte.join(",")}|${pCouleur > 0 ? 1 : 0}`;
       if (haloCle !== haloAvant && halo.current) {
         haloAvant = haloCle;
         halo.current.style.setProperty("--halo", teinte.join(","));
-        halo.current.style.opacity = String(doux(pCouleur));
+        halo.current.style.opacity = pCouleur > 0 ? "1" : "0";
       }
 
       // le reflet sur un sol brillant : Teodor à l'envers, qui s'efface en s'éloignant du sol.
