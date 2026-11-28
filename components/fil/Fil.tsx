@@ -6,6 +6,7 @@
  * à travers tout le site. En faisant défiler, on la tire ; chaque étoile qu'elle atteint
  * s'allume et ouvre un chapitre. À la fin, le fil se referme et Teodor apparaît.
  */
+import Lenis from "lenis";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { Teodor } from "@/components/teodor/Teodor";
@@ -13,11 +14,11 @@ import "@/components/teodor/teodor.css";
 import "./fil.css";
 
 const CHAPITRES = [
-  { n: "I", domaine: "Histoire", question: "Pourquoi les empires tombent-ils ?", texte: "Rome, Byzance, les Mayas : aucun n’a disparu d’un coup. Ils se sont défaits, fil après fil.", cote: "droite" },
-  { n: "II", domaine: "Philosophie", question: "Qu’est-ce qu’une vie bonne ?", texte: "Aristote répond le bonheur, Épicure le plaisir calme, Spinoza la joie. Trois réponses, un même fil.", cote: "gauche" },
-  { n: "III", domaine: "Sociologie", question: "Pourquoi obéit-on ?", texte: "La force, la tradition, le charisme : Max Weber a trouvé trois raisons. Nous les vivons chaque jour.", cote: "droite" },
-  { n: "IV", domaine: "Linguistique", question: "Les mots pensent-ils pour nous ?", texte: "Chaque langue découpe le monde à sa façon. Changer de langue, c’est un peu changer de monde.", cote: "gauche" },
-  { n: "V", domaine: "Et tout le reste", question: "Où mène le fil ?", texte: "Des arts aux sciences, tout est lié. Le polymathe est celui qui tire le fil jusqu’au bout.", cote: "droite" },
+  { n: "I", domaine: "Histoire", question: "Pourquoi les empires tombent-ils ?", fait: "L’Empire romain d’Orient a survécu mille ans à celui d’Occident.", texte: "Rome, Byzance, les Mayas : aucun n’a disparu d’un coup. Ils se sont défaits, fil après fil.", cote: "droite" },
+  { n: "II", domaine: "Philosophie", question: "Qu’est-ce qu’une vie bonne ?", fait: "Pour Épicure, il suffisait d’un jardin, d’amis et de pain.", texte: "Aristote répond le bonheur, Épicure le plaisir calme, Spinoza la joie. Trois réponses, un même fil.", cote: "gauche" },
+  { n: "III", domaine: "Sociologie", question: "Pourquoi obéit-on ?", fait: "On obéit plus souvent à l’habitude qu’à la peur.", texte: "La force, la tradition, le charisme : Max Weber a trouvé trois raisons. Nous les vivons chaque jour.", cote: "droite" },
+  { n: "IV", domaine: "Linguistique", question: "Les mots pensent-ils pour nous ?", fait: "Le guugu yimithirr n’a pas de « gauche » ni de « droite » : seulement les points cardinaux.", texte: "Chaque langue découpe le monde à sa façon. Changer de langue, c’est un peu changer de monde.", cote: "gauche" },
+  { n: "V", domaine: "Et tout le reste", question: "Où mène le fil ?", fait: "Léonard de Vinci peignait, disséquait, inventait. Tout à la fois.", texte: "Des arts aux sciences, tout est lié. Le polymathe est celui qui tire le fil jusqu’au bout.", cote: "droite" },
 ];
 
 export function Fil() {
@@ -30,6 +31,24 @@ export function Fil() {
   const [taille, setTaille] = useState({ w: 390, h: 4000 });
   const [allumes, setAllumes] = useState(0);
   const [fin, setFin] = useState(false);
+
+  // 0. un défilement soyeux (Lenis), et rien d'autre ne bouge sur la page
+  useEffect(() => {
+    document.documentElement.classList.remove("intro-joue");
+    document.querySelector(".intro")?.remove();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
+    let f = 0;
+    const boucle = (t: number) => {
+      lenis.raf(t);
+      f = requestAnimationFrame(boucle);
+    };
+    f = requestAnimationFrame(boucle);
+    return () => {
+      cancelAnimationFrame(f);
+      lenis.destroy();
+    };
+  }, []);
 
   // 1. le chemin du fil passe par toutes les étoiles (les repères dans la page)
   useEffect(() => {
@@ -93,6 +112,7 @@ export function Fil() {
       if (lueur.current) lueur.current.style.strokeDashoffset = String(1 - actuel);
       // la comète : un éclat de lumière qui ne vit que juste derrière la tête
       if (comete.current) comete.current.style.strokeDashoffset = String(-(actuel - 0.05));
+      r.style.setProperty("--defile", String(window.scrollY));
       // les grands chiffres glissent plus lentement que la page (profondeur)
       r.querySelectorAll<HTMLElement>(".fil-chiffre").forEach((el) => {
         const b = el.parentElement!.getBoundingClientRect();
@@ -109,8 +129,20 @@ export function Fil() {
     return () => cancelAnimationFrame(frame);
   }, [d]);
 
+  const total = CHAPITRES.length;
+  const vus = Math.max(0, Math.min(total, allumes - 1));
   return (
     <main className="fil" ref={racine}>
+      <nav className={`fil-carte${allumes > 1 ? " on" : ""}`} aria-label="Progression">
+        {CHAPITRES.map((c, i) => (
+          <i key={c.n} className={i < vus ? "on" : undefined} title={c.domaine} />
+        ))}
+        <span>
+          {fin ? "✦" : `${String(vus).padStart(2, "0")} / ${String(total).padStart(2, "0")}`}
+        </span>
+      </nav>
+      <div className="fil-ciel fil-ciel-a" aria-hidden="true" />
+      <div className="fil-ciel fil-ciel-b" aria-hidden="true" />
       <svg className="fil-svg" width={taille.w} height={taille.h} viewBox={`0 0 ${taille.w} ${taille.h}`} aria-hidden="true">
         <defs>
           <radialGradient id="fil-tete">
@@ -161,6 +193,10 @@ export function Fil() {
               ))}
             </h2>
             <p>{c.texte}</p>
+            <p className="fil-fait">
+              <span>✦ LE SAVAIS-TU ?</span>
+              {c.fait}
+            </p>
           </div>
         </section>
       ))}
@@ -169,7 +205,10 @@ export function Fil() {
         <i data-noeud className="fil-repere fil-repere-fin" />
         <div className="fil-teodor">{fin ? <Teodor humeur="joie" ouverture={false} /> : null}</div>
         <h2>Le fil mène à Teodor.</h2>
-        <p>Il t’accompagnera partout dans le site.</p>
+        <p>Tu as allumé les {total} étoiles. Il t’accompagnera partout dans le site.</p>
+        <button type="button" className="fil-encore" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+          Retirer le fil ↑
+        </button>
       </section>
     </main>
   );
