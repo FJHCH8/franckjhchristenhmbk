@@ -326,13 +326,10 @@ export function Teodor({
       const pVisage = clamp((tv - 2.45) / 0.7); // les étoiles du visage s'étirent en yeux et en bouche // les étoiles du visage deviennent les yeux et la bouche
       // 5. il se réveille : il s'étire en baillant, les yeux fermés, puis se détend et ouvre les yeux
       // l'étirement en trois temps : il monte lentement, tient un instant (avec un petit frisson d'effort), puis se relâche
-      const monte = ease(clamp((tv - 3.05) / 1.0));
-      const relache = ease(clamp((tv - 4.45) / 0.9));
-      const etirementReveil = monte * (1 - relache);
-      const pYeux = clamp((tv - 4.75) / 0.55);
-      const enReveil = tv >= 3.0 && tv < 5.3;
-      const vivant = tv >= 5.3;
-      const vie = vivant ? tv - 5.3 : -1; // temps depuis qu'il est « né »
+      const etirementReveil = 0;
+      const enReveil = false;
+      const vivant = tv >= 3.15;
+      const vie = vivant ? tv - 3.15 : -1; // temps depuis qu'il est « né »
       if (vie >= 0.35 && !annonce) {
         annonce = true;
         pret.current?.();
@@ -503,8 +500,7 @@ export function Teodor({
         const inspire = 0.028 * souffle;
         let x = CENTRE[0] + (p[0] - CENTRE[0]) * (1 - inspire * 0.45) + 0.6 * Math.sin(t * 1.7 + k * 1.3);
         // le réveil : un long étirement vers le haut, puis il se relâche (une seule courbe douce, sans rebond)
-        const tient = tv > 4.0 && tv < 4.6 ? 0.012 * Math.sin(t * 38) : 0;
-        const etirement = etirementReveil + tient;
+        const etirement = etirementReveil;
         const haut0 = clamp((SOL - p[1]) / 160);
         let y = SOL + (p[1] - SOL) * (1 + inspire + 0.14 * etirement);
         x = CENTRE[0] + (x - CENTRE[0]) * (1 - 0.07 * etirement) + 5 * etirement * haut0;
@@ -661,7 +657,7 @@ export function Teodor({
           [ECART / 2, -1],
         ];
         // fermeture totale de l'œil : clignement, sursaut
-        const ferme = clamp(Math.max(paupiere, e.aie, tv >= 3.1 && tv < 5.3 ? ease(clamp((tv - 3.1) / 0.15)) * (1 - ease(pYeux)) : 0));
+        const ferme = clamp(Math.max(paupiere, e.aie, 0));
         yeux.forEach(([ox0, cote]) => {
           // depuis l'étoile (plus près du centre) jusqu'à la place de l'œil
           const ox = (ox0 / VISAGE) * (1 - m) + ox0 * m;
