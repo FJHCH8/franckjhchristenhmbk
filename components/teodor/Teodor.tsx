@@ -780,24 +780,26 @@ export function Teodor({
           ctx.lineTo(-9, haut + pente * cote);
           ctx.closePath();
           ctx.clip();
+          // sourire des yeux : la joue remonte et ne laisse qu'un croissant (on découpe l'œil,
+          // on ne peint plus par-dessus : ça marche sur n'importe quel fond, même la lave)
+          if (e.heureux > 0.01) {
+            ctx.beginPath();
+            ctx.rect(-12, -12, 24, 26);
+            ctx.ellipse(0, ry * (2.25 - 1.75 * e.heureux), rx * 1.5, ry * 1.25, 0, 0, Math.PI * 2);
+            ctx.clip("evenodd");
+          }
           ctx.fillStyle = encre;
           ctx.beginPath();
           ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
           ctx.fill();
           // la pupille brillante bouge avec le regard (elle apparaît à la fin de l'étirement)
-          ctx.fillStyle = couleurCorps;
+          ctx.fillStyle = lave ? "rgba(255,225,190,.9)" : couleurCorps;
           ctx.beginPath();
           ctx.arc(-1.1 + regardX * 0.9, -1.6 + regardY * 0.8, (1 + 0.4 * e.grand + 0.3 * e.espoir) * metro(clamp((k - 0.55) / 0.45)), 0, Math.PI * 2);
           ctx.fill();
           if (e.espoir > 0.3) {
             ctx.beginPath();
             ctx.arc(1.2 + regardX * 0.9, 1.2 + regardY * 0.8, 0.5 * e.espoir, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          // sourire des yeux : la joue (couleur du corps) remonte et ne laisse qu'un croissant
-          if (e.heureux > 0.01) {
-            ctx.beginPath();
-            ctx.ellipse(0, ry * (2.25 - 1.75 * e.heureux), rx * 1.5, ry * 1.25, 0, 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.restore();

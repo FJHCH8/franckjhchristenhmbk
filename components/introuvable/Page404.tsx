@@ -2,7 +2,7 @@
 
 /**
  * La page 404 : la même ouverture que le site (le logo et l'anneau PS2), puis le logo
- * devient Teodor, curieux et méfiant. Le terminal en verre tape l'adresse introuvable.
+ * devient Teodor (le même que sur la maintenance, en lave). Le terminal en verre tape l'adresse introuvable.
  * Les textes suivent la langue du visiteur (l'allemand par défaut).
  */
 import Link from "next/link";
@@ -69,7 +69,7 @@ export function Page404() {
           </p>
         ))}
       </div>
-      <Teodor humeur="curieux" teinte={LAVE} lave onPret={() => setPret(true)} />
+      <Teodor humeur="joie" teinte={LAVE} lave onPret={() => setPret(true)} />
       <div className="teo-texte">
         <small className="teo-bas" style={{ marginTop: 0 }}>{t("Erreur étrange")}</small>
         <h1>{t("Cette page n’existe pas.")}</h1>
