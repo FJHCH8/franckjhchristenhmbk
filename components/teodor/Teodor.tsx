@@ -480,10 +480,15 @@ export function Teodor({
       } else if (!vivant || reveil) Object.assign(cible, { sourire: reveil ? 0.35 : 0.2, bouche: 0, heureux: 0, triste: 0, grand: 0, rose: 0, frisson: 0, regard: 0, mefiance: 0, penche: 0 });
       (Object.keys(cible) as (keyof typeof cible)[]).forEach((k) => {
         // raideur : vite pour le sursaut, lent pour le câlin, naturel pour le reste
-        const raid = k === "aie" ? 520 : k === "regard" ? 160 : k === "calin" ? 45 : k === "rose" ? 30 : k === "penche" ? 40 : 90;
-        const v = (vit[k] ?? 0) + ((cible[k] - e[k]) * raid - 2 * Math.sqrt(raid) * (vit[k] ?? 0)) * dt;
+        const raid = k === "aie" ? 520 : k === "regard" ? 160 : k === "calin" ? 45 : k === "rose" ? 30 : k === "penche" ? 40 : 70;
+        const n = Math.max(1, Math.ceil(dt / (1 / 240)));
+        const h = dt / n;
+        let v = vit[k] ?? 0;
+        for (let m = 0; m < n; m++) {
+          v += ((cible[k] - e[k]) * raid - 2 * Math.sqrt(raid) * v) * h;
+          e[k] += v * h;
+        }
         vit[k] = v;
-        e[k] += v * dt;
       });
       // quand l'humeur change, il cligne (comme nous)
       const etat = (fache ? 3 : aie ? 4 : content ? 2 : fete ? 1 : 0) * 10 + ["joie", "curieux", "non", "pensif", "surpris"].indexOf(humeur);
@@ -544,8 +549,8 @@ export function Teodor({
         saccadeY = (Math.random() - 0.5) * 0.5;
       }
       // les yeux vont vite vers leur cible (comme de vrais yeux), le reste suit plus lentement
-      regardX = vers(regardX, lx + e.regard * 1.3 + non * 1.8 + saccadeX * (vise ? 0.3 : 1) - elan * 1.2, dt, 14);
-      regardY = vers(regardY, ly + saccadeY * (vise ? 0.3 : 1), dt, 14);
+      regardX = vers(regardX, lx + e.regard * 1.3 + non * 1.8 + saccadeX * (vise ? 0.3 : 1) - elan * 1.2, dt, 11);
+      regardY = vers(regardY, ly + saccadeY * (vise ? 0.3 : 1), dt, 11);
 
       // le petit saut de joie (deux fois)
       const saut = 0;
@@ -838,12 +843,14 @@ export function Teodor({
         const courbe = e.sourire * 4.2 * ease(clamp((k - 0.35) / 0.65));
         const ouv = clamp(e.bouche, 0, 1.2) * 5.5 * m;
         const bout = my - courbe * 0.25;
+        // vers le bas quand il sourit ou s'étonne, vers le haut quand il fait la moue : un passage doux entre les deux
+        const sensOuverture = -0.8 + 1.8 * doux(clamp((e.sourire + 0.6) / 0.45));
         const epais = 2 * R0 + (3.1 - 2 * R0) * ease(clamp(k * 1.2));
         const bouche = () => {
           ctx.beginPath();
           ctx.moveTo(mx - mw / 2, bout);
           ctx.quadraticCurveTo(mx + e.mefiance * 1.6, my + courbe, mx + mw / 2, bout - e.mefiance * 0.8); // une moue en coin quand il se méfie
-          ctx.quadraticCurveTo(mx + e.mefiance * 1.6, my + courbe + (e.sourire >= 0 ? ouv : -ouv * 0.8), mx - mw / 2, bout);
+          ctx.quadraticCurveTo(mx + e.mefiance * 1.6, my + courbe + ouv * sensOuverture, mx - mw / 2, bout);
         };
         ctx.strokeStyle = encre;
         ctx.fillStyle = encre;
