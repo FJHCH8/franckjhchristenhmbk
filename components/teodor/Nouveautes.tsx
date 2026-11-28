@@ -26,9 +26,15 @@ export function Nouveautes({ ouvert, fermer }: { ouvert: boolean; fermer: () => 
   const n = NOUVEAUTES[i]!;
 
   // la carte visible = celle qui est au centre de la piste
+  const dernier = useRef({ x: 0, t: 0 });
   const surDefile = () => {
     const p = piste.current;
     if (!p) return;
+    // la vitesse du glissement donne de l'élan à Teodor (il se penche, puis revient)
+    const n0 = performance.now();
+    const v = (p.scrollLeft - dernier.current.x) / Math.max(8, n0 - dernier.current.t);
+    dernier.current = { x: p.scrollLeft, t: n0 };
+    window.dispatchEvent(new CustomEvent("teodor-elan", { detail: Math.max(-1, Math.min(1, v / 2.5)) }));
     const k = Math.round(p.scrollLeft / p.clientWidth);
     if (k !== i && k >= 0 && k < NOUVEAUTES.length) setI(k);
   };

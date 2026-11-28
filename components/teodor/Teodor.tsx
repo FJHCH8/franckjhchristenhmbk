@@ -167,6 +167,15 @@ export function Teodor({
     let regardX = 0;
     let regardY = 0;
     let espoirVers: V | null = null;
+    // l'élan : quand on fait glisser les cartes, il se penche dans le sens du mouvement
+    let elanCible = 0;
+    let elan = 0;
+    // de petits mouvements d'yeux (saccades), comme un vrai regard
+    let saccadeX = 0;
+    let saccadeY = 0;
+    let prochaineSaccade = 0;
+    // de temps en temps, un petit sautillement de bonne humeur
+    let prochainSautillement = 6;
 
     // ---- le toucher ----
     let appui: { x: number; y: number; t: number; dist: number; px: number; py: number } | null = null;
@@ -286,6 +295,10 @@ export function Teodor({
     window.addEventListener("pointermove", regarde, { passive: true });
     window.addEventListener("pointerdown", regarde, { passive: true });
     window.addEventListener("teodor-espoir", espoir);
+    const surElan = (ev: Event) => {
+      elanCible = clamp((ev as CustomEvent<number>).detail ?? 0, -1, 1);
+    };
+    window.addEventListener("teodor-elan", surElan);
 
     let avant = debut;
     const couleur = [...teinteVoulue.current];
@@ -405,8 +418,18 @@ export function Teodor({
       const etat = (fache ? 3 : aie ? 4 : content ? 2 : fete ? 1 : 0) * 10 + ["joie", "curieux", "non", "pensif", "surpris"].indexOf(humeur);
       if (etat !== etatAvant) {
         if (etatAvant >= 0 && clignement > 0.25) clignement = 0.12;
+        // il réagit avec tout le corps : la pointe s'élance, la base se tasse un peu
+        if (etatAvant >= 0 && vivant && ressorts) {
+          ressorts.forEach((r, k) => {
+            r.vy += k === 0 ? -95 : 18;
+          });
+          visageR.vy -= 45;
+        }
         etatAvant = etat;
       }
+      // l'élan des cartes retombe doucement
+      elanCible *= Math.exp(-dt * 5);
+      elan = vers(elan, elanCible, dt, 10);
       // le clignement : la paupière tombe vite (70 ms), reste un instant, remonte plus lentement
       clignement -= dt;
       if (clignement < 0 && clin < 0) {
@@ -444,8 +467,25 @@ export function Teodor({
         lx = ((dx * Math.cos(-ANGLE) - dy * Math.sin(-ANGLE)) / d) * 1.6 * f;
         ly = ((dx * Math.sin(-ANGLE) + dy * Math.cos(-ANGLE)) / d) * 1.3 * f;
       }
-      regardX = vers(regardX, lx + e.regard * 1.3 + non * 1.8, dt, 9);
-      regardY = vers(regardY, ly, dt, 9);
+      if (now > prochaineSaccade) {
+        prochaineSaccade = now + 500 + Math.random() * 1500;
+        saccadeX = (Math.random() - 0.5) * 0.7;
+        saccadeY = (Math.random() - 0.5) * 0.5;
+      }
+      // les yeux vont vite vers leur cible (comme de vrais yeux), le reste suit plus lentement
+      regardX = vers(regardX, lx + e.regard * 1.3 + non * 1.8 + saccadeX * (vise ? 0.3 : 1) - elan * 1.2, dt, 14);
+      regardY = vers(regardY, ly + saccadeY * (vise ? 0.3 : 1), dt, 14);
+
+      // un petit sautillement de bonne humeur de temps en temps (les ressorts font le rebond)
+      if (vivant && ressorts && vie > prochainSautillement) {
+        prochainSautillement = vie + 7 + Math.random() * 6;
+        if ((humeur === "joie" || humeur === "surpris") && !fache && !content) {
+          ressorts.forEach((r, k) => {
+            r.vy -= k === 0 ? 150 : 120;
+          });
+          visageR.vy -= 150;
+        }
+      }
 
       // le petit saut de joie (deux fois)
       const saut = fete ? -6 * Math.abs(Math.sin((vie - 0.5) * Math.PI * 2.5)) * clamp(1 - (vie - 0.5) / 1.6) : 0;
@@ -461,6 +501,11 @@ export function Teodor({
         x += e.frisson * 0.9 * tremble(k);
         y += e.frisson * 0.6 * tremble(k + 4) + saut;
         if (k === 0) x += e.penche * 4.5 + non * 6; // la pointe suit la tête
+        // il se penche légèrement vers le doigt qu'il regarde, et dans le sens des cartes qu'on fait glisser
+        const haut = clamp((SOL - p[1]) / 160);
+        if (vise && vivant) x += clamp((vise[0] - CENTRE[0]) / 120, -1, 1) * 3.2 * haut;
+        x -= elan * 14 * haut;
+        y += Math.abs(elan) * 3 * haut;
         // le câlin : il se penche et ses coins viennent entourer le doigt
         if (e.calin > 0.001) {
           const dx = calinX - x;
@@ -698,6 +743,7 @@ export function Teodor({
       window.removeEventListener("pointermove", regarde);
       window.removeEventListener("pointerdown", regarde);
       window.removeEventListener("teodor-espoir", espoir);
+      window.removeEventListener("teodor-elan", surElan);
       z.removeEventListener("pointerdown", bas);
       z.removeEventListener("pointermove", bouge);
       z.removeEventListener("pointerup", haut);
