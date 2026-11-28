@@ -35,24 +35,10 @@ const ANGLE = Math.atan2(OEIL_D[1] - OEIL_G[1], OEIL_D[0] - OEIL_G[0]);
 const ECART = Math.hypot(OEIL_D[0] - OEIL_G[0], OEIL_D[1] - OEIL_G[1]);
 const longueur = (pts: V[]) => pts.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - pts[i]![0], p[1] - pts[i]![1]), 0);
 const LONG_LOGO = longueur(ETOILES);
-/** L'ordre dans lequel la vague bleue atteint les étoiles du tour (0 → 1), en partant de l'étoile de gauche. */
-const ORDRE_BLEU: Record<number, number> = { 4: 0, 5: 0.08, 6: 0.25, 7: 0.45, 8: 0.62, 0: 0.85, 1: 1, 2: 1, 3: 1 };
-/** Le trajet de l'encre depuis le sommet jusqu'à chaque coin du tour (par le plus court des deux côtés). */
-const ARRIVEE: number[] = (() => {
-  const coins = [0, 4, 5, 6, 7, 8].map((i) => ETOILES[i]!);
-  const n = coins.length;
-  const cotes = coins.map((p, i) => Math.hypot(coins[(i + 1) % n]![0] - p[0], coins[(i + 1) % n]![1] - p[1]));
-  const total = cotes.reduce((a, b) => a + b, 0);
-  return coins.map((_, i) => {
-    void total;
-    return cotes.slice(0, i).reduce((a, b) => a + b, 0); // un seul sens : vers la gauche, puis tout le tour
-  });
-})();
-const ARRIVEE_MAX = (() => {
-  const coins = [0, 4, 5, 6, 7, 8].map((i) => ETOILES[i]!);
-  const total = coins.reduce((n, p, i) => n + Math.hypot(coins[(i + 1) % 6]![0] - p[0], coins[(i + 1) % 6]![1] - p[1]), 0);
-  return total + 20; // elle fait tout le tour et revient au sommet
-})();
+/** Le chemin du serpent (le croquis de Franck) : la ligne du logo, puis le retour au sommet et la descente vers l'étoile de gauche. */
+const SERPENT: V[] = [...ETOILES, ETOILES[0]!, ETOILES[4]!];
+const LONG_QUEUE = longueur(ETOILES.slice(0, 5)); // du sommet à l'étoile de gauche, en passant par le visage
+const LONG_RALLONGE = longueur([ETOILES[8]!, ETOILES[0]!, ETOILES[4]!]); // de la dernière étoile au sommet, puis à gauche
 const CENTRE: V = [100, 110]; // un peu bas dans le cadre, pour laisser la place au reflet
 const SOL = 184; // la ligne du sol, pour l'ombre et l'ancrage de la respiration
 const MARGE = 1.4; // la toile déborde du cadre (pour le reflet) ; le halo, lui, est un dégradé CSS derrière
@@ -332,24 +318,24 @@ export function Teodor({
       // la ligne du logo glisse comme un serpent : sa queue quitte le sommet et le visage,
       // sa tête remonte de la dernière étoile jusqu'au sommet puis redescend à gauche : le tour est fermé
       // 1. le serpent (le croquis de Franck) : la ligne glisse et ferme le tour
-      // 1. la fine ligne du logo s'efface, les points restent
-      const pEfface = tv < 0 ? 0 : doux(clamp(tv / 0.35));
-      // 2. une encre liquide part du sommet, descend à gauche et fait tout le tour
-      const pLiaison = tv < 0 ? 0 : doux(clamp((tv - 0.15) / 1.25));
+      // 1. comme avant : la ligne glisse en serpent et ferme le tour
+      const pSerpent = tv < 0 ? 0 : ease(clamp(tv / 1.4));
+      // 2. puis elle s'épaissit en devenant bleue (le bleu descend depuis le haut)
+      const pEpais = doux(clamp((tv - 1.3) / 0.65));
       // 2. le tour devient bleu, en vague, étoile après étoile
       // 3. la ligne se colore depuis le haut : blanc, blanc bleuté, puis bleu
-      const pBleu = clamp((tv - 1.2) / 0.62);
+      const pBleu = clamp((tv - 1.3) / 0.65);
       // 3. il se déforme pour prendre la forme de Teodor (coins arrondis, étirement élastique)
-      const pForme = clamp((tv - 1.85) / 0.6);
+      const pForme = clamp((tv - 1.95) / 0.6);
       const pRelie = pForme > 0 ? 1 : 0;
-      const pCouleur = clamp((tv - 2.05) / 0.65); // 4. il se remplit de bleu
-      const pVisage = clamp((tv - 2.3) / 0.85); // les étoiles du visage s'étirent en yeux et en bouche // les étoiles du visage deviennent les yeux et la bouche
+      const pCouleur = clamp((tv - 2.15) / 0.65); // 4. il se remplit de bleu
+      const pVisage = clamp((tv - 2.4) / 0.85); // les étoiles du visage s'étirent en yeux et en bouche // les étoiles du visage deviennent les yeux et la bouche
       // 5. il se réveille : il s'étire en baillant, les yeux fermés, puis se détend et ouvre les yeux
       // l'étirement en trois temps : il monte lentement, tient un instant (avec un petit frisson d'effort), puis se relâche
       const etirementReveil = 0;
       const enReveil = false;
-      const vivant = tv >= 3.15;
-      const vie = vivant ? tv - 3.15 : -1; // temps depuis qu'il est « né »
+      const vivant = tv >= 3.25;
+      const vie = vivant ? tv - 3.25 : -1; // temps depuis qu'il est « né »
       if (vie >= 0.35 && !annonce) {
         annonce = true;
         pret.current?.();
@@ -378,76 +364,41 @@ export function Teodor({
         return k < 0.5 ? mix(BLANC, BLEUTE, k * 2) : mix(BLEUTE, bleu, (k - 0.5) * 2);
       };
       const vague = (u: number) => doux(clamp(pBleu * 1.8 - u * 0.8));
-      const RL = 2.4; // le rayon de la ligne épaisse
-      if (tv < 0 || pEfface < 1) {
-        // la ligne fine du logo (elle s'efface au début de la transformation)
+      const RL = 2.2; // la demi-épaisseur de la ligne une fois épaissie
+      if (pForme === 0) {
         const trace = calme ? 1 : ease(clamp((t - 0.2) / 1.6));
-        ctx.globalAlpha = 1 - pEfface;
-        ctx.strokeStyle = "#fff";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        let parcouru = 0;
-        for (let k = 0; k < ETOILES.length - 1; k++) {
-          const a = ETOILES[k]!;
-          const b = ETOILES[k + 1]!;
-          const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-          const vu = clamp((trace * LONG_LOGO - parcouru) / L);
-          parcouru += L;
-          if (vu <= 0) continue;
-          ctx.moveTo(a[0], a[1]);
-          ctx.lineTo(a[0] + (b[0] - a[0]) * vu, a[1] + (b[1] - a[1]) * vu);
-        }
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-      if (tv >= 0 && pForme === 0) {
-        // l'encre coule depuis le sommet : chaque point du tour est atteint après un trajet le long des côtés
+        const queue = pSerpent * LONG_QUEUE;
+        const tete = trace * LONG_LOGO + pSerpent * LONG_RALLONGE;
+        ctx.lineWidth = 1.8 + (2 * RL - 1.8) * pEpais;
+        // la ligne, découpée en petits morceaux regroupés par couleur (le bleu descend du haut)
         const pinceaux = new Map<string, Path2D>();
-        const goutte = (x: number, y: number, r: number) => {
-          if (r < 0.12) return;
-          const c = teinteA(y);
-          let p = pinceaux.get(c);
-          if (!p) pinceaux.set(c, (p = new Path2D()));
-          p.moveTo(x + r, y);
-          p.arc(x, y, r, 0, Math.PI * 2);
-        };
-        const avance = pLiaison * ARRIVEE_MAX; // jusqu'où l'encre est arrivée (en longueur de trajet)
-        const POINTE = 16; // la longueur de la pointe qui avance
-        // l'épaisseur selon l'avance : une pointe fine et douce, une petite perle à l'avant, puis la ligne pleine
-        const epaisseur = (arrivee: number) => {
-          const dd = avance - arrivee;
-          if (dd <= 0) return 0;
-          if (dd >= POINTE) return RL;
-          const k = dd / POINTE;
-          return RL * (Math.sqrt(k) * (1 + 0.35 * Math.sin(Math.PI * k)));
-        };
-        const nb = CORPS.length;
-        for (let k = 0; k < nb; k++) {
-          const A = ETOILES[CORPS[k]!]!;
-          const B = ETOILES[CORPS[(k + 1) % nb]!]!;
-          const L = Math.hypot(B[0] - A[0], B[1] - A[1]);
-          const aA = ARRIVEE[k]!;
-          const aB = ARRIVEE[(k + 1) % nb]!;
-          const n = Math.ceil(L / 0.9);
-          for (let m = 0; m <= n; m++) {
-            const u = m / n;
-            const arrivee = aA + u * L;
-            void aB;
-            const r = epaisseur(arrivee) * (1 + 0.05 * Math.sin(u * L * 0.5 + t * 6) * (1 - pLiaison));
-            goutte(A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, r);
+        let parcouru = 0;
+        for (let k = 0; k < SERPENT.length - 1; k++) {
+          const a = SERPENT[k]!;
+          const b = SERPENT[k + 1]!;
+          const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          const d0 = clamp((queue - parcouru) / L);
+          const d1 = clamp((tete - parcouru) / L);
+          parcouru += L;
+          if (d1 <= d0) continue;
+          const n = pBleu > 0 && pBleu < 1 ? Math.max(1, Math.ceil(((d1 - d0) * L) / 2.5)) : 1;
+          for (let m = 0; m < n; m++) {
+            const u0 = d0 + ((d1 - d0) * m) / n;
+            const u1 = d0 + ((d1 - d0) * (m + 1)) / n;
+            const x0 = a[0] + (b[0] - a[0]) * u0;
+            const y0 = a[1] + (b[1] - a[1]) * u0;
+            const x1 = a[0] + (b[0] - a[0]) * u1;
+            const y1 = a[1] + (b[1] - a[1]) * u1;
+            const c = pBleu > 0 ? teinteA((y0 + y1) / 2) : "#fff";
+            let p = pinceaux.get(c);
+            if (!p) pinceaux.set(c, (p = new Path2D()));
+            p.moveTo(x0, y0);
+            p.lineTo(x1, y1);
           }
         }
-        // les points : ils attendent l'encre, gonflent doucement quand elle les touche, puis se fondent dans la ligne
-        for (let k = 0; k < nb; k++) {
-          const P = ETOILES[CORPS[k]!]!;
-          const dd = avance - ARRIVEE[k]!;
-          const touche = doux(clamp(dd / 22));
-          const r = 4 + (RL - 4) * touche + 1.2 * Math.sin(Math.PI * touche);
-          goutte(P[0], P[1], r);
-        }
         pinceaux.forEach((p, c) => {
-          ctx.fillStyle = c;
-          ctx.fill(p);
+          ctx.strokeStyle = c;
+          ctx.stroke(p);
         });
       }
 
@@ -696,14 +647,13 @@ export function Teodor({
         const visage = i >= 1 && i <= 3;
         // les étoiles du tour fondent dans le corps, celles du visage deviennent les yeux et la bouche
         if (visage && pVisage > 0) return;
-        if (!visage && tv >= 0) return; // les gouttes s'en occupent
-        const fond = visage ? 0 : doux(clamp(pForme * 1.7 - (ORDRE_BLEU[i] ?? 0) * 0.7));
-        const v = tv < 0 ? 0 : vague(ORDRE_BLEU[i] ?? 1);
+        const fond = visage ? 0 : pEpais;
+        const v = 0;
         const bat = visage ? 1 : 1 + 0.45 * Math.sin(Math.PI * v); // elle bat quand la vague la traverse
         const r = 4 * apparu * (1 - 0.6 * fond) * bat;
         if (r <= 0.05 || fond >= 1) return;
         ctx.globalAlpha = 1 - fond;
-        ctx.fillStyle = visage ? "#fff" : mix(BLANC, teinte, v);
+        ctx.fillStyle = visage || pBleu <= 0 ? "#fff" : teinteA(p[1]);
         ctx.beginPath();
         ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
         ctx.fill();
