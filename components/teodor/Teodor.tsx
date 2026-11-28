@@ -325,11 +325,14 @@ export function Teodor({
       const pCouleur = clamp((tv - 2.2) / 0.6); // 4. il se remplit de bleu
       const pVisage = clamp((tv - 2.45) / 0.7); // les étoiles du visage s'étirent en yeux et en bouche // les étoiles du visage deviennent les yeux et la bouche
       // 5. il se réveille : il s'étire en baillant, les yeux fermés, puis se détend et ouvre les yeux
-      const pEtire = clamp((tv - 3.05) / 1.15);
-      const pYeux = clamp((tv - 4.05) / 0.45);
-      const enReveil = tv >= 3.0 && tv < 4.5;
-      const vivant = tv >= 4.5;
-      const vie = vivant ? tv - 4.5 : -1; // temps depuis qu'il est « né »
+      // l'étirement en trois temps : il monte lentement, tient un instant (avec un petit frisson d'effort), puis se relâche
+      const monte = ease(clamp((tv - 3.05) / 1.0));
+      const relache = ease(clamp((tv - 4.45) / 0.9));
+      const etirementReveil = monte * (1 - relache);
+      const pYeux = clamp((tv - 4.75) / 0.55);
+      const enReveil = tv >= 3.0 && tv < 5.3;
+      const vivant = tv >= 5.3;
+      const vie = vivant ? tv - 5.3 : -1; // temps depuis qu'il est « né »
       if (vie >= 0.35 && !annonce) {
         annonce = true;
         pret.current?.();
@@ -417,7 +420,7 @@ export function Teodor({
       if (fache) Object.assign(cible, { sourire: -0.45, bouche: 0, heureux: 0, triste: 0, grand: 0, rose: 0, frisson: 0, regard: 1.1, calin: 0, fache: 1, espoir: 0, mefiance: 0, penche: 0 });
       if (aie) Object.assign(cible, { aie: 1, sourire: -0.6, bouche: 0.3 });
       if (enReveil) {
-        const baille = Math.sin(Math.PI * clamp((tv - 3.05) / 1.1));
+        const baille = Math.sin(Math.PI * clamp((tv - 3.15) / 1.55));
         Object.assign(cible, { sourire: 0.3 * (1 - baille), bouche: 1.05 * baille, heureux: 0, triste: 0, grand: 0, rose: 0.25 * baille, frisson: 0, regard: 0, mefiance: 0, penche: 0.35 * baille });
       } else if (!vivant || reveil) Object.assign(cible, { sourire: reveil ? 0.35 : 0.2, bouche: 0, heureux: 0, triste: 0, grand: 0, rose: 0, frisson: 0, regard: 0, mefiance: 0, penche: 0 });
       (Object.keys(cible) as (keyof typeof cible)[]).forEach((k) => {
@@ -500,7 +503,8 @@ export function Teodor({
         const inspire = 0.028 * souffle;
         let x = CENTRE[0] + (p[0] - CENTRE[0]) * (1 - inspire * 0.45) + 0.6 * Math.sin(t * 1.7 + k * 1.3);
         // le réveil : un long étirement vers le haut, puis il se relâche (une seule courbe douce, sans rebond)
-        const etirement = Math.sin(Math.PI * ease(pEtire));
+        const tient = tv > 4.0 && tv < 4.6 ? 0.012 * Math.sin(t * 38) : 0;
+        const etirement = etirementReveil + tient;
         const haut0 = clamp((SOL - p[1]) / 160);
         let y = SOL + (p[1] - SOL) * (1 + inspire + 0.14 * etirement);
         x = CENTRE[0] + (x - CENTRE[0]) * (1 - 0.07 * etirement) + 5 * etirement * haut0;
@@ -525,8 +529,9 @@ export function Teodor({
       const cibles = CORPS.map((i) => cibleCorps(ETOILES[i]!, i));
       if (!ressorts) ressorts = cibles.map(([x, y]) => ({ x, y, vx: 0, vy: 0 }));
       // les ressorts : raides au début (la forme doit rester exacte), souples une fois vivant
-      const raideur = vivant ? 230 : 900;
-      const amorti = vivant ? 13 : 60;
+      const souple = vivant ? ease(clamp(vie / 1.2)) : 0;
+      const raideur = 900 + (230 - 900) * souple;
+      const amorti = 60 + (13 - 60) * souple;
       for (let pas = 0; pas < 2; pas++) {
         const h = dt / 2;
         ressorts.forEach((r, i) => {
@@ -656,7 +661,7 @@ export function Teodor({
           [ECART / 2, -1],
         ];
         // fermeture totale de l'œil : clignement, sursaut
-        const ferme = clamp(Math.max(paupiere, e.aie, tv >= 3.1 && tv < 4.5 ? ease(clamp((tv - 3.1) / 0.15)) * (1 - ease(pYeux)) : 0));
+        const ferme = clamp(Math.max(paupiere, e.aie, tv >= 3.1 && tv < 5.3 ? ease(clamp((tv - 3.1) / 0.15)) * (1 - ease(pYeux)) : 0));
         yeux.forEach(([ox0, cote]) => {
           // depuis l'étoile (plus près du centre) jusqu'à la place de l'œil
           const ox = (ox0 / VISAGE) * (1 - m) + ox0 * m;
