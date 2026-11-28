@@ -43,7 +43,7 @@ const LONG_RALLONGE = longueur([ETOILES[8]!, ETOILES[0]!, ETOILES[4]!]); // de l
 const ORDRE_BLEU: Record<number, number> = { 4: 0, 5: 0.08, 6: 0.25, 7: 0.45, 8: 0.62, 0: 0.85, 1: 1, 2: 1, 3: 1 };
 const CENTRE: V = [100, 110]; // un peu bas dans le cadre, pour laisser la place au reflet
 const SOL = 184; // la ligne du sol, pour l'ombre et l'ancrage de la respiration
-const MARGE = 1.9; // la toile est 1,9 fois plus grande que le cadre de Teodor : rien n'est coupé
+const MARGE = 1.4; // la toile déborde du cadre (pour le reflet) ; le halo, lui, est un dégradé CSS derrière
 const VISAGE = 1.3; // le visage, un peu plus grand que les étoiles pour bien lire ses émotions
 
 const BLEU = [53, 80, 255];
@@ -110,6 +110,7 @@ export function Teodor({
   const toile = useRef<HTMLCanvasElement>(null);
   const cadre = useRef<HTMLDivElement>(null);
   const anneau = useRef<HTMLDivElement>(null);
+  const halo = useRef<HTMLDivElement>(null);
   const pret = useRef(onPret);
   // l'humeur peut changer sans tout recommencer (il passe d'une expression à l'autre)
   const humeurActuelle = useRef(humeur);
@@ -128,7 +129,7 @@ export function Teodor({
     const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let dpr = 1;
     const mesure = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, c.clientWidth > 600 ? 1.1 : 1.3);
+      dpr = Math.min(window.devicePixelRatio || 1, 3);
       c.width = Math.round(c.clientWidth * dpr);
       c.height = Math.round(c.clientWidth * dpr);
     };
@@ -302,6 +303,7 @@ export function Teodor({
     window.addEventListener("teodor-elan", surElan);
 
     let avant = debut;
+    let haloAvant = "";
     const couleur = [...teinteVoulue.current];
     let frame = 0;
     const dessine = () => {
@@ -573,17 +575,12 @@ export function Teodor({
         ctx.closePath();
       };
 
-      // le halo : une lumière douce de sa couleur, derrière lui (dessinée, pas filtrée : fluide sur iPhone)
-      if (pCouleur > 0) {
-        const cx = pts.reduce((n, p) => n + p[0], 0) / pts.length;
-        const cy = pts.reduce((n, p) => n + p[1], 0) / pts.length;
-        const rgb = teinte.join(",");
-        const halo = ctx.createRadialGradient(cx, cy, 20, cx, cy, 120);
-        halo.addColorStop(0, `rgba(${rgb},${0.42 * metro(pCouleur)})`);
-        halo.addColorStop(0.45, `rgba(${rgb},${0.16 * metro(pCouleur)})`);
-        halo.addColorStop(1, `rgba(${rgb},0)`);
-        ctx.fillStyle = halo;
-        ctx.fillRect(cx - 130, cy - 130, 260, 260);
+      // le halo : un dégradé CSS derrière la toile ; on ne touche au style que quand ça change
+      const haloCle = `${teinte.join(",")}|${Math.round(metro(pCouleur) * 50)}`;
+      if (haloCle !== haloAvant && halo.current) {
+        haloAvant = haloCle;
+        halo.current.style.setProperty("--halo", teinte.join(","));
+        halo.current.style.opacity = String(metro(pCouleur));
       }
 
       // le reflet sur un sol brillant : Teodor à l'envers, qui s'efface en s'éloignant du sol.
@@ -632,10 +629,10 @@ export function Teodor({
         if (visage && pVisage > 0) return;
         const fond = visage ? 0 : metro(clamp(pForme * 1.6));
         const v = tv < 0 ? 0 : vague(ORDRE_BLEU[i] ?? 1);
-        const bat = 1 + 0.45 * Math.sin(Math.PI * v); // elle bat quand la vague la traverse
+        const bat = visage ? 1 : 1 + 0.45 * Math.sin(Math.PI * v); // elle bat quand la vague la traverse
         const r = 4 * apparu * (1 - fond) * bat;
         if (r <= 0.05) return;
-        ctx.fillStyle = mix(BLANC, teinte, v);
+        ctx.fillStyle = visage ? "#fff" : mix(BLANC, teinte, v);
         ctx.beginPath();
         ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
         ctx.fill();
@@ -649,7 +646,7 @@ export function Teodor({
         const etire = Math.sin(Math.PI * clamp(k * 1.15)); // l'étirement, fort au milieu puis relâché
         const R0 = 4 / VISAGE; // le rayon d'une étoile dans le repère du visage
         const apparition = 1;
-        const encre = (x: number) => mix(teinte, couleurVisage.match(/\d+/g)!.map(Number), x);
+        const encre = (x: number) => mix(BLANC, NUIT, x);
         const fx = visageR.x;
         const fy = visageR.y;
         ctx.save();
@@ -782,6 +779,7 @@ export function Teodor({
 
   return (
     <div ref={cadre} className={["teodor", className].filter(Boolean).join(" ")}>
+      <div ref={halo} className="teodor-halo" aria-hidden="true" />
       <canvas ref={toile} className="teodor-toile" role="img" aria-label="Teodor" />
       <div ref={anneau} className="teodor-anneau" aria-hidden="true">
         <AnneauPS2 taille={88} />

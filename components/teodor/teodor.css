@@ -1,6 +1,7 @@
 /* Teodor et ses deux pages : la maintenance (il est content) et la 404 (il a peur). Fond nuit. */
 .teodor { position: relative; z-index: 0; touch-action: none; width: min(84vw, 46svh, 420px); aspect-ratio: 1; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-.teodor-toile { position: absolute; left: -45%; top: -45%; width: 190%; height: 190%; pointer-events: none; touch-action: none; -webkit-touch-callout: none; will-change: transform; transform: translateZ(0); }
+.teodor-halo { position: absolute; left: -60%; top: -60%; width: 220%; height: 220%; pointer-events: none; opacity: 0; background: radial-gradient(closest-side at 50% 52%, rgba(var(--halo, 53, 80, 255), .42), rgba(var(--halo, 53, 80, 255), .16) 45%, rgba(var(--halo, 53, 80, 255), 0) 100%); }
+.teodor-toile { position: absolute; left: -20%; top: -20%; width: 140%; height: 140%; pointer-events: none; touch-action: none; -webkit-touch-callout: none; will-change: transform; transform: translateZ(0); }
 .teodor-anneau { position: absolute; left: 50%; bottom: -6%; width: clamp(64px, 18vw, 88px); translate: -50% 0; pointer-events: none; transition: opacity .2s linear; }
 .teodor-anneau canvas { width: 100% !important; height: auto !important; }
 
