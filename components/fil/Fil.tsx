@@ -6,7 +6,7 @@
  * à travers tout le site. En faisant défiler, on la tire ; chaque étoile qu'elle atteint
  * s'allume et ouvre un chapitre. À la fin, le fil se referme et Teodor apparaît.
  */
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
@@ -24,6 +24,7 @@ export function Fil() {
   const racine = useRef<HTMLDivElement>(null);
   const trace = useRef<SVGPathElement>(null);
   const lueur = useRef<SVGPathElement>(null);
+  const comete = useRef<SVGPathElement>(null);
   const tete = useRef<SVGGElement>(null);
   const [d, setD] = useState("");
   const [taille, setTaille] = useState({ w: 390, h: 4000 });
@@ -90,6 +91,13 @@ export function Fil() {
       const L = actuel * total;
       p.style.strokeDashoffset = String(1 - actuel);
       if (lueur.current) lueur.current.style.strokeDashoffset = String(1 - actuel);
+      // la comète : un éclat de lumière qui ne vit que juste derrière la tête
+      if (comete.current) comete.current.style.strokeDashoffset = String(-(actuel - 0.05));
+      // les grands chiffres glissent plus lentement que la page (profondeur)
+      r.querySelectorAll<HTMLElement>(".fil-chiffre").forEach((el) => {
+        const b = el.parentElement!.getBoundingClientRect();
+        el.style.transform = `translate3d(0, ${((b.top + b.height / 2 - window.innerHeight / 2) * -0.25).toFixed(1)}px, 0)`;
+      });
       const pt = p.getPointAtLength(L);
       if (tete.current) tete.current.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
       const n = noeuds.filter((ny) => ny <= pt.y + 2).length;
@@ -114,6 +122,7 @@ export function Fil() {
         <path d={d} className="fil-guide" />
         <path ref={lueur} d={d} pathLength={1} className="fil-lueur" />
         <path ref={trace} d={d} pathLength={1} className="fil-trait" />
+        <path ref={comete} d={d} pathLength={1} className="fil-comete" />
         <g ref={tete} className={fin ? "fil-tete fini" : "fil-tete"}>
           <circle r="26" fill="url(#fil-tete)" />
           <circle r="3.2" fill="#fff" />
@@ -133,13 +142,24 @@ export function Fil() {
 
       {CHAPITRES.map((c, i) => (
         <section key={c.n} className={`fil-chap ${c.cote}${allumes > i + 1 ? " vu" : ""}`}>
-          <i data-noeud className={`fil-etoile${allumes > i + 1 ? " on" : ""}`} />
+          <i data-noeud className={`fil-etoile${allumes > i + 1 ? " on" : ""}`}>
+            <b />
+          </i>
           <span className="fil-chiffre" aria-hidden="true">
             {c.n}
           </span>
           <div className="fil-texte">
             <small>{c.domaine.toUpperCase()}</small>
-            <h2>{c.question}</h2>
+            <h2>
+              {c.question.split(" ").map((m, k) => (
+                <Fragment key={k}>
+                  {k ? " " : null}
+                  <span className="fil-mot" style={{ ["--k" as string]: k }}>
+                    {m}
+                  </span>
+                </Fragment>
+              ))}
+            </h2>
             <p>{c.texte}</p>
           </div>
         </section>
