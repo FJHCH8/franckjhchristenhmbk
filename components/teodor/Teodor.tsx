@@ -838,14 +838,15 @@ export function Teodor({
         const by = ((BOUCHE[0] - FACE[0]) * Math.sin(-ANGLE) + (BOUCHE[1] - FACE[1]) * Math.cos(-ANGLE)) / VISAGE;
         const mx0 = bx * VISAGE * 0.3 + regardX * 0.25 + e.mefiance * 1.1;
         const mx = bx * (1 - m) + mx0 * m;
-        const mw = 7.4 * (1 - 0.15 * e.triste) * (1 + 0.15 * e.heureux) * (1 - 0.25 * e.aie) * (1 - 0.3 * e.fache) * ease(clamp(k * 1.35)) * (1 + 0.18 * etire);
+        const mw = 7.4 * (1 - 0.15 * e.triste) * (1 + 0.15 * e.heureux) * (1 - 0.25 * e.aie) * (1 - 0.3 * e.fache) * m;
         const my = by * (1 - m) + (8.4 + regardY * 0.2) * m;
-        const courbe = e.sourire * 4.2 * ease(clamp((k - 0.35) / 0.65));
-        const ouv = clamp(e.bouche, 0, 1.2) * 5.5 * m;
+        const courbe = e.sourire * 4.2 * m * m; // la courbe arrive en douceur, à la fin
+        const ouv = clamp(e.bouche, 0, 1.2) * 5.5 * m * m;
         const bout = my - courbe * 0.25;
         // vers le bas quand il sourit ou s'étonne, vers le haut quand il fait la moue : un passage doux entre les deux
         const sensOuverture = -0.8 + 1.8 * doux(clamp((e.sourire + 0.6) / 0.45));
-        const epais = 2 * R0 + (3.1 - 2 * R0) * ease(clamp(k * 1.2));
+        const epais = 2 * R0 + (3.1 - 2 * R0) * m;
+        ctx.lineJoin = "round"; // la bouche fait l'aller-retour : des jonctions rondes, sinon elle paraît coupée
         const bouche = () => {
           ctx.beginPath();
           ctx.moveTo(mx - mw / 2, bout);
