@@ -44,14 +44,14 @@ const ARRIVEE: number[] = (() => {
   const cotes = coins.map((p, i) => Math.hypot(coins[(i + 1) % n]![0] - p[0], coins[(i + 1) % n]![1] - p[1]));
   const total = cotes.reduce((a, b) => a + b, 0);
   return coins.map((_, i) => {
-    const sens = cotes.slice(0, i).reduce((a, b) => a + b, 0);
-    return Math.min(sens, total - sens);
+    void total;
+    return cotes.slice(0, i).reduce((a, b) => a + b, 0); // un seul sens : vers la gauche, puis tout le tour
   });
 })();
 const ARRIVEE_MAX = (() => {
   const coins = [0, 4, 5, 6, 7, 8].map((i) => ETOILES[i]!);
   const total = coins.reduce((n, p, i) => n + Math.hypot(coins[(i + 1) % 6]![0] - p[0], coins[(i + 1) % 6]![1] - p[1]), 0);
-  return total / 2 + 20; // les deux coulées se rejoignent à mi-chemin, tout en bas
+  return total + 20; // elle fait tout le tour et revient au sommet
 })();
 const CENTRE: V = [100, 110]; // un peu bas dans le cadre, pour laisser la place au reflet
 const SOL = 184; // la ligne du sol, pour l'ombre et l'ancrage de la respiration
@@ -334,11 +334,11 @@ export function Teodor({
       // 1. le serpent (le croquis de Franck) : la ligne glisse et ferme le tour
       // 1. la fine ligne du logo s'efface, les points restent
       const pEfface = tv < 0 ? 0 : doux(clamp(tv / 0.35));
-      // 2. une encre liquide part du sommet et coule le long du tour, des deux côtés, jusqu'en bas
-      const pLiaison = tv < 0 ? 0 : doux(clamp((tv - 0.15) / 1.05));
+      // 2. une encre liquide part du sommet, descend à gauche et fait tout le tour
+      const pLiaison = tv < 0 ? 0 : doux(clamp((tv - 0.15) / 1.25));
       // 2. le tour devient bleu, en vague, étoile après étoile
       // 3. la ligne se colore depuis le haut : blanc, blanc bleuté, puis bleu
-      const pBleu = clamp((tv - 1.0) / 0.75);
+      const pBleu = clamp((tv - 1.2) / 0.62);
       // 3. il se déforme pour prendre la forme de Teodor (coins arrondis, étirement élastique)
       const pForme = clamp((tv - 1.85) / 0.6);
       const pRelie = pForme > 0 ? 1 : 0;
@@ -431,7 +431,8 @@ export function Teodor({
           const n = Math.ceil(L / 0.9);
           for (let m = 0; m <= n; m++) {
             const u = m / n;
-            const arrivee = Math.min(aA + u * L, aB + (1 - u) * L);
+            const arrivee = aA + u * L;
+            void aB;
             const r = epaisseur(arrivee) * (1 + 0.05 * Math.sin(u * L * 0.5 + t * 6) * (1 - pLiaison));
             goutte(A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, r);
           }
