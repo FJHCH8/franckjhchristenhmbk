@@ -111,10 +111,12 @@ export function Teodor({
   const pret = useRef(onPret);
   // l'humeur peut changer sans tout recommencer (il passe d'une expression à l'autre)
   const humeurActuelle = useRef(humeur);
+  const teinteVoulue = useRef(teinte);
   useEffect(() => {
     pret.current = onPret;
     humeurActuelle.current = humeur;
-  }, [onPret, humeur]);
+    teinteVoulue.current = teinte;
+  }, [onPret, humeur, teinte]);
 
   useEffect(() => {
     const c = toile.current;
@@ -137,7 +139,8 @@ export function Teodor({
     let charge = document.readyState === "complete";
     const surCharge = () => (charge = true);
     window.addEventListener("load", surCharge, { once: true });
-    let tDefait = calme || !ouverture ? -10 : -1;
+    // sans ouverture (ou mouvements réduits) : la transformation est déjà finie depuis longtemps
+    let tDefait = calme || !ouverture ? -1000 : -1;
     let annonce = false;
 
     // ---- l'état de Teodor ----
@@ -285,6 +288,7 @@ export function Teodor({
     window.addEventListener("teodor-espoir", espoir);
 
     let avant = debut;
+    const couleur = [...teinteVoulue.current];
     let frame = 0;
     const dessine = () => {
       frame = requestAnimationFrame(dessine);
@@ -293,8 +297,8 @@ export function Teodor({
       avant = now;
       const t = (now - debut) / 1000;
       const humeur = humeurActuelle.current;
-      if (tDefait < 0 && t > 2.4 && (charge || t > 6)) tDefait = t;
-      const tv = tDefait < 0 ? -1 : t - tDefait; // temps depuis le début de la transformation
+      if (tDefait === -1 && t > 2.4 && (charge || t > 6)) tDefait = t;
+      const tv = tDefait === -1 ? -1 : t - tDefait; // temps depuis le début de la transformation
       // la ligne du logo glisse comme un serpent : sa queue quitte le sommet et le visage,
       // sa tête remonte de la dernière étoile jusqu'au sommet puis redescend à gauche : le tour est fermé
       const pSerpent = tv < 0 ? 0 : ease(clamp(tv / 1.5));
@@ -491,6 +495,9 @@ export function Teodor({
       const pts: V[] = ressorts.map((r) => [r.x, r.y]);
       const tour = contour(pts, 12);
       corpsActuel = tour;
+      // sa couleur glisse en douceur vers celle qu'on lui demande
+      for (let i = 0; i < 3; i++) couleur[i] = vers(couleur[i]!, teinteVoulue.current[i]!, dt, 6);
+      const teinte = couleur.map(Math.round);
       const couleurCorps = mix(BLANC, teinte, pCouleur);
       const couleurVisage = mix(BLANC, NUIT, pCouleur);
       const chemin = () => {
@@ -701,7 +708,7 @@ export function Teodor({
       z.removeEventListener("touchend", toucheFin);
       z.removeEventListener("touchcancel", toucheFin);
     };
-  }, [teinte, ouverture]);
+  }, [ouverture]);
 
   return (
     <div ref={cadre} className={["teodor", className].filter(Boolean).join(" ")}>
