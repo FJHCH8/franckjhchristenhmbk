@@ -396,6 +396,18 @@ export function Teodor({
             p.lineTo(x1, y1);
           }
         }
+        // les points du tour restent entiers, SOUS la ligne : elle grossit jusqu'à les recouvrir
+        if (tv >= 0) {
+          CORPS.forEach((i) => {
+            const P = ETOILES[i]!;
+            const demi = ctx.lineWidth / 2;
+            const r = Math.max(demi, 4 - (4 - RL) * pEpais);
+            ctx.fillStyle = pBleu > 0 ? teinteA(P[1]) : "#fff";
+            ctx.beginPath();
+            ctx.arc(P[0], P[1], r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
         pinceaux.forEach((p, c) => {
           ctx.strokeStyle = c;
           ctx.stroke(p);
@@ -647,7 +659,8 @@ export function Teodor({
         const visage = i >= 1 && i <= 3;
         // les étoiles du tour fondent dans le corps, celles du visage deviennent les yeux et la bouche
         if (visage && pVisage > 0) return;
-        const fond = visage ? 0 : pEpais;
+        if (!visage && tv >= 0) return; // dessinées sous la ligne (voir plus haut)
+        const fond = 0;
         const v = 0;
         const bat = visage ? 1 : 1 + 0.45 * Math.sin(Math.PI * v); // elle bat quand la vague la traverse
         const r = 4 * apparu * (1 - 0.6 * fond) * bat;
