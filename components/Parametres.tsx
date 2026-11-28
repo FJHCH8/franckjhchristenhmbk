@@ -15,7 +15,7 @@ import { Icone, type NomIcone } from "@/components/Icone";
 import { LogoOdyssee } from "@/components/LogoOdyssee";
 import { clic } from "@/lib/sons";
 
-type Choix = "langue" | "contact" | "apropos" | "systeme" | "edition" | "oeuf";
+type Choix = "langue" | "contact" | "apropos" | "systeme" | "edition" | "oeuf" | "mentions";
 
 const RUBRIQUES: { id: Choix; nom: string; icone: NomIcone; aide: string }[] = [
   { id: "langue", nom: "langue", icone: "language", aide: "CHOISIS LA LANGUE DU SITE." },
@@ -24,6 +24,7 @@ const RUBRIQUES: { id: Choix; nom: string; icone: NomIcone; aide: string }[] = [
   { id: "systeme", nom: "système", icone: "phone_iphone", aide: "ODYSSÉE · LE SYSTÈME DU SITE ET SES MISES À JOUR." },
   { id: "edition", nom: "édition", icone: "edit", aide: "RÉSERVÉ À FRANCK · CODE À 6 CHIFFRES." },
   { id: "oeuf", nom: "easter egg", icone: "egg_alt", aide: "ÉCRIS EN TAVISSIV, LIS EN AAKA." },
+  { id: "mentions", nom: "mentions légales", icone: "verified", aide: "QUI ÉDITE CE SITE, QUI L’HÉBERGE, ET CE QU’IL FAIT DE TES DONNÉES." },
 ];
 const CHOIX = RUBRIQUES.map((r) => r.id);
 
@@ -248,6 +249,53 @@ function PanneauContact() {
       <p className="p2-texte">
         <T>Une idée, une question, un projet à partager ? Deux chemins mènent jusqu’à Franck.</T>
       </p>
+    </>
+  );
+}
+
+/** Les mentions légales du site (France : LCEN, RGPD). */
+function PanneauMentions() {
+  const blocs: [string, string[]][] = [
+    ["éditeur", ["Franck J.H. Christen H.M.B.K., personne physique. Site personnel, sans but commercial.", "Directeur de la publication : Franck J.H. Christen.", "Contact : franckjhchristen@gmail.com"]],
+    ["hébergeur", ["Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.", "vercel.com"]],
+    [
+      "propriété intellectuelle",
+      [
+        "Les textes, images, enregistrements, le logo, Teodor, l’écriture Tavissiv et le code de ce site appartiennent à Franck J.H. Christen.",
+        "Toute reproduction ou réutilisation, même partielle, sans son autorisation écrite est interdite.",
+      ],
+    ],
+    [
+      "données personnelles",
+      [
+        "Le site ne demande aucun compte et n’affiche aucune publicité. Aucun traceur publicitaire n’est utilisé.",
+        "Sur ton appareil seulement : la langue choisie et le réglage des sons.",
+        "Les cœurs : un identifiant anonyme de ton appareil, enregistré sous forme chiffrée (empreinte), pour qu’on ne compte qu’un cœur par appareil. Ton adresse IP sert un court moment à limiter les abus.",
+        "L’espace d’édition utilise un cookie de session, réservé à Franck.",
+        "L’hébergeur peut conserver des journaux techniques (adresse IP, date, page demandée) pour faire fonctionner et sécuriser le site.",
+        "Tu peux demander l’accès, la rectification ou l’effacement de tes données en écrivant à franckjhchristen@gmail.com. Tu peux aussi saisir la CNIL (cnil.fr).",
+      ],
+    ],
+    ["accès", ["Le site peut être fermé pour maintenance. Il n’est actuellement pas accessible depuis un appareil Android."]],
+    ["droit applicable", ["Ces mentions sont régies par le droit français.", "Dernière mise à jour : 28 novembre 2026."]],
+  ];
+  return (
+    <>
+      <h3>
+        <Decode texte="Mentions légales" duree={400} />
+      </h3>
+      {blocs.map(([titre, lignes], i) => (
+        <Tq key={titre} i={i + 1} className="p2-def">
+          <small>
+            <T>{titre}</T>
+          </small>
+          {lignes.map((l) => (
+            <p key={l} className="p2-texte">
+              <T>{l}</T>
+            </p>
+          ))}
+        </Tq>
+      ))}
     </>
   );
 }
@@ -644,6 +692,7 @@ export function Parametres() {
                         {choix === "systeme" ? <PanneauSysteme /> : null}
                         {choix === "edition" ? <PanneauEdition onOk={editionOk} /> : null}
                         {choix === "oeuf" ? <PanneauAaka /> : null}
+                        {choix === "mentions" ? <PanneauMentions /> : null}
                         <button type="button" className="p2-fermer" onClick={retour}>
                           <Icone nom="arrow_back" /> <T>retour</T>
                         </button>
