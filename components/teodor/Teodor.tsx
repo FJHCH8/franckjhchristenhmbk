@@ -663,6 +663,8 @@ export function Teodor({
       }
 
       // ===== 3. le tour s'arrondit, le bleu apparaît =====
+      // la matière intérieure (servira aussi au contour et aux points : tout se fond ensemble)
+      let matiere: CanvasGradient | null = null;
       if (pRelie > 0) {
         if (pCouleur > 0) {
           ctx.globalAlpha = doux(pCouleur);
@@ -678,6 +680,7 @@ export function Teodor({
             g.addColorStop(0, clair);
             g.addColorStop(0.45, lave ? "#ff5a1f" : mix(teinte, teinte, 1));
             g.addColorStop(1, fonce);
+            matiere = g;
             ctx.fillStyle = g;
             chemin();
             ctx.fill();
@@ -698,11 +701,19 @@ export function Teodor({
           }
           ctx.globalAlpha = 1;
         }
-        ctx.strokeStyle = couleurCorps;
+        // le contour : d'abord sa couleur pleine, puis il se fond dans la matière intérieure
         ctx.lineWidth = 2 * RL + (3.6 - 2 * RL) * doux(pForme);
-        ctx.globalAlpha = pRelie;
+        const fusion = matiere ? doux(pCouleur) : 0;
+        ctx.strokeStyle = couleurCorps;
+        ctx.globalAlpha = pRelie * (1 - fusion);
         chemin();
         ctx.stroke();
+        if (matiere && fusion > 0) {
+          ctx.strokeStyle = matiere;
+          ctx.globalAlpha = pRelie * fusion;
+          chemin();
+          ctx.stroke();
+        }
         ctx.globalAlpha = 1;
       }
 
@@ -728,12 +739,20 @@ export function Teodor({
 
       // les points du logo gardés aux coins (variante « etoiles »)
       if (coins === "etoiles" && tv >= 0 && pForme > 0) {
-        ctx.fillStyle = couleurCorps;
+        const fusion = matiere ? doux(pCouleur) : 0;
         pts.forEach(([x, y]) => {
+          ctx.fillStyle = couleurCorps;
+          ctx.globalAlpha = 1 - fusion;
           ctx.beginPath();
           ctx.arc(x, y, 4, 0, Math.PI * 2);
           ctx.fill();
+          if (matiere && fusion > 0) {
+            ctx.fillStyle = matiere;
+            ctx.globalAlpha = fusion;
+            ctx.fill();
+          }
         });
+        ctx.globalAlpha = 1;
       }
 
       // ===== le visage =====

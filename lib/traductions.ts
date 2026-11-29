@@ -187,6 +187,7 @@ const LIGNES: [string, string, string, string][] = [
   // paramètres
   ["apparence", "Darstellung", "Utseende", "Neuz"],
   ["langue", "Sprache", "Språk", "Yezh"],
+  ["encore # h # min", "Noch # Std. # Min.", "Kvar # tim # min", "Chom a ra # e # m"],
   ["contact", "Kontakt", "Kontakt", "Darempred"],
   ["à propos", "Über", "Om", "Diwar-benn"],
   ["système", "System", "System", "Reizhiad"],

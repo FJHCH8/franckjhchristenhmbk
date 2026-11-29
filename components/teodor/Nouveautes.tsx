@@ -5,7 +5,7 @@
  * Un seul Teodor vivant au-dessus : à chaque carte, il prend la couleur et l'expression
  * de la nouveauté. Un grand numéro fin en haut, le texte en bas, une ligne de progression.
  */
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useLocale, useTraduire, type LocaleName } from "@/components/Locale";
 import { Teodor, type Humeur } from "./Teodor";
 
@@ -51,6 +51,20 @@ export function Nouveautes({ ouvert, fermer, origine }: { ouvert: boolean; ferme
     const p = piste.current;
     if (p) p.scrollTo({ left: k * p.clientWidth, behavior: "smooth" });
   };
+  // à la première ouverture : la piste glisse un peu et revient, pour montrer qu'on peut faire défiler
+  const montre = useRef(false);
+  useEffect(() => {
+    if (!ouvert || montre.current) return;
+    montre.current = true;
+    const p = piste.current;
+    if (!p || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const a = window.setTimeout(() => p.scrollTo({ left: 70, behavior: "smooth" }), 1300);
+    const b = window.setTimeout(() => p.scrollTo({ left: 0, behavior: "smooth" }), 1750);
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+    };
+  }, [ouvert]);
   useEffect(() => {
     if (!ouvert) return;
     const touche = (e: KeyboardEvent) => {
@@ -94,7 +108,18 @@ export function Nouveautes({ ouvert, fermer, origine }: { ouvert: boolean; ferme
         {NOUVEAUTES.map((x, k) => (
           <section key={k} className={`nv-carte${k === i ? " on" : ""}`}>
             <small>{t(x.tag).toUpperCase()}</small>
-            <h2>{t(x.titre)}</h2>
+            <h2>
+              {t(x.titre)
+                .split(" ")
+                .map((m, j) => (
+                  <Fragment key={j}>
+                    {j ? " " : null}
+                    <span className="nv-mot" style={{ ["--j" as string]: j }}>
+                      {m}
+                    </span>
+                  </Fragment>
+                ))}
+            </h2>
             <p>{t(x.texte)}</p>
           </section>
         ))}

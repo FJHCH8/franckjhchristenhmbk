@@ -15,6 +15,20 @@ function Contenu() {
   const [nouv, setNouv] = useState(false);
   const [origine, setOrigine] = useState<{ x: number; y: number }>();
   const fermer = useCallback(() => setNouv(false), []);
+  // le temps qu'il reste jusqu'à la fin de la journée (minuit, heure du visiteur)
+  const [reste, setReste] = useState<[number, number] | null>(null);
+  useEffect(() => {
+    const calcule = () => {
+      const n = new Date();
+      const fin = new Date(n);
+      fin.setHours(24, 0, 0, 0);
+      const min = Math.max(0, Math.ceil((fin.getTime() - n.getTime()) / 60000));
+      setReste([Math.floor(min / 60), min % 60]);
+    };
+    calcule();
+    const id = window.setInterval(calcule, 15000);
+    return () => window.clearInterval(id);
+  }, []);
   // Teodor a sa propre ouverture : on retire celle du site, qui jouait en double en dessous
   useEffect(() => {
     document.documentElement.classList.remove("intro-joue");
@@ -22,11 +36,18 @@ function Contenu() {
   }, []);
   return (
     <main className={`teo-page${pret ? " est-pret" : ""}${nouv ? " nv-actif" : ""}`}>
+      <div className="teo-ciel teo-ciel-a" aria-hidden="true" />
+      <div className="teo-ciel teo-ciel-b" aria-hidden="true" />
       <Teodor humeur="joie" onPret={() => setPret(true)} />
       <div className="teo-texte">
         <h1>{t("Site en maintenance")}</h1>
         <p className="teo-sous">{t("(Votre site va revenir encore plus beau)")}</p>
         <p className="teo-bas">{t("Votre site devrait être prêt en fin de journée.")}</p>
+        {reste ? (
+          <p className="teo-reste" aria-live="polite">
+            {t(`Encore ${reste[0]} h ${String(reste[1]).padStart(2, "0")} min`)}
+          </p>
+        ) : null}
         <button
           type="button"
           className="teo-fleche"

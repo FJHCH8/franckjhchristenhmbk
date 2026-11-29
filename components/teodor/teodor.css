@@ -138,3 +138,24 @@
 .nv-nav button { width: 40px; height: 32px; border: 0; background: none; color: #fff; font-size: 18px; cursor: pointer; }
 .nv-nav button:disabled { opacity: .2; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .teo-fleche svg, .nv-numero { animation: none; } .nv, .nv.est-ouvert, .nv * { transition: none !important; } }
+
+/* ===== Maintenance : le ciel, le temps qui reste ===== */
+.teo-ciel { position: absolute; inset: -10% 0; pointer-events: none; z-index: 0; }
+.teo-ciel-a { background-image: radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,.5), transparent), radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,.35), transparent), radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,.4), transparent), radial-gradient(1px 1px at 85% 15%, rgba(255,255,255,.3), transparent); background-size: 230px 260px; opacity: .45; animation: teo-ciel 60s linear infinite, teo-scintille 5s ease-in-out infinite alternate; }
+.teo-ciel-b { background-image: radial-gradient(1.4px 1.4px at 60% 40%, rgba(160,180,255,.6), transparent), radial-gradient(1px 1px at 10% 70%, rgba(255,255,255,.4), transparent); background-size: 340px 390px; opacity: .35; animation: teo-ciel 110s linear infinite reverse, teo-scintille 7s ease-in-out 2s infinite alternate; }
+@keyframes teo-ciel { to { background-position: 0 -520px; } }
+@keyframes teo-scintille { from { opacity: .25; } to { opacity: .55; } }
+.teo-page > .teodor, .teo-page > .teo-texte, .teo-page > .teo-marque, .teo-page > .teo-terminal { position: relative; z-index: 1; }
+.teo-page > .teo-marque { position: absolute; }
+.teo-page > .teo-terminal { position: relative; }
+.teo-reste { margin: 8px 0 0; font: 500 11px var(--f-mono), "JetBrains Mono", monospace; letter-spacing: .25em; color: #7d93ff; font-variant-numeric: tabular-nums; }
+.teo-page.est-pret .teo-texte > .teo-reste { transition-delay: .36s; }
+.teo-page.est-pret .teo-texte > .teo-fleche { transition-delay: .45s; }
+
+/* ===== Nouveautés : les titres arrivent mot par mot à chaque carte ===== */
+.nv-mot { display: inline-block; opacity: 0; translate: 0 .45em; filter: blur(5px); transition: opacity .5s ease, translate .8s cubic-bezier(.1, .9, .2, 1), filter .6s ease; transition-delay: calc(.08s + var(--j) * 60ms); }
+.nv.est-ouvert .nv-carte.on .nv-mot { opacity: 1; translate: 0 0; filter: blur(0); }
+.nv.est-ouvert .nv-carte.on > p { transition-delay: .3s; }
+.nv-carte p, .nv-carte small { transition: opacity .5s ease, translate .8s cubic-bezier(.1, .9, .2, 1); }
+.nv-carte:not(.on) p, .nv-carte:not(.on) small { opacity: 0; translate: 0 10px; }
+@media (prefers-reduced-motion: reduce) { .teo-ciel { animation: none; } .nv-mot { transition: none; opacity: 1; translate: none; filter: none; } }
