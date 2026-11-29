@@ -10,7 +10,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { Icone, type NomIcone } from "@/components/Icone";
 import { Logo } from "@/components/Logo";
 import { LogoOdyssee } from "@/components/LogoOdyssee";
+import "@/components/teodor/teodor.css";
 import "./labo.css";
+import {
+  AnneauAube, AvantApres, AvatarsBulles, BarreLecture, BarreOnglets, CarteHolo, CarteRetournee, CartesExtensibles, Carrousel, CoeurEtoiles, Confettis,
+  Egaliseur, Glitch, Hamburger, HorlogeVolets, Hyperespace, Lampe, LettresVague, Loupe, MachineAEcrire, MenuRadial, MotsQuiTournent, Notifications,
+  PileCartes, RevelationDefilement, Squelette, TeodorHaut, TexteBrillant, Vagues,
+} from "./Labo2";
 
 const CARS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/%&";
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -558,9 +564,11 @@ export function Labo() {
           <Palette />
         </header>
 
+        <BarreLecture />
         <section className="lb-hero">
           <Aurore />
           <Meteores />
+          <TeodorHaut />
           <div className="lb-hero-txt">
             <small>{"// LABO · ODYSSÉE 0.3"}</small>
             <h1>
@@ -576,6 +584,7 @@ export function Labo() {
         <Defile mots={["REACT BITS", "ACETERNITY", "MAGIC UI", "UIVERSE", "SHADCN", "21ST.DEV", "ORIGIN UI", "HYPERUI", "PRELINE"]} inverse />
 
         <div className="lb-grid">
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 01"}</small>Les essentiels</h2>
           <Bloc n={1} source="REACT BITS" nom="Particules" large>
             <Particules />
           </Bloc>
@@ -693,6 +702,97 @@ export function Labo() {
                 </li>
               ))}
             </ol>
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 02"}</small>Textes</h2>
+          <Bloc n={18} source="MAGIC UI" nom="Texte brillant">
+            <div className="lb-centre"><TexteBrillant /></div>
+          </Bloc>
+          <Bloc n={19} source="REACT BITS" nom="Machine à écrire">
+            <div className="lb-centre"><MachineAEcrire /></div>
+          </Bloc>
+          <Bloc n={20} source="MAGIC UI" nom="Mots qui tournent">
+            <div className="lb-centre"><MotsQuiTournent /></div>
+          </Bloc>
+          <Bloc n={21} source="REACT BITS" nom="Révélation au défilement" large>
+            <RevelationDefilement />
+          </Bloc>
+          <Bloc n={22} source="REACT BITS" nom="Lettres en vague">
+            <div className="lb-centre"><LettresVague /><small className="lb-aide">survole ou touche</small></div>
+          </Bloc>
+          <Bloc n={23} source="UIVERSE" nom="Glitch">
+            <div className="lb-centre"><Glitch /></div>
+          </Bloc>
+
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 03"}</small>Temps</h2>
+          <Bloc n={24} source="21ST.DEV" nom="Horloge à volets · Endurreisen" large>
+            <div className="lb-centre"><HorlogeVolets /></div>
+          </Bloc>
+          <Bloc n={25} source="MAGIC UI" nom="Anneau de progression">
+            <div className="lb-centre"><AnneauAube /></div>
+          </Bloc>
+
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 04"}</small>Cartes et images</h2>
+          <Bloc n={26} source="ACETERNITY UI" nom="Carte holographique">
+            <div className="lb-centre"><CarteHolo /></div>
+          </Bloc>
+          <Bloc n={27} source="REACT BITS" nom="Pile de cartes">
+            <PileCartes />
+          </Bloc>
+          <Bloc n={28} source="UIVERSE" nom="Carte qui se retourne">
+            <div className="lb-centre"><CarteRetournee /></div>
+          </Bloc>
+          <Bloc n={29} source="21ST.DEV" nom="Avant / maintenant" large>
+            <AvantApres />
+          </Bloc>
+          <Bloc n={30} source="ACETERNITY UI" nom="Loupe">
+            <Loupe />
+          </Bloc>
+          <Bloc n={31} source="SHADCN/UI" nom="Carrousel aimanté" large>
+            <Carrousel />
+          </Bloc>
+          <Bloc n={32} source="ACETERNITY UI" nom="Cartes extensibles">
+            <CartesExtensibles />
+          </Bloc>
+          <Bloc n={33} source="ACETERNITY UI" nom="Avatars et bulles">
+            <div className="lb-centre"><AvatarsBulles /><small className="lb-aide">survole ou touche</small></div>
+          </Bloc>
+
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 05"}</small>Réactions</h2>
+          <Bloc n={34} source="SONNER · SHADCN" nom="Notifications">
+            <Notifications />
+          </Bloc>
+          <Bloc n={35} source="MAGIC UI" nom="Confettis">
+            <Confettis />
+          </Bloc>
+          <Bloc n={36} source="UIVERSE" nom="Cœur et note">
+            <div className="lb-centre"><CoeurEtoiles /></div>
+          </Bloc>
+          <Bloc n={37} source="SHADCN/UI" nom="Chargement squelette">
+            <div className="lb-centre"><Squelette /></div>
+          </Bloc>
+
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 06"}</small>Navigation et son</h2>
+          <Bloc n={38} source="21ST.DEV" nom="Barre d’onglets" large>
+            <div className="lb-centre"><BarreOnglets /></div>
+          </Bloc>
+          <Bloc n={39} source="UIVERSE" nom="Menu radial et menu burger">
+            <div className="lb-centre lb-rangee"><MenuRadial /><Hamburger /></div>
+          </Bloc>
+          <Bloc n={40} source="UIVERSE" nom="Lecteur et égaliseur" large>
+            <Egaliseur />
+          </Bloc>
+
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 07"}</small>Fonds</h2>
+          <Bloc n={41} source="REACT BITS" nom="Hyperespace" large>
+            <Hyperespace />
+          </Bloc>
+          <Bloc n={42} source="REACT BITS" nom="Vagues">
+            <Vagues />
+          </Bloc>
+          <Bloc n={43} source="ACETERNITY UI" nom="Lampe de poche" large>
+            <Lampe>
+              <b>Cherche dans le noir</b>
+            </Lampe>
           </Bloc>
         </div>
 
