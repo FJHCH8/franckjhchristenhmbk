@@ -51,6 +51,7 @@ const nextConfig: NextConfig = {
       { source: "/aakanos/:chemin*", destination: "/projets", permanent: false },
       { source: "/aakanos", destination: "/projets", permanent: false },
       { source: "/nouveau", destination: "/", permanent: false },
+      { source: "/19", destination: "/test", permanent: false },
       {
         source: "/:path*",
         has: [{ type: "host", value: "franckjhchristenhmbk.vercel.app" }],

@@ -277,3 +277,7 @@
 .nf-remonter { margin-top: 28px; padding: 13px 22px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .04); color: #fff; font: 500 14px "Inter Display", Inter, system-ui, sans-serif; cursor: pointer; opacity: 0; transition: opacity .6s ease .8s; }
 .nf-fin.on .nf-remonter { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .nf-chap * { animation: none !important; } .nf-peint .peinture { clip-path: none; } }
+
+/* porte de la page /test */
+.code-test-champ { margin-top: 26px; width: 220px; padding: 14px 0; text-align: center; font: 500 28px var(--f-mono), "JetBrains Mono", monospace; letter-spacing: .4em; color: #fff; background: rgba(255, 255, 255, .05); border: 1px solid rgba(125, 147, 255, .35); border-radius: 18px; outline: none; -webkit-user-select: text; user-select: text; }
+.code-test-champ:focus { border-color: #7d93ff; box-shadow: 0 0 0 4px rgba(91, 116, 255, .2); }

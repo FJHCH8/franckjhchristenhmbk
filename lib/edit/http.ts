@@ -135,3 +135,14 @@ export async function fermerSession(req: Request) {
   }
   return reponse({ ok: true }, 200, clearCookie());
 }
+
+/** Vrai si l'en-tête « cookie » porte une session d'édition valide (pour protéger une page côté serveur). */
+export async function sessionValide(cookieHeader: string | null) {
+  const { session } = secrets();
+  if (!session) return false;
+  const payload = readSessionToken(readCookie(cookieHeader), session);
+  if (!payload) return false;
+  const etat = await readEtat();
+  const row = etat.sessions[payload.sid];
+  return !!row && row.exp > Date.now();
+}
