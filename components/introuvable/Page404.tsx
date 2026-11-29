@@ -69,7 +69,7 @@ export function Page404() {
           </p>
         ))}
       </div>
-      <Teodor humeur="joie" teinte={LAVE} lave onPret={() => setPret(true)} />
+      <Teodor humeur="curieux" teinte={LAVE} lave onPret={() => setPret(true)} />
       <div className="teo-texte">
         <small className="teo-bas" style={{ marginTop: 0 }}>{t("Erreur étrange")}</small>
         <h1>{t("Cette page n’existe pas.")}</h1>
