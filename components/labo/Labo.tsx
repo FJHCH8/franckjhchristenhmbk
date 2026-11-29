@@ -1,0 +1,709 @@
+"use client";
+
+/**
+ * Le Labo (site test) : les effets les plus marquants des bibliothèques d'interface libres
+ * (React Bits, Aceternity UI, Magic UI, Uiverse, shadcn/ui, 21st.dev, Origin UI, HyperUI, Preline),
+ * réécrits pour Odyssée 0.3 : noir, bleu, coins tactiques. Aucune dépendance ajoutée.
+ */
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as PE } from "react";
+import { Icone, type NomIcone } from "@/components/Icone";
+import { Logo } from "@/components/Logo";
+import { LogoOdyssee } from "@/components/LogoOdyssee";
+import "./labo.css";
+
+const CARS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/%&";
+const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Vrai quand l'élément est à l'écran (pour démarrer / mettre en pause). */
+function useVu<T extends Element>(seuil = 0.25) {
+  const ref = useRef<T>(null);
+  const [vu, setVu] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setVu(!!e?.isIntersecting), { threshold: seuil });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seuil]);
+  return [ref, vu] as const;
+}
+
+function Coins() {
+  return (
+    <>
+      <i className="lb-coin hg" />
+      <i className="lb-coin hd" />
+      <i className="lb-coin bg" />
+      <i className="lb-coin bd" />
+    </>
+  );
+}
+
+function Bloc({ n, source, nom, children, large, className = "" }: { n: number; source: string; nom: string; children: ReactNode; large?: boolean; className?: string }) {
+  return (
+    <section className={`lb-bloc${large ? " large" : ""} ${className}`}>
+      <header>
+        <small>{`// ${String(n).padStart(2, "0")} · ${source}`}</small>
+        <b>{nom}</b>
+      </header>
+      <div className="lb-scene">{children}</div>
+    </section>
+  );
+}
+
+/* ---------- React Bits ---------- */
+
+/** Aurore : des voiles de couleur qui dérivent lentement (fond du haut). */
+function Aurore() {
+  return (
+    <div className="lb-aurore" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+    </div>
+  );
+}
+
+/** Particules : un champ d'étoiles qui s'écarte du doigt. */
+function Particules() {
+  const cv = useRef<HTMLCanvasElement>(null);
+  const [boite, vu] = useVu<HTMLDivElement>(0.05);
+  const souris = useRef<[number, number] | null>(null);
+  useEffect(() => {
+    const c = cv.current;
+    if (!c || !vu) return;
+    const g = c.getContext("2d");
+    if (!g) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    let w = 0;
+    let h = 0;
+    const taille = () => {
+      w = c.clientWidth;
+      h = c.clientHeight;
+      c.width = w * dpr;
+      c.height = h * dpr;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    taille();
+    const pts = Array.from({ length: 90 }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.15, vy: (Math.random() - 0.5) * 0.15, r: Math.random() * 1.4 + 0.4, ox: 0, oy: 0 }));
+    let raf = 0;
+    const pas = () => {
+      raf = requestAnimationFrame(pas);
+      g.clearRect(0, 0, w, h);
+      const m = souris.current;
+      for (const p of pts) {
+        p.x = (p.x + p.vx + w) % w;
+        p.y = (p.y + p.vy + h) % h;
+        let tx = 0;
+        let ty = 0;
+        if (m) {
+          const dx = p.x - m[0];
+          const dy = p.y - m[1];
+          const d = Math.hypot(dx, dy);
+          if (d < 90) {
+            const f = (1 - d / 90) * 28;
+            tx = (dx / (d || 1)) * f;
+            ty = (dy / (d || 1)) * f;
+          }
+        }
+        p.ox += (tx - p.ox) * 0.12;
+        p.oy += (ty - p.oy) * 0.12;
+        g.beginPath();
+        g.arc(p.x + p.ox, p.y + p.oy, p.r, 0, Math.PI * 2);
+        g.fillStyle = p.r > 1.4 ? "#cfeaff" : "rgba(143,208,255,.7)";
+        g.fill();
+      }
+      for (let a = 0; a < pts.length; a++)
+        for (let b = a + 1; b < pts.length; b++) {
+          const A = pts[a]!;
+          const B = pts[b]!;
+          const d = Math.hypot(A.x + A.ox - B.x - B.ox, A.y + A.oy - B.y - B.oy);
+          if (d < 52) {
+            g.strokeStyle = `rgba(143,208,255,${(1 - d / 52) * 0.35})`;
+            g.lineWidth = 0.6;
+            g.beginPath();
+            g.moveTo(A.x + A.ox, A.y + A.oy);
+            g.lineTo(B.x + B.ox, B.y + B.oy);
+            g.stroke();
+          }
+        }
+    };
+    if (calme()) pas();
+    else raf = requestAnimationFrame(pas);
+    window.addEventListener("resize", taille);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", taille);
+    };
+  }, [vu]);
+  const bouge = (e: PE<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    souris.current = [e.clientX - r.left, e.clientY - r.top];
+  };
+  return (
+    <div ref={boite} className="lb-particules" onPointerMove={bouge} onPointerDown={bouge} onPointerLeave={() => (souris.current = null)}>
+      <canvas ref={cv} />
+      <span>touche les étoiles</span>
+    </div>
+  );
+}
+
+/** Texte décodé : les lettres se brouillent puis se remettent en place au survol / au toucher. */
+function Decode({ texte }: { texte: string }) {
+  const [v, setV] = useState(texte);
+  const raf = useRef(0);
+  const lance = useCallback(() => {
+    cancelAnimationFrame(raf.current);
+    const t0 = performance.now();
+    const pas = (n: number) => {
+      const p = Math.min(1, (n - t0) / 900);
+      const fixe = Math.floor(p * texte.length);
+      setV([...texte].map((c, i) => (i < fixe || c === " " ? c : CARS[Math.floor(Math.random() * CARS.length)]!)).join(""));
+      if (p < 1) raf.current = requestAnimationFrame(pas);
+    };
+    raf.current = requestAnimationFrame(pas);
+  }, [texte]);
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  return (
+    <button type="button" className="lb-decode" onPointerEnter={lance} onClick={lance}>
+      {v}
+    </button>
+  );
+}
+
+/** Étincelles au clic. */
+function Etincelles({ children }: { children: ReactNode }) {
+  const [eclats, setEclats] = useState<{ id: number; x: number; y: number }[]>([]);
+  const n = useRef(0);
+  const clic = (e: PE<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const id = ++n.current;
+    setEclats((l) => [...l, { id, x: e.clientX - r.left, y: e.clientY - r.top }]);
+    window.setTimeout(() => setEclats((l) => l.filter((x) => x.id !== id)), 650);
+  };
+  return (
+    <div className="lb-etincelles" onPointerDown={clic}>
+      {children}
+      {eclats.map((e) => (
+        <span key={e.id} className="lb-eclat" style={{ left: e.x, top: e.y }}>
+          {Array.from({ length: 8 }, (_, k) => (
+            <i key={k} style={{ "--a": `${k * 45}deg` } as CSSProperties} />
+          ))}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Bouton aimanté : il suit un peu le doigt. */
+function Aimant({ children }: { children: ReactNode }) {
+  const [d, setD] = useState<[number, number]>([0, 0]);
+  return (
+    <div
+      className="lb-aimant-zone"
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        setD([(e.clientX - r.left - r.width / 2) * 0.3, (e.clientY - r.top - r.height / 2) * 0.3]);
+      }}
+      onPointerLeave={() => setD([0, 0])}
+    >
+      <button type="button" className="lb-aimant" style={{ transform: `translate(${d[0]}px, ${d[1]}px)` }}>
+        {children}
+      </button>
+    </div>
+  );
+}
+
+/* ---------- Aceternity UI ---------- */
+
+/** Météores qui traversent en diagonale. */
+function Meteores({ nombre = 14 }: { nombre?: number }) {
+  const m = useMemo(() => Array.from({ length: nombre }, (_, k) => ({ g: (k * 37) % 100, d: ((k * 53) % 40) / 10, t: 3 + ((k * 29) % 50) / 10 })), [nombre]);
+  return (
+    <div className="lb-meteores" aria-hidden="true">
+      {m.map((x, k) => (
+        <i key={k} style={{ left: `${x.g}%`, animationDelay: `${x.d}s`, animationDuration: `${x.t}s` }} />
+      ))}
+    </div>
+  );
+}
+
+/** Carte projecteur : une lumière suit le doigt sur la carte. */
+function Projecteur({ children }: { children: ReactNode }) {
+  const [p, setP] = useState<[number, number] | null>(null);
+  return (
+    <div
+      className={`lb-projecteur${p ? " on" : ""}`}
+      style={p ? ({ "--x": `${p[0]}px`, "--y": `${p[1]}px` } as CSSProperties) : undefined}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        setP([e.clientX - r.left, e.clientY - r.top]);
+      }}
+      onPointerLeave={() => setP(null)}
+    >
+      {children}
+      <Coins />
+    </div>
+  );
+}
+
+/** Carte 3D : elle s'incline vers le doigt, l'image ressort. */
+function Carte3D() {
+  const [r, setR] = useState<[number, number]>([0, 0]);
+  return (
+    <div
+      className="lb-3d-zone"
+      onPointerMove={(e) => {
+        const b = e.currentTarget.getBoundingClientRect();
+        setR([((e.clientY - b.top) / b.height - 0.5) * -16, ((e.clientX - b.left) / b.width - 0.5) * 18]);
+      }}
+      onPointerLeave={() => setR([0, 0])}
+    >
+      <div className="lb-3d" style={{ transform: `rotateX(${r[0]}deg) rotateY(${r[1]}deg)` }}>
+        <small>{"// DOSSIER 01"}</small>
+        <b>Franck J.H. Christen</b>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/media/franck-poster.jpg" alt="" />
+        <Coins />
+      </div>
+    </div>
+  );
+}
+
+/** Faisceaux : des lignes lumineuses qui glissent sur des courbes. */
+function Faisceaux() {
+  const chemins = ["M-20 160 C 80 40, 200 40, 420 120", "M-20 60 C 120 160, 260 -20, 420 60", "M-20 120 C 140 120, 220 200, 420 20", "M-20 20 C 100 60, 300 200, 420 160"];
+  return (
+    <svg className="lb-faisceaux" viewBox="0 0 400 180" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="lb-fx" x1="0" x2="1">
+          <stop offset="0" stopColor="#1ba1e2" stopOpacity="0" />
+          <stop offset=".5" stopColor="#cfeaff" />
+          <stop offset="1" stopColor="#1ba1e2" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {chemins.map((d, k) => (
+        <g key={k}>
+          <path d={d} className="lb-fx-base" />
+          <path d={d} className="lb-fx-trait" pathLength={1} style={{ animationDelay: `${k * 0.9}s` }} stroke="url(#lb-fx)" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** Texte qui apparaît mot par mot, du flou au net. */
+function Genere({ texte }: { texte: string }) {
+  const [ref, vu] = useVu<HTMLParagraphElement>(0.5);
+  return (
+    <p ref={ref} className={`lb-genere${vu ? " vu" : ""}`}>
+      {texte.split(" ").map((m, k) => (
+        <span key={k} style={{ animationDelay: `${k * 70}ms` }}>
+          {m}{" "}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/* ---------- Magic UI ---------- */
+
+/** Compteur qui roule jusqu'à sa valeur. */
+function Compteur({ valeur, suffixe = "" }: { valeur: number; suffixe?: string }) {
+  const [ref, vu] = useVu<HTMLSpanElement>(0.6);
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (!vu) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const pas = (n: number) => {
+      const p = Math.min(1, (n - t0) / 1400);
+      setV(Math.round(valeur * (1 - Math.pow(1 - p, 4))));
+      if (p < 1) raf = requestAnimationFrame(pas);
+    };
+    raf = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(raf);
+  }, [vu, valeur]);
+  return (
+    <span ref={ref} className="lb-compteur">
+      {v}
+      {suffixe}
+    </span>
+  );
+}
+
+/** Défilé infini. */
+function Defile({ mots, inverse }: { mots: string[]; inverse?: boolean }) {
+  const l = [...mots, ...mots];
+  return (
+    <div className={`lb-defile${inverse ? " inverse" : ""}`}>
+      <div>
+        {l.map((m, k) => (
+          <span key={k}>
+            {m}
+            <i>✦</i>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Dock : les icônes grossissent sous le doigt. */
+function Dock() {
+  const icones: NomIcone[] = ["home", "person", "star", "search", "photo_camera", "mail", "settings"];
+  const [x, setX] = useState<number | null>(null);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [centres, setCentres] = useState<number[]>([]);
+  return (
+    <div
+      className="lb-dock"
+      onPointerEnter={() => setCentres(refs.current.map((b) => (b ? b.getBoundingClientRect().left + b.offsetWidth / 2 : 0)))}
+      onPointerMove={(e) => setX(e.clientX)}
+      onPointerLeave={() => setX(null)}
+    >
+      {icones.map((n, k) => {
+        const d = x === null || !centres[k] ? 999 : Math.abs(x - centres[k]!);
+        const s = 1 + Math.max(0, 1 - d / 110) * 0.65;
+        return (
+          <button key={n} ref={(b) => void (refs.current[k] = b)} type="button" aria-label={n} style={{ "--s": s } as CSSProperties}>
+            <Icone nom={n} />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Grille dont des cases s'allument au hasard. */
+function Grille() {
+  const cases = useMemo(() => Array.from({ length: 18 }, (_, k) => ({ c: (k * 7) % 14, r: (k * 5) % 8, d: (k * 0.37) % 4 })), []);
+  return (
+    <div className="lb-grille" aria-hidden="true">
+      {cases.map((c, k) => (
+        <i key={k} style={{ gridColumn: c.c + 1, gridRow: c.r + 1, animationDelay: `${c.d}s` }} />
+      ))}
+    </div>
+  );
+}
+
+/* ---------- shadcn/ui ---------- */
+
+function Onglets() {
+  const ong = ["Endurreisen", "L’Aube", "Cadran"];
+  const [a, setA] = useState(0);
+  return (
+    <div className="lb-onglets">
+      <div className="lb-onglets-liste" style={{ "--i": a, "--n": ong.length } as CSSProperties}>
+        <i />
+        {ong.map((o, k) => (
+          <button key={o} type="button" className={k === a ? "on" : ""} onClick={() => setA(k)}>
+            {o}
+          </button>
+        ))}
+      </div>
+      <p key={a} className="lb-onglets-corps">
+        {["L’ouverture des projets, le 1er décembre 2026.", "Six mois, du 3 décembre 2026 au 3 juin 2027.", "L’heure du site, en direct."][a]}
+      </p>
+    </div>
+  );
+}
+
+function Accordeon() {
+  const items = [
+    ["Qu’est-ce que la polymathie ?", "Chercher partout, relier ce qui semble séparé."],
+    ["Qu’est-ce que l’autoromantisme ?", "S’aimer soi-même comme on aime un paysage."],
+    ["Quand le site rouvre-t-il ?", "La mise à jour sortira au plus tard le 5 décembre."],
+  ];
+  const [o, setO] = useState(0);
+  return (
+    <div className="lb-accordeon">
+      {items.map(([q, r], k) => (
+        <div key={q} className={o === k ? "on" : ""}>
+          <button type="button" onClick={() => setO(o === k ? -1 : k)}>
+            {q}
+            <Icone nom="expand_more" />
+          </button>
+          <div>
+            <p>{r}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- Uiverse ---------- */
+
+function Interrupteur() {
+  const [on, setOn] = useState(true);
+  return (
+    <button type="button" role="switch" aria-checked={on} className={`lb-inter${on ? " on" : ""}`} onClick={() => setOn((x) => !x)}>
+      <i />
+    </button>
+  );
+}
+
+/* ---------- Origin UI ---------- */
+
+function ChampFlottant() {
+  const [v, setV] = useState("");
+  return (
+    <label className={`lb-champ${v ? " rempli" : ""}`}>
+      <input value={v} onChange={(e) => setV(e.target.value)} />
+      <span>Ton prénom</span>
+    </label>
+  );
+}
+
+function CodeSix() {
+  const [c, setC] = useState("");
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <div className="lb-code" onClick={() => ref.current?.focus()}>
+      <input ref={ref} inputMode="numeric" maxLength={6} value={c} onChange={(e) => setC(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label="Code à 6 chiffres" />
+      {Array.from({ length: 6 }, (_, k) => (
+        <span key={k} className={k === c.length ? "actif" : c[k] ? "plein" : ""}>
+          {c[k] ?? ""}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Segments() {
+  const s = ["Jour", "Semaine", "Mois"];
+  const [a, setA] = useState(1);
+  return (
+    <div className="lb-segments" style={{ "--i": a } as CSSProperties}>
+      <i />
+      {s.map((x, k) => (
+        <button key={x} type="button" className={a === k ? "on" : ""} onClick={() => setA(k)}>
+          {x}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- 21st.dev ---------- */
+
+function Palette() {
+  const [ouvert, setOuvert] = useState(false);
+  const [q, setQ] = useState("");
+  const tout: [NomIcone, string, string][] = [
+    ["home", "Startseite", "/test"],
+    ["person", "Wer bin ich", "/test/qui-suis-je"],
+    ["star", "Projekte", "/test/projets"],
+    ["lightbulb", "Labo", "/test/labo"],
+  ];
+  const l = tout.filter((x) => x[1].toLowerCase().includes(q.toLowerCase()));
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOuvert((o) => !o);
+      }
+      if (e.key === "Escape") setOuvert(false);
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
+  return (
+    <>
+      <button type="button" className="lb-palette-ouvrir" onClick={() => setOuvert(true)}>
+        <Icone nom="search" />
+        Chercher…
+        <kbd>⌘K</kbd>
+      </button>
+      {ouvert ? (
+        <div className="lb-palette-fond" onClick={() => setOuvert(false)}>
+          <div className="lb-palette" onClick={(e) => e.stopPropagation()}>
+            <label>
+              <Icone nom="search" />
+              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Aller à…" />
+            </label>
+            {l.map(([i, n, h]) => (
+              <Link key={h} href={h} onClick={() => setOuvert(false)}>
+                <Icone nom={i} />
+                {n}
+                <Icone nom="chevron_right" />
+              </Link>
+            ))}
+            {l.length === 0 ? <p>Rien trouvé.</p> : null}
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+/* ---------- la page ---------- */
+
+export function Labo() {
+  useEffect(() => {
+    document.documentElement.classList.remove("intro-joue");
+    document.querySelector(".intro")?.remove();
+  }, []);
+  return (
+    <Etincelles>
+      <div className="lb">
+        <header className="lb-tete">
+          <Link href="/test" className="lb-logos" aria-label="Odyssée 0.3">
+            <Logo />
+            <i />
+            <LogoOdyssee />
+          </Link>
+          <Palette />
+        </header>
+
+        <section className="lb-hero">
+          <Aurore />
+          <Meteores />
+          <div className="lb-hero-txt">
+            <small>{"// LABO · ODYSSÉE 0.3"}</small>
+            <h1>
+              <Decode texte="L’INTERFACE" />
+              <br />
+              <Decode texte="DE DEMAIN" />
+            </h1>
+            <Genere texte="Tous les effets des bibliothèques libres, réunis et réécrits aux couleurs d’Odyssée. Touche, survole, appuie : tout réagit." />
+          </div>
+        </section>
+
+        <Defile mots={["POLYMATH", "AUTOROMANTIKER", "TTHPI", "ADHS", "H.M.B.K.", "ODYSSÉE 0.3"]} />
+        <Defile mots={["REACT BITS", "ACETERNITY", "MAGIC UI", "UIVERSE", "SHADCN", "21ST.DEV", "ORIGIN UI", "HYPERUI", "PRELINE"]} inverse />
+
+        <div className="lb-grid">
+          <Bloc n={1} source="REACT BITS" nom="Particules" large>
+            <Particules />
+          </Bloc>
+          <Bloc n={2} source="REACT BITS" nom="Texte décodé">
+            <div className="lb-centre">
+              <Decode texte="FRANCK J.H. CHRISTEN" />
+              <small className="lb-aide">survole ou touche</small>
+            </div>
+          </Bloc>
+          <Bloc n={3} source="REACT BITS" nom="Bouton aimanté">
+            <div className="lb-centre">
+              <Aimant>Wer bin ich →</Aimant>
+            </div>
+          </Bloc>
+          <Bloc n={4} source="ACETERNITY UI" nom="Carte projecteur">
+            <Projecteur>
+              <small>{"// MISSIONEN"}</small>
+              <b className="lb-gros">01</b>
+              <b>Projekte</b>
+            </Projecteur>
+          </Bloc>
+          <Bloc n={5} source="ACETERNITY UI" nom="Carte 3D">
+            <Carte3D />
+          </Bloc>
+          <Bloc n={6} source="ACETERNITY UI" nom="Faisceaux" large>
+            <div className="lb-faisceaux-boite">
+              <Faisceaux />
+              <b>Endurreisen</b>
+            </div>
+          </Bloc>
+          <Bloc n={7} source="MAGIC UI" nom="Bordure lumineuse">
+            <div className="lb-centre">
+              <div className="lb-bordure">
+                <small>{"// LIVE"}</small>
+                <b>Öffnung am 1. Dezember</b>
+              </div>
+            </div>
+          </Bloc>
+          <Bloc n={8} source="MAGIC UI" nom="Bouton scintillant">
+            <div className="lb-centre">
+              <button type="button" className="lb-scintille">
+                <span>Startseite</span>
+              </button>
+            </div>
+          </Bloc>
+          <Bloc n={9} source="MAGIC UI" nom="Compteurs" large>
+            <div className="lb-stats">
+              <div>
+                <Compteur valeur={2007} />
+                <small>NÉ EN</small>
+              </div>
+              <div>
+                <Compteur valeur={99} suffixe="%" />
+                <small>ENDURREISEN</small>
+              </div>
+              <div>
+                <Compteur valeur={182} />
+                <small>JOURS DE L’AUBE</small>
+              </div>
+            </div>
+          </Bloc>
+          <Bloc n={10} source="MAGIC UI" nom="Dock" large>
+            <div className="lb-centre">
+              <Dock />
+            </div>
+          </Bloc>
+          <Bloc n={11} source="MAGIC UI" nom="Grille vivante">
+            <div className="lb-grille-boite">
+              <Grille />
+              <b>Odyssée</b>
+            </div>
+          </Bloc>
+          <Bloc n={12} source="UIVERSE" nom="Interrupteur et chargement">
+            <div className="lb-centre lb-rangee">
+              <Interrupteur />
+              <span className="lb-charge">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="lb-anneau" />
+            </div>
+          </Bloc>
+          <Bloc n={13} source="SHADCN/UI" nom="Onglets">
+            <Onglets />
+          </Bloc>
+          <Bloc n={14} source="SHADCN/UI" nom="Accordéon">
+            <Accordeon />
+          </Bloc>
+          <Bloc n={15} source="ORIGIN UI" nom="Champs">
+            <div className="lb-colonne">
+              <ChampFlottant />
+              <CodeSix />
+              <Segments />
+            </div>
+          </Bloc>
+          <Bloc n={16} source="21ST.DEV" nom="Palette de commandes">
+            <div className="lb-centre">
+              <Palette />
+              <small className="lb-aide">ou ⌘K / Ctrl K</small>
+            </div>
+          </Bloc>
+          <Bloc n={17} source="HYPERUI · PRELINE" nom="Chronologie" large>
+            <ol className="lb-chrono">
+              {[
+                ["2007", "Naissance", "En France."],
+                ["0.1 → 0.2", "Odyssée", "Le premier système du site."],
+                ["01.12.2026", "Endurreisen", "L’ouverture des projets."],
+                ["03.12.2026", "L’Aube", "Six mois jusqu’au 3 juin 2027."],
+              ].map(([d, t, p]) => (
+                <li key={t}>
+                  <small>{d}</small>
+                  <b>{t}</b>
+                  <p>{p}</p>
+                </li>
+              ))}
+            </ol>
+          </Bloc>
+        </div>
+
+        <footer className="lb-pied">
+          <Link href="/test" className="lb-retour">
+            <Icone nom="arrow_back" />
+            Retour à Odyssée 0.3
+          </Link>
+          <small>Effets inspirés de React Bits, Aceternity UI, Magic UI, Uiverse, shadcn/ui, 21st.dev, Origin UI, HyperUI et Preline — réécrits pour ce site.</small>
+        </footer>
+      </div>
+    </Etincelles>
+  );
+}

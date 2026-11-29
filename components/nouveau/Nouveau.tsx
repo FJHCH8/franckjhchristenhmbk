@@ -405,7 +405,7 @@ function Site({ depart, base, version, moderne }: { depart: Vue; base: string; v
             </>
           ) : null}
             <Suivant nom={vue === "accueil" ? "QUI SUIS-JE" : vue === "qui" ? "PROJETS" : "ACCUEIL"} aller={() => aller(vue === "accueil" ? "qui" : vue === "qui" ? "projets" : "accueil")} />
-            <Pied version={version} />
+            <Pied version={version} labo={moderne ? `${base}/labo` : undefined} />
         </main>
       )}
 
@@ -692,12 +692,19 @@ function Suivant({ nom, aller }: { nom: string; aller: () => void }) {
   );
 }
 
-function Pied({ version }: { version: string }) {
+function Pied({ version, labo }: { version: string; labo?: string }) {
   return (
     <footer className="n-pied">
       <Matrice />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/blason-christen.jpg" alt="" className="n-blason" />
+      {labo ? (
+        <a className="n-labo" href={labo}>
+          <small>{"// LABO"}</small>
+          <b>UI</b>
+          <Icone nom="chevron_right" />
+        </a>
+      ) : null}
       <p>© FRANCK J.H. CHRISTEN H.M.B.K. · ODYSSÉE {version}</p>
     </footer>
   );
