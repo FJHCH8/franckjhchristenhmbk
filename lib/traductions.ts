@@ -351,6 +351,15 @@ const LIGNES: [string, string, string, string][] = [
   ["endurreisen · l'ouverture des projets.", "Endurreisen · die Öffnung der Projekte.", "Endurreisen · projektens öppning.", "Endurreisen · digoradur ar raktresoù."],
   ["aakanos · un téléphone caché, effacé.", "AakanOS · ein verstecktes Telefon, gelöscht.", "AakanOS · en gömd telefon, raderad.", "AakanOS · ur pellgomzer kuzhet, diverket."],
   ["décembre", "dezember", "december", "kerzu"],
+  ["comprendre", "Verstehen", "Förstå", "Kompren"],
+  ["évènements", "Ereignisse", "Händelser", "Darvoudoù"],
+  ["entrer", "Eintreten", "Gå in", "Mont e-barzh"],
+  ["retour aux étoiles", "Zurück zu den Sternen", "Tillbaka till stjärnorna", "Distro d'ar stered"],
+  ["cette page arrive bientôt.", "Diese Seite kommt bald.", "Den här sidan kommer snart.", "Emañ ar bajenn-mañ o tont."],
+  ["franck j.h. christen h.m.b.k., né en # en france. polymath, autoromantiker, tthpi.", "Franck J.H. Christen H.M.B.K., geboren # in Frankreich. Polymath, Autoromantiker, TTHPI.", "Franck J.H. Christen H.M.B.K., född # i Frankrike. Polymat, autoromantiker, TTHPI.", "Franck J.H. Christen H.M.B.K., ganet e # e Bro-C'hall. Polymat, autoromantiker, TTHPI."],
+  ["ce qui se construit : endurreisen ouvre le #er décembre #, puis l'aube pendant six mois.", "Was gerade entsteht: Endurreisen öffnet am #. Dezember #, danach L'Aube für sechs Monate.", "Det som byggs: Endurreisen öppnar den # december #, sedan L'Aube i sex månader.", "Ar pezh a vez savet : Endurreisen a zigor d'an # a viz Kerzu #, ha goude L'Aube e-pad c'hwec'h miz."],
+  ["la polymathie, l'autoromantisme, tthpi : les mots de franck, expliqués.", "Polymathie, Autoromantik, TTHPI: Francks Worte, erklärt.", "Polymatin, autoromantiken, TTHPI: Francks ord, förklarade.", "Ar polymatiezh, an emromantelezh, TTHPI : gerioù Franck, displeget."],
+  ["aakanos, endurreisen, l'aube : ce qui s'est passé, et ce qui arrive.", "AakanOS, Endurreisen, L'Aube: was passiert ist und was kommt.", "AakanOS, Endurreisen, L'Aube: det som har hänt och det som kommer.", "AakanOS, Endurreisen, L'Aube : ar pezh a zo c'hoarvezet, hag ar pezh a zeu."],
 ];
 
 
