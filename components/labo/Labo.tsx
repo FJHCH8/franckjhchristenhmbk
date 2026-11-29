@@ -20,6 +20,7 @@ import {
 import * as L3 from "./Labo3";
 import * as L4 from "./Labo4";
 import * as L5 from "./Labo5";
+import * as L6 from "./Labo6";
 
 const CARS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/%&";
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,7 +52,7 @@ function Coins() {
 
 function Bloc({ n, source, nom, children, large, className = "" }: { n: number; source: string; nom: string; children: ReactNode; large?: boolean; className?: string }) {
   return (
-    <section className={`lb-bloc${large ? " large" : ""} ${className}`}>
+    <section id={`effet-${n}`} className={`lb-bloc${large ? " large" : ""} ${className}`}>
       <header>
         <small>{`// ${String(n).padStart(2, "0")} · ${source}`}</small>
         <b>{nom}</b>
@@ -588,6 +589,112 @@ export function Labo() {
 
         <Defile mots={["POLYMATH", "AUTOROMANTIKER", "TTHPI", "ADHS", "H.M.B.K.", "ODYSSÉE 0.3"]} />
         <Defile mots={["REACT BITS", "ACETERNITY", "MAGIC UI", "UIVERSE", "SHADCN", "21ST.DEV", "ORIGIN UI", "HYPERUI", "PRELINE"]} inverse />
+
+        <section className="lb-selection">
+          <small>{"// MA SÉLECTION POUR TOI"}</small>
+          <h2>Les 14 que je garderais</h2>
+          <p>Parmi les 224 effets, voici ceux qui te ressemblent le plus : Teodor, les étoiles, le verre, le bleu, et la touche Odyssée. Touche-en un pour y aller.</p>
+          <div className="lb-selection-liste">
+            <a href="#effet-105">
+              <b>105</b>
+              <span>
+                <strong>Lentille Liquid Glass</strong>
+                <small>Sur la photo d’accueil : ton nom vu à travers le verre.</small>
+              </span>
+            </a>
+            <a href="#effet-187">
+              <b>187</b>
+              <span>
+                <strong>Verre sur la constellation</strong>
+                <small>Ton logo qui respire sous une goutte de verre.</small>
+              </span>
+            </a>
+            <a href="#effet-109">
+              <b>109</b>
+              <span>
+                <strong>Onglets en verre</strong>
+                <small>La barre du haut d’Odyssée, en verre liquide.</small>
+              </span>
+            </a>
+            <a href="#effet-24">
+              <b>24</b>
+              <span>
+                <strong>Horloge à volets</strong>
+                <small>Le compte à rebours d’Endurreisen, en volets.</small>
+              </span>
+            </a>
+            <a href="#effet-181">
+              <b>181</b>
+              <span>
+                <strong>Démarrage du système</strong>
+                <small>Une nouvelle intro, plus Odyssée que jamais.</small>
+              </span>
+            </a>
+            <a href="#effet-217">
+              <b>217</b>
+              <span>
+                <strong>Le fil</strong>
+                <small>Ton fil infini, que l’on tire du doigt.</small>
+              </span>
+            </a>
+            <a href="#effet-21">
+              <b>21</b>
+              <span>
+                <strong>Révélation au défilement</strong>
+                <small>Pour lire « Wer bin ich » mot à mot.</small>
+              </span>
+            </a>
+            <a href="#effet-29">
+              <b>29</b>
+              <span>
+                <strong>Avant / maintenant</strong>
+                <small>Toi enfant et toi aujourd’hui, dans « Wer bin ich ».</small>
+              </span>
+            </a>
+            <a href="#effet-71">
+              <b>71</b>
+              <span>
+                <strong>Surligneur</strong>
+                <small>Pour souligner l’essentiel de tes textes.</small>
+              </span>
+            </a>
+            <a href="#effet-34">
+              <b>34</b>
+              <span>
+                <strong>Notifications</strong>
+                <small>Pour annoncer les nouveautés, avec Teodor.</small>
+              </span>
+            </a>
+            <a href="#effet-171">
+              <b>171</b>
+              <span>
+                <strong>Relie les étoiles</strong>
+                <small>Un easter egg : redessiner ta constellation.</small>
+              </span>
+            </a>
+            <a href="#effet-62">
+              <b>62</b>
+              <span>
+                <strong>Les couleurs de Teodor</strong>
+                <small>Teodor dans toutes ses matières.</small>
+              </span>
+            </a>
+            <a href="#effet-201">
+              <b>201</b>
+              <span>
+                <strong>Calendrier de l’Avent</strong>
+                <small>Une surprise par jour en décembre.</small>
+              </span>
+            </a>
+            <a href="#effet-182">
+              <b>182</b>
+              <span>
+                <strong>Terminal</strong>
+                <small>Un easter egg pour les curieux.</small>
+              </span>
+            </a>
+          </div>
+        </section>
 
         <div className="lb-grid">
           <h2 className="lb-chapitre"><small>{"// SÉRIE 01"}</small>Les essentiels</h2>
@@ -1179,6 +1286,195 @@ export function Labo() {
           </Bloc>
           <Bloc n={164} source="REACT BITS" nom="Ondes dans l’eau">
             <L5.OndesEau />
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 25"}</small>Teodor et toi</h2>
+          <Bloc n={165} source="ODYSSÉE" nom="Teodor dort">
+            <div className="lb-centre"><L6.TeodorDort /></div>
+          </Bloc>
+          <Bloc n={166} source="ODYSSÉE" nom="Teodor et ses amis" large>
+            <L6.TeodorAmis />
+          </Bloc>
+          <Bloc n={167} source="ODYSSÉE" nom="Teodor te suit">
+            <L6.TeodorSuiveur />
+          </Bloc>
+          <Bloc n={168} source="ODYSSÉE" nom="Carte de vœux">
+            <div className="lb-centre"><L6.CarteVoeux /></div>
+          </Bloc>
+          <Bloc n={169} source="ODYSSÉE" nom="Teodor dans sa bulle">
+            <div className="lb-centre"><L6.TeodorBulle /></div>
+          </Bloc>
+          <Bloc n={170} source="ODYSSÉE" nom="L’humeur du jour">
+            <div className="lb-centre"><L6.HumeurDuJour /></div>
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 26"}</small>Étoiles</h2>
+          <Bloc n={171} source="ODYSSÉE" nom="Relie les étoiles">
+            <div className="lb-centre"><L6.RelieEtoiles /></div>
+          </Bloc>
+          <Bloc n={172} source="REACT BITS" nom="Ciel qui tourne">
+            <L6.FilsEtoiles />
+          </Bloc>
+          <Bloc n={173} source="MAGIC UI" nom="Étoile filante au geste">
+            <L6.EtoileFilanteGeste />
+          </Bloc>
+          <Bloc n={174} source="21ST.DEV" nom="Planétarium">
+            <L6.Planetarium />
+          </Bloc>
+          <Bloc n={175} source="REACT BITS" nom="Supernova">
+            <L6.Supernova />
+          </Bloc>
+          <Bloc n={176} source="UIVERSE" nom="Orbites">
+            <div className="lb-centre"><L6.Orbites /></div>
+          </Bloc>
+          <Bloc n={177} source="REACT BITS" nom="Trou noir">
+            <L6.TrouNoir />
+          </Bloc>
+          <Bloc n={178} source="21ST.DEV" nom="Nébuleuse">
+            <L6.Nebuleuse />
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 27"}</small>Tactique</h2>
+          <Bloc n={179} source="UIVERSE" nom="Radar">
+            <L6.Radar />
+          </Bloc>
+          <Bloc n={180} source="21ST.DEV" nom="Viseur">
+            <L6.Viseur />
+          </Bloc>
+          <Bloc n={181} source="ODYSSÉE" nom="Démarrage du système">
+            <L6.Demarrage />
+          </Bloc>
+          <Bloc n={182} source="21ST.DEV" nom="Terminal">
+            <L6.Terminal />
+          </Bloc>
+          <Bloc n={183} source="21ST.DEV" nom="Scanner">
+            <L6.Scanner />
+          </Bloc>
+          <Bloc n={184} source="UIVERSE" nom="Cible verrouillée">
+            <div className="lb-centre"><L6.Verrouillage /></div>
+          </Bloc>
+          <Bloc n={185} source="REACT BITS" nom="Oscilloscope">
+            <L6.Oscilloscope />
+          </Bloc>
+          <Bloc n={186} source="UIVERSE" nom="Écran cathodique">
+            <L6.EcranCRT />
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 28"}</small>Liquid Glass, encore</h2>
+          <Bloc n={187} source="LIQUID GLASS" nom="Verre sur la constellation" large>
+            <L6.VerreConstellation />
+          </Bloc>
+          <Bloc n={188} source="LIQUID GLASS" nom="Goutte qui tombe">
+            <L6.GoutteQuiTombe />
+          </Bloc>
+          <Bloc n={189} source="LIQUID GLASS" nom="Trois bulles">
+            <L6.TroisBulles />
+          </Bloc>
+          <Bloc n={190} source="LIQUID GLASS" nom="Dock et loupe">
+            <L6.DockLoupe />
+          </Bloc>
+          <Bloc n={191} source="LIQUID GLASS" nom="Aurore sous le verre" large>
+            <L6.VerreAurore />
+          </Bloc>
+          <Bloc n={192} source="LIQUID GLASS" nom="Centre de contrôle">
+            <L6.CentreControle />
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 29"}</small>Utiles</h2>
+          <Bloc n={193} source="SHADCN/UI" nom="Calendrier">
+            <L6.Calendrier />
+          </Bloc>
+          <Bloc n={194} source="21ST.DEV" nom="Roue de sélection">
+            <L6.RoueIOS />
+          </Bloc>
+          <Bloc n={195} source="ORIGIN UI" nom="Code PIN">
+            <div className="lb-centre"><L6.PavePIN /></div>
+          </Bloc>
+          <Bloc n={196} source="SHADCN/UI" nom="Recherche en direct">
+            <L6.RechercheDirecte />
+          </Bloc>
+          <Bloc n={197} source="UIVERSE" nom="Avis en émojis">
+            <div className="lb-centre"><L6.NoteEmoji /></div>
+          </Bloc>
+          <Bloc n={198} source="21ST.DEV" nom="Liste à réordonner">
+            <L6.ListeReordonnable />
+          </Bloc>
+          <Bloc n={199} source="21ST.DEV" nom="Minuteur">
+            <div className="lb-centre"><L6.Minuteur /></div>
+          </Bloc>
+          <Bloc n={200} source="ODYSSÉE" nom="Citation du jour">
+            <div className="lb-centre"><L6.CitationDuJour /></div>
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 30"}</small>Décembre</h2>
+          <Bloc n={201} source="ODYSSÉE" nom="Calendrier de l’Avent" large>
+            <L6.CalendrierAvent />
+          </Bloc>
+          <Bloc n={202} source="UIVERSE" nom="Guirlande">
+            <div className="lb-centre"><L6.Guirlande /></div>
+          </Bloc>
+          <Bloc n={203} source="UIVERSE" nom="Boule à neige">
+            <div className="lb-centre"><L6.BouleANeige /></div>
+          </Bloc>
+          <Bloc n={204} source="REACT BITS" nom="Sapin de lumière">
+            <L6.SapinParticules />
+          </Bloc>
+          <Bloc n={205} source="UIVERSE" nom="Cadeau">
+            <div className="lb-centre"><L6.CadeauOuvre /></div>
+          </Bloc>
+          <Bloc n={206} source="UIVERSE" nom="Bougie">
+            <div className="lb-centre"><L6.Bougie /></div>
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 31"}</small>Typographie</h2>
+          <Bloc n={207} source="UIVERSE" nom="Texte qui respire">
+            <div className="lb-centre"><L6.TexteRespire /></div>
+          </Bloc>
+          <Bloc n={208} source="21ST.DEV" nom="Ruban 3D">
+            <div className="lb-centre"><L6.RubanTexte /></div>
+          </Bloc>
+          <Bloc n={209} source="REACT BITS" nom="Lettres qui tombent">
+            <div className="lb-centre"><L6.LettresTombent /></div>
+          </Bloc>
+          <Bloc n={210} source="21ST.DEV" nom="Kaléidoscope de lettres">
+            <div className="lb-centre"><L6.Kaleido /></div>
+          </Bloc>
+          <Bloc n={211} source="REACT BITS" nom="Lettres en points">
+            <L6.PointsTexte />
+          </Bloc>
+          <Bloc n={212} source="21ST.DEV" nom="Bandes croisées">
+            <L6.BandesCroisees />
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 32"}</small>Ambiances</h2>
+          <Bloc n={213} source="REACT BITS" nom="Pluie sur la vitre">
+            <L6.PluieVitre />
+          </Bloc>
+          <Bloc n={214} source="UIVERSE" nom="Lave">
+            <L6.Lave />
+          </Bloc>
+          <Bloc n={215} source="UIVERSE" nom="Océan de nuit">
+            <L6.Ocean />
+          </Bloc>
+          <Bloc n={216} source="REACT BITS" nom="Orage">
+            <L6.Orage />
+          </Bloc>
+          <Bloc n={217} source="ODYSSÉE" nom="Le fil">
+            <L6.LeFil />
+          </Bloc>
+          <Bloc n={218} source="REACT BITS" nom="Kaléidoscope">
+            <L6.Kaleidoscope />
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 33"}</small>Finitions</h2>
+          <Bloc n={219} source="21ST.DEV" nom="Transition de page">
+            <L6.TransitionPage />
+          </Bloc>
+          <Bloc n={220} source="ODYSSÉE" nom="Écran de bienvenue">
+            <div className="lb-centre"><L6.Bienvenue /></div>
+          </Bloc>
+          <Bloc n={221} source="SHADCN/UI" nom="En ligne">
+            <div className="lb-centre"><L6.EnLigne /></div>
+          </Bloc>
+          <Bloc n={222} source="MAGIC UI" nom="Thème en vague">
+            <L6.ThemeVague />
+          </Bloc>
+          <Bloc n={223} source="ODYSSÉE" nom="Langues qui tournent">
+            <div className="lb-centre"><L6.LangueQuiTourne /></div>
+          </Bloc>
+          <Bloc n={224} source="21ST.DEV" nom="Grand pied de page" large>
+            <L6.GrandPied />
           </Bloc>
         </div>
 

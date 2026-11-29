@@ -77,7 +77,7 @@ function charger(srcs: string[]) {
 }
 
 /** Le moteur Liquid Glass. */
-function VerreGL({
+export function VerreGL({
   images = [],
   peindre,
   formes,
