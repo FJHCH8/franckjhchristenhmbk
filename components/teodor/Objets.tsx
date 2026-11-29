@@ -31,6 +31,7 @@ function Objet({ c, d, fond, children, etincelle, className }: { c: Couleurs; d:
           <feGaussianBlur stdDeviation="6" />
         </filter>
       </defs>
+      <g className="objet-flotte">
       <path d={d} stroke={`url(#g${id})`} strokeWidth="10" fill="none" opacity=".3" filter={`url(#h${id})`} />
       <path d={fond} fill={`url(#f${id})`} />
       <path d={fond} fill={`url(#r${id})`} />
@@ -38,6 +39,7 @@ function Objet({ c, d, fond, children, etincelle, className }: { c: Couleurs; d:
       <path d={d} stroke="#fff" strokeOpacity=".35" strokeWidth=".7" fill="none" strokeLinejoin="round" transform="translate(-.4 -.6)" />
       <g fill={`url(#g${id})`} stroke={`url(#g${id})`}>{children}</g>
       <path className="objet-etincelle" d={`M${x} ${y - 3.5} L${x + 0.9} ${y - 0.9} L${x + 3.5} ${y} L${x + 0.9} ${y + 0.9} L${x} ${y + 3.5} L${x - 0.9} ${y + 0.9} L${x - 3.5} ${y} L${x - 0.9} ${y - 0.9} Z`} fill="#fff" />
+      </g>
     </svg>
   );
 }

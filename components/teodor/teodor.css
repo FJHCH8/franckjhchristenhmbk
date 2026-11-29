@@ -281,3 +281,12 @@
 /* porte de la page /test */
 .code-test-champ { margin-top: 26px; width: 220px; padding: 14px 0; text-align: center; font: 500 28px var(--f-mono), "JetBrains Mono", monospace; letter-spacing: .4em; color: #fff; background: rgba(255, 255, 255, .05); border: 1px solid rgba(125, 147, 255, .35); border-radius: 18px; outline: none; -webkit-user-select: text; user-select: text; }
 .code-test-champ:focus { border-color: #7d93ff; box-shadow: 0 0 0 4px rgba(91, 116, 255, .2); }
+
+/* les objets flottent doucement, chacun à son rythme */
+.objet-flotte { transform-box: view-box; transform-origin: 50% 50%; animation: objet-flotte 4.2s ease-in-out infinite; }
+.obj-livre .objet-flotte { animation-duration: 4.8s; animation-delay: -1.2s; }
+.obj-radio .objet-flotte { animation-duration: 5.2s; animation-delay: -2.1s; }
+.obj-cadeau .objet-flotte { animation-duration: 3.8s; animation-delay: -.6s; }
+.obj-sapin .objet-flotte { animation-duration: 5.6s; animation-delay: -3s; }
+@keyframes objet-flotte { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .objet-flotte { animation: none; } }
