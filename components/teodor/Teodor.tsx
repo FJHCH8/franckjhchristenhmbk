@@ -122,6 +122,8 @@ export function Teodor({
   ouverture = true,
   coins = "etoiles",
   lave = false,
+  matiere: styleInterieur = "auto",
+  regard,
 }: {
   humeur: Humeur;
   onPret?: () => void;
@@ -133,6 +135,10 @@ export function Teodor({
   coins?: "ronds" | "pointus" | "etoiles";
   /** de la lave orange et rouge qui bouge lentement à l'intérieur (page d'erreur) */
   lave?: boolean;
+  /** ce qui bouge à l'intérieur : auto (aurore en bleu, taches sinon), plasma (rose), lucioles (vert), paillettes (or) */
+  matiere?: "auto" | "plasma" | "lucioles" | "paillettes";
+  /** forcer son regard (repère du visage, environ -1.6 à 1.6) ; null = il suit le doigt */
+  regard?: [number, number] | null;
 }) {
   const toile = useRef<HTMLCanvasElement>(null);
   const cadre = useRef<HTMLDivElement>(null);
@@ -142,11 +148,13 @@ export function Teodor({
   // l'humeur peut changer sans tout recommencer (il passe d'une expression à l'autre)
   const humeurActuelle = useRef(humeur);
   const teinteVoulue = useRef(teinte);
+  const regardForce = useRef(regard);
   useEffect(() => {
     pret.current = onPret;
     humeurActuelle.current = humeur;
     teinteVoulue.current = teinte;
-  }, [onPret, humeur, teinte]);
+    regardForce.current = regard;
+  }, [onPret, humeur, teinte, regard]);
 
   useEffect(() => {
     const c = toile.current;
@@ -387,8 +395,17 @@ export function Teodor({
     let haloAvant = "";
     const couleur = [...teinteVoulue.current];
     let frame = 0;
+    let visible = true;
+    const vu = new IntersectionObserver(([en]) => {
+      visible = !!en?.isIntersecting;
+    });
+    vu.observe(z);
     const dessine = () => {
       frame = requestAnimationFrame(dessine);
+      if (!visible) {
+        avant = performance.now();
+        return;
+      }
       const now = performance.now();
       const dt = Math.min(0.04, (now - avant) / 1000);
       avant = now;
@@ -735,7 +752,10 @@ export function Teodor({
       let ly = 0;
       const vise =
         espoirVers ?? (now - dernierGeste < 2500 ? cibleRegard : null);
-      if (vise && vivant && e.heureux < 0.5) {
+      if (regardForce.current && vivant) {
+        lx = regardForce.current[0];
+        ly = regardForce.current[1];
+      } else if (vise && vivant && e.heureux < 0.5) {
         const dx = vise[0] - visageR.x;
         const dy = vise[1] - visageR.y;
         const d = Math.hypot(dx, dy) || 1;
@@ -928,8 +948,54 @@ export function Teodor({
             };
             // Teodor bleu : une aurore boréale (des voiles turquoise, lavande et bleu clair qui ondulent)
             const bleuAurore =
-              !lave && teinte[2]! > 200 && teinte[0]! < 100 && teinte[1]! < 120;
-            if (bleuAurore) {
+              !lave && styleInterieur === "auto" && teinte[2]! > 200 && teinte[0]! < 100 && teinte[1]! < 120;
+            if (styleInterieur === "plasma") {
+              // plasma rose : des bulles rose, lilas et blanc qui se mélangent
+              (
+                [
+                  ["255,154,216", 0.5, 34],
+                  ["201,160,255", 0.5, 30],
+                  ["255,95,176", 0.45, 32],
+                  ["243,224,255", 0.45, 26],
+                ] as const
+              ).forEach(([c, a, r], i) =>
+                tache(100 + 50 * Math.sin(t * (0.5 + i * 0.13) + i * 2), 100 + 45 * Math.cos(t * (0.6 + i * 0.11) + i), r + 14, `rgba(${c},${a})`),
+              );
+            } else if (styleInterieur === "lucioles") {
+              // lucioles : de petites lumières qui flottent et clignotent
+              tache(100 + 20 * Math.sin(t * 0.4), 110, 70, rgba(fonce, 0.35));
+              for (let i = 0; i < 10; i++) {
+                const a = Math.max(0, Math.sin(t * 2 + i * 1.7));
+                const x = 40 + ((i * 41) % 130) + 10 * Math.sin(t * 1.3 + i);
+                const y = 40 + ((i * 29) % 140) + 10 * Math.cos(t + i);
+                tache(x, y, 7, `rgba(216,255,176,${(0.15 + 0.6 * a).toFixed(3)})`);
+                ctx.fillStyle = `rgba(240,255,220,${(0.2 + 0.8 * a).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(x, y, 1.6, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            } else if (styleInterieur === "paillettes") {
+              // paillettes : de petits éclats blancs qui scintillent dans l'or
+              tache(80 + 30 * Math.sin(t * 0.5), 90 + 20 * Math.cos(t * 0.4), 60, "rgba(255,251,230,0.45)");
+              for (let i = 0; i < 18; i++) {
+                const a = Math.max(0, Math.sin(t * 3 + i * 1.3));
+                if (a < 0.05) continue;
+                const x = 30 + ((i * 53) % 150);
+                const y = 30 + ((i * 37) % 160);
+                const r = (1 + (i % 3) * 0.6) * (0.6 + 0.4 * a);
+                ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.moveTo(x, y - r * 2.4);
+                ctx.lineTo(x + r * 0.6, y - r * 0.6);
+                ctx.lineTo(x + r * 2.4, y);
+                ctx.lineTo(x + r * 0.6, y + r * 0.6);
+                ctx.lineTo(x, y + r * 2.4);
+                ctx.lineTo(x - r * 0.6, y + r * 0.6);
+                ctx.lineTo(x - r * 2.4, y);
+                ctx.lineTo(x - r * 0.6, y - r * 0.6);
+                ctx.fill();
+              }
+            } else if (bleuAurore) {
               ctx.fillStyle = "rgba(22,30,140,0.45)";
               ctx.fillRect(-20, -20, 240, 240);
               const voiles: [string, number][] = [
@@ -1238,6 +1304,7 @@ export function Teodor({
     return () => {
       cancelAnimationFrame(frame);
       ro.disconnect();
+      vu.disconnect();
       window.removeEventListener("resize", mesure);
       window.removeEventListener("load", surCharge);
       window.removeEventListener("pointermove", regarde);
@@ -1254,7 +1321,7 @@ export function Teodor({
       z.removeEventListener("touchend", toucheFin);
       z.removeEventListener("touchcancel", toucheFin);
     };
-  }, [ouverture, coins, lave]);
+  }, [ouverture, coins, lave, styleInterieur]);
 
   return (
     <div

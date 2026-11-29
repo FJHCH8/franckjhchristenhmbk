@@ -187,6 +187,9 @@ const LIGNES: [string, string, string, string][] = [
   // paramètres
   ["apparence", "Darstellung", "Utseende", "Neuz"],
   ["langue", "Sprache", "Språk", "Yezh"],
+  ["tire le fil.", "Zieh am Faden.", "Dra i tråden.", "Tenn war an neudenn."],
+  ["remonter le fil", "Den Faden zurück", "Tillbaka längs tråden", "Distreiñ gant an neudenn"],
+  ["la mise à jour sortira au plus tard le # décembre.", "Das Update erscheint spätestens am #. Dezember.", "Uppdateringen kommer senast den # december.", "Dont a raio an hizivadur d’an # a viz Kerzu d’an diwezhatañ."],
   ["encore # h # min", "Noch # Std. # Min.", "Kvar # tim # min", "Chom a ra # e # m"],
   ["contact", "Kontakt", "Kontakt", "Darempred"],
   ["à propos", "Über", "Om", "Diwar-benn"],
