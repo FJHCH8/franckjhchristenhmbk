@@ -239,17 +239,21 @@ function Ligne({
 
 /* ---------- page ---------- */
 
-export function Nouveau({ vue = "accueil" }: { vue?: Vue }) {
+/**
+ * `base` : préfixe des adresses (ex. « /test ») ; `version` : le numéro affiché ; `moderne` : la peau 0.3.
+ */
+export function Nouveau({ vue = "accueil", base = "", version = "0.2", moderne = false }: { vue?: Vue; base?: string; version?: string; moderne?: boolean }) {
   return (
     <LocaleProvider>
-      <Site depart={vue} />
+      <Site depart={vue} base={base} version={version} moderne={moderne} />
     </LocaleProvider>
   );
 }
 
-const CHEMIN: Record<Vue, string> = { accueil: "/", qui: "/qui-suis-je", projets: "/projets" };
+const chemins = (base: string): Record<Vue, string> => ({ accueil: base || "/", qui: `${base}/qui-suis-je`, projets: `${base}/projets` });
 
-function Site({ depart }: { depart: Vue }) {
+function Site({ depart, base, version, moderne }: { depart: Vue; base: string; version: string; moderne: boolean }) {
+  const CHEMIN = useMemo(() => chemins(base), [base]);
   useSonsPartout();
   const t = useMaintenant();
   const [pret, setPret] = useState(false);
@@ -301,7 +305,7 @@ function Site({ depart }: { depart: Vue }) {
     };
     window.addEventListener("popstate", p);
     return () => window.removeEventListener("popstate", p);
-  }, []);
+  }, [CHEMIN]);
 
   const aller = useCallback((v: Vue, r: Rubrique | null = null) => {
     sonValide();
@@ -309,15 +313,15 @@ function Site({ depart }: { depart: Vue }) {
     setVue(v);
     setRubrique(r);
     window.scrollTo({ top: 0 });
-  }, []);
+  }, [CHEMIN]);
   const retour = useCallback(() => {
     sonRetour();
     if (rubrique) setRubrique(null);
     else {
       setVue("accueil");
-      window.history.pushState(null, "", "/");
+      window.history.pushState(null, "", CHEMIN.accueil);
     }
-  }, [rubrique]);
+  }, [rubrique, CHEMIN]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -339,7 +343,7 @@ function Site({ depart }: { depart: Vue }) {
   ];
 
   return (
-    <div className={`n${pret ? " pret" : ""}`}>
+    <div className={`n${moderne ? " ody3" : ""}${pret ? " pret" : ""}`}>
       <TopBlur />
       <header className="n-tete">
 <span className="n-logos">
@@ -401,14 +405,14 @@ function Site({ depart }: { depart: Vue }) {
             </>
           ) : null}
             <Suivant nom={vue === "accueil" ? "QUI SUIS-JE" : vue === "qui" ? "PROJETS" : "ACCUEIL"} aller={() => aller(vue === "accueil" ? "qui" : vue === "qui" ? "projets" : "accueil")} />
-            <Pied />
+            <Pied version={version} />
         </main>
       )}
 
       <footer className="n-bas">
         <span className="cache-mobile">[ÉCHAP] RETOUR</span>
         <span className="cache-mobile">© FRANCK J.H. CHRISTEN</span>
-        <span className="droite">ODYSSÉE 0.2</span>
+        <span className="droite">ODYSSÉE {version}</span>
       </footer>
 
 
@@ -688,13 +692,13 @@ function Suivant({ nom, aller }: { nom: string; aller: () => void }) {
   );
 }
 
-function Pied() {
+function Pied({ version }: { version: string }) {
   return (
     <footer className="n-pied">
       <Matrice />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/blason-christen.jpg" alt="" className="n-blason" />
-      <p>© FRANCK J.H. CHRISTEN H.M.B.K. · ODYSSÉE 0.2</p>
+      <p>© FRANCK J.H. CHRISTEN H.M.B.K. · ODYSSÉE {version}</p>
     </footer>
   );
 }
