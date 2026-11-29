@@ -18,6 +18,8 @@ import {
   PileCartes, RevelationDefilement, Squelette, TeodorHaut, TexteBrillant, Vagues,
 } from "./Labo2";
 import * as L3 from "./Labo3";
+import * as L4 from "./Labo4";
+import * as L5 from "./Labo5";
 
 const CARS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/%&";
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -571,6 +573,9 @@ export function Labo() {
           <Meteores />
           <TeodorHaut />
           <div className="lb-hero-txt">
+            <a href="#liquid-glass" className="lb-lg-lien">
+              ✦ Nouveau : Liquid Glass ↓
+            </a>
             <small>{"// LABO · ODYSSÉE 0.3"}</small>
             <h1>
               <Decode texte="L’INTERFACE" />
@@ -985,6 +990,195 @@ export function Labo() {
           </Bloc>
           <Bloc n={104} source="21ST.DEV" nom="Dessiner" large>
             <L3.Dessin />
+          </Bloc>
+          <h2 className="lb-chapitre" id="liquid-glass"><small>{"// SÉRIE 16"}</small>Liquid Glass</h2>
+          <Bloc n={105} source="APPLE · LIQUID GLASS" nom="Lentille Liquid Glass" large>
+            <L4.LentilleLiquide />
+          </Bloc>
+          <Bloc n={106} source="LIQUID GLASS" nom="Gouttes qui fusionnent" large>
+            <L4.GouttesLiquides />
+          </Bloc>
+          <Bloc n={107} source="LIQUID GLASS" nom="Bulle sur photo">
+            <L4.BulleSurPhoto />
+          </Bloc>
+          <Bloc n={108} source="LIQUID GLASS" nom="Texte sous le verre" large>
+            <L4.DefileSousVerre />
+          </Bloc>
+          <Bloc n={109} source="LIQUID GLASS" nom="Onglets en verre">
+            <L4.OngletsVerre />
+          </Bloc>
+          <Bloc n={110} source="LIQUID GLASS" nom="Boutons en verre">
+            <L4.BoutonsVerre />
+          </Bloc>
+          <Bloc n={111} source="LIQUID GLASS" nom="Interrupteur et curseur en verre">
+            <L4.InterrupteurVerre />
+          </Bloc>
+          <Bloc n={112} source="LIQUID GLASS" nom="Notification en verre">
+            <L4.NotificationVerre />
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 17"}</small>Entrées</h2>
+          <Bloc n={113} source="AOS · MOTION" nom="Fondu montant">
+            <L5.FonduMontant />
+          </Bloc>
+          <Bloc n={114} source="MOTION" nom="Zoom d’entrée">
+            <L5.ZoomEntree />
+          </Bloc>
+          <Bloc n={115} source="21ST.DEV" nom="Rideau">
+            <L5.Rideau />
+          </Bloc>
+          <Bloc n={116} source="MOTION" nom="Cascade">
+            <L5.Cascade />
+          </Bloc>
+          <Bloc n={117} source="MOTION" nom="Rotation 3D">
+            <div className="lb-centre"><L5.Rotation3D /></div>
+          </Bloc>
+          <Bloc n={118} source="REACT BITS" nom="Lettres qui se déplient">
+            <div className="lb-centre"><L5.LettresDepliees /></div>
+          </Bloc>
+          <Bloc n={119} source="21ST.DEV" nom="Volets">
+            <L5.Volets />
+          </Bloc>
+          <Bloc n={120} source="ODYSSÉE" nom="Constellation au défilement">
+            <L5.TraitDefilement />
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 18"}</small>Toucher</h2>
+          <Bloc n={121} source="ACETERNITY UI" nom="La couleur revient">
+            <L5.RevelationCouleur />
+          </Bloc>
+          <Bloc n={122} source="REACT BITS" nom="Dépixeliser">
+            <L5.Pixels />
+          </Bloc>
+          <Bloc n={123} source="21ST.DEV" nom="Mosaïque qui éclate">
+            <div className="lb-centre"><L5.Mosaique /></div>
+          </Bloc>
+          <Bloc n={124} source="REACT BITS" nom="Image qui ondule">
+            <L5.Ondulation />
+          </Bloc>
+          <Bloc n={125} source="UIVERSE" nom="Reflet miroir">
+            <div className="lb-centre"><L5.Reflet /></div>
+          </Bloc>
+          <Bloc n={126} source="MAGIC UI" nom="Halo">
+            <L5.Halo />
+          </Bloc>
+          <Bloc n={127} source="UIVERSE" nom="Éventail">
+            <div className="lb-centre"><L5.Eventail /></div>
+          </Bloc>
+          <Bloc n={128} source="21ST.DEV" nom="Inclinaison du téléphone">
+            <L5.Gyroscope />
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 19"}</small>Navigation, encore</h2>
+          <Bloc n={129} source="21ST.DEV" nom="Menu plein écran">
+            <div className="lb-centre"><L5.MenuPleinEcran /></div>
+          </Bloc>
+          <Bloc n={130} source="SHADCN/UI" nom="Fil d’Ariane">
+            <div className="lb-centre"><L5.FilAriane /></div>
+          </Bloc>
+          <Bloc n={131} source="SHADCN/UI" nom="Pagination">
+            <div className="lb-centre"><L5.Pagination /></div>
+          </Bloc>
+          <Bloc n={132} source="PRELINE" nom="Retour en haut">
+            <L5.RetourHaut />
+          </Bloc>
+          <Bloc n={133} source="PRELINE" nom="Sommaire qui suit" large>
+            <L5.Sommaire />
+          </Bloc>
+          <Bloc n={134} source="21ST.DEV" nom="Barre qui se cache">
+            <L5.BarreQuiSeCache />
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 20"}</small>Données</h2>
+          <Bloc n={135} source="SHADCN CHARTS" nom="Barres">
+            <L5.Barres />
+          </Bloc>
+          <Bloc n={136} source="SHADCN CHARTS" nom="Courbe">
+            <L5.Courbe />
+          </Bloc>
+          <Bloc n={137} source="SHADCN CHARTS" nom="Anneau de parts">
+            <L5.Donut />
+          </Bloc>
+          <Bloc n={138} source="21ST.DEV" nom="Calendrier de chaleur">
+            <L5.Chaleur />
+          </Bloc>
+          <Bloc n={139} source="MAGIC UI" nom="Jauge">
+            <L5.Jauge />
+          </Bloc>
+          <Bloc n={140} source="21ST.DEV" nom="Classement vivant">
+            <L5.Classement />
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 21"}</small>Médias</h2>
+          <Bloc n={141} source="UIVERSE" nom="Vinyle">
+            <div className="lb-centre"><L5.Vinyle /></div>
+          </Bloc>
+          <Bloc n={142} source="REACT BITS" nom="Visualiseur rond">
+            <L5.VisualiseurRond />
+          </Bloc>
+          <Bloc n={143} source="21ST.DEV" nom="Diaporama Ken Burns">
+            <L5.KenBurns />
+          </Bloc>
+          <Bloc n={144} source="UIVERSE" nom="Polaroïd qui se développe">
+            <div className="lb-centre"><L5.Polaroid /></div>
+          </Bloc>
+          <Bloc n={145} source="MAGIC UI" nom="Pellicule" large>
+            <L5.Pellicule />
+          </Bloc>
+          <Bloc n={146} source="UIVERSE" nom="Lecture ↔ pause">
+            <div className="lb-centre"><L5.PlayPause /></div>
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 22"}</small>Petits bonheurs</h2>
+          <Bloc n={147} source="21ST.DEV" nom="Réactions">
+            <L5.Reactions />
+          </Bloc>
+          <Bloc n={148} source="21ST.DEV" nom="Carte à gratter">
+            <L5.Gratter />
+          </Bloc>
+          <Bloc n={149} source="UIVERSE" nom="Pile ou face">
+            <div className="lb-centre"><L5.Piece /></div>
+          </Bloc>
+          <Bloc n={150} source="UIVERSE" nom="Dé 3D">
+            <div className="lb-centre"><L5.De /></div>
+          </Bloc>
+          <Bloc n={151} source="21ST.DEV" nom="Roue de la chance">
+            <div className="lb-centre"><L5.Roue /></div>
+          </Bloc>
+          <Bloc n={152} source="UIVERSE" nom="Fusée 3, 2, 1">
+            <div className="lb-centre"><L5.Fusee /></div>
+          </Bloc>
+          <Bloc n={153} source="UIVERSE" nom="Bouton farceur">
+            <div className="lb-centre"><L5.Farceur /></div>
+          </Bloc>
+          <Bloc n={154} source="UIVERSE" nom="Bulles de savon">
+            <div className="lb-centre"><L5.BullesSavon /></div>
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 23"}</small>Textes, la fin</h2>
+          <Bloc n={155} source="UIVERSE" nom="Texte en relief">
+            <div className="lb-centre"><L5.Texte3D /></div>
+          </Bloc>
+          <Bloc n={156} source="UIVERSE" nom="Néon qui grésille">
+            <div className="lb-centre"><L5.NeonGresille /></div>
+          </Bloc>
+          <Bloc n={157} source="21ST.DEV" nom="Reflet dans l’eau">
+            <div className="lb-centre"><L5.RefletEau /></div>
+          </Bloc>
+          <Bloc n={158} source="UIVERSE" nom="Rempli d’eau">
+            <div className="lb-centre"><L5.RemplissageEau /></div>
+          </Bloc>
+          <Bloc n={159} source="REACT BITS" nom="Lettres qui s’assemblent">
+            <div className="lb-centre"><L5.LettresAssemblees /></div>
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 24"}</small>Fonds, la fin</h2>
+          <Bloc n={160} source="REACT BITS" nom="Aurore boréale">
+            <L5.AuroreToile />
+          </Bloc>
+          <Bloc n={161} source="REACT BITS" nom="Galaxie" large>
+            <L5.Galaxie />
+          </Bloc>
+          <Bloc n={162} source="REACT BITS" nom="Fumée">
+            <L5.Fumee />
+          </Bloc>
+          <Bloc n={163} source="21ST.DEV" nom="Lignes de niveau">
+            <L5.Topographie />
+          </Bloc>
+          <Bloc n={164} source="REACT BITS" nom="Ondes dans l’eau">
+            <L5.OndesEau />
           </Bloc>
         </div>
 

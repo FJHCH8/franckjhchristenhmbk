@@ -736,7 +736,7 @@ export function Profil() {
       <small>Polymath · Autoromantiker · H.M.B.K.</small>
       <div className="chiffres">
         <span>
-          <b>104</b>effets
+          <b>164</b>effets
         </span>
         <span>
           <b>1</b>Teodor
