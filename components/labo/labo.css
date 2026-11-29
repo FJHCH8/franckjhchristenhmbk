@@ -1343,3 +1343,25 @@
 }
 .lb-cc { grid-template-columns: 1.1fr 1fr 46px 46px; gap: 8px; height: 200px; }
 .lb .lb-cc .grand button { width: 100%; max-width: 50px; justify-self: center; align-self: center; font-size: 16px; }
+
+/* ===================== le choix ===================== */
+.lb .lb-ajout { position: absolute; z-index: 5; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); color: #fff; font: 300 22px/1 var(--font-noto); transition: background .25s, border-color .25s, transform .35s cubic-bezier(.3, 1.8, .5, 1); }
+.lb .lb-ajout:active { transform: scale(.85); }
+.lb .lb-ajout.on { background: #8fd0ff; border-color: #8fd0ff; color: #000; font-weight: 600; font-size: 17px; box-shadow: 0 0 16px rgba(27, 161, 226, .6); }
+.lb-ajout.on span { animation: lb-badge .4s cubic-bezier(.3, 1.8, .5, 1); }
+.lb-bloc > header { padding-right: 56px; }
+.lb-bloc.pris { border-color: rgba(143, 208, 255, .55); box-shadow: 0 0 0 1px rgba(143, 208, 255, .25), 0 0 30px rgba(27, 161, 226, .15); }
+.lb-pastille-choix { position: fixed; z-index: 45; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; padding: 12px 18px; border-radius: 999px; color: #000; text-decoration: none; font: 600 12px var(--p2); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; background: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .6), 0 0 24px rgba(143, 208, 255, .4); animation: lb-badge .4s cubic-bezier(.3, 1.8, .5, 1); }
+.lb-pastille-choix b { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-right: 6px; padding: 0 6px; border-radius: 11px; background: #000; color: #8fd0ff; font: 12px var(--f-mono); }
+.lb-mes-effets { max-width: 1180px; margin: 50px auto 0; padding: 24px 16px; scroll-margin-top: 80px; }
+.lb-mes-effets > small { font-size: 10px; letter-spacing: .28em; color: var(--bleu); }
+.lb-mes-effets h2 { margin: 8px 0 14px; font: 200 34px var(--font-noto); }
+.lb-mes-effets .vide, .lb-mes-effets .aide { color: var(--gris); font-size: 14px; }
+.lb-mes-liste { display: flex; flex-wrap: wrap; gap: 8px; }
+.lb-mes-liste span { display: inline-flex; align-items: center; border-radius: 999px; background: #0e2638; border: 1px solid rgba(143, 208, 255, .35); animation: lb-bulle .3s var(--ease); }
+.lb-mes-liste a { display: inline-flex; align-items: center; gap: 8px; padding: 7px 4px 7px 7px; color: #fff; text-decoration: none; font-size: 13px; }
+.lb-mes-liste a b { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: #000; color: var(--bleu); font: 12px var(--f-mono); }
+.lb .lb-mes-liste span button { width: 30px; height: 30px; font-size: 18px; color: #aeb4bf; }
+.lb-mes-effets textarea { display: block; width: 100%; margin-top: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--fil); background: #08090b; color: #e6e9ee; font: 13px/1.5 var(--f-mono), monospace; resize: none; outline: none; }
+.lb-mes-actions { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+.lb-pied { padding-bottom: 70px; }

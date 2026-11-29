@@ -6,7 +6,7 @@
  * réécrits pour Odyssée 0.3 : noir, bleu, coins tactiques. Aucune dépendance ajoutée.
  */
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as PE } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as PE } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
 import { Logo } from "@/components/Logo";
 import { LogoOdyssee } from "@/components/LogoOdyssee";
@@ -50,14 +50,118 @@ function Coins() {
   );
 }
 
+/* ---------- le choix des effets ---------- */
+
+type Choix = { liste: [number, string][]; a: (n: number) => boolean; basculer: (n: number, nom: string) => void; vider: () => void };
+const ChoixCtx = createContext<Choix | null>(null);
+const CLE = "labo-choix";
+
+function useChoixEtat(): Choix {
+  const [liste, setListe] = useState<[number, string][]>([]);
+  useEffect(() => {
+    try {
+      const v = JSON.parse(window.localStorage.getItem(CLE) ?? "[]") as [number, string][];
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- le choix gardé n'existe que dans le navigateur
+      if (Array.isArray(v)) setListe(v);
+    } catch {}
+  }, []);
+  const garde = (l: [number, string][]) => {
+    try {
+      window.localStorage.setItem(CLE, JSON.stringify(l));
+    } catch {}
+  };
+  return {
+    liste,
+    a: (n) => liste.some(([x]) => x === n),
+    basculer: (n, nom) =>
+      setListe((l) => {
+        const v = l.some(([x]) => x === n) ? l.filter(([x]) => x !== n) : [...l, [n, nom] as [number, string]].sort((a, b) => a[0] - b[0]);
+        garde(v);
+        return v;
+      }),
+    vider: () => {
+      garde([]);
+      setListe([]);
+    },
+  };
+}
+
 function Bloc({ n, source, nom, children, large, className = "" }: { n: number; source: string; nom: string; children: ReactNode; large?: boolean; className?: string }) {
+  const c = useContext(ChoixCtx);
+  const pris = c?.a(n) ?? false;
   return (
-    <section id={`effet-${n}`} className={`lb-bloc${large ? " large" : ""} ${className}`}>
+    <section id={`effet-${n}`} className={`lb-bloc${large ? " large" : ""}${pris ? " pris" : ""} ${className}`}>
       <header>
         <small>{`// ${String(n).padStart(2, "0")} · ${source}`}</small>
         <b>{nom}</b>
       </header>
+      <button type="button" className={`lb-ajout${pris ? " on" : ""}`} onClick={() => c?.basculer(n, nom)} aria-label={pris ? `Retirer l’effet ${n}` : `Ajouter l’effet ${n}`} aria-pressed={pris}>
+        <span>{pris ? "✓" : "+"}</span>
+      </button>
       <div className="lb-scene">{children}</div>
+    </section>
+  );
+}
+
+function PastilleChoix() {
+  const c = useContext(ChoixCtx);
+  const n = c?.liste.length ?? 0;
+  if (!n) return null;
+  return (
+    <a href="#mes-effets" className="lb-pastille-choix" key={n}>
+      <b>{n}</b> effet{n > 1 ? "s" : ""} choisi{n > 1 ? "s" : ""} ↓
+    </a>
+  );
+}
+
+function MesEffets() {
+  const c = useContext(ChoixCtx);
+  const [copie, setCopie] = useState(false);
+  const liste = c?.liste ?? [];
+  const texte = liste.length ? `Mes effets (${liste.length}) : ${liste.map(([n, nom]) => `${n} ${nom}`).join(", ")}` : "";
+  const copier = async () => {
+    try {
+      await navigator.clipboard.writeText(texte);
+      setCopie(true);
+      window.setTimeout(() => setCopie(false), 2000);
+    } catch {
+      const t = document.getElementById("lb-texte-choix") as HTMLTextAreaElement | null;
+      t?.select();
+    }
+  };
+  return (
+    <section id="mes-effets" className="lb-mes-effets">
+      <small>{"// MES EFFETS"}</small>
+      <h2>Ta sélection</h2>
+      {liste.length === 0 ? (
+        <p className="vide">Touche le + en haut à droite d’un effet pour l’ajouter ici.</p>
+      ) : (
+        <>
+          <div className="lb-mes-liste">
+            {liste.map(([n, nom]) => (
+              <span key={n}>
+                <a href={`#effet-${n}`}>
+                  <b>{n}</b>
+                  {nom}
+                </a>
+                <button type="button" onClick={() => c?.basculer(n, nom)} aria-label={`Retirer ${n}`}>
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+          <textarea id="lb-texte-choix" readOnly value={texte} rows={3} onFocus={(e) => e.currentTarget.select()} />
+          <div className="lb-mes-actions">
+            <button type="button" className="lb-bouton" onClick={copier}>
+              {copie ? "Copié ✓" : "Copier ma sélection"}
+            </button>
+            <button type="button" className="lb-lien" onClick={() => c?.vider()}>
+              tout effacer
+            </button>
+          </div>
+          <p className="aide">Copie, puis colle-le-moi dans la conversation.</p>
+        </>
+      )}
     </section>
   );
 }
@@ -552,11 +656,13 @@ function Palette() {
 /* ---------- la page ---------- */
 
 export function Labo() {
+  const choix = useChoixEtat();
   useEffect(() => {
     document.documentElement.classList.remove("intro-joue");
     document.querySelector(".intro")?.remove();
   }, []);
   return (
+    <ChoixCtx.Provider value={choix}>
     <Etincelles>
       <div className="lb">
         <header className="lb-tete">
@@ -1478,6 +1584,9 @@ export function Labo() {
           </Bloc>
         </div>
 
+        <MesEffets />
+        <PastilleChoix />
+
         <footer className="lb-pied">
           <Link href="/test" className="lb-retour">
             <Icone nom="arrow_back" />
@@ -1487,5 +1596,6 @@ export function Labo() {
         </footer>
       </div>
     </Etincelles>
+    </ChoixCtx.Provider>
   );
 }
