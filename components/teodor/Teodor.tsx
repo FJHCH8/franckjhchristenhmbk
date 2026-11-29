@@ -666,14 +666,18 @@ export function Teodor({
       if (pRelie > 0) {
         if (pCouleur > 0) {
           ctx.globalAlpha = doux(pCouleur);
-          if (lave) {
-            // la lave : un cœur clair qui se promène dans le rouge, et deux taches qui flottent
+          {
+            // toujours vivant à l'intérieur : un cœur clair qui se promène lentement, et des taches qui flottent
+            // (lave : orange et rouge ; sinon : sa couleur, avec du blanc bleuté et une teinte plus profonde)
+            const clair = lave ? "#ffb347" : mix(teinte, BLANC, 0.55);
+            const fonce = lave ? "#c3121c" : mix(teinte, [0, 0, 40], 0.35);
+            const rgba = (c: string, a: number) => c.replace("rgb(", "rgba(").replace(")", `,${a})`);
             const lx = 100 + 32 * Math.sin(t * 0.55);
             const ly = 100 + 30 * Math.cos(t * 0.43);
             const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 150);
-            g.addColorStop(0, "#ffb347");
-            g.addColorStop(0.45, "#ff5a1f");
-            g.addColorStop(1, "#c3121c");
+            g.addColorStop(0, clair);
+            g.addColorStop(0.45, lave ? "#ff5a1f" : mix(teinte, teinte, 1));
+            g.addColorStop(1, fonce);
             ctx.fillStyle = g;
             chemin();
             ctx.fill();
@@ -687,14 +691,10 @@ export function Teodor({
               ctx.fillStyle = gt;
               ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
             };
-            tache(80 + 42 * Math.sin(t * 0.71), 125 + 32 * Math.cos(t * 0.53), 52, "rgba(255,210,122,0.5)");
-            tache(140 + 24 * Math.cos(t * 0.62), 72 + 32 * Math.sin(t * 0.48), 46, "rgba(255,42,42,0.55)");
-            tache(110 + 30 * Math.cos(t * 0.37 + 2), 150 + 18 * Math.sin(t * 0.66), 40, "rgba(255,140,40,0.45)");
+            tache(80 + 42 * Math.sin(t * 0.71), 125 + 32 * Math.cos(t * 0.53), 52, lave ? "rgba(255,210,122,0.5)" : rgba(mix(teinte, BLANC, 0.75), 0.42));
+            tache(140 + 24 * Math.cos(t * 0.62), 72 + 32 * Math.sin(t * 0.48), 46, lave ? "rgba(255,42,42,0.55)" : rgba(fonce, 0.45));
+            tache(110 + 30 * Math.cos(t * 0.37 + 2), 150 + 18 * Math.sin(t * 0.66), 40, lave ? "rgba(255,140,40,0.45)" : rgba(mix(teinte, BLANC, 0.35), 0.4));
             ctx.restore();
-          } else {
-            ctx.fillStyle = mix(teinte, teinte, 1);
-            chemin();
-            ctx.fill();
           }
           ctx.globalAlpha = 1;
         }
