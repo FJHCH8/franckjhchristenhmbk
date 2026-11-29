@@ -254,7 +254,7 @@ function PanneauContact() {
 }
 
 /** Les mentions légales du site (France : LCEN, RGPD). */
-function PanneauMentions() {
+export function PanneauMentions() {
   const blocs: [string, string[]][] = [
     ["éditeur", ["Franck J.H. Christen H.M.B.K., personne physique. Site personnel, sans but commercial.", "Directeur de la publication : Franck J.H. Christen.", "Contact : franckjhchristen@gmail.com"]],
     ["hébergeur", ["Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.", "vercel.com"]],

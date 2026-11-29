@@ -491,7 +491,7 @@ export function TexteTrace() {
   );
 }
 
-function Roue({ c, cle }: { c: string; cle: number }) {
+export function Roue({ c, cle }: { c: string; cle: number }) {
   const n = /\d/.test(c) ? Number(c) : null;
   if (n === null) return <span className="sep">{c}</span>;
   return (
@@ -833,7 +833,7 @@ export function Discussion() {
     () => [
       ["t", "Coucou Franck !"],
       ["f", "Salut Teodor 💙"],
-      ["t", "Tu as vu les 100 effets ?"],
+      ["t", "Tu as vu la nouvelle Odyssée ?"],
       ["f", "Oui, j’adore 🌹"],
     ],
     [],

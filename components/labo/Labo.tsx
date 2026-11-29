@@ -344,7 +344,7 @@ function Meteores({ nombre = 14 }: { nombre?: number }) {
 }
 
 /** Carte projecteur : une lumière suit le doigt sur la carte. */
-function Projecteur({ children }: { children: ReactNode }) {
+export function Projecteur({ children }: { children: ReactNode }) {
   const [p, setP] = useState<[number, number] | null>(null);
   return (
     <div
@@ -424,7 +424,7 @@ function Genere({ texte }: { texte: string }) {
 /* ---------- Magic UI ---------- */
 
 /** Compteur qui roule jusqu'à sa valeur. */
-function Compteur({ valeur, suffixe = "" }: { valeur: number; suffixe?: string }) {
+export function Compteur({ valeur, suffixe = "" }: { valeur: number; suffixe?: string }) {
   const [ref, vu] = useVu<HTMLSpanElement>(0.6);
   const [v, setV] = useState(0);
   useEffect(() => {
@@ -491,7 +491,7 @@ function Dock() {
 }
 
 /** Grille dont des cases s'allument au hasard. */
-function Grille() {
+export function Grille() {
   const cases = useMemo(() => Array.from({ length: 18 }, (_, k) => ({ c: (k * 7) % 14, r: (k * 5) % 8, d: (k * 0.37) % 4 })), []);
   return (
     <div className="lb-grille" aria-hidden="true">

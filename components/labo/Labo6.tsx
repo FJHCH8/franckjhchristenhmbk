@@ -157,7 +157,7 @@ const HUMEURS: [Humeur, string][] = [
   ["joie", "Aujourd’hui Teodor est heureux de te voir."],
   ["curieux", "Teodor se demande ce que tu vas créer."],
   ["pensif", "Teodor réfléchit à la polymathie."],
-  ["surpris", "Teodor n’en revient pas : 224 effets !"],
+  ["surpris", "Teodor n’en revient pas : Odyssée 0.3 est là !"],
 ];
 export function HumeurDuJour() {
   const [k, setK] = useState(0);
@@ -1192,7 +1192,7 @@ export function Kaleido() {
   );
 }
 
-export function PointsTexte() {
+export function PointsTexte({ texte = "TEODOR" }: { texte?: string }) {
   return (
     <Toile<{ pts: { x: number; y: number; ox: number; oy: number }[] }>
       init={(w, h) => {
@@ -1203,8 +1203,8 @@ export function PointsTexte() {
         g.fillStyle = "#fff";
         g.textAlign = "center";
         g.textBaseline = "middle";
-        g.font = `800 ${Math.min(w / 4.2, 90)}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
-        g.fillText("TEODOR", w / 2, h / 2);
+        g.font = `800 ${Math.min(w / (texte.length * 0.72), 90)}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+        g.fillText(texte, w / 2, h / 2);
         const d = g.getImageData(0, 0, w, h).data;
         const pts = [];
         for (let y = 0; y < h; y += 5) for (let x = 0; x < w; x += 5) if (d[(y * w + x) * 4 + 3]! > 128) pts.push({ x, y, ox: 0, oy: 0 });
