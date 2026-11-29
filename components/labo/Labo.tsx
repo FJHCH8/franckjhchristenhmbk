@@ -17,6 +17,7 @@ import {
   Egaliseur, Glitch, Hamburger, HorlogeVolets, Hyperespace, Lampe, LettresVague, Loupe, MachineAEcrire, MenuRadial, MotsQuiTournent, Notifications,
   PileCartes, RevelationDefilement, Squelette, TeodorHaut, TexteBrillant, Vagues,
 } from "./Labo2";
+import * as L3 from "./Labo3";
 
 const CARS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/%&";
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -793,6 +794,197 @@ export function Labo() {
             <Lampe>
               <b>Cherche dans le noir</b>
             </Lampe>
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 08"}</small>Boutons</h2>
+          <Bloc n={44} source="MATERIAL · UIVERSE" nom="Bouton à onde">
+            <div className="lb-centre"><L3.BoutonOnde /></div>
+          </Bloc>
+          <Bloc n={45} source="UIVERSE" nom="Bouton néon">
+            <div className="lb-centre"><L3.BoutonNeon /></div>
+          </Bloc>
+          <Bloc n={46} source="MAGIC UI" nom="Bordure arc-en-ciel">
+            <div className="lb-centre"><L3.BoutonArcEnCiel /></div>
+          </Bloc>
+          <Bloc n={47} source="UIVERSE" nom="Bouton qui se remplit">
+            <div className="lb-centre"><L3.BoutonRemplit /></div>
+          </Bloc>
+          <Bloc n={48} source="UIVERSE" nom="Bouton 3D">
+            <div className="lb-centre"><L3.Bouton3D /></div>
+          </Bloc>
+          <Bloc n={49} source="21ST.DEV" nom="Envoi puis coche">
+            <div className="lb-centre"><L3.BoutonChargement /></div>
+          </Bloc>
+          <Bloc n={50} source="21ST.DEV" nom="Maintenir pour confirmer">
+            <div className="lb-centre"><L3.BoutonMaintenir /></div>
+          </Bloc>
+          <Bloc n={51} source="UIVERSE" nom="Glisser pour ouvrir">
+            <div className="lb-centre"><L3.GlisserDeverrouiller /></div>
+          </Bloc>
+          <Bloc n={52} source="MAGIC UI" nom="Partager → envoyé">
+            <div className="lb-centre"><L3.BoutonPartager /></div>
+          </Bloc>
+          <Bloc n={53} source="UIVERSE" nom="Bouton liquide">
+            <div className="lb-centre"><L3.BoutonLiquide /></div>
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 09"}</small>Interrupteurs et champs</h2>
+          <Bloc n={54} source="UIVERSE" nom="Jour / nuit">
+            <div className="lb-centre"><L3.JourNuit /></div>
+          </Bloc>
+          <Bloc n={55} source="UIVERSE" nom="Cases à cocher">
+            <div className="lb-centre"><L3.CasesACocher /></div>
+          </Bloc>
+          <Bloc n={56} source="SHADCN/UI" nom="Pastilles de choix">
+            <div className="lb-centre"><L3.Pastilles /></div>
+          </Bloc>
+          <Bloc n={57} source="ORIGIN UI" nom="Curseur à bulle">
+            <div className="lb-centre"><L3.CurseurBulle /></div>
+          </Bloc>
+          <Bloc n={58} source="ORIGIN UI" nom="Compteur + / −">
+            <div className="lb-centre"><L3.Stepper /></div>
+          </Bloc>
+          <Bloc n={59} source="ORIGIN UI" nom="Mot de passe">
+            <div className="lb-centre"><L3.MotDePasse /></div>
+          </Bloc>
+          <Bloc n={60} source="UIVERSE" nom="Recherche qui s’étire">
+            <div className="lb-centre"><L3.RechercheEtiree /></div>
+          </Bloc>
+          <Bloc n={61} source="ORIGIN UI" nom="Étiquettes">
+            <div className="lb-centre"><L3.Etiquettes /></div>
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 10"}</small>Teodor</h2>
+          <Bloc n={62} source="ODYSSÉE" nom="Les couleurs de Teodor" large>
+            <L3.TeodorCouleurs />
+          </Bloc>
+          <Bloc n={63} source="ODYSSÉE" nom="Les humeurs de Teodor">
+            <L3.TeodorHumeurs />
+          </Bloc>
+          <Bloc n={64} source="ODYSSÉE" nom="Teodor te regarde">
+            <div className="lb-centre"><L3.TeodorRegard /></div>
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 11"}</small>Textes, encore</h2>
+          <Bloc n={65} source="MAGIC UI" nom="Dégradé qui coule">
+            <div className="lb-centre"><L3.TexteDegrade /></div>
+          </Bloc>
+          <Bloc n={66} source="UIVERSE" nom="Contour qui se remplit">
+            <div className="lb-centre"><L3.TexteContour /></div>
+          </Bloc>
+          <Bloc n={67} source="ACETERNITY UI" nom="Écriture au trait">
+            <div className="lb-centre"><L3.TexteTrace /></div>
+          </Bloc>
+          <Bloc n={68} source="21ST.DEV" nom="Odomètre">
+            <div className="lb-centre"><L3.Odometre /></div>
+          </Bloc>
+          <Bloc n={69} source="REACT BITS" nom="Flou qui devient net">
+            <div className="lb-centre"><L3.TexteFlou /></div>
+          </Bloc>
+          <Bloc n={70} source="REACT BITS" nom="Lettres qui fuient">
+            <div className="lb-centre"><L3.LettresQuiFuient /></div>
+          </Bloc>
+          <Bloc n={71} source="MAGIC UI" nom="Surligneur" large>
+            <div className="lb-centre"><L3.Surligneur /></div>
+          </Bloc>
+          <Bloc n={72} source="REACT BITS" nom="Texte circulaire">
+            <div className="lb-centre"><L3.TexteCirculaire /></div>
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 12"}</small>Cartes et mises en page</h2>
+          <Bloc n={73} source="ACETERNITY UI" nom="Bento qui fait le point" large>
+            <L3.BentoFocus />
+          </Bloc>
+          <Bloc n={74} source="ACETERNITY UI" nom="Cartes empilées au défilement">
+            <L3.PileDefilement />
+          </Bloc>
+          <Bloc n={75} source="21ST.DEV" nom="Parallaxe horizontale">
+            <L3.Parallaxe />
+          </Bloc>
+          <Bloc n={76} source="HYPERUI" nom="Galerie et visionneuse">
+            <L3.Galerie />
+          </Bloc>
+          <Bloc n={77} source="UIVERSE" nom="Carte en apesanteur">
+            <div className="lb-centre"><L3.CarteFlottante /></div>
+          </Bloc>
+          <Bloc n={78} source="UIVERSE" nom="Verre dépoli">
+            <L3.CarteVerre />
+          </Bloc>
+          <Bloc n={79} source="UIVERSE" nom="Billet">
+            <div className="lb-centre"><L3.Billet /></div>
+          </Bloc>
+          <Bloc n={80} source="PRELINE" nom="Carte de profil">
+            <div className="lb-centre"><L3.Profil /></div>
+          </Bloc>
+          <Bloc n={81} source="21ST.DEV" nom="Glisser pour supprimer">
+            <L3.ListeBalayer />
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 13"}</small>États et fenêtres</h2>
+          <Bloc n={82} source="PRELINE" nom="Barre rayée">
+            <div className="lb-centre"><L3.BarreRayee /></div>
+          </Bloc>
+          <Bloc n={83} source="PRELINE" nom="Étapes">
+            <div className="lb-centre"><L3.Etapes /></div>
+          </Bloc>
+          <Bloc n={84} source="21ST.DEV" nom="Discussion avec Teodor">
+            <L3.Discussion />
+          </Bloc>
+          <Bloc n={85} source="UIVERSE" nom="Cloche de notifications">
+            <div className="lb-centre"><L3.Cloche /></div>
+          </Bloc>
+          <Bloc n={86} source="SHADCN/UI" nom="Infobulles">
+            <div className="lb-centre"><L3.Infobulles /></div>
+          </Bloc>
+          <Bloc n={87} source="SHADCN/UI" nom="Fenêtre">
+            <div className="lb-centre"><L3.Modale /></div>
+          </Bloc>
+          <Bloc n={88} source="VAUL · SHADCN" nom="Tiroir du bas">
+            <div className="lb-centre"><L3.Tiroir /></div>
+          </Bloc>
+          <Bloc n={89} source="SONNER" nom="Annuler">
+            <div className="lb-centre"><L3.Annuler /></div>
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 14"}</small>Fonds, encore</h2>
+          <Bloc n={90} source="MAGIC UI" nom="Dégradé maillé">
+            <L3.DegradeMaille />
+          </Bloc>
+          <Bloc n={91} source="21ST.DEV" nom="Grain de film">
+            <L3.Grain />
+          </Bloc>
+          <Bloc n={92} source="REACT BITS" nom="Points qui ondulent" large>
+            <L3.PointsOndulants />
+          </Bloc>
+          <Bloc n={93} source="REACT BITS" nom="Pluie de code">
+            <L3.PluieDeCode />
+          </Bloc>
+          <Bloc n={94} source="MAGIC UI" nom="Neige">
+            <L3.Neige />
+          </Bloc>
+          <Bloc n={95} source="MAGIC UI" nom="Feux d’artifice" large>
+            <L3.FeuxArtifice />
+          </Bloc>
+          <Bloc n={96} source="REACT BITS" nom="Lucioles">
+            <L3.Lucioles />
+          </Bloc>
+          <Bloc n={97} source="ACETERNITY UI" nom="Rayons de lumière">
+            <L3.Rayons />
+          </Bloc>
+          <Bloc n={98} source="UIVERSE" nom="Bulles">
+            <L3.Bulles />
+          </Bloc>
+          <Bloc n={99} source="MAGIC UI" nom="Globe de points" large>
+            <L3.Globe />
+          </Bloc>
+          <h2 className="lb-chapitre"><small>{"// SÉRIE 15"}</small>Gestes</h2>
+          <Bloc n={100} source="REACT BITS" nom="Traînée lumineuse" large>
+            <L3.Trainee />
+          </Bloc>
+          <Bloc n={101} source="REACT BITS" nom="Curseur sur mesure">
+            <L3.CurseurPerso />
+          </Bloc>
+          <Bloc n={102} source="21ST.DEV" nom="Double toucher">
+            <L3.DoubleTape />
+          </Bloc>
+          <Bloc n={103} source="REACT BITS" nom="Bulle élastique">
+            <L3.BalleElastique />
+          </Bloc>
+          <Bloc n={104} source="21ST.DEV" nom="Dessiner" large>
+            <L3.Dessin />
           </Bloc>
         </div>
 
