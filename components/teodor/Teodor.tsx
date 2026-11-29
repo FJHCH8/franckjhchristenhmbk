@@ -33,7 +33,13 @@ const CORPS = [0, 4, 5, 6, 7, 8]; // le tour : sommet, gauche, gauche-bas, bas, 
 const FACE: V = [(OEIL_G[0] + OEIL_D[0]) / 2, (OEIL_G[1] + OEIL_D[1]) / 2];
 const ANGLE = Math.atan2(OEIL_D[1] - OEIL_G[1], OEIL_D[0] - OEIL_G[0]);
 const ECART = Math.hypot(OEIL_D[0] - OEIL_G[0], OEIL_D[1] - OEIL_G[1]);
-const longueur = (pts: V[]) => pts.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - pts[i]![0], p[1] - pts[i]![1]), 0);
+const longueur = (pts: V[]) =>
+  pts
+    .slice(1)
+    .reduce(
+      (n, p, i) => n + Math.hypot(p[0] - pts[i]![0], p[1] - pts[i]![1]),
+      0,
+    );
 const LONG_LOGO = longueur(ETOILES);
 /** Le chemin du serpent (le croquis de Franck) : la ligne du logo, puis le retour au sommet et la descente vers l'étoile de gauche. */
 const SERPENT: V[] = [...ETOILES, ETOILES[0]!, ETOILES[4]!];
@@ -51,13 +57,18 @@ const NUIT = [10, 10, 10];
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 /** La courbe Metro : départ franc, arrivée très douce. */
 const metro = (x: number) => 1 - (1 - x) ** 4;
-const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+const ease = (x: number) =>
+  x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
 const sortie = (x: number) => 1 - (1 - x) ** 3;
 /** Très doux au départ et à l'arrivée (smootherstep). */
-const doux = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (x * (x * 6 - 15) + 10));
-const ressort = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2);
-const mix = (a: number[], b: number[], k: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i]! - v) * k)).join(",")})`;
-const vers = (cur: number, cible: number, dt: number, vitesse: number) => cur + (cible - cur) * (1 - Math.exp(-dt * vitesse));
+const doux = (x: number) =>
+  x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (x * (x * 6 - 15) + 10);
+const ressort = (x: number) =>
+  x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
+const mix = (a: number[], b: number[], k: number) =>
+  `rgb(${a.map((v, i) => Math.round(v + (b[i]! - v) * k)).join(",")})`;
+const vers = (cur: number, cible: number, dt: number, vitesse: number) =>
+  cur + (cible - cur) * (1 - Math.exp(-dt * vitesse));
 
 /** Le contour aux coins arrondis, échantillonné en points (tracé partiel, remplissage, toucher). */
 function contour(pts: V[], r: number): V[] {
@@ -70,12 +81,21 @@ function contour(pts: V[], r: number): V[] {
     const da = Math.hypot(a[0] - p[0], a[1] - p[1]) || 1;
     const db = Math.hypot(b[0] - p[0], b[1] - p[1]) || 1;
     const rr = Math.min(r, da / 2.3, db / 2.3);
-    const s: V = [p[0] + ((a[0] - p[0]) * rr) / da, p[1] + ((a[1] - p[1]) * rr) / da];
-    const e: V = [p[0] + ((b[0] - p[0]) * rr) / db, p[1] + ((b[1] - p[1]) * rr) / db];
+    const s: V = [
+      p[0] + ((a[0] - p[0]) * rr) / da,
+      p[1] + ((a[1] - p[1]) * rr) / da,
+    ];
+    const e: V = [
+      p[0] + ((b[0] - p[0]) * rr) / db,
+      p[1] + ((b[1] - p[1]) * rr) / db,
+    ];
     for (let k = 0; k <= 8; k++) {
       const t = k / 8;
       const m = 1 - t;
-      out.push([m * m * s[0] + 2 * m * t * p[0] + t * t * e[0], m * m * s[1] + 2 * m * t * p[1] + t * t * e[1]]);
+      out.push([
+        m * m * s[0] + 2 * m * t * p[0] + t * t * e[0],
+        m * m * s[1] + 2 * m * t * p[1] + t * t * e[1],
+      ]);
     }
   }
   return out;
@@ -86,7 +106,8 @@ function dedans(poly: V[], x: number, y: number) {
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [xi, yi] = poly[i]!;
     const [xj, yj] = poly[j]!;
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)
+      c = !c;
   }
   return c;
 }
@@ -147,8 +168,8 @@ export function Teodor({
       c.style.top = `${decal}px`;
       c.style.transform = "none";
       const r = c.getBoundingClientRect();
-      const fx = ((r.left * dpr) % 1 + 1) % 1;
-      const fy = ((r.top * dpr) % 1 + 1) % 1;
+      const fx = (((r.left * dpr) % 1) + 1) % 1;
+      const fy = (((r.top * dpr) % 1) + 1) % 1;
       c.style.transform = `translate3d(${(-fx / dpr).toFixed(4)}px, ${(-fy / dpr).toFixed(4)}px, 0)`;
       c.width = Math.round(taille * dpr);
       c.height = Math.round(taille * dpr);
@@ -168,7 +189,23 @@ export function Teodor({
     let annonce = false;
 
     // ---- l'état de Teodor ----
-    const e = { sourire: 0, bouche: 0, heureux: 0, triste: 0, grand: 0, rose: 0, frisson: 0, regard: 0, calin: 0, fache: 0, aie: 0, espoir: 0, mefiance: 0, penche: 0, ouvert: 1 };
+    const e = {
+      sourire: 0,
+      bouche: 0,
+      heureux: 0,
+      triste: 0,
+      grand: 0,
+      rose: 0,
+      frisson: 0,
+      regard: 0,
+      calin: 0,
+      fache: 0,
+      aie: 0,
+      espoir: 0,
+      mefiance: 0,
+      penche: 0,
+      ouvert: 1,
+    };
     let clignement = 3;
     let clin = -1;
     let doubleClin = false;
@@ -201,12 +238,22 @@ export function Teodor({
     // de temps en temps, un petit sautillement de bonne humeur
 
     // ---- le toucher ----
-    let appui: { x: number; y: number; t: number; dist: number; px: number; py: number } | null = null;
+    let appui: {
+      x: number;
+      y: number;
+      t: number;
+      dist: number;
+      px: number;
+      py: number;
+    } | null = null;
     let survol = 0;
     const versMonde = (cx: number, cy: number): V => {
       const r = z.getBoundingClientRect();
       const s = (r.width / 200) * echelle;
-      return [CENTRE[0] + (cx - r.left - r.width / 2) / s, CENTRE[1] + (cy - r.top - r.height / 2) / s];
+      return [
+        CENTRE[0] + (cx - r.left - r.width / 2) / s,
+        CENTRE[1] + (cy - r.top - r.height / 2) / s,
+      ];
     };
     const surLui = (p: V) => {
       if (corpsActuel.length === 0) return false;
@@ -242,7 +289,14 @@ export function Teodor({
     const commence = (x: number, y: number) => {
       const p = versMonde(x, y);
       if (!surLui(p)) return false;
-      appui = { x: p[0], y: p[1], t: performance.now(), dist: 0, px: p[0], py: p[1] };
+      appui = {
+        x: p[0],
+        y: p[1],
+        t: performance.now(),
+        dist: 0,
+        px: p[0],
+        py: p[1],
+      };
       return true;
     };
     const avance = (x: number, y: number) => {
@@ -251,13 +305,19 @@ export function Teodor({
       appui.dist += Math.hypot(p[0] - appui.px, p[1] - appui.py);
       appui.px = p[0];
       appui.py = p[1];
-      if (appui.dist > 24 && performance.now() - appui.t > 140) caresse(p, performance.now());
+      if (appui.dist > 24 && performance.now() - appui.t > 140)
+        caresse(p, performance.now());
       return true;
     };
     // une tape : appui court, doigt presque immobile (un vrai doigt bouge toujours un peu)
     const finit = () => {
       const now = performance.now();
-      if (appui && appui.dist <= 24 && now - appui.t < 700 && now - derniereTape > 250) {
+      if (
+        appui &&
+        appui.dist <= 24 &&
+        now - appui.t < 700 &&
+        now - derniereTape > 250
+      ) {
         derniereTape = now;
         tape([appui.x, appui.y], now);
       }
@@ -361,7 +421,10 @@ export function Teodor({
         annonce = true;
         pret.current?.();
       }
-      if (anneau.current) anneau.current.style.opacity = String(tv < 0 ? 1 : 1 - metro(clamp(tv / 0.35)));
+      if (anneau.current)
+        anneau.current.style.opacity = String(
+          tv < 0 ? 1 : 1 - metro(clamp(tv / 0.35)),
+        );
 
       const W = c.width;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -369,7 +432,14 @@ export function Teodor({
       // il grandit en se formant, d'un seul mouvement
       echelle = 0.66 + 0.34 * doux(clamp(tv / 2.2));
       const s = (W / MARGE / 200) * echelle;
-      ctx.setTransform(s, 0, 0, s, W / 2 - CENTRE[0] * s, W / 2 - CENTRE[1] * s);
+      ctx.setTransform(
+        s,
+        0,
+        0,
+        s,
+        W / 2 - CENTRE[0] * s,
+        W / 2 - CENTRE[1] * s,
+      );
       ctx.lineCap = "round";
       ctx.lineJoin = coins === "ronds" ? "round" : "miter";
 
@@ -382,7 +452,9 @@ export function Teodor({
       const teinteA = (y: number) => {
         const front = HAUT_Y - 30 + doux(pBleu) * (BAS_Y - HAUT_Y + 80);
         const k = clamp((front - y) / 45);
-        return k < 0.5 ? mix(BLANC, BLEUTE, k * 2) : mix(BLEUTE, bleu, (k - 0.5) * 2);
+        return k < 0.5
+          ? mix(BLANC, BLEUTE, k * 2)
+          : mix(BLEUTE, bleu, (k - 0.5) * 2);
       };
       const vague = (u: number) => doux(clamp(pBleu * 1.8 - u * 0.8));
       const RL = 2.2; // la demi-épaisseur de la ligne une fois épaissie
@@ -402,7 +474,10 @@ export function Teodor({
           const d1 = clamp((tete - parcouru) / L);
           parcouru += L;
           if (d1 <= d0) continue;
-          const n = pBleu > 0 && pBleu < 1 ? Math.max(1, Math.ceil(((d1 - d0) * L) / 2.5)) : 1;
+          const n =
+            pBleu > 0 && pBleu < 1
+              ? Math.max(1, Math.ceil(((d1 - d0) * L) / 2.5))
+              : 1;
           for (let m = 0; m < n; m++) {
             const u0 = d0 + ((d1 - d0) * m) / n;
             const u1 = d0 + ((d1 - d0) * (m + 1)) / n;
@@ -422,7 +497,8 @@ export function Teodor({
           CORPS.forEach((i) => {
             const P = ETOILES[i]!;
             const demi = ctx.lineWidth / 2;
-            const r = coins === "etoiles" ? 4 : Math.max(demi, 4 - (4 - RL) * pEpais);
+            const r =
+              coins === "etoiles" ? 4 : Math.max(demi, 4 - (4 - RL) * pEpais);
             ctx.fillStyle = pBleu > 0 ? teinteA(P[1]) : "#fff";
             ctx.beginPath();
             ctx.arc(P[0], P[1], r, 0, Math.PI * 2);
@@ -443,14 +519,40 @@ export function Teodor({
       const content = now < heureuxJusque;
       const fete = false;
       const reveil = vivant && vie < 0.5;
-      const cible = { sourire: 0, bouche: 0, heureux: 0, triste: 0, grand: 0, rose: 0, frisson: 0, regard: 0, calin: 0, fache: 0, aie: 0, espoir: 0, mefiance: 0, penche: 0 };
-      if (humeur === "joie") Object.assign(cible, { sourire: 0.8, bouche: 0.12, rose: 0.3 });
+      const cible = {
+        sourire: 0,
+        bouche: 0,
+        heureux: 0,
+        triste: 0,
+        grand: 0,
+        rose: 0,
+        frisson: 0,
+        regard: 0,
+        calin: 0,
+        fache: 0,
+        aie: 0,
+        espoir: 0,
+        mefiance: 0,
+        penche: 0,
+      };
+      if (humeur === "joie")
+        Object.assign(cible, { sourire: 0.8, bouche: 0.12, rose: 0.3 });
       else if (humeur === "pensif") {
         // il réfléchit : regarde en l'air sur le côté, la tête penchée, la bouche en coin
-        Object.assign(cible, { sourire: -0.05, mefiance: 0.25, penche: 0.7, regard: -0.9 });
+        Object.assign(cible, {
+          sourire: -0.05,
+          mefiance: 0.25,
+          penche: 0.7,
+          regard: -0.9,
+        });
       } else if (humeur === "surpris") {
         // étonné : grands yeux, bouche en « o »
-        Object.assign(cible, { sourire: 0, bouche: 0.7, grand: 1, penche: -0.2 });
+        Object.assign(cible, {
+          sourire: 0,
+          bouche: 0.7,
+          grand: 1,
+          penche: -0.2,
+        });
       } else if (humeur === "non") {
         // « Dommage. » : déçu mais ferme, il secoue la tête (voir plus bas)
         Object.assign(cible, { sourire: -0.45, triste: 0.35, mefiance: 0.25 });
@@ -462,25 +564,116 @@ export function Teodor({
         const tour = vivant ? Math.floor(vie / cycle) : 0;
         const surveille = now - dernierGeste < 2500;
         if (k < 0.62 || surveille) {
-          const coinDoeil = surveille ? 0 : Math.sin(t * 0.55) * 0.8 + (Math.sin(t * 0.21) > 0.7 ? 0.4 : 0);
-          Object.assign(cible, { sourire: -0.18, mefiance: surveille ? 0.9 : 0.72, regard: coinDoeil, penche: surveille ? 0.25 : 0 });
+          const coinDoeil = surveille
+            ? 0
+            : Math.sin(t * 0.55) * 0.8 + (Math.sin(t * 0.21) > 0.7 ? 0.4 : 0);
+          Object.assign(cible, {
+            sourire: -0.18,
+            mefiance: surveille ? 0.9 : 0.72,
+            regard: coinDoeil,
+            penche: surveille ? 0.25 : 0,
+          });
         } else {
-          Object.assign(cible, { sourire: 0.05, bouche: 0.32, grand: 0.65, mefiance: 0, penche: tour % 2 ? -1 : 1 });
+          Object.assign(cible, {
+            sourire: 0.05,
+            bouche: 0.32,
+            grand: 0.65,
+            mefiance: 0,
+            penche: tour % 2 ? -1 : 1,
+          });
         }
-        if (espoirVers) Object.assign(cible, { sourire: 0.3, bouche: 0.1, grand: 0.8, mefiance: 0, penche: 0.6, regard: 0, espoir: 1 });
+        if (espoirVers)
+          Object.assign(cible, {
+            sourire: 0.3,
+            bouche: 0.1,
+            grand: 0.8,
+            mefiance: 0,
+            penche: 0.6,
+            regard: 0,
+            espoir: 1,
+          });
       }
-      if (fete) Object.assign(cible, { sourire: 1, bouche: 0.8, heureux: vie < 1.5 ? 1 : 0, rose: 0.7 });
-      if (content) Object.assign(cible, { sourire: 1, bouche: 0.1, heureux: 1, triste: 0, grand: 0, rose: 1, frisson: 0, regard: 0, calin: caressé ? 1 : 0, espoir: 0, mefiance: 0, penche: 0 });
+      if (fete)
+        Object.assign(cible, {
+          sourire: 1,
+          bouche: 0.8,
+          heureux: vie < 1.5 ? 1 : 0,
+          rose: 0.7,
+        });
+      if (content)
+        Object.assign(cible, {
+          sourire: 1,
+          bouche: 0.1,
+          heureux: 1,
+          triste: 0,
+          grand: 0,
+          rose: 1,
+          frisson: 0,
+          regard: 0,
+          calin: caressé ? 1 : 0,
+          espoir: 0,
+          mefiance: 0,
+          penche: 0,
+        });
       // vexé : les yeux froncés, la bouche pincée, il détourne le regard (il ne pleure pas)
-      if (fache) Object.assign(cible, { sourire: -0.45, bouche: 0, heureux: 0, triste: 0, grand: 0, rose: 0, frisson: 0, regard: 1.1, calin: 0, fache: 1, espoir: 0, mefiance: 0, penche: 0 });
+      if (fache)
+        Object.assign(cible, {
+          sourire: -0.45,
+          bouche: 0,
+          heureux: 0,
+          triste: 0,
+          grand: 0,
+          rose: 0,
+          frisson: 0,
+          regard: 1.1,
+          calin: 0,
+          fache: 1,
+          espoir: 0,
+          mefiance: 0,
+          penche: 0,
+        });
       if (aie) Object.assign(cible, { aie: 1, sourire: -0.6, bouche: 0.3 });
       if (enReveil) {
         const baille = Math.sin(Math.PI * clamp((tv - 3.15) / 1.55));
-        Object.assign(cible, { sourire: 0.3 * (1 - baille), bouche: 1.05 * baille, heureux: 0, triste: 0, grand: 0, rose: 0.25 * baille, frisson: 0, regard: 0, mefiance: 0, penche: 0.35 * baille });
-      } else if (!vivant || reveil) Object.assign(cible, { sourire: reveil ? 0.35 : 0.2, bouche: 0, heureux: 0, triste: 0, grand: 0, rose: 0, frisson: 0, regard: 0, mefiance: 0, penche: 0 });
+        Object.assign(cible, {
+          sourire: 0.3 * (1 - baille),
+          bouche: 1.05 * baille,
+          heureux: 0,
+          triste: 0,
+          grand: 0,
+          rose: 0.25 * baille,
+          frisson: 0,
+          regard: 0,
+          mefiance: 0,
+          penche: 0.35 * baille,
+        });
+      } else if (!vivant || reveil)
+        Object.assign(cible, {
+          sourire: reveil ? 0.35 : 0.2,
+          bouche: 0,
+          heureux: 0,
+          triste: 0,
+          grand: 0,
+          rose: 0,
+          frisson: 0,
+          regard: 0,
+          mefiance: 0,
+          penche: 0,
+        });
       (Object.keys(cible) as (keyof typeof cible)[]).forEach((k) => {
         // raideur : vite pour le sursaut, lent pour le câlin, naturel pour le reste
-        const raid = k === "aie" ? 520 : k === "regard" ? 160 : k === "calin" ? 45 : k === "rose" ? 30 : k === "penche" ? 40 : 70;
+        const raid =
+          k === "aie"
+            ? 520
+            : k === "regard"
+              ? 160
+              : k === "calin"
+                ? 45
+                : k === "rose"
+                  ? 30
+                  : k === "penche"
+                    ? 40
+                    : 70;
         const n = Math.max(1, Math.ceil(dt / (1 / 240)));
         const h = dt / n;
         let v = vit[k] ?? 0;
@@ -491,7 +684,9 @@ export function Teodor({
         vit[k] = v;
       });
       // quand l'humeur change, il cligne (comme nous)
-      const etat = (fache ? 3 : aie ? 4 : content ? 2 : fete ? 1 : 0) * 10 + ["joie", "curieux", "non", "pensif", "surpris"].indexOf(humeur);
+      const etat =
+        (fache ? 3 : aie ? 4 : content ? 2 : fete ? 1 : 0) * 10 +
+        ["joie", "curieux", "non", "pensif", "surpris"].indexOf(humeur);
       if (etat !== etatAvant) {
         if (etatAvant >= 0 && clignement > 0.25) clignement = 0.12;
         // il réagit avec tout le corps : la pointe s'élance, la base se tasse un peu
@@ -517,7 +712,12 @@ export function Teodor({
         clin += dt;
         const dure = doubleClin ? 0.5 : 0.25;
         const k = doubleClin && clin > 0.25 ? clin - 0.25 : clin;
-        paupiere = k < 0.07 ? (k / 0.07) ** 2 : k < 0.1 ? 1 : 1 - sortie(clamp((k - 0.1) / 0.14));
+        paupiere =
+          k < 0.07
+            ? (k / 0.07) ** 2
+            : k < 0.1
+              ? 1
+              : 1 - sortie(clamp((k - 0.1) / 0.14));
         if (clin > dure) {
           clin = -1;
           paupiere = 0;
@@ -533,7 +733,8 @@ export function Teodor({
       // le regard : vers le bouton d'espoir, sinon vers le doigt s'il a bougé récemment
       let lx = 0;
       let ly = 0;
-      const vise = espoirVers ?? (now - dernierGeste < 2500 ? cibleRegard : null);
+      const vise =
+        espoirVers ?? (now - dernierGeste < 2500 ? cibleRegard : null);
       if (vise && vivant && e.heureux < 0.5) {
         const dx = vise[0] - visageR.x;
         const dy = vise[1] - visageR.y;
@@ -549,7 +750,16 @@ export function Teodor({
         saccadeY = (Math.random() - 0.5) * 0.5;
       }
       // les yeux vont vite vers leur cible (comme de vrais yeux), le reste suit plus lentement
-      regardX = vers(regardX, lx + e.regard * 1.3 + non * 1.8 + saccadeX * (vise ? 0.3 : 1) - elan * 1.2, dt, 11);
+      regardX = vers(
+        regardX,
+        lx +
+          e.regard * 1.3 +
+          non * 1.8 +
+          saccadeX * (vise ? 0.3 : 1) -
+          elan * 1.2,
+        dt,
+        11,
+      );
       regardY = vers(regardY, ly + saccadeY * (vise ? 0.3 : 1), dt, 11);
 
       // le petit saut de joie (deux fois)
@@ -557,23 +767,31 @@ export function Teodor({
 
       // ===== les étoiles du tour et la respiration =====
       const souffle = calme ? 0 : Math.sin((t * 2 * Math.PI) / 3.6);
-      const tremble = (k: number) => Math.sin(t * 37 + k * 1.7) * 0.55 + Math.sin(t * 23 + k * 2.9) * 0.45;
+      const tremble = (k: number) =>
+        Math.sin(t * 37 + k * 1.7) * 0.55 + Math.sin(t * 23 + k * 2.9) * 0.45;
       const eveil = vivant ? ease(clamp(vie / 1.5)) : 0;
       const cibleCorps = (p: V, k: number): V => {
         // il respire depuis le sol : en inspirant il s'étire vers le haut, en expirant il s'élargit
         const inspire = 0.028 * souffle;
-        let x = CENTRE[0] + (p[0] - CENTRE[0]) * (1 - inspire * 0.45) + 0.6 * Math.sin(t * 1.7 + k * 1.3);
+        let x =
+          CENTRE[0] +
+          (p[0] - CENTRE[0]) * (1 - inspire * 0.45) +
+          0.6 * Math.sin(t * 1.7 + k * 1.3);
         // le réveil : un long étirement vers le haut, puis il se relâche (une seule courbe douce, sans rebond)
         const etirement = etirementReveil;
         const haut0 = clamp((SOL - p[1]) / 160);
         let y = SOL + (p[1] - SOL) * (1 + inspire + 0.14 * etirement);
-        x = CENTRE[0] + (x - CENTRE[0]) * (1 - 0.07 * etirement) + 5 * etirement * haut0;
+        x =
+          CENTRE[0] +
+          (x - CENTRE[0]) * (1 - 0.07 * etirement) +
+          5 * etirement * haut0;
         x += e.frisson * 0.9 * tremble(k);
         y += e.frisson * 0.6 * tremble(k + 4) + saut;
         if (k === 0) x += e.penche * 4.5 + non * 6; // la pointe suit la tête
         // il se penche légèrement vers le doigt qu'il regarde, et dans le sens des cartes qu'on fait glisser
         const haut = clamp((SOL - p[1]) / 160);
-        if (vise && vivant) x += clamp((vise[0] - CENTRE[0]) / 120, -1, 1) * 3.2 * haut;
+        if (vise && vivant)
+          x += clamp((vise[0] - CENTRE[0]) / 120, -1, 1) * 3.2 * haut;
         x -= elan * 14 * haut;
         y += Math.abs(elan) * 3 * haut;
         // le câlin : il se penche et ses coins viennent entourer le doigt
@@ -581,14 +799,16 @@ export function Teodor({
           const dx = calinX - x;
           const dy = calinY - y;
           const w = Math.exp(-(dx * dx + dy * dy) / (2 * 55 * 55));
-          x += dx * (0.24 * w + 0.05) * e.calin + Math.sin(t * 18) * 0.3 * e.calin;
+          x +=
+            dx * (0.24 * w + 0.05) * e.calin + Math.sin(t * 18) * 0.3 * e.calin;
           y += dy * (0.24 * w + 0.05) * e.calin;
         }
         // avant d'être vivant : pile sur les étoiles du logo (aucun saut entre le dessin et Teodor)
         return [p[0] + (x - p[0]) * eveil, p[1] + (y - p[1]) * eveil];
       };
       const cibles = CORPS.map((i) => cibleCorps(ETOILES[i]!, i));
-      if (!ressorts) ressorts = cibles.map(([x, y]) => ({ x, y, vx: 0, vy: 0 }));
+      if (!ressorts)
+        ressorts = cibles.map(([x, y]) => ({ x, y, vx: 0, vy: 0 }));
       // les ressorts : raides au début (la forme doit rester exacte), souples une fois vivant
       const souple = eveil;
       const raideur = 900 + (230 - 900) * souple;
@@ -604,8 +824,10 @@ export function Teodor({
         });
         const [vx0, vy0] = cibleCorps(FACE, 1.5);
         const fx0 = vx0 + e.penche * 2.2 + non * 3.6;
-        visageR.vx += ((fx0 - visageR.x) * raideur * 0.8 - visageR.vx * amorti) * h;
-        visageR.vy += ((vy0 - visageR.y) * raideur * 0.8 - visageR.vy * amorti) * h;
+        visageR.vx +=
+          ((fx0 - visageR.x) * raideur * 0.8 - visageR.vx * amorti) * h;
+        visageR.vy +=
+          ((vy0 - visageR.y) * raideur * 0.8 - visageR.vy * amorti) * h;
         visageR.x += visageR.vx * h;
         visageR.y += visageR.vy * h;
       }
@@ -622,7 +844,8 @@ export function Teodor({
       }
       corpsActuel = tour;
       // sa couleur glisse en douceur vers celle qu'on lui demande
-      for (let i = 0; i < 3; i++) couleur[i] = vers(couleur[i]!, teinteVoulue.current[i]!, dt, 6);
+      for (let i = 0; i < 3; i++)
+        couleur[i] = vers(couleur[i]!, teinteVoulue.current[i]!, dt, 6);
       const teinte = couleur.map(Math.round);
       const couleurCorps = mix(BLANC, teinte, tv < 0 ? 0 : vague(1));
       void vague;
@@ -651,12 +874,20 @@ export function Teodor({
         ctx.rect(-50, MIROIR, 300, 60);
         ctx.clip();
         const fondu = ctx.createLinearGradient(0, MIROIR, 0, MIROIR + 32);
-        fondu.addColorStop(0, `rgba(${teinte.join(",")},${0.34 * metro(pCouleur)})`);
-        fondu.addColorStop(0.35, `rgba(${teinte.join(",")},${0.12 * metro(pCouleur)})`);
+        fondu.addColorStop(
+          0,
+          `rgba(${teinte.join(",")},${0.34 * metro(pCouleur)})`,
+        );
+        fondu.addColorStop(
+          0.35,
+          `rgba(${teinte.join(",")},${0.12 * metro(pCouleur)})`,
+        );
         fondu.addColorStop(1, `rgba(${teinte.join(",")},0)`);
         ctx.fillStyle = fondu;
         ctx.beginPath();
-        tour.forEach(([x, y], i) => (i ? ctx.lineTo(x, 2 * MIROIR - y) : ctx.moveTo(x, 2 * MIROIR - y)));
+        tour.forEach(([x, y], i) =>
+          i ? ctx.lineTo(x, 2 * MIROIR - y) : ctx.moveTo(x, 2 * MIROIR - y),
+        );
         ctx.closePath();
         ctx.fill();
         ctx.restore();
@@ -673,7 +904,8 @@ export function Teodor({
             // (lave : orange et rouge ; sinon : sa couleur, avec du blanc bleuté et une teinte plus profonde)
             const clair = lave ? "#ffb347" : mix(teinte, BLANC, 0.55);
             const fonce = lave ? "#c3121c" : mix(teinte, [0, 0, 40], 0.35);
-            const rgba = (c: string, a: number) => c.replace("rgb(", "rgba(").replace(")", `,${a})`);
+            const rgba = (c: string, a: number) =>
+              c.replace("rgb(", "rgba(").replace(")", `,${a})`);
             const lx = 100 + 32 * Math.sin(t * 0.55);
             const ly = 100 + 30 * Math.cos(t * 0.43);
             const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 150);
@@ -694,9 +926,61 @@ export function Teodor({
               ctx.fillStyle = gt;
               ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
             };
-            tache(80 + 42 * Math.sin(t * 0.71), 125 + 32 * Math.cos(t * 0.53), 52, lave ? "rgba(255,210,122,0.5)" : rgba(mix(teinte, BLANC, 0.75), 0.42));
-            tache(140 + 24 * Math.cos(t * 0.62), 72 + 32 * Math.sin(t * 0.48), 46, lave ? "rgba(255,42,42,0.55)" : rgba(fonce, 0.45));
-            tache(110 + 30 * Math.cos(t * 0.37 + 2), 150 + 18 * Math.sin(t * 0.66), 40, lave ? "rgba(255,140,40,0.45)" : rgba(mix(teinte, BLANC, 0.35), 0.4));
+            // Teodor bleu : une aurore boréale (des voiles turquoise, lavande et bleu clair qui ondulent)
+            const bleuAurore =
+              !lave && teinte[2]! > 200 && teinte[0]! < 100 && teinte[1]! < 120;
+            if (bleuAurore) {
+              ctx.fillStyle = "rgba(22,30,140,0.45)";
+              ctx.fillRect(-20, -20, 240, 240);
+              const voiles: [string, number][] = [
+                ["159,232,255", 0],
+                ["201,184,255", 1],
+                ["127,168,255", 2],
+              ];
+              ctx.lineCap = "round";
+              voiles.forEach(([c, i]) => {
+                const y0 = 60 + i * 40;
+                ctx.beginPath();
+                ctx.moveTo(-20, y0 + 14 * Math.sin(t * 0.5 + i));
+                ctx.bezierCurveTo(
+                  40,
+                  y0 - 30 + 20 * Math.cos(t * 0.6 + i),
+                  120,
+                  y0 + 50 - i * 10 + 20 * Math.sin(t * 0.45 + i),
+                  220,
+                  y0 - 10 + 18 * Math.cos(t * 0.5 + i * 2),
+                );
+                // un voile doux : plusieurs passes de plus en plus fines (flou sans filtre, fluide sur iPhone)
+                Array.from({ length: 14 }, (_, n) => [44 - n * 3, 0.035] as const).forEach(([w, al]) => {
+                  ctx.strokeStyle = `rgba(${c},${al})`;
+                  ctx.lineWidth = w!;
+                  ctx.stroke();
+                });
+              });
+            } else {
+              tache(
+                80 + 42 * Math.sin(t * 0.71),
+                125 + 32 * Math.cos(t * 0.53),
+                52,
+                lave
+                  ? "rgba(255,210,122,0.5)"
+                  : rgba(mix(teinte, BLANC, 0.75), 0.42),
+              );
+              tache(
+                140 + 24 * Math.cos(t * 0.62),
+                72 + 32 * Math.sin(t * 0.48),
+                46,
+                lave ? "rgba(255,42,42,0.55)" : rgba(fonce, 0.45),
+              );
+              tache(
+                110 + 30 * Math.cos(t * 0.37 + 2),
+                150 + 18 * Math.sin(t * 0.66),
+                40,
+                lave
+                  ? "rgba(255,140,40,0.45)"
+                  : rgba(mix(teinte, BLANC, 0.35), 0.4),
+              );
+            }
             ctx.restore();
           }
           ctx.globalAlpha = 1;
@@ -719,7 +1003,9 @@ export function Teodor({
 
       // les ronds du logo : ils apparaissent, puis fondent dans Teodor
       ETOILES.forEach((p, i) => {
-        const apparu = calme ? 1 : ressort(clamp((t - 0.2 - RONDS[i]![2] * 1.6) / 0.45));
+        const apparu = calme
+          ? 1
+          : ressort(clamp((t - 0.2 - RONDS[i]![2] * 1.6) / 0.45));
         const visage = i >= 1 && i <= 3;
         // les étoiles du tour fondent dans le corps, celles du visage deviennent les yeux et la bouche
         if (visage && pVisage > 0) return;
@@ -783,14 +1069,22 @@ export function Teodor({
         yeux.forEach(([ox0, cote]) => {
           // depuis l'étoile (plus près du centre) jusqu'à la place de l'œil
           const ox = (ox0 / VISAGE) * (1 - m) + ox0 * m;
-          const rx = (R0 + (3.5 * (1 + 0.12 * e.grand) - R0) * m) * (1 - 0.2 * etire);
-          const ry = (R0 + (4.3 * (1 + 0.16 * e.grand) - R0) * m) * (1 + 0.32 * etire);
+          const rx =
+            (R0 + (3.5 * (1 + 0.12 * e.grand) - R0) * m) * (1 - 0.2 * etire);
+          const ry =
+            (R0 + (4.3 * (1 + 0.16 * e.grand) - R0) * m) * (1 + 0.32 * etire);
           ctx.save();
           ctx.translate(ox + regardX * 0.4 * m, regardY * 0.3 * m);
           // la paupière du haut : elle descend pour cligner, et penche quand il est triste
           // triste : le coin intérieur remonte ; vexé : il descend (les yeux froncés)
           const pente = e.triste * 1.4 - e.fache * 1.9;
-          const haut = -ry - 0.6 + e.triste * 1.8 + e.fache * 1.6 + e.mefiance * ry * (cote > 0 ? 1 : 0.55) + ferme * (2 * ry + 0.6); // méfiant : un œil plus plissé que l'autre
+          const haut =
+            -ry -
+            0.6 +
+            e.triste * 1.8 +
+            e.fache * 1.6 +
+            e.mefiance * ry * (cote > 0 ? 1 : 0.55) +
+            ferme * (2 * ry + 0.6); // méfiant : un œil plus plissé que l'autre
           // la joue du bas : elle remonte quand il sourit des yeux (yeux en croissant)
           ctx.beginPath();
           ctx.moveTo(-9, 12);
@@ -804,7 +1098,15 @@ export function Teodor({
           if (e.heureux > 0.01) {
             ctx.beginPath();
             ctx.rect(-12, -12, 24, 26);
-            ctx.ellipse(0, ry * (2.25 - 1.75 * e.heureux), rx * 1.5, ry * 1.25, 0, 0, Math.PI * 2);
+            ctx.ellipse(
+              0,
+              ry * (2.25 - 1.75 * e.heureux),
+              rx * 1.5,
+              ry * 1.25,
+              0,
+              0,
+              Math.PI * 2,
+            );
             ctx.clip("evenodd");
           }
           ctx.fillStyle = encre;
@@ -814,11 +1116,24 @@ export function Teodor({
           // la pupille brillante bouge avec le regard (elle apparaît à la fin de l'étirement)
           ctx.fillStyle = lave ? "rgba(255,225,190,.9)" : couleurCorps;
           ctx.beginPath();
-          ctx.arc(-1.1 + regardX * 0.9, -1.6 + regardY * 0.8, (1 + 0.4 * e.grand + 0.3 * e.espoir) * metro(clamp((k - 0.55) / 0.45)), 0, Math.PI * 2);
+          ctx.arc(
+            -1.1 + regardX * 0.9,
+            -1.6 + regardY * 0.8,
+            (1 + 0.4 * e.grand + 0.3 * e.espoir) *
+              metro(clamp((k - 0.55) / 0.45)),
+            0,
+            Math.PI * 2,
+          );
           ctx.fill();
           if (e.espoir > 0.3) {
             ctx.beginPath();
-            ctx.arc(1.2 + regardX * 0.9, 1.2 + regardY * 0.8, 0.5 * e.espoir, 0, Math.PI * 2);
+            ctx.arc(
+              1.2 + regardX * 0.9,
+              1.2 + regardY * 0.8,
+              0.5 * e.espoir,
+              0,
+              Math.PI * 2,
+            );
             ctx.fill();
           }
           ctx.restore();
@@ -838,7 +1153,12 @@ export function Teodor({
               ctx.lineTo(-2.6 * cote, 2.6);
             } else {
               ctx.moveTo(-rx, ry * 0.25);
-              ctx.quadraticCurveTo(0, ry * 0.25 + 2.2 - 3.4 * e.heureux, rx, ry * 0.25);
+              ctx.quadraticCurveTo(
+                0,
+                ry * 0.25 + 2.2 - 3.4 * e.heureux,
+                rx,
+                ry * 0.25,
+              );
             }
             ctx.stroke();
             ctx.restore();
@@ -850,29 +1170,60 @@ export function Teodor({
           ctx.fillStyle = `rgba(255,122,184,${0.55 * clamp(e.rose) * pCouleur * m})`;
           [-1, 1].forEach((k) => {
             ctx.beginPath();
-            ctx.ellipse(k * (ECART / 2 + 2.6), 5.6 - 0.8 * e.heureux, 2.6, 1.4, 0, 0, Math.PI * 2);
+            ctx.ellipse(
+              k * (ECART / 2 + 2.6),
+              5.6 - 0.8 * e.heureux,
+              2.6,
+              1.4,
+              0,
+              0,
+              Math.PI * 2,
+            );
             ctx.fill();
           });
         }
         // la bouche : l'étoile s'étire en trait, puis le trait se courbe en sourire
-        const bx = ((BOUCHE[0] - FACE[0]) * Math.cos(-ANGLE) - (BOUCHE[1] - FACE[1]) * Math.sin(-ANGLE)) / VISAGE;
-        const by = ((BOUCHE[0] - FACE[0]) * Math.sin(-ANGLE) + (BOUCHE[1] - FACE[1]) * Math.cos(-ANGLE)) / VISAGE;
+        const bx =
+          ((BOUCHE[0] - FACE[0]) * Math.cos(-ANGLE) -
+            (BOUCHE[1] - FACE[1]) * Math.sin(-ANGLE)) /
+          VISAGE;
+        const by =
+          ((BOUCHE[0] - FACE[0]) * Math.sin(-ANGLE) +
+            (BOUCHE[1] - FACE[1]) * Math.cos(-ANGLE)) /
+          VISAGE;
         const mx0 = bx * VISAGE * 0.3 + regardX * 0.25 + e.mefiance * 1.1;
         const mx = bx * (1 - m) + mx0 * m;
-        const mw = 7.4 * (1 - 0.15 * e.triste) * (1 + 0.15 * e.heureux) * (1 - 0.25 * e.aie) * (1 - 0.3 * e.fache) * m;
+        const mw =
+          7.4 *
+          (1 - 0.15 * e.triste) *
+          (1 + 0.15 * e.heureux) *
+          (1 - 0.25 * e.aie) *
+          (1 - 0.3 * e.fache) *
+          m;
         const my = by * (1 - m) + (8.4 + regardY * 0.2) * m;
         const courbe = e.sourire * 4.2 * m * m; // la courbe arrive en douceur, à la fin
         const ouv = clamp(e.bouche, 0, 1.2) * 5.5 * m * m;
         const bout = my - courbe * 0.25;
         // vers le bas quand il sourit ou s'étonne, vers le haut quand il fait la moue : un passage doux entre les deux
-        const sensOuverture = -0.8 + 1.8 * doux(clamp((e.sourire + 0.6) / 0.45));
+        const sensOuverture =
+          -0.8 + 1.8 * doux(clamp((e.sourire + 0.6) / 0.45));
         const epais = 2 * R0 + (3.1 - 2 * R0) * m;
         ctx.lineJoin = "round"; // la bouche fait l'aller-retour : des jonctions rondes, sinon elle paraît coupée
         const bouche = () => {
           ctx.beginPath();
           ctx.moveTo(mx - mw / 2, bout);
-          ctx.quadraticCurveTo(mx + e.mefiance * 1.6, my + courbe, mx + mw / 2, bout - e.mefiance * 0.8); // une moue en coin quand il se méfie
-          ctx.quadraticCurveTo(mx + e.mefiance * 1.6, my + courbe + ouv * sensOuverture, mx - mw / 2, bout);
+          ctx.quadraticCurveTo(
+            mx + e.mefiance * 1.6,
+            my + courbe,
+            mx + mw / 2,
+            bout - e.mefiance * 0.8,
+          ); // une moue en coin quand il se méfie
+          ctx.quadraticCurveTo(
+            mx + e.mefiance * 1.6,
+            my + courbe + ouv * sensOuverture,
+            mx - mw / 2,
+            bout,
+          );
         };
         ctx.strokeStyle = encre;
         ctx.fillStyle = encre;
@@ -881,7 +1232,6 @@ export function Teodor({
         ctx.fill();
         ctx.stroke();
         ctx.restore();
-
       }
     };
     frame = requestAnimationFrame(dessine);
@@ -907,9 +1257,17 @@ export function Teodor({
   }, [ouverture, coins, lave]);
 
   return (
-    <div ref={cadre} className={["teodor", className].filter(Boolean).join(" ")}>
+    <div
+      ref={cadre}
+      className={["teodor", className].filter(Boolean).join(" ")}
+    >
       <div ref={halo} className="teodor-halo" aria-hidden="true" />
-      <canvas ref={toile} className="teodor-toile" role="img" aria-label="Teodor" />
+      <canvas
+        ref={toile}
+        className="teodor-toile"
+        role="img"
+        aria-label="Teodor"
+      />
       <div ref={anneau} className="teodor-anneau" aria-hidden="true">
         <AnneauPS2 taille={88} />
       </div>
