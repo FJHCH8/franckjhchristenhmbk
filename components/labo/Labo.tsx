@@ -287,7 +287,7 @@ function Decode({ texte }: { texte: string }) {
 }
 
 /** Étincelles au clic. */
-function Etincelles({ children }: { children: ReactNode }) {
+export function Etincelles({ children }: { children: ReactNode }) {
   const [eclats, setEclats] = useState<{ id: number; x: number; y: number }[]>([]);
   const n = useRef(0);
   const clic = (e: PE<HTMLDivElement>) => {

@@ -12,7 +12,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as PE, type ReactNode } from "react";
 import { Icone } from "@/components/Icone";
 import { LocaleProvider } from "@/components/Locale";
-import { Logo } from "@/components/Logo";
+import { Logo, RONDS } from "@/components/Logo";
+import { Etincelles } from "@/components/labo/Labo";
 import { LogoOdyssee } from "@/components/LogoOdyssee";
 import { Parametres } from "@/components/Parametres";
 import { Teodor } from "@/components/teodor/Teodor";
@@ -76,18 +77,8 @@ export const SECTIONS: Section[] = [
   },
 ];
 
-/** Les neuf étoiles, aux places du dessin de Franck (x, y en part de la zone). */
-const ETOILES: [number, number][] = [
-  [0.524, 0.063],
-  [0.36, 0.2],
-  [0.51, 0.3],
-  [0.37, 0.47],
-  [0.178, 0.333],
-  [0.184, 0.594],
-  [0.282, 0.75],
-  [0.437, 0.932],
-  [0.602, 0.969],
-];
+/** Les neuf étoiles du logo de Franck, exactement à leur place (sans les traits). */
+const ETOILES: [number, number][] = RONDS.map(([x, y]) => [(x - 27.2) / 140.9, (y - 17.6) / 158.9]);
 
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -160,16 +151,16 @@ function TitrePoints({ texte }: { texte: string }) {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       w = c.clientWidth;
       if (w < 10) return;
-      const police = getComputedStyle(document.body).getPropertyValue("--font-noto").trim() || "Helvetica Neue";
+      const police = getComputedStyle(document.body).getPropertyValue("--p2").trim() || "Helvetica Neue";
       const m = document.createElement("canvas").getContext("2d")!;
-      m.font = `500 100px ${police}, "Helvetica Neue", Arial, sans-serif`;
+      m.font = `700 100px ${police}, "Helvetica Neue", Arial, sans-serif`;
       const t = Math.min(120, (100 * w * 0.94) / m.measureText(texte).width);
       h = Math.ceil(t * 1.35);
       c.style.height = `${h}px`;
       c.width = w * dpr;
       c.height = h * dpr;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      pas = Math.max(2.2, Math.min(4.2, t / 15));
+      pas = Math.max(2.1, Math.min(4, t / 17));
       const o = document.createElement("canvas");
       o.width = w;
       o.height = h;
@@ -177,7 +168,7 @@ function TitrePoints({ texte }: { texte: string }) {
       og.fillStyle = "#fff";
       og.textAlign = "center";
       og.textBaseline = "middle";
-      og.font = `500 ${t}px ${police}, "Helvetica Neue", Arial, sans-serif`;
+      og.font = `700 ${t}px ${police}, "Helvetica Neue", Arial, sans-serif`;
       og.fillText(texte, w / 2, h / 2);
       const d = og.getImageData(0, 0, w, h).data;
       pts = [];
@@ -216,8 +207,10 @@ function TitrePoints({ texte }: { texte: string }) {
         const x = p.px + (p.x - p.px) * e + p.ox;
         const y = p.py + (p.y - p.py) * e + p.oy;
         const loin = Math.hypot(p.ox, p.oy) > 3;
-        g.fillStyle = loin ? "#8fd0ff" : `rgba(255,255,255,${0.35 + e * 0.65})`;
-        const s = pas * 0.72;
+        const brille = Math.sin(t * 2.2 + p.d * 40) > 0.97;
+        const bleu = 0.5 + 0.5 * Math.sin(p.x / w * 4 - t * 0.8);
+        g.fillStyle = loin ? "#8fd0ff" : brille ? "#ffffff" : `rgba(${Math.round(255 - bleu * 70)},${Math.round(255 - bleu * 30)},255,${0.4 + e * 0.6})`;
+        const s = pas * (brille ? 0.95 : 0.74);
         g.beginPath();
         g.arc(x, y, s / 2, 0, Math.PI * 2);
         g.fill();
@@ -332,19 +325,45 @@ export function Cadre({ children }: { children: ReactNode }) {
   }, []);
   return (
     <LocaleProvider>
-      <div className="acc lb">
-        <CielTourne />
-        <Tete />
-        <main className="acc-page">
-          <TitrePoints texte="Franck J.H. Christen" />
-          {children}
-        </main>
-      </div>
+      <Etincelles>
+        <div className="acc lb">
+          <CielTourne />
+          <div className="lb-aurore acc-aurore" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="lb-meteores acc-meteores" aria-hidden="true">
+            {[12, 38, 64, 88].map((g, k) => (
+              <i key={g} style={{ left: `${g}%`, animationDelay: `${k * 2.3 + 1}s`, animationDuration: `${6 + k * 1.5}s` }} />
+            ))}
+          </div>
+          <Tete />
+          <main className="acc-page">
+            <TitrePoints texte="Franck J.H. Christen" />
+            {children}
+          </main>
+        </div>
+      </Etincelles>
     </LocaleProvider>
   );
 }
 
 /* ---------------- la constellation, en planétarium ---------------- */
+/** Teodor arrive dans la vignette une fois la fenêtre ouverte (il mesure sa taille au départ). */
+function AvatarTeodor({ s }: { s: Section }) {
+  const [la, setLa] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setLa(true), 420);
+    return () => window.clearTimeout(id);
+  }, []);
+  return la ? (
+    <span className="acc-avatar-teo">
+      <Teodor humeur="joie" teinte={s.teinte} matiere={s.matiere} ouverture={false} />
+    </span>
+  ) : null;
+}
+
 function Constellation() {
   const [ouvert, setOuvert] = useState<IdSection | null>(null);
   const [vu, setVu] = useState(false);
@@ -390,7 +409,7 @@ function Constellation() {
                 <i className="halo" />
                 <i className="coeur" />
                 <i className="onde" />
-                <span className="nom">{s.nom}</span>
+                <span className="lg nom">{s.nom}</span>
               </button>
             ) : (
               <span className="acc-astre deco" aria-hidden="true">
@@ -402,7 +421,11 @@ function Constellation() {
         );
       })}
 
-      {!vu ? <p className="acc-indice">Touche une étoile</p> : null}
+      {!vu ? (
+        <p className="lg acc-indice">
+          <span className="lb-brillant">Touche une étoile</span>
+        </p>
+      ) : null}
 
       {sec && pos ? (
         <div
@@ -413,17 +436,21 @@ function Constellation() {
         >
           <div className="acc-carte-tete">
             <span className="lg acc-avatar">
-              <Teodor humeur="joie" teinte={sec.teinte} matiere={sec.matiere} ouverture={false} />
+              <AvatarTeodor s={sec} />
             </span>
             <span className="lg acc-carte-titre">
+              <small>{`// 0${SECTIONS.indexOf(sec) + 1}`}</small>
               <b>{sec.nom}</b>
             </span>
+            <button type="button" className="lg acc-fermer" onClick={() => setOuvert(null)} aria-label="Fermer">
+              <Icone nom="close" />
+            </button>
           </div>
           <div className="lg acc-carte-corps">
             <q>{sec.accroche}</q>
             <p>{sec.couverture}</p>
             <Link href={`${BASE}/${sec.id}`} className="acc-entrer">
-              Entrer
+              <span>Entrer</span>
               <Icone nom="chevron_right" />
             </Link>
           </div>
