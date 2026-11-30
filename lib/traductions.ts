@@ -414,6 +414,22 @@ const LIGNES: [string, string, string, string][] = [
   ["vidéo · #", "VIDEO · #", "VIDEO · #", "VIDEO · #"],
   ["bienvenue dans odyssée.", "Willkommen in Odyssée.", "Välkommen till Odyssée.", "Degemer mat en Odyssée."],
   ["chargement", "Laden", "Laddar", "O kargañ"],
+  ["ici", "hier", "här", "amañ"],
+  ["le début du voyage.", "Der Beginn der Reise.", "Resans början.", "Deroù ar veaj."],
+  ["une page, un mot, une citation…", "Eine Seite, ein Wort, ein Zitat…", "En sida, ett ord, ett citat…", "Ur bajenn, ur ger, un arroudenn…"],
+  ["résultat(s)", "Ergebnis(se)", "resultat", "disoc'h"],
+  ["suggestions", "Vorschläge", "Förslag", "Kinnigoù"],
+  ["teodor n'a rien trouvé.", "Teodor hat nichts gefunden.", "Teodor hittade ingenting.", "N'en deus kavet netra Teodor."],
+  ["chercher dans qui suis-je…", "In „Wer bin ich“ suchen…", "Sök i Vem är jag…", "Klask e Piv on-me…"],
+  ["tout", "Alles", "Allt", "Pep tra"],
+  ["texte", "Text", "Text", "Testenn"],
+  ["infos", "Infos", "Info", "Titouroù"],
+  ["sommaire", "Inhalt", "Innehåll", "Taolenn"],
+  ["aucune phrase ne correspond.", "Kein Satz passt.", "Ingen mening matchar.", "Frazenn ebet ne glot."],
+  ["information instagram", "Information Instagram", "Information Instagram", "Titouroù Instagram"],
+  ["qui suis-je · rapport", "Wer bin ich · Bericht", "Vem är jag · rapport", "Piv on-me · danevell"],
+  ["projets · projet", "Projekte · Projekt", "Projekt · projekt", "Raktresoù · raktres"],
+  ["projets · citation", "Projekte · Zitat", "Projekt · citat", "Raktresoù · arroudenn"],
 ];
 
 

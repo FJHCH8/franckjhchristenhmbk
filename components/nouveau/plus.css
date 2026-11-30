@@ -1,0 +1,155 @@
+/* ===================== Odyssée, encore plus ===================== */
+html.n-menu-ouvert, html.n-menu-ouvert body { overflow: hidden; }
+
+/* ---------- le menu en constellation : fond noir complet ---------- */
+.n-menu { position: fixed; z-index: 2147482000; inset: 0; background: #000; color: #fff; font-family: var(--font-noto), "Helvetica Neue", sans-serif; overflow: hidden; animation: n-menu-entre .7s cubic-bezier(.16, 1, .3, 1); --ressort: cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes n-menu-entre { from { opacity: 0; } }
+.n-menu-ciel { position: absolute; inset: 0; pointer-events: none; }
+.n-menu-ciel i { position: absolute; width: 1.5px; height: 1.5px; border-radius: 50%; background: #fff; animation: n-scint 3.6s ease-in-out infinite; }
+@keyframes n-scint { 50% { opacity: .1; } }
+.n-menu-fermer { position: absolute; z-index: 3; top: max(16px, env(safe-area-inset-top)); right: 16px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); color: #fff; cursor: pointer; transition: transform .35s var(--ressort), background .3s; animation: n-menu-entre 1s ease .6s both; }
+.n-menu-fermer:hover { background: rgba(255, 255, 255, .12); }
+.n-menu-fermer:active { transform: scale(.9) rotate(90deg); }
+.n-menu-fermer svg { width: 22px; height: 22px; fill: #fff; }
+.n-menu-repere { position: absolute; top: calc(max(16px, env(safe-area-inset-top)) + 14px); left: 20px; margin: 0; font: 10px var(--f-mono), monospace; letter-spacing: .3em; color: rgba(255, 255, 255, .45); animation: n-menu-entre 1s ease .4s both; }
+
+.n-menu-constel { position: absolute; left: 50%; top: 46%; translate: -50% -50%; width: min(64vw, 40svh, 420px); aspect-ratio: 140.9 / 158.9; }
+.n-menu-ligne { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.n-menu-ligne path { fill: none; stroke: rgba(255, 255, 255, .3); stroke-width: .55; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: n-trace 1.5s cubic-bezier(.65, 0, .35, 1) .15s forwards; }
+@keyframes n-trace { to { stroke-dashoffset: 0; } }
+.n-menu.choisie .n-menu-ligne path { stroke: rgba(255, 255, 255, .1); transition: stroke .4s; }
+
+/* les étoiles */
+.n-astre { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.n-astre .halo, .n-astre .coeur, .n-astre .onde { position: absolute; left: 50%; top: 50%; border-radius: 50%; translate: -50% -50%; }
+.n-astre .halo { width: 74px; height: 74px; background: radial-gradient(circle, rgba(var(--rgb), .55) 0, rgba(var(--rgb), .14) 34%, transparent 66%); opacity: 0; animation: n-astre-halo 3.6s ease-in-out infinite, n-astre-nait 1s var(--ressort) both; animation-delay: calc(var(--k) * -.7s), calc(.2s + var(--k) * .16s); }
+@keyframes n-astre-halo { 0%, 100% { opacity: .75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.18); } }
+.n-astre .coeur { width: 11px; height: 11px; background: #fff; box-shadow: 0 0 6px #fff, 0 0 18px var(--c), 0 0 40px rgba(var(--rgb), .6); animation: n-astre-nait 1s var(--ressort) both; animation-delay: calc(.2s + var(--k) * .16s); transition: transform .5s var(--ressort); }
+.n-astre .coeur::before, .n-astre .coeur::after { content: ""; position: absolute; left: 50%; top: 50%; width: 54px; height: 1.2px; margin: -.6px 0 0 -27px; border-radius: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 55%, #fff), transparent); animation: n-flare 3.6s ease-in-out infinite; animation-delay: calc(var(--k) * -.7s); }
+.n-astre .coeur::after { rotate: 90deg; }
+@keyframes n-flare { 0%, 100% { opacity: .5; scale: .75 1; } 50% { opacity: 1; scale: 1.2 1; } }
+@keyframes n-astre-nait { from { opacity: 0; transform: scale(0); } }
+.n-astre.deco { pointer-events: none; }
+.n-astre.deco .coeur { width: 7px; height: 7px; }
+.n-astre.deco .coeur::before, .n-astre.deco .coeur::after { width: 28px; margin-left: -14px; }
+.n-astre.deco .halo { width: 40px; height: 40px; }
+.n-astre.petit .coeur { width: 8px; height: 8px; }
+.n-astre.nav:hover .coeur, .n-astre.nav:focus-visible .coeur { transform: scale(1.5); }
+.n-astre.nav:focus-visible { outline: none; }
+.n-astre.ici .coeur { box-shadow: 0 0 8px #fff, 0 0 22px var(--c), 0 0 50px var(--c); }
+.n-astre .onde { width: 60px; height: 60px; border: 1.5px solid var(--c); opacity: 0; }
+.n-astre.ici .onde { animation: n-onde-astre 2.4s cubic-bezier(.16, 1, .3, 1) infinite; }
+@keyframes n-onde-astre { from { transform: scale(.3); opacity: .8; } to { transform: scale(2.2); opacity: 0; } }
+
+/* les noms des étoiles */
+.n-astre .etiquette { position: absolute; top: 50%; display: flex; flex-direction: column; gap: 2px; white-space: nowrap; text-align: left; opacity: 0; transform: translateY(8px); filter: blur(6px); transition: opacity .7s, transform .9s cubic-bezier(.16, 1, .3, 1), filter .7s; transition-delay: calc(var(--k) * .09s); pointer-events: none; }
+.n-menu.vivant .n-astre .etiquette { opacity: 1; transform: translateY(-50%); filter: none; }
+.n-astre .etiquette small { font: 9px var(--f-mono), monospace; letter-spacing: .25em; color: var(--c); text-transform: uppercase; }
+.n-astre .etiquette b { font: 300 clamp(22px, 6.4vw, 34px)/1.05 var(--font-noto); letter-spacing: -.02em; color: #fff; text-shadow: 0 0 24px rgba(var(--rgb), .45); }
+.n-astre .etiquette em { font: italic 12px Georgia, serif; color: rgba(255, 255, 255, .5); }
+.n-astre.petit .etiquette b { display: flex; align-items: center; gap: 6px; font-size: 15px; color: rgba(255, 255, 255, .75); }
+.n-astre.petit .etiquette b svg { width: 16px; height: 16px; fill: currentColor; }
+.n-astre.cote-0 .etiquette, .n-astre.cote-1 .etiquette { right: calc(50% + 26px); text-align: right; align-items: flex-end; }
+.n-astre.cote-2 .etiquette { left: calc(50% + 26px); }
+.n-astre.cote-3 .etiquette { left: calc(50% + 20px); top: calc(50% + 22px); }
+.n-menu.vivant .n-astre.cote-3 .etiquette { transform: none; }
+
+/* l'étoile choisie : elle grandit et emporte tout */
+.n-menu.choisie .n-astre:not(.elue) { opacity: .15; transition: opacity .4s; }
+.n-astre.elue .coeur { transform: scale(60); background: var(--c); transition: transform .65s cubic-bezier(.7, 0, .2, 1), background .3s; }
+.n-astre.elue .etiquette { opacity: 0 !important; }
+
+.n-menu-teodor { position: absolute; left: 50%; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 34px); translate: -50% 0; animation: n-menu-entre 1s ease 1.2s both; }
+.n-menu-teodor .teodor { width: min(26vw, 15svh, 120px); }
+.n-menu-pied { position: absolute; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); margin: 0; text-align: center; font: 10px var(--f-mono), monospace; letter-spacing: .3em; text-transform: uppercase; color: rgba(255, 255, 255, .35); animation: n-menu-entre 1s ease 1.6s both; }
+@media (min-width: 860px) {
+  .n-menu-constel { width: min(36vw, 50svh, 460px); }
+}
+
+/* ---------- Teodor forme le titre ---------- */
+.n-transition { position: fixed; z-index: 2147481999; inset: 0; background: #000; animation: n-tr-entre .45s ease both; transition: opacity .6s ease, filter .6s ease; }
+@keyframes n-tr-entre { from { opacity: 0; } }
+.n-transition.part { opacity: 0; filter: blur(8px); pointer-events: none; }
+.n-transition::before { content: ""; position: absolute; inset: 0; background: radial-gradient(50% 40% at 50% 40%, rgba(var(--rgb), .22), transparent 70%); }
+.n-transition-teo { position: absolute; left: 50%; top: 40%; translate: -50% -50%; animation: n-tr-teo 1.4s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes n-tr-teo { 0% { opacity: 0; } 30% { opacity: 1; } }
+.n-transition-teo .teodor { width: min(46vw, 28svh, 260px); }
+.n-transition > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- la recherche ---------- */
+.n-cherche-fond { position: fixed; z-index: 2147481998; inset: 0; padding: calc(max(14px, env(safe-area-inset-top)) + 8px) 12px 0; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important; display: flex; justify-content: center; align-items: flex-start; animation: n-tr-entre .25s; font-family: var(--font-noto), sans-serif; }
+.n-cherche { width: min(100%, 580px); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.n-cherche-barre { display: flex; align-items: center; gap: 8px; width: 100%; height: 54px; padding: 0 6px 0 16px; border-radius: 27px; background: rgba(20, 24, 36, .55); color: #fff; animation: n-etire .55s cubic-bezier(.16, 1, .3, 1); overflow: hidden; }
+@keyframes n-etire { from { width: 54px; } }
+.n-cherche-barre > svg { flex: none; width: 21px; height: 21px; fill: rgba(255, 255, 255, .6); }
+.n-cherche-barre input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: none; color: #fff; font: 16px var(--font-noto), sans-serif; }
+.n-cherche-barre kbd { padding: 3px 7px; border-radius: 6px; background: rgba(255, 255, 255, .1); font: 10px var(--f-mono), monospace; color: rgba(255, 255, 255, .6); }
+.n-cherche-barre button { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .08); border: 0; cursor: pointer; }
+.n-cherche-barre button svg { width: 20px; height: 20px; fill: #fff; }
+.n-cherche-res { position: relative; width: 100%; max-height: calc(100svh - 120px); overflow-y: auto; padding: 10px 6px 6px; border-radius: 24px; background: rgba(14, 16, 24, .72); color: #fff; animation: n-deroule .5s cubic-bezier(.16, 1, .3, 1); }
+@keyframes n-deroule { from { clip-path: inset(0 0 100% 0 round 24px); } to { clip-path: inset(0 0 0 0 round 24px); } }
+.n-cherche-teo { position: absolute; right: 8px; top: -6px; pointer-events: none; }
+.n-cherche-teo .teodor { width: 64px; }
+.n-cherche-repere { display: block; padding: 6px 12px 8px; font: 10px var(--f-mono), monospace; letter-spacing: .25em; color: #8fd0ff; text-transform: uppercase; }
+.n-cherche-res > button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 16px; background: none; color: #fff; text-align: left; cursor: pointer; animation: n-ligne .45s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--k) * .035s); }
+@keyframes n-ligne { from { opacity: 0; transform: translateY(-8px); } }
+.n-cherche-res > button.sel { background: rgba(143, 208, 255, .1); }
+.n-cherche-res .ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(143, 208, 255, .12); }
+.n-cherche-res .ic svg { width: 18px; height: 18px; fill: #8fd0ff; }
+.n-cherche-res .txt { flex: 1; min-width: 0; }
+.n-cherche-res .txt b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; }
+.n-cherche-res .txt small { font-size: 11px; color: rgba(255, 255, 255, .5); }
+.n-cherche-res > button > svg:last-child { width: 18px; height: 18px; fill: rgba(255, 255, 255, .3); }
+.n-cherche-res mark { background: rgba(27, 161, 226, .45); color: #fff; border-radius: 3px; }
+.n-cherche-rien { padding: 14px 12px; margin: 0; color: rgba(255, 255, 255, .6); }
+
+/* ---------- Qui suis-je amélioré ---------- */
+.n-qui-outils { position: sticky; z-index: 6; top: calc(max(10px, env(safe-area-inset-top)) + 6px); display: flex; flex-direction: column; gap: 8px; padding: 0 16px; transition: top .45s cubic-bezier(.16, 1, .3, 1); }
+.n-ameliore .n-tete:not(.n-cachee) ~ .n-scene .n-qui-outils { top: 120px; }
+.n-qui-champ { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 16px; border-radius: 24px; background: rgba(14, 16, 24, .7); color: #fff; }
+.n-qui-champ > svg { width: 20px; height: 20px; fill: rgba(255, 255, 255, .55); }
+.n-qui-champ input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: none; color: #fff; font: 15px var(--font-noto), sans-serif; }
+.n-qui-champ button { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; border: 0; background: rgba(255, 255, 255, .08); cursor: pointer; }
+.n-qui-champ button svg { width: 18px; height: 18px; fill: #fff; }
+.n-qui-filtres { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px; border-radius: 18px; background: rgba(14, 16, 24, .7); border: 1px solid rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(16px) !important; backdrop-filter: blur(16px) !important; }
+.n-qui-filtres > i { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 14px; background: rgba(255, 166, 61, .18); border: 1px solid rgba(255, 166, 61, .5); transform: translateX(calc(var(--i) * 100%)); transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+.n-qui-filtres button { position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; height: 36px; border: 0; background: none; color: rgba(255, 255, 255, .6); font: 12px var(--font-noto), sans-serif; cursor: pointer; transition: color .3s; }
+.n-qui-filtres button svg { width: 15px; height: 15px; fill: currentColor; }
+.n-qui-filtres button.on { color: #fff; }
+.n-qui-bloc { animation: n-ligne .5s cubic-bezier(.16, 1, .3, 1) both; }
+.n-qui-rapport { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.n-qui-sommaire { position: sticky; z-index: 4; top: 230px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px; border-radius: 16px; background: rgba(8, 10, 16, .8); border: 1px solid rgba(255, 255, 255, .06); -webkit-backdrop-filter: blur(14px) !important; backdrop-filter: blur(14px) !important; }
+.n-qui-sommaire::-webkit-scrollbar { display: none; }
+.n-qui-sommaire > i { display: none; }
+.n-qui-sommaire button { flex: none; display: flex; align-items: baseline; gap: 6px; padding: 8px 12px; border-radius: 12px; border: 0; background: none; color: rgba(255, 255, 255, .5); font: 13px var(--font-noto), sans-serif; cursor: pointer; transition: background .35s, color .35s; }
+.n-qui-sommaire button small { font: 9px var(--f-mono), monospace; color: #ffa63d; }
+.n-qui-sommaire button.on { background: rgba(255, 166, 61, .16); color: #fff; }
+.n-qui-partie { scroll-margin-top: 280px; padding-top: 4px; }
+.n-qui-partie + .n-qui-partie { border-top: 1px dashed rgba(255, 255, 255, .08); margin-top: 12px; padding-top: 12px; }
+.n-qui-texte mark { background: rgba(255, 166, 61, .35); color: #fff; border-radius: 3px; }
+.n-qui-rien { color: rgba(255, 255, 255, .6); }
+@media (min-width: 861px) {
+  .n-qui-outils { top: 110px; max-width: 760px; margin: 0 auto; }
+  .n-qui-rapport { grid-template-columns: 150px 1fr; align-items: start; }
+  .n-qui-sommaire { top: 230px; flex-direction: column; gap: 2px; padding: 0 0 0 14px; background: none; border: 0; border-left: 1px solid #23262e; border-radius: 0; overflow: visible; }
+  .n-qui-sommaire > i { display: block; position: absolute; left: -1px; top: 0; width: 2px; height: 36px; background: #ffa63d; box-shadow: 0 0 8px #ffa63d; transform: translateY(calc(var(--i) * 38px)); transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
+  .n-qui-sommaire button { height: 36px; padding: 0 8px; background: none !important; }
+}
+
+/* ---------- Teodor dans le pied de page et le menu ---------- */
+.n-pied-teo { display: flex; justify-content: center; margin-bottom: -6px; }
+.n-pied-teo .teodor { width: 96px; }
+.n-ic-menu .logo { width: 24px; height: 24px; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .n-menu *, .n-transition, .n-transition * { animation: none !important; transition: none !important; }
+  .n-menu .n-astre .etiquette { opacity: 1; transform: translateY(-50%); filter: none; }
+  .n-menu-ligne path { stroke-dashoffset: 0; }
+}
+/* l'amas du logo est serré : les étoiles gardent une petite cible, les noms se touchent aussi */
+.n-astre { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+.n-astre .halo, .n-astre .onde { pointer-events: none; }
+.n-menu.vivant .n-astre.nav .etiquette { pointer-events: auto; cursor: pointer; padding: 6px 0; }
+.n-astre.cote-0 .etiquette, .n-astre.cote-1 .etiquette { right: calc(50% + 18px); }
+.n-astre.cote-2 .etiquette { left: calc(50% + 18px); }
+.n-astre.cote-3 .etiquette { left: calc(50% + 12px); top: calc(50% + 16px); }

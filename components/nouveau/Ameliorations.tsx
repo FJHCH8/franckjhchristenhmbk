@@ -21,7 +21,7 @@ const OUVERTURE = new Date("2026-12-01T00:00:00+01:00").getTime();
 
 type Annonce = { id: number; titre: string; texte: string; icone: NomIcone };
 
-export function Ameliorations({ vue, aller, pret }: { vue: Vue; aller: (v: Vue) => void; pret: boolean }) {
+export function Ameliorations({ vue, aller, pret, onMenu }: { vue: Vue; aller: (v: Vue) => void; pret: boolean; onMenu?: () => void }) {
   const [defile, setDefile] = useState(0);
   const [annonces, setAnnonces] = useState<Annonce[]>([]);
   const n = useRef(0);
@@ -134,7 +134,7 @@ export function Ameliorations({ vue, aller, pret }: { vue: Vue; aller: (v: Vue) 
         <span>↑</span>
       </button>
 
-      <nav className="lg lg-onglets n-verre-bas" style={{ "--i": actif, "--n": ONGLETS.length } as CSSProperties} aria-label="Navigation">
+      <nav className="lg lg-onglets n-verre-bas" style={{ "--i": actif, "--n": ONGLETS.length + (onMenu ? 1 : 0) } as CSSProperties} aria-label="Navigation">
         <i className="lg-goutte" />
         {ONGLETS.map((o) => (
           <button key={o.id} type="button" className={o.id === vue ? "on" : ""} onClick={() => aller(o.id)} aria-current={o.id === vue ? "page" : undefined}>
@@ -142,6 +142,12 @@ export function Ameliorations({ vue, aller, pret }: { vue: Vue; aller: (v: Vue) 
             <span>{o.nom}</span>
           </button>
         ))}
+        {onMenu ? (
+          <button type="button" className="n-verre-menu" onClick={onMenu}>
+            <Icone nom="star" />
+            <span>Menu</span>
+          </button>
+        ) : null}
       </nav>
     </>
   );

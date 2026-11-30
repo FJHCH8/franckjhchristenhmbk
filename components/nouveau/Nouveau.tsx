@@ -20,6 +20,8 @@ import { ProjetsPanorama } from "@/components/ProjetsPanorama";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { TopBlur } from "@/components/TopBlur";
 import { Ameliorations, Squelettes } from "./Ameliorations";
+import { MenuEtoiles, QuiPlus, RecherchePlus, TransitionTeodor, type Resultat } from "./Plus";
+import { Teodor } from "@/components/teodor/Teodor";
 import "./ody3.css";
 
 type Vue = "accueil" | "qui" | "projets";
@@ -263,6 +265,9 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
   const [etoiles, setEtoiles] = useState<Etoile[] | null>(null);
   const [rubrique, setRubrique] = useState<Rubrique | null>(null);
   const [recherche, setRecherche] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [cherchePlus, setCherchePlus] = useState(false);
+  const [transition, setTransition] = useState<Vue | null>(null);
   const [jingle, setJingle] = useState(0);
   const finJingle = useCallback(() => setJingle(0), []);
   const [traceOdy, setTraceOdy] = useState(0);
@@ -316,6 +321,23 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
     setRubrique(r);
     window.scrollTo({ top: 0 });
   }, [CHEMIN]);
+  // Teodor forme le titre de la page d'arrivée, puis la page change sous lui
+  const allerPlus = useCallback(
+    (v: Vue, r: Rubrique | null = null, ancre?: string) => {
+      const vise = () => ancre && window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 500);
+      if (!ameliore || window.matchMedia("(prefers-reduced-motion: reduce)").matches || v === vue) {
+        if (v !== vue || r) aller(v, r);
+        vise();
+        return;
+      }
+      setTransition(v);
+      window.setTimeout(() => {
+        aller(v, r);
+        vise();
+      }, 760);
+    },
+    [ameliore, aller, vue],
+  );
   const retour = useCallback(() => {
     sonRetour();
     if (rubrique) setRubrique(null);
@@ -327,16 +349,42 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (document.documentElement.classList.contains("param-ouvert") || recherche) return;
+      if (document.documentElement.classList.contains("param-ouvert") || recherche || menu || cherchePlus || transition) return;
+      if (ameliore && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCherchePlus((o) => !o);
+        return;
+      }
       if (e.key === "Escape" && vue !== "accueil") retour();
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [retour, vue, recherche]);
+  }, [retour, vue, recherche, ameliore, menu, cherchePlus, transition]);
 
   const citations = useMemo(() => (etoiles ?? []).filter((e) => e.genre !== "projet" && e.texte?.trim()), [etoiles]);
   const projets = useMemo(() => (etoiles ?? []).filter((e) => e.genre === "projet"), [etoiles]);
   const d = t ? new Date(t) : null;
+  const index = useMemo<Resultat[]>(
+    () => [
+      { titre: "Accueil", ou: "Page", vue: "accueil", icone: "home" },
+      { titre: "Qui suis-je", ou: "Page", vue: "qui", icone: "person" },
+      { titre: "Projets", ou: "Page", vue: "projets", icone: "star" },
+      { titre: "La polymathie", ou: "Accueil", vue: "accueil", ancre: "n-explorer", icone: "folder" },
+      { titre: "L’autoromantisme", ou: "Accueil", vue: "accueil", ancre: "n-explorer", icone: "folder" },
+      { titre: "Le blason des Christen", ou: "Accueil", vue: "accueil", ancre: "n-bienvenue", icone: "folder" },
+      { titre: "Album", ou: "Qui suis-je", vue: "qui", ancre: "qui-album", icone: "photo_camera" },
+      { titre: "Rapport", ou: "Qui suis-je", vue: "qui", ancre: "rapport", icone: "folder" },
+      { titre: "Information", ou: "Qui suis-je", vue: "qui", ancre: "information", icone: "info" },
+      { titre: "Instagram", ou: "Qui suis-je", vue: "qui", ancre: "information", icone: "photo_camera" },
+      ...RAPPORT.map((l, k) => ({ titre: l, ou: "Qui suis-je · rapport", vue: "qui" as Vue, ancre: `rapport-${k}`, icone: "format_quote" as NomIcone })),
+      { titre: "Endurreisen", ou: "Projets", vue: "projets", icone: "calendar_today" },
+      { titre: "L’aube", ou: "Projets", vue: "projets", icone: "calendar_today" },
+      { titre: "Citations", ou: "Projets", vue: "projets", rubrique: "citations", icone: "format_quote" },
+      { titre: "Événements", ou: "Projets", vue: "projets", rubrique: "evenements", icone: "calendar_today" },
+      ...(etoiles ?? []).map((e) => ({ titre: (e.titre || e.texte).slice(0, 90), ou: e.genre === "projet" ? "Projets · projet" : "Projets · citation", vue: "projets" as Vue, rubrique: (e.genre === "projet" ? "projets" : "citations") as Rubrique, icone: (e.genre === "projet" ? "star" : "format_quote") as NomIcone })),
+    ],
+    [etoiles],
+  );
   const heure = d ? `${deux(d.getHours())}:${deux(d.getMinutes())}:${deux(d.getSeconds())}` : "--:--:--";
   const MENU: { id: Vue; nom: string; icone: NomIcone }[] = [
     { id: "accueil", nom: "ACCUEIL", icone: "home" },
@@ -345,7 +393,7 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
   ];
 
   return (
-    <div className={`n${moderne ? " ody3" : ""}${ameliore ? " n-ameliore" : ""}${pret ? " pret" : ""}`}>
+    <div className={`n${moderne && vue !== "projets" ? " ody3" : ""}${ameliore ? " n-ameliore" : ""}${pret ? " pret" : ""}`}>
       <TopBlur />
       <header className="n-tete">
 <span className="n-logos">
@@ -373,14 +421,19 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
         </span>
         <span className="n-outils">
           <span className="n-heure">{heure}</span>
-          <button type="button" className="n-ic" aria-label="Rechercher" onClick={() => (sonValide(), setRecherche(true))}>
+          <button type="button" className="n-ic" aria-label="Rechercher" onClick={() => (sonValide(), ameliore ? setCherchePlus(true) : setRecherche(true))}>
             <Icone nom="search" />
           </button>
+          {ameliore ? (
+            <button type="button" className="n-ic n-ic-menu" aria-label="Menu" onClick={() => (sonValide(), setMenu(true))}>
+              <Logo />
+            </button>
+          ) : null}
           <Parametres />
         </span>
         <nav className="n-liens" aria-label="Navigation principale">
           {MENU.map((m, k) => (
-            <button key={m.id} type="button" aria-current={vue === m.id ? "page" : undefined} style={{ "--i": k } as CSSProperties} onMouseEnter={sonSurvol} onClick={() => aller(m.id)}>
+            <button key={m.id} type="button" aria-current={vue === m.id ? "page" : undefined} style={{ "--i": k } as CSSProperties} onMouseEnter={sonSurvol} onClick={() => allerPlus(m.id)}>
               {m.nom.toLowerCase()}
             </button>
           ))}
@@ -390,7 +443,7 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
       {(
         <main className="n-scene" key={`${vue}-${pret ? 1 : 0}`}>
           {vue === "accueil" ? <Accueil /> : null}
-          {vue === "qui" ? <Qui /> : null}
+          {vue === "qui" ? ameliore ? <QuiPlus rapport={RAPPORT} album={<Album />} information={<InfoBloc />} /> : <Qui /> : null}
           {vue === "projets" ? (
             <>
               <section className="n-sec n-pano">
@@ -407,8 +460,8 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
               <Tuiles t={t} citations={citations} projets={projets} charge={etoiles === null} initial={rubrique} squelette={ameliore} />
             </>
           ) : null}
-            <Suivant nom={vue === "accueil" ? "QUI SUIS-JE" : vue === "qui" ? "PROJETS" : "ACCUEIL"} aller={() => aller(vue === "accueil" ? "qui" : vue === "qui" ? "projets" : "accueil")} />
-            <Pied version={version} />
+            <Suivant nom={vue === "accueil" ? "QUI SUIS-JE" : vue === "qui" ? "PROJETS" : "ACCUEIL"} aller={() => allerPlus(vue === "accueil" ? "qui" : vue === "qui" ? "projets" : "accueil")} />
+            <Pied version={version} teodor={ameliore} />
         </main>
       )}
 
@@ -420,7 +473,20 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
 
 
 
-      {ameliore ? <Ameliorations vue={vue} aller={aller} pret={pret} /> : null}
+      {ameliore ? <Ameliorations vue={vue} aller={(v) => allerPlus(v)} pret={pret} onMenu={() => setMenu(true)} /> : null}
+      {ameliore ? <MenuEtoiles ouvert={menu} fermer={() => setMenu(false)} vue={vue} aller={(v) => allerPlus(v)} chercher={() => setCherchePlus(true)} /> : null}
+      {ameliore ? (
+        <RecherchePlus
+          ouvert={cherchePlus}
+          fermer={() => setCherchePlus(false)}
+          index={index}
+          choisir={(r) => {
+            setCherchePlus(false);
+            allerPlus(r.vue, r.rubrique ?? null, r.ancre);
+          }}
+        />
+      ) : null}
+      {transition ? <TransitionTeodor key={transition} vers={transition} fin={() => setTransition(null)} /> : null}
 
       {jingle ? <Jingle key={jingle} fin={finJingle} /> : null}
 
@@ -460,6 +526,7 @@ function Accueil() {
       </section>
 
       <Section n="01" titre="BIENVENUE">
+        <span id="n-bienvenue" />
         <Tq i={0} className="p2-panneau n-bienvenue">
           <Coins />
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -473,7 +540,7 @@ function Accueil() {
       </Section>
 
       <Section n="02 · EXPLORER" titre="FRANCK J.H. CHRISTEN">
-        <div className="p2-liste n-accordeon">
+        <div className="p2-liste n-accordeon" id="n-explorer">
           {ECOUTES.map((r, k) => (
             <Tq key={r.titre} i={k}>
               <div className={`n-ac n-ecoute${ouvert === k ? " ouvert" : ""}`}>
@@ -697,9 +764,14 @@ function Suivant({ nom, aller }: { nom: string; aller: () => void }) {
   );
 }
 
-function Pied({ version, labo }: { version: string; labo?: string }) {
+function Pied({ version, labo, teodor = false }: { version: string; labo?: string; teodor?: boolean }) {
   return (
     <footer className="n-pied">
+      {teodor ? (
+        <div className="n-pied-teo" aria-hidden="true">
+          <Teodor humeur="joie" ouverture={false} />
+        </div>
+      ) : null}
       <Matrice />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/blason-christen.jpg" alt="" className="n-blason" />
@@ -781,6 +853,35 @@ function Qui() {
         </div>
       </section>
     </>
+  );
+}
+
+/** Le bloc « Information » de Qui suis-je, seul (pour la page améliorée). */
+function InfoBloc() {
+  const [info, setInfo] = useState(false);
+  return (
+    <div className="p2-liste">
+      <Ligne n={1} icone="info" sel={info} fermer={info} onClick={() => (sonValide(), setInfo((o) => !o))}>
+        INFORMATION
+      </Ligne>
+      {info ? (
+        <div className="n-info">
+          <p className="p2-texte">
+            Ici, des vocaux, vidéos, photos, textes et fichiers seront partagés sur cette page. Suivez le compte Instagram de Franck et peut-être serez-vous averti des nouveautés.
+          </p>
+          <a className="p2-canal" href="https://www.instagram.com/fjhchristenhmbk/" target="_blank" rel="noopener noreferrer">
+            <span className="p2-tuile">
+              <Icone nom="photo_camera" />
+            </span>
+            <span>
+              <small>INSTAGRAM</small>
+              <b>@fjhchristenhmbk</b>
+            </span>
+            <Icone nom="chevron_right" />
+          </a>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
