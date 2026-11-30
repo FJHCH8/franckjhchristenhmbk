@@ -20,6 +20,7 @@ import { ProjetsPanorama } from "@/components/ProjetsPanorama";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { TopBlur } from "@/components/TopBlur";
 import { Ameliorations, Squelettes } from "./Ameliorations";
+import "./ody3.css";
 
 type Vue = "accueil" | "qui" | "projets";
 type Media = { id: string; kind: "photo" | "video" | "audio" | "fichier"; nom: string };
@@ -407,7 +408,7 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
             </>
           ) : null}
             <Suivant nom={vue === "accueil" ? "QUI SUIS-JE" : vue === "qui" ? "PROJETS" : "ACCUEIL"} aller={() => aller(vue === "accueil" ? "qui" : vue === "qui" ? "projets" : "accueil")} />
-            <Pied version={version} labo={moderne ? `${base}/labo` : undefined} />
+            <Pied version={version} />
         </main>
       )}
 
