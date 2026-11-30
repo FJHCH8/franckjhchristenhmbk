@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
-import { Bientot, type IdSection } from "@/components/accueil/Accueil";
-
-const IDS: IdSection[] = ["qui-suis-je", "projets", "comprendre", "evenements"];
+import { Comprendre, Evenements, Projets, QuiSuisJe } from "@/components/odyssee/Pages";
 
 export default async function Page({ params }: { params: Promise<{ section: string }> }) {
   const { section } = await params;
-  if (!IDS.includes(section as IdSection)) notFound();
-  return <Bientot id={section as IdSection} />;
+  if (section === "qui-suis-je") return <QuiSuisJe />;
+  if (section === "projets") return <Projets />;
+  if (section === "comprendre") return <Comprendre />;
+  if (section === "evenements") return <Evenements />;
+  notFound();
 }
