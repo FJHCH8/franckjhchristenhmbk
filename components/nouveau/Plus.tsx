@@ -8,19 +8,49 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icone, type NomIcone } from "@/components/Icone";
-import { LIGNE, RONDS } from "@/components/Logo";
+import { RONDS } from "@/components/Logo";
 import { useTraduire } from "@/components/Locale";
 import { Teodor, type Humeur } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
 import "./plus.css";
 
-export type VuePlus = "accueil" | "qui" | "projets";
+export type VuePlus = "accueil" | "bienvenue" | "qui" | "projets";
 export type RubriquePlus = "citations" | "projets" | "evenements";
 
-export const PAGES_PLUS: { id: VuePlus; nom: string; couleur: string; rgb: string; teinte?: number[]; matiere?: "auto" | "plasma" | "lucioles" | "paillettes"; etoile: number; mot: string }[] = [
-  { id: "accueil", nom: "Accueil", couleur: "#9fc4ff", rgb: "53, 80, 255", etoile: 0, mot: "Le début du voyage." },
-  { id: "qui", nom: "Qui suis-je", couleur: "#ffa63d", rgb: "255, 140, 20", teinte: [255, 140, 20], matiere: "auto", etoile: 1, mot: "Je suis né différent." },
-  { id: "projets", nom: "Projets", couleur: "#5ab8ff", rgb: "27, 161, 226", teinte: [27, 161, 226], matiere: "auto", etoile: 2, mot: "Ce qui se construit." },
+type Matiere = "auto" | "plasma" | "lucioles" | "paillettes";
+export const PAGES_PLUS: { id: VuePlus; nom: string; couleur: string; rgb: string; teinte?: number[]; matiere?: Matiere; etoile: number; accroche: string; contenu: string[] }[] = [
+  { id: "accueil", nom: "Accueil", couleur: "#cfe0ff", rgb: "120, 150, 255", etoile: -1, accroche: "", contenu: [] },
+  {
+    id: "bienvenue",
+    nom: "Bienvenue",
+    couleur: "#9fc4ff",
+    rgb: "53, 80, 255",
+    etoile: 0,
+    accroche: "« Franck J.H. Christen, en un regard. »",
+    contenu: ["Le portrait", "Le blason et la constellation", "La polymathie et l’autoromantisme, à écouter"],
+  },
+  {
+    id: "qui",
+    nom: "Qui suis-je",
+    couleur: "#ffa63d",
+    rgb: "255, 140, 20",
+    teinte: [255, 140, 20],
+    matiere: "auto",
+    etoile: 1,
+    accroche: "« Je suis né différent. »",
+    contenu: ["La vidéo et la photo", "Le rapport, en quatre parties", "Information et Instagram"],
+  },
+  {
+    id: "projets",
+    nom: "Projets",
+    couleur: "#5ab8ff",
+    rgb: "27, 161, 226",
+    teinte: [27, 161, 226],
+    matiere: "auto",
+    etoile: 2,
+    accroche: "« Ce qui se construit. »",
+    contenu: ["Endurreisen, L’Aube et le cadran", "Les citations", "Les projets", "Les événements"],
+  },
 ];
 
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,110 +69,247 @@ function Portail({ children }: { children: ReactNode }) {
 /** Les neuf étoiles du logo, posées dans une boîte (part de la largeur et de la hauteur). */
 const ETOILES: [number, number][] = RONDS.map(([x, y]) => [(x - 27.2) / 140.9, (y - 17.6) / 158.9]);
 
-export function MenuEtoiles({ ouvert, fermer, vue, aller, chercher }: { ouvert: boolean; fermer: () => void; vue: VuePlus; aller: (v: VuePlus) => void; chercher: () => void }) {
-  const t = useTraduire();
-  const [choisie, setChoisie] = useState<VuePlus | null>(null);
-  const [vivant, setVivant] = useState(false);
-  const fermerRef = useRef(fermer);
+/** Le titre en lettres en points, qui s'écartent sous le doigt. */
+function TitrePoints({ texte }: { texte: string }) {
+  const cv = useRef<HTMLCanvasElement>(null);
+  const souris = useRef<[number, number] | null>(null);
   useEffect(() => {
-    fermerRef.current = fermer;
-  }, [fermer]);
+    const c = cv.current;
+    if (!c) return;
+    const g = c.getContext("2d");
+    if (!g) return;
+    let raf = 0;
+    let pts: { x: number; y: number; px: number; py: number; ox: number; oy: number; d: number }[] = [];
+    let w = 0;
+    let h = 0;
+    let pas = 4;
+    const prepare = () => {
+      w = c.clientWidth;
+      if (w < 10) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const police = getComputedStyle(document.body).getPropertyValue("--p2").trim() || "Helvetica Neue";
+      const m = document.createElement("canvas").getContext("2d")!;
+      m.font = `700 100px ${police}, "Helvetica Neue", Arial, sans-serif`;
+      const t = Math.min(84, (100 * w * 0.92) / m.measureText(texte).width);
+      h = Math.ceil(t * 1.3);
+      c.style.height = `${h}px`;
+      c.width = w * dpr;
+      c.height = h * dpr;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pas = Math.max(2.1, Math.min(4, t / 17));
+      const o = document.createElement("canvas");
+      o.width = w;
+      o.height = h;
+      const og = o.getContext("2d")!;
+      og.fillStyle = "#fff";
+      og.textAlign = "center";
+      og.textBaseline = "middle";
+      og.font = `700 ${t}px ${police}, "Helvetica Neue", Arial, sans-serif`;
+      og.fillText(texte, w / 2, h / 2);
+      const d = og.getImageData(0, 0, w, h).data;
+      pts = [];
+      for (let y = 0; y < h; y += pas)
+        for (let x = 0; x < w; x += pas)
+          if (d[(Math.round(y) * w + Math.round(x)) * 4 + 3]! > 120) {
+            const a = Math.random() * Math.PI * 2;
+            const r = 60 + Math.random() * 180;
+            pts.push({ x, y, px: x + Math.cos(a) * r, py: y + Math.sin(a) * r, ox: 0, oy: 0, d: Math.random() * 0.5 });
+          }
+    };
+    prepare();
+    const t0 = performance.now();
+    const dessine = (n: number) => {
+      raf = requestAnimationFrame(dessine);
+      const t = (n - t0) / 1000;
+      g.clearRect(0, 0, w, h);
+      const m = souris.current;
+      for (const q of pts) {
+        const k = calme() ? 1 : Math.min(1, Math.max(0, (t - q.d) / 1.3));
+        const e = 1 - Math.pow(1 - k, 3);
+        let tx = 0;
+        let ty = 0;
+        if (m) {
+          const dx = q.x - m[0];
+          const dy = q.y - m[1];
+          const dd = Math.hypot(dx, dy);
+          if (dd < 44) {
+            tx = (dx / (dd || 1)) * (44 - dd) * 0.7;
+            ty = (dy / (dd || 1)) * (44 - dd) * 0.7;
+          }
+        }
+        q.ox += (tx - q.ox) * 0.15;
+        q.oy += (ty - q.oy) * 0.15;
+        const brille = Math.sin(t * 2.2 + q.d * 40) > 0.97;
+        g.fillStyle = Math.hypot(q.ox, q.oy) > 3 ? "#8fd0ff" : brille ? "#fff" : `rgba(225,235,255,${0.35 + e * 0.6})`;
+        g.beginPath();
+        g.arc(q.px + (q.x - q.px) * e + q.ox, q.py + (q.y - q.py) * e + q.oy, pas * (brille ? 0.48 : 0.37), 0, Math.PI * 2);
+        g.fill();
+      }
+    };
+    raf = requestAnimationFrame(dessine);
+    const ro = new ResizeObserver(() => Math.abs(c.clientWidth - w) > 2 && prepare());
+    ro.observe(c);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [texte]);
+  const bouge = (e: { currentTarget: HTMLCanvasElement; clientX: number; clientY: number }) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    souris.current = [e.clientX - r.left, e.clientY - r.top];
+  };
+  return (
+    <h1 className="n-etoiles-titre" aria-label={texte}>
+      <canvas ref={cv} onPointerMove={bouge} onPointerDown={bouge} onPointerLeave={() => (souris.current = null)} />
+    </h1>
+  );
+}
+
+/** Teodor arrive dans la vignette une fois la fenêtre ouverte (il mesure sa taille au départ). */
+function TeodorVignette({ p }: { p: (typeof PAGES_PLUS)[number] }) {
+  const [la, setLa] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setLa(true), 380);
+    return () => window.clearTimeout(id);
+  }, []);
+  return la ? (
+    <span className="n-vignette-teo">
+      <Teodor humeur="joie" teinte={p.teinte} matiere={p.matiere} ouverture={false} />
+    </span>
+  ) : null;
+}
+
+/** L'écran d'accueil : les étoiles du logo, sans traits, en planétarium. Une étoile touchée
+ *  ouvre à côté d'elle un aperçu de la page (ce qu'on y trouve), avec Teodor. */
+export function EtoilesAccueil({ aller, chercher }: { aller: (v: VuePlus) => void; chercher: () => void }) {
+  const t = useTraduire();
+  const [ouvert, setOuvert] = useState<VuePlus | null>(null);
+  const [touche, setTouche] = useState(false);
+  const [doigt, setDoigt] = useState<[number, number]>([0, 0]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOuvert(null);
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
   useEffect(() => {
     if (!ouvert) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- l'ouverture repart de zéro
-    setChoisie(null);
-    setVivant(false);
-    const id = window.setTimeout(() => setVivant(true), calme() ? 0 : 1500);
-    const k = (e: KeyboardEvent) => e.key === "Escape" && fermerRef.current();
-    window.addEventListener("keydown", k);
-    document.documentElement.classList.add("n-menu-ouvert");
-    return () => {
-      window.clearTimeout(id);
-      window.removeEventListener("keydown", k);
-      document.documentElement.classList.remove("n-menu-ouvert");
-    };
+    const id = window.setTimeout(() => document.querySelector(".n-apercu")?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 650);
+    return () => window.clearTimeout(id);
   }, [ouvert]);
-  if (!ouvert) return null;
-  const choisir = (p: (typeof PAGES_PLUS)[number]) => {
-    setChoisie(p.id);
-    window.setTimeout(() => {
-      fermer();
-      if (p.id !== vue) aller(p.id);
-    }, calme() ? 0 : 650);
-  };
-  const extras: { k: number; nom: string; icone: NomIcone; action: () => void }[] = [
-    { k: 3, nom: "Rechercher", icone: "search", action: () => (fermer(), chercher()) },
-  ];
+  const p = PAGES_PLUS.find((x) => x.id === ouvert) ?? null;
+  const pos = p ? ETOILES[p.etoile]! : null;
+  const aDroite = pos ? pos[0] < 0.55 : true;
   return (
-    <Portail>
-      <div className={`n-menu${vivant ? " vivant" : ""}${choisie ? " choisie" : ""}`} role="dialog" aria-modal="true" aria-label={t("Menu")}>
-        <div className="n-menu-ciel" aria-hidden="true">
-          {Array.from({ length: 60 }, (_, k) => (
-            <i key={k} style={{ left: `${(k * 37.7) % 100}%`, top: `${(k * 61.3) % 100}%`, animationDelay: `${(k % 9) * -0.7}s`, opacity: 0.25 + ((k * 13) % 10) / 20 } as CSSProperties} />
-          ))}
-        </div>
-        <button type="button" className="n-menu-fermer" onClick={fermer} aria-label={t("Fermer")}>
-          <Icone nom="close" />
-        </button>
-        <p className="n-menu-repere">{"// NAVIGATION"}</p>
-
-        <div className="n-menu-constel">
-          <svg className="n-menu-ligne" viewBox="27.2 17.6 140.9 158.9" preserveAspectRatio="none" aria-hidden="true">
-            <path d={LIGNE} pathLength={1} />
-          </svg>
-          {ETOILES.map(([x, y], k) => {
-            const p = PAGES_PLUS.find((z) => z.etoile === k);
-            const ex = extras.find((z) => z.k === k);
-            const style = { left: `${x * 100}%`, top: `${y * 100}%`, "--k": k, "--c": p?.couleur ?? "#cfe6ff", "--rgb": p?.rgb ?? "180, 200, 255" } as CSSProperties;
-            if (p)
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  className={`n-astre nav cote-${k}${p.id === vue ? " ici" : ""}${choisie === p.id ? " elue" : ""}`}
-                  style={style}
-                  onClick={() => choisir(p)}
-                  onPointerEnter={(e) => regarder(e.currentTarget)}
-                  onFocus={(e) => regarder(e.currentTarget)}
-                  onPointerLeave={() => regarder(null)}
-                >
-                  <i className="halo" />
-                  <i className="coeur" />
-                  <i className="onde" />
-                  <span className="etiquette">
-                    <small>{`0${PAGES_PLUS.indexOf(p) + 1}${p.id === vue ? ` · ${t("ici")}` : ""}`}</small>
-                    <b>{t(p.nom)}</b>
-                    <em>{t(p.mot)}</em>
-                  </span>
-                </button>
-              );
-            if (ex)
-              return (
-                <button key={k} type="button" className={`n-astre nav petit cote-${k}`} style={style} onClick={ex.action} onPointerEnter={(e) => regarder(e.currentTarget)} onPointerLeave={() => regarder(null)}>
-                  <i className="halo" />
-                  <i className="coeur" />
-                  <span className="etiquette">
-                    <b>
-                      <Icone nom={ex.icone} /> {t(ex.nom)}
-                    </b>
-                  </span>
-                </button>
-              );
+    <section className="n-etoiles">
+      <TitrePoints texte="Franck J.H. Christen" />
+      <div
+        className={`n-etoiles-constel${ouvert ? " ouvert" : ""}`}
+        onClick={() => setOuvert(null)}
+        onPointerMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setDoigt([(e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5]);
+        }}
+        onPointerLeave={() => setDoigt([0, 0])}
+      >
+        {ETOILES.map(([x, y], k) => {
+          const pg = PAGES_PLUS.find((z) => z.etoile === k);
+          const prof = 0.6 + ((k * 37) % 10) / 10;
+          const style = {
+            left: `${x * 100}%`,
+            top: `${y * 100}%`,
+            "--k": k,
+            "--c": pg?.couleur ?? (k === 3 ? "#7dffb0" : "#cfe6ff"),
+            "--rgb": pg?.rgb ?? (k === 3 ? "61, 214, 176" : "180, 200, 255"),
+            transform: `translate(${doigt[0] * -14 * prof}px, ${doigt[1] * -14 * prof}px)`,
+          } as CSSProperties;
+          if (pg)
             return (
-              <span key={k} className="n-astre deco" style={style} aria-hidden="true">
+              <button
+                key={k}
+                type="button"
+                className={`n-astre nav cote-${k}${ouvert === pg.id ? " ici" : ""}`}
+                style={style}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setTouche(true);
+                  setOuvert(ouvert === pg.id ? null : pg.id);
+                }}
+                onPointerEnter={(e) => regarder(e.currentTarget)}
+                onPointerLeave={() => regarder(null)}
+                aria-label={t(pg.nom)}
+              >
                 <i className="halo" />
                 <i className="coeur" />
-              </span>
+                <i className="onde" />
+                <span className="nom">{t(pg.nom)}</span>
+              </button>
             );
-          })}
-        </div>
+          if (k === 3)
+            return (
+              <button
+                key={k}
+                type="button"
+                className="n-astre nav petit cote-3"
+                style={style}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  chercher();
+                }}
+                aria-label={t("Rechercher")}
+              >
+                <i className="halo" />
+                <i className="coeur" />
+                <span className="nom">
+                  <Icone nom="search" /> {t("Rechercher")}
+                </span>
+              </button>
+            );
+          return (
+            <span key={k} className="n-astre deco" style={style} aria-hidden="true">
+              <i className="halo" />
+              <i className="coeur" />
+            </span>
+          );
+        })}
 
-        <div className="n-menu-teodor" aria-hidden="true">
-          <Teodor humeur={choisie ? "surpris" : "joie"} ouverture={false} />
-        </div>
-        <p className="n-menu-pied">{t("Touche une étoile")}</p>
+        {!touche ? <p className="lg n-etoiles-indice">{t("Touche une étoile")}</p> : null}
+
+        {p && pos ? (
+          <div
+            key={p.id}
+            className={`n-apercu ${aDroite ? "d" : "g"}`}
+            style={{ ["--c" as string]: p.couleur, ["--rgb" as string]: p.rgb, top: `${pos[1] * 100}%`, left: aDroite ? `calc(${pos[0] * 100}% + 22px)` : undefined, right: aDroite ? undefined : `calc(${(1 - pos[0]) * 100}% + 22px)` } as CSSProperties}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="n-apercu-tete">
+              <span className="lg n-vignette">
+                <TeodorVignette p={p} />
+              </span>
+              <span className="lg n-apercu-titre">
+                <small>{`// 0${PAGES_PLUS.indexOf(p)}`}</small>
+                <b>{t(p.nom)}</b>
+              </span>
+              <button type="button" className="lg n-apercu-fermer" onClick={() => setOuvert(null)} aria-label={t("Fermer")}>
+                <Icone nom="close" />
+              </button>
+            </div>
+            <div className="lg n-apercu-corps">
+              <q>{t(p.accroche)}</q>
+              <small className="n-apercu-repere">{t("Dans cette page")}</small>
+              <ul>
+                {p.contenu.map((c) => (
+                  <li key={c}>{t(c)}</li>
+                ))}
+              </ul>
+              <button type="button" className="n-apercu-entrer" onClick={() => aller(p.id)}>
+                <span>{t("Entrer")}</span>
+                <Icone nom="chevron_right" />
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
-    </Portail>
+    </section>
   );
 }
 

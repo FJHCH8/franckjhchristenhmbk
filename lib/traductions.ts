@@ -430,6 +430,19 @@ const LIGNES: [string, string, string, string][] = [
   ["qui suis-je · rapport", "Wer bin ich · Bericht", "Vem är jag · rapport", "Piv on-me · danevell"],
   ["projets · projet", "Projekte · Projekt", "Projekt · projekt", "Raktresoù · raktres"],
   ["projets · citation", "Projekte · Zitat", "Projekt · citat", "Raktresoù · arroudenn"],
+  ["étoiles", "Sterne", "Stjärnor", "Stered"],
+  ["dans cette page", "Auf dieser Seite", "På den här sidan", "War ar bajenn-mañ"],
+  ["« franck j.h. christen, en un regard. »", "„Franck J.H. Christen, auf einen Blick.“", "”Franck J.H. Christen, i en blick.”", "« Franck J.H. Christen, en ur sell. »"],
+  ["le portrait", "Das Porträt", "Porträttet", "Ar poltred"],
+  ["le blason et la constellation", "Das Wappen und das Sternbild", "Vapnet och stjärnbilden", "An ardamez hag ar steredeg"],
+  ["la polymathie et l'autoromantisme, à écouter", "Polymathie und Autoromantik, zum Anhören", "Polymatin och autoromantiken, att lyssna på", "Ar polymatiezh hag an emromantelezh, da selaou"],
+  ["la vidéo et la photo", "Das Video und das Foto", "Videon och fotot", "Ar video hag al luc'hskeudenn"],
+  ["le rapport, en quatre parties", "Der Bericht, in vier Teilen", "Rapporten, i fyra delar", "An danevell, e pevar lodenn"],
+  ["information et instagram", "Information und Instagram", "Information och Instagram", "Titouroù hag Instagram"],
+  ["endurreisen, l'aube et le cadran", "Endurreisen, L'Aube und das Zifferblatt", "Endurreisen, L'Aube och urtavlan", "Endurreisen, L'Aube hag ar c'hadran"],
+  ["les citations", "Die Zitate", "Citaten", "An arroudennoù"],
+  ["les projets", "Die Projekte", "Projekten", "Ar raktresoù"],
+  ["les événements", "Die Ereignisse", "Händelserna", "An darvoudoù"],
 ];
 
 

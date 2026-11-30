@@ -11,11 +11,12 @@ import { Icone, type NomIcone } from "@/components/Icone";
 import "@/components/labo/labo.css";
 import "./ameliore.css";
 
-type Vue = "accueil" | "qui" | "projets";
+type Vue = "accueil" | "bienvenue" | "qui" | "projets";
 const ONGLETS: { id: Vue; nom: string; icone: NomIcone }[] = [
-  { id: "accueil", nom: "Accueil", icone: "home" },
+  { id: "accueil", nom: "Étoiles", icone: "star" },
+  { id: "bienvenue", nom: "Bienvenue", icone: "home" },
   { id: "qui", nom: "Qui suis-je", icone: "person" },
-  { id: "projets", nom: "Projets", icone: "star" },
+  { id: "projets", nom: "Projets", icone: "folder" },
 ];
 const OUVERTURE = new Date("2026-12-01T00:00:00+01:00").getTime();
 

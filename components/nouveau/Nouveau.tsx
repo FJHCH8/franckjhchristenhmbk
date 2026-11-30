@@ -20,11 +20,11 @@ import { ProjetsPanorama } from "@/components/ProjetsPanorama";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { TopBlur } from "@/components/TopBlur";
 import { Ameliorations, Squelettes } from "./Ameliorations";
-import { MenuEtoiles, QuiPlus, RecherchePlus, TransitionTeodor, type Resultat } from "./Plus";
+import { EtoilesAccueil, QuiPlus, RecherchePlus, TransitionTeodor, type Resultat } from "./Plus";
 import { Teodor } from "@/components/teodor/Teodor";
 import "./ody3.css";
 
-type Vue = "accueil" | "qui" | "projets";
+type Vue = "accueil" | "bienvenue" | "qui" | "projets";
 type Media = { id: string; kind: "photo" | "video" | "audio" | "fichier"; nom: string };
 type Etoile = { id: string; titre: string; texte: string; auteur: string; date: string; genre?: "citation" | "projet"; medias: Media[]; coeurs?: number };
 type Rubrique = "citations" | "projets" | "evenements";
@@ -254,7 +254,7 @@ export function Nouveau({ vue = "accueil", base = "", version = "0.2", moderne =
   );
 }
 
-const chemins = (base: string): Record<Vue, string> => ({ accueil: base || "/", qui: `${base}/qui-suis-je`, projets: `${base}/projets` });
+const chemins = (base: string): Record<Vue, string> => ({ accueil: base || "/", bienvenue: `${base}/bienvenue`, qui: `${base}/qui-suis-je`, projets: `${base}/projets` });
 
 function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base: string; version: string; moderne: boolean; ameliore: boolean }) {
   const CHEMIN = useMemo(() => chemins(base), [base]);
@@ -265,7 +265,6 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
   const [etoiles, setEtoiles] = useState<Etoile[] | null>(null);
   const [rubrique, setRubrique] = useState<Rubrique | null>(null);
   const [recherche, setRecherche] = useState(false);
-  const [menu, setMenu] = useState(false);
   const [cherchePlus, setCherchePlus] = useState(false);
   const [transition, setTransition] = useState<Vue | null>(null);
   const [jingle, setJingle] = useState(0);
@@ -349,7 +348,7 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (document.documentElement.classList.contains("param-ouvert") || recherche || menu || cherchePlus || transition) return;
+      if (document.documentElement.classList.contains("param-ouvert") || recherche || cherchePlus || transition) return;
       if (ameliore && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setCherchePlus((o) => !o);
@@ -359,7 +358,7 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [retour, vue, recherche, ameliore, menu, cherchePlus, transition]);
+  }, [retour, vue, recherche, ameliore, cherchePlus, transition]);
 
   const citations = useMemo(() => (etoiles ?? []).filter((e) => e.genre !== "projet" && e.texte?.trim()), [etoiles]);
   const projets = useMemo(() => (etoiles ?? []).filter((e) => e.genre === "projet"), [etoiles]);
@@ -367,11 +366,12 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
   const index = useMemo<Resultat[]>(
     () => [
       { titre: "Accueil", ou: "Page", vue: "accueil", icone: "home" },
+      { titre: "Bienvenue", ou: "Page", vue: "bienvenue", icone: "person" },
       { titre: "Qui suis-je", ou: "Page", vue: "qui", icone: "person" },
       { titre: "Projets", ou: "Page", vue: "projets", icone: "star" },
-      { titre: "La polymathie", ou: "Accueil", vue: "accueil", ancre: "n-explorer", icone: "folder" },
-      { titre: "L’autoromantisme", ou: "Accueil", vue: "accueil", ancre: "n-explorer", icone: "folder" },
-      { titre: "Le blason des Christen", ou: "Accueil", vue: "accueil", ancre: "n-bienvenue", icone: "folder" },
+      { titre: "La polymathie", ou: "Bienvenue", vue: "bienvenue", ancre: "n-explorer", icone: "folder" },
+      { titre: "L’autoromantisme", ou: "Bienvenue", vue: "bienvenue", ancre: "n-explorer", icone: "folder" },
+      { titre: "Le blason des Christen", ou: "Bienvenue", vue: "bienvenue", ancre: "n-bienvenue", icone: "folder" },
       { titre: "Album", ou: "Qui suis-je", vue: "qui", ancre: "qui-album", icone: "photo_camera" },
       { titre: "Rapport", ou: "Qui suis-je", vue: "qui", ancre: "rapport", icone: "folder" },
       { titre: "Information", ou: "Qui suis-je", vue: "qui", ancre: "information", icone: "info" },
@@ -388,6 +388,7 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
   const heure = d ? `${deux(d.getHours())}:${deux(d.getMinutes())}:${deux(d.getSeconds())}` : "--:--:--";
   const MENU: { id: Vue; nom: string; icone: NomIcone }[] = [
     { id: "accueil", nom: "ACCUEIL", icone: "home" },
+    ...(ameliore ? [{ id: "bienvenue" as Vue, nom: "BIENVENUE", icone: "person" as NomIcone }] : []),
     { id: "qui", nom: "QUI SUIS-JE", icone: "person" },
     { id: "projets", nom: "PROJETS", icone: "star" },
   ];
@@ -425,7 +426,7 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
             <Icone nom="search" />
           </button>
           {ameliore ? (
-            <button type="button" className="n-ic n-ic-menu" aria-label="Menu" onClick={() => (sonValide(), setMenu(true))}>
+            <button type="button" className="n-ic n-ic-menu" aria-label="Accueil" onClick={() => (sonValide(), allerPlus("accueil"))}>
               <Logo />
             </button>
           ) : null}
@@ -442,7 +443,8 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
 
       {(
         <main className="n-scene" key={`${vue}-${pret ? 1 : 0}`}>
-          {vue === "accueil" ? <Accueil /> : null}
+          {vue === "accueil" ? ameliore ? <EtoilesAccueil aller={(v) => allerPlus(v)} chercher={() => setCherchePlus(true)} /> : <Accueil /> : null}
+          {vue === "bienvenue" ? <Accueil /> : null}
           {vue === "qui" ? ameliore ? <QuiPlus rapport={RAPPORT} album={<Album />} information={<InfoBloc />} /> : <Qui /> : null}
           {vue === "projets" ? (
             <>
@@ -460,8 +462,12 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
               <Tuiles t={t} citations={citations} projets={projets} charge={etoiles === null} initial={rubrique} squelette={ameliore} />
             </>
           ) : null}
-            <Suivant nom={vue === "accueil" ? "QUI SUIS-JE" : vue === "qui" ? "PROJETS" : "ACCUEIL"} aller={() => allerPlus(vue === "accueil" ? "qui" : vue === "qui" ? "projets" : "accueil")} />
-            <Pied version={version} teodor={ameliore} />
+            {ameliore && vue === "accueil" ? null : (
+              <>
+                <Suivant nom={vue === "accueil" || vue === "bienvenue" ? "QUI SUIS-JE" : vue === "qui" ? "PROJETS" : "ACCUEIL"} aller={() => allerPlus(vue === "accueil" || vue === "bienvenue" ? "qui" : vue === "qui" ? "projets" : "accueil")} />
+                <Pied version={version} teodor={ameliore} />
+              </>
+            )}
         </main>
       )}
 
@@ -473,8 +479,7 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
 
 
 
-      {ameliore ? <Ameliorations vue={vue} aller={(v) => allerPlus(v)} pret={pret} onMenu={() => setMenu(true)} /> : null}
-      {ameliore ? <MenuEtoiles ouvert={menu} fermer={() => setMenu(false)} vue={vue} aller={(v) => allerPlus(v)} chercher={() => setCherchePlus(true)} /> : null}
+      {ameliore ? <Ameliorations vue={vue} aller={(v) => allerPlus(v)} pret={pret} /> : null}
       {ameliore ? (
         <RecherchePlus
           ouvert={cherchePlus}
