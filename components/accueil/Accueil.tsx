@@ -23,11 +23,57 @@ import "./accueil.css";
 export const BASE = "/test";
 
 export type IdSection = "qui-suis-je" | "projets" | "comprendre" | "evenements";
-export const SECTIONS: { id: IdSection; nom: string; couleur: string; teinte: number[]; matiere: "auto" | "plasma" | "lucioles" | "paillettes"; texte: string; etoile: number; label: "d" | "g" }[] = [
-  { id: "qui-suis-je", nom: "Qui suis-je", couleur: "#ff9f1a", teinte: [255, 140, 20], matiere: "auto", texte: "Franck J.H. Christen H.M.B.K., né en 2007 en France. Polymath, autoromantiker, TTHPI.", etoile: 0, label: "d" },
-  { id: "projets", nom: "Projets", couleur: "#3b6bff", teinte: [53, 80, 255], matiere: "auto", texte: "Ce qui se construit : Endurreisen ouvre le 1er décembre 2026, puis L’Aube pendant six mois.", etoile: 1, label: "g" },
-  { id: "comprendre", nom: "Comprendre", couleur: "#45e04a", teinte: [40, 200, 70], matiere: "lucioles", texte: "La polymathie, l’autoromantisme, TTHPI : les mots de Franck, expliqués.", etoile: 2, label: "d" },
-  { id: "evenements", nom: "Évènements", couleur: "#c23bff", teinte: [160, 64, 255], matiere: "plasma", texte: "AakanOS, Endurreisen, L’Aube : ce qui s’est passé, et ce qui arrive.", etoile: 3, label: "d" },
+export type Section = {
+  id: IdSection;
+  nom: string;
+  couleur: string;
+  teinte: number[];
+  matiere: "auto" | "plasma" | "lucioles" | "paillettes";
+  accroche: string;
+  couverture: string;
+  etoile: number;
+};
+export const SECTIONS: Section[] = [
+  {
+    id: "qui-suis-je",
+    nom: "Qui suis-je",
+    couleur: "#ff9f1a",
+    teinte: [255, 140, 20],
+    matiere: "auto",
+    accroche: "« Je suis né différent. »",
+    couverture: "Franck J.H. Christen H.M.B.K., né en 2007 en France. Polymath, autoromantiker, TTHPI et ADHS. Depuis toujours, il regarde ce que personne ne voulait ou ne pouvait regarder — et il fait tout différemment.",
+    etoile: 0,
+  },
+  {
+    id: "projets",
+    nom: "Projets",
+    couleur: "#4d7dff",
+    teinte: [53, 80, 255],
+    matiere: "auto",
+    accroche: "« Ce qui se construit. »",
+    couverture: "Endurreisen ouvre le 1er décembre 2026. Puis L’Aube : six mois, du 3 décembre 2026 au 3 juin 2027. Les missions, les citations, et tout ce qui arrive.",
+    etoile: 1,
+  },
+  {
+    id: "comprendre",
+    nom: "Comprendre",
+    couleur: "#45e04a",
+    teinte: [40, 200, 70],
+    matiere: "lucioles",
+    accroche: "« Chercher partout, relier ce qui semble séparé. »",
+    couverture: "La polymathie, l’autoromantisme, TTHPI, ADHS : les mots de Franck, et ce qu’ils veulent dire pour lui.",
+    etoile: 2,
+  },
+  {
+    id: "evenements",
+    nom: "Évènements",
+    couleur: "#c23bff",
+    teinte: [160, 64, 255],
+    matiere: "plasma",
+    accroche: "« Ce qui s’est passé, et ce qui arrive. »",
+    couverture: "AakanOS, Endurreisen, L’Aube : les dates qui comptent, étoile après étoile.",
+    etoile: 3,
+  },
 ];
 
 /** Les neuf étoiles, aux places du dessin de Franck (x, y en part de la zone). */
@@ -199,67 +245,87 @@ function TitrePoints({ texte }: { texte: string }) {
 }
 
 /* ---------------- la barre du haut (logos, recherche, réglages) ---------------- */
-function Recherche() {
-  const [o, setO] = useState(false);
+/** 60 · la loupe se déroule en barre de recherche, les résultats tombent en dessous. */
+function Recherche({ ouvert, setOuvert }: { ouvert: boolean; setOuvert: (o: boolean) => void }) {
   const [q, setQ] = useState("");
+  const ref = useRef<HTMLInputElement>(null);
   const router = useRouter();
-  const liste = [{ id: "", nom: "Accueil" }, ...SECTIONS.map((s) => ({ id: s.id, nom: s.nom }))];
+  const liste = [{ id: "", nom: "Accueil", couleur: "#ffffff" }, ...SECTIONS.map((s) => ({ id: s.id, nom: s.nom, couleur: s.couleur }))];
   const r = liste.filter((x) => x.nom.toLowerCase().includes(q.trim().toLowerCase()));
+  useEffect(() => {
+    if (!ouvert) return;
+    const id = window.setTimeout(() => ref.current?.focus(), 120);
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOuvert(false);
+    window.addEventListener("keydown", k);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("keydown", k);
+    };
+  }, [ouvert, setOuvert]);
+  const aller = (id: string) => {
+    setOuvert(false);
+    setQ("");
+    router.push(id ? `${BASE}/${id}` : BASE);
+  };
+  const surligne = (t: string) => {
+    const i = q.trim() ? t.toLowerCase().indexOf(q.trim().toLowerCase()) : -1;
+    if (i < 0) return t;
+    const n = q.trim().length;
+    return (
+      <>
+        {t.slice(0, i)}
+        <mark>{t.slice(i, i + n)}</mark>
+        {t.slice(i + n)}
+      </>
+    );
+  };
   return (
-    <>
-      <button type="button" className="lg acc-carre" onClick={() => setO(true)} aria-label="Rechercher">
+    <div className={`acc-cherche${ouvert ? " on" : ""}`}>
+      <div className="lg acc-cherche-barre">
         <Icone nom="search" />
-      </button>
-      {o ? (
-        <div className="acc-voile" onClick={() => (setO(false), setQ(""))}>
-          <div className="lg acc-recherche" onClick={(e) => e.stopPropagation()}>
-            <label>
-              <Icone nom="search" />
-              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher…" onKeyDown={(e) => e.key === "Enter" && r[0] && router.push(r[0].id ? `${BASE}/${r[0].id}` : BASE)} />
-            </label>
-            {r.map((x) => (
-              <Link key={x.nom} href={x.id ? `${BASE}/${x.id}` : BASE} onClick={() => setO(false)}>
-                {x.nom}
-                <Icone nom="chevron_right" />
-              </Link>
-            ))}
-            {r.length === 0 ? <p>Rien trouvé.</p> : null}
-          </div>
+        <input ref={ref} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Chercher…" tabIndex={ouvert ? 0 : -1} onKeyDown={(e) => e.key === "Enter" && r[0] && aller(r[0].id)} />
+        <button type="button" className="acc-cherche-bouton" onClick={() => (setOuvert(!ouvert), setQ(""))} aria-label={ouvert ? "Fermer la recherche" : "Rechercher"}>
+          <Icone nom={ouvert ? "close" : "search"} />
+        </button>
+      </div>
+      {ouvert ? (
+        <div className="lg acc-cherche-res">
+          {r.map((x, k) => (
+            <button key={x.nom} type="button" onClick={() => aller(x.id)} style={{ "--c": x.couleur, "--k": k } as CSSProperties}>
+              <i />
+              <span>{surligne(x.nom)}</span>
+              <Icone nom="chevron_right" />
+            </button>
+          ))}
+          {r.length === 0 ? <p>Rien trouvé.</p> : null}
         </div>
       ) : null}
-    </>
+    </div>
   );
 }
 
 function Tete() {
+  const [cherche, setCherche] = useState(false);
   return (
-    <header className="acc-tete">
+    <header className={`acc-tete${cherche ? " cherche" : ""}`}>
       <Link href={BASE} className="lg acc-logos" aria-label="Accueil">
         <Logo />
         <i />
         <LogoOdyssee />
       </Link>
       <div className="acc-outils">
-        <Recherche />
+        <Recherche ouvert={cherche} setOuvert={setCherche} />
         <div className="lg acc-carre acc-param">
           <Parametres />
         </div>
       </div>
+      {cherche ? <div className="acc-cherche-voile" onClick={() => setCherche(false)} /> : null}
     </header>
   );
 }
 
-/** La bulle « emplacement » en bas à gauche. */
-function Emplacement({ nom, couleur = "#f4f46a" }: { nom: string; couleur?: string }) {
-  return (
-    <div className="lg acc-emplacement" style={{ "--c": couleur } as CSSProperties}>
-      <b>{nom}</b>
-    </div>
-  );
-}
-
-/** Le cadre commun : ciel, barre du haut, titre, bulle d'emplacement. */
-export function Cadre({ emplacement, couleur, children }: { emplacement: string; couleur?: string; children: ReactNode }) {
+/** Le cadre commun : ciel, barre du haut, titre. */
+export function Cadre({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.remove("intro-joue");
     document.querySelector(".intro")?.remove();
@@ -273,62 +339,78 @@ export function Cadre({ emplacement, couleur, children }: { emplacement: string;
           <TitrePoints texte="Franck J.H. Christen" />
           {children}
         </main>
-        <Emplacement nom={emplacement} couleur={couleur} />
       </div>
     </LocaleProvider>
   );
 }
 
-/* ---------------- la constellation ---------------- */
+/* ---------------- la constellation, en planétarium ---------------- */
 function Constellation() {
   const [ouvert, setOuvert] = useState<IdSection | null>(null);
-  const [eclos, setEclos] = useState(false);
-  useEffect(() => {
-    const id = window.setTimeout(() => setEclos(true), calme() ? 0 : 2200);
-    return () => window.clearTimeout(id);
-  }, []);
+  const [vu, setVu] = useState(false);
+  const [doigt, setDoigt] = useState<[number, number]>([0, 0]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && setOuvert(null);
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, []);
   const sec = SECTIONS.find((s) => s.id === ouvert) ?? null;
+  const pos = sec ? ETOILES[sec.etoile]! : null;
+  const aDroite = pos ? pos[0] < 0.5 : true;
   return (
-    <div className={`acc-constel${ouvert ? " ouvert" : ""}`} onClick={() => setOuvert(null)}>
+    <div
+      className={`acc-constel${ouvert ? " ouvert" : ""}`}
+      onClick={() => setOuvert(null)}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        setDoigt([(e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5]);
+      }}
+      onPointerLeave={() => setDoigt([0, 0])}
+    >
       {ETOILES.map(([x, y], k) => {
         const s = SECTIONS.find((z) => z.etoile === k);
-        const teo = !!s && eclos && !ouvert;
-        const cachee = !!s && ouvert === s.id;
+        const prof = 0.6 + ((k * 37) % 10) / 10;
         return (
           <div
             key={k}
-            className={`acc-etoile${s ? " nav" : ""}${teo ? " teo" : ""}${cachee ? " cachee" : ""}`}
-            style={{ left: `${x * 100}%`, top: `${y * 100}%`, "--c": s?.couleur, "--k": k } as CSSProperties}
+            className={`acc-etoile${s ? " nav" : ""}${s && ouvert === s.id ? " choisie" : ""}`}
+            style={{ left: `${x * 100}%`, top: `${y * 100}%`, "--c": s?.couleur ?? "#cfe6ff", "--k": k, transform: `translate(${doigt[0] * -14 * prof}px, ${doigt[1] * -14 * prof}px)` } as CSSProperties}
           >
-            <i className="point" />
             {s ? (
               <button
                 type="button"
-                className="acc-teo"
+                className="acc-astre"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setOuvert(s.id);
+                  setVu(true);
+                  setOuvert(ouvert === s.id ? null : s.id);
                 }}
                 aria-label={s.nom}
-                tabIndex={teo ? 0 : -1}
               >
-                <span className="corps">
-                  <Teodor humeur="joie" teinte={s.teinte} matiere={s.matiere} ouverture={false} />
-                </span>
-                <span className={`nom ${s.label}`}>{s.nom}</span>
+                <i className="halo" />
+                <i className="coeur" />
+                <i className="onde" />
+                <span className="nom">{s.nom}</span>
               </button>
-            ) : null}
+            ) : (
+              <span className="acc-astre deco" aria-hidden="true">
+                <i className="halo" />
+                <i className="coeur" />
+              </span>
+            )}
           </div>
         );
       })}
 
-      {sec ? (
-        <div className="acc-carte" style={{ "--c": sec.couleur, top: `${Math.max(0, ETOILES[sec.etoile]![1] * 100 - 4)}%` } as CSSProperties} onClick={(e) => e.stopPropagation()}>
+      {!vu ? <p className="acc-indice">Touche une étoile</p> : null}
+
+      {sec && pos ? (
+        <div
+          key={sec.id}
+          className={`acc-carte ${aDroite ? "d" : "g"}`}
+          style={{ ["--c" as string]: sec.couleur, top: `${pos[1] * 100}%`, left: aDroite ? `calc(${pos[0] * 100}% + 26px)` : undefined, right: aDroite ? undefined : `calc(${(1 - pos[0]) * 100}% + 26px)` } as CSSProperties}
+          onClick={(e) => e.stopPropagation()}
+        >
           <div className="acc-carte-tete">
             <span className="lg acc-avatar">
               <Teodor humeur="joie" teinte={sec.teinte} matiere={sec.matiere} ouverture={false} />
@@ -338,7 +420,8 @@ function Constellation() {
             </span>
           </div>
           <div className="lg acc-carte-corps">
-            <p>{sec.texte}</p>
+            <q>{sec.accroche}</q>
+            <p>{sec.couverture}</p>
             <Link href={`${BASE}/${sec.id}`} className="acc-entrer">
               Entrer
               <Icone nom="chevron_right" />
@@ -352,17 +435,17 @@ function Constellation() {
 
 export function Accueil() {
   return (
-    <Cadre emplacement="Accueil">
+    <Cadre>
       <Constellation />
     </Cadre>
   );
 }
 
-/** Les pages pas encore construites : même ciel, même titre, la bulle dit où l'on est. */
+/** Les pages pas encore construites : même ciel, même titre. */
 export function Bientot({ id }: { id: IdSection }) {
   const s = SECTIONS.find((x) => x.id === id)!;
   return (
-    <Cadre emplacement={s.nom} couleur={s.couleur}>
+    <Cadre>
       <div className="acc-bientot" style={{ "--c": s.couleur } as CSSProperties}>
         <span className="teo">
           <Teodor humeur="curieux" teinte={s.teinte} matiere={s.matiere} ouverture={false} />
