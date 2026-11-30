@@ -217,10 +217,10 @@ export function HorlogeVolets() {
   const t = useMaintenant();
   const r = Math.max(0, OUVERTURE - (t ?? OUVERTURE));
   const parts: [string, string][] = [
-    [deux(Math.floor(r / 864e5)), "TAGE"],
-    [deux(Math.floor(r / 36e5) % 24), "STD"],
-    [deux(Math.floor(r / 6e4) % 60), "MIN"],
-    [deux(Math.floor(r / 1e3) % 60), "SEK"],
+    [deux(Math.floor(r / 864e5)), "jours"],
+    [deux(Math.floor(r / 36e5) % 24), "heures"],
+    [deux(Math.floor(r / 6e4) % 60), "minutes"],
+    [deux(Math.floor(r / 1e3) % 60), "secondes"],
   ];
   return (
     <div className="lb-horloge">

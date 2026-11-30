@@ -19,6 +19,7 @@ import { CompteEndur } from "@/components/Countdown";
 import { ProjetsPanorama } from "@/components/ProjetsPanorama";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { TopBlur } from "@/components/TopBlur";
+import { Ameliorations, Squelettes } from "./Ameliorations";
 
 type Vue = "accueil" | "qui" | "projets";
 type Media = { id: string; kind: "photo" | "video" | "audio" | "fichier"; nom: string };
@@ -242,17 +243,17 @@ function Ligne({
 /**
  * `base` : préfixe des adresses (ex. « /test ») ; `version` : le numéro affiché ; `moderne` : la peau 0.3.
  */
-export function Nouveau({ vue = "accueil", base = "", version = "0.2", moderne = false }: { vue?: Vue; base?: string; version?: string; moderne?: boolean }) {
+export function Nouveau({ vue = "accueil", base = "", version = "0.2", moderne = false, ameliore = false }: { vue?: Vue; base?: string; version?: string; moderne?: boolean; ameliore?: boolean }) {
   return (
     <LocaleProvider>
-      <Site depart={vue} base={base} version={version} moderne={moderne} />
+      <Site depart={vue} base={base} version={version} moderne={moderne} ameliore={ameliore} />
     </LocaleProvider>
   );
 }
 
 const chemins = (base: string): Record<Vue, string> => ({ accueil: base || "/", qui: `${base}/qui-suis-je`, projets: `${base}/projets` });
 
-function Site({ depart, base, version, moderne }: { depart: Vue; base: string; version: string; moderne: boolean }) {
+function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base: string; version: string; moderne: boolean; ameliore: boolean }) {
   const CHEMIN = useMemo(() => chemins(base), [base]);
   useSonsPartout();
   const t = useMaintenant();
@@ -343,7 +344,7 @@ function Site({ depart, base, version, moderne }: { depart: Vue; base: string; v
   ];
 
   return (
-    <div className={`n${moderne ? " ody3" : ""}${pret ? " pret" : ""}`}>
+    <div className={`n${moderne ? " ody3" : ""}${ameliore ? " n-ameliore" : ""}${pret ? " pret" : ""}`}>
       <TopBlur />
       <header className="n-tete">
 <span className="n-logos">
@@ -394,6 +395,7 @@ function Site({ depart, base, version, moderne }: { depart: Vue; base: string; v
               <section className="n-sec n-pano">
                 <CompteEndur>
                   <ProjetsPanorama
+                    ameliore={ameliore}
                     comptes={[
                       { nom: "citations", nombre: citations.length, couleur: "#b9a07a" },
                       { nom: "projets", nombre: projets.length, couleur: "#1ba1e2" },
@@ -401,7 +403,7 @@ function Site({ depart, base, version, moderne }: { depart: Vue; base: string; v
                   />
                 </CompteEndur>
               </section>
-              <Tuiles t={t} citations={citations} projets={projets} charge={etoiles === null} initial={rubrique} />
+              <Tuiles t={t} citations={citations} projets={projets} charge={etoiles === null} initial={rubrique} squelette={ameliore} />
             </>
           ) : null}
             <Suivant nom={vue === "accueil" ? "QUI SUIS-JE" : vue === "qui" ? "PROJETS" : "ACCUEIL"} aller={() => aller(vue === "accueil" ? "qui" : vue === "qui" ? "projets" : "accueil")} />
@@ -416,6 +418,8 @@ function Site({ depart, base, version, moderne }: { depart: Vue; base: string; v
       </footer>
 
 
+
+      {ameliore ? <Ameliorations vue={vue} aller={aller} pret={pret} /> : null}
 
       {jingle ? <Jingle key={jingle} fin={finJingle} /> : null}
 
@@ -860,7 +864,7 @@ function Titre({ sous, children }: { sous: string; children: string }) {
 
 /* ---------- Projets : tuiles ---------- */
 
-function Tuiles({ t, citations, projets, charge, initial }: { t: number | null; citations: Etoile[]; projets: Etoile[]; charge: boolean; initial: Rubrique | null }) {
+function Tuiles({ t, citations, projets, charge, initial, squelette = false }: { t: number | null; citations: Etoile[]; projets: Etoile[]; charge: boolean; initial: Rubrique | null; squelette?: boolean }) {
   const [face, setFace] = useState(0);
   const [sel, setSel] = useState<Rubrique | null>(initial);
   useEffect(() => {
@@ -887,7 +891,7 @@ function Tuiles({ t, citations, projets, charge, initial }: { t: number | null; 
   return (
     <div className="n-page">
       <Titre sous="// SÉLECTION DE MISSION">PROJETS</Titre>
-      {charge ? <p className="p2-decode">RÉCEPTION…</p> : null}
+      {charge ? squelette ? <Squelettes /> : <p className="p2-decode">RÉCEPTION…</p> : null}
       <div className={`pts sel-${sel ?? "aucun"}`}>
         <div className={`tq pt pt-cit${face % 3 === 1 && !sel ? " retourne" : ""}${etat("citations")}`} style={{ "--i": 0, gridArea: "a" } as CSSProperties}>
           <div className="pt-fond" />

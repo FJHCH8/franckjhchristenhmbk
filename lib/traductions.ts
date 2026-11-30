@@ -412,6 +412,8 @@ const LIGNES: [string, string, string, string][] = [
   ["du grec : « celui qui apprend beaucoup ».", "aus dem Griechischen: „der viel lernt“.", "från grekiskan: ”den som lär sig mycket”.", "eus ar gresianeg : « an hini a zesk kalz »."],
   ["die autoromantik nach franck christen.", "die Autoromantik nach Franck Christen.", "autoromantiken enligt Franck Christen.", "an emromantelezh hervez Franck Christen."],
   ["vidéo · #", "VIDEO · #", "VIDEO · #", "VIDEO · #"],
+  ["bienvenue dans odyssée.", "Willkommen in Odyssée.", "Välkommen till Odyssée.", "Degemer mat en Odyssée."],
+  ["chargement", "Laden", "Laddar", "O kargañ"],
 ];
 
 

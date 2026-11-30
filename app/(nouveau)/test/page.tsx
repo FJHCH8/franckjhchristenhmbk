@@ -1,5 +1,10 @@
-import { Accueil } from "@/components/odyssee/Pages";
+import { Suspense } from "react";
+import { Nouveau } from "@/components/nouveau/Nouveau";
 
 export default function Page() {
-  return <Accueil />;
+  return (
+    <Suspense>
+      <Nouveau vue="accueil" base="/test" version="0.3" ameliore />
+    </Suspense>
+  );
 }

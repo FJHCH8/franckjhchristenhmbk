@@ -1,5 +1,6 @@
 "use client";
 
+import { AnneauAube, HorlogeVolets } from "@/components/labo/Labo2";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Countdown, useCompte } from "@/components/Countdown";
 import { LogoProgression } from "@/components/LogoProgression";
@@ -111,7 +112,7 @@ function Cadran({ comptes }: { comptes: { nom: string; nombre: number; couleur: 
  * (endurreisen, l'aube, le cadran). Derrière, le mot « vayak » géant et le logo de Franck,
  * qui grandit avec la progression ; les deux défilent avec le doigt, à des vitesses différentes.
  */
-export function ProjetsPanorama({ comptes }: { comptes: { nom: string; nombre: number; couleur: string }[] }) {
+export function ProjetsPanorama({ comptes, ameliore = false }: { comptes: { nom: string; nombre: number; couleur: string }[]; ameliore?: boolean }) {
   const vue = useCompte();
   const maintenant = useMaintenant();
   const piste = useRef<HTMLDivElement>(null);
@@ -187,7 +188,7 @@ export function ProjetsPanorama({ comptes }: { comptes: { nom: string; nombre: n
           <div className="pano-chrono">
             <div>
               <p className="pano-etiquette">endurreisen · ouverture le {dateLongue(PROJECTS_OPENING_MS)}</p>
-              <Countdown />
+              {ameliore ? <HorlogeVolets /> : <Countdown />}
             </div>
             <p className="pano-pourcent">
               {Math.floor(vue.progress * 100)}
@@ -197,6 +198,11 @@ export function ProjetsPanorama({ comptes }: { comptes: { nom: string; nombre: n
         </div>
         <div className="pano-volet">
           <Aube maintenant={maintenant} />
+          {ameliore ? (
+            <div className="pano-anneau">
+              <AnneauAube />
+            </div>
+          ) : null}
         </div>
         <div className="pano-volet">
           <Cadran comptes={tousComptes} />

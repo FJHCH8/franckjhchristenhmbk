@@ -1,0 +1,66 @@
+/* ===== Odyssée améliorée (seulement avec .n-ameliore) : le style d'origine reste le même ===== */
+
+/* 134 · la barre du haut se cache en descendant */
+.n-ameliore .n-tete { transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
+.n-ameliore .n-tete.n-cachee { transform: translateY(-115%); }
+
+/* 109 · la barre du bas en verre liquide (sur téléphone, elle remplace le menu du haut) */
+.n-ameliore .n-verre-bas { position: fixed; z-index: 45; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); translate: -50% 0; width: min(92vw, 380px); grid-template-columns: repeat(var(--n), 1fr); padding: 6px; border-radius: 30px; background: rgba(20, 24, 36, .4); color: #fff; }
+.n-ameliore .n-verre-bas .lg-goutte { width: calc((100% - 12px) / var(--n)); }
+.n-ameliore .n-verre-bas button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 6px; border: 0; background: none; font: 400 10px var(--font-noto), sans-serif; color: rgba(255, 255, 255, .7); cursor: pointer; }
+.n-ameliore .n-verre-bas button svg { width: 22px; height: 22px; fill: currentColor; transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+.n-ameliore .n-verre-bas button.on { color: #fff; }
+.n-ameliore .n-verre-bas button.on svg { transform: scale(1.15); }
+@media (max-width: 860px) {
+  .n-ameliore .n-liens { display: none; }
+  .n-ameliore .n-scene { padding-top: 84px; }
+  .n-ameliore .n-scene > .n-hero:first-child { margin-top: -84px; }
+  .n-ameliore .n-pied { padding-bottom: 110px; }
+}
+@media (min-width: 861px) { .n-ameliore .n-verre-bas { display: none; } }
+
+/* 132 · retour en haut, avec l'anneau de lecture */
+.n-ameliore .n-haut { position: fixed; z-index: 44; right: 14px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 84px); width: 48px; height: 48px; padding: 0; border: 0; background: none; color: #fff; display: grid; place-items: center; opacity: 0; transform: scale(.6); pointer-events: none; transition: opacity .3s, transform .4s cubic-bezier(.3, 1.6, .5, 1); cursor: pointer; }
+.n-ameliore .n-haut.on { opacity: 1; transform: none; pointer-events: auto; }
+.n-ameliore .n-haut svg { position: absolute; inset: 0; rotate: -90deg; }
+.n-ameliore .n-haut circle { fill: rgba(10, 12, 18, .85); stroke-width: 3; }
+.n-ameliore .n-haut .f { stroke: #23262e; }
+.n-ameliore .n-haut .p { fill: none; stroke: #8fd0ff; stroke-linecap: round; }
+.n-ameliore .n-haut span { position: relative; font-size: 18px; }
+@media (min-width: 861px) { .n-ameliore .n-haut { bottom: 54px; right: 24px; } }
+
+/* 34 · 112 · les annonces de Teodor */
+.n-ameliore .n-annonces { position: fixed; z-index: 60; top: calc(max(12px, env(safe-area-inset-top)) + 4px); left: 50%; translate: -50% 0; width: min(94vw, 380px); height: 0; pointer-events: none; }
+.n-ameliore .n-annonce { position: absolute; left: 0; right: 0; top: 0; width: 100%; background: rgba(20, 24, 40, .6); color: #fff; transform: translateY(calc(var(--k) * 10px)) scale(calc(1 - var(--k) * .05)); opacity: calc(1 - var(--k) * .35); z-index: calc(10 - var(--k)); transition: transform .4s, opacity .4s; font-family: var(--font-noto), sans-serif; }
+
+/* 44 · l'onde au toucher */
+.n-onde { position: absolute; z-index: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: rgba(143, 208, 255, .45); pointer-events: none; animation: lb-onde .65s ease-out forwards; }
+
+/* 219 · changement de page en cercle */
+.n-ameliore .n-scene { animation: n-cercle .75s cubic-bezier(.7, 0, .2, 1) both; }
+@keyframes n-cercle { from { clip-path: circle(0% at 50% 100%); } to { clip-path: circle(150% at 50% 100%); } }
+
+/* 113 · 116 · apparitions en fondu, éléments en cascade */
+.n-ameliore .n-apparait { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .9s cubic-bezier(.16, 1, .3, 1); }
+.n-ameliore .n-apparait.n-vu { opacity: 1; transform: none; }
+.n-ameliore .n-apparait .p2-liste > *, .n-ameliore .n-apparait .pts > * { opacity: 0; transform: translateY(16px); transition: opacity .5s, transform .7s cubic-bezier(.16, 1, .3, 1); }
+.n-ameliore .n-apparait.n-vu .p2-liste > *, .n-ameliore .n-apparait.n-vu .pts > * { opacity: 1; transform: none; }
+.n-ameliore .n-apparait.n-vu .p2-liste > :nth-child(2), .n-ameliore .n-apparait.n-vu .pts > :nth-child(2) { transition-delay: .1s; }
+.n-ameliore .n-apparait.n-vu .p2-liste > :nth-child(3), .n-ameliore .n-apparait.n-vu .pts > :nth-child(3) { transition-delay: .2s; }
+
+/* 24 · 25 · le temps : horloge à volets et anneau de L'Aube, dans le panneau « actualité » */
+.n-ameliore .pano-chrono .lb-horloge { margin-top: 8px; gap: 8px; }
+.n-ameliore .pano-chrono .lb-horloge small { display: block; margin-top: 6px; font: 8px var(--f-mono), monospace; letter-spacing: .18em; color: #8fd0ff; text-transform: uppercase; text-align: center; }
+.n-ameliore .pano-chrono .lb-volet { width: clamp(22px, 6.4vw, 38px); height: clamp(34px, 9.6vw, 56px); font-size: clamp(22px, 6.4vw, 40px); }
+.n-ameliore .pano-chrono .lb-volet > span { line-height: clamp(34px, 9.6vw, 56px); }
+.n-ameliore .pano-anneau { display: flex; justify-content: center; margin-top: 18px; }
+.n-ameliore .pano-anneau .lb-anneau-aube { width: 130px; height: 130px; }
+
+/* 37 · le squelette pendant le chargement */
+.n-squelettes { display: grid; gap: 10px; margin: 10px 0 16px; }
+.n-squelette { max-width: none; width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .n-ameliore .n-scene { animation: none; }
+  .n-ameliore .n-apparait, .n-ameliore .n-apparait * { transition: none !important; opacity: 1 !important; transform: none !important; }
+}
