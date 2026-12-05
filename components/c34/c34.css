@@ -702,35 +702,8 @@ html.c34-actif { --c-mono: var(--c-sans); }
 html.c34-actif .ptac :is(.tq, .p2-panneau, .p2-panneau > *, .ptac-titre small, .ptac-titre h2) { animation: none !important; }
 
 /* ====================================================================== */
-/* Trois styles à l'essai : /test?style=sobre (défaut), classique, moderne */
+/* Le style retenu : moderne                                               */
 /* ====================================================================== */
-/* Sobre : Inter partout, blanc et gris, aucune couleur */
-html.st-sobre, .c34.st-sobre { --c-serif: var(--c-sans); }
-.c34.st-sobre { --or: #a3a3a3; --or-clair: #ffffff; --rouge: #5c5c5c; --fg: #f5f5f5; --mut: #a3a3a3; --mut2: #737373; }
-.st-sobre .x-titre { font-weight: 600; font-size: clamp(42px, 11.5vw, 84px); line-height: 1.02; letter-spacing: -.035em; }
-.st-sobre .x-titre-s { font-size: clamp(36px, 9vw, 60px); }
-.st-sobre :is(.c-sec, .c-int-titre, .c-detail h3, .c-ap-h b, .c-pt b, .c-t2 b, .x-ev b, .c-audio-txt b, .c-l-nom, .c-rech-liste .txt b, .c-menu-liste > *, .c-compte b) { font-weight: 600; letter-spacing: -.02em; }
-.st-sobre .c-menu-liste > * { font-size: 28px; }
-.st-sobre .c-sec { font-size: 24px; }
-.st-sobre .c-int-titre { font-size: 34px; }
-.st-sobre :is(.c-chif b, .c-pt-n) { font-weight: 600; letter-spacing: -.03em; }
-.st-sobre :is(em, .c-menu-liste .on, .c-txt.q, .c-q, .c-audio-desc, .c-cit, .c-pt-face q) { font-style: normal; }
-.st-sobre :is(.c-txt.q, .c-audio-desc, .c-cit, .c-q) { font-weight: 500; font-size: 20px; line-height: 1.5; }
-.st-sobre .x-marque { font: 700 16px var(--c-sans); letter-spacing: .22em; }
-.st-sobre .x-date::before { background: #555; }
-
-/* Classique : titres en Source Serif, droits et calmes ; un or très discret */
-html.st-classique, .c34.st-classique { --c-serif: var(--c-classique); }
-.c34.st-classique { --or: #a8946b; --or-clair: #d6c59c; --rouge: #a8946b; }
-.st-classique .x-titre { font-weight: 500; font-size: clamp(42px, 11.5vw, 80px); line-height: 1.04; letter-spacing: -.02em; }
-.st-classique .x-titre-s { font-size: clamp(36px, 9vw, 58px); }
-.st-classique :is(.x-titre em, .c-menu-liste .on) { font-style: normal; }
-.st-classique .c-menu-liste > * { font-size: 28px; }
-.st-classique .c-sec { font-size: 26px; }
-.st-classique .c-int-titre { font-size: 36px; }
-.st-classique :is(.c-txt.q, .c-audio-desc, .c-cit, .c-q, .c-pt-face q) { font-size: 20px; line-height: 1.45; }
-.st-classique .x-marque { font: 600 19px var(--c-classique), Georgia, serif; letter-spacing: .14em; }
-
 /* Moderne : DM Sans partout, titres gras serrés, un bleu pour seule couleur */
 html.st-moderne, .c34.st-moderne { --c-serif: var(--c-moderne); --c-sans: var(--c-moderne); }
 .c34.st-moderne { --or: #6f9bff; --or-clair: #9dbcff; --rouge: #5b8cff; --fg: #f5f7fa; }
@@ -746,8 +719,24 @@ html.st-moderne, .c34.st-moderne { --c-serif: var(--c-moderne); --c-sans: var(--
 .st-moderne .c-txt { font-weight: 400; }
 .st-moderne .x-marque { font: 700 17px var(--c-moderne); letter-spacing: .16em; }
 @media (min-width: 900px) {
-  .c34:is(.st-sobre, .st-classique, .st-moderne) .x-titre { font-size: 92px; }
-  .c34:is(.st-sobre, .st-classique, .st-moderne) .x-titre-s { font-size: 64px; }
+  .c34.st-moderne .x-titre { font-size: 92px; }
+  .c34.st-moderne .x-titre-s { font-size: 64px; }
 }
 /* compte à rebours : 4 colonnes, les chiffres ne doivent pas se toucher */
-.c34:is(.st-sobre, .st-classique, .st-moderne) .c-chif b { font-size: clamp(28px, 8.5vw, 40px); }
+.c34.st-moderne .c-chif b { font-size: clamp(28px, 8.5vw, 40px); }
+
+/* barre du haut : un flou qui s'installe petit à petit en défilant, et qui s'estompe vers le bas (pas de trait net).
+   Le flou est sur des calques à part : posé sur la barre elle-même, il enfermerait les résultats de recherche. */
+.c34 .c-sh, .c34.defile .c-sh { background: linear-gradient(rgba(0,0,0,.4), rgba(0,0,0,0)); border-bottom: 0; }
+.c34 .c-sh > :not(.c-rech-fond), .c34 .c-sh-param .param-ouvrir { position: relative; z-index: 1; }
+.c34 .c-sh::before, .c34 .c-sh::after { content: ""; position: absolute; left: 0; right: 0; top: 0; pointer-events: none; transition: opacity .3s linear; }
+.c34 .c-sh::before { bottom: -36px; background: linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,.25) 60%, rgba(0,0,0,0));
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent);
+  opacity: min(1, calc(var(--sy, 0) / 140)); }
+.c34 .c-sh::after { bottom: 0; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent);
+  opacity: min(1, calc((var(--sy, 0) - 40) / 160)); }
+/* menu ou recherche ouverts : la barre est pleine, comme ce qu'il y a dessous */
+.c34 .c-sh.menu-ouvert, .c34 .c-sh.cherche { background: #000; }
+.c34 .c-sh.menu-ouvert::before, .c34 .c-sh.menu-ouvert::after, .c34 .c-sh.cherche::before, .c34 .c-sh.cherche::after { opacity: 0; }

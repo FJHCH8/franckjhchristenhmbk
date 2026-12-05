@@ -157,12 +157,9 @@ html.c34-actif .ptac-titre h2::first-letter { text-transform: uppercase; }
 html.c34-actif .ptac .p2-ligne, html.c34-actif .ptac .p2-ligne .p2-nom { text-transform: none !important; }
 html.c34-actif .ptac .p2-ligne .p2-nom::first-letter { text-transform: uppercase; }
 /* les trois styles à l'essai */
-html:is(.st-sobre, .st-classique, .st-moderne).c34-actif .ptac .p2-ligne.sel { font-style: normal; }
-html:is(.st-sobre, .st-moderne).c34-actif .ptac :is(.ptac-titre h2, .p2-ligne, .p2-panneau h3, .p2-radio) { font-weight: 600; letter-spacing: -.02em; }
-html:is(.st-sobre, .st-classique, .st-moderne).c34-actif .ptac .p2-ligne { font-size: 22px; }
-html.st-sobre.c34-actif .ptac :is(.ptac-titre small, .ptac-haut .ambre, .p2-ligne.sel .p2-num, .p2-ligne.sel .p2-tuile, .p2-ligne.sel .p2-chev, .p2-radio.sel) { color: #fff; }
-html.st-sobre.c34-actif .ptac .p2-ligne::before { background: #fff !important; }
-html.st-sobre.c34-actif .ptac .p2-num { color: #737373; }
+html.st-moderne.c34-actif .ptac .p2-ligne.sel { font-style: normal; }
+html.st-moderne.c34-actif .ptac :is(.ptac-titre h2, .p2-ligne, .p2-panneau h3, .p2-radio) { font-weight: 600; letter-spacing: -.02em; }
+html.st-moderne.c34-actif .ptac .p2-ligne { font-size: 22px; }
 html.st-moderne.c34-actif .ptac :is(.ptac-titre small, .ptac-haut .ambre, .p2-ligne.sel .p2-num, .p2-ligne.sel .p2-tuile, .p2-ligne.sel .p2-chev, .p2-radio.sel) { color: #9dbcff; }
 html.st-moderne.c34-actif .ptac .p2-ligne::before { background: #6f9bff !important; }
 html.st-moderne.c34-actif .ptac .p2-num { color: #5b8cff; }

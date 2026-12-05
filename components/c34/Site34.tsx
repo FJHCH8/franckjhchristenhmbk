@@ -6,7 +6,7 @@
  * repères en petites capitales espacées (Inter), filets d'or, boutons fantômes. Teodor n'apparaît pas ici :
  * il est réservé à la maintenance, à la page 404 et aux pages d'erreur.
  */
-import { Cormorant_Garamond, DM_Sans, Inter, Source_Serif_4 } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, Inter } from "next/font/google";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
@@ -20,11 +20,8 @@ import "./c34.css";
 import "./c34-parametres.css";
 
 const geist = Inter({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "500", "600", "700"], variable: "--c-sans" });
-// polices des styles proposés (?style=sobre | classique | moderne)
-const serifClassique = Source_Serif_4({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--c-classique" });
+// le style « moderne » : DM Sans partout
 const sansModerne = DM_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--c-moderne" });
-const STYLES = ["sobre", "classique", "moderne"] as const;
-type Style = (typeof STYLES)[number];
 const geistMono = Cormorant_Garamond({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--c-serif" });
 
 type Vue = VuePlus;
@@ -147,16 +144,6 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   }, []);
 
   const [rubrique, setRubrique] = useState<RubriquePlus | null>(null);
-  // le style à l'essai : ?style=sobre | classique | moderne (sobre par défaut)
-  const [style, setStyle] = useState<Style>("sobre");
-  useEffect(() => {
-    const s = new URLSearchParams(window.location.search).get("style");
-    if (s && (STYLES as readonly string[]).includes(s)) setStyle(s as Style);
-  }, []);
-  useEffect(() => {
-    const h = document.documentElement;
-    STYLES.forEach((x) => h.classList.toggle(`st-${x}`, x === style));
-  }, [style]);
 
   useEffect(() => {
     let vivant = true;
@@ -207,7 +194,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   // les Paramètres (ouverts hors de la page) prennent aussi le style et les polices
   useEffect(() => {
     const h = document.documentElement;
-    const cl = ["c34-actif", geist.variable, geistMono.variable, serifClassique.variable, sansModerne.variable];
+    const cl = ["c34-actif", "st-moderne", geist.variable, geistMono.variable, sansModerne.variable];
     h.classList.add(...cl);
     return () => h.classList.remove(...cl);
   }, []);
@@ -304,7 +291,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   );
 
   return (
-    <div ref={racine} className={`c34 st-${style} ${geist.variable} ${geistMono.variable} ${serifClassique.variable} ${sansModerne.variable}`}>
+    <div ref={racine} className={`c34 st-moderne ${geist.variable} ${geistMono.variable} ${sansModerne.variable}`}>
       <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : ""}`}>
         <button type="button" className="c-sh-nom" onClick={() => aller("accueil")} aria-label="Franck J.H. Christen">
           <Logo className="c-sh-logo" />
