@@ -9,10 +9,10 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
-import { Logo, RONDS } from "@/components/Logo";
+import { LIGNE, Logo, RONDS } from "@/components/Logo";
 import { Parametres } from "@/components/Parametres";
 import { Teodor } from "@/components/teodor/Teodor";
-import { PAGES_PLUS, RecherchePlus, type Resultat, type RubriquePlus, type VuePlus } from "@/components/nouveau/Plus";
+import { PAGES_PLUS, type Resultat, type RubriquePlus, type VuePlus } from "@/components/nouveau/Plus";
 import { EVENEMENTS } from "@/lib/paris";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
@@ -82,7 +82,17 @@ function Teo({ v, className = "" }: { v: Vue; className?: string }) {
     const id = window.setTimeout(() => setLa(true), 200);
     return () => window.clearTimeout(id);
   }, []);
-  return <span className={`c-teo ${className}`}>{la ? <Teodor humeur={v === "qui" ? "curieux" : "joie"} ouverture={false} /> : null}</span>;
+  const [saut, setSaut] = useState(0);
+  useEffect(() => {
+    if (!saut) return;
+    const id = window.setTimeout(() => setSaut(0), 700);
+    return () => window.clearTimeout(id);
+  }, [saut]);
+  return (
+    <span className={`c-teo ${className}${saut ? " saut" : ""}`} onClick={(e) => (e.stopPropagation(), setSaut((x) => x + 1))}>
+      {la ? <Teodor humeur={saut ? "surpris" : v === "qui" ? "curieux" : "joie"} ouverture={false} /> : null}
+    </span>
+  );
 }
 
 export function Site34({ vue = "accueil", base = "/test" }: { vue?: Vue; base?: string }) {
@@ -98,6 +108,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   const CHEMIN = useMemo(() => chemins(base), [base]);
   const [vue, setVue] = useState<Vue>(depart);
   const [etoiles, setEtoiles] = useState<Etoile[] | null>(null);
+  const racine = useRef<HTMLDivElement>(null);
   const [cherche, setCherche] = useState(false);
   const [menu, setMenuBrut] = useState(false);
   const [menuFerme, setMenuFerme] = useState(false);
@@ -120,9 +131,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       ensuite?.();
     }, 230);
   }, []);
-  useEffect(() => {
-    document.documentElement.classList.toggle("c34-rech-ferme", rechFerme);
-  }, [rechFerme]);
+
   const [rubrique, setRubrique] = useState<RubriquePlus | null>(null);
 
   useEffect(() => {
@@ -179,18 +188,95 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
     return () => h.classList.remove(...cl);
   }, []);
 
-  // une lueur bleue suit le doigt (ou la souris) sur les cases
+  // une lueur bleue suit le doigt (ou la souris) sur les cases, et certaines s'inclinent en 3D
   useEffect(() => {
-    const bouge = (e: PointerEvent) => {
-      const el = e.target instanceof Element ? (e.target.closest(".c-tile") as HTMLElement | null) : null;
+    const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let penche: HTMLElement | null = null;
+    const repos = (el: HTMLElement | null) => {
       if (!el) return;
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+      el.classList.add("repos");
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+    };
+    const bouge = (e: PointerEvent) => {
+      const cible = e.target instanceof Element ? e.target : null;
+      const el = cible?.closest(".c-tile, .c-pt") as HTMLElement | null;
+      if (el) {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        el.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }
+      const t = cible?.closest(".c-tilt") as HTMLElement | null;
+      if (t !== penche) {
+        repos(penche);
+        penche = t;
+      }
+      if (t && !calme && !t.classList.contains("grand")) {
+        const r = t.getBoundingClientRect();
+        t.classList.remove("repos");
+        t.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 9}deg`);
+        t.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - 0.5) * -9}deg`);
+      }
+    };
+    const sort = () => {
+      repos(penche);
+      penche = null;
     };
     window.addEventListener("pointermove", bouge, { passive: true });
-    return () => window.removeEventListener("pointermove", bouge);
+    window.addEventListener("pointerup", sort, { passive: true });
+    document.addEventListener("pointerleave", sort);
+    return () => {
+      window.removeEventListener("pointermove", bouge);
+      window.removeEventListener("pointerup", sort);
+      document.removeEventListener("pointerleave", sort);
+    };
   }, []);
+
+  // une onde bleue part du doigt sur tout ce qu'on touche
+  useEffect(() => {
+    const el0 = racine.current;
+    if (!el0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const touche = (e: PointerEvent) => {
+      const cible = e.target instanceof Element ? (e.target.closest(".c-bt, .c-tile, .c-nv button, .c-tabs button, .c-l, .c-menu-liste > *, .c-rech-liste > button, .c-x, .c-play, .c-pt-btn, .c-sl p, .c-sec-bt") as HTMLElement | null) : null;
+      if (!cible) return;
+      const r = cible.getBoundingClientRect();
+      if (getComputedStyle(cible).position === "static") cible.style.position = "relative";
+      cible.style.overflow = "hidden";
+      const o = document.createElement("span");
+      const d = Math.max(r.width, r.height) * 2.2;
+      o.className = "c-onde-clic";
+      o.style.cssText = `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;width:${d}px;height:${d}px`;
+      cible.appendChild(o);
+      window.setTimeout(() => o.remove(), 700);
+    };
+    el0.addEventListener("pointerdown", touche, { passive: true });
+    const menuPortes = document.body;
+    menuPortes.addEventListener("pointerdown", touche, { passive: true });
+    return () => {
+      el0.removeEventListener("pointerdown", touche);
+      menuPortes.removeEventListener("pointerdown", touche);
+    };
+  }, []);
+
+  // au défilement : la barre du haut se densifie, la photo de Bienvenue glisse plus lentement
+  useEffect(() => {
+    let raf = 0;
+    const maj = () => {
+      raf = 0;
+      const y = Math.min(window.scrollY, 600);
+      racine.current?.style.setProperty("--sy", String(Math.round(y)));
+      racine.current?.classList.toggle("defile", window.scrollY > 8);
+    };
+    const defile = () => {
+      if (!raf) raf = requestAnimationFrame(maj);
+    };
+    maj();
+    window.addEventListener("scroll", defile, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", defile);
+      cancelAnimationFrame(raf);
+    };
+  }, [vue]);
 
   // apparition douce de ce qui est sous l'écran, au défilement (pas d'animation entre les pages)
   useEffect(() => {
@@ -243,8 +329,8 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   );
 
   return (
-    <div className={`c34 ${geist.variable} ${geistMono.variable}`}>
-      <header className="c-sh">
+    <div ref={racine} className={`c34 ${geist.variable} ${geistMono.variable}`}>
+      <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}`}>
         <button type="button" className={`c-sh-ic c-burger${menu ? " ouvert" : ""}`} aria-label={t("Menu")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
           <span aria-hidden="true">
             <i />
@@ -257,9 +343,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
           <span>Franck J.H.</span>
           <b key={vue} className="c-sh-titre">{vue === "accueil" ? "Christen" : t(NOMS[vue])}</b>
         </button>
-        <button type="button" className={`c-sh-ic c-loupe${cherche ? " actif" : ""}`} aria-label={t("Rechercher")} onClick={() => setCherche(true)}>
-          <Icone nom="search" />
-        </button>
+        <Recherche ouvert={cherche} fermant={rechFerme} ouvrir={() => (setMenu(false), setCherche(true))} fermer={() => fermerRecherche()} index={index} choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))} />
         <span className="c-sh-param">
           <Parametres />
         </span>
@@ -298,7 +382,9 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       </main>
 
       <nav className="c-nv" aria-label={t("Navigation")} style={{ "--i": ONGLETS.findIndex((o) => o.id === vue) } as CSSProperties}>
-        <i className="c-nv-pill" aria-hidden="true" />
+        <i className="c-nv-pill" aria-hidden="true">
+          <b key={vue} />
+        </i>
         {ONGLETS.map((o) => (
           <button key={o.id} type="button" className={vue === o.id ? "on" : ""} aria-current={vue === o.id ? "page" : undefined} onClick={() => aller(o.id)}>
             <Icone nom={o.icone} />
@@ -307,13 +393,97 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         ))}
       </nav>
 
-      <RecherchePlus
-        ouvert={cherche}
-        fermer={() => fermerRecherche()}
-        index={index}
-        choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))}
-      />
     </div>
+  );
+}
+
+/* ============================== RECHERCHE QUI S'ÉTIRE ============================== */
+
+/** La loupe du haut s'étire en barre ; les résultats tombent dessous, un à un. */
+function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert: boolean; fermant: boolean; ouvrir: () => void; fermer: () => void; index: Resultat[]; choisir: (r: Resultat) => void }) {
+  const t = useTraduire();
+  const [q, setQ] = useState("");
+  const [sel, setSel] = useState(0);
+  const ref = useRef<HTMLInputElement>(null);
+  const res = useMemo(() => {
+    const m = norm(q.trim());
+    if (!m) return index.filter((r) => r.ou === "Page" || r.icone === "folder").slice(0, 8);
+    return index.filter((r) => norm(`${t(r.titre)} ${r.titre} ${t(r.ou)}`).includes(m)).slice(0, 14);
+  }, [q, index, t]);
+  useEffect(() => {
+    if (!ouvert) return;
+    const id = window.setTimeout(() => ref.current?.focus(), 220);
+    return () => window.clearTimeout(id);
+  }, [ouvert]);
+  const fini = () => {
+    fermer();
+    window.setTimeout(() => (setQ(""), setSel(0)), 260);
+  };
+  const etat = ouvert ? (fermant ? " ferme" : " on") : "";
+  return (
+    <>
+      <div className={`c-rech${etat}`}>
+        <button type="button" className="c-rech-loupe" aria-label={t("Rechercher")} onClick={() => (ouvert ? ref.current?.focus() : ouvrir())}>
+          <Icone nom="search" />
+        </button>
+        <input
+          ref={ref}
+          value={q}
+          tabIndex={ouvert ? 0 : -1}
+          aria-hidden={!ouvert}
+          onChange={(e) => (setQ(e.target.value), setSel(0))}
+          placeholder={t("Une page, un mot, une citation…")}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") fini();
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              setSel((s) => Math.min(res.length - 1, s + 1));
+            }
+            if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setSel((s) => Math.max(0, s - 1));
+            }
+            if (e.key === "Enter" && res[sel]) choisir(res[sel]!);
+          }}
+        />
+        {q ? (
+          <button type="button" className="c-rech-eff" onClick={() => (setQ(""), ref.current?.focus())} aria-label={t("Effacer")}>
+            <Icone nom="backspace" />
+          </button>
+        ) : null}
+        <button type="button" className="c-rech-x" tabIndex={ouvert ? 0 : -1} onClick={fini} aria-label={t("Fermer")}>
+          <Icone nom="close" />
+        </button>
+      </div>
+      {ouvert ? (
+        <div className={`c-rech-fond${fermant ? " ferme" : ""}`} onClick={fini}>
+          <div className="c-rech-res" onClick={(e) => e.stopPropagation()}>
+            <i className="c-trait" aria-hidden="true" />
+            <div className="c-rech-teo" aria-hidden="true">
+              <Teodor humeur={!q.trim() ? "joie" : res.length ? "curieux" : "non"} ouverture={false} />
+            </div>
+            <small className="c-lab">{q.trim() ? `${res.length} ${t("résultat(s)")}` : t("Suggestions")}</small>
+            <div className="c-rech-liste" key={q.trim() ? "r" : "s"}>
+              {res.map((r, k) => (
+                <button key={`${r.titre}-${r.ou}-${k}`} type="button" className={k === sel ? "sel" : ""} onPointerEnter={() => setSel(k)} onClick={() => choisir(r)} style={{ "--k": k } as CSSProperties}>
+                  <span className="ic">
+                    <Icone nom={r.icone} />
+                  </span>
+                  <span className="txt">
+                    <b>
+                      <Surligne texte={t(r.titre)} q={q} />
+                    </b>
+                    <small>{t(r.ou)}</small>
+                  </span>
+                  <Icone nom="chevron_right" />
+                </button>
+              ))}
+            </div>
+            {q.trim() && res.length === 0 ? <p className="c-rien">{t("Teodor n’a rien trouvé.")}</p> : null}
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 }
 
@@ -333,16 +503,26 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
     <section className={`c-accueil${ouvert ? " ouvert" : ""}`}>
       <div className="c-pad">
         <p className="c-ov">01 — Odyssée</p>
-        <h1 className="c-disp">
-          Franck J.H.
+        <h1 className="c-disp" aria-label="Franck J.H. Christen">
+          <span className="c-mot" style={{ "--m": 0 } as CSSProperties}>Franck</span> <span className="c-mot" style={{ "--m": 1 } as CSSProperties}>J.H.</span>
           <br />
-          Christen
+          <span className="c-mot" style={{ "--m": 2 } as CSSProperties}>Christen</span>
         </h1>
       </div>
-      <div className="c-ciel-carte" onClick={() => setOuvert(null)}>
+      <div className="c-ciel-carte c-tilt" onClick={() => setOuvert(null)}>
         <span className="c-fig">FIG. 01 — {t("Constellation").toUpperCase()}</span>
         <span className="c-coord">RA 17h42 · DEC −23°</span>
         <div className="c-ciel">
+          <svg className="c-ciel-traits" viewBox="27.2 17.6 140.9 158.9" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="c-ciel-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#fff" />
+                <stop offset="1" stopColor="#5b9bff" />
+              </linearGradient>
+            </defs>
+            <path className="fond" d={LIGNE} pathLength={1} />
+            <path className="lueur" d={LIGNE} pathLength={1} />
+          </svg>
           {ETOILES.map(([x, y], k) => {
             const pg = PAGES_PLUS.find((z) => z.etoile === k);
             const style = { left: `${x * 100}%`, top: `${y * 100}%`, "--k": k } as CSSProperties;
@@ -452,13 +632,13 @@ function Bienvenue() {
           <span className="c-tag">{t("Né en 2007")}</span>
         </div>
         <div className="c-grid2" id="c-blason">
-          <button type="button" className="c-tile c-t2" onClick={() => setBlason(true)}>
+          <button type="button" className="c-tile c-t2 c-tilt" onClick={() => setBlason(true)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/blason-christen.jpg" alt={t("Blason des Christen")} />
             <p className="c-lab">{t("Le blason")}</p>
             <b>Christen</b>
           </button>
-          <div className="c-tile c-t2">
+          <div className="c-tile c-t2 c-tilt">
             <span className="c-mini-ciel">
               <Logo anime />
             </span>
@@ -477,7 +657,7 @@ function Bienvenue() {
             <Teo v="bienvenue" className="c-note-teo" />
             <div>
               <b>Teodor</b>
-              <p>{t("Touche une étoile en bas à gauche pour revenir au ciel.")}</p>
+              <p>{t("Touche le blason pour l’agrandir.")}</p>
             </div>
             <button type="button" className="c-x c-x-nu" onClick={() => setNote(false)} aria-label={t("Fermer")}>
               <Icone nom="close" />
@@ -824,7 +1004,7 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
 
       <div className="c-pad">
         {actif ? (
-          <div className="c-tile c-cpt">
+          <div className="c-tile c-cpt c-tilt">
             <i className="c-trait" aria-hidden="true" />
             <div className="c-cpt-h">
               <p className="c-lab">
@@ -883,7 +1063,7 @@ function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | nu
     </div>
   );
   const tuile = (r: RubriquePlus, k: number, contenu: ReactNode, aire: string) => (
-    <div className={`c-pt c-pt-${r}${etat(r)}${face % 3 === k + 1 && !sel && r !== "evenements" ? " retourne" : ""}`} style={{ gridArea: aire, "--k": k } as CSSProperties}>
+    <div className={`c-pt c-tilt c-pt-${r}${etat(r)}${face % 3 === k + 1 && !sel && r !== "evenements" ? " retourne" : ""}`} style={{ gridArea: aire, "--k": k } as CSSProperties}>
       <i className="c-pt-fond" aria-hidden="true" />
       {sel === r ? (
         dedans(r)

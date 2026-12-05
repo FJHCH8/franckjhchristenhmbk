@@ -456,3 +456,93 @@
 @keyframes c-fondu-sortie { to { opacity: 0; } }
 @keyframes c-replie { to { opacity: 0; transform: scaleY(.9) translateY(-10px); } }
 @keyframes c-menu-ligne { from { opacity: 0; transform: translateX(-14px); filter: blur(4px); } }
+
+/* ============ recherche qui s'étire (dans la barre du haut) ============ */
+.c-sh-nom { flex: 1 1 0; transition: flex-grow .55s var(--doux), opacity .25s, transform .4s var(--doux), filter .3s; }
+.c-sh.cherche .c-sh-nom { flex-grow: .0001; opacity: 0; transform: translateX(-12px); filter: blur(4px); pointer-events: none; }
+.c-rech { position: relative; flex: 0 0 44px; min-width: 44px; height: 40px; display: flex; align-items: center; border-radius: 20px; border: 1px solid transparent; transition: flex-grow .6s cubic-bezier(.34, 1.2, .5, 1), background .3s, border-color .3s, box-shadow .3s, margin .4s var(--doux); overflow: hidden; }
+.c-rech.on { flex-grow: 1; margin-left: 4px; background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); box-shadow: 0 0 0 4px rgba(91,155,255,.1), inset 0 1px 0 rgba(255,255,255,.06); }
+.c-rech::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 1.5px; border-radius: 2px; background-image: var(--trait); background-size: 200% 100%; animation: c-flux 3.5s linear infinite; opacity: 0; transform: scaleX(.2); transition: opacity .3s, transform .6s var(--doux); }
+.c-rech.on::after { opacity: 1; transform: none; }
+.c-rech-loupe { flex: none; width: 42px; height: 38px; display: grid; place-items: center; color: var(--fg); transition: transform .5s var(--ressort), color .3s; }
+.c-rech-loupe svg { width: 21px; height: 21px; transition: transform .5s var(--ressort); }
+.c-rech:not(.on) .c-rech-loupe:hover svg { transform: rotate(-14deg) scale(1.1); }
+.c-rech:not(.on) .c-rech-loupe:active svg { transform: rotate(-24deg) scale(.82); }
+.c-rech.on .c-rech-loupe { color: var(--ac); }
+.c-rech.on .c-rech-loupe svg { transform: scale(.88); animation: c-loupe-tour .7s var(--ressort); }
+.c-rech input:focus-visible { outline: none; }
+.c-rech input { flex: 1; min-width: 0; width: 0; height: 100%; padding: 0; background: none; border: 0; outline: 0; color: var(--fg); font: 400 15px var(--c-sans); caret-color: var(--ac); opacity: 0; transform: translateX(10px); transition: opacity .25s, transform .4s var(--doux); }
+.c-rech.on input { opacity: 1; transform: none; transition-delay: .18s; }
+.c-rech input::placeholder { color: #707070; }
+.c-rech-eff, .c-rech-x { flex: none; display: grid; place-items: center; color: var(--mut); }
+.c-rech-eff { width: 30px; height: 30px; animation: c-pop .3s var(--ressort); }
+.c-rech-eff svg { width: 17px; }
+.c-rech-x { width: 0; height: 32px; margin-right: 4px; border-radius: 16px; opacity: 0; transform: scale(.4) rotate(-90deg); transition: width .4s var(--doux), opacity .25s, transform .5s var(--ressort), background .2s; }
+.c-rech.on .c-rech-x { width: 32px; opacity: 1; transform: none; transition-delay: .12s; }
+.c-rech-x:hover { background: rgba(255,255,255,.1); color: #fff; transform: rotate(90deg) !important; }
+.c-rech-x svg { width: 17px; }
+/* fermeture : la barre se rétracte dans la loupe */
+.c-rech.ferme { flex-grow: 0; }
+.c-sh.cherche + * { }
+.c-rech-fond { position: fixed; z-index: 48; inset: var(--haut) 0 0; padding: 8px 10px 0; background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); animation: c-fondu .25s ease both; }
+.c-rech-fond.ferme { animation: c-fondu-sortie .24s ease forwards; }
+.c-rech-res { position: relative; max-width: 560px; margin: 0 auto; max-height: calc(100svh - var(--haut) - 110px); overflow: auto; padding: 12px 6px 6px; border: 1px solid rgba(255,255,255,.09); border-radius: 18px; background: rgba(12,12,14,.92); box-shadow: 0 30px 60px -20px #000, inset 0 1px 0 rgba(255,255,255,.05); transform-origin: 70% 0; animation: c-tombe .5s .1s var(--doux) both; }
+.c-rech-fond.ferme .c-rech-res { animation: c-remonte .22s cubic-bezier(.5, 0, .75, 0) forwards; }
+.c-rech-res > .c-trait { left: 14%; right: 14%; top: 0; }
+.c-rech-res > .c-lab { display: block; padding: 2px 12px 8px; color: var(--ac); }
+.c-rech-teo { position: absolute; right: 8px; top: 2px; width: 50px; height: 50px; pointer-events: none; animation: c-pop .6s .25s var(--ressort) both; }
+.c-rech-teo .teodor { width: 46px; }
+.c-rech-liste > button { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 12px; text-align: left; transition: background .2s, padding .3s var(--doux); animation: c-glisse .4s var(--doux) backwards; animation-delay: calc(var(--k) * 32ms + .15s); }
+.c-rech-liste > button::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 2px; border-radius: 2px; background: linear-gradient(180deg, #fff, #5b9bff); transform: scaleY(0); transition: transform .35s var(--ressort); }
+.c-rech-liste > button.sel { background: linear-gradient(90deg, rgba(91,155,255,.14), rgba(91,155,255,.02)); padding-left: 16px; }
+.c-rech-liste > button.sel::before { transform: none; }
+.c-rech-liste .ic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: rgba(255,255,255,.06); transition: background .3s, transform .4s var(--ressort), color .3s; }
+.c-rech-liste .ic svg { width: 18px; height: 18px; }
+.c-rech-liste > button.sel .ic { background-image: var(--grad); background-size: 200% 100%; animation: c-flux 6s linear infinite; color: #04060c; transform: rotate(-6deg); }
+.c-rech-liste .txt { flex: 1; min-width: 0; }
+.c-rech-liste .txt b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; }
+.c-rech-liste .txt small { font-size: 11px; color: var(--mut2); }
+.c-rech-liste mark { background: rgba(91,155,255,.4); color: #fff; border-radius: 3px; }
+.c-rech-liste > button > svg:last-child { width: 18px; color: #555; transition: transform .35s var(--ressort), color .25s; }
+.c-rech-liste > button.sel > svg:last-child { transform: translateX(4px); color: #fff; }
+@keyframes c-loupe-tour { from { transform: rotate(-200deg) scale(.6); } }
+@keyframes c-tombe { from { opacity: 0; transform: translateY(-14px) scaleY(.94); filter: blur(6px); } }
+@keyframes c-remonte { to { opacity: 0; transform: translateY(-10px) scale(.98); } }
+
+/* ============ encore plus d'animations ============ */
+/* onde au toucher, partout */
+.c-onde-clic { position: absolute; z-index: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(170,200,255,.35), rgba(91,155,255,.12) 45%, transparent 70%); transform: translate(-50%, -50%) scale(0); animation: c-onde-clic .65s var(--doux) forwards; }
+@keyframes c-onde-clic { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+/* la pastille du bas s'étire pendant qu'elle glisse */
+.c-nv-pill b { position: absolute; inset: 0; border-radius: inherit; animation: c-etire-pill .55s var(--ressort); }
+@keyframes c-etire-pill { 0% { transform: scaleX(1); } 30% { transform: scaleX(1.25) scaleY(.9); } 60% { transform: scaleX(.94) scaleY(1.04); } 100% { transform: none; } }
+/* les traits de la constellation se dessinent, puis une lueur court dessus */
+.c-ciel-traits { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.c-ciel-traits path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.c-ciel-traits .fond { stroke: rgba(160,190,255,.22); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; animation: c-dessine 2.2s .3s var(--doux) forwards; }
+.c-ciel-traits .lueur { stroke: url(#c-ciel-grad); stroke-width: 1.8; stroke-dasharray: .12 .88; animation: c-court 5s 2.4s linear infinite; opacity: 0; filter: drop-shadow(0 0 4px rgba(140,180,255,.9)); }
+.c-accueil.ouvert .c-ciel-traits { opacity: .45; transition: opacity .4s; }
+@keyframes c-dessine { to { stroke-dashoffset: 0; } }
+@keyframes c-court { 0% { stroke-dashoffset: 1; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 1; } }
+/* parallaxe au défilement */
+.c-hero img { transform: translateY(calc(var(--sy, 0) * .25px)) scale(1.06); animation: none; transition: transform .1s linear; }
+.c-hero-t { transform: translateY(calc(var(--sy, 0) * -.12px)); opacity: calc(1 - var(--sy, 0) / 420); }
+.c-sh { transition: background .3s, border-color .3s, box-shadow .3s; }
+.c34.defile .c-sh { background: rgba(0,0,0,.86); border-bottom-color: rgba(255,255,255,.1); box-shadow: 0 10px 30px -12px rgba(0,0,0,.9); }
+/* inclinaison 3D des cases sous le doigt */
+.c-tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s var(--doux), border-color .25s; will-change: transform; }
+.c-tilt.repos { transition: transform .6s var(--ressort), border-color .25s; }
+/* Teodor sautille quand on le touche */
+.c-teo { cursor: pointer; }
+.c-teo.saut { animation: c-saut-teo .7s var(--ressort); }
+@keyframes c-saut-teo { 0% { transform: none; } 30% { transform: translateY(-14px) scale(1.08, .94) rotate(-6deg); } 55% { transform: translateY(0) scale(.94, 1.06); } 75% { transform: translateY(-4px) rotate(3deg); } 100% { transform: none; } }
+/* les mots du grand titre arrivent un à un */
+.c-mot { display: inline-block; animation: c-titre .8s var(--doux) backwards; animation-delay: calc(var(--m) * 90ms); background: inherit; -webkit-background-clip: text; background-clip: text; }
+@media (prefers-reduced-motion: reduce) { .c-hero img, .c-hero-t, .c-tilt { transform: none !important; } }
+.c-nv-pill { background: none; box-shadow: none; }
+.c-nv-pill b { background: rgba(255,255,255,.075); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); z-index: -1; }
+.c-et { z-index: 1; }
+.c-tilt.c-rev.vu, .c-tilt.c-rev { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--rev-y, 0)); }
+.c-tilt.c-rev:not(.vu) { --rev-y: 16px; }
+.c-disp:has(.c-mot) { animation: none; }
+.c34 { overflow-x: clip; }

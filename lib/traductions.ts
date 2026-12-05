@@ -443,6 +443,20 @@ const LIGNES: [string, string, string, string][] = [
   ["les citations", "Die Zitate", "Citaten", "An arroudennoù"],
   ["les projets", "Die Projekte", "Projekten", "Ar raktresoù"],
   ["les événements", "Die Ereignisse", "Händelserna", "An darvoudoù"],
+  // interface Géométrie × Carbone (/test)
+  ["autoromantique", "Autoromantisch", "Autoromantisk", "Emromantel"],
+  ["chaque étoile est une page. touche-la pour voir ce qu'elle contient, puis entre.", "Jeder Stern ist eine Seite. Tippe ihn an, um zu sehen, was sie enthält, und tritt dann ein.", "Varje stjärna är en sida. Tryck på den för att se vad den innehåller, och gå sedan in.", "Pep steredenn a zo ur bajenn. Stok outi evit gwelet petra a zo enni, ha deus e-barzh."],
+  ["chargement…", "Wird geladen…", "Laddar…", "O kargañ…"],
+  ["chercher dans la page", "Auf der Seite suchen", "Sök på sidan", "Klask er bajenn"],
+  ["constellation", "Sternbild", "Stjärnbild", "Steredeg"],
+  ["franck j.h. christen, en un regard.", "Franck J.H. Christen, auf einen Blick.", "Franck J.H. Christen, i en blick.", "Franck J.H. Christen, en ur sell."],
+  ["la constellation", "Das Sternbild", "Stjärnbilden", "Ar steredeg"],
+  ["le blason", "Das Wappen", "Vapnet", "An ardamez"],
+  ["né en #", "Geboren #", "Född #", "Ganet e #"],
+  ["position", "Position", "Position", "Lec'hiadur"],
+  ["touche le blason pour l'agrandir.", "Tippe auf das Wappen, um es zu vergrößern.", "Tryck på vapnet för att förstora det.", "Stok ouzh an ardamez evit e vrasaat."],
+  ["à écouter", "Zum Anhören", "Att lyssna på", "Da selaou"],
+  ["projets · événement", "Projekte · Ereignis", "Projekt · händelse", "Raktresoù · darvoud"],
 ];
 
 
