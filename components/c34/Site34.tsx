@@ -12,7 +12,7 @@ import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
 import { Logo, RONDS } from "@/components/Logo";
 import { Parametres } from "@/components/Parametres";
 import { Teodor } from "@/components/teodor/Teodor";
-import { PAGES_PLUS, RecherchePlus, TransitionTeodor, type Resultat, type RubriquePlus, type VuePlus } from "@/components/nouveau/Plus";
+import { PAGES_PLUS, RecherchePlus, type Resultat, type RubriquePlus, type VuePlus } from "@/components/nouveau/Plus";
 import { EVENEMENTS } from "@/lib/paris";
 import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
 import "@/components/teodor/teodor.css";
@@ -25,7 +25,6 @@ type Vue = VuePlus;
 type Media = { id: string; kind: "photo" | "video" | "audio" | "fichier"; nom: string };
 type Etoile = { id: string; titre: string; texte: string; auteur: string; date: string; genre?: "citation" | "projet"; medias: Media[] };
 
-const ORANGE = [255, 131, 43];
 const ETOILES: [number, number][] = RONDS.map(([x, y]) => [(x - 27.2) / 140.9, (y - 17.6) / 158.9]);
 const NOMS: Record<Vue, string> = { accueil: "Étoiles", bienvenue: "Bienvenue", qui: "Qui suis-je", projets: "Projets" };
 const ONGLETS: { id: Vue; icone: NomIcone }[] = [
@@ -57,7 +56,6 @@ const ECOUTES = [
 const deux = (n: number) => String(Math.max(0, Math.floor(n))).padStart(2, "0");
 const minutes = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${deux(s % 60)}` : "0:00");
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const chemins = (base: string): Record<Vue, string> => ({ accueil: base || "/", bienvenue: `${base}/bienvenue`, qui: `${base}/qui-suis-je`, projets: `${base}/projets` });
 const pageDe = (v: Vue) => PAGES_PLUS.find((p) => p.id === v)!;
 
@@ -77,13 +75,12 @@ function useMaintenant(pas = 1000) {
 
 /** Teodor, qui n'apparaît qu'une fois monté (il mesure sa place). */
 function Teo({ v, className = "" }: { v: Vue; className?: string }) {
-  const p = pageDe(v);
   const [la, setLa] = useState(false);
   useEffect(() => {
     const id = window.setTimeout(() => setLa(true), 200);
     return () => window.clearTimeout(id);
   }, []);
-  return <span className={`c-teo ${className}`}>{la ? <Teodor humeur="joie" teinte={p.teinte ?? (v === "accueil" ? ORANGE : undefined)} matiere={p.matiere} ouverture={false} /> : null}</span>;
+  return <span className={`c-teo ${className}`}>{la ? <Teodor humeur={v === "qui" ? "curieux" : "joie"} ouverture={false} /> : null}</span>;
 }
 
 export function Site34({ vue = "accueil", base = "/test" }: { vue?: Vue; base?: string }) {
@@ -101,7 +98,6 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   const [etoiles, setEtoiles] = useState<Etoile[] | null>(null);
   const [cherche, setCherche] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [transition, setTransition] = useState<Vue | null>(null);
   const [rubrique, setRubrique] = useState<RubriquePlus | null>(null);
 
   useEffect(() => {
@@ -124,21 +120,16 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   const aller = useCallback(
     (v: Vue, r: RubriquePlus | null = null, ancre?: string) => {
       setMenu(false);
-      const change = () => {
-        if (window.location.pathname !== CHEMIN[v]) window.history.pushState(null, "", CHEMIN[v]);
-        setVue(v);
-        setRubrique(r);
-        window.scrollTo({ top: 0 });
-        if (ancre) window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 450);
-      };
       if (v === vue) {
         if (r) setRubrique(r);
         if (ancre) document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
-      if (calme()) return change();
-      setTransition(v);
-      window.setTimeout(change, 760);
+      if (window.location.pathname !== CHEMIN[v]) window.history.pushState(null, "", CHEMIN[v]);
+      setVue(v);
+      setRubrique(r);
+      window.scrollTo({ top: 0 });
+      if (ancre) window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
     },
     [CHEMIN, vue],
   );
@@ -154,6 +145,29 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, []);
+
+  // apparition douce de ce qui est sous l'écran, au défilement (pas d'animation entre les pages)
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const els = Array.from(document.querySelectorAll<HTMLElement>(".c-main .c-tile, .c-main .c-partie, .c-main .c-table, .c-main .c-titre-sec"));
+    const io = new IntersectionObserver(
+      (l) =>
+        l.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("vu");
+            io.unobserve(e.target);
+          }
+        }),
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    els.forEach((el) => {
+      if (el.getBoundingClientRect().top > window.innerHeight) {
+        el.classList.add("c-rev");
+        io.observe(el);
+      }
+    });
+    return () => io.disconnect();
+  }, [vue]);
 
   const citations = useMemo(() => (etoiles ?? []).filter((e) => e.genre !== "projet" && e.texte?.trim()), [etoiles]);
   const projets = useMemo(() => (etoiles ?? []).filter((e) => e.genre === "projet"), [etoiles]);
@@ -218,7 +232,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         </div>
       ) : null}
 
-      <main className="c-main" key={vue}>
+      <main className="c-main">
         {vue === "accueil" ? <Accueil aller={aller} chercher={() => setCherche(true)} /> : null}
         {vue === "bienvenue" ? <Bienvenue /> : null}
         {vue === "qui" ? <Qui /> : null}
@@ -231,7 +245,8 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         ) : null}
       </main>
 
-      <nav className="c-nv" aria-label={t("Navigation")}>
+      <nav className="c-nv" aria-label={t("Navigation")} style={{ "--i": ONGLETS.findIndex((o) => o.id === vue) } as CSSProperties}>
+        <i className="c-nv-pill" aria-hidden="true" />
         {ONGLETS.map((o) => (
           <button key={o.id} type="button" className={vue === o.id ? "on" : ""} aria-current={vue === o.id ? "page" : undefined} onClick={() => aller(o.id)}>
             <Icone nom={o.icone} />
@@ -249,7 +264,6 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
           aller(r.vue, r.rubrique ?? null, r.ancre);
         }}
       />
-      {transition ? <TransitionTeodor key={transition} vers={transition} fin={() => setTransition(null)} /> : null}
     </div>
   );
 }
@@ -330,6 +344,7 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
 
       {p ? (
         <div className="c-ap" key={p.id} role="dialog" aria-label={t(p.nom)}>
+          <i className="c-trait" aria-hidden="true" />
           <div className="c-ap-h">
             <Teo v={p.id} className="c-ap-teo" />
             <div>
@@ -451,7 +466,7 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
     } else a.pause();
   };
   return (
-    <div className="c-tile c-audio">
+    <div className={`c-tile c-audio${lit ? " lit" : ""}`}>
       <audio
         ref={ref}
         className="c-son"
@@ -563,7 +578,8 @@ function Qui() {
         <p className="c-sub">« {t("Je suis né différent.")} »</p>
       </div>
       <div className="c-outils">
-        <div className="c-tabs" role="tablist">
+        <div className="c-tabs" role="tablist" style={{ "--i": filtres.findIndex((f) => f[0] === filtre) } as CSSProperties}>
+          <i className="c-tabs-barre" aria-hidden="true" />
           {filtres.map(([f, n]) => (
             <button key={f} type="button" role="tab" aria-selected={filtre === f} className={filtre === f ? "on" : ""} onClick={() => setFiltre(f)}>
               {t(n)}
@@ -658,7 +674,7 @@ function Album() {
         // eslint-disable-next-line @next/next/no-img-element
         <img src="/media/franck.jpg" alt="Franck J.H. Christen" />
       )}
-      <div className="c-vid-seg">
+      <div className="c-vid-seg" style={{ "--i": k } as CSSProperties}>
         <button type="button" className={k === 0 ? "on" : ""} onClick={() => setK(0)}>
           {t("Vidéo")}
         </button>
@@ -713,6 +729,7 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
       <div className="c-pad">
         {actif ? (
           <div className="c-tile c-cpt">
+            <i className="c-trait" aria-hidden="true" />
             <div className="c-cpt-h">
               <p className="c-lab">
                 {t(n < actif.debut ? "Bientôt" : "En cours")} · {actif.nom}
