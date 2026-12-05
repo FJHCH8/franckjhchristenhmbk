@@ -218,36 +218,9 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
     return () => h.classList.remove(...cl);
   }, []);
 
-  // une onde blanche part du doigt sur tout ce qu'on touche
-  useEffect(() => {
-    const el0 = racine.current;
-    if (!el0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const touche = (e: PointerEvent) => {
-      const cible = e.target instanceof Element ? (e.target.closest(".c-bt, .x-bouton, button.c-tile, .c-tabs button, .c-l, .c-menu-liste > *, .x-ev, .c-rech-liste > button, .c-x, .c-play, .c-son-bt, .c-pt-btn, .c-sec-bt, .c-vid-seg button, .c-prog button") as HTMLElement | null) : null;
-      if (!cible) return;
-      const r = cible.getBoundingClientRect();
-      if (getComputedStyle(cible).position === "static") cible.style.position = "relative";
-      cible.style.overflow = "hidden";
-      const o = document.createElement("span");
-      const d = Math.max(r.width, r.height) * 2.2;
-      o.className = "c-onde-clic";
-      o.style.cssText = `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;width:${d}px;height:${d}px`;
-      cible.appendChild(o);
-      window.setTimeout(() => o.remove(), 700);
-    };
-    el0.addEventListener("pointerdown", touche, { passive: true });
-    const menuPortes = document.body;
-    menuPortes.addEventListener("pointerdown", touche, { passive: true });
-    return () => {
-      el0.removeEventListener("pointerdown", touche);
-      menuPortes.removeEventListener("pointerdown", touche);
-    };
-  }, []);
-
-  // au défilement : la barre du haut devient noire, se cache quand on descend et revient quand on remonte
+  // au défilement : la barre du haut devient noire
   useEffect(() => {
     let raf = 0;
-    let avant = window.scrollY;
     const maj = () => {
       raf = 0;
       const y = window.scrollY;
@@ -255,10 +228,6 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       if (!el) return;
       el.style.setProperty("--sy", String(Math.round(Math.min(y, 900))));
       el.classList.toggle("defile", y > 8);
-      if (Math.abs(y - avant) > 6) {
-        el.classList.toggle("cache", y > avant && y > 140 && !document.querySelector(".c-menu, .c-rech-fond"));
-        avant = y;
-      }
     };
     const defile = () => {
       if (!raf) raf = requestAnimationFrame(maj);
@@ -274,7 +243,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   // apparition douce de ce qui est sous l'écran, au défilement (pas d'animation entre les pages)
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const els = Array.from(document.querySelectorAll<HTMLElement>(".c-main .c-tile, .c-main .c-partie, .c-main .c-titre-sec, .c-main .x-section, .c-main .c-ciel-carte, .c-main .c-tags, .c-main .c-pts"));
+    const els = Array.from(document.querySelectorAll<HTMLElement>(".c-main .x-hero-t, .c-main .c-tile, .c-main .c-partie, .c-main .c-titre-sec, .c-main .x-section, .c-main .c-ciel-carte, .c-main .c-tags, .c-main .c-pts"));
     const io = new IntersectionObserver(
       (l) =>
         l.forEach((e) => {
@@ -345,7 +314,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : ""}`}>
         <button type="button" className="c-sh-nom" onClick={() => aller("accueil")} aria-label="Franck J.H. Christen">
           <Logo className="c-sh-logo" />
-          <span className="x-marque">Christen</span>
+          <span className="x-marque">FJHC</span>
         </button>
         <Recherche ouvert={cherche} fermant={rechFerme} ouvrir={() => (setMenu(false), setCherche(true))} fermer={() => fermerRecherche()} index={index} choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))} />
         <span className="c-sh-param">
