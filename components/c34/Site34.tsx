@@ -457,13 +457,20 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
   }, []);
   const p = ouvert ? pageDe(ouvert) : null;
   const numero = p ? PAGES_PLUS.indexOf(p) : 0;
+  // propositions d'accueil : /test?accueil=1 à 4
+  const [style, setStyle] = useState(1);
+  useEffect(() => {
+    const n = Number(new URLSearchParams(window.location.search).get("accueil"));
+    if (n >= 1 && n <= 4) setStyle(n);
+  }, []);
   return (
-    <section className={`c-accueil${ouvert ? " ouvert" : ""}`}>
+    <section className={`c-accueil a${style}${ouvert ? " ouvert" : ""}`}>
       <div className="x-section c-pad">
-        <p className="x-date">{t("La constellation")}</p>
-        <h1 className="x-titre x-titre-s">{t("Constellation")}</h1>
+        <p className="x-date">{style === 3 ? t("Franck J. H. Christen") : t("La constellation")}</p>
+        <h1 className="x-titre x-titre-s">{style === 3 ? (<>Franck<br /><em className="c-mot">Christen</em></>) : t("Constellation")}</h1>
       </div>
       <div className="c-ciel-carte" onClick={() => setOuvert(null)}>
+        <div className="c-ciel-fond" aria-hidden="true" />
         <span className="c-fig">FIG. 01 — {t("Constellation").toUpperCase()}</span>
         <span className="c-coord">RA 17h42 · DEC −23°</span>
         <div className="c-ciel">

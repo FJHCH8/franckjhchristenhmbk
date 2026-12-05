@@ -502,6 +502,21 @@ export function Parametres() {
     const dy = r.top + r.height / 2 - (f.top + f.height / 2);
     el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${r.width / f.width})` }, { transform: "none" }], { duration: 560, easing: "cubic-bezier(.2, .8, .2, 1)" });
   }, [choix]);
+  // demi-tour : l'icône redescend du haut jusqu'à sa ligne, le contenu s'efface d'abord
+  const retourDe = useRef<{ id: Choix; r: DOMRect } | null>(null);
+  const [revient, setRevient] = useState(false);
+  useLayoutEffect(() => {
+    const d = retourDe.current;
+    retourDe.current = null;
+    if (choix || !d) return;
+    const tuile = document.querySelector<HTMLElement>(`.ptac .p2-ligne[data-id="${d.id}"] .p2-tuile`);
+    if (!tuile) return;
+    const f = tuile.getBoundingClientRect();
+    if (!f.width) return;
+    const dx = d.r.left + d.r.width / 2 - (f.left + f.width / 2);
+    const dy = d.r.top + d.r.height / 2 - (f.top + f.height / 2);
+    tuile.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${d.r.width / f.width})`, zIndex: 5 }, { transform: "none", zIndex: 5 }], { duration: 540, easing: "cubic-bezier(.2, .8, .2, 1)" });
+  }, [choix]);
   const [survol, setSurvol] = useState(0);
   const [fermant, setFermant] = useState(false);
   const [heure, setHeure] = useState("");
@@ -579,9 +594,21 @@ export function Parametres() {
     );
   };
   const retour = () => {
+    if (revient) return;
     if (choix) {
       clic();
-      setChoix(null);
+      const r = vedette.current?.getBoundingClientRect();
+      if (!r?.width || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setChoix(null);
+        return;
+      }
+      retourDe.current = null;
+      setRevient(true);
+      window.setTimeout(() => {
+        retourDe.current = { id: choix, r: vedette.current?.getBoundingClientRect() ?? r };
+        setRevient(false);
+        setChoix(null);
+      }, 240);
     } else fermer();
   };
 
@@ -636,7 +663,7 @@ export function Parametres() {
       </button>
       {ouvertFenetre
         ? createPortal(
-            <div className={`ptac${fermant ? " ferme" : ""}${choix ? " ouvert" : ""}`} role="dialog" aria-modal="true" aria-label="Paramètres">
+            <div className={`ptac${fermant ? " ferme" : ""}${choix ? " ouvert" : ""}${revient ? " revient" : ""}`} role="dialog" aria-modal="true" aria-label="Paramètres">
               <header className="ptac-haut">
                 <span className="ptac-logo">
                   <LogoOdyssee /> ODYSSÉE
@@ -676,6 +703,7 @@ export function Parametres() {
                           <Tq key={r.id} i={choix ? 0 : k}>
                             <button
                               type="button"
+                              data-id={r.id}
                               className={`p2-ligne${sel ? " sel" : ""}${partant && partant !== r.id ? " part" : ""}${partant === r.id ? " choisie" : ""}`}
                               onMouseEnter={() => {
                                 if (!choix) setSurvol(k);

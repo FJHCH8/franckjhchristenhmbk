@@ -746,3 +746,37 @@ html.st-moderne, .c34.st-moderne { --c-serif: var(--c-moderne); --c-sans: var(--
 
 /* en remontant vite, la page ne rebondit plus en haut : la vidéo et les images restent en place */
 html.c34-actif, html.c34-actif body { overscroll-behavior-y: none; background: #000; }
+
+/* ---------- propositions d'accueil (?accueil=1…4) ---------- */
+.c-ciel-fond { position: absolute; inset: 0; pointer-events: none; display: none; }
+.c-accueil .c-ciel { z-index: 1; }
+
+/* 2 · Plein ciel : la carte prend tout l'écran, sans cadre, le titre posé dessus */
+.c-accueil.a2 > .x-section { position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; }
+.c-accueil.a2 .c-ciel-carte { margin: 0; border: 0; border-radius: 0; height: 100svh; min-height: 560px; }
+.c-accueil.a2 .c-ciel { top: 210px; bottom: 120px; }
+.c-accueil.a2 .c-ciel-fond, .c-accueil.a4 .c-ciel-fond, .c-accueil.a3 .c-ciel-fond { display: block;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff8, transparent), radial-gradient(1px 1px at 78% 9%, #fff6, transparent),
+    radial-gradient(1.5px 1.5px at 35% 62%, #fff7, transparent), radial-gradient(1px 1px at 88% 44%, #fff5, transparent),
+    radial-gradient(1px 1px at 55% 30%, #fff4, transparent), radial-gradient(1px 1px at 6% 80%, #fff6, transparent),
+    radial-gradient(1.5px 1.5px at 66% 88%, #fff5, transparent), radial-gradient(1px 1px at 24% 40%, #fff3, transparent),
+    radial-gradient(1px 1px at 94% 72%, #fff6, transparent), radial-gradient(1px 1px at 45% 8%, #fff4, transparent);
+  background-size: 260px 260px; }
+.c-accueil.a2 .c-fig { top: auto; bottom: 64px; }
+.c-accueil.a2 .c-legende { display: none; }
+
+/* 3 · Le nom : grand nom en tête, la constellation dessous dans un halo bleu, sans cadre */
+.c-accueil.a3 .x-titre { font-size: clamp(54px, 15vw, 120px); line-height: .95; }
+.c-accueil.a3 .c-ciel-carte { border: 0; background: radial-gradient(60% 50% at 55% 45%, rgba(111,155,255,.16), transparent 70%); }
+.c-accueil.a3 .c-fig, .c-accueil.a3 .c-coord { display: none; }
+
+/* 4 · Nuit bleue : horizon bleu en bas, titre centré, comme un ciel juste après le coucher */
+.c-accueil.a4 > .x-section { text-align: center; }
+.c-accueil.a4 > .x-section .x-date { justify-content: center; }
+.c-accueil.a4 .c-ciel-carte { margin: 18px 0 0; border: 0; border-radius: 0;
+  background: linear-gradient(180deg, #000 0%, #000 45%, #06112b 75%, #10275e 100%); }
+.c-accueil.a4 .c-ciel-carte::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: -1px; height: 26%;
+  background: radial-gradient(60% 100% at 50% 100%, rgba(157,188,255,.35), transparent 70%); pointer-events: none; }
+.c-accueil.a4 .c-fig, .c-accueil.a4 .c-coord { display: none; }
+.c-accueil.a4 .c-legende { text-align: center; }
