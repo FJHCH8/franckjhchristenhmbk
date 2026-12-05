@@ -1,0 +1,92 @@
+/* Les Paramètres, dans le style Géométrie × Carbone (seulement quand l'interface c34 est affichée). */
+html.c34-actif .ptac {
+  --ambre: #8fb8ff; --gris: #8b8b8b; --metro: cubic-bezier(.2, .8, .2, 1); --ressort: cubic-bezier(.34, 1.36, .5, 1);
+  --grad: linear-gradient(100deg, #ffffff 0%, #b8d3ff 18%, #5b9bff 38%, #2f6bff 50%, #5b9bff 62%, #b8d3ff 82%, #ffffff 100%);
+  --trait: linear-gradient(90deg, rgba(91,155,255,0) 0%, rgba(255,255,255,.95) 25%, #5b9bff 50%, rgba(184,211,255,.9) 70%, rgba(91,155,255,0) 100%);
+  font-family: var(--c-sans), system-ui, sans-serif; letter-spacing: -.005em;
+  background: rgba(0,0,0,.82); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5);
+  animation: c34p-ouvre .5s var(--metro) both;
+}
+html.c34-actif .ptac.ferme { animation: c34p-ferme .3s cubic-bezier(.5, 0, .75, 0) both; }
+html.c34-actif .ptac::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(70% 40% at 50% 0%, rgba(70,130,255,.18), transparent 70%), linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 40px 40px;
+  -webkit-mask: radial-gradient(120% 80% at 50% 0%, #000 35%, transparent); mask: radial-gradient(120% 80% at 50% 0%, #000 35%, transparent); }
+html.c34-actif .ptac::after, html.c34-actif .ptac-glitch, html.c34-actif .ptac .cn, html.c34-actif .ptac .matrice { display: none !important; }
+html.c34-actif .ptac > * { position: relative; z-index: 1; }
+
+/* haut et bas */
+html.c34-actif .ptac-haut, html.c34-actif .ptac-bas { font: 400 12px var(--c-mono); letter-spacing: .02em; color: #6b6b6b; border-color: rgba(255,255,255,.07); }
+html.c34-actif .ptac-logo { font: 600 14px var(--c-sans); letter-spacing: -.01em; }
+html.c34-actif .ptac-quitter { border-radius: 10px; border-color: #2a2a2a !important; font: 500 13px var(--c-sans); letter-spacing: 0; text-transform: none; transition: background .2s, transform .3s var(--ressort), border-color .2s; }
+html.c34-actif .ptac-quitter:hover { background: rgba(255,255,255,.06); border-color: #444 !important; color: #fff; }
+html.c34-actif .ptac-quitter:active { transform: scale(.94); }
+
+/* titre */
+html.c34-actif .ptac-contenu { perspective: none; max-width: 980px; padding: 28px 16px 50px; }
+html.c34-actif .ptac-titre small { display: inline-block; font: 500 12px var(--c-mono); letter-spacing: .04em; color: transparent; -webkit-background-clip: text; background-clip: text; background-image: var(--grad); background-size: 200% 100%; animation: c34p-flux 7s linear infinite; }
+html.c34-actif .ptac-titre h2 { font: 600 44px/1.05 var(--c-sans); letter-spacing: -.05em; text-transform: none; background: linear-gradient(180deg, #fff 40%, rgba(255,255,255,.5)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: c34p-titre .7s var(--metro) .05s both; }
+html.c34-actif .ptac-titre h2::first-letter { text-transform: uppercase; }
+
+/* la liste : lignes arrondies qui arrivent une à une */
+html.c34-actif .ptac .tq { animation: c34p-ligne .55s var(--metro) both; animation-delay: calc(var(--i) * 50ms + .1s); }
+html.c34-actif .ptac .p2-liste { border: 1px solid #2a2a2a; border-radius: 16px; overflow: hidden; background: rgba(10,10,11,.7); padding: 4px; }
+html.c34-actif .ptac .p2-ligne { height: 58px; padding: 0 12px; border: 0; border-radius: 12px; font: 500 17px var(--c-sans); letter-spacing: -.01em; text-transform: none; color: #ededed; overflow: hidden; isolation: isolate; transition: color .3s, transform .35s var(--ressort), opacity .3s; }
+html.c34-actif .ptac .p2-liste > .tq + .tq .p2-ligne { box-shadow: 0 -1px 0 #1a1a1a; }
+html.c34-actif .ptac .p2-ligne::before { background: var(--grad) 0 0 / 200% 100%; border-radius: 12px; transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s var(--metro); animation: c34p-flux 6s linear infinite; }
+html.c34-actif .ptac .p2-ligne.sel { color: #04060c; }
+html.c34-actif .ptac .p2-ligne.sel::before { transform: none; }
+html.c34-actif .ptac .p2-ligne:active { transform: scale(.97); }
+html.c34-actif .ptac .p2-num { font: 400 11px var(--c-mono); color: #6b6b6b; }
+html.c34-actif .ptac .p2-ligne.sel .p2-num { color: #12305e; }
+html.c34-actif .ptac .p2-tuile { width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,.07); transition: background .3s, transform .4s var(--ressort); }
+html.c34-actif .ptac .p2-ligne.sel .p2-tuile { background: #04060c; color: #fff; transform: rotate(-6deg) scale(1.05); }
+html.c34-actif .ptac .p2-chev { transition: transform .35s var(--ressort); }
+html.c34-actif .ptac .p2-ligne.sel .p2-chev { transform: translateX(3px); }
+html.c34-actif .ptac .p2-ligne.part { opacity: 0; transform: translateY(-6px) scale(.98); }
+html.c34-actif .ptac .p2-ligne.choisie { transform: scale(1.02); }
+
+/* le panneau : verre, coins arrondis, trait vivant en haut */
+html.c34-actif .ptac .p2-panneau { border-radius: 18px; border: 1px solid rgba(255,255,255,.1); background: rgba(14,14,16,.78); box-shadow: 0 30px 60px -20px #000, inset 0 1px 0 rgba(255,255,255,.05); overflow: hidden; animation: c34p-panneau .55s var(--ressort) both; }
+html.c34-actif .ptac .p2-panneau::before { content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 2px; border-radius: 2px; background-image: var(--trait); background-size: 200% 100%; animation: c34p-flux 4.5s linear infinite; }
+html.c34-actif .ptac .p2-panneau > small, html.c34-actif .ptac .p2-h, html.c34-actif .ptac .p2-aaka small { font: 400 12px var(--c-mono); letter-spacing: .02em; color: var(--ambre); }
+html.c34-actif .ptac .p2-panneau h3 { font: 600 24px/1.2 var(--c-sans); letter-spacing: -.03em; }
+html.c34-actif .ptac .p2-panneau > *:not(small) { animation: c34p-glisse .5s var(--metro) backwards; animation-delay: .12s; }
+html.c34-actif .ptac .p2-decode { font: 400 13px/1.5 var(--c-mono); letter-spacing: 0; color: #a9c8ff; }
+html.c34-actif .ptac .p2-touche { font: 400 11px var(--c-mono); letter-spacing: .02em; color: #6b6b6b; }
+html.c34-actif .ptac .p2-texte { font: 400 16px/1.6 var(--c-sans); color: #d6d6d6; }
+html.c34-actif .ptac .p2-radio { height: 54px; padding: 0 10px; border-top: 1px solid #1d1d1d; border-radius: 10px; font: 500 17px var(--c-sans); letter-spacing: -.01em; text-transform: none; color: #a1a1a1; transition: background .2s, color .2s, transform .3s var(--ressort); }
+html.c34-actif .ptac .p2-radio:hover { background: rgba(91,155,255,.08); }
+html.c34-actif .ptac .p2-radio:active { transform: scale(.98); }
+html.c34-actif .ptac .p2-radio i { border-radius: 50%; border: 1.5px solid #555; transition: border-color .25s, background .25s, box-shadow .3s; }
+html.c34-actif .ptac .p2-radio.sel { color: #fff; }
+html.c34-actif .ptac .p2-radio.sel i { border-color: #8fb8ff; background: radial-gradient(#fff 0 35%, transparent 40%); box-shadow: 0 0 0 4px rgba(91,155,255,.18), 0 0 12px rgba(91,155,255,.6); animation: c34p-pop .4s var(--ressort); }
+html.c34-actif .ptac .p2-radio em, html.c34-actif .ptac .p2-canal small { font: 400 11px var(--c-mono); letter-spacing: .02em; color: #6b6b6b; }
+html.c34-actif .ptac .p2-canal { border-top-color: #1d1d1d; border-radius: 10px; padding: 12px 8px; transition: background .2s, transform .3s var(--ressort); }
+html.c34-actif .ptac .p2-canal:hover { background: rgba(91,155,255,.08); transform: translateX(3px); }
+html.c34-actif .ptac .p2-canal b { font: 500 16px var(--c-sans); }
+html.c34-actif .ptac .p2-canal .p2-tuile { border-radius: 10px; }
+html.c34-actif .ptac .p2-fermer { border-radius: 10px; font: 500 13px var(--c-sans); letter-spacing: 0; text-transform: none; color: #04060c; border: 0; background-image: var(--grad); background-size: 200% 100%; animation: c34p-flux 7s linear infinite; padding: 10px 16px; transition: transform .3s var(--ressort); }
+html.c34-actif .ptac .p2-fermer:hover { background-color: transparent; filter: brightness(1.06); }
+html.c34-actif .ptac .p2-fermer:active { transform: scale(.95); }
+html.c34-actif .ptac .p2-sys-nom { font: 600 30px var(--c-sans); letter-spacing: .3em; }
+html.c34-actif .ptac .p2-sys-v, html.c34-actif .ptac .p2-trace { font-family: var(--c-mono); letter-spacing: .02em; }
+html.c34-actif .ptac .p2-ver { border-top-color: #1d1d1d; font-family: var(--c-mono); letter-spacing: 0; }
+html.c34-actif .ptac .p2-ver b { font-family: var(--c-sans); font-weight: 600; }
+html.c34-actif .ptac .p2-ver em { color: #8fb8ff; }
+html.c34-actif .ptac .p2-code > *, html.c34-actif .ptac .p2-pave button, html.c34-actif .ptac .p2-saisie { border-radius: 10px !important; font-family: var(--c-mono); }
+html.c34-actif .ptac .segs i { border-radius: 2px; }
+html.c34-actif .ptac .segs i.on { background: #8fb8ff; }
+
+@keyframes c34p-ouvre { from { opacity: 0; transform: translateY(24px) scale(.985); filter: blur(6px); } }
+@keyframes c34p-ferme { to { opacity: 0; transform: translateY(16px) scale(.985); filter: blur(4px); } }
+@keyframes c34p-flux { to { background-position: -200% 0; } }
+@keyframes c34p-titre { from { opacity: 0; transform: translateY(12px); filter: blur(8px); } }
+@keyframes c34p-ligne { from { opacity: 0; transform: translateY(10px); } }
+@keyframes c34p-panneau { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+@keyframes c34p-glisse { from { opacity: 0; transform: translateY(8px); } }
+@keyframes c34p-pop { from { transform: scale(.6); } }
+@media (prefers-reduced-motion: reduce) { html.c34-actif .ptac, html.c34-actif .ptac * { animation: none !important; transition: none !important; } }
+html.c34-actif .ptac .p2-ligne *, html.c34-actif .ptac .p2-radio *, html.c34-actif .ptac .ptac-quitter, html.c34-actif .ptac .p2-fermer { text-transform: none !important; letter-spacing: -.01em !important; }
+html.c34-actif .ptac .p2-nom { display: block; }
+html.c34-actif .ptac .p2-nom::first-letter, html.c34-actif .ptac .p2-fermer::first-letter { text-transform: uppercase; }
+html.c34-actif .ptac .p2-radio span:not(.tavissiv) { text-transform: capitalize !important; }

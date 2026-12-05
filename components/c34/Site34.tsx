@@ -6,7 +6,7 @@
  * numéros techniques, étapes et tableaux (inspiré d'IBM Carbon). Un seul accent : l'orange de Teodor.
  */
 import { Geist, Geist_Mono } from "next/font/google";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
 import { Logo, RONDS } from "@/components/Logo";
@@ -14,16 +14,18 @@ import { Parametres } from "@/components/Parametres";
 import { Teodor } from "@/components/teodor/Teodor";
 import { PAGES_PLUS, RecherchePlus, type Resultat, type RubriquePlus, type VuePlus } from "@/components/nouveau/Plus";
 import { EVENEMENTS } from "@/lib/paris";
+import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
 import "@/components/teodor/teodor.css";
 import "./c34.css";
+import "./c34-parametres.css";
 
 const geist = Geist({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--c-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--c-mono" });
 
 type Vue = VuePlus;
 type Media = { id: string; kind: "photo" | "video" | "audio" | "fichier"; nom: string };
-type Etoile = { id: string; titre: string; texte: string; auteur: string; date: string; genre?: "citation" | "projet"; medias: Media[] };
+type Etoile = { id: string; titre: string; texte: string; auteur: string; date: string; genre?: "citation" | "projet"; medias: Media[]; coeurs?: number };
 
 const ETOILES: [number, number][] = RONDS.map(([x, y]) => [(x - 27.2) / 140.9, (y - 17.6) / 158.9]);
 const NOMS: Record<Vue, string> = { accueil: "Étoiles", bienvenue: "Bienvenue", qui: "Qui suis-je", projets: "Projets" };
@@ -146,6 +148,27 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
     return () => window.removeEventListener("keydown", k);
   }, []);
 
+  // les Paramètres (ouverts hors de la page) prennent aussi le style et les polices
+  useEffect(() => {
+    const h = document.documentElement;
+    const cl = ["c34-actif", geist.variable, geistMono.variable];
+    h.classList.add(...cl);
+    return () => h.classList.remove(...cl);
+  }, []);
+
+  // une lueur bleue suit le doigt (ou la souris) sur les cases
+  useEffect(() => {
+    const bouge = (e: PointerEvent) => {
+      const el = e.target instanceof Element ? (e.target.closest(".c-tile") as HTMLElement | null) : null;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    };
+    window.addEventListener("pointermove", bouge, { passive: true });
+    return () => window.removeEventListener("pointermove", bouge);
+  }, []);
+
   // apparition douce de ce qui est sous l'écran, au défilement (pas d'animation entre les pages)
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -185,10 +208,12 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       { titre: "Information", ou: "Qui suis-je", vue: "qui", ancre: "c-info", icone: "info" },
       { titre: "Instagram", ou: "Qui suis-je", vue: "qui", ancre: "c-info", icone: "photo_camera" },
       ...RAPPORT.map((l, k) => ({ titre: l, ou: "Qui suis-je · rapport", vue: "qui" as Vue, ancre: `c-ligne-${k}`, icone: "format_quote" as NomIcone })),
-      { titre: "Endurreisen", ou: "Projets", vue: "projets", ancre: "c-evenements", icone: "calendar_today" },
-      { titre: "L’aube", ou: "Projets", vue: "projets", icone: "calendar_today" },
+      { titre: "Endurreisen", ou: "Projets", vue: "projets", rubrique: "evenements", icone: "calendar_today" },
+      { titre: "L’aube", ou: "Projets", vue: "projets", rubrique: "evenements", icone: "calendar_today" },
+      { titre: "AakanOS", ou: "Projets · événement", vue: "projets", rubrique: "evenements", icone: "phone_iphone" },
+      { titre: "Projets", ou: "Projets", vue: "projets", rubrique: "projets", icone: "star" },
       { titre: "Citations", ou: "Projets", vue: "projets", rubrique: "citations", icone: "format_quote" },
-      { titre: "Événements", ou: "Projets", vue: "projets", ancre: "c-evenements", icone: "calendar_today" },
+      { titre: "Événements", ou: "Projets", vue: "projets", rubrique: "evenements", icone: "calendar_today" },
       ...(etoiles ?? []).map((e) => ({ titre: (e.titre || e.texte).slice(0, 90), ou: e.genre === "projet" ? "Projets · projet" : "Projets · citation", vue: "projets" as Vue, rubrique: (e.genre === "projet" ? "projets" : "citations") as RubriquePlus, icone: (e.genre === "projet" ? "star" : "format_quote") as NomIcone })),
     ],
     [etoiles],
@@ -203,7 +228,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         <button type="button" className="c-sh-nom" onClick={() => aller("accueil")}>
           <Logo className="c-sh-logo" />
           <span>Franck J.H.</span>
-          <b>{vue === "accueil" ? "Christen" : t(NOMS[vue])}</b>
+          <b key={vue} className="c-sh-titre">{vue === "accueil" ? "Christen" : t(NOMS[vue])}</b>
         </button>
         <button type="button" className="c-sh-ic" aria-label={t("Rechercher")} onClick={() => setCherche(true)}>
           <Icone nom="search" />
@@ -699,6 +724,59 @@ function Album() {
 
 /* ============================== PROJETS ============================== */
 
+/** Un texte qui se « décode » : des signes aléatoires qui se fixent un à un. */
+const SIGNES = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/%&";
+function Decode({ texte, duree = 600 }: { texte: string; duree?: number }) {
+  const [vu, setVu] = useState(texte);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const debut = performance.now();
+    const pas = (n: number) => {
+      const p = Math.min(1, (n - debut) / duree);
+      const fixe = Math.floor(p * texte.length);
+      setVu(texte.slice(0, fixe) + texte.slice(fixe).replace(/[^\s]/g, () => SIGNES[Math.floor(Math.random() * SIGNES.length)]!));
+      if (p < 1) raf = requestAnimationFrame(pas);
+    };
+    raf = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(raf);
+  }, [texte, duree]);
+  return <>{vu}</>;
+}
+
+/** Un nombre qui compte jusqu'à sa valeur. */
+function Compteur({ valeur, delai = 0 }: { valeur: number; delai?: number }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const id = window.setTimeout(() => {
+      const debut = performance.now();
+      const pas = (x: number) => {
+        const p = Math.min(1, (x - debut) / 900);
+        setN(Math.round(valeur * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) raf = requestAnimationFrame(pas);
+      };
+      raf = requestAnimationFrame(pas);
+    }, delai);
+    return () => {
+      window.clearTimeout(id);
+      cancelAnimationFrame(raf);
+    };
+  }, [valeur, delai]);
+  return <>{deux(n)}</>;
+}
+
+const OUVERTURE = EVENEMENTS[0].fin;
+const AUBE = EVENEMENTS[1];
+function decompte(t: number | null, cible: number) {
+  const r = Math.max(0, t == null ? 0 : cible - t) / 1000;
+  return { j: r / 86400, h: (r % 86400) / 3600, m: (r % 3600) / 60, s: r % 60, fini: t != null && t >= cible };
+}
+const compteTexte = (t: number | null, cible: number) => {
+  const c = decompte(t, cible);
+  return c.fini ? "Terminé" : `${deux(c.j)}j ${deux(c.h)}h ${deux(c.m)}m ${deux(c.s)}s`;
+};
+
 function Projets({ citations, projets, charge, rubrique, setRubrique }: { citations: Etoile[]; projets: Etoile[]; charge: boolean; rubrique: RubriquePlus | null; setRubrique: (r: RubriquePlus | null) => void }) {
   const t = useTraduire();
   const maintenant = useMaintenant();
@@ -706,13 +784,7 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
   const actif = EVENEMENTS.find((e) => n < e.fin) ?? null;
   const reste = actif ? Math.max(0, (n < actif.debut ? actif.debut : actif.fin) - n) / 1000 : 0;
   const avance = actif ? Math.min(1, Math.max(0, (n - actif.debut) / (actif.fin - actif.debut))) : 1;
-  const jour = (ms: number, annee = true) => new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short", ...(annee ? { year: "numeric" } : {}), timeZone: "Europe/Paris" });
-  const statut = (e: (typeof EVENEMENTS)[number]) => (n >= e.fin ? ["Terminé", "v"] : n >= e.debut ? ["En cours", "o"] : ["À venir", ""]);
-  const liste = rubrique === "citations" ? citations : rubrique === "projets" ? projets : [];
-  useEffect(() => {
-    if (rubrique && rubrique !== "evenements") window.setTimeout(() => document.getElementById("c-liste")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
-    if (rubrique === "evenements") window.setTimeout(() => document.getElementById("c-evenements")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
-  }, [rubrique]);
+  const jour = (ms: number) => new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Paris" });
   return (
     <section className="c-page c-haut">
       <div className="c-pad">
@@ -744,7 +816,7 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
                 [reste % 60, "sec"],
               ].map(([v, l]) => (
                 <div key={l as string}>
-                  <b>{maintenant ? deux(v as number) : "--"}</b>
+                  <b key={maintenant ? deux(v as number) : "-"}>{maintenant ? deux(v as number) : "--"}</b>
                   <small>{t(l as string)}</small>
                 </div>
               ))}
@@ -758,65 +830,249 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
           </div>
         ) : null}
 
-        <div className="c-grid3">
-          {(
-            [
-              ["citations", citations.length, "Citations"],
-              ["projets", projets.length, "Projets"],
-              ["evenements", EVENEMENTS.length, "Événements"],
-            ] as [RubriquePlus, number, string][]
-          ).map(([r, nb, nom]) => (
-            <button key={r} type="button" className={`c-tile c-t3${rubrique === r ? " on" : ""}`} onClick={() => setRubrique(rubrique === r ? null : r)}>
-              <b>{charge && r !== "evenements" ? "–" : nb}</b>
-              <span>{t(nom)}</span>
-              <Icone nom="arrow_forward" />
-            </button>
-          ))}
-        </div>
-
-        {rubrique === "citations" || rubrique === "projets" ? (
-          <div id="c-liste" className="c-liste">
-            <p className="c-lab c-titre-sec">{t(rubrique === "citations" ? "Citations" : "Projets")}</p>
-            {charge ? <p className="c-rien">{t("Chargement…")}</p> : null}
-            {!charge && !liste.length ? <p className="c-rien">{t("Rien pour l’instant.")}</p> : null}
-            {liste.map((e, k) => (
-              <article key={e.id} className="c-tile c-item">
-                <i>{deux(k + 1)}</i>
-                <div>
-                  {e.titre ? <b>{e.titre}</b> : null}
-                  {e.texte ? <p>{rubrique === "citations" ? `« ${e.texte} »` : e.texte}</p> : null}
-                  <small>
-                    {e.auteur || "Franck J.H. Christen"}
-                    {e.date ? ` · ${e.date}` : ""}
-                  </small>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : null}
-
-        <p className="c-lab c-titre-sec" id="c-evenements">
-          {t("Événements")}
-        </p>
-        <div className="c-table" role="table">
-          <p className="th" role="row">
-            <span>{t("Nom")}</span>
-            <span>{t("Statut")}</span>
-            <span>{t("Fin")}</span>
-          </p>
-          {EVENEMENTS.map((e) => {
-            const [s, c] = statut(e);
-            return (
-              <p key={e.id} role="row">
-                <span>{e.nom}</span>
-                <span className={`c-tag ${c}`}>{t(s!)}</span>
-                <span>{jour(e.fin, false)}</span>
-              </p>
-            );
-          })}
-        </div>
+        <Tuiles t={maintenant} citations={citations} projets={projets} charge={charge} sel={rubrique} setSel={setRubrique} />
       </div>
     </section>
   );
 }
 
+/** Les trois tuiles : elles se retournent toutes seules ; touchée, une tuile s'agrandit et s'ouvre. */
+function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | null; citations: Etoile[]; projets: Etoile[]; charge: boolean; sel: RubriquePlus | null; setSel: (r: RubriquePlus | null) => void }) {
+  const tr = useTraduire();
+  const [face, setFace] = useState(0);
+  const boite = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const id = window.setInterval(() => setFace((f) => f + 1), 5000);
+    return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => {
+    if (sel) window.setTimeout(() => boite.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  }, [sel]);
+  const finis = t == null ? 0 : EVENEMENTS.filter((e) => t >= e.fin).length + 1;
+  const etat = (r: RubriquePlus) => (sel === r ? " grand" : sel ? " reduit" : "");
+  const dedans = (r: RubriquePlus) => (
+    <div className="c-pt-dedans">
+      <button type="button" className="c-x c-pt-fermer" aria-label={tr("Revenir aux tuiles")} onClick={() => setSel(null)}>
+        <Icone nom="close" />
+      </button>
+      <Interieur t={t} rubrique={r} citations={citations} projets={projets} />
+    </div>
+  );
+  const tuile = (r: RubriquePlus, k: number, contenu: ReactNode, aire: string) => (
+    <div className={`c-pt c-pt-${r}${etat(r)}${face % 3 === k + 1 && !sel && r !== "evenements" ? " retourne" : ""}`} style={{ gridArea: aire, "--k": k } as CSSProperties}>
+      <i className="c-pt-fond" aria-hidden="true" />
+      {sel === r ? (
+        dedans(r)
+      ) : (
+        <button type="button" className="c-pt-btn" onClick={() => setSel(r)} aria-label={tr(r === "citations" ? "Citations" : r === "projets" ? "Projets" : "Événements")}>
+          {contenu}
+        </button>
+      )}
+    </div>
+  );
+  return (
+    <div className="c-tuiles" ref={boite}>
+      <p className="c-lab c-titre-sec">{"// "}{tr("Sélection de mission")}</p>
+      {charge ? <div className="c-chargement" aria-label={tr("Chargement…")} /> : null}
+      <div className={`c-pts sel-${sel ?? "aucun"}`}>
+        {tuile(
+          "citations",
+          0,
+          <div className="c-pt-int">
+            <div className="c-pt-face">
+              <small>{"// "}{tr("Interceptions")}</small>
+              <span className="c-pt-n">
+                <Compteur valeur={citations.length} delai={200} />
+              </span>
+              <b>{tr("Citations")}</b>
+            </div>
+            <div className="c-pt-face dos">
+              <small>{"// "}{tr("Dernière")}</small>
+              <q>{citations[0]?.texte ?? "—"}</q>
+            </div>
+          </div>,
+          "a",
+        )}
+        {tuile(
+          "projets",
+          1,
+          <div className="c-pt-int">
+            <div className="c-pt-face">
+              <small>{"// "}{tr("Missions")}</small>
+              <span className="c-pt-n">
+                <Compteur valeur={projets.length} delai={300} />
+              </span>
+              <b>{tr("Projets")}</b>
+            </div>
+            <div className="c-pt-face dos">
+              <small>{"// "}{tr("Dernier")}</small>
+              <q>{projets[0] ? projets[0].titre || projets[0].texte : "—"}</q>
+            </div>
+          </div>,
+          "b",
+        )}
+        {tuile(
+          "evenements",
+          2,
+          <>
+            <small>{"// "}{tr("Opérations")}</small>
+            <span className="c-pt-ligne">
+              <span className="c-pt-n">
+                <Compteur valeur={finis} delai={400} />
+              </span>
+              <b>{tr("Événements")}</b>
+            </span>
+            <em>
+              {AUBE.nom} · {compteTexte(t, t != null && t >= AUBE.debut ? AUBE.fin : AUBE.debut)}
+            </em>
+          </>,
+          "c",
+        )}
+      </div>
+    </div>
+  );
+}
+
+type Element = { id: string; titre: string; texte: string; date?: string; auteur?: string; medias?: Media[]; coeurs?: number; compte?: { cible: number; avant: string }; hanck?: boolean; dossiers?: string[] };
+
+function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubrique: RubriquePlus; citations: Etoile[]; projets: Etoile[] }) {
+  const tr = useTraduire();
+  const [sel, setSel] = useState(0);
+  const [ouvert, setOuvert] = useState<number | null>(null);
+  const elements: Element[] =
+    rubrique === "citations"
+      ? citations.map((c) => ({ id: c.id, titre: c.texte, texte: c.texte, date: c.date, auteur: c.auteur, medias: c.medias, coeurs: c.coeurs }))
+      : rubrique === "projets"
+        ? projets.map((p) => ({ id: p.id, titre: p.titre || p.texte, texte: p.texte, date: p.date, medias: p.medias, coeurs: p.coeurs }))
+        : [
+            { id: "endu", titre: "Endurreisen", texte: "Le compte à rebours de l’ouverture des projets.", date: "01.12.2026", compte: { cible: OUVERTURE, avant: "Ouverture dans" } },
+            {
+              id: "aube",
+              titre: "L’Aube",
+              texte: "Six mois, du 3 décembre 2026 au 3 juin 2027.",
+              date: "03.12.2026 → 03.06.2027",
+              compte: t != null && t >= AUBE.debut ? { cible: AUBE.fin, avant: "Fin dans" } : { cible: AUBE.debut, avant: "Début dans" },
+            },
+            {
+              id: "aakanos",
+              titre: "AakanOS",
+              texte:
+                "Du 24 au 28 novembre 2026, un téléphone entier a vécu caché dans ce site. Il avait son propre système, son réseau, ses habitants, ses secrets… et un code pour l’allumer, dissimulé quelque part sous vos yeux. Ceux qui l’ont trouvé savent ce qu’il y avait dedans. Les autres ne le sauront jamais : il a été effacé, et il ne reviendra pas.",
+              date: "24.11 → 28.11.2026",
+              hanck: true,
+              dossiers: ["Mises à jour", "Version du site · Odyssée 0.2", "Easter egg"],
+            },
+          ];
+  const titre = rubrique === "citations" ? "Citations" : rubrique === "projets" ? "Projets" : "Événements";
+  const icone: NomIcone = rubrique === "citations" ? "format_quote" : rubrique === "projets" ? "star" : "schedule";
+  const actif = ouvert ?? sel;
+  const e = elements[actif];
+  return (
+    <div className="c-int-page">
+      <small className="c-lab">{`// ${deux(elements.length)} ${tr(rubrique === "citations" ? "Interceptions" : rubrique === "projets" ? "Missions" : "Opérations")}`}</small>
+      <h2 className="c-int-titre">
+        <Decode texte={tr(titre)} duree={500} />
+      </h2>
+      <div className="c-int-liste">
+        {elements.length === 0 ? <p className="c-rien">{tr("Aucun élément pour l’instant.")}</p> : null}
+        {elements.map((x, k) => (
+          <button
+            key={x.id}
+            type="button"
+            className={`c-l${actif === k ? " sel" : ""}${ouvert !== null && ouvert !== k ? " estompe" : ""}`}
+            style={{ "--k": k } as CSSProperties}
+            onMouseEnter={() => ouvert === null && setSel(k)}
+            onClick={() => {
+              setSel(k);
+              setOuvert(ouvert === k ? null : k);
+            }}
+          >
+            <i>{deux(k + 1)}</i>
+            <span className="c-l-ic">
+              <Icone nom={icone} />
+            </span>
+            <span className="c-l-nom">{x.titre.length > 60 ? `${x.titre.slice(0, 58)}…` : tr(x.titre)}</span>
+            {x.date ? <em>{x.date.slice(0, 10)}</em> : null}
+          </button>
+        ))}
+      </div>
+      {e ? (
+        <div className="c-detail" key={`${e.id}-${ouvert === null ? "a" : "o"}`}>
+          <i className="c-trait" aria-hidden="true" />
+          <small className="c-lab">{`// ${deux(actif + 1)} · ${tr(titre)}`}</small>
+          {rubrique === "citations" ? (
+            <blockquote className="c-cit">« {e.texte} »</blockquote>
+          ) : (
+            <h3>
+              <Decode texte={tr(e.titre)} duree={500} />
+            </h3>
+          )}
+          {e.dossiers ? (
+            <div className="c-dossiers">
+              {e.dossiers.map((d) => (
+                <span key={d}>
+                  <Icone nom="folder" /> {tr(d)}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          {e.hanck ? (
+            <div className="c-hanck">
+              <HanckTerrain />
+            </div>
+          ) : null}
+          {e.medias?.length ? (
+            <div className="c-medias">
+              {e.medias.slice(0, 4).map((m) =>
+                m.kind === "photo" ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={m.id} src={`/api/media/${m.id}`} alt="" />
+                ) : m.kind === "video" ? (
+                  <video key={m.id} src={`/api/media/${m.id}`} controls playsInline />
+                ) : m.kind === "audio" ? (
+                  <audio key={m.id} src={`/api/media/${m.id}`} controls />
+                ) : (
+                  <a key={m.id} href={`/api/media/${m.id}`} className="c-fichier">
+                    <Icone nom="edit" /> {m.nom}
+                  </a>
+                ),
+              )}
+            </div>
+          ) : null}
+          {rubrique !== "citations" && e.texte && e.texte !== e.titre ? <p className="c-txt">{tr(e.texte)}</p> : null}
+          {e.compte ? (
+            <p className="c-compte">
+              {tr(e.compte.avant)} <b>{compteTexte(t, e.compte.cible)}</b>
+            </p>
+          ) : null}
+          <div className="c-meta">
+            {e.auteur ? (
+              <span>
+                <small>{tr("Auteur")}</small>
+                {e.auteur}
+              </span>
+            ) : null}
+            {e.date ? (
+              <span>
+                <small>{tr("Date")}</small>
+                {e.date}
+              </span>
+            ) : null}
+            {e.medias?.length ? (
+              <span>
+                <small>{tr("Médias")}</small>
+                {e.medias.length}
+              </span>
+            ) : null}
+            {typeof e.coeurs === "number" ? (
+              <span>
+                <small>♥</small>
+                {e.coeurs}
+              </span>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
