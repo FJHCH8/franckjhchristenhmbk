@@ -6,7 +6,7 @@
  * repères en petites capitales espacées (Inter), filets d'or, boutons fantômes. Teodor n'apparaît pas ici :
  * il est réservé à la maintenance, à la page 404 et aux pages d'erreur.
  */
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, Inter, Source_Serif_4 } from "next/font/google";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
@@ -19,7 +19,12 @@ import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
 import "./c34.css";
 import "./c34-parametres.css";
 
-const geist = Inter({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "500", "600"], variable: "--c-sans" });
+const geist = Inter({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "500", "600", "700"], variable: "--c-sans" });
+// polices des styles proposés (?style=sobre | classique | moderne)
+const serifClassique = Source_Serif_4({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--c-classique" });
+const sansModerne = DM_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--c-moderne" });
+const STYLES = ["sobre", "classique", "moderne"] as const;
+type Style = (typeof STYLES)[number];
 const geistMono = Cormorant_Garamond({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--c-serif" });
 
 type Vue = VuePlus;
@@ -142,6 +147,16 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   }, []);
 
   const [rubrique, setRubrique] = useState<RubriquePlus | null>(null);
+  // le style à l'essai : ?style=sobre | classique | moderne (sobre par défaut)
+  const [style, setStyle] = useState<Style>("sobre");
+  useEffect(() => {
+    const s = new URLSearchParams(window.location.search).get("style");
+    if (s && (STYLES as readonly string[]).includes(s)) setStyle(s as Style);
+  }, []);
+  useEffect(() => {
+    const h = document.documentElement;
+    STYLES.forEach((x) => h.classList.toggle(`st-${x}`, x === style));
+  }, [style]);
 
   useEffect(() => {
     let vivant = true;
@@ -192,7 +207,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   // les Paramètres (ouverts hors de la page) prennent aussi le style et les polices
   useEffect(() => {
     const h = document.documentElement;
-    const cl = ["c34-actif", geist.variable, geistMono.variable];
+    const cl = ["c34-actif", geist.variable, geistMono.variable, serifClassique.variable, sansModerne.variable];
     h.classList.add(...cl);
     return () => h.classList.remove(...cl);
   }, []);
@@ -289,7 +304,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   );
 
   return (
-    <div ref={racine} className={`c34 ${geist.variable} ${geistMono.variable}`}>
+    <div ref={racine} className={`c34 st-${style} ${geist.variable} ${geistMono.variable} ${serifClassique.variable} ${sansModerne.variable}`}>
       <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : ""}`}>
         <button type="button" className="c-sh-nom" onClick={() => aller("accueil")} aria-label="Franck J.H. Christen">
           <Logo className="c-sh-logo" />
@@ -864,48 +879,6 @@ function Album() {
 
 /* ============================== PROJETS ============================== */
 
-/** Un texte qui se « décode » : des signes aléatoires qui se fixent un à un. */
-const SIGNES = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/%&";
-function Decode({ texte, duree = 600 }: { texte: string; duree?: number }) {
-  const [vu, setVu] = useState(texte);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let raf = 0;
-    const debut = performance.now();
-    const pas = (n: number) => {
-      const p = Math.min(1, (n - debut) / duree);
-      const fixe = Math.floor(p * texte.length);
-      setVu(texte.slice(0, fixe) + texte.slice(fixe).replace(/[^\s]/g, () => SIGNES[Math.floor(Math.random() * SIGNES.length)]!));
-      if (p < 1) raf = requestAnimationFrame(pas);
-    };
-    raf = requestAnimationFrame(pas);
-    return () => cancelAnimationFrame(raf);
-  }, [texte, duree]);
-  return <>{vu}</>;
-}
-
-/** Un nombre qui compte jusqu'à sa valeur. */
-function Compteur({ valeur, delai = 0 }: { valeur: number; delai?: number }) {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    let raf = 0;
-    const id = window.setTimeout(() => {
-      const debut = performance.now();
-      const pas = (x: number) => {
-        const p = Math.min(1, (x - debut) / 900);
-        setN(Math.round(valeur * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) raf = requestAnimationFrame(pas);
-      };
-      raf = requestAnimationFrame(pas);
-    }, delai);
-    return () => {
-      window.clearTimeout(id);
-      cancelAnimationFrame(raf);
-    };
-  }, [valeur, delai]);
-  return <>{deux(n)}</>;
-}
-
 const OUVERTURE = EVENEMENTS[0].fin;
 const AUBE = EVENEMENTS[1];
 function decompte(t: number | null, cible: number) {
@@ -966,15 +939,10 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
   );
 }
 
-/** Les trois tuiles : elles se retournent toutes seules ; touchée, une tuile s'agrandit et s'ouvre. */
+/** Les trois tuiles : touchée, une tuile s'agrandit et s'ouvre. */
 function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | null; citations: Etoile[]; projets: Etoile[]; charge: boolean; sel: RubriquePlus | null; setSel: (r: RubriquePlus | null) => void }) {
   const tr = useTraduire();
-  const [face, setFace] = useState(0);
   const boite = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const id = window.setInterval(() => setFace((f) => f + 1), 5000);
-    return () => window.clearInterval(id);
-  }, []);
   useEffect(() => {
     if (sel) window.setTimeout(() => boite.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   }, [sel]);
@@ -989,7 +957,7 @@ function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | nu
     </div>
   );
   const tuile = (r: RubriquePlus, k: number, contenu: ReactNode, aire: string) => (
-    <div className={`c-pt c-pt-${r}${etat(r)}${face % 3 === k + 1 && !sel && r !== "evenements" ? " retourne" : ""}`} style={{ gridArea: aire, "--k": k } as CSSProperties}>
+    <div className={`c-pt c-pt-${r}${etat(r)}`} style={{ gridArea: aire, "--k": k } as CSSProperties}>
       <i className="c-pt-fond" aria-hidden="true" />
       {sel === r ? (
         dedans(r)
@@ -1012,7 +980,7 @@ function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | nu
             <div className="c-pt-face">
               <small>{tr("Interceptions")}</small>
               <span className="c-pt-n">
-                <Compteur valeur={citations.length} delai={200} />
+                {deux(citations.length)}
               </span>
               <b>{tr("Citations")}</b>
             </div>
@@ -1030,7 +998,7 @@ function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | nu
             <div className="c-pt-face">
               <small>{tr("Missions")}</small>
               <span className="c-pt-n">
-                <Compteur valeur={projets.length} delai={300} />
+                {deux(projets.length)}
               </span>
               <b>{tr("Projets")}</b>
             </div>
@@ -1048,7 +1016,7 @@ function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | nu
             <small>{tr("Opérations")}</small>
             <span className="c-pt-ligne">
               <span className="c-pt-n">
-                <Compteur valeur={finis} delai={400} />
+                {deux(finis)}
               </span>
               <b>{tr("Événements")}</b>
             </span>
@@ -1101,7 +1069,7 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
     <div className="c-int-page">
       <small className="c-lab">{`${deux(elements.length)} — ${tr(rubrique === "citations" ? "Interceptions" : rubrique === "projets" ? "Missions" : "Opérations")}`}</small>
       <h2 className="c-int-titre">
-        <Decode texte={tr(titre)} duree={500} />
+        {tr(titre)}
       </h2>
       <div className="c-int-liste">
         {elements.length === 0 ? <p className="c-rien">{tr("Aucun élément pour l’instant.")}</p> : null}
@@ -1134,7 +1102,7 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
             <blockquote className="c-cit">« {e.texte} »</blockquote>
           ) : (
             <h3>
-              <Decode texte={tr(e.titre)} duree={500} />
+              {tr(e.titre)}
             </h3>
           )}
           {e.dossiers ? (

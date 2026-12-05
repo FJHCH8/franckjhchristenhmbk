@@ -675,3 +675,79 @@ html.c34-actif { --c-mono: var(--c-sans); }
 /* Cormorant a des chiffres « elzéviriens » par défaut (le raccourci « font » les remet) : chiffres alignés partout */
 .c34 *, html.c34-actif .ptac * { font-variant-numeric: lining-nums; }
 .c-chif b, .c-pt-n { font-variant-numeric: lining-nums tabular-nums; }
+
+/* ====================================================================== */
+/* Animations sobres (tous les styles) : de simples fondus, rien qui saute, */
+/* zoome, tourne ou glisse.                                                 */
+/* ====================================================================== */
+.c34 .x-hero-fond img, .c34 .x-hero-fond video { animation: none; }
+@supports (animation-timeline: view()) { .c34 .x-hero-fond { animation: none; } }
+.c34 .x-hero-t > * { animation: x-fondu .6s ease both !important; }
+.c34 :is(.c-menu-liste > *, .x-ev, .x-avenir > .x-h, .c-rech-liste > button, .c-rech-res > .x-h, .c-tags .c-tag, .c-pt, .c-l, .c-ap > *, .c-dossiers span, .c-pt-dedans, .c-transcription, .c-voir img, .c-voir .c-lab, .c-et, .c-et i, .c-indice, .c-chif b, .c-rech-eff) { animation: none !important; }
+.c34 :is(.c-menu, .c-rech-fond, .c-ap, .c-detail, .c-voir) { animation: x-fondu .2s ease both; }
+.c34 :is(.c-menu.ferme, .c-rech-fond.ferme) { animation: x-fondu-out .15s ease forwards; }
+.c34 .c-rev { transform: none; }
+.c34 .c-rev.vu { transition: opacity .5s ease; }
+.c34 .c-ciel-traits .fond { animation-duration: 1s; }
+.c34 .c-ciel-traits .lueur, .c34 .c-et.ici::after { display: none; }
+.c34 :is(.c-menu-liste > *:hover svg, .x-ev:hover svg, .x-bouton:hover svg, .c-bt:hover svg, .c-rech-liste > button.sel > svg:last-child, .c-rech-liste > button.sel .txt b, .c-l:hover .c-l-nom, .c-l.sel .c-l-nom, .x-ev:hover img, .c-rech-liste > button.sel .ic, .c-audio:hover .c-audio-img, .c-t2:hover img, .c-x:hover, .c-sh-nom:hover .c-sh-logo, .c-sh-param .param-ouvrir:hover svg, .c-rech-loupe:hover svg, .c-et.nav:hover i, .c-lien:hover svg) { transform: none !important; }
+.c34 .c-pt:not(.grand):not(.reduit):hover::before { transform: none; }
+.c34 :is(.x-bouton, .c-bt, .c-play)::before { transition: transform .25s ease; }
+.c34 .c-pts { transition-duration: .35s; }
+.c34 :is(.x-bouton, .c-bt, .c-play, .c-x):active { transform: none; }
+/* repères : moins espacés, plus lisibles */
+.c34 :is(.x-date, .c-lab, .x-h) { font-size: 12px; font-weight: 500; letter-spacing: .1em; }
+.c34 :is(.c-tag, .c-tabs button, .c-pt small, .x-ev small, .c-rech-liste .txt small, .c-pied, .c-meta small, .c-prog button) { letter-spacing: .08em; }
+.c34 :is(.x-bouton, .c-bt) { font-size: 13px; letter-spacing: .1em; }
+html.c34-actif .ptac :is(.tq, .p2-panneau, .p2-panneau > *, .ptac-titre small, .ptac-titre h2) { animation: none !important; }
+
+/* ====================================================================== */
+/* Trois styles à l'essai : /test?style=sobre (défaut), classique, moderne */
+/* ====================================================================== */
+/* Sobre : Inter partout, blanc et gris, aucune couleur */
+html.st-sobre, .c34.st-sobre { --c-serif: var(--c-sans); }
+.c34.st-sobre { --or: #a3a3a3; --or-clair: #ffffff; --rouge: #5c5c5c; --fg: #f5f5f5; --mut: #a3a3a3; --mut2: #737373; }
+.st-sobre .x-titre { font-weight: 600; font-size: clamp(42px, 11.5vw, 84px); line-height: 1.02; letter-spacing: -.035em; }
+.st-sobre .x-titre-s { font-size: clamp(36px, 9vw, 60px); }
+.st-sobre :is(.c-sec, .c-int-titre, .c-detail h3, .c-ap-h b, .c-pt b, .c-t2 b, .x-ev b, .c-audio-txt b, .c-l-nom, .c-rech-liste .txt b, .c-menu-liste > *, .c-compte b) { font-weight: 600; letter-spacing: -.02em; }
+.st-sobre .c-menu-liste > * { font-size: 28px; }
+.st-sobre .c-sec { font-size: 24px; }
+.st-sobre .c-int-titre { font-size: 34px; }
+.st-sobre :is(.c-chif b, .c-pt-n) { font-weight: 600; letter-spacing: -.03em; }
+.st-sobre :is(em, .c-menu-liste .on, .c-txt.q, .c-q, .c-audio-desc, .c-cit, .c-pt-face q) { font-style: normal; }
+.st-sobre :is(.c-txt.q, .c-audio-desc, .c-cit, .c-q) { font-weight: 500; font-size: 20px; line-height: 1.5; }
+.st-sobre .x-marque { font: 700 16px var(--c-sans); letter-spacing: .22em; }
+.st-sobre .x-date::before { background: #555; }
+
+/* Classique : titres en Source Serif, droits et calmes ; un or très discret */
+html.st-classique, .c34.st-classique { --c-serif: var(--c-classique); }
+.c34.st-classique { --or: #a8946b; --or-clair: #d6c59c; --rouge: #a8946b; }
+.st-classique .x-titre { font-weight: 500; font-size: clamp(42px, 11.5vw, 80px); line-height: 1.04; letter-spacing: -.02em; }
+.st-classique .x-titre-s { font-size: clamp(36px, 9vw, 58px); }
+.st-classique :is(.x-titre em, .c-menu-liste .on) { font-style: normal; }
+.st-classique .c-menu-liste > * { font-size: 28px; }
+.st-classique .c-sec { font-size: 26px; }
+.st-classique .c-int-titre { font-size: 36px; }
+.st-classique :is(.c-txt.q, .c-audio-desc, .c-cit, .c-q, .c-pt-face q) { font-size: 20px; line-height: 1.45; }
+.st-classique .x-marque { font: 600 19px var(--c-classique), Georgia, serif; letter-spacing: .14em; }
+
+/* Moderne : DM Sans partout, titres gras serrés, un bleu pour seule couleur */
+html.st-moderne, .c34.st-moderne { --c-serif: var(--c-moderne); --c-sans: var(--c-moderne); }
+.c34.st-moderne { --or: #6f9bff; --or-clair: #9dbcff; --rouge: #5b8cff; --fg: #f5f7fa; }
+.st-moderne .x-titre { font-weight: 700; font-size: clamp(42px, 11.5vw, 84px); line-height: 1; letter-spacing: -.04em; }
+.st-moderne .x-titre-s { font-size: clamp(36px, 9vw, 60px); }
+.st-moderne :is(.c-sec, .c-int-titre, .c-detail h3, .c-ap-h b, .c-pt b, .c-t2 b, .x-ev b, .c-audio-txt b, .c-l-nom, .c-rech-liste .txt b, .c-menu-liste > *, .c-compte b) { font-weight: 600; letter-spacing: -.025em; }
+.st-moderne .c-menu-liste > * { font-size: 28px; }
+.st-moderne .c-sec { font-size: 24px; }
+.st-moderne .c-int-titre { font-size: 34px; }
+.st-moderne :is(.c-chif b, .c-pt-n) { font-weight: 700; letter-spacing: -.04em; }
+.st-moderne :is(em, .c-menu-liste .on, .c-txt.q, .c-q, .c-audio-desc, .c-cit, .c-pt-face q) { font-style: normal; }
+.st-moderne :is(.c-txt.q, .c-audio-desc, .c-cit, .c-q) { font-weight: 500; font-size: 20px; line-height: 1.5; }
+.st-moderne .c-txt { font-weight: 400; }
+.st-moderne .x-marque { font: 700 17px var(--c-moderne); letter-spacing: .16em; }
+@media (min-width: 900px) {
+  .c34:is(.st-sobre, .st-classique, .st-moderne) .x-titre { font-size: 92px; }
+  .c34:is(.st-sobre, .st-classique, .st-moderne) .x-titre-s { font-size: 64px; }
+}
+/* compte à rebours : 4 colonnes, les chiffres ne doivent pas se toucher */
+.c34:is(.st-sobre, .st-classique, .st-moderne) .c-chif b { font-size: clamp(28px, 8.5vw, 40px); }
