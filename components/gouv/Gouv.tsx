@@ -47,6 +47,8 @@ export function Gouv() {
   const [actif, setActif] = useState(PILIERS[0].id);
   const [ouverts, setOuverts] = useState<Set<string>>(() => new Set([`${PILIERS[0].id}/${PILIERS[0].chapitres[0].id}`]));
   const [saisie, setSaisie] = useState("");
+  // pendant une recherche, tout est ouvert : on garde ici ceux qu'on referme à la main
+  const [fermes, setFermes] = useState<Set<string>>(() => new Set());
   const barre = useRef<HTMLDivElement>(null);
   const puces = useRef<HTMLDivElement>(null);
   const q = plat(saisie.trim());
@@ -57,8 +59,7 @@ export function Gouv() {
     const maj = () => {
       raf = 0;
       const y = window.scrollY;
-      const fin = document.getElementById("teodor")?.getBoundingClientRect().top ?? 1e9;
-      setPlein(y > window.innerHeight * 0.82 && fin > 60);
+      setPlein(y > window.innerHeight * 0.82);
       const max = document.documentElement.scrollHeight - window.innerHeight;
       barre.current?.style.setProperty("--p", String(max > 0 ? Math.min(1, y / max) : 0));
     };
@@ -128,7 +129,7 @@ export function Gouv() {
   const nbTrouves = resultats.reduce((s, p) => s + p.chapitres.reduce((a, c) => a + c.mesures.length, 0), 0);
 
   const bascule = (cle: string) =>
-    setOuverts((o) => {
+    (q ? setFermes : setOuverts)((o) => {
       const n = new Set(o);
       if (n.has(cle)) n.delete(cle);
       else n.add(cle);
@@ -249,7 +250,11 @@ export function Gouv() {
               <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
               <path d="M15.5 15.5 L21 21" stroke="currentColor" strokeWidth="1.5" />
             </svg>
-            <input type="search" value={saisie} onChange={(e) => setSaisie(e.target.value)} placeholder="Rechercher une mesure : école, retraite, espace…" aria-label="Rechercher une mesure" />
+            <input type="search" value={saisie} onChange={(e) => (setSaisie(e.target.value), setFermes(new Set()))}
+              onKeyDown={(e) => e.key === "Escape" && setSaisie("")}
+              enterKeyHint="search"
+              autoComplete="off"
+              spellCheck={false} placeholder="Rechercher une mesure : école, retraite, espace…" aria-label="Rechercher une mesure" />
             {saisie ? (
               <button type="button" onClick={() => setSaisie("")} aria-label="Effacer">
                 ×
@@ -308,7 +313,7 @@ export function Gouv() {
                 <div className="g-chapitres">
                   {p.chapitres.map((c, ci) => {
                     const cle = `${p.id}/${c.id}`;
-                    const ouvert = !!q || ouverts.has(cle);
+                    const ouvert = q ? !fermes.has(cle) : ouverts.has(cle);
                     return (
                       <div key={c.id} className={`g-chap g-rev${ouvert ? " ouvert" : ""}`}>
                         <button type="button" className="g-chap-b" aria-expanded={ouvert} onClick={() => bascule(cle)}>
