@@ -1,4 +1,5 @@
-/* Odyssée 0.6 — une seule grammaire visuelle pour tout le site (pages /test).
+/* Odyssée 0.7 — la base (structure, mouvements) ; le style « riche » est appliqué par-dessus, en bas du fichier.
+   Ancienne description de la base, Odyssée 0.6 :
    Esprit « mission spatiale » :
    - noir pur, images plein écran qui plongent dans le noir ;
    - Barlow en capitales grasses pour les titres, Geist Mono en capitales pour les dates et repères ;
@@ -489,3 +490,188 @@
   .x-hero-t { padding-left: 60px; padding-right: 60px; }
   .x-titre { font-size: 96px; max-width: 900px; }
 }
+
+
+/* ====================================================================== */
+/* Odyssée 0.7 — le style riche                                            */
+/* Sérieux et luxueux : noir pur, texte ivoire, titres en Cormorant         */
+/* Garamond, repères en petites capitales espacées (Inter), filets d'or,    */
+/* un seul trait rouge, angles nets. Teodor n'apparaît pas sur ces pages.   */
+/* ====================================================================== */
+html.c34-actif { --c-mono: var(--c-sans); }
+.c34 {
+  --c-mono: var(--c-sans);
+  --serif: var(--c-serif), "Cormorant Garamond", Georgia, serif;
+  --fg: #f3eee4; --mut: #a7a29a; --mut2: #77736c;
+  --or: #b08f57; --or-clair: #d9bf8c; --rouge: #b3262f;
+  --ligne: rgba(255,255,255,.1); --ligne2: rgba(255,255,255,.06); --ligne-forte: rgba(255,255,255,.18);
+  --r: 0px; --gout: clamp(20px, 5vw, 32px);
+  font: 400 16px/1.65 var(--c-sans), system-ui, sans-serif; letter-spacing: 0; font-variant-numeric: lining-nums;
+}
+.c34 :focus-visible { outline-color: var(--or-clair); }
+.c34 ::selection { background: rgba(217,191,140,.3); }
+
+/* typographie */
+.x-date, .c-lab, .c-ov { font: 600 11px var(--c-sans); letter-spacing: .28em; text-transform: uppercase; }
+.x-date { display: flex; align-items: center; gap: 12px; color: var(--or-clair); }
+.x-date::before { content: ""; width: 22px; height: 1px; flex: none; background: var(--rouge); }
+.c-lab { color: var(--mut); }
+.x-titre { margin-top: 18px !important; font: 500 clamp(56px, 15vw, 112px)/.92 var(--serif); letter-spacing: -.015em; text-transform: none; color: var(--fg); }
+.x-titre em { font-style: italic; color: var(--or-clair); }
+.x-titre-s { font-size: clamp(48px, 12vw, 84px); }
+.x-h { padding-bottom: 16px; border-bottom-color: var(--ligne-forte); font: 600 11px var(--c-sans); letter-spacing: .3em; color: var(--or); }
+.c-txt { font: 300 18px/1.75 var(--c-sans); color: #e6e1d7; }
+.c-txt.q { font: italic 500 28px/1.3 var(--serif); color: var(--or-clair); }
+.c-q { font: italic 400 22px/1.35 var(--serif); color: #e6e1d7; }
+.c-rien { font: 600 11px var(--c-sans); letter-spacing: .24em; }
+.c-mini { font: 600 10px var(--c-sans); letter-spacing: .22em; }
+.c-legende { font-size: 15px; line-height: 1.7; }
+
+/* barre du haut */
+/* pas de flou ici : un filtre sur la barre enfermerait les résultats de recherche (position fixe) dans sa hauteur */
+.c34.defile .c-sh, .c-sh.menu-ouvert, .c-sh.cherche { background: rgba(0,0,0,.94); border-bottom-color: var(--ligne); }
+.x-marque { font: 600 23px var(--serif); letter-spacing: .14em; color: var(--fg); }
+.c-sh-logo { color: var(--or-clair); }
+.c-sh-ic:hover, .c-sh-param .param-ouvrir:hover { background: rgba(255,255,255,.06) !important; }
+.c-burger i { height: 1px; background: var(--fg); }
+
+/* recherche */
+.c-rech::after { background: var(--or-clair); }
+.c-rech input { font: 400 16px var(--c-sans); letter-spacing: .01em; text-transform: none; color: var(--fg); caret-color: var(--or-clair); }
+.c-rech input::placeholder { color: #6d6a64; }
+.c-rech-liste > button { border-bottom-color: var(--ligne); }
+.c-rech-liste .ic { filter: grayscale(.3) brightness(.85); }
+.c-rech-liste .txt b { font: 500 22px/1.2 var(--serif); }
+.c-rech-liste .txt small { font: 600 10px var(--c-sans); letter-spacing: .22em; color: var(--mut2); }
+.c-rech-liste mark { color: var(--fg); background: linear-gradient(transparent 62%, rgba(217,191,140,.38) 62%); box-shadow: none; }
+.c-rech-liste > button.sel > svg:last-child { color: var(--or-clair); }
+
+/* menu */
+.c-menu-liste > * { height: 72px; font: 500 36px var(--serif); letter-spacing: 0; text-transform: none; color: #d9d4ca; border-bottom: 1px solid var(--ligne2); }
+.c-menu-liste span::after { height: 1px; bottom: -2px; background: var(--or-clair); }
+.c-menu-liste > *:hover, .c-menu-liste .on { color: var(--fg); }
+.c-menu-liste .on { font-style: italic; color: var(--or-clair); }
+.c-menu-liste svg { width: 18px; margin-left: auto; color: var(--or); }
+.x-ev, .c-l { border-bottom-color: var(--ligne); }
+.x-ev b { font: 500 23px/1.15 var(--serif); }
+.x-ev small { font: 600 10px var(--c-sans); letter-spacing: .2em; color: var(--mut); }
+.x-ev:hover svg { color: var(--or-clair); }
+
+/* héros */
+.x-hero-fond img, .x-hero-fond video { filter: grayscale(.25) contrast(1.04) brightness(.8); }
+.x-hero-fond::after { background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 40%, rgba(0,0,0,.66) 72%, #000 100%); }
+
+/* boutons fantômes : filet ivoire, ils se remplissent d'ivoire */
+.x-bouton, .c-bt { border: 1px solid rgba(243,238,228,.6); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; font: 500 11px var(--c-sans); letter-spacing: .26em; color: var(--fg); }
+.x-bouton { height: 56px; padding: 0 26px 0 30px; margin-top: 34px; }
+.x-bouton::before, .c-bt::before, .c-play::before { background: var(--fg); }
+.x-bouton:hover, .c-bt:hover { color: #000; border-color: var(--fg); }
+.x-bouton svg, .c-bt svg { width: 18px; height: 18px; }
+.c-sec-bt { border-color: var(--ligne-forte); }
+.c-x { border-color: var(--ligne-forte); }
+.c-x:hover { background: var(--fg); border-color: var(--fg); }
+.c-lien { font: 600 10px var(--c-sans); letter-spacing: .22em; color: var(--or-clair); }
+
+/* étiquettes et cases */
+.c-tag { padding: 8px 14px; border-color: var(--ligne-forte); font: 600 10px var(--c-sans); letter-spacing: .22em; color: #ddd8ce; }
+.c-tag.o { border-color: var(--or); color: var(--or-clair); }
+.c-tag:hover { background: var(--fg); border-color: var(--fg); color: #000; }
+.c-tile { background: transparent; border-color: var(--ligne); }
+.c34 button.c-tile:hover { border-color: var(--or); }
+
+/* accueil : la constellation, en or */
+.x-section { padding-top: 110px !important; }
+.c-ciel-carte { border-color: var(--ligne); }
+.c-fig, .c-coord, .c-et em { font: 600 9px var(--c-sans); letter-spacing: .2em; }
+.c-et em { font-style: normal; }
+.c-ciel-traits .fond { stroke: rgba(217,191,140,.32); }
+.c-ciel-traits .lueur { stroke: var(--or-clair); filter: drop-shadow(0 0 3px rgba(217,191,140,.9)); }
+.c-et i { background: var(--fg); }
+.c-et.nav i { box-shadow: 0 0 0 4px rgba(217,191,140,.08), 0 0 14px 2px rgba(217,191,140,.35); }
+.c-et.ici i { background: var(--or-clair); box-shadow: 0 0 0 5px rgba(217,191,140,.2), 0 0 24px 6px rgba(217,191,140,.5); }
+.c-et.ici::after { border-color: var(--or-clair); }
+.c-et.ici em { color: var(--or-clair); }
+.c-indice { border-color: var(--ligne-forte); font: 600 10px var(--c-sans); letter-spacing: .22em; }
+.c-ap { background: rgba(0,0,0,.92); border-color: var(--ligne-forte); }
+.c-ap-h small { font: 600 10px var(--c-sans); letter-spacing: .24em; color: var(--or); }
+.c-ap-h b { font: 500 34px/1 var(--serif); text-transform: none; letter-spacing: 0; }
+.c-ap-num { display: grid; place-items: center; width: 54px; height: 54px; flex: none; border: 1px solid var(--or); font: 500 26px var(--serif); color: var(--or-clair); }
+.c-sl p { border-bottom-color: var(--ligne2); }
+.c-sl i { font: 600 10px var(--c-sans); letter-spacing: .1em; color: var(--rouge); }
+
+/* Bienvenue */
+.c-t2 b { font: 500 26px var(--serif); letter-spacing: 0; text-transform: none; }
+.c-mini-ciel { color: var(--or-clair); }
+.c-audio { border-bottom-color: var(--ligne); }
+.c-play { border-color: rgba(243,238,228,.6) !important; background: transparent !important; color: var(--fg) !important; }
+.c-audio-txt b { font: 500 24px/1.2 var(--serif); }
+.c-pb { background: rgba(255,255,255,.12); }
+.c-pb i, .c-pb i::after { background: var(--or-clair); }
+.c-audio-desc { font: italic 400 20px/1.45 var(--serif); color: #ddd8ce; }
+.c-audio-bas small { font: 600 9px var(--c-sans); letter-spacing: .18em; }
+.c-transcription { border-top-color: var(--ligne); }
+.c-transcription p { font-weight: 300; color: #d6d1c7; }
+
+/* Qui suis-je */
+.c-tabs { border-bottom-color: var(--ligne); }
+.c-tabs button { font: 600 11px var(--c-sans); letter-spacing: .22em; color: #7c7871; }
+.c-tabs button.on { color: var(--fg); }
+.c-tabs-barre { height: 1px; background: var(--or-clair); }
+.c-champ { border: 0; border-bottom: 1px solid var(--ligne-forte); padding: 0 2px; }
+.c-champ:focus-within { border-color: var(--or-clair); color: var(--or-clair); }
+.c-champ input { font: 400 16px var(--c-sans); letter-spacing: .01em; text-transform: none; color: var(--fg); }
+.c-champ kbd { font: 600 10px var(--c-sans); border-color: var(--ligne-forte); }
+.c-prog button { font: 600 10px var(--c-sans); letter-spacing: .18em; }
+.c-prog button::before { background: var(--ligne-forte); }
+.c-prog button::after { background: var(--or-clair); }
+.c-prog .on, .c-prog .cur { color: var(--fg); }
+.c-vid-seg { border-color: rgba(243,238,228,.4); }
+.c-vid-seg::before { background: var(--fg); }
+.c-vid-seg button { font: 600 10px var(--c-sans); letter-spacing: .2em; }
+.c-son-bt { border-color: rgba(243,238,228,.4) !important; }
+.c-dur { font: 600 11px var(--c-sans); letter-spacing: .14em; }
+.c-sec { padding-bottom: 14px; border-bottom-color: var(--ligne); font: 500 34px/1.1 var(--serif); letter-spacing: 0; text-transform: none; }
+.c-sec i { font: 600 11px var(--c-sans); letter-spacing: .1em; color: var(--rouge); }
+.c-rapport mark { background: linear-gradient(transparent 60%, rgba(217,191,140,.4) 60%); color: inherit; padding: 0; }
+
+/* Projets */
+.c-chif b { font: 500 46px/1 var(--serif); letter-spacing: 0; color: var(--or-clair); }
+.c-chif small { font: 600 10px var(--c-sans); letter-spacing: .2em; }
+.c-pt { border-color: var(--ligne); }
+.c-pt:not(.grand):not(.reduit):hover, .c-pt.reduit:hover { border-color: var(--or); }
+.c-pt small { font: 600 10px var(--c-sans); letter-spacing: .22em; color: var(--or-clair); }
+.c-pt-n { font: 500 68px/1 var(--serif); letter-spacing: 0; color: var(--fg); }
+.c-pt-ligne .c-pt-n { font-size: 60px; }
+.c-pt b { font: 500 28px/1.1 var(--serif); letter-spacing: 0; text-transform: none; }
+.c-pt em { font: 600 10px var(--c-sans); letter-spacing: .18em; }
+.c-pt-face q { font: italic 400 22px/1.3 var(--serif); }
+.c-int-titre { font: 500 46px/1 var(--serif); letter-spacing: 0; text-transform: none; }
+.c-l { font-size: 16px; }
+.c-l > i, .c-l em { font: 600 10px var(--c-sans); letter-spacing: .12em; }
+.c-l > i { color: var(--rouge); }
+.c-l-nom { font: 500 21px/1.25 var(--serif); }
+.c-l::after { background: var(--or-clair); }
+.c-l.sel .c-l-ic, .c-l.sel > i { color: var(--or-clair); }
+.c-detail { border-color: var(--ligne-forte); background: rgba(0,0,0,.78); }
+.c-detail h3 { font: 500 32px/1.1 var(--serif); letter-spacing: 0; text-transform: none; }
+.c-cit { font: italic 400 25px/1.4 var(--serif); }
+.c-dossiers span { border-color: var(--ligne-forte); font: 600 10px var(--c-sans); letter-spacing: .16em; }
+.c-hanck { border-color: var(--ligne); }
+.c-compte { font: 600 11px var(--c-sans); letter-spacing: .18em; }
+.c-compte b { font: 500 20px var(--serif); letter-spacing: 0; color: var(--or-clair); }
+.c-meta { border-top-color: var(--ligne); }
+.c-meta small { font: 600 9px var(--c-sans); letter-spacing: .22em; color: var(--or); }
+.c-chargement { background-image: linear-gradient(90deg, transparent, var(--or-clair), transparent); }
+
+/* pied de page */
+.c-pied { margin-top: 110px; padding: 30px 0 10px; border-top-color: var(--ligne); font: 600 10px var(--c-sans); letter-spacing: .24em; color: var(--mut2); }
+.c-pied a:hover { color: var(--or-clair); }
+
+@media (min-width: 900px) {
+  .x-titre { font-size: 124px; }
+  .x-titre-s { font-size: 88px; }
+}
+
+/* Cormorant a des chiffres « elzéviriens » par défaut (le raccourci « font » les remet) : chiffres alignés partout */
+.c34 *, html.c34-actif .ptac * { font-variant-numeric: lining-nums; }
+.c-chif b, .c-pt-n { font-variant-numeric: lining-nums tabular-nums; }

@@ -290,3 +290,8 @@
 .obj-sapin .objet-flotte { animation-duration: 5.6s; animation-delay: -3s; }
 @keyframes objet-flotte { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
 @media (prefers-reduced-motion: reduce) { .objet-flotte { animation: none; } }
+
+/* page d'erreur (bug) : deux boutons fantômes */
+.teo-actions { display: flex; justify-content: center; gap: 12px; margin: 26px 0 0; }
+.teo-bt { display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border: 1px solid rgba(255,255,255,.6); background: none; color: #fff; font: 500 12px "Helvetica Neue", Helvetica, system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background .3s, color .3s; }
+.teo-bt:hover { background: #fff; color: #000; }

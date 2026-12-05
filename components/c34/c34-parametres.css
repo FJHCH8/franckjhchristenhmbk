@@ -119,3 +119,40 @@ html.c34-actif .ptac .p2-decode.erreur { color: #ff6b78; } html.c34-actif .ptac 
 @keyframes c34p-secoue { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(5px); } 30%, 50%, 70% { transform: translateX(-10px); } 40%, 60% { transform: translateX(10px); } }
 @keyframes c34p-touche { from { opacity: 0; transform: scale(.6); } }
 @media (prefers-reduced-motion: reduce) { html.c34-actif .ptac, html.c34-actif .ptac * { animation: none !important; transition: none !important; } }
+
+
+/* Odyssée 0.7 — le style riche pour les Paramètres : Cormorant Garamond, petites capitales espacées, filets d'or. */
+html.c34-actif .ptac { --ambre: #d9bf8c; --c-mono: var(--c-sans); color: #f3eee4; }
+html.c34-actif .ptac-haut, html.c34-actif .ptac-bas { font: 600 10px var(--c-sans); letter-spacing: .24em; color: #77736c; border-color: rgba(255,255,255,.08); }
+html.c34-actif .ptac-haut .ambre { color: #d9bf8c; }
+html.c34-actif .ptac-logo { font: 600 18px var(--c-serif), Georgia, serif; letter-spacing: .16em; color: #f3eee4; }
+html.c34-actif .ptac-quitter { border-radius: 0; border-color: rgba(243,238,228,.6) !important; font: 500 11px var(--c-sans); letter-spacing: .24em; color: #f3eee4; }
+html.c34-actif .ptac-quitter::before { background: #f3eee4; }
+html.c34-actif .ptac-titre small { font: 600 11px var(--c-sans); letter-spacing: .28em; color: #d9bf8c; }
+html.c34-actif .ptac-titre h2 { font: 500 clamp(52px, 13vw, 92px)/.95 var(--c-serif), Georgia, serif; letter-spacing: -.015em; text-transform: none; color: #f3eee4; }
+html.c34-actif .ptac .p2-liste { border-top-color: rgba(255,255,255,.18); }
+html.c34-actif .ptac .p2-ligne { height: 68px; border-bottom-color: rgba(255,255,255,.1); font: 500 26px var(--c-serif), Georgia, serif; letter-spacing: 0; text-transform: none; color: #d9d4ca; }
+html.c34-actif .ptac .p2-ligne::before { background: #d9bf8c !important; }
+html.c34-actif .ptac .p2-ligne.sel { color: #f3eee4; font-style: italic; }
+html.c34-actif .ptac .p2-num { font: 600 10px var(--c-sans); letter-spacing: .1em; color: #b3262f; }
+html.c34-actif .ptac .p2-ligne.sel .p2-num, html.c34-actif .ptac .p2-ligne.sel .p2-tuile, html.c34-actif .ptac .p2-ligne.sel .p2-chev { color: #d9bf8c; }
+html.c34-actif .ptac .p2-panneau { border-radius: 0; border-color: rgba(255,255,255,.18); background: #000; }
+html.c34-actif .ptac .p2-panneau > small, html.c34-actif .ptac .p2-h, html.c34-actif .ptac .p2-aaka small { font: 600 10px var(--c-sans); letter-spacing: .24em; color: #b08f57; }
+html.c34-actif .ptac .p2-panneau h3 { border-bottom-color: rgba(255,255,255,.12); font: 500 30px/1.1 var(--c-serif), Georgia, serif; letter-spacing: 0; text-transform: none; color: #f3eee4; }
+html.c34-actif .ptac .p2-decode, html.c34-actif .ptac .p2-touche { font-family: var(--c-sans); letter-spacing: .12em; }
+html.c34-actif .ptac .p2-texte { font: 300 17px/1.7 var(--c-sans); color: #e0dbd1; }
+html.c34-actif .ptac .p2-radio { border-bottom-color: rgba(255,255,255,.1); font: 500 22px var(--c-serif), Georgia, serif; }
+html.c34-actif .ptac .p2-radio.sel { color: #d9bf8c; }
+html.c34-actif .ptac .p2-radio.sel i { border-color: #d9bf8c; background: radial-gradient(#d9bf8c 0 38%, transparent 42%); box-shadow: 0 0 0 4px rgba(217,191,140,.12); }
+html.c34-actif .ptac .p2-canal { border-bottom-color: rgba(255,255,255,.1); }
+html.c34-actif .ptac .p2-canal .p2-tuile { border-radius: 0; border-color: rgba(255,255,255,.18) !important; color: #d9bf8c; }
+html.c34-actif .ptac .p2-fermer { border-radius: 0; border-color: rgba(243,238,228,.6); font: 500 11px var(--c-sans); letter-spacing: .24em; color: #f3eee4; }
+html.c34-actif .ptac .p2-fermer::before { background: #f3eee4; }
+html.c34-actif .ptac .p2-saisie { border-radius: 0 !important; border-color: rgba(255,255,255,.18) !important; font-family: var(--c-sans); }
+html.c34-actif .ptac .segs i.on { background: #d9bf8c; }
+html.c34-actif .ptac .p2-pave button { font: 400 34px/1 var(--c-serif), Georgia, serif !important; color: #f3eee4; border-color: rgba(243,238,228,.3) !important; }
+html.c34-actif .ptac .p2-pave button::before { background: #f3eee4; }
+html.c34-actif .ptac .p2-code i.plein, html.c34-actif .ptac .p2-code.ok i.plein { background: #d9bf8c; border-color: #d9bf8c; box-shadow: 0 0 10px rgba(217,191,140,.5); }
+html.c34-actif .ptac-titre h2::first-letter { text-transform: uppercase; }
+html.c34-actif .ptac .p2-ligne, html.c34-actif .ptac .p2-ligne .p2-nom { text-transform: none !important; }
+html.c34-actif .ptac .p2-ligne .p2-nom::first-letter { text-transform: uppercase; }
