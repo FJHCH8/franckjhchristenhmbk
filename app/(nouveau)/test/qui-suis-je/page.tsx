@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { Nouveau } from "@/components/nouveau/Nouveau";
+import { Site34 } from "@/components/c34/Site34";
 
 export default function Page() {
   return (
     <Suspense>
-      <Nouveau vue="qui" base="/test" version="0.3" ameliore moderne />
+      <Site34 vue="qui" base="/test" />
     </Suspense>
   );
 }
