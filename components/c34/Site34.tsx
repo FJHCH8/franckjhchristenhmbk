@@ -19,6 +19,7 @@ import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
 import "@/components/teodor/teodor.css";
 import "./c34.css";
 import "./c34-parametres.css";
+import "./c34-ui.css";
 
 const geist = Geist({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--c-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--c-mono" });
@@ -76,6 +77,17 @@ function useMaintenant(pas = 1000) {
 }
 
 /** Teodor, qui n'apparaît qu'une fois monté (il mesure sa place). */
+/** Pluie d'étoiles filantes (effet « Meteors », recréé en CSS). Positions fixes : pas d'écart serveur/client. */
+function Meteores({ n = 7 }: { n?: number }) {
+  return (
+    <div className="c-meteores" aria-hidden="true">
+      {Array.from({ length: n }, (_, k) => (
+        <i key={k} style={{ "--x": `${(k * 37 + 11) % 100}%`, "--t": `${((k * 1.7) % 6).toFixed(1)}s`, "--d": `${3.2 + ((k * 0.9) % 3)}s` } as CSSProperties} />
+      ))}
+    </div>
+  );
+}
+
 function Teo({ v, className = "" }: { v: Vue; className?: string }) {
   const [la, setLa] = useState(false);
   useEffect(() => {
@@ -509,7 +521,8 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
           <span className="c-mot" style={{ "--m": 2 } as CSSProperties}>Christen</span>
         </h1>
       </div>
-      <div className="c-ciel-carte c-tilt" onClick={() => setOuvert(null)}>
+      <div className="c-ciel-carte c-tilt c-faisceau" onClick={() => setOuvert(null)}>
+        <Meteores />
         <span className="c-fig">FIG. 01 — {t("Constellation").toUpperCase()}</span>
         <span className="c-coord">RA 17h42 · DEC −23°</span>
         <div className="c-ciel">
@@ -572,7 +585,7 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
       <p className="c-legende c-pad">{t("Chaque étoile est une page. Touche-la pour voir ce qu’elle contient, puis entre.")}</p>
 
       {p ? (
-        <div className="c-ap" key={p.id} role="dialog" aria-label={t(p.nom)}>
+        <div className="c-ap c-faisceau" key={p.id} role="dialog" aria-label={t(p.nom)}>
           <i className="c-trait" aria-hidden="true" />
           <div className="c-ap-h">
             <Teo v={p.id} className="c-ap-teo" />
@@ -618,6 +631,7 @@ function Bienvenue() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/media/franck-enfant-900.webp" alt="" />
         <div className="c-voile" />
+        <Meteores n={6} />
         <div className="c-hero-t">
           <p className="c-ov">01 — {t("Bienvenue")}</p>
           <h1 className="c-disp c-disp-s">Franck J.H. Christen</h1>
@@ -1004,8 +1018,9 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
 
       <div className="c-pad">
         {actif ? (
-          <div className="c-tile c-cpt c-tilt">
+          <div className="c-tile c-cpt c-tilt c-faisceau">
             <i className="c-trait" aria-hidden="true" />
+            <Meteores n={5} />
             <div className="c-cpt-h">
               <p className="c-lab">
                 {t(n < actif.debut ? "Bientôt" : "En cours")} · {actif.nom}
