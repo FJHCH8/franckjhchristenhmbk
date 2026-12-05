@@ -8,7 +8,7 @@
  * Ouverture directe possible avec « ?parametres=<rubrique> ».
  */
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
 import { Icone, type NomIcone } from "@/components/Icone";
@@ -488,6 +488,20 @@ export function Parametres() {
   const [ouvertFenetre, setOuvertFenetre] = useState(false);
   const [choix, setChoix] = useState<Choix | null>(null);
   const [partant, setPartant] = useState<Choix | null>(null);
+  // l'icône de la rubrique touchée s'envole de sa ligne jusqu'en haut au milieu (seulement dans l'interface c34)
+  const depart = useRef<DOMRect | null>(null);
+  const vedette = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = vedette.current;
+    const r = depart.current;
+    depart.current = null;
+    if (!choix || !el || !r || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const f = el.getBoundingClientRect();
+    if (!f.width) return;
+    const dx = r.left + r.width / 2 - (f.left + f.width / 2);
+    const dy = r.top + r.height / 2 - (f.top + f.height / 2);
+    el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${r.width / f.width})` }, { transform: "none" }], { duration: 560, easing: "cubic-bezier(.2, .8, .2, 1)" });
+  }, [choix]);
   const [survol, setSurvol] = useState(0);
   const [fermant, setFermant] = useState(false);
   const [heure, setHeure] = useState("");
@@ -551,8 +565,9 @@ export function Parametres() {
     };
   }, [ouvertFenetre]);
 
-  const choisir = (id: Choix) => {
+  const choisir = (id: Choix, ligne?: HTMLElement) => {
     clic();
+    depart.current = ligne?.querySelector(".p2-tuile")?.getBoundingClientRect() ?? null;
     setPartant(id);
     const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.setTimeout(
@@ -641,6 +656,17 @@ export function Parametres() {
                     </h2>
                   </div>
 
+                  {choix ? (
+                    <div className="p2-vedette" aria-hidden="true">
+                      <span ref={vedette}>
+                        <Icone nom={RUBRIQUES[rang(choix)]!.icone} />
+                      </span>
+                      <b>
+                        <T>{RUBRIQUES[rang(choix)]!.nom}</T>
+                      </b>
+                    </div>
+                  ) : null}
+
                   <div className="ptac-gauche">
                     <div className="p2-liste" key={choix ?? "liste"}>
                       {lignes.map((r) => {
@@ -657,7 +683,7 @@ export function Parametres() {
                               onFocus={() => {
                                 if (!choix) setSurvol(k);
                               }}
-                              onClick={() => (choix ? retour() : choisir(r.id))}
+                              onClick={(e) => (choix ? retour() : choisir(r.id, e.currentTarget))}
                             >
                               <b className="p2-num">{deux(k + 1)}</b>
                               <span className="p2-tuile">

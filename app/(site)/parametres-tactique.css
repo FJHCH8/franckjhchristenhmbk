@@ -201,3 +201,4 @@
 @media (max-width: 860px) { .coeurs svg { width: 15px; height: 13px; } }
 
 .coeurs { gap: 3px; } .coeurs svg { flex: 1 1 0; min-width: 0; max-width: 18px; height: auto; aspect-ratio: 7 / 6; }
+.ptac .p2-vedette { display: none; }

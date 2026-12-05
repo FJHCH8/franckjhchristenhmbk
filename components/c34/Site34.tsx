@@ -459,25 +459,9 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
   const numero = p ? PAGES_PLUS.indexOf(p) : 0;
   return (
     <section className={`c-accueil${ouvert ? " ouvert" : ""}`}>
-      <Hero
-        video="/media/franck.mp4"
-        img="/media/franck-poster.jpg"
-        date={`${t("Né en 2007")} — ${t("Polymathe")}`}
-        titre={
-          <>
-            <span className="c-mot" style={{ "--m": 0 } as CSSProperties}>Franck J.H.</span> <em className="c-mot" style={{ "--m": 1 } as CSSProperties}>Christen</em>
-          </>
-        }
-        bouton={t("Entrer")}
-        onBouton={() => aller("bienvenue")}
-      />
-      <Hero img="/media/franck-enfant-1500.webp" date={`01 — ${t("Franck J.H. Christen, en un regard.")}`} titre={t("Bienvenue")} bouton={t("Découvrir")} onBouton={() => aller("bienvenue")} />
-      <Hero img="/media/franck.jpg" date={`02 — « ${t("Je suis né différent.")} »`} titre={t("Qui suis-je")} bouton={t("Lire")} onBouton={() => aller("qui")} />
-      <Hero img="/explorer/autoromantisme.webp" date="3 déc. 2026 — 3 juin 2027" titre={t("Projets")} bouton={t("Voir")} onBouton={() => aller("projets")} />
-
       <div className="x-section c-pad">
-        <p className="x-date">04 — {t("La constellation")}</p>
-        <h2 className="x-titre x-titre-s">{t("Constellation")}</h2>
+        <p className="x-date">{t("La constellation")}</p>
+        <h1 className="x-titre x-titre-s">{t("Constellation")}</h1>
       </div>
       <div className="c-ciel-carte" onClick={() => setOuvert(null)}>
         <span className="c-fig">FIG. 01 — {t("Constellation").toUpperCase()}</span>

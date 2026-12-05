@@ -163,3 +163,36 @@ html.st-moderne.c34-actif .ptac .p2-ligne { font-size: 22px; }
 html.st-moderne.c34-actif .ptac :is(.ptac-titre small, .ptac-haut .ambre, .p2-ligne.sel .p2-num, .p2-ligne.sel .p2-tuile, .p2-ligne.sel .p2-chev, .p2-radio.sel) { color: #9dbcff; }
 html.st-moderne.c34-actif .ptac .p2-ligne::before { background: #6f9bff !important; }
 html.st-moderne.c34-actif .ptac .p2-num { color: #5b8cff; }
+
+/* ====================================================================== */
+/* Passage page ⇄ Paramètres : la page s'efface dans un flou pendant que   */
+/* les Paramètres apparaissent, les lignes arrivent l'une après l'autre.    */
+/* ====================================================================== */
+html.c34-actif .c34 .c-main { transition: filter .45s ease, opacity .45s ease; }
+html.c34-actif.param-ouvert:not(:has(.ptac.ferme)) .c34 .c-main { filter: blur(10px); opacity: .35; }
+html.c34-actif .ptac { animation: c34p-ouvre .42s ease both; }
+html.c34-actif .ptac.ferme { animation: c34p-ferme .3s ease forwards; }
+html.c34-actif .ptac.ferme .ptac-contenu { transition: transform .3s ease; transform: translateY(10px); }
+html.c34-actif .ptac-titre small, html.c34-actif .ptac-titre h2 { animation: c34p-leve .55s cubic-bezier(.2, .8, .2, 1) backwards; }
+html.c34-actif .ptac-titre small { animation-delay: .06s; }
+html.c34-actif .ptac-titre h2 { animation-delay: .1s; }
+html.c34-actif .ptac .tq { animation: c34p-leve .5s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i) * 35ms + .14s); }
+html.c34-actif .ptac .p2-ligne.part { opacity: 0; transform: none; transition: opacity .22s ease; }
+html.c34-actif .ptac .p2-apercu { animation: c34p-fondu .3s ease both; }
+
+/* une rubrique ouverte : son icône monte en haut au milieu, le contenu arrive dessous */
+html.c34-actif .ptac.ouvert .ptac-titre, html.c34-actif .ptac.ouvert .p2-liste, html.c34-actif .ptac.ouvert .p2-panneau > small { display: none; }
+html.c34-actif .ptac.ouvert .ptac-contenu { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
+html.c34-actif .ptac .p2-vedette { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 0 8px; }
+html.c34-actif .ptac .p2-vedette span { display: grid; place-items: center; width: 84px; height: 84px; border: 1px solid rgba(157,188,255,.35); border-radius: 50%; color: #9dbcff; will-change: transform; }
+html.c34-actif .ptac .p2-vedette span svg { width: 40px; height: 40px; }
+html.c34-actif .ptac .p2-vedette b { font: 600 30px var(--c-sans); letter-spacing: -.02em; color: #f5f7fa; animation: c34p-leve .5s cubic-bezier(.2, .8, .2, 1) .22s backwards; }
+html.c34-actif .ptac .p2-vedette b::first-letter { text-transform: uppercase; }
+html.c34-actif .ptac.ouvert .p2-panneau { margin-top: 10px; border: 0; border-top: 1px solid rgba(255,255,255,.12); padding: 18px 0 0; animation: c34p-leve .55s cubic-bezier(.2, .8, .2, 1) .28s backwards; }
+html.c34-actif .ptac.ouvert .p2-panneau > *:not(small) { animation: none; }
+@keyframes c34p-ouvre { from { opacity: 0; } }
+@keyframes c34p-ferme { to { opacity: 0; } }
+@keyframes c34p-leve { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) {
+  html.c34-actif .ptac, html.c34-actif .ptac * { animation: none !important; transition: none !important; }
+}

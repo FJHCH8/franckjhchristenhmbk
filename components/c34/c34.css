@@ -699,7 +699,6 @@ html.c34-actif { --c-mono: var(--c-sans); }
 .c34 :is(.x-date, .c-lab, .x-h) { font-size: 12px; font-weight: 500; letter-spacing: .1em; }
 .c34 :is(.c-tag, .c-tabs button, .c-pt small, .x-ev small, .c-rech-liste .txt small, .c-pied, .c-meta small, .c-prog button) { letter-spacing: .08em; }
 .c34 :is(.x-bouton, .c-bt) { font-size: 13px; letter-spacing: .1em; }
-html.c34-actif .ptac :is(.tq, .p2-panneau, .p2-panneau > *, .ptac-titre small, .ptac-titre h2) { animation: none !important; }
 
 /* ====================================================================== */
 /* Le style retenu : moderne                                               */
@@ -740,3 +739,10 @@ html.st-moderne, .c34.st-moderne { --c-serif: var(--c-moderne); --c-sans: var(--
 /* menu ou recherche ouverts : la barre est pleine, comme ce qu'il y a dessous */
 .c34 .c-sh.menu-ouvert, .c34 .c-sh.cherche { background: #000; }
 .c34 .c-sh.menu-ouvert::before, .c34 .c-sh.menu-ouvert::after, .c34 .c-sh.cherche::before, .c34 .c-sh.cherche::after { opacity: 0; }
+
+/* accueil : seulement la constellation, qui remplit l'écran */
+.c-accueil > .x-section { padding-top: calc(var(--haut) + 28px) !important; }
+.c-accueil .c-ciel-carte { height: max(320px, min(118vw, calc(100svh - var(--haut) - 260px))); }
+
+/* en remontant vite, la page ne rebondit plus en haut : la vidéo et les images restent en place */
+html.c34-actif, html.c34-actif body { overscroll-behavior-y: none; background: #000; }
