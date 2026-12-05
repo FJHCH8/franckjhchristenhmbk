@@ -456,6 +456,9 @@ const LIGNES: [string, string, string, string][] = [
   ["position", "Position", "Position", "Lec'hiadur"],
   ["touche le blason pour l'agrandir.", "Tippe auf das Wappen, um es zu vergrößern.", "Tryck på vapnet för att förstora det.", "Stok ouzh an ardamez evit e vrasaat."],
   ["à écouter", "Zum Anhören", "Att lyssna på", "Da selaou"],
+  ["découvrir", "Entdecken", "Upptäck", "Dizoleiñ"],
+  ["lire", "Lesen", "Läs", "Lenn"],
+  ["voir", "Ansehen", "Visa", "Gwelet"],
   ["projets · événement", "Projekte · Ereignis", "Projekt · händelse", "Raktresoù · darvoud"],
 ];
 

@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * Odyssée — interface « Géométrie × Carbone » (pages /test).
- * Noir pur, filets d'un pixel, police Geist (inspiré de Vercel Geist) ; barre du haut, grille,
- * numéros techniques, étapes et tableaux (inspiré d'IBM Carbon). Un seul accent : l'orange de Teodor.
+ * Odyssée — interface des pages /test.
+ * Esprit « mission spatiale » : grandes images plein écran qui s'assombrissent vers le noir,
+ * titres capitales grasses, dates en police mono, boutons fantômes, menu plein écran.
  */
-import { Geist, Geist_Mono } from "next/font/google";
+import { Barlow, Geist_Mono } from "next/font/google";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
@@ -19,9 +19,9 @@ import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
 import "@/components/teodor/teodor.css";
 import "./c34.css";
 import "./c34-parametres.css";
-import "./c34-ui.css";
+import "./c35.css";
 
-const geist = Geist({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--c-sans" });
+const geist = Barlow({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "500", "600", "700"], variable: "--c-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--c-mono" });
 
 type Vue = VuePlus;
@@ -77,16 +77,34 @@ function useMaintenant(pas = 1000) {
 }
 
 /** Teodor, qui n'apparaît qu'une fois monté (il mesure sa place). */
-/** Pluie d'étoiles filantes (effet « Meteors », recréé en CSS). Positions fixes : pas d'écart serveur/client. */
-function Meteores({ n = 7 }: { n?: number }) {
+/** Grande image (ou vidéo) plein écran qui s'assombrit vers le noir, date en mono, titre, bouton fantôme. */
+function Hero({ img, video, date, titre, bouton, onBouton, haut = false, children }: { img: string; video?: string; date: string; titre: ReactNode; bouton?: string; onBouton?: () => void; haut?: boolean; children?: ReactNode }) {
   return (
-    <div className="c-meteores" aria-hidden="true">
-      {Array.from({ length: n }, (_, k) => (
-        <i key={k} style={{ "--x": `${(k * 37 + 11) % 100}%`, "--t": `${((k * 1.7) % 6).toFixed(1)}s`, "--d": `${3.2 + ((k * 0.9) % 3)}s` } as CSSProperties} />
-      ))}
-    </div>
+    <section className={`x-hero${haut ? " x-hero-haut" : ""}`}>
+      <div className="x-hero-fond" aria-hidden="true">
+        {video ? (
+          <video src={video} poster={img} autoPlay muted loop playsInline preload="metadata" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={img} alt="" />
+        )}
+      </div>
+      <div className="x-hero-t">
+        <p className="x-date">{date}</p>
+        <h1 className="x-titre">{titre}</h1>
+        {bouton ? (
+          <button type="button" className="x-bouton" onClick={onBouton}>
+            <span>{bouton}</span>
+            <Icone nom="arrow_forward" />
+          </button>
+        ) : null}
+        {children}
+      </div>
+    </section>
   );
 }
+
+const versAncre = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
 function Teo({ v, className = "" }: { v: Vue; className?: string }) {
   const [la, setLa] = useState(false);
@@ -342,7 +360,15 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
 
   return (
     <div ref={racine} className={`c34 ${geist.variable} ${geistMono.variable}`}>
-      <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}`}>
+      <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : ""}`}>
+        <button type="button" className="c-sh-nom" onClick={() => aller("accueil")} aria-label="Franck J.H. Christen">
+          <Logo className="c-sh-logo" />
+          <span className="x-marque">Christen</span>
+        </button>
+        <Recherche ouvert={cherche} fermant={rechFerme} ouvrir={() => (setMenu(false), setCherche(true))} fermer={() => fermerRecherche()} index={index} choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))} />
+        <span className="c-sh-param">
+          <Parametres />
+        </span>
         <button type="button" className={`c-sh-ic c-burger${menu ? " ouvert" : ""}`} aria-label={t("Menu")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
           <span aria-hidden="true">
             <i />
@@ -350,33 +376,41 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
             <i />
           </span>
         </button>
-        <button type="button" className="c-sh-nom" onClick={() => aller("accueil")}>
-          <Logo className="c-sh-logo" />
-          <span>Franck J.H.</span>
-          <b key={vue} className="c-sh-titre">{vue === "accueil" ? "Christen" : t(NOMS[vue])}</b>
-        </button>
-        <Recherche ouvert={cherche} fermant={rechFerme} ouvrir={() => (setMenu(false), setCherche(true))} fermer={() => fermerRecherche()} index={index} choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))} />
-        <span className="c-sh-param">
-          <Parametres />
-        </span>
       </header>
 
       {menu || menuFerme ? (
         <div className={`c-menu${menuFerme && !menu ? " ferme" : ""}`} onClick={() => setMenu(false)}>
           <nav className="c-menu-liste" onClick={(e) => e.stopPropagation()} aria-label={t("Menu")}>
-            {ONGLETS.map((o, k) => (
+            {ONGLETS.map((o) => (
               <button key={o.id} type="button" className={vue === o.id ? "on" : ""} onClick={() => aller(o.id)}>
-                <i>0{k + 1}</i>
                 <span>{t(NOMS[o.id])}</span>
                 <Icone nom="chevron_right" />
               </button>
             ))}
             <a href="/test/labo">
-              <i>05</i>
               <span>Labo</span>
               <Icone nom="chevron_right" />
             </a>
           </nav>
+          <div className="x-avenir" onClick={(e) => e.stopPropagation()}>
+            <p className="x-avenir-h">{t("Événements")}</p>
+            {[...EVENEMENTS].reverse().map((ev, k) => (
+              <button key={ev.id} type="button" className="x-ev" style={{ "--k": k } as CSSProperties} onClick={() => aller("projets", "evenements")}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={ev.id === "aube" ? "/explorer/autoromantisme.webp" : "/explorer/polymathie.webp"} alt="" />
+                <span>
+                  <b>{ev.nom}</b>
+                  <small>
+                    {new Date(ev.debut).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })} → {new Date(ev.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}
+                  </small>
+                </span>
+                <Icone nom="arrow_forward" />
+              </button>
+            ))}
+            <div className="x-menu-teo">
+              <Teo v={vue} />
+            </div>
+          </div>
         </div>
       ) : null}
 
@@ -385,25 +419,13 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         {vue === "bienvenue" ? <Bienvenue /> : null}
         {vue === "qui" ? <Qui /> : null}
         {vue === "projets" ? <Projets citations={citations} projets={projets} charge={etoiles === null} rubrique={rubrique} setRubrique={setRubrique} /> : null}
-        {vue !== "accueil" ? (
-          <footer className="c-pied">
-            <span>© Franck J.H. Christen</span>
-            <span>Odyssée 0.4</span>
-          </footer>
-        ) : null}
+        <footer className="c-pied">
+          <span>Franck J.H. Christen © 2026</span>
+          <a href="/test/labo">Labo</a>
+          <span>Odyssée 0.5</span>
+        </footer>
       </main>
 
-      <nav className="c-nv" aria-label={t("Navigation")} style={{ "--i": ONGLETS.findIndex((o) => o.id === vue) } as CSSProperties}>
-        <i className="c-nv-pill" aria-hidden="true">
-          <b key={vue} />
-        </i>
-        {ONGLETS.map((o) => (
-          <button key={o.id} type="button" className={vue === o.id ? "on" : ""} aria-current={vue === o.id ? "page" : undefined} onClick={() => aller(o.id)}>
-            <Icone nom={o.icone} />
-            <span>{t(NOMS[o.id])}</span>
-          </button>
-        ))}
-      </nav>
 
     </div>
   );
@@ -513,16 +535,30 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
   const numero = p ? PAGES_PLUS.indexOf(p) : 0;
   return (
     <section className={`c-accueil${ouvert ? " ouvert" : ""}`}>
-      <div className="c-pad">
-        <p className="c-ov">01 — Odyssée</p>
-        <h1 className="c-disp" aria-label="Franck J.H. Christen">
-          <span className="c-mot" style={{ "--m": 0 } as CSSProperties}>Franck</span> <span className="c-mot" style={{ "--m": 1 } as CSSProperties}>J.H.</span>
-          <br />
-          <span className="c-mot" style={{ "--m": 2 } as CSSProperties}>Christen</span>
-        </h1>
+      <Hero
+        video="/media/franck.mp4"
+        img="/media/franck-poster.jpg"
+        date={`${t("Né en 2007")} — ${t("Polymathe")}`}
+        titre={
+          <>
+            <span className="c-mot" style={{ "--m": 0 } as CSSProperties}>Franck J.H.</span> <span className="c-mot" style={{ "--m": 1 } as CSSProperties}>Christen</span>
+          </>
+        }
+        bouton={t("Entrer")}
+        onBouton={() => aller("bienvenue")}
+      />
+      <Hero img="/media/franck-enfant-1500.webp" date={`01 — ${t("Franck J.H. Christen, en un regard.")}`} titre={t("Bienvenue")} bouton={t("Découvrir")} onBouton={() => aller("bienvenue")} />
+      <Hero img="/media/franck.jpg" date={`02 — « ${t("Je suis né différent.")} »`} titre={t("Qui suis-je")} bouton={t("Lire")} onBouton={() => aller("qui")} />
+      <Hero img="/explorer/autoromantisme.webp" date="3 déc. 2026 — 3 juin 2027" titre={t("Projets")} bouton={t("Voir")} onBouton={() => aller("projets")} />
+
+      <div className="x-section c-pad">
+        <p className="x-date">04 — {t("La constellation")}</p>
+        <div className="x-section-h">
+          <h2 className="x-titre x-titre-s">{t("Constellation")}</h2>
+          <Teo v="accueil" className="c-ti-teo" />
+        </div>
       </div>
-      <div className="c-ciel-carte c-tilt c-faisceau" onClick={() => setOuvert(null)}>
-        <Meteores />
+      <div className="c-ciel-carte" onClick={() => setOuvert(null)}>
         <span className="c-fig">FIG. 01 — {t("Constellation").toUpperCase()}</span>
         <span className="c-coord">RA 17h42 · DEC −23°</span>
         <div className="c-ciel">
@@ -585,7 +621,7 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
       <p className="c-legende c-pad">{t("Chaque étoile est une page. Touche-la pour voir ce qu’elle contient, puis entre.")}</p>
 
       {p ? (
-        <div className="c-ap c-faisceau" key={p.id} role="dialog" aria-label={t(p.nom)}>
+        <div className="c-ap" key={p.id} role="dialog" aria-label={t(p.nom)}>
           <i className="c-trait" aria-hidden="true" />
           <div className="c-ap-h">
             <Teo v={p.id} className="c-ap-teo" />
@@ -627,17 +663,7 @@ function Bienvenue() {
   const [note, setNote] = useState(true);
   return (
     <section className="c-page">
-      <div className="c-hero">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/media/franck-enfant-900.webp" alt="" />
-        <div className="c-voile" />
-        <Meteores n={6} />
-        <div className="c-hero-t">
-          <p className="c-ov">01 — {t("Bienvenue")}</p>
-          <h1 className="c-disp c-disp-s">Franck J.H. Christen</h1>
-          <p className="c-sub">{t("Franck J.H. Christen, en un regard.")}</p>
-        </div>
-      </div>
+      <Hero img="/media/franck-enfant-1500.webp" date={`01 — ${t("Franck J.H. Christen, en un regard.")}`} titre={t("Bienvenue")} bouton={t("À écouter")} onBouton={() => versAncre("c-ecoutes")} haut />
       <div className="c-pad">
         <div className="c-tags">
           <span className="c-tag o">{t("Polymathe")}</span>
@@ -809,18 +835,11 @@ function Qui() {
   ];
   const nb = RAPPORT.filter(visible).length;
   return (
-    <section className="c-page c-haut">
-      <div className="c-pad">
-        <p className="c-bc">
-          {t("Étoiles")} / <b>{t("Qui suis-je")}</b>
-        </p>
-        <div className="c-ti">
-          <h1 className="c-h1">{t("Qui suis-je")}</h1>
-          <Teo v="qui" className="c-ti-teo" />
-        </div>
-        <p className="c-sub">« {t("Je suis né différent.")} »</p>
-      </div>
-      <div className="c-outils">
+    <section className="c-page">
+      <Hero img="/media/franck.jpg" date={`02 — « ${t("Je suis né différent.")} »`} titre={t("Qui suis-je")} bouton={t("Lire")} onBouton={() => versAncre("c-lire")} haut>
+        <Teo v="qui" className="x-hero-teo" />
+      </Hero>
+      <div className="c-outils" id="c-lire">
         <div className="c-tabs" role="tablist" style={{ "--i": filtres.findIndex((f) => f[0] === filtre) } as CSSProperties}>
           <i className="c-tabs-barre" aria-hidden="true" />
           {filtres.map(([f, n]) => (
@@ -1004,23 +1023,15 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
   const avance = actif ? Math.min(1, Math.max(0, (n - actif.debut) / (actif.fin - actif.debut))) : 1;
   const jour = (ms: number) => new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Paris" });
   return (
-    <section className="c-page c-haut">
-      <div className="c-pad">
-        <p className="c-bc">
-          {t("Étoiles")} / <b>{t("Projets")}</b>
-        </p>
-        <div className="c-ti">
-          <h1 className="c-h1">{t("Projets")}</h1>
-          <Teo v="projets" className="c-ti-teo" />
-        </div>
-        <p className="c-sub">« {t("Ce qui se construit.")} »</p>
-      </div>
+    <section className="c-page">
+      <Hero img="/explorer/autoromantisme.webp" date={`03 — « ${t("Ce qui se construit.")} »`} titre={t("Projets")} bouton={t("Voir")} onBouton={() => versAncre("c-suite")} haut>
+        <Teo v="projets" className="x-hero-teo" />
+      </Hero>
 
-      <div className="c-pad">
+      <div className="c-pad" id="c-suite">
         {actif ? (
-          <div className="c-tile c-cpt c-tilt c-faisceau">
+          <div className="c-tile c-cpt">
             <i className="c-trait" aria-hidden="true" />
-            <Meteores n={5} />
             <div className="c-cpt-h">
               <p className="c-lab">
                 {t(n < actif.debut ? "Bientôt" : "En cours")} · {actif.nom}
