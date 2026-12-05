@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { headers } from "next/headers";
-import { CodeTest } from "@/components/fil/CodeTest";
-import { sessionValide } from "@/lib/edit/http";
 
 export const metadata: Metadata = { title: { absolute: "Odyssée 0.3 · Test" }, robots: { index: false, follow: false } };
-export const dynamic = "force-dynamic";
 
-/** Toutes les pages /test sont protégées par le code Google Authenticator (le même que l'espace d'édition). */
-export default async function LayoutTest({ children }: { children: ReactNode }) {
-  const ok = await sessionValide((await headers()).get("cookie"));
-  return ok ? children : <CodeTest />;
+/** Les pages /test sont ouvertes, sans code de sécurité (non indexées par les moteurs de recherche). */
+export default function LayoutTest({ children }: { children: ReactNode }) {
+  return children;
 }
