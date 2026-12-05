@@ -90,3 +90,50 @@ html.c34-actif .ptac .p2-ligne *, html.c34-actif .ptac .p2-radio *, html.c34-act
 html.c34-actif .ptac .p2-nom { display: block; }
 html.c34-actif .ptac .p2-nom::first-letter, html.c34-actif .ptac .p2-fermer::first-letter { text-transform: uppercase; }
 html.c34-actif .ptac .p2-radio span:not(.tavissiv) { text-transform: capitalize !important; }
+
+/* ============ la recherche : la loupe s'étire en barre, les résultats tombent un à un ============ */
+html.c34-actif .n-cherche-fond { background: rgba(0,0,0,.62); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); animation: c34r-fondu .25s ease both; font-family: var(--c-sans), system-ui, sans-serif; }
+html.c34-actif .n-cherche-barre { position: relative; height: 54px; border-radius: 16px; border: 1px solid rgba(255,255,255,.12); padding: 0 6px 0 16px; transform-origin: 100% 50%;
+  background: var(--trait-r, linear-gradient(90deg, rgba(91,155,255,0), rgba(255,255,255,.9), #5b9bff, rgba(91,155,255,0))) 0 100% / 200% 2px no-repeat, rgba(12,12,14,.92);
+  box-shadow: 0 20px 50px -20px #000, 0 0 0 4px rgba(91,155,255,.1), inset 0 1px 0 rgba(255,255,255,.06);
+  animation: c34r-etire .6s cubic-bezier(.34, 1.25, .5, 1) both, c34r-trait 4s linear infinite; }
+html.c34-actif .n-cherche-barre > svg { fill: #8fb8ff; animation: c34r-loupe .6s cubic-bezier(.34, 1.4, .5, 1) both; }
+html.c34-actif .n-cherche-barre input { font: 400 16px var(--c-sans), system-ui, sans-serif; caret-color: #8fb8ff; animation: c34r-glisse .4s .2s ease both; }
+html.c34-actif .n-cherche-barre input::placeholder { color: #6b6b6b; }
+html.c34-actif .n-cherche-barre kbd { border-radius: 6px; border: 1px solid #2a2a2a; background: transparent; font-family: var(--c-mono); animation: c34r-glisse .4s .25s ease both; }
+html.c34-actif .n-cherche-barre button { width: 40px; height: 40px; border-radius: 11px; background: rgba(255,255,255,.06); transition: background .2s, transform .35s cubic-bezier(.34, 1.36, .5, 1); animation: c34r-pop .45s .2s cubic-bezier(.34, 1.4, .5, 1) both; }
+html.c34-actif .n-cherche-barre button:hover { background: rgba(255,255,255,.12); transform: rotate(90deg); }
+html.c34-actif .n-cherche-barre button:active { transform: rotate(90deg) scale(.85); }
+html.c34-actif .n-cherche-res { border-radius: 18px; border: 1px solid rgba(255,255,255,.09); background: rgba(12,12,14,.9); box-shadow: 0 30px 60px -20px #000, inset 0 1px 0 rgba(255,255,255,.05); transform-origin: 50% 0; animation: c34r-tombe .5s .12s cubic-bezier(.2, .8, .2, 1) both; }
+html.c34-actif .n-cherche-repere { font: 400 11px var(--c-mono); letter-spacing: .04em; text-transform: none; color: #8fb8ff; }
+html.c34-actif .n-cherche-res > button { position: relative; border-radius: 12px; transition: background .2s, padding .3s cubic-bezier(.2, .8, .2, 1); animation: c34r-ligne .45s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--k, 0) * 35ms + .18s); }
+html.c34-actif .n-cherche-res > button::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 2px; border-radius: 2px; background: linear-gradient(180deg, #fff, #5b9bff); transform: scaleY(0); transition: transform .35s cubic-bezier(.34, 1.36, .5, 1); }
+html.c34-actif .n-cherche-res > button.sel { background: linear-gradient(90deg, rgba(91,155,255,.14), rgba(91,155,255,.02)); padding-left: 16px; }
+html.c34-actif .n-cherche-res > button.sel::before { transform: none; }
+html.c34-actif .n-cherche-res .ic { border-radius: 10px; background: rgba(255,255,255,.06); transition: background .3s, transform .4s cubic-bezier(.34, 1.36, .5, 1); }
+html.c34-actif .n-cherche-res .ic svg { fill: #cfdcff; transition: fill .3s; }
+html.c34-actif .n-cherche-res > button.sel .ic { background-image: var(--grad, linear-gradient(100deg, #fff, #5b9bff, #fff)); background-size: 200% 100%; animation: c34p-flux 6s linear infinite; transform: rotate(-6deg); }
+html.c34-actif .n-cherche-res > button.sel .ic svg { fill: #04060c; }
+html.c34-actif .n-cherche-res > button > svg:last-child { transition: transform .35s cubic-bezier(.34, 1.36, .5, 1), fill .25s; }
+html.c34-actif .n-cherche-res > button.sel > svg:last-child { transform: translateX(4px); fill: #fff; }
+html.c34-actif .n-cherche-res mark { background: rgba(91,155,255,.4); }
+html.c34-actif .n-cherche-rien { font-size: 14px; color: #a1a1a1; animation: c34r-glisse .4s ease both; }
+html.c34-actif .n-cherche-teo { animation: c34r-pop .6s .3s cubic-bezier(.34, 1.4, .5, 1) both; }
+html.c34-actif { --grad: linear-gradient(100deg, #ffffff 0%, #b8d3ff 18%, #5b9bff 38%, #2f6bff 50%, #5b9bff 62%, #b8d3ff 82%, #ffffff 100%); }
+/* fermeture */
+html.c34-rech-ferme .n-cherche-fond { animation: c34r-sortie .23s ease forwards; }
+html.c34-rech-ferme .n-cherche-barre { animation: c34r-replie .23s cubic-bezier(.5, 0, .75, 0) forwards; }
+html.c34-rech-ferme .n-cherche-res { animation: c34r-remonte .2s cubic-bezier(.5, 0, .75, 0) forwards; }
+
+@keyframes c34r-fondu { from { opacity: 0; } }
+@keyframes c34r-sortie { to { opacity: 0; } }
+@keyframes c34r-etire { from { clip-path: inset(0 0 0 calc(100% - 54px) round 27px); opacity: .4; } to { clip-path: inset(0 0 0 0 round 16px); opacity: 1; } }
+@keyframes c34r-replie { to { clip-path: inset(0 0 0 calc(100% - 54px) round 27px); opacity: 0; } }
+@keyframes c34r-trait { to { background-position: -200% 100%, 0 0; } }
+@keyframes c34r-loupe { from { transform: translateX(min(70vw, 480px)) rotate(-90deg) scale(.6); } }
+@keyframes c34r-glisse { from { opacity: 0; transform: translateY(4px); } }
+@keyframes c34r-pop { from { opacity: 0; transform: scale(.5); } }
+@keyframes c34r-tombe { from { opacity: 0; transform: translateY(-14px) scaleY(.94); filter: blur(6px); } }
+@keyframes c34r-remonte { to { opacity: 0; transform: translateY(-10px) scale(.98); } }
+@keyframes c34r-ligne { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { html.c34-actif .n-cherche-fond, html.c34-actif .n-cherche-fond * { animation: none !important; transition: none !important; } }

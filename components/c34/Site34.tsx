@@ -99,7 +99,30 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   const [vue, setVue] = useState<Vue>(depart);
   const [etoiles, setEtoiles] = useState<Etoile[] | null>(null);
   const [cherche, setCherche] = useState(false);
-  const [menu, setMenu] = useState(false);
+  const [menu, setMenuBrut] = useState(false);
+  const [menuFerme, setMenuFerme] = useState(false);
+  const [rechFerme, setRechFerme] = useState(false);
+  const setMenu = useCallback((v: boolean | ((m: boolean) => boolean)) => {
+    setMenuBrut((m) => {
+      const suivant = typeof v === "function" ? v(m) : v;
+      if (m && !suivant) {
+        setMenuFerme(true);
+        window.setTimeout(() => setMenuFerme(false), 260);
+      }
+      return suivant;
+    });
+  }, []);
+  const fermerRecherche = useCallback((ensuite?: () => void) => {
+    setRechFerme(true);
+    window.setTimeout(() => {
+      setCherche(false);
+      setRechFerme(false);
+      ensuite?.();
+    }, 230);
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle("c34-rech-ferme", rechFerme);
+  }, [rechFerme]);
   const [rubrique, setRubrique] = useState<RubriquePlus | null>(null);
 
   useEffect(() => {
@@ -133,7 +156,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       window.scrollTo({ top: 0 });
       if (ancre) window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
     },
-    [CHEMIN, vue],
+    [CHEMIN, vue, setMenu],
   );
 
   useEffect(() => {
@@ -146,7 +169,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, []);
+  }, [setMenu]);
 
   // les Paramètres (ouverts hors de la page) prennent aussi le style et les polices
   useEffect(() => {
@@ -222,15 +245,19 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   return (
     <div className={`c34 ${geist.variable} ${geistMono.variable}`}>
       <header className="c-sh">
-        <button type="button" className="c-sh-ic" aria-label={t("Menu")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
-          <Icone nom={menu ? "close" : "menu"} />
+        <button type="button" className={`c-sh-ic c-burger${menu ? " ouvert" : ""}`} aria-label={t("Menu")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+          <span aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
         </button>
         <button type="button" className="c-sh-nom" onClick={() => aller("accueil")}>
           <Logo className="c-sh-logo" />
           <span>Franck J.H.</span>
           <b key={vue} className="c-sh-titre">{vue === "accueil" ? "Christen" : t(NOMS[vue])}</b>
         </button>
-        <button type="button" className="c-sh-ic" aria-label={t("Rechercher")} onClick={() => setCherche(true)}>
+        <button type="button" className={`c-sh-ic c-loupe${cherche ? " actif" : ""}`} aria-label={t("Rechercher")} onClick={() => setCherche(true)}>
           <Icone nom="search" />
         </button>
         <span className="c-sh-param">
@@ -238,8 +265,8 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         </span>
       </header>
 
-      {menu ? (
-        <div className="c-menu" onClick={() => setMenu(false)}>
+      {menu || menuFerme ? (
+        <div className={`c-menu${menuFerme && !menu ? " ferme" : ""}`} onClick={() => setMenu(false)}>
           <nav className="c-menu-liste" onClick={(e) => e.stopPropagation()} aria-label={t("Menu")}>
             {ONGLETS.map((o, k) => (
               <button key={o.id} type="button" className={vue === o.id ? "on" : ""} onClick={() => aller(o.id)}>
@@ -282,12 +309,9 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
 
       <RecherchePlus
         ouvert={cherche}
-        fermer={() => setCherche(false)}
+        fermer={() => fermerRecherche()}
         index={index}
-        choisir={(r) => {
-          setCherche(false);
-          aller(r.vue, r.rubrique ?? null, r.ancre);
-        }}
+        choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))}
       />
     </div>
   );
@@ -982,9 +1006,10 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
             className={`c-l${actif === k ? " sel" : ""}${ouvert !== null && ouvert !== k ? " estompe" : ""}`}
             style={{ "--k": k } as CSSProperties}
             onMouseEnter={() => ouvert === null && setSel(k)}
-            onClick={() => {
+            onClick={(ev) => {
               setSel(k);
               setOuvert(ouvert === k ? null : k);
+              ev.currentTarget.closest(".c-pt-dedans")?.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
             <i>{deux(k + 1)}</i>
