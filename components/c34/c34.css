@@ -2177,3 +2177,13 @@ html.c34-actif .c34 .c-pt-copie { transform: none !important; opacity: 1; visibi
 
 /* le monogramme du site, en bas de chaque page, au-dessus du copyright */
 .c34 .c-pied-logo { flex: 1 0 100%; display: block; height: 30px; width: auto; margin: 6px auto 22px; color: #fff; }
+
+/* --- la Constellation tient toujours dans sa carte (avant : trop large sur téléphone, des étoiles sortaient du cadre ;
+       une fois une étoile touchée, la carte rapetissait et la constellation se tassait en haut) --- */
+.c-accueil .c-ciel-carte { container-type: size; width: min(640px, 100% - 2 * var(--gout)); box-sizing: border-box; }
+.c-accueil:not(.a2) .c-ciel { --ht: 48px; --hb: 78px;
+  --ch: min(100cqh - var(--ht) - var(--hb), (100cqw - 56px) * 158.9 / 140.9);
+  top: calc(var(--ht) + (100cqh - var(--ht) - var(--hb) - var(--ch)) / 2); bottom: auto; height: var(--ch); width: auto;
+  transition: top .45s var(--doux, ease), height .45s var(--doux, ease); }
+/* étoile touchée : plus d'indice en bas, la constellation prend toute la place au-dessus du panneau */
+.c-accueil.ouvert:not(.a2) .c-ciel { --ht: 40px; --hb: 26px; }
