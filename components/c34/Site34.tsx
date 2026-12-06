@@ -18,6 +18,7 @@ import { PAGES_PLUS, type Resultat, type RubriquePlus, type VuePlus } from "@/co
 import { EVENEMENTS } from "@/lib/paris";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
+import { ENVELOPPES } from "@/lib/enveloppes";
 import "./c34.css";
 import "./c34-parametres.css";
 
@@ -448,11 +449,9 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
     window.setTimeout(() => (setQ(""), setSel(0)), 260);
   };
   const etat = ouvert ? (fermant ? " ferme" : " on") : "";
-  // La loupe est un vrai objet : un verre et un manche, dessinés à chaque image.
-  // 1. elle tombe : elle bascule sous son propre poids autour du point où le manche touche le verre
-  //    (la chute accélère), touche l'horizontale, rebondit un peu et se pose ;
-  // 2. elle glisse jusqu'au milieu de l'en-tête en décrivant un petit arc ;
-  // 3. sa lunette s'élargit des deux côtés à la fois et devient la barre de recherche, centrée.
+  // La loupe, d'après le croquis : deux gestes, rien de plus.
+  // 1. elle pivote autour de son verre : le manche remonte jusqu'à l'horizontale ;
+  // 2. la lunette s'étire en pilule, le manche reste accroché au bout droit, et devient la barre.
   const barre = useRef<HTMLDivElement>(null);
   const fond = useRef<HTMLDivElement>(null);
   const geo = useRef({ hx: 0, hy: 0, mil: 0, W: 0 });
@@ -488,30 +487,23 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
     if (!hx) return;
     const cl = (x: number) => Math.min(1, Math.max(0, x));
     const doux = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const sort = (x: number) => 1 - Math.pow(1 - x, 3);
     const r0 = 6.5;
-    // p avance au rythme du temps (1,15 s à l'ouverture) : chaque geste a sa place
-    // 1. la chute (0 → 0,26) : angle en t², comme sous la pesanteur ; puis un rebond amorti sous l'horizontale
-    const tc = cl(p / 0.26);
-    let angle = 45 * (1 - tc * tc);
-    if (p > 0.26) {
-      const u = (p - 0.26) / 0.2;
-      angle = u < 1 ? -7 * Math.sin(u * Math.PI * 1.5) * Math.pow(1 - u, 1.6) : 0;
-    }
+    // 1. le pivot (0 → 0,42) : 45° → 0°, autour du centre du verre
+    const angle = 45 * (1 - doux(cl(p / 0.42)));
     const rad = (angle * Math.PI) / 180;
     const co = Math.cos(rad), si = Math.sin(rad);
-    // 3. la lunette (0,5 → 1) : la hauteur d'abord, puis la largeur, qui dépasse à peine et revient
-    const s = cl((p - 0.5) / 0.5);
-    const h = 2 * r0 + (40 - 2 * r0) * doux(cl(s * 2.6));
-    const sl = cl((s - 0.2) / 0.8);
-    const s1 = sl - 1;
-    const largeur = sl <= 0 ? 0 : 1 + 2.2 * s1 * s1 * s1 + 1.2 * s1 * s1;
-    const w = Math.max(h, 2 * r0 + (W - 2 * r0) * largeur);
-    // 2. le glissement (0,2 → 0,58) : le centre du verre part vers le milieu en décrivant un petit arc
-    const tm = doux(cl((p - 0.2) / 0.38));
-    const lx0 = hx - r0 * co, ly0 = hy - r0 * si;
-    const lx = lx0 + (mil - lx0) * tm;
-    const ly = ly0 + (hy - ly0) * tm - 9 * Math.sin(Math.PI * tm);
-    const px = lx + (w / 2) * co, py = ly + (w / 2) * si;
+    const c0 = Math.cos(Math.PI / 4);
+    const cx0 = hx - r0 * c0, cy0 = hy - r0 * c0;
+    // 2. l'étirement (0,34 → 1) : la largeur d'abord, la hauteur suit un peu après
+    const sw = sort(cl((p - 0.34) / 0.66));
+    const sh = sort(cl((p - 0.46) / 0.54));
+    const h = 2 * r0 + (40 - 2 * r0) * sh;
+    const w = Math.max(h, 2 * r0 + (W - 2 * r0) * sw);
+    // le point d'attache du manche : il suit le pivot, puis glisse doucement jusqu'au bout droit de la barre
+    const jx0 = cx0 + r0 * co, jy0 = cy0 + r0 * si;
+    const px = jx0 + (mil + W / 2 - jx0) * sw;
+    const py = jy0 + (hy - jy0) * sw;
     groupe.current?.setAttribute("transform", `translate(${px.toFixed(2)} ${py.toFixed(2)}) rotate(${angle.toFixed(2)})`);
     const v = verre.current;
     if (v) {
@@ -520,17 +512,17 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
       v.setAttribute("width", String(w));
       v.setAttribute("height", String(h));
       v.setAttribute("rx", String(h / 2));
-      v.style.fillOpacity = String(cl(s * 2));
+      v.style.fillOpacity = String(cl(sw * 2));
     }
     const m = manche.current;
-    if (m) m.setAttribute("x2", String(7.5 + 4 * cl(s)));
+    if (m) m.setAttribute("x2", String(7.5 - 1.5 * sw));
   }, []);
   const boite = barre;
-  // une ligne de temps plutôt qu'un ressort : 1,15 s pour ouvrir, 0,7 s pour refermer (les gestes à l'envers)
+  // une ligne de temps : 0,85 s pour ouvrir, 0,55 s pour refermer (les mêmes gestes à l'envers)
   const temps = useRef({ t: 0, raf: 0, last: 0 });
   useEffect(() => {
     const cible = ouvert && !fermant ? 1 : 0;
-    const duree = cible ? 1150 : 700;
+    const duree = cible ? 850 : 550;
     const st = temps.current;
     const pose = () => {
       boite.current?.style.setProperty("--p", st.t.toFixed(4));
@@ -874,6 +866,76 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // La ligne et l'icône sont dessinées à chaque image : la ligne vibre au rythme réel de la voix
+  // (enveloppe calculée depuis le fichier), plus fort près de la tête de lecture ; blanche derrière, grise devant.
+  // L'icône passe du chevron › aux deux barres de pause avec un petit ressort.
+  const svg = useRef<SVGSVGElement>(null);
+  const icone = useRef<SVGGElement>(null);
+  const anim = useRef({ raf: 0, amp: 0, voix: 0, l: 0, lv: 0, t: 0, last: 0 });
+  const litRef = useRef(lit);
+  litRef.current = lit;
+  const reveille = useCallback(() => {
+    const st = anim.current;
+    if (st.raf) return;
+    const env = ENVELOPPES[e.audio] ?? "";
+    const pas = (now: number) => {
+      const dt = st.last ? Math.min(0.05, (now - st.last) / 1000) : 1 / 60;
+      st.last = now;
+      st.t += dt;
+      const a = ref.current;
+      const enLecture = litRef.current;
+      // ressort de l'icône
+      const k = 420, z = 2 * Math.sqrt(k) * 0.62;
+      st.lv += (k * ((enLecture ? 1 : 0) - st.l) - z * st.lv) * dt;
+      st.l += st.lv * dt;
+      st.amp += ((enLecture ? 1 : 0) - st.amp) * Math.min(1, dt * (enLecture ? 5 : 3.2));
+      const ct = a?.currentTime ?? 0;
+      const fort = env ? parseInt(env[Math.min(env.length - 1, Math.floor(ct / 0.08))] ?? "0", 36) / 35 : 0.5;
+      st.voix += (fort - st.voix) * Math.min(1, dt * 14);
+      const l = st.l;
+      const ic = icone.current;
+      if (ic) {
+        const m = (x0: number, x1: number) => (x0 + (x1 - x0) * l).toFixed(2);
+        const [p1, p2] = ic.children as unknown as SVGPathElement[];
+        p1?.setAttribute("d", `M${m(-2.6, -4)} ${m(-7, -7)}L${m(4.4, -4)} ${m(0, 7)}`);
+        p2?.setAttribute("d", `M${m(4.4, 4)} ${m(0, -7)}L${m(-2.6, 4)} ${m(7, 7)}`);
+      }
+      const sv = svg.current;
+      const W = sv?.clientWidth ?? 0;
+      if (sv && W) {
+        const d = a && a.duration ? ct / a.duration : 0;
+        const tete = W * d;
+        const T = st.t;
+        const y = (x: number) => {
+          const g = Math.exp(-Math.pow((x - tete) / (W * 0.2), 2));
+          const bord = Math.sqrt(Math.sin((Math.PI * Math.min(W, Math.max(0, x))) / W));
+          const A = 10 * (0.3 + 0.7 * st.voix) * st.amp * (0.22 + 0.78 * g) * bord;
+          return 13 + A * (0.8 * Math.sin(x * 0.21 - T * 9) * Math.sin(x * 0.047 + T * 2.1) + 0.28 * Math.sin(x * 0.53 + T * 13));
+        };
+        let chemin = "";
+        for (let x = 0; x <= W; x += 3) chemin += `${x ? "L" : "M"}${x} ${y(x).toFixed(2)}`;
+        chemin += `L${W} 13`;
+        const [gris, blanc] = sv.querySelectorAll<SVGPathElement>(".c-ec-onde");
+        gris?.setAttribute("d", chemin);
+        blanc?.setAttribute("d", chemin);
+        sv.querySelector(".c-ec-clip")?.setAttribute("width", String(tete + 6));
+        const pt = sv.querySelector(".c-ec-tete");
+        pt?.setAttribute("cx", tete.toFixed(2));
+        pt?.setAttribute("cy", y(tete).toFixed(2));
+        sv.querySelector(".c-ec-bout.d")?.setAttribute("cx", String(W));
+      }
+      const calme = !enLecture && st.amp < 0.002 && Math.abs(st.l) < 0.001 && Math.abs(st.lv) < 0.01;
+      if (calme) {
+        st.raf = 0;
+        st.last = 0;
+      } else st.raf = requestAnimationFrame(pas);
+    };
+    st.raf = requestAnimationFrame(pas);
+  }, [e.audio]);
+  useEffect(() => {
+    reveille();
+  }, [lit, pos, reveille]);
+  useEffect(() => () => cancelAnimationFrame(anim.current.raf), []);
   const arreter = () => {
     const a = ref.current;
     if (a) {
@@ -913,10 +975,12 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
           <i className="c-ec-d" />
         </div>
         <button type="button" className="c-ec-play" onClick={basculer} aria-label={lit ? t("Pause") : t("Lecture")}>
-          <span className={`c-ec-ico${lit ? " pause" : ""}`} aria-hidden="true">
-            <i />
-            <i />
-          </span>
+          <svg className="c-ec-ico" viewBox="-12 -12 24 24" aria-hidden="true">
+            <g ref={icone}>
+              <path d="M-2.6 -7L4.4 0" />
+              <path d="M4.4 0L-2.6 7" />
+            </g>
+          </svg>
         </button>
         <div
           className="c-ec-piste"
@@ -934,9 +998,18 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
             if (k.key === "ArrowLeft") a.currentTime = Math.max(0, a.currentTime - 5);
           }}
         >
-          <i className="c-ec-fil" />
-          <i className="c-ec-plein" style={{ transform: `scaleX(${duree ? pos / duree : 0})` }} />
-          <i className="c-ec-point" style={{ left: `${duree ? (pos / duree) * 100 : 0}%` }} />
+          <svg ref={svg} className="c-ec-ligne" height="26" aria-hidden="true">
+            <defs>
+              <clipPath id={`ec-${e.id}`}>
+                <rect className="c-ec-clip" x="-6" y="-10" width="0" height="46" />
+              </clipPath>
+            </defs>
+            <path className="c-ec-onde gris" d="M0 13H300" />
+            <path className="c-ec-onde blanc" d="M0 13H300" clipPath={`url(#ec-${e.id})`} />
+            <circle className="c-ec-bout g" cx="0" cy="13" r="3" />
+            <circle className="c-ec-bout d" cx="300" cy="13" r="3" />
+            <circle className="c-ec-tete" cx="0" cy="13" r="4.2" />
+          </svg>
         </div>
         <button type="button" className="c-ec-x" onClick={arreter} aria-label={t("Fermer")} tabIndex={ouvert ? 0 : -1}>
           <Icone nom="close" />
