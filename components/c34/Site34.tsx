@@ -99,6 +99,17 @@ function Hero({ img, video, date, titre, bouton, onBouton, haut = false, childre
           </button>
         ) : null}
       </div>
+      <button
+        type="button"
+        className="x-suite"
+        aria-label="Descendre"
+        onClick={(e) => {
+          const h = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
+          window.scrollTo({ top: window.scrollY + h.bottom - 60, behavior: "smooth" });
+        }}
+      >
+        <Icone nom="expand_more" />
+      </button>
       {children}
     </section>
   );
@@ -896,89 +907,111 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
   const reste = actif ? Math.max(0, (n < actif.debut ? actif.debut : actif.fin) - n) / 1000 : 0;
   const avance = actif ? Math.min(1, Math.max(0, (n - actif.debut) / (actif.fin - actif.debut))) : 1;
   const jour = (ms: number) => new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Paris" });
-  // la scène reste à l'écran : en descendant, le compteur se replie dans la pilule et les dossiers montent
+  // la scène reste à l'écran : en descendant, le compteur s'efface et les dossiers montent.
+  // Tout passe par des transformations (pas de recalcul de mise en page) et la valeur suit le doigt en douceur.
   const scene = useRef<HTMLDivElement>(null);
+  const compteur = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = scene.current;
     if (!el) return;
+    const mesure = () => el.style.setProperty("--h", `${compteur.current?.offsetHeight ?? 0}px`);
+    mesure();
     if (rubrique) {
-      el.style.setProperty("--p", "1");
+      el.style.setProperty("--e", "1");
       el.dataset.ouvert = "1";
       return;
     }
+    const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
-    const maj = () => {
-      raf = 0;
+    let cible = 0;
+    let v = -1;
+    const lis = () => {
       const course = el.offsetHeight - window.innerHeight;
-      const v = course > 0 ? Math.min(1, Math.max(0, -el.getBoundingClientRect().top / course)) : 1;
-      el.style.setProperty("--p", v.toFixed(3));
-      el.dataset.ouvert = v > 0.45 ? "1" : "0";
+      cible = course > 0 ? Math.min(1, Math.max(0, -el.getBoundingClientRect().top / (course * 0.8))) : 1;
     };
-    const f = () => void (raf ||= requestAnimationFrame(maj));
-    maj();
+    const pas = () => {
+      raf = 0;
+      v = v < 0 || calme ? cible : v + (cible - v) * 0.2;
+      if (Math.abs(cible - v) < 0.001) v = cible;
+      const e = v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
+      el.style.setProperty("--e", e.toFixed(4));
+      el.dataset.ouvert = v > 0.5 ? "1" : "0";
+      if (v !== cible) raf = requestAnimationFrame(pas);
+    };
+    const f = () => {
+      lis();
+      if (!raf) raf = requestAnimationFrame(pas);
+    };
+    const r = () => {
+      mesure();
+      f();
+    };
+    f();
     window.addEventListener("scroll", f, { passive: true });
-    window.addEventListener("resize", f);
+    window.addEventListener("resize", r);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", f);
-      window.removeEventListener("resize", f);
+      window.removeEventListener("resize", r);
     };
-  }, [rubrique]);
+  }, [rubrique, actif?.id]);
   const voir = () => {
     const el = scene.current;
-    if (el) window.scrollTo({ top: el.offsetTop + el.offsetHeight - window.innerHeight, behavior: "smooth" });
+    if (el) window.scrollTo({ top: el.offsetTop + (el.offsetHeight - window.innerHeight) * 0.8, behavior: "smooth" });
   };
   const morceaux = [reste / 86400, (reste % 86400) / 3600, (reste % 3600) / 60, reste % 60];
   const noms = ["jours", "heures", "min", "sec"];
   return (
     <section className={`c-page c-proj${rubrique ? " ouvre" : ""}`}>
-      <div className="c-scene" ref={scene} style={{ "--p": 0 } as CSSProperties}>
+      <div className="c-scene" ref={scene} style={{ "--e": 0 } as CSSProperties}>
         <div className="c-scene-in">
           <div className="c-proj-img" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/explorer/autoromantisme.webp" alt="" />
           </div>
-          <div className="c-proj-t">
-            <p className="x-date">03 — « {t("Ce qui se construit.")} »</p>
-            <h1 className="x-titre">{t("Projets")}</h1>
-          </div>
-          {actif ? (
-            <>
-              <div className="c-proj-cpt">
-                <div className="c-proj-cpt-in">
-                  <button type="button" className="c-proj-voir" onClick={voir}>
-                    <span>{t("Voir les dossiers")}</span>
-                    <Icone nom="expand_more" />
-                  </button>
-                  <p className="c-lab">
-                    {t(n < actif.debut ? "Bientôt" : "En cours")} · {actif.nom}
-                  </p>
-                  <div className="c-proj-chif" role="timer" aria-label={compteTexte(maintenant, n < actif.debut ? actif.debut : actif.fin)}>
-                    {morceaux.map((v, k) => (
-                      <span key={noms[k]}>
-                        {k ? <i aria-hidden="true">:</i> : null}
-                        <span>
-                          <b>{maintenant ? deux(v) : "--"}</b>
-                          <small>{t(noms[k]!)}</small>
-                        </span>
+          <div className="c-proj-corps">
+            <div className="c-proj-t">
+              <p className="x-date">03 — « {t("Ce qui se construit.")} »</p>
+              <h1 className="x-titre">{t("Projets")}</h1>
+            </div>
+            {actif ? (
+              <div className="c-proj-cpt" ref={compteur}>
+                <p className="c-lab">
+                  {t(n < actif.debut ? "Bientôt" : "En cours")} · {actif.nom}
+                </p>
+                <div className="c-proj-chif" role="timer" aria-label={compteTexte(maintenant, n < actif.debut ? actif.debut : actif.fin)}>
+                  {morceaux.map((v, k) => (
+                    <span key={noms[k]}>
+                      {k ? <i aria-hidden="true">:</i> : null}
+                      <span>
+                        <b>{maintenant ? deux(v) : "--"}</b>
+                        <small>{t(noms[k]!)}</small>
                       </span>
-                    ))}
-                  </div>
+                    </span>
+                  ))}
                 </div>
               </div>
-              <div className="c-proj-pilule">
-                <i style={{ width: `${Math.max(2, avance * 100)}%` }} />
-                <span className="long">
-                  {jour(actif.debut)} → {jour(actif.fin)}
-                </span>
-                <span className="court">
-                  {actif.nom} · {compteTexte(maintenant, n < actif.debut ? actif.debut : actif.fin)}
-                </span>
-                <b>{Math.round(avance * 100)} %</b>
-              </div>
-            </>
-          ) : null}
-          <Tuiles t={maintenant} citations={citations} projets={projets} charge={charge} sel={rubrique} setSel={setRubrique} />
+            ) : null}
+            <div className="c-proj-glisse">
+              {actif ? (
+                <div className="c-proj-pilule">
+                  <i style={{ width: `${Math.max(2, avance * 100)}%` }} />
+                  <span className="long">
+                    {jour(actif.debut)} → {jour(actif.fin)}
+                  </span>
+                  <span className="court">
+                    {actif.nom} · {compteTexte(maintenant, n < actif.debut ? actif.debut : actif.fin)}
+                  </span>
+                  <b>{Math.round(avance * 100)} %</b>
+                </div>
+              ) : null}
+              <Tuiles t={maintenant} citations={citations} projets={projets} charge={charge} sel={rubrique} setSel={setRubrique} />
+            </div>
+          </div>
+          <button type="button" className="c-proj-suite" onClick={voir}>
+            <span>{t("Les dossiers")}</span>
+            <Icone nom="expand_more" />
+          </button>
         </div>
       </div>
     </section>
