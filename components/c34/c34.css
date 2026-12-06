@@ -2026,3 +2026,8 @@ html.c34-actif .c34 .c-bv-corps { padding-bottom: 48px; }
 html.c34-actif .c34 .c-bv-ecoutes { gap: 16px; padding-left: 0; }
 /* le pourcentage de la barre de défilement ne s'affiche que quand on la tient (il ne recouvre plus le contenu en défilant) */
 html .c34 .c-defile.on:not(.tient) .c-defile-pouce b { opacity: 0; }
+
+/* Bienvenue : la flèche seule, sans le carré autour */
+html.c34-actif .c34 .c-bv-descendre, html.c34-actif .c34 .c-bv-descendre:is(:hover, :active, :focus-visible) { border: 0 !important; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; color: #fff !important; }
+html.c34-actif .c34 .c-bv-rond { display: none !important; }
+html.c34-actif .c34 .c-bv-descendre svg { width: 32px; height: 32px; }
