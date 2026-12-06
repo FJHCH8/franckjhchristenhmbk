@@ -70,12 +70,65 @@
 .lc-6 .rb-temps.droite { right: 8px; }
 .lc-6.glisse .rb-temps.gauche { background: var(--lbleu); color: #000; }
 
+
+/* ---------- 7. Platine ---------- */
+.lc-7 { display: flex; gap: 12px; padding: 10px; }
+.lc-7 .pl-plateau { position: relative; flex: none; width: 112px; height: 112px; padding: 4px; border: 1.5px solid var(--lf);
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px), #050608; }
+.lc-7 .pl-disque { display: block; width: 100%; height: 100%; }
+.lc-7.joue .pl-disque { animation: pl-tourne 1.8s steps(12) infinite; }
+@keyframes pl-tourne { to { transform: rotate(360deg); } }
+.lc-7 .pl-num { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 400 16px/1 var(--c34-titre, monospace); color: #000; pointer-events: none; }
+.lc-7 .pl-bras { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); transform-origin: 89% 11%; transition: transform .9s var(--ld); pointer-events: none; filter: drop-shadow(0 0 0 #000) drop-shadow(1px 1px 0 #000); }
+.lc-7 .pl-droite { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.lc-7 .pl-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lc-7 .pl-t b { font: 400 22px/1.05 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-7 .pl-temps { font: 400 20px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
+.lc-7 .pl-temps em { font-style: normal; color: rgba(255,255,255,.5); font-size: .8em; }
+.lc-7 .pl-piste { position: relative; height: 14px; cursor: pointer; touch-action: manipulation; }
+.lc-7 .pl-piste::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--lf); }
+.lc-7 .pl-piste i { position: absolute; left: 0; right: 0; top: 5px; height: 4px; background: var(--lb); transform-origin: left; transition: transform .25s linear; }
+.lc-7 .lc-touches .lc-bt { min-width: 38px; height: 38px; }
+
+/* ---------- 8. Oscilloscope ---------- */
+.lc-8 { padding: 0; }
+.lc-8 .os-haut { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1.5px solid var(--lf); min-width: 0; }
+.lc-8 .os-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lc-8 .os-t b { font: 400 22px/1.05 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-8 .os-mesure { flex: none; font: 400 18px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
+.lc-8 .os-mesure i { font-style: normal; padding: 1px 4px; margin-right: 4px; background: var(--lbleu); color: #000; font-size: .85em; }
+.lc-8 .os-ecran { display: block; width: 100%; height: 92px; background: #030405; }
+.lc-8 .os-bas { display: flex; align-items: center; gap: 12px; padding: 10px 12px 12px; border-top: 1.5px solid var(--lf); }
+.lc-8 .os-segments { flex: 1; min-width: 0; display: flex; gap: 2px; height: 18px; cursor: pointer; touch-action: manipulation; }
+.lc-8 .os-segments i { flex: 1; background: rgba(255,255,255,.1); transition: background .2s; }
+.lc-8 .os-segments i.on { background: var(--lb); }
+.lc-8.joue .os-segments i.on:last-of-type, .lc-8.joue .os-segments i.on:has(+ i:not(.on)) { background: var(--lbleu); }
+
+/* ---------- 9. Cadran ---------- */
+.lc-9 { display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 10px; }
+.lc-9 .cd-cadran { position: relative; flex: none; width: 120px; height: 120px; cursor: pointer; touch-action: manipulation; }
+.lc-9 .cd-cadran svg { display: block; width: 100%; height: 100%; }
+.lc-9 .cd-balai { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: conic-gradient(from 0deg, rgba(157,188,255,0) 0deg, rgba(157,188,255,0) 300deg, rgba(157,188,255,.35) 360deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 35% 47%, transparent 48%); mask: radial-gradient(circle, transparent 0 34%, #000 35% 47%, transparent 48%); }
+.lc-9.joue .cd-balai { opacity: 1; animation: cd-balaie 2.4s steps(24) infinite; }
+@keyframes cd-balaie { to { transform: rotate(360deg); } }
+.lc-9 .cd-jouer { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 48px; height: 48px; padding: 0; }
+.lc-9 .cd-droite { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.lc-9 .cd-haut { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lc-9 .cd-pc { font: 400 18px/1 var(--c34-titre, monospace); color: var(--lbleu); font-variant-numeric: tabular-nums; }
+.lc-9 .cd-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lc-9 .cd-t b { font: 400 22px/1.05 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-9 .cd-temps { font: 400 24px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
+.lc-9 .cd-temps em { font-style: normal; color: rgba(255,255,255,.5); font-size: .7em; }
+.lc-9 .lc-touches .lc-bt { min-width: 38px; height: 38px; }
+
 /* plus serré */
 .lc.compact .k7-bobine { width: 52px; height: 52px; }
 .lc.compact .k7-compteur { font-size: 26px; }
 .lc.compact .mx-ecran { height: 56px; }
 .lc.compact .rb-ruban { height: 68px; }
 /* le titre en pixels partout, même là où la page impose une autre écriture aux <b> */
-.c34 .lc :is(.k7-titre b, .rb-t b) { font-family: var(--c34-titre, monospace) !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; }
+.c34 .lc :is(.k7-titre b, .rb-t b, .pl-t b, .os-t b, .cd-t b) { font-family: var(--c34-titre, monospace) !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; }
 .c34 .lc .c-volet { font-family: var(--c34-titre, monospace); }
-@media (prefers-reduced-motion: reduce) { .lc-4 .k7-moyeu.tourne, .lc-4.joue .k7-compteur i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lc-4 .k7-moyeu.tourne, .lc-4.joue .k7-compteur i, .lc-7.joue .pl-disque, .lc-9.joue .cd-balai { animation: none; } }

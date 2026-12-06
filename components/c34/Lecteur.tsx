@@ -2,12 +2,15 @@
 
 /**
  * Le lecteur audio du site : le même pour tout ce qui se joue (la radio, les écoutes de Bienvenue,
- * les sons des dossiers). Trois allures à comparer ; le choix se fait avec ?lecteur=4, 5 ou 6
+ * les sons des dossiers). Six allures à comparer ; le choix se fait avec ?lecteur=4 à 9
  * (il est gardé dans le navigateur et suivi par tous les lecteurs ouverts).
  *  4. Cassette — une étiquette blanche, deux bobines en pixels qui tournent (la bande passe de l'une à l'autre),
  *                un compteur à volets, des touches de magnétophone.
  *  5. Matrice  — un afficheur à points lumineux : le titre défile, deux vumètres bougent avec le son.
  *  6. Ruban    — l'onde du son défile sous une tête de lecture fixe ; on la fait glisser pour avancer ou reculer.
+ *  7. Platine  — un vinyle en pixels qui tourne ; le bras avance du bord vers le centre au fil du morceau.
+ *  8. Oscilloscope — une trace lumineuse qui vibre avec le son sur un quadrillage, la position en segments.
+ *  9. Cadran   — un anneau de pixels qui se remplit comme une horloge, un balai qui tourne, le bouton au centre.
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from "react";
 import { Icone } from "@/components/Icone";
@@ -17,9 +20,9 @@ import { useSeul } from "@/lib/seul";
 import "./volet.css";
 import "./lecteur.css";
 
-export type StyleLecteur = 4 | 5 | 6;
+export type StyleLecteur = 4 | 5 | 6 | 7 | 8 | 9;
 const CLE = "fjhc-lecteur";
-const valide = (n: number): n is StyleLecteur => n === 4 || n === 5 || n === 6;
+const valide = (n: number): n is StyleLecteur => Number.isInteger(n) && n >= 4 && n <= 9;
 
 /** L'allure choisie : ?lecteur=N dans l'adresse, sinon celle gardée, sinon 4. */
 export function useStyleLecteur(): StyleLecteur {
@@ -489,10 +492,293 @@ function Ruban(p: ProprietesLecteur) {
   );
 }
 
+/* ---------------- 7. Platine ---------------- */
+
+const VINYLE = (() => {
+  // le disque : noir, des sillons plus clairs, un reflet qui montre qu'il tourne
+  let noir = "";
+  let sillons = "";
+  let reflet = "";
+  let etiquette = "";
+  for (let y = 0; y < 32; y++)
+    for (let x = 0; x < 32; x++) {
+      const q = Math.hypot(x + 0.5 - 16, y + 0.5 - 16);
+      const a = Math.atan2(y + 0.5 - 16, x + 0.5 - 16);
+      const px = `M${x} ${y}h1v1h-1z`;
+      if (q > 15.6) continue;
+      if (q <= 5.2) {
+        if (q > 1) etiquette += px;
+        continue;
+      }
+      const sillon = Math.round(q) % 2 === 0 && q > 6.5 && q < 15;
+      if (sillon && a > -2.3 && a < -1.9) reflet += px;
+      else if (sillon) sillons += px;
+      else noir += px;
+    }
+  return { noir, sillons, reflet, etiquette };
+})();
+const BRAS = "M27 2h3v3h-3zM28 5h1v9h-1zM27 14h1v4h-1zM26 18h1v3h-1zM24 21h3v2h-3z";
+
+function Platine(p: ProprietesLecteur) {
+  const piste = usePiste(p);
+  const part = p.duree ? Math.min(1, p.t / p.duree) : 0;
+  const pose = p.joue || p.t > 0;
+  // le bras : au repos hors du disque, puis du bord vers le centre au fil du morceau
+  const angle = pose ? 14 + part * 20 : 0;
+  return (
+    <div className={`lc lc-7${p.joue ? " joue" : ""}${p.compact ? " compact" : ""}`}>
+      <div className="pl-plateau">
+        <svg className="pl-disque" viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">
+          <path d={VINYLE.noir} fill="#0c0d10" />
+          <path d={VINYLE.sillons} fill="#22252c" />
+          <path d={VINYLE.reflet} fill="#8a909c" />
+          <path d={VINYLE.etiquette} fill="#f4f5f9" />
+        </svg>
+        {p.numero ? <span className="pl-num">{p.numero}</span> : null}
+        <svg className="pl-bras" viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true" style={{ transform: `rotate(${angle}deg)` }}>
+          <path d={BRAS} fill="#f4f5f9" />
+        </svg>
+      </div>
+      <div className="pl-droite">
+        <span className="pl-t">
+          <b lang="und">{p.titre}</b>
+          {p.sous ? <small className="lc-sous">{p.sous}</small> : null}
+        </span>
+        <span className="pl-temps">
+          {mmss(p.t)}
+          <em> / {mmss(p.duree)}</em>
+        </span>
+        <div
+          className="pl-piste"
+          {...piste}
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            p.aller((e.clientX - r.left) / r.width);
+          }}
+        >
+          <i style={{ transform: `scaleX(${part})` }} />
+        </div>
+        <Touches p={p} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- 8. Oscilloscope ---------------- */
+
+function Oscilloscope(p: ProprietesLecteur) {
+  const piste = usePiste(p);
+  const can = useRef<HTMLCanvasElement>(null);
+  const niveau = useNiveau(p.onde, p.titre);
+  const fluide = useTempsFluide(p.t, p.joue, p.duree);
+  const etat = useRef({ p, niveau, fluide });
+  useEffect(() => {
+    etat.current = { p, niveau, fluide };
+  });
+  useEffect(() => {
+    const c = can.current;
+    if (!c) return;
+    const x = c.getContext("2d")!;
+    let raf = 0;
+    let dpr = 1;
+    let calme = 0;
+    const taille = () => {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      c.width = Math.round(c.clientWidth * dpr);
+      c.height = Math.round(c.clientHeight * dpr);
+    };
+    const dessiner = (now: number) => {
+      const { p, niveau, fluide } = etat.current;
+      const W = c.width;
+      const H = c.height;
+      const C = 3 * dpr; // un point de trace
+      // la rémanence : l'image d'avant s'efface doucement au lieu de disparaître
+      x.fillStyle = "rgba(3,4,5,.42)";
+      x.fillRect(0, 0, W, H);
+      // le quadrillage
+      x.fillStyle = "rgba(255,255,255,.1)";
+      const cases = 8;
+      for (let i = 1; i < cases; i++) for (let j = 0; j < W; j += 4 * dpr) x.fillRect(j, (H * i) / cases, dpr, dpr);
+      for (let i = 1; i < 10; i++) for (let j = 0; j < H; j += 4 * dpr) x.fillRect((W * i) / 10, j, dpr, dpr);
+      x.fillStyle = "rgba(255,255,255,.22)";
+      x.fillRect(0, H / 2, W, dpr);
+      // la trace
+      const t = fluide();
+      const v = p.joue ? niveau(p.duree ? t / p.duree : 0) : 0.04;
+      const ph = now / 1000;
+      x.fillStyle = "#f4f5f9";
+      let avant = H / 2;
+      for (let i = 0; i < W; i += C) {
+        const u = i / W;
+        const y =
+          H / 2 -
+          (H * 0.42) *
+            v *
+            (Math.sin(u * 14 + ph * 7) * 0.55 + Math.sin(u * 37 - ph * 11 + Math.sin(ph) * 2) * 0.3 + Math.sin(u * 83 + ph * 23) * 0.15) *
+            Math.sin(u * Math.PI);
+        const ya = Math.round(y / C) * C;
+        const lo = Math.min(avant, ya);
+        const hi = Math.max(avant, ya);
+        x.fillRect(Math.round(i / C) * C, lo, C, Math.max(C, hi - lo));
+        avant = ya;
+      }
+      calme = p.joue ? 0 : calme + 1;
+      raf = calme < 30 ? requestAnimationFrame(dessiner) : 0;
+    };
+    const relancer = () => {
+      if (!raf) {
+        calme = 0;
+        raf = requestAnimationFrame(dessiner);
+      }
+    };
+    taille();
+    relancer();
+    const ro = new ResizeObserver(() => {
+      taille();
+      relancer();
+    });
+    ro.observe(c);
+    c.addEventListener("fjhc-redessine", relancer);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      c.removeEventListener("fjhc-redessine", relancer);
+    };
+  }, []);
+  useEffect(() => {
+    can.current?.dispatchEvent(new Event("fjhc-redessine"));
+  }, [p.joue, p.t, p.titre, p.duree]);
+  const part = p.duree ? Math.min(1, p.t / p.duree) : 0;
+  const N = 24;
+  return (
+    <div className={`lc lc-8${p.joue ? " joue" : ""}${p.compact ? " compact" : ""}`}>
+      <div className="os-haut">
+        {p.numero ? <span className="lc-n">{p.numero}</span> : null}
+        <span className="os-t">
+          <b lang="und">{p.titre}</b>
+          {p.sous ? <small className="lc-sous">{p.sous}</small> : null}
+        </span>
+        <span className="os-mesure">
+          <i>CH1</i> {mmss(p.t)}
+        </span>
+      </div>
+      <canvas ref={can} className="os-ecran" aria-hidden="true" />
+      <div className="os-bas">
+        <div
+          className="os-segments"
+          {...piste}
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            p.aller((e.clientX - r.left) / r.width);
+          }}
+        >
+          {Array.from({ length: N }, (_, i) => (
+            <i key={i} className={i < Math.round(part * N) ? "on" : ""} />
+          ))}
+        </div>
+        <Touches p={p} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- 9. Cadran ---------------- */
+
+const ANNEAU = (() => {
+  // les cases de l'anneau, rangées par angle (0 en haut, sens des aiguilles)
+  const cases: { d: string; a: number }[] = [];
+  for (let y = 0; y < 40; y++)
+    for (let x = 0; x < 40; x++) {
+      const dx = x + 0.5 - 20;
+      const dy = y + 0.5 - 20;
+      const q = Math.hypot(dx, dy);
+      if (q >= 15.2 && q <= 18.6) cases.push({ d: `M${x} ${y}h1v1h-1z`, a: ((Math.atan2(dx, -dy) / (Math.PI * 2) + 1) % 1) });
+    }
+  return cases;
+})();
+const GRADUATIONS = (() => {
+  let d = "";
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    const x = Math.round(20 + Math.sin(a) * 13.2 - 0.5);
+    const y = Math.round(20 - Math.cos(a) * 13.2 - 0.5);
+    d += `M${x} ${y}h1v1h-1z`;
+  }
+  return d;
+})();
+
+function Cadran(p: ProprietesLecteur) {
+  const tr = useTraduire();
+  const piste = usePiste(p);
+  const part = p.duree ? Math.min(1, p.t / p.duree) : 0;
+  const { lu, reste } = useMemo(() => {
+    let lu = "";
+    let reste = "";
+    for (const c of ANNEAU) if (c.a < part) lu += c.d;
+    else reste += c.d;
+    return { lu, reste };
+  }, [part]);
+  return (
+    <div className={`lc lc-9${p.joue ? " joue" : ""}${p.compact ? " compact" : ""}`}>
+      <div
+        className="cd-cadran"
+        {...piste}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("button")) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          const a = Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2));
+          p.aller(((a / (Math.PI * 2) + 1) % 1));
+        }}
+      >
+        <svg viewBox="0 0 40 40" shapeRendering="crispEdges" aria-hidden="true">
+          <path d={reste} fill="rgba(255,255,255,.1)" />
+          <path d={lu} fill="#f4f5f9" />
+          <path d={GRADUATIONS} fill="rgba(255,255,255,.35)" />
+        </svg>
+        <i className="cd-balai" aria-hidden="true" />
+        <button type="button" className={`lc-bt lc-jouer cd-jouer${p.joue ? " on" : ""}`} onClick={p.basculer} aria-label={tr(p.joue ? "Pause" : "Lecture")}>
+          <Icone nom={p.joue ? "pause" : "play_arrow"} />
+        </button>
+      </div>
+      <div className="cd-droite">
+        <span className="cd-haut">
+          {p.numero ? <span className="lc-n">{p.numero}</span> : null}
+          <span className="cd-pc">{Math.round(part * 100)}%</span>
+        </span>
+        <span className="cd-t">
+          <b lang="und">{p.titre}</b>
+          {p.sous ? <small className="lc-sous">{p.sous}</small> : null}
+        </span>
+        <span className="cd-temps">
+          {mmss(p.t)}
+          <em> / {mmss(p.duree)}</em>
+        </span>
+        {p.precedente || p.suivante ? (
+          <div className="lc-touches">
+            {p.precedente ? (
+              <button type="button" className="lc-bt" onClick={p.precedente} aria-label={tr("Précédente")}>
+                <Icone nom="skip_previous" />
+              </button>
+            ) : null}
+            {p.suivante ? (
+              <button type="button" className="lc-bt" onClick={p.suivante} aria-label={tr("Suivante")}>
+                <Icone nom="skip_next" />
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export function Lecteur(p: ProprietesLecteur) {
   const style = useStyleLecteur();
   if (style === 5) return <Matrice {...p} />;
   if (style === 6) return <Ruban {...p} />;
+  if (style === 7) return <Platine {...p} />;
+  if (style === 8) return <Oscilloscope {...p} />;
+  if (style === 9) return <Cadran {...p} />;
   return <Cassette {...p} />;
 }
 
