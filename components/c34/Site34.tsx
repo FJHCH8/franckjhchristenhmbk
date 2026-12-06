@@ -577,46 +577,88 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
 
 function Bienvenue() {
   const t = useTraduire();
-  const [blason, setBlason] = useState(false);
+  const corps = useRef<HTMLDivElement>(null);
+  const [partie, setPartie] = useState(-1);
+  // la partie que l'on lit : son titre passe sur fond de nuages ; le rail de gauche se remplit
+  useEffect(() => {
+    let raf = 0;
+    const maj = () => {
+      raf = 0;
+      const el = corps.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      el.style.setProperty("--rail", Math.min(1, Math.max(0, (vh * 0.6 - r.top) / Math.max(1, r.height))).toFixed(3));
+      let cur = -1;
+      el.querySelectorAll<HTMLElement>(".c-bv-partie").forEach((p, k) => {
+        if (p.getBoundingClientRect().top < vh * 0.42) cur = k;
+      });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = el.querySelectorAll(".c-bv-partie").length - 1;
+      setPartie(cur);
+    };
+    const f = () => void (raf ||= requestAnimationFrame(maj));
+    maj();
+    window.addEventListener("scroll", f, { passive: true });
+    window.addEventListener("resize", f);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", f);
+      window.removeEventListener("resize", f);
+    };
+  }, []);
+  const parties = [
+    {
+      titre: "Bienvenue",
+      contenu: (
+        <div className="c-bv-texte">
+          <p>{t("Bonjour, je m’appelle Franck J. H. Christen H. M. B. K.")}</p>
+          <p>{t("Ici, je publie ce que je fais : mes projets, mes idées, mes recherches, ma voix.")}</p>
+          <p>{t("Polymathe et autoromantique, je relie ce qui semble séparé.")}</p>
+          <p>{t("Prends ton temps.")}</p>
+        </div>
+      ),
+    },
+    {
+      titre: "Découvrir",
+      contenu: (
+        <div className="c-bv-ecoutes">
+          {ECOUTES.map((e) => (
+            <Ecoute key={e.id} e={e} />
+          ))}
+        </div>
+      ),
+    },
+  ];
   return (
-    <section className="c-page">
-      <Hero img="/media/franck-enfant-1500.webp" date={`01 — ${t("Franck J.H. Christen, en un regard.")}`} titre={t("Bienvenue")} bouton={t("À écouter")} onBouton={() => versAncre("c-ecoutes")} haut />
-      <div className="c-pad">
-        <div className="c-tags">
-          <span className="c-tag o">{t("Polymathe")}</span>
-          <span className="c-tag">{t("Autoromantique")}</span>
-          <span className="c-tag">TTHPI</span>
-          <span className="c-tag">{t("Né en 2007")}</span>
+    <section className="c-page c-bv">
+      <header className="c-bv-hero">
+        <div className="x-hero-fond" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/media/franck-enfant-1500.webp" alt="" />
         </div>
-        <div className="c-grid2" id="c-blason">
-          <button type="button" className="c-tile c-t2" onClick={() => setBlason(true)}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/blason-christen.jpg" alt={t("Blason des Christen")} />
-            <p className="c-lab">{t("Le blason")}</p>
-            <b>Christen</b>
+        <div className="c-bv-hero-t">
+          <h1 className="c-bv-titre">{t("Bienvenue")}</h1>
+          <button type="button" className="c-bv-descendre" aria-label={t("Descendre")} onClick={() => corps.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+            <Icone nom="expand_more" />
           </button>
-          <div className="c-tile c-t2">
-            <span className="c-mini-ciel">
-              <Logo anime />
-            </span>
-            <p className="c-lab">{t("La constellation")}</p>
-            <b>9 {t("étoiles")}</b>
-          </div>
         </div>
-        <p className="x-h c-titre-sec" id="c-ecoutes">
-          02 — {t("À écouter")}
-        </p>
-        {ECOUTES.map((e) => (
-          <Ecoute key={e.id} e={e} />
+      </header>
+      <div className="c-bv-corps" ref={corps}>
+        <i className="c-bv-rail" aria-hidden="true" />
+        {parties.map((p, k) => (
+          <section key={p.titre} className={`c-bv-partie${partie === k ? " ici" : ""}${partie > k ? " lue" : ""}`}>
+            <h2 className="c-bv-h">
+              <span className="c-bv-nom">
+                <i className="c-nuages" aria-hidden="true" />
+                <span>{t(p.titre)}</span>
+              </span>
+              <i className="c-bv-trait" aria-hidden="true" />
+              <b>{k + 1}.</b>
+            </h2>
+            {p.contenu}
+          </section>
         ))}
       </div>
-      {blason ? (
-        <div className="c-voir" onClick={() => setBlason(false)} role="dialog" aria-label={t("Blason des Christen")}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/blason-christen.jpg" alt={t("Blason des Christen")} />
-          <p className="c-lab">{t("Le blason des Christen")}</p>
-        </div>
-      ) : null}
     </section>
   );
 }
@@ -639,8 +681,14 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
       void a.play().catch(() => {});
     } else a.pause();
   };
+  const ouvert = lit || pos > 0;
+  const chercher = (x: { clientX: number; currentTarget: HTMLElement }) => {
+    const r = x.currentTarget.getBoundingClientRect();
+    const a = ref.current;
+    if (a && duree) a.currentTime = Math.min(1, Math.max(0, (x.clientX - r.left) / r.width)) * duree;
+  };
   return (
-    <div className={`c-tile c-audio${lit ? " lit" : ""}`}>
+    <div className={`c-ec${ouvert ? " ouvert" : ""}${lit ? " lit" : ""}`}>
       <audio
         ref={ref}
         className="c-son"
@@ -648,48 +696,55 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
         preload="metadata"
         onPlay={() => setLit(true)}
         onPause={() => setLit(false)}
-        onEnded={() => setLit(false)}
+        onEnded={(x) => {
+          setLit(false);
+          x.currentTarget.currentTime = 0;
+          setPos(0);
+        }}
         onTimeUpdate={(x) => setPos(x.currentTarget.currentTime)}
         onLoadedMetadata={(x) => setDuree(x.currentTarget.duration)}
       />
-      <div className="c-audio-l">
-        <button type="button" className="c-play" onClick={basculer} aria-label={lit ? t("Pause") : t("Lecture")}>
-          <Icone nom={lit ? "pause" : "play_arrow"} />
-        </button>
-        <div className="c-audio-txt">
-          <p className="c-lab">
-            {t("À écouter")} · {minutes(lit || pos ? pos : duree)}
-          </p>
-          <b>{t(e.titre)}</b>
+      <div className="c-ec-scene">
+        <div className="c-ec-pilule">
+          <button type="button" className="c-ec-play" onClick={basculer} aria-label={lit ? t("Pause") : t("Lecture")}>
+            <Icone nom={lit ? "pause" : "play_arrow"} />
+          </button>
           <div
-            className="c-pb"
+            className="c-ec-piste"
             role="slider"
             aria-label={t("Position")}
             aria-valuemin={0}
             aria-valuemax={Math.round(duree)}
             aria-valuenow={Math.round(pos)}
-            tabIndex={0}
-            onClick={(x) => {
-              const r = x.currentTarget.getBoundingClientRect();
+            tabIndex={ouvert ? 0 : -1}
+            onClick={chercher}
+            onKeyDown={(k) => {
               const a = ref.current;
-              if (a && duree) a.currentTime = ((x.clientX - r.left) / r.width) * duree;
+              if (!a) return;
+              if (k.key === "ArrowRight") a.currentTime = Math.min(duree, a.currentTime + 5);
+              if (k.key === "ArrowLeft") a.currentTime = Math.max(0, a.currentTime - 5);
             }}
           >
-            <i style={{ width: `${duree ? (pos / duree) * 100 : 0}%` }} />
+            <i className="c-ec-fil" />
+            <i className="c-ec-plein" style={{ width: `${duree ? (pos / duree) * 100 : 0}%` }} />
+            <i className="c-ec-point" style={{ left: `${duree ? (pos / duree) * 100 : 0}%` }} />
           </div>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="c-audio-img" src={e.image} alt="" />
-      </div>
-      <p className="c-audio-desc">{t(e.texte)}</p>
-      <div className="c-audio-bas">
-        <small>{e.legende}</small>
-        <button type="button" className="c-lien" onClick={() => setTexte((x) => !x)}>
-          {t("Transcription")}
-          <Icone nom={texte ? "expand_less" : "expand_more"} />
+        <button type="button" className="c-ec-titre" onClick={basculer} tabIndex={-1}>
+          <b>{t(e.titre).replace(/^L’/, "")}</b>
+          <small>{ouvert ? `${minutes(pos)} / ${minutes(duree)}` : minutes(duree)}</small>
         </button>
       </div>
-      {texte ? (
+      {ouvert ? (
+        <div className="c-ec-plus">
+          <p>{t(e.texte)}</p>
+          <button type="button" className="c-lien" onClick={() => setTexte((x) => !x)}>
+            {t("Transcription")}
+            <Icone nom={texte ? "expand_less" : "expand_more"} />
+          </button>
+        </div>
+      ) : null}
+      {texte && ouvert ? (
         <div className="c-transcription" lang={langue} translate="no">
           {TRANSCRIPTIONS[e.id][langue].map((p, i) => (
             <p key={i}>{p}</p>
