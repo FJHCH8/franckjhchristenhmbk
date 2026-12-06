@@ -458,9 +458,9 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
   const barre = useRef<HTMLDivElement>(null);
   const fond = useRef<HTMLDivElement>(null);
   const geo = useRef({ hx: 0, hy: 0, mil: 0, W: 0 });
-  const verre = useRef<SVGRectElement>(null);
-  const manche = useRef<SVGLineElement>(null);
-  const groupe = useRef<SVGGElement>(null);
+  // la loupe est peinte en pixels : une toile à demi-résolution (1 pixel = 2 px d'écran, comme les icônes),
+  // agrandie sans lissage ; après chaque image, chaque pixel devient franc (blanc, fond ou vide)
+  const toile = useRef<HTMLCanvasElement>(null);
   const mesure = useCallback(() => {
     const b = barre.current?.querySelector(".c-rech-loupe")?.getBoundingClientRect();
     const sh = barre.current?.closest(".c-sh")?.getBoundingClientRect();
@@ -491,7 +491,7 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
     const cl = (x: number) => Math.min(1, Math.max(0, x));
     const doux = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
     const sort = (x: number) => 1 - Math.pow(1 - x, 3);
-    const r0 = 6.5;
+    const r0 = 8;
     // 1. le pivot (0 → 0,42) : 45° → 0°, autour du centre du verre
     const angle = 45 * (1 - doux(cl(p / 0.42)));
     const rad = (angle * Math.PI) / 180;
@@ -507,18 +507,52 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
     const jx0 = cx0 + r0 * co, jy0 = cy0 + r0 * si;
     const px = jx0 + (mil + W / 2 - jx0) * sw;
     const py = jy0 + (hy - jy0) * sw;
-    groupe.current?.setAttribute("transform", `translate(${px.toFixed(2)} ${py.toFixed(2)}) rotate(${angle.toFixed(2)})`);
-    const v = verre.current;
-    if (v) {
-      v.setAttribute("x", String(-w));
-      v.setAttribute("y", String(-h / 2));
-      v.setAttribute("width", String(w));
-      v.setAttribute("height", String(h));
-      v.setAttribute("rx", String((h / 2) * (1 - sw)));
-      v.style.fillOpacity = String(cl(sw * 2));
+    const cv = toile.current;
+    const ctx = cv?.getContext("2d", { willReadFrequently: true });
+    if (!cv || !ctx) return;
+    const CW = Math.max(1, Math.round(cv.clientWidth / 2)), CH = Math.max(1, Math.round(cv.clientHeight / 2));
+    if (cv.width !== CW || cv.height !== CH) {
+      cv.width = CW;
+      cv.height = CH;
     }
-    const m = manche.current;
-    if (m) m.setAttribute("x2", String(7.5 - 1.5 * sw));
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, CW, CH);
+    ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+    ctx.translate(px, py);
+    ctx.rotate(rad);
+    const rx = (h / 2) * (1 - sw);
+    ctx.beginPath();
+    ctx.roundRect(-w + 1, -h / 2 + 1, w - 2, h - 2, Math.max(0, rx - 1));
+    const remplissage = cl(sw * 2);
+    if (remplissage > 0.5) {
+      ctx.fillStyle = "#0d0e11";
+      ctx.fill();
+    }
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(9 - 3 * sw, 0);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    const img = ctx.getImageData(0, 0, CW, CH);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const a = d[i + 3]!;
+      if (!a) continue;
+      const lum = (d[i]! + d[i + 1]! + d[i + 2]!) / 3;
+      if (lum * (a / 255) > 105) {
+        d[i] = d[i + 1] = d[i + 2] = 255;
+        d[i + 3] = 255;
+      } else if (a > 127 && remplissage > 0.5) {
+        d[i] = 13;
+        d[i + 1] = 14;
+        d[i + 2] = 17;
+        d[i + 3] = 255;
+      } else d[i + 3] = 0;
+    }
+    ctx.putImageData(img, 0, 0);
   }, []);
   const boite = barre;
   // une ligne de temps : 0,85 s pour ouvrir, 0,55 s pour refermer (les mêmes gestes à l'envers)
@@ -561,12 +595,7 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
   return (
     <>
       <div className={`c-rech${etat}`} ref={barre}>
-        <svg className="c-loupe" aria-hidden="true">
-          <g ref={groupe}>
-            <rect ref={verre} className="c-loupe-verre" x="-13" y="-6.5" width="13" height="13" rx="6.5" />
-            <line ref={manche} className="c-loupe-manche" x1="0" y1="0" x2="7.5" y2="0" />
-          </g>
-        </svg>
+        <canvas ref={toile} className="c-loupe" aria-hidden="true" />
         <button type="button" className="c-rech-loupe" aria-label={t("Rechercher")} onClick={() => (ouvert ? ref.current?.focus() : ouvrir())} />
         <div className="c-rech-champ">
         <input

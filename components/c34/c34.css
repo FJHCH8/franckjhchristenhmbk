@@ -1335,3 +1335,5 @@ html.c34-actif .c-burger.ouvert:hover .c-burger-plus { rotate: 90deg; }
 /* la loupe aussi en pixels : bords nets, trait de 2, comme les icônes */
 html.c34-actif .c-loupe { shape-rendering: crispEdges; }
 html.c34-actif .c-loupe-verre, html.c34-actif .c-loupe-manche { stroke-width: 2; }
+/* la loupe peinte en pixels */
+.c34 canvas.c-loupe { image-rendering: pixelated; image-rendering: crisp-edges; }
