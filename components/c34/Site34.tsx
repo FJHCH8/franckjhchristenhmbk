@@ -1762,10 +1762,6 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
   return (
     // tout tient dans un seul écran : image, titre, compte à rebours, progression, puis les trois dossiers ; rien à faire défiler
     <section className="c-page c-proj c-proj-ecran">
-      <div className="c-proj-img" aria-hidden="true" data-pas="0.5">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={actif?.id === "endurreisen" ? "/explorer/endurreisen.webp" : "/explorer/autoromantisme.webp"} alt="" />
-      </div>
       <div className="c-proj-corps">
         <div className="c-proj-t">
           <Surtitre texte={`03 — « ${t("Ce qui se construit.")} »`} />
@@ -1908,9 +1904,11 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
   const el = useRef<HTMLDivElement>(null);
   const [cible, setCible] = useState<HTMLElement | null>(null);
   const [part, setPart] = useState(false);
+  // le contenu n'est construit qu'une fois la tuile agrandie : rien ne fige l'image pendant qu'elle grandit
+  const [pret, setPret] = useState(false);
   useEffect(() => setCible(document.querySelector<HTMLElement>(".c34")), []);
   // le contenu entre pas à pas, une fois la tuile agrandie
-  useSequence(el, `${r}-${cible ? 1 : 0}`);
+  useSequence(el, `${r}-${cible ? 1 : 0}-${pret ? 1 : 0}`);
   const calme = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   /**
    * Une copie de la tuile touchée (son image, son numéro, son titre), posée par-dessus tout, qui voyage entre
@@ -1950,19 +1948,23 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
     lenis?.stop();
     const avant = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
-    // ouverture : la tuile se soulève et grandit jusqu'au plein écran, le dossier apparaît sous elle, puis elle s'efface
+    // ouverture : la tuile grandit d'un seul geste jusqu'au plein écran (départ vif, arrivée douce),
+    // le fond du dossier apparaît sous elle, puis elle s'efface en fondu ; le contenu se construit à ce moment-là
     const c = calme() ? null : copie();
+    let attente = 0;
     if (c) {
       c.s.style.visibility = "hidden";
-      c.tuile.animate([c.ici, c.plein], { duration: 560, easing: "cubic-bezier(.65, 0, .2, 1)", fill: "forwards" });
-      el.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 420, easing: "ease-out", fill: "backwards" });
-      const f = c.tuile.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 560, easing: "ease-in", fill: "forwards" });
+      c.tuile.animate([c.ici, c.plein], { duration: 520, easing: "cubic-bezier(.32, .72, 0, 1)", fill: "forwards" });
+      el.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 300, easing: "ease-out", fill: "backwards" });
+      const f = c.tuile.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 500, easing: "ease-out", fill: "forwards" });
       f.onfinish = () => {
         c.retirer();
         c.s.style.visibility = "";
       };
-    }
+      attente = window.setTimeout(() => setPret(true), 420);
+    } else setPret(true);
     return () => {
+      window.clearTimeout(attente);
       c?.retirer();
       if (c) c.s.style.visibility = "";
       document.documentElement.style.overflow = avant;
@@ -1970,22 +1972,24 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cible]);
+  const parti = useRef(false);
   const sortir = () => {
-    if (part) return;
+    if (part || parti.current) return;
+    parti.current = true;
     const c = calme() ? null : copie();
     if (!c) return fermer();
-    setPart(true);
-    // fermeture : la tuile réapparaît en plein écran par-dessus le dossier, qui s'efface, puis elle rentre à sa place
+    // fermeture : la tuile réapparaît en plein écran par-dessus le dossier et rentre aussitôt à sa place, d'un seul geste.
+    // Les animations partent d'abord (elles tournent sur la carte graphique) ; la page se met à jour à l'image suivante.
     c.s.style.visibility = "hidden";
-    c.tuile.animate([{ ...c.plein, opacity: 0 }, { ...c.plein, opacity: 1 }], { duration: 160, easing: "ease-out", fill: "forwards" });
-    el.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: 160, fill: "forwards" });
-    const a = c.tuile.animate([c.plein, c.ici], { duration: 520, delay: 180, easing: "cubic-bezier(.65, 0, .2, 1)", fill: "forwards" });
-    a.onfinish = () => {
+    c.tuile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: "ease-out", fill: "backwards" });
+    c.tuile.animate([c.plein, c.ici], { duration: 540, delay: 90, easing: "cubic-bezier(.32, .72, 0, 1)", fill: "both" }).onfinish = () => {
       c.s.style.visibility = "";
       c.retirer();
-      c.s.animate([{ boxShadow: "inset 0 0 0 2px #f4f5f9", filter: "brightness(1.5)" }, { boxShadow: "inset 0 0 0 0 transparent", filter: "none" }], { duration: 520, easing: "ease-out" });
+      c.s.animate([{ boxShadow: "inset 0 0 0 2px #f4f5f9" }, { boxShadow: "inset 0 0 0 0 transparent" }], { duration: 420, easing: "ease-out" });
       fermer();
     };
+    el.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, delay: 120, fill: "forwards" });
+    requestAnimationFrame(() => setPart(true));
   };
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && sortir();
@@ -2010,7 +2014,7 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
         </button>
       </div>
       <div className="c-dos-corps">
-        <Interieur t={t} rubrique={r} citations={citations} projets={projets} />
+        {pret ? <Interieur t={t} rubrique={r} citations={citations} projets={projets} /> : null}
       </div>
     </div>,
     cible,
