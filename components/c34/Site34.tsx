@@ -6,6 +6,7 @@
  * repères en petites capitales espacées (Inter), filets d'or, boutons fantômes. Teodor n'apparaît pas ici :
  * il est réservé à la maintenance, à la page 404 et aux pages d'erreur.
  */
+import { createPortal } from "react-dom";
 import { Cormorant_Garamond, DM_Sans, Inter } from "next/font/google";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
@@ -916,11 +917,6 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
     if (!el) return;
     const mesure = () => el.style.setProperty("--h", `${compteur.current?.offsetHeight ?? 0}px`);
     mesure();
-    if (rubrique) {
-      el.style.setProperty("--e", "1");
-      el.dataset.ouvert = "1";
-      return;
-    }
     const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
     let cible = 0;
@@ -954,7 +950,7 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
       window.removeEventListener("scroll", f);
       window.removeEventListener("resize", r);
     };
-  }, [rubrique, actif?.id]);
+  }, [actif?.id]);
   const voir = () => {
     const el = scene.current;
     if (el) window.scrollTo({ top: el.offsetTop + (el.offsetHeight - window.innerHeight) * 0.8, behavior: "smooth" });
@@ -962,7 +958,7 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
   const morceaux = [reste / 86400, (reste % 86400) / 3600, (reste % 3600) / 60, reste % 60];
   const noms = ["jours", "heures", "min", "sec"];
   return (
-    <section className={`c-page c-proj${rubrique ? " ouvre" : ""}`}>
+    <section className="c-page c-proj">
       <div className="c-scene" ref={scene} style={{ "--e": 0 } as CSSProperties}>
         <div className="c-scene-in">
           <div className="c-proj-img" aria-hidden="true">
@@ -1018,40 +1014,26 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
   );
 }
 
-/** Les trois tuiles : touchée, une tuile s'agrandit et s'ouvre. */
+/** Les trois tuiles : touchée, une tuile s'ouvre en plein écran (elle grandit depuis sa place). */
 function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | null; citations: Etoile[]; projets: Etoile[]; charge: boolean; sel: RubriquePlus | null; setSel: (r: RubriquePlus | null) => void }) {
   const tr = useTraduire();
   const boite = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (sel) window.setTimeout(() => boite.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
-  }, [sel]);
   const finis = t == null ? 0 : EVENEMENTS.filter((e) => t >= e.fin).length + 1;
-  const etat = (r: RubriquePlus) => (sel === r ? " grand" : sel ? " reduit" : "");
-  const dedans = (r: RubriquePlus) => (
-    <div className="c-pt-dedans">
-      <button type="button" className="c-x c-pt-fermer" aria-label={tr("Revenir aux tuiles")} onClick={() => setSel(null)}>
-        <Icone nom="close" />
-      </button>
-      <Interieur t={t} rubrique={r} citations={citations} projets={projets} />
-    </div>
-  );
+  const etat = (r: RubriquePlus) => (sel === r ? " source" : "");
   const tuile = (r: RubriquePlus, k: number, contenu: ReactNode, aire: string) => (
-    <div className={`c-pt c-pt-${r}${etat(r)}`} style={{ gridArea: aire, "--k": k } as CSSProperties}>
+    <div className={`c-pt c-pt-${r}${etat(r)}`} data-r={r} style={{ gridArea: aire, "--k": k } as CSSProperties}>
       <i className="c-pt-fond" aria-hidden="true" />
-      {sel === r ? (
-        dedans(r)
-      ) : (
-        <button type="button" className="c-pt-btn" onClick={() => setSel(r)} aria-label={tr(r === "citations" ? "Citations" : r === "projets" ? "Projets" : "Événements")}>
-          {contenu}
-        </button>
-      )}
+      <button type="button" className="c-pt-btn" onClick={() => setSel(r)} aria-label={tr(r === "citations" ? "Citations" : r === "projets" ? "Projets" : "Événements")}>
+        {contenu}
+      </button>
     </div>
   );
   return (
     <div className="c-tuiles" ref={boite}>
       <p className="x-h c-titre-sec">{tr("Sélection de mission")}</p>
       {charge ? <div className="c-chargement" aria-label={tr("Chargement…")} /> : null}
-      <div className={`c-pts sel-${sel ?? "aucun"}`}>
+      {sel ? <Dossier r={sel} fermer={() => setSel(null)} t={t} citations={citations} projets={projets} /> : null}
+      <div className="c-pts sel-aucun">
         {tuile(
           "citations",
           0,
@@ -1107,6 +1089,67 @@ function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | nu
         )}
       </div>
     </div>
+  );
+}
+
+/** Le dossier ouvert : plein écran sous la barre du haut, il naît de la tuile touchée et y retourne en se fermant. */
+function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer: () => void; t: number | null; citations: Etoile[]; projets: Etoile[] }) {
+  const tr = useTraduire();
+  const el = useRef<HTMLDivElement>(null);
+  const [cible, setCible] = useState<HTMLElement | null>(null);
+  const [part, setPart] = useState(false);
+  useEffect(() => setCible(document.querySelector<HTMLElement>(".c34")), []);
+  const coupe = () => {
+    const d = el.current;
+    const s = document.querySelector<HTMLElement>(`.c-pt[data-r="${r}"]`);
+    if (!d || !s) return null;
+    const a = d.getBoundingClientRect();
+    const b = s.getBoundingClientRect();
+    return `inset(${Math.max(0, b.top - a.top)}px ${Math.max(0, a.right - b.right)}px ${Math.max(0, a.bottom - b.bottom)}px ${Math.max(0, b.left - a.left)}px)`;
+  };
+  const calme = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useEffect(() => {
+    if (!cible) return;
+    const c = coupe();
+    if (c && !calme()) el.current?.animate([{ clipPath: c }, { clipPath: "inset(0px 0px 0px 0px)" }], { duration: 560, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    const lenis = (window as Window & { __lenis?: { stop: () => void; start: () => void } }).__lenis;
+    lenis?.stop();
+    const avant = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = avant;
+      lenis?.start();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cible]);
+  const sortir = () => {
+    if (part) return;
+    const c = coupe();
+    if (!c || calme()) return fermer();
+    setPart(true);
+    const a = el.current?.animate([{ clipPath: "inset(0px 0px 0px 0px)" }, { clipPath: c }], { duration: 420, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" });
+    if (a) a.onfinish = fermer;
+    else fermer();
+  };
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === "Escape" && sortir();
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  });
+  if (!cible) return null;
+  return createPortal(
+    <div ref={el} className={`c-dos c-pt-${r}${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={tr(r === "citations" ? "Citations" : r === "projets" ? "Projets" : "Événements")} data-lenis-prevent="">
+      <div className="c-dos-barre">
+        <button type="button" className="c-dos-retour" onClick={sortir}>
+          <Icone nom="expand_more" />
+          <span>{tr("Fermer")}</span>
+        </button>
+      </div>
+      <div className="c-dos-corps">
+        <Interieur t={t} rubrique={r} citations={citations} projets={projets} />
+      </div>
+    </div>,
+    cible,
   );
 }
 
@@ -1219,7 +1262,13 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
           {rubrique !== "citations" && e.texte && e.texte !== e.titre ? <p className="c-txt">{tr(e.texte)}</p> : null}
           {e.compte ? (
             <p className="c-compte">
-              {tr(e.compte.avant)} <b>{compteTexte(t, e.compte.cible)}</b>
+              {t != null && t >= e.compte.cible ? (
+                <b>{tr("Ouvert")}</b>
+              ) : (
+                <>
+                  {tr(e.compte.avant)} <b>{compteTexte(t, e.compte.cible)}</b>
+                </>
+              )}
             </p>
           ) : null}
           <div className="c-meta">

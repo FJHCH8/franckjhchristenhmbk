@@ -858,3 +858,19 @@ html.c34-actif, html.c34-actif body { overscroll-behavior-y: none; background: #
   opacity: clamp(0, calc(1 - var(--sy, 0) / 160), 1); transition: opacity .2s linear; animation: x-fondu .8s ease 1s backwards; }
 .x-hero-haut .x-suite { bottom: 10px; }
 @media (prefers-reduced-motion: reduce) { .c-proj-suite svg, .x-suite svg, .c-proj-chif i, .c-proj-pilule > i::after { animation: none; } }
+
+/* ---------- dossier ouvert : plein écran sur le téléphone ---------- */
+.c-dos { position: fixed; z-index: 46; inset: var(--haut) 0 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: #000; isolation: isolate; will-change: clip-path; }
+.c-dos::before { content: ""; position: fixed; inset: var(--haut) 0 0; z-index: -1; background-size: cover; background-position: center; filter: grayscale(.5) brightness(.22); opacity: .9;
+  -webkit-mask-image: linear-gradient(#000, transparent 70%); mask-image: linear-gradient(#000, transparent 70%); }
+.c-dos.c-pt-citations::before { background-image: url(/explorer/polymathie.webp); }
+.c-dos.c-pt-projets::before { background-image: url(/explorer/autoromantisme.webp); }
+.c-dos.c-pt-evenements::before { background-image: url(/media/franck-poster.jpg); background-position: 50% 30%; }
+.c-dos-barre { position: sticky; top: 0; z-index: 3; display: flex; justify-content: center; padding: 10px var(--gout) 6px; background: linear-gradient(#000 40%, rgba(0,0,0,0)); }
+.c-dos-retour { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px 0 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(12,14,20,.8); font: 600 10px var(--c-sans); letter-spacing: .14em; text-transform: uppercase; color: #dfe6f5; }
+.c-dos-retour svg { width: 20px; height: 20px; }
+.c-dos-corps { max-width: 640px; margin: 0 auto; padding: 6px var(--gout) calc(env(safe-area-inset-bottom) + 40px); animation: c-dos-leve .5s cubic-bezier(.2, .8, .2, 1) .18s backwards; }
+.c-dos.part .c-dos-corps, .c-dos.part .c-dos-barre { opacity: 0; transition: opacity .15s ease; }
+@keyframes c-dos-leve { from { opacity: 0; transform: translateY(16px); } }
+.c-pt.source { border-color: #6f9bff; }
+@media (prefers-reduced-motion: reduce) { .c-dos-corps { animation: none; } }
