@@ -168,8 +168,8 @@ html.st-moderne.c34-actif .ptac .p2-num { color: #5b8cff; }
 /* Passage page ⇄ Paramètres : la page s'efface dans un flou pendant que   */
 /* les Paramètres apparaissent, les lignes arrivent l'une après l'autre.    */
 /* ====================================================================== */
-html.c34-actif .c34 .c-main { transition: filter .45s ease, opacity .45s ease; }
-html.c34-actif.param-ouvert:not(:has(.ptac.ferme)) .c34 .c-main { filter: blur(10px); opacity: .35; }
+
+
 html.c34-actif .ptac { animation: c34p-ouvre .42s ease both; }
 html.c34-actif .ptac.ferme { animation: c34p-ferme .3s ease forwards; }
 html.c34-actif .ptac.ferme .ptac-contenu { transition: transform .3s ease; transform: translateY(10px); }
@@ -324,3 +324,11 @@ html.c34-actif .ptac.ptac.ferme > * { animation: x-fondu-out .12s ease forwards 
   html.c34-actif .ptac.ptac, html.c34-actif .ptac.ptac * { animation: none !important; }
   html.c34-actif .ptac.ptac::after { display: none !important; }
 }
+
+/* la ligne avec sa lueur et sa traînée, comme pour le menu */
+html.c34-actif .ptac.ptac::after { height: 64px; top: -62px;
+  background: linear-gradient(#f4f5f9, #f4f5f9) left bottom / 100% 1.5px no-repeat, linear-gradient(to bottom, rgba(157,188,255,0), rgba(157,188,255,.09));
+  filter: drop-shadow(0 0 6px rgba(157,188,255,.75)); animation: c-deroule-scan .6s forwards; }
+html.c34-actif .ptac.ptac.ferme::after { animation: c-deroule-scan .36s .1s reverse both; }
+html.c34-actif .ptac.ptac { animation: c-deroule .6s both !important; }
+html.c34-actif .ptac.ptac.ferme { animation: c-deroule .36s .1s reverse both !important; }
