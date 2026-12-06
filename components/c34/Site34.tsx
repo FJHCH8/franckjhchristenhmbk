@@ -35,7 +35,7 @@ import "./qui-styles.css";
 /** Le monogramme (à gauche) et la constellation (à droite), même hauteur, dessinés en un seul masque. */
 const MASQUE_LOGO = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 26">` +
-    `<svg x="0" y="1" width="31.4" height="24" viewBox="66 66 848 648"><path d="${MONOGRAMME}" fill="none" stroke="#000" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
+    `<svg x="0" y="1" width="31.4" height="24" viewBox="66 66 848 648"><path d="${MONOGRAMME}" fill="none" stroke="#000" stroke-width="33" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
     `<svg x="40" y="0" width="28" height="26" viewBox="15 5 166 184"><path d="${LIGNE}" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
     RONDS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10"/>`).join("") +
     `</svg></svg>`,

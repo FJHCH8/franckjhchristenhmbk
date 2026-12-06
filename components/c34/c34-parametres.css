@@ -360,3 +360,8 @@ html.c34-actif .ptac.ptac:not(.ferme) :is(.ptac-haut, .ptac-bas, .ptac-titre sma
 html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-oeil) { flex-direction: column; justify-content: center; gap: 10px; margin: 6px 0 18px; }
 html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-oeil) + .p2-sys-nom { margin-top: 4px; }
 html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-oeil) .p2-trace { position: static; }
+/* grand écran : le titre « // options · Paramètres » au milieu, dans l'axe du disque, sur une ligne, sous les libellés du disque */
+@media (min-width: 700px) {
+  html.c34-actif .ptac.disque .ptac-titre { display: flex; align-items: baseline; justify-content: center; gap: 16px; text-align: center; margin-inline: auto; }
+  html.c34-actif .ptac.disque .ptac-titre h2 { margin: 0; font-size: clamp(34px, 4.2vw, 52px); }
+}
