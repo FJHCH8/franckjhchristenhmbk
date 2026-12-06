@@ -3,8 +3,10 @@
  * la feuille de transcription s'affiche dans la langue choisie dans les paramètres.
  */
 import { EN, FI, GA, LB, PL } from "./transcriptions-plus";
+import * as N from "./transcriptions-nord";
+import * as A from "./transcriptions-anciennes";
 
-export type LangueTranscription = "de" | "fr" | "sv" | "br" | "en" | "pl" | "fi" | "lb" | "ga";
+export type LangueTranscription = "de" | "fr" | "sv" | "br" | "en" | "pl" | "fi" | "lb" | "ga" | "la" | "el" | "da" | "is" | "no" | "ru";
 const BASE = {
   polymathie: {
     de: [
@@ -111,7 +113,7 @@ const BASE = {
 };
 
 type Enregistrement = "polymathie" | "autoromantisme" | "tthpi";
-const plus = (k: Enregistrement) => ({ en: EN[k], pl: PL[k], fi: FI[k], lb: LB[k], ga: GA[k] });
+const plus = (k: Enregistrement) => ({ en: EN[k], pl: PL[k], fi: FI[k], lb: LB[k], ga: GA[k], da: N.DA[k], no: N.NO[k], is: N.IS[k], ru: A.RU[k], el: A.EL[k], la: A.LA[k] });
 export const TRANSCRIPTIONS: Record<Enregistrement, Record<LangueTranscription, string[]>> = {
   polymathie: { ...BASE.polymathie, ...plus("polymathie") },
   autoromantisme: { ...BASE.autoromantisme, ...plus("autoromantisme") },

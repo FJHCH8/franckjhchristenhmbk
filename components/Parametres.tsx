@@ -43,6 +43,12 @@ const LANGUES_DISQUE: { id: LocaleName; nom: string }[] = [
   { id: "fi", nom: "Suomi" },
   { id: "lb", nom: "Lëtzebuergesch" },
   { id: "ga", nom: "Gaeilge" },
+  { id: "la", nom: "Latina" },
+  { id: "el", nom: "Ελληνικά" },
+  { id: "da", nom: "Dansk" },
+  { id: "is", nom: "Íslenska" },
+  { id: "no", nom: "Norsk" },
+  { id: "ru", nom: "Русский" },
   { id: "tavissiv", nom: "Tavissiv" },
 ];
 
@@ -215,6 +221,12 @@ function PanneauLangue() {
           ["fi", "suomi", "Suomi"],
           ["lb", "Lëtzebuergesch", "Lëtzebuerg"],
           ["ga", "Gaeilge", "Éire"],
+          ["la", "Latina", "Roma"],
+          ["el", "ελληνικά", "Ελλάδα"],
+          ["da", "dansk", "Danmark"],
+          ["is", "íslenska", "Ísland"],
+          ["no", "norsk", "Norge"],
+          ["ru", "русский", "Россия"],
         ] as [LocaleName, string, string][]
       ).map(([id, nom, pays], k) => (
         <Tq i={2 + k} key={id}>
@@ -225,7 +237,7 @@ function PanneauLangue() {
           </button>
         </Tq>
       ))}
-      <Tq i={10}>
+      <Tq i={16}>
         <button
           type="button"
           role="radio"

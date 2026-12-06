@@ -33,6 +33,12 @@ const LANGUES: { code: LocaleName; nom: string }[] = [
   { code: "fi", nom: "FI" },
   { code: "lb", nom: "LB" },
   { code: "ga", nom: "GA" },
+  { code: "la", nom: "LA" },
+  { code: "el", nom: "EL" },
+  { code: "da", nom: "DA" },
+  { code: "is", nom: "IS" },
+  { code: "no", nom: "NO" },
+  { code: "ru", nom: "RU" },
 ];
 
 const rgb = (c: number[], a = 1) => `rgba(${c.join(",")},${a})`;

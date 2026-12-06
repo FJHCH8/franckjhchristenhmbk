@@ -1,7 +1,7 @@
 /**
  * Les langues du site en plus du français et du Tavissiv : allemand, suédois, breton,
- * anglais, polonais, finnois, luxembourgeois et irlandais (gaélique).
- * Chaque ligne : [français, Deutsch, svenska, brezhoneg] ; les cinq autres langues sont dans lib/langues/,
+ * anglais, polonais, finnois, luxembourgeois, irlandais (gaélique), latin, grec, danois, islandais, norvégien et russe.
+ * Chaque ligne : [français, Deutsch, svenska, brezhoneg] ; les autres langues sont dans lib/langues/,
  * une liste par langue, dans le même ordre que ces lignes. Les nombres s'écrivent « # » :
  * ils sont repris tels quels à leur place (dates, comptes à rebours, versions…).
  * Les majuscules suivent le texte affiché : un titre en capitales reste en capitales.
@@ -12,11 +12,17 @@ import { FI } from "./langues/fi";
 import { GA } from "./langues/ga";
 import { LB } from "./langues/lb";
 import { PL } from "./langues/pl";
+import { LA } from "./langues/la";
+import { EL } from "./langues/el";
+import { DA } from "./langues/da";
+import { IS } from "./langues/is";
+import { NO } from "./langues/no";
+import { RU } from "./langues/ru";
 
-export type LangueEtrangere = "de" | "sv" | "br" | "en" | "pl" | "fi" | "lb" | "ga";
-export const LANGUES_ETRANGERES: LangueEtrangere[] = ["de", "sv", "br", "en", "pl", "fi", "lb", "ga"];
-type Autre = "en" | "pl" | "fi" | "lb" | "ga";
-const AUTRES: Record<Autre, string[]> = { en: EN, pl: PL, fi: FI, lb: LB, ga: GA };
+export type LangueEtrangere = "de" | "sv" | "br" | "en" | "pl" | "fi" | "lb" | "ga" | "la" | "el" | "da" | "is" | "no" | "ru";
+export const LANGUES_ETRANGERES: LangueEtrangere[] = ["de", "sv", "br", "en", "pl", "fi", "lb", "ga", "la", "el", "da", "is", "no", "ru"];
+type Autre = "en" | "pl" | "fi" | "lb" | "ga" | "la" | "el" | "da" | "is" | "no" | "ru";
+const AUTRES: Record<Autre, string[]> = { en: EN, pl: PL, fi: FI, lb: LB, ga: GA, la: LA, el: EL, da: DA, is: IS, no: NO, ru: RU };
 
 const JOURS: [string, string, string, string][] = [
   ["lundi", "Montag", "måndag", "Lun"],
@@ -526,6 +532,12 @@ const JOURS_A: Record<Autre, string[]> = {
   fi: ["maanantai", "tiistai", "keskiviikko", "torstai", "perjantai", "lauantai", "sunnuntai"],
   lb: ["Méindeg", "Dënschdeg", "Mëttwoch", "Donneschdeg", "Freideg", "Samschdeg", "Sonndeg"],
   ga: ["Dé Luain", "Dé Máirt", "Dé Céadaoin", "Déardaoin", "Dé hAoine", "Dé Sathairn", "Dé Domhnaigh"],
+  la: ["dies Lunae", "dies Martis", "dies Mercurii", "dies Iovis", "dies Veneris", "dies Saturni", "dies Solis"],
+  el: ["Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο", "Κυριακή"],
+  da: ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"],
+  is: ["mánudagur", "þriðjudagur", "miðvikudagur", "fimmtudagur", "föstudagur", "laugardagur", "sunnudagur"],
+  no: ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"],
+  ru: ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"],
 };
 /** le mois tel qu'il s'écrit après un jour (« 24 listopada », « 24. marraskuuta ») */
 const MOIS_A: Record<Autre, string[]> = {
@@ -534,15 +546,24 @@ const MOIS_A: Record<Autre, string[]> = {
   fi: ["tammikuuta", "helmikuuta", "maaliskuuta", "huhtikuuta", "toukokuuta", "kesäkuuta", "heinäkuuta", "elokuuta", "syyskuuta", "lokakuuta", "marraskuuta", "joulukuuta"],
   lb: ["Januar", "Februar", "Mäerz", "Abrëll", "Mee", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
   ga: ["Eanáir", "Feabhra", "Márta", "Aibreán", "Bealtaine", "Meitheamh", "Iúil", "Lúnasa", "Meán Fómhair", "Deireadh Fómhair", "Samhain", "Nollaig"],
+  la: ["Ianuarii", "Februarii", "Martii", "Aprilis", "Maii", "Iunii", "Iulii", "Augusti", "Septembris", "Octobris", "Novembris", "Decembris"],
+  el: ["Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου", "Απριλίου", "Μαΐου", "Ιουνίου", "Ιουλίου", "Αυγούστου", "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"],
+  da: ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"],
+  is: ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"],
+  no: ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"],
+  ru: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
 };
 /** le mois seul, devant une année (« grudzień 2026 », « joulukuu 2026 ») */
 const MOIS_SEUL: Record<Autre, string[]> = {
   ...MOIS_A,
   pl: ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"],
   fi: ["tammikuu", "helmikuu", "maaliskuu", "huhtikuu", "toukokuu", "kesäkuu", "heinäkuu", "elokuu", "syyskuu", "lokakuu", "marraskuu", "joulukuu"],
+  la: ["Ianuarius", "Februarius", "Martius", "Aprilis", "Maius", "Iunius", "Iulius", "Augustus", "September", "October", "November", "December"],
+  el: ["Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"],
+  ru: ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"],
 };
 const ABREGES = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
-const POINT: Record<Autre, string> = { en: "", pl: "", fi: ".", lb: ".", ga: "" };
+const POINT: Record<Autre, string> = { en: "", pl: "", fi: ".", lb: ".", ga: "", la: "", el: "", da: ".", is: ".", no: ".", ru: "" };
 
 const cle = (s: string) =>
   s
@@ -594,9 +615,11 @@ const NOMS_MOIS = MOIS.map(([fr]) => fr);
 const RANG3: Record<"de" | "sv" | "br", 1 | 2 | 3> = { de: 1, sv: 2, br: 3 };
 const GUILLEMETS: Record<LangueEtrangere, [string, string]> = {
   de: ["„", "“"], sv: ["”", "”"], br: ["« ", " »"], en: ["“", "”"], pl: ["„", "”"], fi: ["”", "”"], lb: ["„", "“"], ga: ["“", "”"],
+  la: ["«", "»"], el: ["«", "»"], da: ["“", "”"], is: ["„", "“"], no: ["«", "»"], ru: ["«", "»"],
 };
 const COASSEES: Record<LangueEtrangere, string> = {
   de: "am meisten gequakt", sv: "mest kväkta", br: "ar re gragetañ", en: "most croaked", pl: "najczęściej rechotane", fi: "eniten kurnutetut", lb: "am meeschte gequaakt", ga: "is mó grágaíl",
+  la: "maxime coaxatae", el: "οι πιο κοασμένες", da: "mest kvækkede", is: "mest kvökuð", no: "mest kvekket", ru: "самые расквакавшиеся",
 };
 
 /** « mardi 24 novembre » → « Dienstag, 24. November » ; « // X · les plus coassées » → catégorie traduite. */

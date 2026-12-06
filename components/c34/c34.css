@@ -2116,7 +2116,9 @@ html.c34-actif .c34 .c-rech-fond.ferme { animation: c-rech-part .45s cubic-bezie
 
 /* dossier : le fond recule doucement à l'ouverture, le contenu s'efface d'un coup à la fermeture */
 html.c34-actif .c34 .c-dos::before { animation: c-dos-fond .9s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes c-dos-fond { from { transform: scale(1.12); } }
+@keyframes c-dos-fond { from { transform: scale(1.12); filter: grayscale(0) brightness(.85); opacity: 1; } 45% { filter: grayscale(0) brightness(.7); opacity: 1; } }
+/* tant que le dossier grandit, la page derrière reste en place (elle ne s'efface qu'une fois couverte) */
+html.c34-actif .c34:has(.c-dos:not(.part)) .c-proj :is(.c-scene-in, .c-proj-img, .c-proj-corps) { transition-delay: .72s !important; }
 html.c34-actif .c34 .c-dos.part :is(.c-dos-corps, .c-dos-barre) { opacity: 0; translate: 0 10px; transition: opacity .14s ease, translate .2s ease; }
 @media (prefers-reduced-motion: reduce) { html.c34-actif .c34 .c-dos::before { animation: none; } }
 

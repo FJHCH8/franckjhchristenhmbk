@@ -33,12 +33,14 @@ import "./volet.css";
 import "./lecteur.css";
 
 export type StyleLecteur = 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20;
-const CLE = "fjhc-lecteur";
+// nouvelle clé : l'ancien choix gardé dans le navigateur ne cache plus le lecteur Échecs, devenu celui par défaut
+const CLE = "fjhc-lecteur-2";
+const DEFAUT: StyleLecteur = 20;
 const valide = (n: number): n is StyleLecteur => Number.isInteger(n) && n >= 4 && n <= 20;
 
-/** L'allure choisie : ?lecteur=N dans l'adresse, sinon celle gardée, sinon 4. */
+/** L'allure choisie : ?lecteur=N dans l'adresse, sinon celle gardée, sinon Échecs (20). */
 export function useStyleLecteur(): StyleLecteur {
-  const [s, setS] = useState<StyleLecteur>(4);
+  const [s, setS] = useState<StyleLecteur>(DEFAUT);
   useEffect(() => {
     const lire = () => {
       let n = Number(new URLSearchParams(window.location.search).get("lecteur"));
@@ -50,10 +52,10 @@ export function useStyleLecteur(): StyleLecteur {
         try {
           n = Number(localStorage.getItem(CLE));
         } catch {
-          n = 4;
+          n = DEFAUT;
         }
       }
-      setS(valide(n) ? n : 4);
+      setS(valide(n) ? n : DEFAUT);
     };
     lire();
     window.addEventListener(CLE, lire);
