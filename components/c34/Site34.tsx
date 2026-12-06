@@ -321,7 +321,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         if (ancre) window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 900);
       };
       // depuis le menu : il se replie d'abord dans son bouton, la page change ensuite
-      if (menu) window.setTimeout(passer, 430);
+      if (menu) window.setTimeout(passer, 260);
       else passer();
     },
     [CHEMIN, vue, setMenu, menu],
@@ -351,6 +351,12 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
     h.classList.add(...cl);
     return () => h.classList.remove(...cl);
   }, []);
+
+  // l'écran Projets se lit sur <html> par une classe (pas de :has() sur <html>, qui recalculerait toute la page)
+  useEffect(() => {
+    document.documentElement.classList.toggle("vue-projets", vue === "projets");
+    return () => document.documentElement.classList.remove("vue-projets");
+  }, [vue]);
 
   // au défilement : la barre du haut devient noire
   useEffect(() => {
@@ -457,7 +463,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   );
 
   return (
-    <div ref={racine} className={`c34 st-moderne ${geist.variable} ${geistMono.variable} ${sansModerne.variable} ${policeTitre.variable} ${policeTexte.variable} ${policeSous.variable}`}>
+    <div ref={racine} className={`c34 st-moderne vue-${vue}${menu ? " menu-on" : ""} ${geist.variable} ${geistMono.variable} ${sansModerne.variable} ${policeTitre.variable} ${policeTexte.variable} ${policeSous.variable}`}>
       <RadioRacine>
       <Defile cle={vue} />
       {/* les bords de l'écran : ce qui défile s'amincit et se floute en haut et en bas */}
@@ -1986,6 +1992,14 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   });
+  // l'état du dossier se lit sur la racine du site par une classe (un :has() là-haut ferait recalculer toute la page à chaque animation)
+  useEffect(() => {
+    const racine = document.querySelector(".c34");
+    if (!racine || !cible) return;
+    racine.classList.add("dos-la");
+    racine.classList.toggle("dos-on", !part);
+    return () => racine.classList.remove("dos-la", "dos-on");
+  }, [cible, part]);
   if (!cible) return null;
   return createPortal(
     <div ref={el} data-seq="" className={`c-dos c-pt-${r}${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={tr(r === "citations" ? "Citations" : r === "projets" ? "Projets" : "Événements")} data-lenis-prevent="">

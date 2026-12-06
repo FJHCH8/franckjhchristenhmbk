@@ -2,7 +2,7 @@
 
 /**
  * L'enchaînement des animations d'une page : chaque élément porte un numéro de pas (data-pas="1", "2", "2.5"…).
- * Un pas ne commence jamais tout seul : il attend que le pas d'avant soit presque fini (80 % de sa durée).
+ * Un pas ne commence jamais tout seul : il attend que le pas d'avant soit bien avancé (60 % de sa durée).
  * Le pas 3 ne peut donc pas arriver sans le 2, ni le 2.5 sans le 2.
  * Les animations sans fin (un curseur qui clignote, une flèche qui respire) ne retiennent pas la suite.
  */
@@ -72,7 +72,8 @@ export function useSequence(racine: RefObject<HTMLElement | null>, cle: unknown)
         g.forEach((e) => accelere(e));
         await image();
         const d = duree(g) / VITESSE;
-        await attendre(Math.min(1500, Math.max(90, d * 0.72)));
+        // les pas se chevauchent davantage : la page arrive d'un seul mouvement, sans temps morts
+        await attendre(Math.min(1100, Math.max(80, d * 0.6)));
       }
       if (fini) return;
       // ce qui apparaît plus tard (un détail qu'on change, une liste qui arrive) joue son entrée tout de suite

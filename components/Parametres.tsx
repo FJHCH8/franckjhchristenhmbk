@@ -672,6 +672,10 @@ export function Parametres() {
   }, [choix]);
   const [survol, setSurvol] = useState(0);
   const [fermant, setFermant] = useState(false);
+  // la fermeture se lit sur <html> par une classe (un :has() sur <html> recalculerait toute la page à chaque animation)
+  useEffect(() => {
+    document.documentElement.classList.toggle("param-ferme", fermant);
+  }, [fermant]);
   // dans la nouvelle interface, les rubriques sont posées sur un disque
   const [disque, setDisque] = useState(false);
   const { locale, setLocale } = useLocale();
@@ -734,7 +738,7 @@ export function Parametres() {
     const horloge = window.setInterval(maj, 1000);
     return () => {
       window.clearInterval(horloge);
-      document.documentElement.classList.remove("param-ouvert");
+      document.documentElement.classList.remove("param-ouvert", "param-ferme");
       document.documentElement.style.overflow = avant;
       lenis?.start();
     };
