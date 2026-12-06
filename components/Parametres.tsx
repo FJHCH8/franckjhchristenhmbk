@@ -450,6 +450,7 @@ function PanneauSysteme() {
       </div>
       <div className="p2-sys-nom">
         <Decode texte={SYSTEME.nom.toUpperCase()} delai={200} duree={700} />
+        <span className="p2-sys-date" translate="no">IIIXIIMMXXVI</span>
       </div>
       <div className="p2-sys-v">
         <T>version</T> {actuelle.numero}
@@ -461,7 +462,10 @@ function PanneauSysteme() {
           <img src={actuelle.image} alt="" />
           <figcaption>
             <LogoFjhc className="p2-sys-image-logo" />
-            <span>{actuelle.nom}</span>
+            <span>
+              {actuelle.nom}
+              <small className="p2-sys-date" translate="no">IIIXIIMMXXVI</small>
+            </span>
           </figcaption>
         </figure>
       ) : null}

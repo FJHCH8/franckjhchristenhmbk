@@ -368,3 +368,9 @@ html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-profil) .p2-trace { posi
 /* la couverture de la version tient entière sur une page du panneau (jamais coupée entre deux pages) */
 html.c34-actif .ptac .p2-sys-image { break-inside: avoid; width: min(100%, 340px, (100svh - 412px) * .75); max-width: none; margin-inline: auto; }
 html.c34-actif .ptac .p2-sys-image { container-type: inline-size; } html.c34-actif .ptac .p2-sys-image figcaption span { white-space: nowrap; font-size: min(26px, 12cqw); }
+/* la date en chiffres romains sous le nom Gouloù-deiz */
+html.c34-actif .ptac .p2-sys-nom .p2-sys-date { display: block; margin-top: 4px; font-family: "Cascadia Mono", monospace; font-size: 13px; letter-spacing: .28em; opacity: .7; }
+html.c34-actif .ptac .p2-sys-image figcaption span { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1; }
+html.c34-actif .ptac .p2-sys-image figcaption .p2-sys-date { font-size: .42em; letter-spacing: .22em; opacity: .8; margin-top: 4px; }
+html.c34-actif .ptac .p2-sys-nom { break-inside: avoid; }
+html.c34-actif .ptac .p2-sys-nom .p2-sys-date { margin-top: 2px; font-size: 12px; }
