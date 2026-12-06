@@ -13,6 +13,7 @@ import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
 import { LIGNE, Logo, RONDS } from "@/components/Logo";
 import { Parametres } from "@/components/Parametres";
+import { Icone3D } from "@/components/Icone3D";
 import { useSeul, useLecteursNatifs } from "@/lib/seul";
 import { PAGES_PLUS, type Resultat, type RubriquePlus, type VuePlus } from "@/components/nouveau/Plus";
 import { EVENEMENTS } from "@/lib/paris";
@@ -381,6 +382,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
             <i />
             <i />
           </span>
+          <Icone3D nom="plus" />
         </button>
       </header>
 
@@ -529,7 +531,9 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
             <line ref={manche} className="c-loupe-manche" x1="0" y1="0" x2="7.5" y2="0" />
           </g>
         </svg>
-        <button type="button" className="c-rech-loupe" aria-label={t("Rechercher")} onClick={() => (ouvert ? ref.current?.focus() : ouvrir())} />
+        <button type="button" className="c-rech-loupe" aria-label={t("Rechercher")} onClick={() => (ouvert ? ref.current?.focus() : ouvrir())}>
+          <Icone3D nom="loupe" />
+        </button>
         <div className="c-rech-champ">
         <input
           ref={ref}
