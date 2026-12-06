@@ -144,6 +144,8 @@ const PIXEL: Partial<Record<string, string[]>> = {
 };
 
 export type NomIcone = keyof typeof ICONES;
+/** Les carrés d'une icône pixel (pour la dessiner dans un SVG ou une toile). */
+export const cheminsPixel = (nom: NomIcone, ph?: NomPh): string[] => (ph ? PIXEL[`ph_${ph}`] : undefined) ?? PIXEL[nom] ?? [];
 
 export function Icone({ nom, className, titre, ph }: { nom: NomIcone; className?: string; titre?: string; ph?: NomPh }) {
   const px = (ph ? PIXEL[`ph_${ph}`] : undefined) ?? PIXEL[nom];

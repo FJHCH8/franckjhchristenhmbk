@@ -12,7 +12,8 @@ import { useSeul } from "@/lib/seul";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
-import { Icone, type NomIcone, type NomPh } from "@/components/Icone";
+import { Icone, cheminsPixel, type NomIcone, type NomPh } from "@/components/Icone";
+import { ParametresDisque } from "@/components/c34/ParametresDisque";
 import { LogoOdyssee } from "@/components/LogoOdyssee";
 import { clic } from "@/lib/sons";
 
@@ -28,6 +29,17 @@ const RUBRIQUES: { id: Choix; nom: string; icone: NomIcone; ph?: NomPh; aide: st
   { id: "mentions", nom: "mentions légales", icone: "verified", aide: "QUI ÉDITE CE SITE, QUI L’HÉBERGE, ET CE QU’IL FAIT DE TES DONNÉES." },
 ];
 const CHOIX = RUBRIQUES.map((r) => r.id);
+/** Une aide en capitales remise en phrase, en gardant les noms propres. */
+const phrase = (s: string) =>
+  (s.charAt(0) + s.slice(1).toLowerCase()).replace(/\b(franck|odyssée|aaka|tavissiv|instagram)\b/g, (m) => m.charAt(0).toUpperCase() + m.slice(1));
+/** Les langues, dans l'ordre où elles sont posées sur le disque du haut. */
+const LANGUES_DISQUE: { id: LocaleName; nom: string }[] = [
+  { id: "sv", nom: "Svenska" },
+  { id: "de", nom: "Deutsch" },
+  { id: "fr", nom: "Français" },
+  { id: "br", nom: "Brezhoneg" },
+  { id: "tavissiv", nom: "Tavissiv" },
+];
 
 /** La fiche du système. Pour une nouvelle version, on l'ajoute en tête de liste. */
 const SYSTEME = {
@@ -520,6 +532,10 @@ export function Parametres() {
   }, [choix]);
   const [survol, setSurvol] = useState(0);
   const [fermant, setFermant] = useState(false);
+  // dans la nouvelle interface, les rubriques sont posées sur un disque
+  const [disque, setDisque] = useState(false);
+  const { locale, setLocale } = useLocale();
+  const traduire = useTraduire();
   const [heure, setHeure] = useState("");
   const pathname = usePathname();
   const router = useRouter();
@@ -527,6 +543,7 @@ export function Parametres() {
   const demande = params.get("parametres");
 
   const ouvrirSur = (id: Choix | null) => {
+    setDisque(document.documentElement.classList.contains("c34-actif"));
     setOuvertFenetre(true);
     setChoix(id);
     if (id) setSurvol(CHOIX.indexOf(id));
@@ -666,7 +683,20 @@ export function Parametres() {
       </button>
       {ouvertFenetre
         ? createPortal(
-            <div className={`ptac${fermant ? " ferme" : ""}${choix ? " ouvert" : ""}${revient ? " revient" : ""}`} role="dialog" aria-modal="true" aria-label="Paramètres">
+            <div className={`ptac${fermant ? " ferme" : ""}${choix ? " ouvert" : ""}${revient ? " revient" : ""}${disque && !choix ? " disque" : ""}`} role="dialog" aria-modal="true" aria-label="Paramètres">
+              {disque && !choix ? (
+                <ParametresDisque
+                  rubriques={RUBRIQUES.map((r) => ({ id: r.id, nom: traduire(r.nom), aide: phrase(r.aide), px: cheminsPixel(r.icone, r.ph) }))}
+                  survol={survol}
+                  setSurvol={setSurvol}
+                  ouvrir={(id) => choisir(id as Choix)}
+                  choix={{ langue: LANGUES_DISQUE }}
+                  choixActif={{ langue: locale }}
+                  choisirOption={(_, o) => (clic(), setLocale(o as LocaleName))}
+                  libelleOuvrir={traduire("ouvrir")}
+                  libelleTourner={traduire("glisse pour tourner")}
+                />
+              ) : null}
               <header className="ptac-haut">
                 <span className="ptac-logo">
                   <LogoOdyssee /> ODYSSÉE
@@ -697,6 +727,7 @@ export function Parametres() {
                     </div>
                   ) : null}
 
+                  {disque && !choix ? null : (
                   <div className="ptac-gauche">
                     <div className="p2-liste" key={choix ?? "liste"}>
                       {lignes.map((r) => {
@@ -735,6 +766,8 @@ export function Parametres() {
                     {!choix ? <Matrice /> : null}
                   </div>
 
+                  )}
+                  {disque && !choix ? null : (
                   <div className="ptac-droite">
                     {choix ? (
                       <div className="p2-panneau" key={choix}>
@@ -769,6 +802,7 @@ export function Parametres() {
                       </div>
                     )}
                   </div>
+                  )}
                 </div>
               </div>
 

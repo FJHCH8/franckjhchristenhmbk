@@ -212,3 +212,15 @@ html.c34-actif .ptac .p2-tuile { position: relative; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { html.c34-actif .ptac * { animation: none !important; transition: none !important; } }
 html.c34-actif .ptac .p2-vedette span svg { width: 42px !important; height: 42px !important; }
 html.c34-actif .ptac .p2-vedette span .ic-trait { stroke-width: 1.5px; }
+
+/* ===== les paramètres en disque ===== */
+html.c34-actif .ptac .pd { position: absolute; inset: 0; z-index: 0; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+html.c34-actif .ptac .pd-lumiere, html.c34-actif .ptac .pd-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+html.c34-actif .ptac .pd-scene { font-family: var(--c-sans, "DM Sans", sans-serif); }
+html.c34-actif .ptac.disque :is(.ptac-haut, .ptac-bas) { position: relative; z-index: 2; }
+html.c34-actif .ptac.disque .ptac-defile { position: relative; z-index: 1; pointer-events: none; }
+html.c34-actif .ptac.disque .ptac-titre { transition: opacity .2s linear; }
+html.c34-actif .ptac .pd-acces { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html.c34-actif .ptac .pd-acces button:focus-visible { position: fixed; left: 16px; top: 80px; width: auto; height: auto; clip-path: none; padding: 10px 14px; background: #f4f5f9; color: #000; }
+html.c34-actif .ptac .pd-mode { position: absolute; z-index: 3; left: 16px; bottom: 72px; height: 32px; padding: 0 12px; border: 1.5px solid rgba(255,255,255,.4); background: rgba(110,110,110,.3); color: #e6e8ee; font: 600 9px var(--c-sans); letter-spacing: .22em; text-transform: uppercase; animation: c-leve .5s var(--doux) 1.6s backwards; }
+html.c34-actif .ptac.ferme .pd { animation: x-fondu-out .14s ease forwards; }
