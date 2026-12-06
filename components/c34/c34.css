@@ -957,3 +957,27 @@ html.c34-actif, html.c34-actif body { overscroll-behavior-y: none; background: #
     radial-gradient(50px 16px at 140px 8px, rgba(255,255,255,.9), transparent 72%),
     radial-gradient(42px 19px at 220px 44px, #fff, rgba(255,255,255,.6) 45%, transparent 72%), radial-gradient(28px 14px at 256px 36px, #fff, transparent 72%),
     radial-gradient(48px 16px at 330px 10px, rgba(255,255,255,.9), transparent 72%); }
+
+/* titres : une vraie vidéo de ciel qui défile derrière le nom */
+video.c-nuages { width: 100%; height: 100%; object-fit: cover; background: #4d8dff url(/media/nuages.jpg) center / cover !important; }
+/* parties pas encore atteintes : plus foncées, grisâtres */
+.c-bv-partie { transition: opacity .6s ease, filter .6s ease; }
+.c-bv-partie:not(.ici):not(.lue) { opacity: .38; filter: grayscale(1) brightness(.8); }
+/* la flèche : en descendant, le rond grandit jusqu'à envelopper l'écran */
+.c-bv-descendre { position: relative; width: 64px; height: 64px; margin: 26px auto 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; display: grid; }
+.c-bv-hero-t { text-align: left; }
+.c-bv-rond { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.75); background: rgba(0,0,0,.25);
+  transform: scale(calc(1 + var(--sy, 0) * .055)); opacity: clamp(0, calc(1 - var(--sy, 0) / 520), 1);
+  border-color: rgba(157,188,255, clamp(.25, calc(.75 - var(--sy, 0) / 900), .75)); will-change: transform; pointer-events: none; }
+.c-bv-descendre svg { position: relative; opacity: clamp(0, calc(1 - var(--sy, 0) / 120), 1); }
+.c-bv-hero { overflow: hidden; }
+/* fermer l'audio */
+.c-ec-x { position: absolute; right: 8px; top: 50%; width: 40px; height: 40px; margin-top: -20px; display: grid; place-items: center; border-radius: 50%; color: #c9d6f5; opacity: 0; pointer-events: none; transition: opacity .3s ease, background .2s; }
+.c-ec-x svg { width: 20px; height: 20px; }
+.c-ec-x:active { background: rgba(255,255,255,.1); }
+.c-ec.ouvert .c-ec-x { opacity: 1; pointer-events: auto; transition-delay: .4s; }
+.c-ec-piste { right: 62px; }
+.c-ec:not(.ouvert) .c-ec-x { visibility: hidden; }
+.c-ec-x, .c-ec-x * { pointer-events: inherit; }
+.c-bv-rond { border-width: 2px; background: radial-gradient(closest-side, rgba(8,14,30,.55), rgba(8,14,30,.35) 85%, rgba(111,155,255,.25) 100%);
+  transform: scale(calc(1 + var(--sy, 0) * .045)); opacity: clamp(0, calc(1 - var(--sy, 0) / 760), 1); border-color: rgba(157,188,255,.8); box-shadow: 0 0 24px rgba(111,155,255,.35); }

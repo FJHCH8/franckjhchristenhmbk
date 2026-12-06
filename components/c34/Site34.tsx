@@ -639,6 +639,7 @@ function Bienvenue() {
         <div className="c-bv-hero-t">
           <h1 className="c-bv-titre">{t("Bienvenue")}</h1>
           <button type="button" className="c-bv-descendre" aria-label={t("Descendre")} onClick={() => corps.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+            <i className="c-bv-rond" aria-hidden="true" />
             <Icone nom="expand_more" />
           </button>
         </div>
@@ -649,7 +650,7 @@ function Bienvenue() {
           <section key={p.titre} className={`c-bv-partie${partie === k ? " ici" : ""}${partie > k ? " lue" : ""}`}>
             <h2 className="c-bv-h">
               <span className="c-bv-nom">
-                <i className="c-nuages" aria-hidden="true" />
+                <video className="c-nuages" src="/media/nuages.mp4" poster="/media/nuages.jpg" autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
                 <span>{t(p.titre)}</span>
               </span>
               <i className="c-bv-trait" aria-hidden="true" />
@@ -682,6 +683,15 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
     } else a.pause();
   };
   const ouvert = lit || pos > 0;
+  const arreter = () => {
+    const a = ref.current;
+    if (a) {
+      a.pause();
+      a.currentTime = 0;
+    }
+    setPos(0);
+    setTexte(false);
+  };
   const chercher = (x: { clientX: number; currentTarget: HTMLElement }) => {
     const r = x.currentTarget.getBoundingClientRect();
     const a = ref.current;
@@ -729,6 +739,9 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
             <i className="c-ec-plein" style={{ width: `${duree ? (pos / duree) * 100 : 0}%` }} />
             <i className="c-ec-point" style={{ left: `${duree ? (pos / duree) * 100 : 0}%` }} />
           </div>
+          <button type="button" className="c-ec-x" onClick={arreter} aria-label={t("Fermer")} tabIndex={ouvert ? 0 : -1}>
+            <Icone nom="close" />
+          </button>
         </div>
         <button type="button" className="c-ec-titre" onClick={basculer} tabIndex={-1}>
           <b>{t(e.titre).replace(/^L’/, "")}</b>
