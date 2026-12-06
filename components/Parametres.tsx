@@ -432,7 +432,7 @@ function PanneauSysteme() {
     const debut = performance.now();
     let raf = 0;
     const pas = (n: number) => {
-      const v = Math.min(TRAITS_CHEVAL, Math.ceil(((n - debut) / 1900) * TRAITS_CHEVAL));
+      const v = Math.min(TRAITS_CHEVAL, Math.ceil(((n - debut) / 4100) * TRAITS_CHEVAL));
       setTrace(v);
       if (v < TRAITS_CHEVAL) raf = requestAnimationFrame(pas);
     };
