@@ -6,6 +6,7 @@
  * surtitre numéroté, compte à rebours en volets jusqu'à l'ouverture ; à l'heure dite, la page se recharge
  * et le nouveau site apparaît.
  */
+import { PiedLogo } from "@/components/LogoFjhc";
 import { Cascadia_Mono, VT323 } from "next/font/google";
 import { useCallback, useEffect, useState } from "react";
 import { LocaleProvider, useTraduire } from "@/components/Locale";
@@ -102,6 +103,7 @@ function Contenu() {
         <Logo />
         <span>{PERSON_NAME.toUpperCase()}</span>
       </p>
+      <PiedLogo />
     </main>
   );
 }

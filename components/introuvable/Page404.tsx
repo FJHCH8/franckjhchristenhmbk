@@ -6,6 +6,7 @@
  * « Pas de signal » : de la neige d'écran en pixels, qui se calme quand Teodor arrive.
  * Les textes suivent la langue du visiteur (l'allemand par défaut).
  */
+import { PiedLogo } from "@/components/LogoFjhc";
 import Link from "next/link";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { useTraduire } from "@/components/Locale";
@@ -134,6 +135,7 @@ export function Page404() {
   return (
     <main className={`teo-page e404 e4 e4-v3${pret ? " est-pret" : ""}`}>
       <V3 pret={pret} />
+      <PiedLogo />
     </main>
   );
 }

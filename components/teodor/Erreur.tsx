@@ -1,6 +1,7 @@
 "use client";
 
 /** Une erreur dans une page (un bug) : Teodor est triste, et on peut réessayer ou revenir à l'accueil. */
+import { PiedLogo } from "@/components/LogoFjhc";
 import { useEffect, useState } from "react";
 import { Teodor } from "./Teodor";
 import "./teodor.css";
@@ -27,6 +28,7 @@ export function Erreur({ reessayer }: { reessayer: () => void }) {
           </a>
         </p>
       </div>
+      <PiedLogo />
     </main>
   );
 }

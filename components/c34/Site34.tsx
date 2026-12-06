@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, estEtrangere, useLocale, useTraduire } from "@/components/Locale";
 import { LIGNE, RONDS } from "@/components/Logo";
+import { LogoFjhc, MONOGRAMME } from "@/components/LogoFjhc";
 import "@/components/teodor/teodor.css";
 import { Parametres } from "@/components/Parametres";
 import { useSeul, useLecteursNatifs } from "@/lib/seul";
@@ -32,7 +33,6 @@ import "./c34-parametres.css";
 import "./qui-styles.css";
 
 /** Le monogramme (à gauche) et la constellation (à droite), même hauteur, dessinés en un seul masque. */
-const MONOGRAMME = "M230 100H100V680H230V100H490V680M360 100V680M620 100V680M100 390H620M360 100L230 245L360 390L490 245M360 100L620 390M230 390L360 680M490 680L620 390M620 390L880 100H750V390L880 680V608";
 const MASQUE_LOGO = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 26">` +
     `<svg x="0" y="1" width="31.4" height="24" viewBox="66 66 848 648"><path d="${MONOGRAMME}" fill="none" stroke="#000" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
@@ -528,6 +528,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         {vue === "outils" ? <Outils base={base} /> : null}
         {vue === "projets" ? <Projets citations={citations} projets={projets} charge={etoiles === null} rubrique={rubrique} setRubrique={setRubrique} /> : null}
         <footer className="c-pied">
+          <LogoFjhc className="c-pied-logo" />
           <span>Franck J.H. Christen © 2026</span>
           <span>Odyssée 1.0</span>
         </footer>

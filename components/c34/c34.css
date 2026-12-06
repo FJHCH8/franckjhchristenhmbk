@@ -2174,3 +2174,6 @@ html.c34-actif .c34 .c-transcription.libre { border-color: rgba(157,188,255,.7);
 /* sans transitions ; ses animations d'entrée sont terminées tout de suite (Site34 · Dossier · copie) */
 html.c34-actif .c34 .c-pt-copie, html.c34-actif .c34 .c-pt-copie * { transition: none !important; }
 html.c34-actif .c34 .c-pt-copie { transform: none !important; opacity: 1; visibility: visible !important; }
+
+/* le monogramme du site, en bas de chaque page, au-dessus du copyright */
+.c34 .c-pied-logo { flex: 1 0 100%; display: block; height: 30px; width: auto; margin: 6px auto 22px; color: #fff; }

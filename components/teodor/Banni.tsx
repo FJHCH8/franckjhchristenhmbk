@@ -1,6 +1,7 @@
 "use client";
 
 /** La page des visiteurs bannis (pour l'instant : les téléphones Android). Teodor, rouge, dit non. */
+import { PiedLogo } from "@/components/LogoFjhc";
 import { useEffect, useState } from "react";
 import { LocaleProvider, useTraduire } from "@/components/Locale";
 import { Logo } from "@/components/Logo";
@@ -28,6 +29,7 @@ function Contenu() {
         <Logo />
         <span>{PERSON_NAME.toUpperCase()}</span>
       </p>
+      <PiedLogo />
     </main>
   );
 }
