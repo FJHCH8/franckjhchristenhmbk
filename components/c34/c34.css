@@ -2054,16 +2054,41 @@ html.c34-actif .c34 .c-bv-descendre svg { width: 32px; height: 32px; }
 /* le curseur et ses ombres */
 .c-defile.dm .c-defile-pouce { right: 4px; width: 3px; opacity: 0; transform: translateX(8px) scaleY(.4);
   transition: transform .4s var(--e), opacity .25s ease, right .2s var(--e), width .2s var(--e); }
-.c-defile.dm.on .c-defile-pouce { opacity: 1; transform: none; transition-delay: .06s; }
+.c-defile.dm.on .c-defile-pouce { --a: max(var(--v, 0), -1 * var(--v, 0)); opacity: 1; transform: scaleY(calc(1 + var(--a) * .55)); transform-origin: 50% calc(50% - var(--v, 0) * 50%); transition-delay: .06s; }
 .c-defile.dm .c-defile-ombre { background: #9dbcff; pointer-events: none; }
 .c-defile.dm.on .c-defile-ombre[data-g="1"] { opacity: .55; transition-delay: .1s; }
 .c-defile.dm.on .c-defile-ombre[data-g="2"] { opacity: .3; transition-delay: .14s; }
 .c-defile.dm.on .c-defile-ombre[data-g="3"] { opacity: .15; transition-delay: .18s; }
 .c-defile.dm.tient .c-defile-pouce:not(.c-defile-ombre) { right: 3px; width: 5px; background: #9dbcff; }
 .c-defile.dm.tient .c-defile-bloc { background: rgba(157, 188, 255, calc(.35 + var(--pres) * .65)); }
+/* les repères des titres : une marque bleue à gauche des blocs, au niveau où le titre arrive en haut de l'écran */
+.c-defile.dm .c-defile-rep { right: 9px; top: calc(var(--f) * (100% - var(--H)) + var(--H) / 2 - 1px); width: 6px; height: 2px; background: #9dbcff;
+  opacity: 0; translate: 8px 0; transition: opacity .25s ease, translate .35s var(--e), width .25s var(--e), background-color .2s; }
+.c-defile.dm.on .c-defile-rep { opacity: .7; translate: 0 0; transition-delay: calc(140ms + var(--k) * 40ms); }
+.c-defile.dm.on .c-defile-rep.passe { opacity: .45; }
+.c-defile.dm.on .c-defile-rep.ici { opacity: 1; width: 9px; }
+/* leurs noms, quand on tient la barre */
+.c-defile.dm .c-defile-rep em { position: absolute; right: calc(100% + 6px); top: 50%; translate: 6px -50%; padding: 2px 6px; white-space: nowrap;
+  border: 1px solid rgba(255,255,255,.35); background: rgba(10,11,14,.82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  font: 400 10px/1.3 var(--c34-texte, monospace); font-style: normal; letter-spacing: .06em; color: rgba(255,255,255,.75);
+  opacity: 0; transition: opacity .2s ease, translate .3s var(--e), background-color .15s, color .15s; pointer-events: none; }
+.c-defile.dm.tient .c-defile-rep em { opacity: 1; translate: 0 -50%; transition-delay: calc(var(--k) * 30ms); }
+.c-defile.dm.tient .c-defile-rep.ici em { background: #9dbcff; border-color: #9dbcff; color: #000; }
+.c-defile.dm.tient .c-defile-rep.colle { width: 12px; background: #f4f5f9; }
+.c-defile.dm.tient .c-defile-rep.colle em { background: #f4f5f9; border-color: #f4f5f9; color: #000; }
+/* l'étiquette : le % et, quand on tient, la partie où l'on est */
+html.c34-actif .c34 .c-defile.dm .c-defile-pouce b { display: flex; align-items: center; gap: 6px; }
+html.c34-actif .c34 .c-defile.dm .c-defile-pouce b small { display: none; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 400 10px var(--c34-texte, monospace); letter-spacing: .04em; text-transform: none; }
+html.c34-actif .c34 .c-defile.dm.tient .c-defile-pouce b small:not(:empty) { display: block; }
+html.c34-actif .c34 .c-defile.dm.tient:has(.c-defile-rep) .c-defile-pouce b { opacity: 0 !important; }
+/* tout en haut ou tout en bas : le curseur s'allume */
+.c-defile.dm.bord .c-defile-pouce:not(.c-defile-ombre) { animation: c-def-bord .6s steps(4) both; }
+@keyframes c-def-bord { 0%, 50% { background: #9dbcff; box-shadow: 0 0 10px rgba(157,188,255,.8); } }
 @media (prefers-reduced-motion: reduce) {
-  .c-defile :is(.c-defile-pouce, .c-defile-bloc, .c-defile-trait) { transition: none !important; }
+  .c-defile :is(.c-defile-pouce, .c-defile-bloc, .c-defile-trait, .c-defile-rep, .c-defile-rep em) { transition: none !important; }
 }
+@media (prefers-reduced-motion: reduce) { .c-defile.dm.bord .c-defile-pouce { animation: none; } }
 
 /* menu : « Actualité » ouvre tous les événements ; l'étiquette « Événement » clignote en rouge */
 .c34 .x-actu { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; color: inherit; cursor: pointer; }
