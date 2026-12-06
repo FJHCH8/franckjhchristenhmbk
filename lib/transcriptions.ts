@@ -3,7 +3,7 @@
  * la feuille de transcription s'affiche dans la langue choisie dans les paramètres.
  */
 export type LangueTranscription = "de" | "fr" | "sv" | "br";
-export const TRANSCRIPTIONS: Record<"polymathie" | "autoromantisme", Record<LangueTranscription, string[]>> = {
+export const TRANSCRIPTIONS: Record<"polymathie" | "autoromantisme" | "tthpi", Record<LangueTranscription, string[]>> = {
   polymathie: {
     de: [
       "Polymathie ist definiert als das tiefgehende Wissen über eine große Zahl verschiedener Themen, insbesondere in den Bereichen der Wissenschaften, der Philosophie und der Künste. Die entsprechende Person wird als Polymat (eine Person, deren Expertise einen erheblichen Teil verschiedener Bereiche abdeckt) bezeichnet, ein Begriff, der mit dem altgriechischen πολυμαθής verbunden ist — zusammengesetzt aus πολύς (viel, zahlreich), der Wurzel μαθ- (verbunden mit μανθάνω, lernen, studieren) und dem Adjektivsuffix -ής, also wörtlich „wer viel lernt“ oder „wer viel weiß, sehr gelehrt“ — und in Verbindung gebracht mit der Idee des „Renaissance-Menschen“ oder des homo universalis, der danach strebt, seine intellektuellen, künstlerischen und wissenschaftlichen Fähigkeiten zu entwickeln.",
@@ -70,6 +70,40 @@ export const TRANSCRIPTIONS: Record<"polymathie" | "autoromantisme", Record<Lang
       "Setu perak e lavar Franck: m’en devez bugale e tesko dezho bevañ ganto o-unan a-raok bevañ gant ar re all. Rak, evel ma lavar: « Ne c’haller ket bevañ gant ar re all ma ne zeuer ket a-benn da vevañ gant an-unan. »",
       "Evit Franck, an autoromantelezh a zo muioc’h eget ur brederouriezh-vuhez, muioc’h eget un doare bevañ. Ur vuhez eo.",
       "Trugarez.",
+    ],
+  },
+  tthpi: {
+    de: [
+      "Guten Tag zusammen. Heute möchte ich über eine Art, in der Welt zu sein, sprechen, die noch wenig bekannt ist: die der Menschen, die TTHPI sind und ADHS haben.",
+      "TTHPI steht für ein sehr, sehr hohes intellektuelles Potenzial, also eine extreme Hochbegabung, mit einem IQ um 160 und darüber. Das betrifft nur wenige Menschen unter zehntausend. Doch die Zahl sagt wenig aus. Was zählt, ist ein sehr schnelles, verzweigtes Denken, ein Wissensdurst, der sich auf alles richtet, eine große emotionale Intensität und ein Blick, der Verbindungen sieht, wo andere nur Einzelteile sehen.",
+      "ADHS ist eine neurodivergente Funktionsweise des Gehirns. Es ist ein Geist, der ständig in Bewegung ist, voller Energie, Spontaneität und Kreativität. Entgegen einem verbreiteten Vorurteil fehlt es Menschen mit ADHS nicht an Aufmerksamkeit: Ihre Aufmerksamkeit folgt der Leidenschaft. Was sie begeistert, durchdringen sie mit einer Intensität und Ausdauer, die man Hyperfokus nennt.",
+      "Wenn beides in derselben Person lebt, spricht man von doppelter Außergewöhnlichkeit. Und hier geschieht etwas Besonderes: Beides verstärkt sich gegenseitig. Die Hochbegabung gibt Tiefe, Schnelligkeit und Weitblick. Das ADHS gibt Schwung, Mut und eine Neugier, die von einem Gebiet zum nächsten springt. Die eine Seite versteht, die andere wagt. Zusammen entsteht ein polymathischer Geist: einer, der in vielen Welten zu Hause ist, Ideen verbindet, die niemand verbunden hat, und mit voller Kraft brennt für das, was er liebt.",
+      "TTHPI und ADHS zu sein bedeutet also nicht, zwei Etiketten zu tragen. Es ist eine einzige Funktionsweise: ein Gehirn, das schneller denkt als die Welt und weiter als ihre Rahmen. Und, wenn Sie mir eine philosophische Bemerkung erlauben: Ein solcher Geist findet sein Gleichgewicht nicht, indem er den anderen ähnelt, sondern indem er zuerst lernt, mit sich selbst zu leben.",
+      "Ich danke Ihnen.",
+    ],
+    fr: [
+      "Bonjour à tous. Aujourd’hui, j’aimerais parler d’une manière d’être au monde encore peu connue : celle des personnes qui sont TTHPI et qui ont un TDAH.",
+      "TTHPI signifie très, très haut potentiel intellectuel, c’est-à-dire une douance extrême, avec un QI autour de 160 et au-delà. Cela ne concerne que quelques personnes sur dix mille. Mais le chiffre dit peu de choses. Ce qui compte, c’est une pensée très rapide et arborescente, une soif de savoir qui se porte sur tout, une grande intensité émotionnelle et un regard qui voit des liens là où d’autres ne voient que des pièces détachées.",
+      "Le TDAH est un fonctionnement neurodivergent du cerveau. C’est un esprit toujours en mouvement, plein d’énergie, de spontanéité et de créativité. Contrairement à un préjugé répandu, les personnes avec un TDAH ne manquent pas d’attention : leur attention suit la passion. Ce qui les passionne, elles l’explorent avec une intensité et une endurance qu’on appelle l’hyperfocalisation.",
+      "Quand les deux vivent dans la même personne, on parle de double exceptionnalité. Et c’est là qu’il se passe quelque chose de particulier : les deux se renforcent mutuellement. Le haut potentiel donne la profondeur, la rapidité et la vue d’ensemble. Le TDAH donne l’élan, le courage et une curiosité qui saute d’un domaine à l’autre. L’un comprend, l’autre ose. Ensemble naît un esprit polymathe : un esprit qui est chez lui dans de nombreux mondes, qui relie des idées que personne n’avait reliées, et qui brûle de toutes ses forces pour ce qu’il aime.",
+      "Être TTHPI et avoir un TDAH, ce n’est donc pas porter deux étiquettes. C’est un seul et même fonctionnement : un cerveau qui pense plus vite que le monde et plus loin que ses cadres. Et, si vous me permettez une remarque philosophique : un tel esprit ne trouve pas son équilibre en ressemblant aux autres, mais en apprenant d’abord à vivre avec lui-même.",
+      "Je vous remercie.",
+    ],
+    sv: [
+      "God dag allihop. I dag vill jag tala om ett sätt att vara i världen som fortfarande är föga känt: det hos människor som är TTHPI och har ADHD.",
+      "TTHPI står för en mycket, mycket hög intellektuell potential, alltså en extrem begåvning, med en IQ runt 160 och däröver. Det gäller bara några få människor på tiotusen. Men siffran säger lite. Det som räknas är ett mycket snabbt, förgrenat tänkande, en kunskapstörst som riktar sig mot allt, en stor känslomässig intensitet och en blick som ser samband där andra bara ser enskilda delar.",
+      "ADHD är ett neurodivergent sätt för hjärnan att fungera. Det är ett sinne som ständigt är i rörelse, fullt av energi, spontanitet och kreativitet. Tvärtemot en utbredd fördom saknar människor med ADHD inte uppmärksamhet: deras uppmärksamhet följer passionen. Det som griper dem tränger de in i med en intensitet och uthållighet som kallas hyperfokus.",
+      "När båda lever i samma person talar man om dubbel exceptionalitet. Och här händer något särskilt: de förstärker varandra. Den höga begåvningen ger djup, snabbhet och överblick. ADHD ger fart, mod och en nyfikenhet som hoppar från ett område till nästa. Den ena sidan förstår, den andra vågar. Tillsammans uppstår ett polymatiskt sinne: ett som är hemma i många världar, förbinder idéer som ingen har förbundit och brinner med full kraft för det det älskar.",
+      "Att vara TTHPI och ha ADHD betyder alltså inte att bära två etiketter. Det är ett enda sätt att fungera: en hjärna som tänker snabbare än världen och längre än dess ramar. Och om ni tillåter mig en filosofisk anmärkning: ett sådant sinne finner inte sin balans genom att likna andra, utan genom att först lära sig leva med sig själv.",
+      "Tack så mycket.",
+    ],
+    br: [
+      "Demat deoc’h holl. Hiziv e fell din komz eus un doare da vezañ er bed n’eo ket anavezet mat c’hoazh : hini an dud a zo TTHPI hag o deus un TDAH.",
+      "TTHPI a dalvez ur varregezh speredel uhel-kenañ, uhel-kenañ, da lavaret eo un donezon dreist-ordinal, gant ur QI war-dro 160 ha muioc’h. N’eus nemet un nebeud tud war dek mil o vezañ evel-se. Met ne lavar ket kalz an niver. Ar pezh a gont eo ur soñj buan-tre ha brankek, ur sec’hed da c’houzout a dro war pep tra, ur c’hreñvder fromel bras hag ur sell a wel liammoù el lec’h ma ne wel ar re all nemet pezhioù distag.",
+      "An TDAH a zo un doare neurodiverjant d’an empenn da labourat. Ur spered atav o fiñval eo, leun a nerzh, a zigeriadur hag a grouidigezh. A-enep d’ur rakvarn skignet, ne vank ket a evezh d’an dud o deus un TDAH : o evezh a heuilh o froud. Ar pezh a lak anezho da virviñ, e tiskoachont anezhañ gant ur c’hreñvder hag un dalc’husted a vez graet hiperfokus anezho.",
+      "Pa vev an daou en hevelep den, e komzer eus un doubl dreist-ordinalded. Hag amañ e c’hoarvez un dra dibar : an daou en em grenva an eil egile. An donezon a ro donder, buander ha gwel pell. An TDAH a ro lusk, kalon hag ur c’hurioziezh a lamm eus un dachenn d’eben. An eil a gompren, egile a gred. Asambles e c’han ur spered polimat : unan a zo er gêr e meur a ved, a liamm mennozhioù n’en doa den liammet, hag a zev gant e holl nerzh evit ar pezh a gar.",
+      "Bezañ TTHPI ha kaout un TDAH ne dalvez ket eta dougen div dikedenn. Un doare labourat hepken eo : un empenn a soñj buanoc’h eget ar bed ha pelloc’h eget e fraemoù. Ha, mar plij deoc’h aotren din un evezhiadenn brederouriezhel : ur spered evel-se ne gav ket e gempouez o vezañ heñvel ouzh ar re all, met o teskiñ da gentañ bevañ gantañ e-unan.",
+      "Trugarez deoc’h.",
     ],
   },
 };

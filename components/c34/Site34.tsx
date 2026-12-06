@@ -61,6 +61,7 @@ const PARTIES = [
 const ECOUTES = [
   { id: "polymathie" as const, titre: "La polymathie", texte: "Chercher partout, relier ce qui semble séparé.", image: "/explorer/polymathie.webp", audio: "/explorer/polymathie.mp3", legende: "Benjamin Franklin, par David Martin (1767)" },
   { id: "autoromantisme" as const, titre: "L’autoromantisme", texte: "Die Autoromantik nach Franck Christen. Avec Freya.", image: "/explorer/autoromantisme.webp", audio: "/explorer/autoromantisme.mp3", legende: "Titessis, par Franck J.H. Christen" },
+  { id: "tthpi" as const, titre: "TTHPI et TDAH", texte: "Doppelte Außergewöhnlichkeit. Avec Addal Ditella.", image: "/explorer/tthpi-tdah.webp", audio: "/explorer/tthpi-tdah.mp3", legende: "Deux constellations, un seul esprit" },
 ];
 
 const deux = (n: number) => String(Math.max(0, Math.floor(n))).padStart(2, "0");
@@ -402,6 +403,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       { titre: "Projets", ou: "Page", vue: "projets", icone: "folder" },
       { titre: "La polymathie", ou: "Bienvenue", vue: "bienvenue", ancre: "c-ecoutes", icone: "folder" },
       { titre: "L’autoromantisme", ou: "Bienvenue", vue: "bienvenue", ancre: "c-ecoutes", icone: "folder" },
+      { titre: "TTHPI et TDAH", ou: "Bienvenue", vue: "bienvenue", ancre: "c-ecoutes", icone: "folder" },
       { titre: "Le blason des Christen", ou: "Bienvenue", vue: "bienvenue", ancre: "c-blason", icone: "folder" },
       { titre: "Album", ou: "Qui suis-je", vue: "qui", ancre: "c-album", icone: "photo_camera" },
       { titre: "Rapport", ou: "Qui suis-je", vue: "qui", ancre: "c-rapport", icone: "folder" },
