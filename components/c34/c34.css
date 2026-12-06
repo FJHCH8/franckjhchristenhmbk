@@ -780,3 +780,62 @@ html.c34-actif, html.c34-actif body { overscroll-behavior-y: none; background: #
   background: radial-gradient(60% 100% at 50% 100%, rgba(157,188,255,.35), transparent 70%); pointer-events: none; }
 .c-accueil.a4 .c-fig, .c-accueil.a4 .c-coord { display: none; }
 .c-accueil.a4 .c-legende { text-align: center; }
+
+/* ---------- suivi de lecture (Qui suis-je) : chaque trait se remplit au fil de la lecture ---------- */
+.c34 .c-prog { gap: 10px; margin-top: 18px; }
+.c34 .c-prog button { flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 14px; color: #6d7380; transition: color .35s ease; }
+.c34 .c-prog button::before { height: 3px; border-radius: 3px; background: rgba(255,255,255,.12); }
+.c34 .c-prog button::after { height: 3px; border-radius: 3px; background: linear-gradient(90deg, #6f9bff, #9dbcff); transform: scaleX(var(--f, 0)); transition: transform .12s linear; box-shadow: 0 0 10px rgba(111,155,255, calc(var(--f, 0) * .5)); }
+.c34 .c-prog .on::after { transform: none; box-shadow: none; }
+.c34 .c-prog i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid currentColor; font: 600 9px/1 var(--c-sans); font-style: normal; letter-spacing: 0; transition: background .3s, color .3s, border-color .3s; }
+.c34 .c-prog i svg { width: 12px; height: 12px; }
+.c34 .c-prog .on i { background: #6f9bff; border-color: #6f9bff; color: #000; }
+.c34 .c-prog .cur { color: #fff; }
+.c34 .c-prog .cur i { border-color: #9dbcff; color: #9dbcff; box-shadow: 0 0 0 4px rgba(111,155,255,.14); }
+.c34 .c-prog .on { color: #c9d6f5; }
+.c34 .c-prog span { font: 600 10px var(--c-sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.c34 .c-partie { scroll-margin-top: 250px; }
+@media (prefers-reduced-motion: reduce) { .c34 .c-prog button::after { transition: none; } }
+
+/* ---------- Projets : une seule scène ; en descendant, le compteur se replie et les dossiers montent ---------- */
+.c-proj .c-scene { position: relative; height: calc(100svh + 70svh); }
+.c-proj .c-scene-in { position: sticky; top: 0; height: 100svh; min-height: 620px; overflow: hidden; display: flex; flex-direction: column; padding: calc(var(--haut) + 6px) var(--gout) 20px; max-width: 1100px; margin: 0 auto; }
+.c-proj-img { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: calc(46svh - var(--p) * 22svh); overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent); mask-image: linear-gradient(180deg, #000 40%, transparent); }
+.c-proj-img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.3) brightness(.7); opacity: calc(1 - var(--p) * .45); }
+.c-proj-t { position: relative; z-index: 1; margin-top: calc(28svh - var(--p) * 22svh); }
+.c-proj-t .x-titre { margin-top: 8px; font-size: clamp(46px, 13vw, 84px); }
+.c-proj-cpt { position: relative; z-index: 1; overflow: hidden; flex: none;
+  max-height: calc((1 - min(1, var(--p) * 1.6)) * 220px); opacity: calc(1 - var(--p) * 2.2); transform: translateY(calc(var(--p) * -24px)); }
+.c-proj-cpt-in { padding-top: 18px; }
+.c-proj-voir { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 18px; border: 1px solid rgba(255,255,255,.4); font: 600 11px var(--c-sans); letter-spacing: .14em; text-transform: uppercase; color: #fff; }
+.c-proj-voir svg { width: 18px; height: 18px; animation: c-rebond 1.8s ease-in-out infinite; }
+@keyframes c-rebond { 50% { transform: translateY(3px); } }
+.c-proj-cpt .c-lab { margin-top: 22px; }
+.c-proj-chif { display: flex; align-items: flex-start; margin-top: 8px; font-variant-numeric: tabular-nums lining-nums; }
+.c-proj-chif > span { display: flex; align-items: flex-start; }
+.c-proj-chif > span > span { display: flex; flex-direction: column; align-items: center; }
+.c-proj-chif b { font: 600 clamp(38px, 11.5vw, 72px)/1 var(--c-sans); letter-spacing: -.03em; color: #9dbcff; }
+.c-proj-chif i { padding: 0 clamp(4px, 1.6vw, 12px); font: 300 clamp(30px, 9vw, 56px)/1.1 var(--c-sans); font-style: normal; color: #4a5875; }
+.c-proj-chif small { margin-top: 6px; font: 600 9px var(--c-sans); letter-spacing: .16em; text-transform: uppercase; color: #8b93a3; }
+.c-proj-pilule { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; height: 42px; margin-top: 18px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(157,188,255,.28); overflow: hidden; background: rgba(10,14,24,.7); font: 600 10px var(--c-sans); letter-spacing: .12em; text-transform: uppercase; color: #c9d6f5; font-variant-numeric: tabular-nums; flex: none; }
+.c-proj-pilule > i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(111,155,255,.35), rgba(111,155,255,.12)); border-right: 1px solid #6f9bff; }
+.c-proj-pilule span, .c-proj-pilule b { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-proj-pilule b { margin-left: auto; font-weight: 700; color: #fff; }
+.c-proj-pilule .court { display: none; }
+.c-scene[data-ouvert="1"] .c-proj-pilule .long { display: none; }
+.c-scene[data-ouvert="1"] .c-proj-pilule .court { display: inline; }
+.c-proj .c-tuiles { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 14px;
+  opacity: clamp(0, calc((var(--p) - .25) * 2.2), 1); transform: translateY(calc((1 - var(--p)) * 60px)); }
+.c-scene:not([data-ouvert="1"]) .c-tuiles { pointer-events: none; }
+.c-proj .c-tuiles .c-titre-sec { display: none; }
+.c-proj .c-pts { flex: 1; min-height: 0; margin-top: 0; grid-template-rows: 1.25fr 1fr; }
+/* une rubrique ouverte : la scène redevient une page normale */
+.c-proj.ouvre .c-scene { height: auto; }
+.c-proj.ouvre .c-scene-in { position: relative; height: auto; overflow: visible; }
+.c-proj.ouvre .c-pts { flex: none; }
+.c-proj.ouvre .c-pts.sel-citations, .c-proj.ouvre .c-pts.sel-projets { grid-template-rows: 620px 40px; }
+.c-proj.ouvre .c-pts.sel-evenements { grid-template-rows: 40px 620px; }
+/* le texte disparaît en douceur sous le sommaire collé en haut */
+.c34 .c-outils::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 28px; background: linear-gradient(#000, transparent); pointer-events: none; }
+.c34 .c-proj .c-scene-in { max-width: 640px; }

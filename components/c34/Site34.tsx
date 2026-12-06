@@ -319,10 +319,6 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
                 <Icone nom="chevron_right" />
               </button>
             ))}
-            <a href="/test/labo">
-              <span>Labo</span>
-              <Icone nom="chevron_right" />
-            </a>
           </nav>
           <div className="x-avenir" onClick={(e) => e.stopPropagation()}>
             <p className="x-h">{t("Événements")}</p>
@@ -350,7 +346,6 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         {vue === "projets" ? <Projets citations={citations} projets={projets} charge={etoiles === null} rubrique={rubrique} setRubrique={setRubrique} /> : null}
         <footer className="c-pied">
           <span>Franck J.H. Christen © 2026</span>
-          <a href="/test/labo">Labo</a>
           <span>Odyssée 0.7</span>
         </footer>
       </main>
@@ -720,10 +715,35 @@ function Qui() {
   const m = norm(q.trim());
   const visible = (l: string) => !m || norm(t(l)).includes(m) || norm(l).includes(m);
   const montre = (f: Filtre) => filtre === "tout" || filtre === f;
+  // suivi de lecture : chaque segment se remplit au fil de la lecture de sa partie
+  const prog = useRef<HTMLElement>(null);
   useEffect(() => {
-    const io = new IntersectionObserver((l) => l.forEach((e) => e.isIntersecting && setPartie(Number((e.target as HTMLElement).dataset.p))), { rootMargin: "-35% 0px -55% 0px" });
-    refs.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
+    let raf = 0;
+    const maj = () => {
+      raf = 0;
+      const ligne = window.innerHeight * 0.55;
+      let cur = 0;
+      refs.current.forEach((el, k) => {
+        const b = prog.current?.children[k] as HTMLElement | undefined;
+        if (!el) return b?.style.setProperty("--f", "0");
+        const r = el.getBoundingClientRect();
+        const f = Math.min(1, Math.max(0, (ligne - r.top) / Math.max(1, r.height)));
+        b?.style.setProperty("--f", f.toFixed(3));
+        if (r.top < ligne) cur = k;
+      });
+      const fin = refs.current.filter(Boolean).length;
+      const tout = refs.current.every((el) => !el || el.getBoundingClientRect().bottom < ligne);
+      setPartie(tout ? fin : cur);
+    };
+    const f = () => void (raf ||= requestAnimationFrame(maj));
+    maj();
+    window.addEventListener("scroll", f, { passive: true });
+    window.addEventListener("resize", f);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", f);
+      window.removeEventListener("resize", f);
+    };
   }, [filtre, q]);
   const filtres: [Filtre, string][] = [
     ["tout", "Tout"],
@@ -756,10 +776,10 @@ function Qui() {
           )}
         </label>
         {montre("texte") ? (
-          <nav className="c-prog" aria-label={t("Sommaire")}>
+          <nav className="c-prog" ref={prog} aria-label={t("Sommaire")}>
             {PARTIES.map((pt, k) => (
-              <button key={pt.nom} type="button" className={k < partie ? "on" : k === partie ? "cur" : ""} onClick={() => document.getElementById(`c-partie-${k}`)?.scrollIntoView({ behavior: "smooth", block: "center" })}>
-                <i>{k < partie ? <Icone nom="check" /> : null}</i>
+              <button key={pt.nom} type="button" aria-current={k === partie ? "step" : undefined} className={k < partie ? "on" : k === partie ? "cur" : ""} onClick={() => document.getElementById(`c-partie-${k}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                <i>{k < partie ? <Icone nom="check" /> : `0${k + 1}`}</i>
                 <span>{t(pt.nom)}</span>
               </button>
             ))}
@@ -876,42 +896,90 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
   const reste = actif ? Math.max(0, (n < actif.debut ? actif.debut : actif.fin) - n) / 1000 : 0;
   const avance = actif ? Math.min(1, Math.max(0, (n - actif.debut) / (actif.fin - actif.debut))) : 1;
   const jour = (ms: number) => new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Paris" });
+  // la scène reste à l'écran : en descendant, le compteur se replie dans la pilule et les dossiers montent
+  const scene = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = scene.current;
+    if (!el) return;
+    if (rubrique) {
+      el.style.setProperty("--p", "1");
+      el.dataset.ouvert = "1";
+      return;
+    }
+    let raf = 0;
+    const maj = () => {
+      raf = 0;
+      const course = el.offsetHeight - window.innerHeight;
+      const v = course > 0 ? Math.min(1, Math.max(0, -el.getBoundingClientRect().top / course)) : 1;
+      el.style.setProperty("--p", v.toFixed(3));
+      el.dataset.ouvert = v > 0.45 ? "1" : "0";
+    };
+    const f = () => void (raf ||= requestAnimationFrame(maj));
+    maj();
+    window.addEventListener("scroll", f, { passive: true });
+    window.addEventListener("resize", f);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", f);
+      window.removeEventListener("resize", f);
+    };
+  }, [rubrique]);
+  const voir = () => {
+    const el = scene.current;
+    if (el) window.scrollTo({ top: el.offsetTop + el.offsetHeight - window.innerHeight, behavior: "smooth" });
+  };
+  const morceaux = [reste / 86400, (reste % 86400) / 3600, (reste % 3600) / 60, reste % 60];
+  const noms = ["jours", "heures", "min", "sec"];
   return (
-    <section className="c-page">
-      <Hero img="/explorer/autoromantisme.webp" date={`03 — « ${t("Ce qui se construit.")} »`} titre={t("Projets")} bouton={t("Voir")} onBouton={() => versAncre("c-suite")} haut />
-
-      <div className="c-pad" id="c-suite">
-        {actif ? (
-          <div className="c-tile c-cpt">
-                        <div className="c-cpt-h">
-              <p className="c-lab">
-                {t(n < actif.debut ? "Bientôt" : "En cours")} · {actif.nom}
-              </p>
-              <span className="c-tag o">{t(n < actif.debut ? "À venir" : "Actif")}</span>
-            </div>
-            <div className="c-chif">
-              {[
-                [reste / 86400, "jours"],
-                [(reste % 86400) / 3600, "heures"],
-                [(reste % 3600) / 60, "min"],
-                [reste % 60, "sec"],
-              ].map(([v, l]) => (
-                <div key={l as string}>
-                  <b key={maintenant ? deux(v as number) : "-"}>{maintenant ? deux(v as number) : "--"}</b>
-                  <small>{t(l as string)}</small>
-                </div>
-              ))}
-            </div>
-            <div className="c-pb">
-              <i style={{ width: `${Math.max(1.5, avance * 100)}%` }} />
-            </div>
-            <p className="c-mini">
-              {jour(actif.debut)} → {jour(actif.fin)} · {Math.round(avance * 100)} %
-            </p>
+    <section className={`c-page c-proj${rubrique ? " ouvre" : ""}`}>
+      <div className="c-scene" ref={scene} style={{ "--p": 0 } as CSSProperties}>
+        <div className="c-scene-in">
+          <div className="c-proj-img" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/explorer/autoromantisme.webp" alt="" />
           </div>
-        ) : null}
-
-        <Tuiles t={maintenant} citations={citations} projets={projets} charge={charge} sel={rubrique} setSel={setRubrique} />
+          <div className="c-proj-t">
+            <p className="x-date">03 — « {t("Ce qui se construit.")} »</p>
+            <h1 className="x-titre">{t("Projets")}</h1>
+          </div>
+          {actif ? (
+            <>
+              <div className="c-proj-cpt">
+                <div className="c-proj-cpt-in">
+                  <button type="button" className="c-proj-voir" onClick={voir}>
+                    <span>{t("Voir les dossiers")}</span>
+                    <Icone nom="expand_more" />
+                  </button>
+                  <p className="c-lab">
+                    {t(n < actif.debut ? "Bientôt" : "En cours")} · {actif.nom}
+                  </p>
+                  <div className="c-proj-chif" role="timer" aria-label={compteTexte(maintenant, n < actif.debut ? actif.debut : actif.fin)}>
+                    {morceaux.map((v, k) => (
+                      <span key={noms[k]}>
+                        {k ? <i aria-hidden="true">:</i> : null}
+                        <span>
+                          <b>{maintenant ? deux(v) : "--"}</b>
+                          <small>{t(noms[k]!)}</small>
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="c-proj-pilule">
+                <i style={{ width: `${Math.max(2, avance * 100)}%` }} />
+                <span className="long">
+                  {jour(actif.debut)} → {jour(actif.fin)}
+                </span>
+                <span className="court">
+                  {actif.nom} · {compteTexte(maintenant, n < actif.debut ? actif.debut : actif.fin)}
+                </span>
+                <b>{Math.round(avance * 100)} %</b>
+              </div>
+            </>
+          ) : null}
+          <Tuiles t={maintenant} citations={citations} projets={projets} charge={charge} sel={rubrique} setSel={setRubrique} />
+        </div>
       </div>
     </section>
   );
