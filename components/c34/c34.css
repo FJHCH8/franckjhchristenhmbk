@@ -1229,3 +1229,50 @@ html.c34-actif .c-rech-compte { animation-delay: .9s; }
 /* le logo glisse doucement pendant que la barre s'installe au milieu */
 html.c34-actif .c34 .c-sh .c-sh-logo { transition: transform .7s var(--ressort, ease), opacity .4s; }
 html.c34-actif .c34 .c-rech-liste > button.sel > svg:last-child { color: #fff; }
+
+/* =====================================================================
+   Un seul style partout : celui du sélecteur « Vidéo | Photo ».
+   Angles droits, trait clair, fond gris vitré ; l'état actif est un bloc blanc, texte noir.
+   Une seule courbe pour tous les mouvements : fluide, sans rebond, qui se pose doucement.
+   ===================================================================== */
+html.c34-actif {
+  --doux: cubic-bezier(.22, 1, .36, 1);
+  --ressort: var(--doux); --ressort-net: var(--doux); --ressort-vif: var(--doux);
+  --seg-trait: rgba(255,255,255,.5);
+  --seg-fond: rgba(110,110,110,.42);
+}
+.c34, html.c34-actif .ptac { --spatial: var(--doux); --metro: var(--doux); }
+
+/* le modèle */
+.c34 .c-vid-seg { border: 1.5px solid var(--seg-trait); border-radius: 0; background: var(--seg-fond); }
+.c34 .c-vid-seg::before { background: #f4f5f9; transition: transform .55s var(--doux); }
+.c34 .c-vid-seg button { padding: 10px 18px; font: 600 11px var(--c-sans); letter-spacing: .22em; color: #e6e8ee; }
+.c34 .c-vid-seg button.on { color: #000; }
+
+/* toutes les pilules deviennent des blocs droits */
+.c34 :is(.c-proj-pilule, .c-dos-retour, .c-bv-descendre, .c-bv-nom, .c-rech-compte, .c-cad-rech, .c-cad-nb, .c-rech-n, .c-play, .c-son-bt, .c-x, .c-rech-eff, .c-rech-x) { border-radius: 0 !important; }
+.c34 :is(.c-proj-pilule, .c-dos-retour, .c-bv-descendre, .c-bv-nom, .c-rech-compte) { border: 1.5px solid var(--seg-trait); background: var(--seg-fond); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); letter-spacing: .2em; }
+.c34 .c-bv-nom { letter-spacing: .02em; }
+.c34 :is(.c-dos-retour, .c-bv-descendre, .c-rech-compte, .c-proj-pilule) { transition: background-color .35s var(--doux), color .35s var(--doux), border-color .35s var(--doux); }
+.c34 :is(.c-dos-retour, .c-bv-descendre, .c-proj-pilule):is(:hover, :active) { background: #f4f5f9; border-color: #f4f5f9; color: #000; }
+.c34 .c-cad-nb { background: #f4f5f9; color: #000; }
+.c34 .c-rech-res { border-radius: 0; border-color: var(--seg-trait); background: #0d0e11; }
+.c34 .c-rech-liste > button.sel { background: #f4f5f9; color: #000; }
+.c34 .c-rech-liste > button.sel :is(small, b, mark, svg) { color: #000 !important; }
+.c34 .c-rech-liste > button.sel .c-rech-n { background: #000; border-color: #000; color: #fff; }
+.c34 .c-rech-liste > button { transition: background-color .3s var(--doux), color .3s var(--doux); }
+.c-rech .c-loupe-verre { fill: #0d0e11; }
+
+/* lecteur : un bloc droit, le bouton est un carré qui devient blanc pendant l'écoute */
+.c-ec-meca i { border-color: var(--seg-trait) !important; background: rgba(110,110,110, calc(var(--o) * .3)); border-radius: 0 !important; }
+.c-ec-play, .c-ec-play::before { border-radius: 0; }
+.c-ec-play::before { border: 1.5px solid #f4f5f9; background: #f4f5f9; transform: scaleX(var(--lit)); transform-origin: left; transition: none; }
+.c-ec-play:hover::before { background: #f4f5f9; }
+.c-ec-play { box-shadow: inset 0 0 0 1.5px #f4f5f9; color: color-mix(in srgb, #000 calc(var(--lit) * 100%), #fff); }
+.c-ec-x { border-radius: 0; }
+.c-ec-tete { fill: #fff; filter: drop-shadow(0 0 4px rgba(255,255,255,.7)); }
+.c-ec-bout.d { fill: rgba(255,255,255,.45); }
+
+/* paramètres : mêmes blocs */
+html.c34-actif .ptac :is(.ptac-quitter, .p2-panneau, .p2-canal .p2-tuile, .p2-fermer, .p2-saisie, .p2-vedette span) { border-radius: 0 !important; }
+html.c34-actif .ptac :is(.ptac-quitter, .p2-fermer) { border: 1.5px solid var(--seg-trait) !important; background: var(--seg-fond); letter-spacing: .22em; }

@@ -69,7 +69,9 @@ const pageDe = (v: Vue) => PAGES_PLUS.find((p) => p.id === v)!;
  * Un ressort (masse, raideur, amortissement) qui pousse une variable CSS vers sa cible, image par image.
  * Rien ne passe par React pendant le mouvement : la valeur est écrite directement sur l'élément.
  */
-function useRessort(ref: React.RefObject<HTMLElement | null>, cible: number, nom: string, { k = 210, z = 0.78, auPas }: { k?: number; z?: number; auPas?: (x: number) => void } = {}) {
+function useRessort(ref: React.RefObject<HTMLElement | null>, cible: number, nom: string, { k = 210, z: zDemande = 1, auPas }: { k?: number; z?: number; auPas?: (x: number) => void } = {}) {
+  // tous les mouvements se posent sans rebondir : amortissement critique au minimum
+  const z = Math.max(1, zDemande);
   const etat = useRef({ x: cible, v: 0, raf: 0, t: 0 });
   const pas = useRef(auPas);
   pas.current = auPas;
@@ -511,7 +513,7 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
       v.setAttribute("y", String(-h / 2));
       v.setAttribute("width", String(w));
       v.setAttribute("height", String(h));
-      v.setAttribute("rx", String(h / 2));
+      v.setAttribute("rx", String((h / 2) * (1 - sw)));
       v.style.fillOpacity = String(cl(sw * 2));
     }
     const m = manche.current;
@@ -885,7 +887,7 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
       const a = ref.current;
       const enLecture = litRef.current;
       // ressort de l'icône
-      const k = 420, z = 2 * Math.sqrt(k) * 0.62;
+      const k = 420, z = 2 * Math.sqrt(k);
       st.lv += (k * ((enLecture ? 1 : 0) - st.l) - z * st.lv) * dt;
       st.l += st.lv * dt;
       st.amp += ((enLecture ? 1 : 0) - st.amp) * Math.min(1, dt * (enLecture ? 5 : 3.2));
