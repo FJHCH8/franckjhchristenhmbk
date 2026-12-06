@@ -1089,39 +1089,150 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
 }
 
 /** La transcription : des paragraphes numérotés ; celui qu'on entend s'éclaire, on touche un paragraphe pour l'écouter. */
+/** Le temps qu'on laisse à qui fait défiler la transcription lui-même, avant d'y revenir. */
+const TR_LIBRE = 5000;
+
+/**
+ * La transcription suit l'écoute mot à mot : le mot entendu s'éclaire, ceux déjà dits s'atténuent, et le
+ * texte défile tout seul ligne après ligne. On peut défiler soi-même : une petite barre se vide en cinq
+ * secondes (un compte à rebours à côté), et sans nouveau geste on revient là où l'on en est.
+ * Toucher un mot y emmène le son.
+ */
 function Transcription({ paragraphes, langue, part, aller }: { paragraphes: string[]; langue: string; part: number; aller: (x: number) => void }) {
   const t = useTraduire();
   const boite = useRef<HTMLDivElement>(null);
-  // le début de chaque paragraphe dans le temps, au prorata de sa longueur
-  const bornes = useMemo(() => {
+  // chaque mot reçoit son début dans le temps, au prorata du nombre de lettres qui le précèdent
+  const { mots, debuts, premiers } = useMemo(() => {
     const total = paragraphes.reduce((n, p) => n + p.length, 0) || 1;
-    return paragraphes.map((_, i) => paragraphes.slice(0, i).reduce((n, p) => n + p.length, 0) / total);
+    const debuts: number[] = [];
+    const premiers: number[] = [];
+    const mots: ({ m: string; k: number } | null)[][] = [];
+    let cumul = 0;
+    for (const p of paragraphes) {
+      premiers.push(debuts.length);
+      const l: ({ m: string; k: number } | null)[] = [];
+      for (const m of p.split(/(\s+)/)) {
+        if (m.trim()) {
+          debuts.push(cumul / total);
+          l.push({ m, k: debuts.length - 1 });
+        } else if (m) l.push(null);
+        cumul += m.length;
+      }
+      mots.push(l);
+    }
+    return { mots, debuts, premiers };
   }, [paragraphes]);
+  // le mot entendu (recherche par dichotomie)
+  let bas = 0;
+  let haut = debuts.length - 1;
+  while (bas < haut) {
+    const m = (bas + haut + 1) >> 1;
+    if ((debuts[m] ?? 0) <= part) bas = m;
+    else haut = m - 1;
+  }
+  const mot = bas;
   let ici = 0;
-  bornes.forEach((b, i) => {
-    if (part >= b) ici = i;
+  premiers.forEach((k, i) => {
+    if (mot >= k) ici = i;
   });
   const enCours = part > 0;
+
+  // défilement à la main : on suspend le suivi, et on y revient après cinq secondes sans geste
+  const [libre, setLibre] = useState(0); // 0 : le texte suit ; sinon, un numéro qui relance la barre
+  const minuteur = useRef(0);
+  const ligne = useRef(-1);
+  const [reste, setReste] = useState(5);
   useEffect(() => {
     const b = boite.current;
-    const p = b?.querySelector<HTMLElement>(`[data-i="${ici}"]`);
-    if (b && p && enCours) b.scrollTo({ top: p.offsetTop - b.clientHeight / 3, behavior: "smooth" });
-  }, [ici, enCours]);
+    if (!b) return;
+    const geste = () => {
+      setLibre((n) => n + 1);
+      setReste(5);
+      window.clearTimeout(minuteur.current);
+      minuteur.current = window.setTimeout(() => {
+        setLibre(0);
+        ligne.current = -1;
+      }, TR_LIBRE);
+    };
+    // les vrais gestes (molette, doigt, clavier, barre du cadre), pas le défilement automatique
+    const evts = ["wheel", "touchmove", "keydown"] as const;
+    evts.forEach((e) => b.addEventListener(e, geste, { passive: true }));
+    const presse = (e: PointerEvent) => {
+      if (e.offsetX > b.clientWidth) geste(); // la barre de défilement du cadre
+    };
+    b.addEventListener("pointerdown", presse);
+    return () => {
+      evts.forEach((e) => b.removeEventListener(e, geste));
+      b.removeEventListener("pointerdown", presse);
+      window.clearTimeout(minuteur.current);
+    };
+  }, []);
+  // le compte à rebours affiché à côté de la barre
+  useEffect(() => {
+    if (!libre) return;
+    const depart = performance.now();
+    const id = window.setInterval(() => setReste(Math.max(1, Math.ceil((TR_LIBRE - (performance.now() - depart)) / 1000))), 200);
+    return () => window.clearInterval(id);
+  }, [libre]);
+  const revenir = () => {
+    window.clearTimeout(minuteur.current);
+    setLibre(0);
+    ligne.current = -1;
+  };
+  // le suivi : quand le mot entendu change de ligne, la ligne remonte au tiers du cadre
+  useEffect(() => {
+    const b = boite.current;
+    const w = b?.querySelector<HTMLElement>(`[data-w="${mot}"]`);
+    if (!b || !w || !enCours || libre) return;
+    // la position du mot dans le texte (mesurée à l'écran : son parent positionné n'est pas le cadre)
+    const haut = w.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop;
+    if (Math.abs(haut - ligne.current) < 4) return;
+    ligne.current = haut;
+    b.scrollTo({ top: haut - b.clientHeight / 3, behavior: "smooth" });
+  }, [mot, enCours, libre]);
+
   return (
-    <div className="c-transcription" lang={langue} translate="no">
+    <div className={`c-transcription${libre ? " libre" : ""}`} lang={langue} translate="no">
       <p className="c-tr-tete" translate="yes">
         <span>{t("Transcription")}</span>
-        <i />
+        {libre && enCours ? (
+          <button type="button" className="c-tr-retour" onClick={revenir} aria-label={t("Transcription")}>
+            <i key={libre} />
+            <b>{reste}</b>
+          </button>
+        ) : (
+          <i />
+        )}
         <small>
           {String(ici + 1).padStart(2, "0")} / {String(paragraphes.length).padStart(2, "0")}
         </small>
       </p>
-      <div ref={boite} className="c-tr-texte">
-        {paragraphes.map((p, i) => (
-          <button key={i} type="button" data-i={i} className={`c-tr-p${enCours && i === ici ? " ici" : ""}${enCours && i < ici ? " lu" : ""}`} onClick={() => aller(bornes[i] ?? 0)}>
+      <div
+        ref={boite}
+        className="c-tr-texte"
+        onClick={(e) => {
+          const w = (e.target as HTMLElement).closest<HTMLElement>("[data-w]");
+          if (w) {
+            aller(debuts[Number(w.dataset.w)] ?? 0);
+            revenir();
+          }
+        }}
+      >
+        {mots.map((l, i) => (
+          <div key={i} data-i={i} className={`c-tr-p${enCours && i === ici ? " ici" : ""}${enCours && i < ici ? " lu" : ""}`}>
             <b>{String(i + 1).padStart(2, "0")}</b>
-            <span>{p}</span>
-          </button>
+            <span>
+              {l.map((w, j) =>
+                w ? (
+                  <em key={j} data-w={w.k} className={enCours ? (w.k < mot ? "dit" : w.k === mot ? "dit-ici" : undefined) : undefined}>
+                    {w.m}
+                  </em>
+                ) : (
+                  " "
+                ),
+              )}
+            </span>
+          </div>
         ))}
       </div>
     </div>

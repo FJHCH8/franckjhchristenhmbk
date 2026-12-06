@@ -2117,3 +2117,20 @@ html.c34-actif .c34 .c-tr-p.ici b { background: #f4f5f9; border-color: #f4f5f9; 
 html.c34-actif .c34 .c-tr-p.ici span { color: #fff; }
 @media (hover: hover) { html.c34-actif .c34 .c-tr-p:hover b { border-color: #f4f5f9; color: #fff; } }
 @media (prefers-reduced-motion: reduce) { html.c34-actif .c34 :is(.c-transcription, .c-tr-p) { animation: none !important; } }
+
+/* transcriptions mot à mot (Site34 · Transcription) : le mot entendu s'éclaire, on peut défiler soi-même 5 s */
+html.c34-actif .c34 .c-tr-p { cursor: default; }
+html.c34-actif .c34 .c-tr-p span em { font-style: normal; cursor: pointer; transition: color .25s ease, background-color .25s ease; }
+html.c34-actif .c34 .c-tr-p span em.dit { color: rgba(255,255,255,.95); }
+html.c34-actif .c34 .c-tr-p.lu span em.dit { color: rgba(255,255,255,.45); }
+html.c34-actif .c34 .c-tr-p span em.dit-ici { color: #000; background: #f4f5f9; box-shadow: 0 0 0 2px #f4f5f9; }
+html.c34-actif .c34 .c-tr-p.ici span { color: rgba(255,255,255,.4); }
+@media (hover: hover) { html.c34-actif .c34 .c-tr-p span em:hover { text-decoration: underline; text-underline-offset: 3px; } }
+/* le mini chrono : une barre qui se vide en 5 s, et le nombre de secondes */
+html.c34-actif .c34 .c-tr-retour { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; color: #9dbcff; cursor: pointer; }
+html.c34-actif .c34 .c-tr-retour i { position: relative; flex: 1; height: 6px; background: rgba(157,188,255,.18); }
+html.c34-actif .c34 .c-tr-retour i::after { content: ""; position: absolute; inset: 0; background: #9dbcff; transform-origin: left; animation: c-tr-chrono 5s steps(20) both; }
+@keyframes c-tr-chrono { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+html.c34-actif .c34 .c-tr-retour b { flex: none; display: grid; place-items: center; min-width: 22px; height: 20px; background: #9dbcff; color: #000; font: 400 17px/1 var(--c34-titre, monospace); }
+html.c34-actif .c34 .c-transcription.libre { border-color: rgba(157,188,255,.7); }
+@media (prefers-reduced-motion: reduce) { html.c34-actif .c34 .c-tr-retour i::after { animation-timing-function: linear; } }
