@@ -71,3 +71,55 @@
 .q-astre-t > p:last-child { margin: 0; font: 400 15px/1.55 var(--c34-texte); color: #e8e8e8; }
 .q-astre .q-entete { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) { .q-astre-t { opacity: 1; transform: none; } .q-cmd:not(.part) { opacity: 1; } }
+
+/* ---------- 5. Odyssée : fiche + passeport + ciel ---------- */
+.q-mix { padding-top: 32px; }
+/* la pièce d'identité */
+.q-carte { position: relative; padding: 18px 16px 16px; border: 1.5px solid var(--q-trait); container-type: inline-size;
+  background: repeating-linear-gradient(0deg, transparent 0 23px, rgba(255,255,255,.035) 23px 24px), #07080a; }
+.q-carte .q-id-corps { grid-template-columns: 40% 1fr; }
+.q-photo { position: relative; }
+.q-champs-id { margin: 0; display: grid; gap: 12px; }
+.q-champs-id dt { font: 500 9px var(--c34-sous); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+.q-champs-id dd { margin: 3px 0 0; font: 400 22px/1 var(--c34-titre); color: #f4f5f9; }
+.q-regard { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; margin: 16px 0 0; padding: 12px 0; border-top: 1.5px solid var(--q-filet); font: 400 14px/1.4 var(--c34-texte); color: #f4f5f9; }
+.q-regard span { font: 500 9px/1.9 var(--c34-sous); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+.q-carte .q-mrz { display: grid; margin: 0; }
+.q-carte .q-mrz span { display: block; overflow: hidden; white-space: nowrap; }
+
+/* la carte se compose quand elle arrive : cadre, photo qui se développe ligne à ligne, champs, puis la bande tapée */
+.q-carte:not(.vu) { clip-path: inset(0 100% 0 0); }
+.q-carte.vu { animation: p-cadre .45s var(--doux) both; }
+.q-carte:not(.vu) :is(.q-pays, .q-photo, .q-champs-id > div, .q-regard, .q-mrz span) { opacity: 0; }
+.q-carte.vu .q-pays { animation: x-fondu .3s ease .35s both; }
+.q-carte.vu .q-photo { animation: q-developpe .9s steps(18) .5s both; }
+@keyframes q-developpe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.q-carte.vu .q-champs-id > div, .q-carte.vu .q-regard { animation: p-tape-l .35s steps(10) calc(1.3s + var(--i, 0) * 140ms) both; }
+.q-carte.vu .q-mrz span { animation: p-tape-l .7s steps(36) 2.1s both; }
+.q-carte.vu .q-mrz span + span { animation-delay: 2.75s; }
+
+/* la route : un rail à gauche, une étoile par phrase */
+.q-route { position: relative; margin-top: 44px; padding-left: 32px; }
+.q-route-rail { position: absolute; left: 5px; top: 12px; bottom: 0; width: 1.5px; background: rgba(255,255,255,.14); }
+.q-route-plein { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: #9dbcff; }
+.q-etape { padding-bottom: 34px; }
+.q-astre { position: relative; }
+.q-point { position: absolute; left: -32px; top: .5em; width: 12px; height: 12px; background: #24272e; border: 1.5px solid rgba(255,255,255,.3);
+  transition: background .4s var(--doux), border-color .4s var(--doux), box-shadow .6s var(--doux); }
+.q-astre.on > .q-point { background: var(--q-blanc); border-color: var(--q-blanc); box-shadow: 0 0 0 4px rgba(111,155,255,.22); }
+.q-mix .q-h, .q-mix .q-p { opacity: .32; transform: translateY(6px); transition: opacity .6s var(--doux), transform .6s var(--doux); }
+.q-mix .q-astre.on:is(.q-h, .q-p) { opacity: 1; transform: none; }
+.q-mix .q-h { margin: 0 0 14px; }
+.q-mix .q-h .q-point { top: .3em; }
+/* le visa : un tampon double filet qui se pose (pression, sans rebond) quand on l'atteint */
+.q-astre-visa { margin-bottom: 18px; }
+.q-astre-visa .q-point { top: 22px; }
+.q-mix .q-tampon { margin: 0; flex-wrap: wrap; row-gap: 4px; opacity: .3; transform: rotate(-2deg); transform-origin: left center; }
+.q-mix .q-tampon em { flex-basis: 100%; padding-left: 46px; font: 500 9px var(--c34-sous); font-style: normal; letter-spacing: .16em; color: rgba(255,255,255,.55); }
+.q-astre-visa.on .q-tampon { opacity: 1; animation: q-tampon .42s var(--doux) both; }
+@keyframes q-tampon { from { opacity: 0; transform: rotate(-6deg) scale(1.35); } to { opacity: 1; transform: rotate(-2deg) scale(1); } }
+.q-mix .q-apres { margin-top: 20px; }
+@media (prefers-reduced-motion: reduce) {
+  .q-carte, .q-carte * { clip-path: none !important; opacity: 1 !important; animation: none !important; }
+  .q-mix :is(.q-h, .q-p, .q-tampon) { opacity: 1; transform: none; animation: none !important; }
+}

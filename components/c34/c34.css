@@ -1576,3 +1576,40 @@ html.c34-actif .c34:has(.c-dos:not(.part)) .c-proj .c-scene-in { visibility: hid
 /* dans le dossier : le détail (en haut) avant la liste (en bas) ; le filet de la liste n'arrive qu'avec ses lignes */
 html.c34-actif .c34 .c-dos .c-int-liste { transition: border-color .3s var(--doux); }
 html.c34-actif .c34 .c-dos .c-int-liste:has(> .c-l:not(.pas-on)) { border-top-color: transparent; }
+
+/* ============ Projets : un seul écran, rien à faire défiler ============ */
+html.c34-actif .c34 .c-proj-ecran { position: relative; height: 100svh; min-height: 600px; max-height: 100svh; overflow: hidden; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-img { height: 46svh; transform: none; opacity: 1; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.35) 40%, #000 96%); }
+html.c34-actif .c34 .c-proj-ecran .c-proj-img img { transform: none; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-corps { position: relative; z-index: 1; max-width: 640px; height: 100%; margin: 0 auto; transform: none;
+  display: flex; flex-direction: column; gap: 0; padding: calc(var(--haut) + 2svh) var(--gout) calc(env(safe-area-inset-bottom) + 14px); }
+html.c34-actif .c34 .c-proj-ecran .c-proj-t .x-titre { margin: 4px 0 0; font-size: clamp(44px, min(12vw, 8svh), 84px); line-height: 1; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-cpt { flex: none; align-self: stretch; padding-top: 1.6svh; opacity: 1; transform: none; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-chif { margin-top: 6px; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-chif b { font-size: clamp(28px, min(10.2vw, 6.4svh), 72px) !important; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-pilule { width: 100%; margin-top: 1.6svh; height: 38px; }
+html.c34-actif .c34 .c-proj-ecran .c-tuiles { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 1.6svh; }
+html.c34-actif .c34 .c-proj-ecran .c-pts { flex: 1; min-height: 0; margin: 0; grid-template-rows: 1.2fr 1fr; gap: 8px; }
+html.c34-actif .c34 .c-proj-ecran .c-pt { transform: none; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-btn { padding: min(16px, 2svh) !important; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-n { margin-top: 4px; font-size: clamp(34px, 7svh, 64px) !important; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-ligne .c-pt-n { font-size: clamp(30px, 6svh, 56px) !important; }
+html.c34-actif .c34 .c-proj-ecran .c-pt b { font-size: clamp(16px, 2.6svh, 24px); }
+/* les trois dossiers entrent l'un après l'autre (pas 6), puis leur contenu : fond, libellé tapé, chiffre en volet, nom */
+html.c34-actif .c34 .c-pts[data-pas].pas-on { animation: none !important; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt { animation: p-tuile .5s var(--doux) calc(var(--k, 0) * 160ms) both !important; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt::before { animation: p-tuile-fond .9s var(--doux) calc(var(--k, 0) * 160ms) both; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt small { animation: p-tape-l .4s steps(12) calc(.3s + var(--k, 0) * 160ms) both; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-n { animation: p-plaque .45s var(--doux) calc(.45s + var(--k, 0) * 160ms) both; transform-origin: 50% 50%; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt :is(b, em) { animation: x-fondu .4s ease calc(.6s + var(--k, 0) * 160ms) both; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-ligne b { flex: none; }
+/* un écran court (petit téléphone couché, ou très petit) : la légende sous les chiffres et la phrase des événements se taisent */
+@media (max-height: 700px) {
+  html.c34-actif .c34 .c-proj-ecran .c-proj-chif small { display: none; }
+  html.c34-actif .c34 .c-proj-ecran .c-pt em { display: none; }
+}
+/* rien sous l'écran des projets : ni pied de page ni marge, donc rien à faire défiler */
+html.c34-actif .c34 .c-main:has(.c-proj-ecran) { padding-bottom: 0 !important; min-height: 0 !important; }
+html.c34-actif .c34 .c-main:has(.c-proj-ecran) > :not(.c-proj-ecran):not(:has(.c-proj-ecran)) { display: none !important; }
+html.c34-actif:has(.c-proj-ecran) { overscroll-behavior-y: none; }

@@ -1485,11 +1485,12 @@ function Qui() {
     ["infos", "Infos"],
   ];
   const nb = RAPPORT.filter(visible).length;
-  // les styles proposés pour cette page : ?style=1 … 4 (sans rien : la page actuelle)
-  const [style, setStyle] = useState(0);
+  // la page : le mélange fiche + passeport + ciel (5). Pour comparer : ?style=1 … 4, ou ?style=0 pour l'ancienne page
+  const [style, setStyle] = useState(5);
   useEffect(() => {
-    const n = Number(new URLSearchParams(window.location.search).get("style"));
-    if (n >= 1 && n <= 4) setStyle(n);
+    const v = new URLSearchParams(window.location.search).get("style");
+    const n = Number(v);
+    if (v !== null && n >= 0 && n <= 5) setStyle(n);
   }, []);
   const info = (
     <div className="c-tile c-info">
@@ -1648,115 +1649,52 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
   const reste = actif ? Math.max(0, (n < actif.debut ? actif.debut : actif.fin) - n) / 1000 : 0;
   const avance = actif ? Math.min(1, Math.max(0, (n - actif.debut) / (actif.fin - actif.debut))) : 1;
   const jour = (ms: number) => new Date(ms).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Paris" });
-  // la scène reste à l'écran : en descendant, le compteur s'efface et les dossiers montent.
-  // Tout passe par des transformations (pas de recalcul de mise en page) et la valeur suit le doigt en douceur.
-  const scene = useRef<HTMLDivElement>(null);
-  const compteur = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = scene.current;
-    if (!el) return;
-    const mesure = () => el.style.setProperty("--h", `${compteur.current?.offsetHeight ?? 0}px`);
-    mesure();
-    const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0;
-    let cible = 0;
-    let v = -1;
-    const lis = () => {
-      const course = el.offsetHeight - window.innerHeight;
-      cible = course > 0 ? Math.min(1, Math.max(0, -el.getBoundingClientRect().top / (course * 0.8))) : 1;
-    };
-    const pas = () => {
-      raf = 0;
-      v = v < 0 || calme ? cible : v + (cible - v) * 0.2;
-      if (Math.abs(cible - v) < 0.001) v = cible;
-      const e = v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
-      el.style.setProperty("--e", e.toFixed(4));
-      el.dataset.ouvert = v > 0.5 ? "1" : "0";
-      // les dossiers entrent une fois, quand la scène commence à s'ouvrir
-      if (v > 0.28 || calme) el.dataset.vu = "1";
-      if (v !== cible) raf = requestAnimationFrame(pas);
-    };
-    const f = () => {
-      lis();
-      if (!raf) raf = requestAnimationFrame(pas);
-    };
-    const r = () => {
-      mesure();
-      f();
-    };
-    f();
-    window.addEventListener("scroll", f, { passive: true });
-    window.addEventListener("resize", r);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", f);
-      window.removeEventListener("resize", r);
-    };
-  }, [actif?.id]);
-  const voir = () => {
-    const el = scene.current;
-    if (el) window.scrollTo({ top: el.offsetTop + (el.offsetHeight - window.innerHeight) * 0.8, behavior: "smooth" });
-  };
   const morceaux = [reste / 86400, (reste % 86400) / 3600, (reste % 3600) / 60, reste % 60];
   const noms = ["jours", "heures", "min", "sec"];
   return (
-    <section className="c-page c-proj">
-      <div className="c-scene" ref={scene} style={{ "--e": 0 } as CSSProperties}>
-        <div className="c-scene-in">
-          <div className="c-proj-img" aria-hidden="true" data-pas="0.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/explorer/autoromantisme.webp" alt="" />
-          </div>
-          <div className="c-proj-corps">
-            <div className="c-proj-t">
-              <Surtitre texte={`03 — « ${t("Ce qui se construit.")} »`} />
-              <h1 className="x-titre" data-pas="2">
-                <Tape texte={t("Projets")} />
-              </h1>
-            </div>
-            {actif ? (
-              <div className="c-proj-cpt" ref={compteur}>
-                <p className="c-lab c-tape-l" data-pas="3" style={{ "--n": `${t(n < actif.debut ? "Bientôt" : "En cours")} · ${actif.nom}`.length } as CSSProperties}>
-                  {t(n < actif.debut ? "Bientôt" : "En cours")} · {actif.nom}
-                </p>
-                <div className="c-proj-chif" data-pas="4" role="timer" aria-label={compteTexte(maintenant, n < actif.debut ? actif.debut : actif.fin)}>
-                  {morceaux.map((v, k) => (
-                    <span key={noms[k]} style={{ "--v": k } as CSSProperties}>
-                      {k ? <i aria-hidden="true">:</i> : null}
-                      <span>
-                        <b>
-                          {[...(maintenant ? deux(v) : "--")].map((ch, j) => (
-                            <Volet key={j} c={ch} />
-                          ))}
-                        </b>
-                        <small>{t(noms[k]!)}</small>
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-            <div className="c-proj-glisse">
-              {actif ? (
-                <div className="c-proj-pilule" data-pas="5">
-                  <i style={{ width: `${Math.max(2, avance * 100)}%` }} />
-                  <span className="long">
-                    {jour(actif.debut)} → {jour(actif.fin)}
-                  </span>
-                  <span className="court">
-                    {actif.nom} · {compteTexte(maintenant, n < actif.debut ? actif.debut : actif.fin)}
-                  </span>
-                  <b>{Math.round(avance * 100)} %</b>
-                </div>
-              ) : null}
-              <Tuiles t={maintenant} citations={citations} projets={projets} charge={charge} sel={rubrique} setSel={setRubrique} />
-            </div>
-          </div>
-          <button type="button" className="c-proj-suite" data-pas="6" onClick={voir}>
-            <span>{t("Les dossiers")}</span>
-            <Icone nom="expand_more" />
-          </button>
+    // tout tient dans un seul écran : image, titre, compte à rebours, progression, puis les trois dossiers ; rien à faire défiler
+    <section className="c-page c-proj c-proj-ecran">
+      <div className="c-proj-img" aria-hidden="true" data-pas="0.5">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/explorer/autoromantisme.webp" alt="" />
+      </div>
+      <div className="c-proj-corps">
+        <div className="c-proj-t">
+          <Surtitre texte={`03 — « ${t("Ce qui se construit.")} »`} />
+          <h1 className="x-titre" data-pas="2">
+            <Tape texte={t("Projets")} />
+          </h1>
         </div>
+        {actif ? (
+          <div className="c-proj-cpt">
+            <p className="c-lab c-tape-l" data-pas="3" style={{ "--n": `${t(n < actif.debut ? "Bientôt" : "En cours")} · ${actif.nom}`.length } as CSSProperties}>
+              {t(n < actif.debut ? "Bientôt" : "En cours")} · {actif.nom}
+            </p>
+            <div className="c-proj-chif" data-pas="4" role="timer" aria-label={compteTexte(maintenant, n < actif.debut ? actif.debut : actif.fin)}>
+              {morceaux.map((v, k) => (
+                <span key={noms[k]} style={{ "--v": k } as CSSProperties}>
+                  {k ? <i aria-hidden="true">:</i> : null}
+                  <span>
+                    <b>
+                      {[...(maintenant ? deux(v) : "--")].map((ch, j) => (
+                        <Volet key={j} c={ch} />
+                      ))}
+                    </b>
+                    <small>{t(noms[k]!)}</small>
+                  </span>
+                </span>
+              ))}
+            </div>
+            <div className="c-proj-pilule" data-pas="5">
+              <i style={{ width: `${Math.max(2, avance * 100)}%` }} />
+              <span className="long">
+                {jour(actif.debut)} → {jour(actif.fin)}
+              </span>
+              <b>{Math.round(avance * 100)} %</b>
+            </div>
+          </div>
+        ) : null}
+        <Tuiles t={maintenant} citations={citations} projets={projets} charge={charge} sel={rubrique} setSel={setRubrique} />
       </div>
     </section>
   );
@@ -1781,7 +1719,7 @@ function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | nu
       <p className="x-h c-titre-sec">{tr("Sélection de mission")}</p>
       {charge ? <div className="c-chargement" aria-label={tr("Chargement…")} /> : null}
       {sel ? <Dossier r={sel} fermer={() => setSel(null)} t={t} citations={citations} projets={projets} /> : null}
-      <div className="c-pts sel-aucun">
+      <div className="c-pts sel-aucun" data-pas="6">
         {tuile(
           "citations",
           0,
