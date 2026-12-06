@@ -1802,3 +1802,12 @@ html.c34-actif .c34 .c-menu.ferme > * { animation: x-fondu-out .12s ease forward
   html.c34-actif .c34 .c-menu, html.c34-actif .c34 .c-menu * { animation: none !important; }
   html.c34-actif .c34 .c-menu::after { display: none; }
 }
+
+/* Barre du haut : plus de flou. Le texte qui passe dessous ne s'amincit plus et ne se brouille plus :
+   la barre devient simplement noire et pleine en défilant, avec un filet net en bas (le style « seg »). */
+.c34 .c-sh, .c34.defile .c-sh { background: rgba(0,0,0, clamp(0, calc(var(--sy, 0) / 30), 1)); }
+.c34.defile .c-sh { background: #000; }
+.c34 .c-sh::before { display: none; }
+.c34 .c-sh::after { top: auto; bottom: 0; height: 1.5px; background: rgba(255,255,255,.16); -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none;
+  opacity: min(1, calc((var(--sy, 0) - 20) / 60)); }
+.c34 .c-sh.menu-ouvert, .c34 .c-sh.cherche { background: #000; }
