@@ -10,7 +10,7 @@ import { createPortal, flushSync } from "react-dom";
 import { Cascadia_Mono, Cormorant_Garamond, DM_Sans, Inter, VT323 } from "next/font/google";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
-import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
+import { LocaleProvider, estEtrangere, useLocale, useTraduire } from "@/components/Locale";
 import { LIGNE, RONDS } from "@/components/Logo";
 import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
@@ -1000,7 +1000,7 @@ function Bienvenue() {
 function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
   const t = useTraduire();
   const { locale } = useLocale();
-  const langue: LangueTranscription = locale === "de" || locale === "sv" || locale === "br" ? locale : "fr";
+  const langue: LangueTranscription = estEtrangere(locale) ? locale : "fr";
   const ref = useRef<HTMLAudioElement>(null);
   const [lit, setLit] = useState(false);
   const [pos, setPos] = useState(0);

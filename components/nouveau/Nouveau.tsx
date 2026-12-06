@@ -11,7 +11,7 @@ import { ONDES, lireOnde } from "@/lib/ondes";
 import { Moniteur } from "@/components/nouveau/Moniteur";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
-import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
+import { LocaleProvider, estEtrangere, useLocale, useTraduire } from "@/components/Locale";
 import { Parametres } from "@/components/Parametres";
 import { Logo } from "@/components/Logo";
 import { LogoOdyssee } from "@/components/LogoOdyssee";
@@ -609,7 +609,7 @@ const ECOUTES = [
 /** Lecteur audio du site : lecture / pause, barre que l'on touche pour avancer, temps. Se met en pause si on referme. */
 function Lecteur({ id, src, actif, titre, transcription }: { id: keyof typeof ONDES; src: string; actif: boolean; titre: string; transcription: Record<LangueTranscription, string[]> }) {
   const { locale } = useLocale();
-  const langueTx: LangueTranscription = locale === "de" || locale === "sv" || locale === "br" ? locale : "fr";
+  const langueTx: LangueTranscription = estEtrangere(locale) ? locale : "fr";
   const onde = useMemo(() => lireOnde(ONDES[id]), [id]);
   const ref = useRef<HTMLAudioElement>(null);
   const [lit, setLit] = useState(false);

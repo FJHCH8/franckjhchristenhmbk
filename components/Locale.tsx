@@ -2,11 +2,11 @@
 
 import { createContext, useContext, useLayoutEffect, useSyncExternalStore, type ReactNode } from "react";
 import { texteTavissiv } from "@/lib/tavissiv";
-import { traduire, type LangueEtrangere } from "@/lib/traductions";
+import { LANGUES_ETRANGERES, traduire, type LangueEtrangere } from "@/lib/traductions";
 
 export type LocaleName = "fr" | "tavissiv" | LangueEtrangere;
 
-export const estEtrangere = (l: LocaleName): l is LangueEtrangere => l === "de" || l === "sv" || l === "br";
+export const estEtrangere = (l: LocaleName | string | null): l is LangueEtrangere => LANGUES_ETRANGERES.includes(l as LangueEtrangere);
 
 export const LOCALE_KEY = "fjch-lang";
 
@@ -25,7 +25,7 @@ function applyLocale(locale: LocaleName) {
 }
 
 /*
- * Traducteur : en allemand, suédois ou breton, chaque texte affiché (et les étiquettes
+ * Traducteur : dans une langue étrangère (allemand, suédois, breton, anglais, polonais, finnois, luxembourgeois, irlandais), chaque texte affiché (et les étiquettes
  * aria-label, placeholder, title) passe par le dictionnaire. Le français d'origine est gardé
  * à côté, pour revenir au français ou changer de langue sans recharger.
  */
@@ -113,7 +113,7 @@ function readLocale(): LocaleName {
   try {
     const stored = localStorage.getItem(LOCALE_KEY);
     // Anciens noms de la langue (lassavi, davissiv) : on garde le choix du visiteur.
-    if (stored === "de" || stored === "sv" || stored === "br") return stored;
+    if (estEtrangere(stored)) return stored;
     if (stored === "tavissiv" || stored === "lassavi" || stored === "davissiv") {
       if (stored !== "tavissiv") localStorage.setItem(LOCALE_KEY, "tavissiv");
       return "tavissiv";

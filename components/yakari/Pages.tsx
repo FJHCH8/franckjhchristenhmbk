@@ -202,6 +202,11 @@ const LANGUES: { code: LocaleName; nom: string }[] = [
   { code: "fr", nom: "Français" },
   { code: "sv", nom: "Svenska" },
   { code: "br", nom: "Brezhoneg" },
+  { code: "en", nom: "English" },
+  { code: "pl", nom: "Polski" },
+  { code: "fi", nom: "Suomi" },
+  { code: "lb", nom: "Lëtzebuergesch" },
+  { code: "ga", nom: "Gaeilge" },
   { code: "tavissiv", nom: "Tavissiv" },
 ];
 

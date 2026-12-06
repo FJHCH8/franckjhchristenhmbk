@@ -1,11 +1,22 @@
 /**
- * Les langues du site en plus du français et du Tavissiv : allemand, suédois, breton.
- * Chaque ligne : [français, Deutsch, svenska, brezhoneg]. Les nombres s'écrivent « # » :
+ * Les langues du site en plus du français et du Tavissiv : allemand, suédois, breton,
+ * anglais, polonais, finnois, luxembourgeois et irlandais (gaélique).
+ * Chaque ligne : [français, Deutsch, svenska, brezhoneg] ; les cinq autres langues sont dans lib/langues/,
+ * une liste par langue, dans le même ordre que ces lignes. Les nombres s'écrivent « # » :
  * ils sont repris tels quels à leur place (dates, comptes à rebours, versions…).
  * Les majuscules suivent le texte affiché : un titre en capitales reste en capitales.
  */
 
-export type LangueEtrangere = "de" | "sv" | "br";
+import { EN } from "./langues/en";
+import { FI } from "./langues/fi";
+import { GA } from "./langues/ga";
+import { LB } from "./langues/lb";
+import { PL } from "./langues/pl";
+
+export type LangueEtrangere = "de" | "sv" | "br" | "en" | "pl" | "fi" | "lb" | "ga";
+export const LANGUES_ETRANGERES: LangueEtrangere[] = ["de", "sv", "br", "en", "pl", "fi", "lb", "ga"];
+type Autre = "en" | "pl" | "fi" | "lb" | "ga";
+const AUTRES: Record<Autre, string[]> = { en: EN, pl: PL, fi: FI, lb: LB, ga: GA };
 
 const JOURS: [string, string, string, string][] = [
   ["lundi", "Montag", "måndag", "Lun"],
@@ -489,15 +500,43 @@ const LIGNES: [string, string, string, string][] = [
   ["chant des bateliers de la volga · russe", "Lied der Wolgaschlepper · Russisch", "Pråmdragarnas sång på Volga · ryska", "Kan bagerien ar Volga · rusianeg"],
   ["fjhc · tavissiv", "FjhC · Tavissiv", "FjhC · tavissiv", "FjhC · tavissiv"],
   ["chant · inuktitut", "Gesang · Inuktitut", "Sång · inuktitut", "Kan · inuktitut"],
+  // textes qui manquaient (Bienvenue, Qui suis-je)
+  ["ici, je publie ce que je fais : mes projets, mes idées, mes recherches, ma voix.", "Hier veröffentliche ich, was ich mache: meine Projekte, meine Ideen, meine Forschungen, meine Stimme.", "Här publicerar jag det jag gör: mina projekt, mina idéer, mina undersökningar, min röst.", "Amañ e embannan ar pezh a ran : ma raktresoù, ma mennozhioù, ma enklaskoù, ma mouezh."],
+  ["polymathe et autoromantique, je relie ce qui semble séparé.", "Polymath und Autoromantiker, verbinde ich, was getrennt scheint.", "Polymat och autoromantiker, förenar jag det som verkar åtskilt.", "Polimat hag emromantek, e liamman ar pezh a seblant bezañ disrannet."],
+  ["prends ton temps.", "Nimm dir Zeit.", "Ta din tid.", "Kemer da amzer."],
+  ["identité", "Identität", "Identitet", "Identelezh"],
+  ["# · france", "# · Frankreich", "# · Frankrike", "# · Bro-C’hall"],
+  ["profil", "Profil", "Profil", "Aelad"],
+  ["tthpi · tdah", "TTHPI · ADHS", "TTHPI · ADHD", "TTHPI · TDAH"],
+  ["regard", "Blick", "Blick", "Sell"],
+  ["ce que personne ne regarde", "Was niemand ansieht", "Det ingen ser på", "Ar pezh na sell den outañ"],
 ];
 
 
-// Dates : « 24 novembre 2026 », « 3 juin »…
-for (const [fr, de, sv, br] of MOIS) {
-  LIGNES.push([`# ${fr} #`, `#. ${de} #`, `# ${sv} #`, `# a viz ${br} #`]);
-  LIGNES.push([`# ${fr}`, `#. ${de}`, `# ${sv}`, `# a viz ${br}`]);
-  LIGNES.push([`${fr} #`, `${de} #`, `${sv} #`, `${br} #`]);
-}
+// les jours et les mois des cinq autres langues (dans l'ordre de JOURS et MOIS)
+const JOURS_A: Record<Autre, string[]> = {
+  en: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+  pl: ["poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota", "niedziela"],
+  fi: ["maanantai", "tiistai", "keskiviikko", "torstai", "perjantai", "lauantai", "sunnuntai"],
+  lb: ["Méindeg", "Dënschdeg", "Mëttwoch", "Donneschdeg", "Freideg", "Samschdeg", "Sonndeg"],
+  ga: ["Dé Luain", "Dé Máirt", "Dé Céadaoin", "Déardaoin", "Dé hAoine", "Dé Sathairn", "Dé Domhnaigh"],
+};
+/** le mois tel qu'il s'écrit après un jour (« 24 listopada », « 24. marraskuuta ») */
+const MOIS_A: Record<Autre, string[]> = {
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  pl: ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"],
+  fi: ["tammikuuta", "helmikuuta", "maaliskuuta", "huhtikuuta", "toukokuuta", "kesäkuuta", "heinäkuuta", "elokuuta", "syyskuuta", "lokakuuta", "marraskuuta", "joulukuuta"],
+  lb: ["Januar", "Februar", "Mäerz", "Abrëll", "Mee", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+  ga: ["Eanáir", "Feabhra", "Márta", "Aibreán", "Bealtaine", "Meitheamh", "Iúil", "Lúnasa", "Meán Fómhair", "Deireadh Fómhair", "Samhain", "Nollaig"],
+};
+/** le mois seul, devant une année (« grudzień 2026 », « joulukuu 2026 ») */
+const MOIS_SEUL: Record<Autre, string[]> = {
+  ...MOIS_A,
+  pl: ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"],
+  fi: ["tammikuu", "helmikuu", "maaliskuu", "huhtikuu", "toukokuu", "kesäkuu", "heinäkuu", "elokuu", "syyskuu", "lokakuu", "marraskuu", "joulukuu"],
+};
+const ABREGES = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const POINT: Record<Autre, string> = { en: "", pl: "", fi: ".", lb: ".", ga: "" };
 
 const cle = (s: string) =>
   s
@@ -507,9 +546,27 @@ const cle = (s: string) =>
     .replace(/\d+/g, "#")
     .trim();
 
-const TABLE = new Map<string, [string, string, string]>();
-for (const [fr, de, sv, br] of LIGNES) TABLE.set(cle(fr), [de, sv, br]);
-const RANG: Record<LangueEtrangere, 0 | 1 | 2> = { de: 0, sv: 1, br: 2 };
+type Traductions = Record<LangueEtrangere, string>;
+const TABLE = new Map<string, Traductions>();
+const poser = (fr: string, t: Traductions) => TABLE.set(cle(fr), t);
+LIGNES.forEach(([fr, de, sv, br], i) => {
+  const t = { de, sv, br } as Traductions;
+  for (const l of Object.keys(AUTRES) as Autre[]) t[l] = AUTRES[l][i] ?? de;
+  poser(fr, t);
+});
+if (process.env.NODE_ENV !== "production") {
+  for (const l of Object.keys(AUTRES) as Autre[]) if (AUTRES[l].length !== LIGNES.length) console.warn(`traductions : ${l} a ${AUTRES[l].length} lignes au lieu de ${LIGNES.length}`);
+}
+// Dates : « 24 novembre 2026 », « 3 juin »…
+MOIS.forEach(([fr, de, sv, br], i) => {
+  const a = (f: (l: Autre) => string) => Object.fromEntries((Object.keys(AUTRES) as Autre[]).map((l) => [l, f(l)])) as Record<Autre, string>;
+  poser(`# ${fr} #`, { de: `#. ${de} #`, sv: `# ${sv} #`, br: `# a viz ${br} #`, ...a((l) => `#${POINT[l]} ${MOIS_A[l][i]} #`) });
+  poser(`# ${fr}`, { de: `#. ${de}`, sv: `# ${sv}`, br: `# a viz ${br}`, ...a((l) => `#${POINT[l]} ${MOIS_A[l][i]}`) });
+  poser(`${fr} #`, { de: `${de} #`, sv: `${sv} #`, br: `${br} #`, ...a((l) => `${MOIS_SEUL[l][i]} #`) });
+  // la date abrégée (« 3 déc. 2026 ») : le mois s'écrit en entier dans les autres langues
+  const court = ABREGES[i]!;
+  if (court !== fr) poser(`# ${court} #`, { de: `#. ${de} #`, sv: `# ${sv} #`, br: `# a viz ${br} #`, ...a((l) => `#${POINT[l]} ${MOIS_A[l][i]} #`) });
+});
 
 function casse(source: string, traduit: string) {
   const lettres = source.replace(/[^A-Za-zÀ-ÿ]/g, "");
@@ -523,34 +580,48 @@ function chercher(texte: string, l: LangueEtrangere): string | null {
   if (!t) return null;
   const nombres = texte.match(/\d+/g) ?? [];
   let k = 0;
-  return casse(texte, t[RANG[l]].replace(/#/g, () => nombres[k++] ?? "#"));
+  return casse(texte, t[l].replace(/#/g, () => nombres[k++] ?? "#"));
 }
 
-const JOUR = new Map(JOURS.map(([fr, ...t]) => [fr, t as [string, string, string]]));
-const MOI = new Map(MOIS.map(([fr, ...t]) => [fr, t as [string, string, string]]));
+const NOMS_JOURS = JOURS.map(([fr]) => fr);
+const NOMS_MOIS = MOIS.map(([fr]) => fr);
+const RANG3: Record<"de" | "sv" | "br", 1 | 2 | 3> = { de: 1, sv: 2, br: 3 };
+const GUILLEMETS: Record<LangueEtrangere, [string, string]> = {
+  de: ["„", "“"], sv: ["”", "”"], br: ["« ", " »"], en: ["“", "”"], pl: ["„", "”"], fi: ["”", "”"], lb: ["„", "“"], ga: ["“", "”"],
+};
+const COASSEES: Record<LangueEtrangere, string> = {
+  de: "am meisten gequakt", sv: "mest kväkta", br: "ar re gragetañ", en: "most croaked", pl: "najczęściej rechotane", fi: "eniten kurnutetut", lb: "am meeschte gequaakt", ga: "is mó grágaíl",
+};
 
 /** « mardi 24 novembre » → « Dienstag, 24. November » ; « // X · les plus coassées » → catégorie traduite. */
 function special(coeur: string, l: LangueEtrangere): string | null {
   const d = /^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) (\d{1,2}) ([a-zéû]+)$/i.exec(coeur);
   if (d) {
-    const j = JOUR.get(d[1]!.toLowerCase());
-    const m = MOI.get(d[3]!.toLowerCase());
-    if (j && m) {
-      const i = RANG[l];
-      const r = l === "de" ? `${j[i]}, ${d[2]}. ${m[i]}` : l === "sv" ? `${j[i]} ${d[2]} ${m[i]}` : `${j[i]} ${d[2]} a viz ${m[i]}`;
+    const ij = NOMS_JOURS.indexOf(d[1]!.toLowerCase());
+    const im = NOMS_MOIS.indexOf(d[3]!.toLowerCase());
+    if (ij >= 0 && im >= 0) {
+      let r: string;
+      if (l === "de" || l === "sv" || l === "br") {
+        const j = JOURS[ij]![RANG3[l]];
+        const m = MOIS[im]![RANG3[l]];
+        r = l === "de" ? `${j}, ${d[2]}. ${m}` : l === "sv" ? `${j} ${d[2]} ${m}` : `${j} ${d[2]} a viz ${m}`;
+      } else {
+        const j = JOURS_A[l][ij];
+        const m = MOIS_A[l][im];
+        r = l === "pl" || l === "lb" ? `${j}, ${d[2]}${POINT[l]} ${m}` : `${j} ${d[2]}${POINT[l]} ${m}`;
+      }
       return casse(coeur, r);
     }
   }
   const g = /^«\s*([\s\S]+?)\s*»$/.exec(coeur);
   if (g) {
     const t = chercher(g[1]!, l);
-    if (t) return l === "de" ? `„${t}“` : l === "sv" ? `”${t}”` : `« ${t} »`;
+    if (t) return GUILLEMETS[l][0] + t + GUILLEMETS[l][1];
   }
   const c = /^\/\/ (.+) · les plus coassées$/i.exec(coeur);
   if (c) {
     const cat = chercher(c[1]!, l) ?? c[1]!;
-    const fin = { de: "am meisten gequakt", sv: "mest kväkta", br: "ar re gragetañ" }[l];
-    return casse(coeur, `// ${cat} · ${fin}`);
+    return casse(coeur, `// ${cat} · ${COASSEES[l]}`);
   }
   return null;
 }
@@ -575,7 +646,7 @@ export function traduire(source: string, l: LangueEtrangere): string {
     const debut = cle(coeur!.replace(/…$/, ""));
     for (const [k, t] of TABLE) {
       if (k.startsWith(debut)) {
-        r = casse(coeur!, t[RANG[l]]).slice(0, Math.max(10, coeur!.replace(/…$/, "").length)).trimEnd() + "…";
+        r = casse(coeur!, t[l]).slice(0, Math.max(10, coeur!.replace(/…$/, "").length)).trimEnd() + "…";
         break;
       }
     }

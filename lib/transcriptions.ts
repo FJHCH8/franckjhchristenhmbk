@@ -2,8 +2,10 @@
  * Transcriptions des enregistrements d'Explorer. La voix est en allemand (« de », l'original) ;
  * la feuille de transcription s'affiche dans la langue choisie dans les paramètres.
  */
-export type LangueTranscription = "de" | "fr" | "sv" | "br";
-export const TRANSCRIPTIONS: Record<"polymathie" | "autoromantisme" | "tthpi", Record<LangueTranscription, string[]>> = {
+import { EN, FI, GA, LB, PL } from "./transcriptions-plus";
+
+export type LangueTranscription = "de" | "fr" | "sv" | "br" | "en" | "pl" | "fi" | "lb" | "ga";
+const BASE = {
   polymathie: {
     de: [
       "Polymathie ist definiert als das tiefgehende Wissen über eine große Zahl verschiedener Themen, insbesondere in den Bereichen der Wissenschaften, der Philosophie und der Künste. Die entsprechende Person wird als Polymat (eine Person, deren Expertise einen erheblichen Teil verschiedener Bereiche abdeckt) bezeichnet, ein Begriff, der mit dem altgriechischen πολυμαθής verbunden ist — zusammengesetzt aus πολύς (viel, zahlreich), der Wurzel μαθ- (verbunden mit μανθάνω, lernen, studieren) und dem Adjektivsuffix -ής, also wörtlich „wer viel lernt“ oder „wer viel weiß, sehr gelehrt“ — und in Verbindung gebracht mit der Idee des „Renaissance-Menschen“ oder des homo universalis, der danach strebt, seine intellektuellen, künstlerischen und wissenschaftlichen Fähigkeiten zu entwickeln.",
@@ -106,4 +108,12 @@ export const TRANSCRIPTIONS: Record<"polymathie" | "autoromantisme" | "tthpi", R
       "Trugarez deoc’h.",
     ],
   },
+};
+
+type Enregistrement = "polymathie" | "autoromantisme" | "tthpi";
+const plus = (k: Enregistrement) => ({ en: EN[k], pl: PL[k], fi: FI[k], lb: LB[k], ga: GA[k] });
+export const TRANSCRIPTIONS: Record<Enregistrement, Record<LangueTranscription, string[]>> = {
+  polymathie: { ...BASE.polymathie, ...plus("polymathie") },
+  autoromantisme: { ...BASE.autoromantisme, ...plus("autoromantisme") },
+  tthpi: { ...BASE.tthpi, ...plus("tthpi") },
 };
