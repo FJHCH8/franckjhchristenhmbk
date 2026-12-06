@@ -298,3 +298,7 @@ html.c34-actif .ptac .pd-panneau .p2-saisie { width: 100%; border: 1.5px solid r
 html.c34-actif .ptac .pd-panneau .p2-aaka { margin-top: 14px; padding: 14px; background: #f4f5f9; color: #000; }
 html.c34-actif .ptac .pd-panneau .p2-aaka small { color: rgba(0,0,0,.55); }
 html.c34-actif .ptac .pd-panneau .p2-aaka .tavissiv { color: #000; margin: 0; font-size: 26px; line-height: 1.3; overflow-wrap: anywhere; }
+/* les textes apparaissent en place : ni lettres qui changent, ni largeur qui bouge */
+html.c34-actif .ptac .dec-stable { animation: dec-stable .5s var(--doux) backwards; }
+@keyframes dec-stable { from { opacity: 0; } }
+html.c34-actif .ptac .pd-scene text { font-kerning: normal; }

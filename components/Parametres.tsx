@@ -62,8 +62,10 @@ function Decode({ texte: brut, delai = 0, duree = 700 }: { texte: string; delai?
   const { locale } = useLocale();
   const texte = useTraduire()(brut);
   const [aff, setAff] = useState(() => texte.replace(/[^\s]/g, " "));
+  // dans la nouvelle interface, le texte reste stable : il apparaît en place, sans lettres qui changent
+  const [stable] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("c34-actif"));
   useEffect(() => {
-    if (locale === "tavissiv") return;
+    if (locale === "tavissiv" || stable) return;
     let raf = 0;
     const debut = performance.now() + delai;
     const pas = (n: number) => {
@@ -77,8 +79,14 @@ function Decode({ texte: brut, delai = 0, duree = 700 }: { texte: string; delai?
     };
     raf = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(raf);
-  }, [texte, delai, duree, locale]);
+  }, [texte, delai, duree, locale, stable]);
   if (locale === "tavissiv") return <T>{texte}</T>;
+  if (stable)
+    return (
+      <span className="dec-stable" style={{ animationDelay: `${delai}ms` }}>
+        {texte}
+      </span>
+    );
   return <>{aff}</>;
 }
 

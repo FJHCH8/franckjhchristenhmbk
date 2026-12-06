@@ -227,7 +227,7 @@ export function ParametresDisque({
     const SX = W / 2;
     const lum = s.lum * (1 - efface);
     // ---- la scène ----
-    let h = `<defs><path id="pd-lb" d="${arc(D, R - 24, -175, -5)}"/><path id="pd-lh" d="${arc(U, U.R + 22, -175, -5)}"/></defs>`;
+    let h = `<defs><path id="pd-lb" d="${arc(D, R - 36, -175, -5)}"/><path id="pd-lh" d="${arc(U, U.R + 22, -175, -5)}"/></defs>`;
     // disque du haut : sa ligne se trace depuis le centre, puis les choix arrivent un à un, lettre par lettre
     const ua = io(seg(lum, 0.1, 0.55)) * 34;
     if (ua > 0) {
@@ -253,10 +253,9 @@ export function ParametresDisque({
           if (pj > 0.02) h += `<rect x="${f1(x - 11)}" y="${f1(y - 11)}" width="22" height="22" fill="none" stroke="rgba(111,155,255,${(0.55 * pj * ap).toFixed(2)})" transform="rotate(${f1(a + 90)} ${f1(x)} ${f1(y)})"/>`;
           // zone de toucher, tournée avec le disque
           h += `<rect data-act="opt:${o.id}" x="${f1(x - 54)}" y="${f1(y - 70)}" width="108" height="84" fill="rgba(0,0,0,0)" transform="rotate(${f1(a + 90)} ${f1(x)} ${f1(y)})" style="cursor:pointer"/>`;
-          const fs = 15 + 11 * pj;
-          const op = (0.12 + 0.88 * Math.max(pj, 0.5 * vu)) * doux(ap * 1.4) * Math.max(0, 1 - Math.max(0, Math.abs(q) - 1.4) / 0.6);
-          const ls = 0.02 + 0.1 * (1 - pj) + 0.5 * (1 - doux(ap));
-          h += `<text pointer-events="none" dy="${f1(-6 - 12 * pj)}" font-size="${f1(fs)}" font-weight="${pj > 0.5 ? 700 : 500}" letter-spacing="${ls.toFixed(3)}em" fill="rgba(255,255,255,${op.toFixed(3)})"><textPath href="#pd-lh" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(o.nom, ap)}</textPath></text>`;
+          // taille et espacement fixes : seule la clarté change, le mot ne bouge pas sur l'arc
+          const op = (0.3 + 0.7 * pj) * vu * doux(ap * 1.4) * Math.max(0, 1 - Math.max(0, Math.abs(q) - 1.4) / 0.6);
+          h += `<text pointer-events="none" dy="-10" font-size="19" font-weight="600" letter-spacing=".01em" fill="rgba(255,255,255,${op.toFixed(3)})"><textPath href="#pd-lh" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(o.nom, ap)}</textPath></text>`;
         });
       } else {
         // une rubrique sans choix : son aide, posée sur l'arc, et un bloc « ouvrir » sur le disque
@@ -272,7 +271,7 @@ export function ParametresDisque({
         lignes.slice(0, 3).forEach((l, k, tout) => {
           const y = yTop - 34 - (tout.length - 1 - k) * 24;
           const apk = seg(ap, k * 0.15, 0.7 + k * 0.15);
-          h += `<text x="${f1(SX)}" y="${f1(y + (1 - doux(apk)) * 8)}" text-anchor="middle" font-size="17" font-weight="600" letter-spacing="${(0.01 + 0.3 * (1 - doux(apk))).toFixed(3)}em" fill="rgba(255,255,255,${(0.9 * doux(apk)).toFixed(2)})">${mot(l, apk)}</text>`;
+          h += `<text x="${f1(SX)}" y="${f1(y + (1 - doux(apk)) * 6)}" text-anchor="middle" font-size="17" font-weight="600" fill="rgba(255,255,255,${(0.9 * doux(apk)).toFixed(2)})">${esc(l)}</text>`;
         });
         const ab = doux(seg(lum, 0.75, 1));
         if (ab > 0) {
@@ -310,7 +309,7 @@ export function ParametresDisque({
       const prox = Math.max(0, 1 - Math.abs(q));
       const vis = doux(arr) * Math.max(0, 1 - da / 68) * (0.6 + 0.4 * prox);
       const [x, y] = pol(D, R + 36, a);
-      const sz = 40 + 8 * prox;
+      const sz = 44;
       // le bloc se remplit de blanc quand il passe au centre (et se vide en le quittant)
       const blanc = prox * prox * doux(seg(ouv, 0.95, 1.15));
       h += `<g opacity="${vis.toFixed(3)}" transform="rotate(${f1(a + 90)} ${f1(x)} ${f1(y)})" data-act="rub:${i}" style="cursor:pointer">`;
@@ -321,16 +320,16 @@ export function ParametresDisque({
       const [px, py] = pol(D, R, a);
       h += `<rect x="${f1(px - 2)}" y="${f1(py - 2)}" width="4" height="4" fill="#fff" opacity="${(vis * (0.5 + 0.5 * prox)).toFixed(2)}"/>`;
       // le nom suit la courbe : plus grand et plus serré au centre, plus espacé en s'éloignant
-      const ls = 0.16 + 0.14 * (1 - prox) + 0.6 * (1 - doux(arr));
-      const voisin = Math.max(0, 1 - Math.max(0, Math.abs(q) - 1) / 0.6);
-      h += `<text font-size="${f1(8 + 3 * prox)}" font-weight="${prox > 0.5 ? 700 : 600}" letter-spacing="${ls.toFixed(3)}em" fill="rgba(255,255,255,${(vis * voisin * (0.3 + 0.7 * prox)).toFixed(3)})"><textPath href="#pd-lb" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(r.nom.toUpperCase(), arr)}</textPath></text>`;
+      // seul le nom du centre se lit : il se fond avec son voisin pendant qu'on tourne, sans jamais le toucher
+      const voisin = seg(prox, 0.35, 1);
+      h += `<text font-size="10" font-weight="600" letter-spacing=".2em" fill="rgba(255,255,255,${(vis * voisin).toFixed(3)})"><textPath href="#pd-lb" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(r.nom.toUpperCase(), arr)}</textPath></text>`;
     });
     h += `</g>`;
     // sous le disque : l'aide de la rubrique, puis le geste
     const reste = 1 - seg(s.pan, 0, 0.25);
     const aide = P.choix[rubId] ? P.rubriques[mod(s.rub)]!.aide : "";
-    h += `<text x="${f1(SX)}" y="${f1(apex + 64)}" text-anchor="middle" font-size="9" font-weight="600" letter-spacing=".24em" fill="rgba(255,255,255,${(0.5 * cl(lum * 1.5) * reste).toFixed(2)})">${esc(aide.toUpperCase())}</text>`;
-    h += `<text x="${f1(SX)}" y="${f1(apex + 92)}" text-anchor="middle" font-size="9" font-weight="600" letter-spacing=".24em" fill="rgba(255,255,255,${(0.24 * doux(seg(ouv, 1, 1.3)) * reste).toFixed(2)})">‹  ${esc(P.libelleTourner.toUpperCase())}  ›</text>`;
+    h += `<text x="${f1(SX)}" y="${f1(apex + 74)}" text-anchor="middle" font-size="9" font-weight="600" letter-spacing=".24em" fill="rgba(255,255,255,${(0.5 * cl(lum * 1.5) * reste).toFixed(2)})">${esc(aide.toUpperCase())}</text>`;
+    h += `<text x="${f1(SX)}" y="${f1(apex + 100)}" text-anchor="middle" font-size="9" font-weight="600" letter-spacing=".24em" fill="rgba(255,255,255,${(0.24 * doux(seg(ouv, 1, 1.3)) * reste).toFixed(2)})">‹  ${esc(P.libelleTourner.toUpperCase())}  ›</text>`;
     if (svg.current) {
       svg.current.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.current.innerHTML = h;
@@ -456,7 +455,7 @@ export function ParametresDisque({
         relance();
       }}
     >
-      <svg ref={svg} className="pd-scene" aria-hidden="true" />
+      <svg ref={svg} className="pd-scene" aria-hidden="true" textRendering="geometricPrecision" />
       {/* pour les lecteurs d'écran et le clavier : les mêmes choix, en vrais boutons */}
       <nav className="pd-acces">
         {rubriques.map((r, i) => (
