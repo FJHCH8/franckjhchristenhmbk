@@ -132,3 +132,92 @@
 .c34 .lc :is(.k7-titre b, .rb-t b, .pl-t b, .os-t b, .cd-t b) { font-family: var(--c34-titre, monospace) !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; }
 .c34 .lc .c-volet { font-family: var(--c34-titre, monospace); }
 @media (prefers-reduced-motion: reduce) { .lc-4 .k7-moyeu.tourne, .lc-4.joue .k7-compteur i, .lc-7.joue .pl-disque, .lc-9.joue .cd-balai { animation: none; } }
+
+/* ---------- 10. Console ---------- */
+.lc-10 { display: flex; gap: 12px; padding: 10px 12px 12px 10px; }
+.lc-10 .cs-vu { position: relative; flex: none; display: flex; gap: 3px; padding: 6px 6px 18px; border: 1.5px solid var(--lf); background: #030405; }
+.lc-10 .cs-vu > span { display: flex; flex-direction: column-reverse; gap: 2px; }
+.lc-10 .cs-vu i { display: block; width: 9px; height: 5px; background: rgba(255,255,255,.08); transition: background .08s; }
+.lc-10 .cs-vu i.on { background: var(--lb); }
+.lc-10 .cs-vu i.chaud { background: var(--lbleu); }
+.lc-10 .cs-vu small { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 600 8px var(--c34-sous, monospace); letter-spacing: .3em; color: rgba(255,255,255,.5); }
+.lc-10 .cs-corps { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.lc-10 .cs-haut { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lc-10 .cs-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lc-10 .cs-t b { font: 400 22px/1.05 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-10 .cs-fader { position: relative; height: 38px; margin: 0 11px; cursor: grab; touch-action: none; }
+.lc-10 .cs-fader.tenu { cursor: grabbing; }
+.lc-10 .cs-rail { position: absolute; left: 0; right: 0; top: 17px; height: 4px; background: #000; box-shadow: inset 0 0 0 1.5px var(--lf); }
+.lc-10 .cs-grad { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; }
+.lc-10 .cs-grad i { width: 1.5px; height: 5px; background: rgba(255,255,255,.3); }
+.lc-10 .cs-grad i:nth-child(5n + 1) { height: 8px; background: rgba(255,255,255,.55); }
+.lc-10 .cs-capuchon { position: absolute; top: 3px; width: 22px; height: 32px; margin-left: -11px; background: linear-gradient(#f4f5f9 0 45%, #000 45% 55%, #f4f5f9 55%); border: 1.5px solid #000; box-shadow: 0 0 0 1.5px var(--lb); transition: left .25s linear; }
+.lc-10 .cs-fader.tenu .cs-capuchon { transition: none; box-shadow: 0 0 0 1.5px var(--lbleu); }
+.lc-10 .cs-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lc-10 .cs-temps { font: 400 24px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
+.lc-10 .cs-temps em { font-style: normal; color: rgba(255,255,255,.5); font-size: .7em; }
+.lc-10 .lc-touches .lc-bt { min-width: 38px; height: 38px; }
+
+/* ---------- 11. Télétexte ---------- */
+.lc-11 { padding: 8px 10px 10px; background: #000; font-family: var(--c34-titre, monospace); }
+.lc-11 .tt-ligne { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 8px; font: 400 18px/1 var(--c34-titre, monospace); }
+.lc-11 .tt-page { padding: 1px 5px; background: var(--lbleu); color: #000; }
+.lc-11 .tt-heure { font-variant-numeric: tabular-nums; color: var(--lb); }
+.lc-11 .tt-titre { margin: 0; height: 40px; overflow: hidden; }
+.lc-11 .tt-titre b { display: block; font: 400 22px/20px var(--c34-titre, monospace); text-transform: uppercase; letter-spacing: .04em; transform: scaleY(2); transform-origin: top; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-11 .tt-sous { margin: 4px 0 0; font: 400 17px/1 var(--c34-titre, monospace); color: var(--lbleu); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-11 .tt-mosaique { display: flex; gap: 0; margin: 10px 0; height: 14px; cursor: pointer; touch-action: manipulation; }
+.lc-11 .tt-mosaique i { flex: 1; background: radial-gradient(circle, rgba(255,255,255,.22) 0 1.5px, transparent 2px) center / 100% 100% no-repeat; }
+.lc-11 .tt-mosaique i.plein { background: var(--lb); }
+.lc-11 .tt-mosaique i.moitie { background: linear-gradient(90deg, var(--lb) 50%, transparent 50%); }
+.lc-11 .tt-touches { display: flex; gap: 6px; }
+.lc-11 .tt-k { flex: 1; height: 34px; padding: 0 6px; border: 0; font: 400 17px/1 var(--c34-titre, monospace) !important; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-11 .tt-k.blanc { background: var(--lb); color: #000; flex: 3; }
+.lc-11 .tt-k.blanc.on { background: var(--lbleu); }
+.lc-11 .tt-k.bleu { background: #1f3a78; color: var(--lb); }
+.lc-11 .tt-k.gris { background: #33363d; color: var(--lb); }
+.lc-11.joue .tt-heure { animation: k7-clin 1s steps(1) infinite; }
+
+/* ---------- 12. Pellicule ---------- */
+.lc-12 { padding: 0; }
+.lc-12 .pe-haut { display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-width: 0; }
+.lc-12 .pe-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lc-12 .pe-t b { font: 400 22px/1.05 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-12 .pe-tc { flex: none; font: 400 17px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
+.lc-12 .pe-tc i { font-style: normal; padding: 0 4px; margin-right: 2px; border: 1.5px solid var(--lt); font-size: .85em; }
+.lc-12 .pe-bande { position: relative; height: 78px; overflow: hidden; padding: 12px 0; background:
+  repeating-linear-gradient(90deg, transparent 0 6px, #030405 6px 12px) 0 3px / 100% 6px no-repeat,
+  repeating-linear-gradient(90deg, transparent 0 6px, #030405 6px 12px) 0 calc(100% - 3px) / 100% 6px no-repeat, #2a2c32; }
+.lc-12 .pe-defile { position: absolute; top: 12px; bottom: 12px; left: 50%; display: flex; gap: 0; transition: transform .25s linear; }
+.lc-12 .pe-image { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 3px; height: 100%; padding: 6px 8px 14px; border: 0; border-right: 2px solid #2a2c32; background: #0b0c10; cursor: pointer; }
+.lc-12 .pe-image i { width: 4px; background: rgba(255,255,255,.3); }
+.lc-12 .pe-image.vue i { background: rgba(255,255,255,.6); }
+.lc-12 .pe-image.ici { background: #15171d; }
+.lc-12 .pe-image.ici i { background: var(--lb); }
+.lc-12 .pe-image small { position: absolute; left: 4px; bottom: 2px; font: 400 11px/1 var(--c34-titre, monospace); color: rgba(255,255,255,.4); }
+.lc-12 .pe-fenetre { position: absolute; top: 9px; bottom: 9px; left: 50%; width: 2px; margin-left: -1px; background: var(--lbleu); box-shadow: 0 0 0 1px #000; pointer-events: none; }
+.lc-12 .pe-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px 12px; }
+.lc-12 .pe-temps { font: 400 22px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; color: rgba(255,255,255,.75); }
+
+/* ---------- 13. Minimal ---------- */
+.lc-13 { padding: 14px 14px 12px; border-color: rgba(255,255,255,.22); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lc-13 .mi-haut { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.lc-13 .mi-jouer { display: grid; place-items: center; flex: none; width: 56px; height: 56px; padding: 0; border: 1.5px solid var(--lb); background: transparent; color: var(--lb); transition: background-color .25s var(--ld), color .25s var(--ld); }
+.lc-13 .mi-jouer svg { width: 26px; height: 26px; }
+.lc-13 .mi-jouer.on, .lc-13 .mi-jouer:active { background: var(--lb); color: #000; }
+@media (hover: hover) { .lc-13 .mi-jouer:hover { background: var(--lb); color: #000; } }
+.lc-13 .mi-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lc-13 .mi-t em { font: 400 16px/1 var(--c34-titre, monospace); font-style: normal; color: var(--lbleu); }
+.lc-13 .mi-t b { font: 400 28px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-13 .mi-ligne { position: relative; height: 34px; margin-top: 10px; cursor: pointer; touch-action: none; }
+.lc-13 .mi-ligne::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 1.5px; background: rgba(255,255,255,.22); }
+.lc-13 .mi-ligne > i { position: absolute; left: 0; top: 7px; height: 3.5px; background: var(--lb); transition: width .25s linear; }
+.lc-13 .mi-curseur { position: absolute; z-index: 1; top: 16px; padding: 0 4px; background: #000; font: 400 16px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; transition: left .25s linear; white-space: nowrap; }
+.lc-13 .mi-ligne.tenu :is(i, .mi-curseur) { transition: none; }
+.lc-13 .mi-ligne.tenu .mi-curseur { color: var(--lbleu); }
+.lc-13 .mi-fin { position: absolute; right: 0; top: 16px; font: 400 16px/1 var(--c34-titre, monospace); color: rgba(255,255,255,.45); }
+.lc-13 .mi-nav { display: flex; justify-content: space-between; margin-top: 6px; }
+.lc-13 .mi-nav button { padding: 6px 0; border: 0; background: none; color: rgba(255,255,255,.7); font: 600 10px var(--c34-sous, monospace) !important; letter-spacing: .2em; text-transform: uppercase; }
+.lc-13 .mi-nav button:active { color: var(--lb); }
+.c34 .lc :is(.cs-t b, .pe-t b, .mi-t b, .tt-titre b) { font-family: var(--c34-titre, monospace) !important; font-weight: 400 !important; text-transform: none !important; }
+.c34 .lc .tt-titre b { text-transform: uppercase !important; letter-spacing: .04em !important; }

@@ -347,6 +347,8 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       const el = racine.current;
       if (!el) return;
       el.style.setProperty("--sy", String(Math.round(Math.min(y, 900))));
+      // la distance jusqu’au bas de la page : le flou du bas s’efface quand on y arrive (le pied reste net)
+      el.style.setProperty("--sb", String(Math.round(Math.min(900, Math.max(0, document.documentElement.scrollHeight - window.innerHeight - y)))));
       el.classList.toggle("defile", y > 8);
     };
     const defile = () => {
@@ -354,8 +356,17 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
     };
     maj();
     window.addEventListener("scroll", defile, { passive: true });
+    window.addEventListener("resize", defile);
+    // la page change de hauteur (images, dépliages) : on recalcule la distance au bas
+    const ro = new ResizeObserver(defile);
+    ro.observe(document.body);
+    if (racine.current) ro.observe(racine.current);
+    const main = racine.current?.querySelector(".c-main");
+    if (main) ro.observe(main);
     return () => {
       window.removeEventListener("scroll", defile);
+      window.removeEventListener("resize", defile);
+      ro.disconnect();
       cancelAnimationFrame(raf);
     };
   }, [vue]);

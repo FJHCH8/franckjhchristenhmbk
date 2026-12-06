@@ -1997,3 +1997,32 @@ html.c34-actif .c34 .c-dos::before { opacity: .55; filter: grayscale(.6) brightn
 html.c34-actif .c34 .c-dos-barre { position: sticky; top: 0; z-index: 5; justify-content: flex-start; padding: 8px var(--gout); background: #000; border-bottom: 1.5px solid rgba(255,255,255,.16); }
 html.c34-actif .c34 .c-dos-corps { padding-top: 14px; }
 html.c34-actif .c34 .c-dos .c-medias img + img { display: none; }
+
+/* ====================================================================== */
+/* Le flou des bords apparaît sans à-coup : on ne joue plus sur l'opacité  */
+/* du conteneur (un parent à demi transparent coupe le flou, qui surgissait */
+/* d'un coup à la fin du fondu) mais sur la force du flou elle-même.       */
+/* ====================================================================== */
+@property --cb { syntax: "<number>"; inherits: true; initial-value: 0; }
+html .c34 .c-bord { opacity: 1 !important; --cb: 1; transition: --cb .45s ease; }
+html .c34 .c-bord.haut { --cb: clamp(0, calc(var(--sy, 0) / 60), 1); transition: --cb .2s linear; }
+html .c34 .c-bord > i:nth-child(1) { -webkit-backdrop-filter: blur(calc(var(--cb) * 1px)); backdrop-filter: blur(calc(var(--cb) * 1px)); }
+html .c34 .c-bord > i:nth-child(2) { -webkit-backdrop-filter: blur(calc(var(--cb) * 2.5px)); backdrop-filter: blur(calc(var(--cb) * 2.5px)); }
+html .c34 .c-bord > i:nth-child(3) { -webkit-backdrop-filter: blur(calc(var(--cb) * 5px)); backdrop-filter: blur(calc(var(--cb) * 5px)); }
+html .c34 .c-bord > i:nth-child(4) { -webkit-backdrop-filter: blur(calc(var(--cb) * 10px)); backdrop-filter: blur(calc(var(--cb) * 10px)); }
+html .c34 .c-bord::after { opacity: var(--cb); }
+html .c34 .c-bord.bas { animation: c-bord-vient .9s ease 1.1s backwards; }
+@keyframes c-bord-vient { from { --cb: 0; } }
+html .c34:has(.c-menu, .c-dos) .c-bord, html.param-ouvert .c34 .c-bord { --cb: 0; }
+@media (prefers-reduced-motion: reduce) { html .c34 .c-bord { transition: none; animation: none; } }
+/* en bas de page, le flou du bas s'efface : le pied de page reste net */
+html .c34 .c-bord.bas { --cb: clamp(0, calc(var(--sb, 900) / 80), 1); transition: --cb .2s linear; }
+html .c34:has(.c-menu, .c-dos) .c-bord.bas, html.param-ouvert .c34 .c-bord.bas { --cb: 0; }
+
+/* Bienvenue : toutes les parties nettes (plus de partie grisée), espaces resserrés */
+html.c34-actif .c34 .c-bv-partie { opacity: 1 !important; filter: none !important; padding-bottom: 40px; }
+html.c34-actif .c34 .c-bv-partie:last-child { padding-bottom: 0; }
+html.c34-actif .c34 .c-bv-corps { padding-bottom: 48px; }
+html.c34-actif .c34 .c-bv-ecoutes { gap: 16px; padding-left: 0; }
+/* le pourcentage de la barre de défilement ne s'affiche que quand on la tient (il ne recouvre plus le contenu en défilant) */
+html .c34 .c-defile.on:not(.tient) .c-defile-pouce b { opacity: 0; }

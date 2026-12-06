@@ -2,7 +2,7 @@
 
 /**
  * Le lecteur audio du site : le même pour tout ce qui se joue (la radio, les écoutes de Bienvenue,
- * les sons des dossiers). Six allures à comparer ; le choix se fait avec ?lecteur=4 à 9
+ * les sons des dossiers). Dix allures à comparer ; le choix se fait avec ?lecteur=4 à 13
  * (il est gardé dans le navigateur et suivi par tous les lecteurs ouverts).
  *  4. Cassette — une étiquette blanche, deux bobines en pixels qui tournent (la bande passe de l'une à l'autre),
  *                un compteur à volets, des touches de magnétophone.
@@ -11,6 +11,10 @@
  *  7. Platine  — un vinyle en pixels qui tourne ; le bras avance du bord vers le centre au fil du morceau.
  *  8. Oscilloscope — une trace lumineuse qui vibre avec le son sur un quadrillage, la position en segments.
  *  9. Cadran   — un anneau de pixels qui se remplit comme une horloge, un balai qui tourne, le bouton au centre.
+ *  10. Console — une tranche de table de mixage : deux vumètres à diodes, un fader qu'on fait glisser.
+ *  11. Télétexte — une page de télétexte : numéro de page, titre en double hauteur, barre en mosaïque, touches de couleur.
+ *  12. Pellicule — une bande de film à perforations qui défile ; une image = 5 secondes, on touche une image pour y aller.
+ *  13. Minimal — un grand bouton, le titre, une seule ligne ; le temps suit la tête de lecture.
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from "react";
 import { Icone } from "@/components/Icone";
@@ -20,9 +24,9 @@ import { useSeul } from "@/lib/seul";
 import "./volet.css";
 import "./lecteur.css";
 
-export type StyleLecteur = 4 | 5 | 6 | 7 | 8 | 9;
+export type StyleLecteur = 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13;
 const CLE = "fjhc-lecteur";
-const valide = (n: number): n is StyleLecteur => Number.isInteger(n) && n >= 4 && n <= 9;
+const valide = (n: number): n is StyleLecteur => Number.isInteger(n) && n >= 4 && n <= 13;
 
 /** L'allure choisie : ?lecteur=N dans l'adresse, sinon celle gardée, sinon 4. */
 export function useStyleLecteur(): StyleLecteur {
@@ -772,8 +776,250 @@ function Cadran(p: ProprietesLecteur) {
   );
 }
 
+/** un battement régulier pendant la lecture (pour les vumètres, le code temporel) */
+function useTic(actif: boolean, ms = 90) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!actif) return;
+    const id = window.setInterval(() => setN((x) => x + 1), ms);
+    return () => window.clearInterval(id);
+  }, [actif, ms]);
+  return n;
+}
+
+/** une piste qu'on fait glisser (au doigt ou à la souris) ; la position suit le doigt, le son saute au lâcher */
+function useGlissiere(p: ProprietesLecteur) {
+  const [vise, setVise] = useState<number | null>(null);
+  const lire = (e: PE<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  };
+  return {
+    vise,
+    props: {
+      onPointerDown: (e: PE<HTMLElement>) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
+        setVise(lire(e));
+      },
+      onPointerMove: (e: PE<HTMLElement>) => {
+        if (vise != null) setVise(lire(e));
+      },
+      onPointerUp: (e: PE<HTMLElement>) => {
+        if (vise == null) return;
+        p.aller(lire(e));
+        setVise(null);
+      },
+      onPointerCancel: () => setVise(null),
+    },
+  };
+}
+
+/* ---------------- 10. Console ---------------- */
+
+function Console(p: ProprietesLecteur) {
+  const piste = usePiste(p);
+  const niveau = useNiveau(p.onde, p.titre);
+  const tic = useTic(p.joue);
+  const g = useGlissiere(p);
+  const part = g.vise ?? (p.duree ? Math.min(1, p.t / p.duree) : 0);
+  const N = 14;
+  const base = p.joue ? niveau(p.duree ? p.t / p.duree : 0) : 0;
+  const vu = [0, 1].map((k) => Math.round(Math.min(1, base * (0.78 + 0.22 * Math.abs(Math.sin(tic * (k ? 0.9 : 1.3) + k)))) * N));
+  return (
+    <div className={`lc lc-10${p.joue ? " joue" : ""}${p.compact ? " compact" : ""}`}>
+      <div className="cs-vu" aria-hidden="true">
+        {vu.map((n, k) => (
+          <span key={k}>
+            {Array.from({ length: N }, (_, i) => (
+              <i key={i} className={i < n ? (i >= N - 3 ? "on chaud" : "on") : ""} />
+            ))}
+          </span>
+        ))}
+        <small>L R</small>
+      </div>
+      <div className="cs-corps">
+        <div className="cs-haut">
+          {p.numero ? <span className="lc-n">{p.numero}</span> : null}
+          <span className="cs-t">
+            <b lang="und">{p.titre}</b>
+            {p.sous ? <small className="lc-sous">{p.sous}</small> : null}
+          </span>
+        </div>
+        <div className={`cs-fader${g.vise != null ? " tenu" : ""}`} {...piste} {...g.props}>
+          <span className="cs-rail" />
+          <span className="cs-grad" aria-hidden="true">
+            {Array.from({ length: 11 }, (_, i) => (
+              <i key={i} />
+            ))}
+          </span>
+          <span className="cs-capuchon" style={{ left: `${part * 100}%` }} />
+        </div>
+        <div className="cs-bas">
+          <span className="cs-temps">
+            {mmss(g.vise != null ? g.vise * p.duree : p.t)}
+            <em> / {mmss(p.duree)}</em>
+          </span>
+          <Touches p={p} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- 11. Télétexte ---------------- */
+
+function Teletexte(p: ProprietesLecteur) {
+  const tr = useTraduire();
+  const piste = usePiste(p);
+  const part = p.duree ? Math.min(1, p.t / p.duree) : 0;
+  const N = 20;
+  const plein = part * N;
+  const page = `P${100 + Number(p.numero ?? 0)}`;
+  return (
+    <div className={`lc lc-11${p.joue ? " joue" : ""}${p.compact ? " compact" : ""}`}>
+      <p className="tt-ligne">
+        <span className="tt-page">{page}</span>
+        <span>FJHC</span>
+        <span className="tt-heure">{mmss(p.t)}</span>
+      </p>
+      <p className="tt-titre">
+        <b lang="und">{p.titre}</b>
+      </p>
+      {p.sous ? <p className="tt-sous">{p.sous}</p> : null}
+      <p
+        className="tt-mosaique"
+        {...piste}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          p.aller((e.clientX - r.left) / r.width);
+        }}
+      >
+        {Array.from({ length: N }, (_, i) => (
+          <i key={i} className={i + 1 <= plein ? "plein" : i < plein ? "moitie" : ""} />
+        ))}
+      </p>
+      <div className="tt-touches">
+        {p.precedente ? (
+          <button type="button" className="tt-k gris" onClick={p.precedente} aria-label={tr("Précédente")}>
+            {"<<"}
+          </button>
+        ) : null}
+        <button type="button" className={`tt-k blanc lc-jouer${p.joue ? " on" : ""}`} onClick={p.basculer}>
+          {p.joue ? "❚❚" : "▶"} {tr(p.joue ? "Pause" : "Lecture")}
+        </button>
+        {p.suivante ? (
+          <button type="button" className="tt-k bleu" onClick={p.suivante} aria-label={tr("Suivante")}>
+            {">>"}
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- 12. Pellicule ---------------- */
+
+function Pellicule(p: ProprietesLecteur) {
+  const piste = usePiste(p);
+  const niveau = useNiveau(p.onde, p.titre);
+  const tic = useTic(p.joue, 42);
+  const SEC = 5; // une image de la pellicule = 5 secondes
+  const L = 58; // largeur d'une image
+  const n = p.duree ? Math.ceil(p.duree / SEC) : 12;
+  const ici = Math.min(n - 1, Math.floor(p.t / SEC));
+  const decalage = -(p.t / SEC) * L;
+  const ff = p.joue ? tic % 24 : 0;
+  const tc = `${mmss(p.t)}:${String(ff).padStart(2, "0")}`;
+  const images = useMemo(
+    () => Array.from({ length: n }, (_, i) => Array.from({ length: 6 }, (_, k) => niveau(Math.min(1, ((i + (k + 0.5) / 6) * SEC) / (p.duree || n * SEC))))),
+    [n, niveau, p.duree],
+  );
+  return (
+    <div className={`lc lc-12${p.joue ? " joue" : ""}${p.compact ? " compact" : ""}`}>
+      <div className="pe-haut">
+        {p.numero ? <span className="lc-n">{p.numero}</span> : null}
+        <span className="pe-t">
+          <b lang="und">{p.titre}</b>
+          {p.sous ? <small className="lc-sous">{p.sous}</small> : null}
+        </span>
+        <span className="pe-tc">
+          <i>TC</i> {tc}
+        </span>
+      </div>
+      <div className="pe-bande" {...piste}>
+        <div className="pe-defile" style={{ transform: `translateX(${decalage}px)` }}>
+          {images.map((bars, i) => (
+            <button key={i} type="button" tabIndex={-1} className={`pe-image${i === ici ? " ici" : i < ici ? " vue" : ""}`} style={{ width: L }} onClick={() => p.duree && p.aller((i * SEC) / p.duree)} aria-hidden="true">
+              {bars.map((h, k) => (
+                <i key={k} style={{ height: `${Math.round(10 + h * 70)}%` }} />
+              ))}
+              <small>{mmss(i * SEC)}</small>
+            </button>
+          ))}
+        </div>
+        <span className="pe-fenetre" aria-hidden="true" />
+      </div>
+      <div className="pe-bas">
+        <span className="pe-temps">-{mmss(Math.max(0, p.duree - p.t))}</span>
+        <Touches p={p} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- 13. Minimal ---------------- */
+
+function Minimal(p: ProprietesLecteur) {
+  const tr = useTraduire();
+  const piste = usePiste(p);
+  const g = useGlissiere(p);
+  const part = g.vise ?? (p.duree ? Math.min(1, p.t / p.duree) : 0);
+  const t = g.vise != null ? g.vise * p.duree : p.t;
+  return (
+    <div className={`lc lc-13${p.joue ? " joue" : ""}${p.compact ? " compact" : ""}`}>
+      <div className="mi-haut">
+        <button type="button" className={`mi-jouer lc-jouer${p.joue ? " on" : ""}`} onClick={p.basculer} aria-label={tr(p.joue ? "Pause" : "Lecture")}>
+          <Icone nom={p.joue ? "pause" : "play_arrow"} />
+        </button>
+        <span className="mi-t">
+          {p.numero ? <em>{p.numero}</em> : null}
+          <b lang="und">{p.titre}</b>
+          {p.sous ? <small className="lc-sous">{p.sous}</small> : null}
+        </span>
+      </div>
+      <div className={`mi-ligne${g.vise != null ? " tenu" : ""}`} {...piste} {...g.props}>
+        <i style={{ width: `${part * 100}%` }} />
+        <span className="mi-curseur" style={{ left: `${part * 100}%`, translate: `${-part * 100}% 0` }}>
+          {mmss(t)}
+        </span>
+        <span className="mi-fin">{mmss(p.duree)}</span>
+      </div>
+      {p.precedente || p.suivante ? (
+        <div className="mi-nav">
+          {p.precedente ? (
+            <button type="button" onClick={p.precedente}>
+              ← {tr("Précédente")}
+            </button>
+          ) : (
+            <span />
+          )}
+          {p.suivante ? (
+            <button type="button" onClick={p.suivante}>
+              {tr("Suivante")} →
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function Lecteur(p: ProprietesLecteur) {
   const style = useStyleLecteur();
+  if (style === 10) return <Console {...p} />;
+  if (style === 11) return <Teletexte {...p} />;
+  if (style === 12) return <Pellicule {...p} />;
+  if (style === 13) return <Minimal {...p} />;
   if (style === 5) return <Matrice {...p} />;
   if (style === 6) return <Ruban {...p} />;
   if (style === 7) return <Platine {...p} />;
