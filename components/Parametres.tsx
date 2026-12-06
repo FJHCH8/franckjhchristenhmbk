@@ -14,7 +14,7 @@ import { createPortal } from "react-dom";
 import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
 import { Icone, cheminsPixel, type NomIcone, type NomPh } from "@/components/Icone";
 import { ParametresDisque } from "@/components/c34/ParametresDisque";
-import { LogoOdyssee, TRAITS_OEIL } from "@/components/LogoOdyssee";
+import { DUREE_PROFIL, LogoOdyssee, TRAITS_PROFIL } from "@/components/LogoOdyssee";
 import { LogoFjhc } from "@/components/LogoFjhc";
 import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
@@ -65,7 +65,7 @@ const SYSTEME = {
     { numero: "0.0", date: "9 novembre 2026" },
   ],
 };
-const TRAITS_CHEVAL = TRAITS_OEIL;
+const TRAITS_CHEVAL = TRAITS_PROFIL;
 const CLE_APPARENCE = "fjch-apparence";
 const CARS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/%&";
 const deux = (n: number) => String(n).padStart(2, "0");
@@ -432,7 +432,7 @@ function PanneauSysteme() {
     const debut = performance.now();
     let raf = 0;
     const pas = (n: number) => {
-      const v = Math.min(TRAITS_CHEVAL, Math.ceil(((n - debut) / 4100) * TRAITS_CHEVAL));
+      const v = Math.min(TRAITS_CHEVAL, Math.ceil(((n - debut) / DUREE_PROFIL) * TRAITS_CHEVAL));
       setTrace(v);
       if (v < TRAITS_CHEVAL) raf = requestAnimationFrame(pas);
     };

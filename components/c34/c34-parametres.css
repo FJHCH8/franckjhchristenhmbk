@@ -357,9 +357,9 @@ html.c34-actif .ptac.ptac:not(.ferme) :is(.ptac-haut, .ptac-bas, .ptac-titre sma
 .p2-sys-image figcaption { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 40px 16px 14px; background: linear-gradient(transparent, rgba(0,0,0,.75)); color: #fff; font: 400 26px/1 "VT323", "FJHC Unifont", var(--ecritures), monospace; letter-spacing: .02em; }
 .p2-sys-image-logo { height: 28px; width: auto; flex: none; }
 /* panneau Système : l'œil au centre, le compteur de traits juste dessous, des espaces réguliers */
-html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-oeil) { flex-direction: column; justify-content: center; gap: 10px; margin: 6px 0 18px; }
-html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-oeil) + .p2-sys-nom { margin-top: 4px; }
-html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-oeil) .p2-trace { position: static; }
+html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-profil) { flex-direction: column; justify-content: center; gap: 10px; margin: 6px 0 18px; }
+html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-profil) + .p2-sys-nom { margin-top: 4px; }
+html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-profil) .p2-trace { position: static; }
 /* grand écran : le titre « // options · Paramètres » au milieu, dans l'axe du disque, sur une ligne, sous les libellés du disque */
 @media (min-width: 700px) {
   html.c34-actif .ptac.disque .ptac-titre { display: flex; align-items: baseline; justify-content: center; gap: 16px; text-align: center; margin-inline: auto; }

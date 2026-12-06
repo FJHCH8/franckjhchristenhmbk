@@ -4690,11 +4690,9 @@ html body .param-lancer:hover { background: #e8e8e8; }
 html body .param-lancer:active { transform: scale(0.98); }
 
 /* le logo : l'œil de Franck. Il se trace trait après trait (règle .logo-odyssee path), puis la pupille se pose. */
-.logo-oeil { overflow: visible; }
-.logo-oeil .oeil-pupille { stroke-dasharray: none !important; opacity: 0; transform-box: fill-box; transform-origin: center; scale: .3; animation: oeil-pupille .5s cubic-bezier(.3, 1.6, .5, 1) var(--debut, 0s) forwards !important; }
-@keyframes oeil-pupille { to { opacity: 1; scale: 1; } }
-/* en tout petit (en-tête) : sans cils, traits épaissis, sans animation */
-.ptac-logo .logo-oeil { width: 30px !important; }
-.ptac-logo .logo-oeil path { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; scale: 1 !important; }
-.ptac-logo .logo-oeil .oeil-f { display: none; }
-.ptac-logo .logo-oeil .oeil-m { stroke-width: 22px; }
+.logo-profil { overflow: visible; }
+/* le profil : chaque forme se trace en contour, puis l'encre la remplit */
+.ptac .p2-sys-logo .logo-profil path { fill-opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; animation: odyssee-trait var(--duree) cubic-bezier(.45, .05, .4, 1) var(--debut) forwards, profil-encre .45s ease-out calc(var(--debut) + var(--duree) * .8) forwards !important; }
+@keyframes profil-encre { to { fill-opacity: 1; } }
+.ptac-logo .logo-profil { width: 26px !important; height: auto !important; }
+.ptac-logo .logo-profil path { animation: none !important; stroke-dashoffset: 0 !important; fill-opacity: 1 !important; }
