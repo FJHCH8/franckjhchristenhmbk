@@ -1572,7 +1572,7 @@ html.c34-actif .c34 .c-dos .c-detail.pas-on > :nth-child(n + 4) { --i: 3; }
   html.c34-actif .c34 .c-scene .c-pt, html.c34-actif .c34 .c-scene .c-pt * { opacity: 1; animation: none !important; }
 }
 /* dossier ouvert : la page derrière se tait (rien ne transparaît sous la barre du haut) ; elle revient pour la fermeture */
-html.c34-actif .c34:has(.c-dos:not(.part)) .c-proj .c-scene-in { visibility: hidden; transition: visibility 0s linear .56s; }
+html.c34-actif .c34:has(.c-dos:not(.part)) .c-proj :is(.c-scene-in, .c-proj-img, .c-proj-corps) { visibility: hidden; transition: visibility 0s linear .56s; }
 /* dans le dossier : le détail (en haut) avant la liste (en bas) ; le filet de la liste n'arrive qu'avec ses lignes */
 html.c34-actif .c34 .c-dos .c-int-liste { transition: border-color .3s var(--doux); }
 html.c34-actif .c34 .c-dos .c-int-liste:has(> .c-l:not(.pas-on)) { border-top-color: transparent; }
