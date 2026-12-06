@@ -22,7 +22,7 @@ import { useEffect, useRef } from "react";
 import { AnneauPS2 } from "@/components/AnneauPS2";
 import { RONDS } from "@/components/Logo";
 
-export type Humeur = "joie" | "curieux" | "non" | "pensif" | "surpris";
+export type Humeur = "joie" | "curieux" | "non" | "pensif" | "surpris" | "triste" | "ravi";
 
 type V = [number, number];
 const ETOILES: V[] = RONDS.map(([x, y]) => [x, y]);
@@ -124,6 +124,7 @@ export function Teodor({
   lave = false,
   matiere: styleInterieur = "auto",
   regard,
+  reflet = true,
 }: {
   humeur: Humeur;
   onPret?: () => void;
@@ -139,6 +140,8 @@ export function Teodor({
   matiere?: "auto" | "plasma" | "lucioles" | "paillettes";
   /** forcer son regard (repère du visage, environ -1.6 à 1.6) ; null = il suit le doigt */
   regard?: [number, number] | null;
+  /** false : pas de reflet sur le sol (Teodor penché, logo) */
+  reflet?: boolean;
 }) {
   const toile = useRef<HTMLCanvasElement>(null);
   const cadre = useRef<HTMLDivElement>(null);
@@ -554,6 +557,12 @@ export function Teodor({
       };
       if (humeur === "joie")
         Object.assign(cible, { sourire: 0.8, bouche: 0.12, rose: 0.3 });
+      else if (humeur === "triste")
+        // fatigué et triste : les paupières lourdes tombent, le coin intérieur remonte, la bouche à l'envers, la tête basse
+        Object.assign(cible, { sourire: -0.6, triste: 1.35, penche: 0.3, regard: 0.4 });
+      else if (humeur === "ravi")
+        // très heureux : les yeux en croissant, un grand sourire, les joues roses
+        Object.assign(cible, { sourire: 1, bouche: 0.25, heureux: 1, rose: 0.85 });
       else if (humeur === "pensif") {
         // il réfléchit : regarde en l'air sur le côté, la tête penchée, la bouche en coin
         Object.assign(cible, {
@@ -703,7 +712,7 @@ export function Teodor({
       // quand l'humeur change, il cligne (comme nous)
       const etat =
         (fache ? 3 : aie ? 4 : content ? 2 : fete ? 1 : 0) * 10 +
-        ["joie", "curieux", "non", "pensif", "surpris"].indexOf(humeur);
+        ["joie", "curieux", "non", "pensif", "surpris", "triste", "ravi"].indexOf(humeur);
       if (etat !== etatAvant) {
         if (etatAvant >= 0 && clignement > 0.25) clignement = 0.12;
         // il réagit avec tout le corps : la pointe s'élance, la base se tasse un peu
@@ -886,7 +895,7 @@ export function Teodor({
 
       // le reflet sur un sol brillant : Teodor à l'envers, qui s'efface en s'éloignant du sol.
       // Quand il saute, son reflet s'éloigne.
-      if (pCouleur > 0) {
+      if (pCouleur > 0 && reflet) {
         // le sol est là où il pose son point le plus bas (sans compter le saut)
         const MIROIR = tour.reduce((m, [, y]) => Math.max(m, y), 0) - saut;
         ctx.save();
@@ -1321,7 +1330,7 @@ export function Teodor({
       z.removeEventListener("touchend", toucheFin);
       z.removeEventListener("touchcancel", toucheFin);
     };
-  }, [ouverture, coins, lave, styleInterieur]);
+  }, [ouverture, coins, lave, styleInterieur, reflet]);
 
   return (
     <div
