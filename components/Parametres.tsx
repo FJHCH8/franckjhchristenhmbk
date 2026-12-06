@@ -9,7 +9,6 @@
  */
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSeul } from "@/lib/seul";
-import { Icone3D, type Nom3D } from "@/components/Icone3D";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
@@ -29,8 +28,6 @@ const RUBRIQUES: { id: Choix; nom: string; icone: NomIcone; aide: string }[] = [
   { id: "mentions", nom: "mentions légales", icone: "verified", aide: "QUI ÉDITE CE SITE, QUI L’HÉBERGE, ET CE QU’IL FAIT DE TES DONNÉES." },
 ];
 const CHOIX = RUBRIQUES.map((r) => r.id);
-/** Icônes 3D au trait de la nouvelle interface (langue, contact, à propos). */
-const EN_3D: Partial<Record<Choix, Nom3D>> = { langue: "globe", contact: "parchemin", apropos: "info" };
 
 /** La fiche du système. Pour une nouvelle version, on l'ajoute en tête de liste. */
 const SYSTEME = {
@@ -666,7 +663,6 @@ export function Parametres() {
         }}
       >
         <Icone nom="settings" />
-        <Icone3D nom="cerveau" />
       </button>
       {ouvertFenetre
         ? createPortal(
@@ -694,7 +690,6 @@ export function Parametres() {
                     <div className="p2-vedette" aria-hidden="true">
                       <span ref={vedette}>
                         <Icone nom={RUBRIQUES[rang(choix)]!.icone} />
-                        {EN_3D[choix] ? <Icone3D nom={EN_3D[choix]!} /> : null}
                       </span>
                       <b>
                         <T>{RUBRIQUES[rang(choix)]!.nom}</T>
@@ -724,7 +719,6 @@ export function Parametres() {
                               <b className="p2-num">{deux(k + 1)}</b>
                               <span className="p2-tuile">
                                 <Icone nom={r.icone} />
-                                {EN_3D[r.id] ? <Icone3D nom={EN_3D[r.id]!} /> : null}
                               </span>
                               <span className="p2-nom">
                                 <T>{r.nom}</T>
