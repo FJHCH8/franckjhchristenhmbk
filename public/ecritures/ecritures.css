@@ -1,3 +1,324 @@
+/* Unifont (GNU, licence OFL 1.1) : l'écriture pixel du site pour les systèmes d'écriture sans liaisons. Chaque tranche ne se charge que si la page en contient un caractère. */
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-5b28f8abc8.woff2) format('woff2');
+  unicode-range: U+0080-02FF, U+0370-0590, U+05C8-05FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-3c5c22620a.woff2) format('woff2');
+  unicode-range: U+0E00-0EFF, U+10A0-10FF, U+1200-15FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-a33b26b15e.woff2) format('woff2');
+  unicode-range: U+1600-16FF, U+18B0-18FF, U+1C50-1CCF, U+1D00-1DBF, U+1E00-20CF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-a326e60e10.woff2) format('woff2');
+  unicode-range: U+2100-25FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-74f993ea4b.woff2) format('woff2');
+  unicode-range: U+2600-2AFF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-600dd36fb4.woff2) format('woff2');
+  unicode-range: U+2B00-2FFF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-09cbe80e8c.woff2) format('woff2');
+  unicode-range: U+3000-34FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-d81bf5a4b4.woff2) format('woff2');
+  unicode-range: U+3500-39FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-76c4a48cbb.woff2) format('woff2');
+  unicode-range: U+3A00-3EFF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-63a4b71ffe.woff2) format('woff2');
+  unicode-range: U+3F00-43FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-e381a5395a.woff2) format('woff2');
+  unicode-range: U+4400-48FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-96a1665f9a.woff2) format('woff2');
+  unicode-range: U+4900-4DFF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-9f107ab753.woff2) format('woff2');
+  unicode-range: U+4E00-52FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-e3b0bafd4b.woff2) format('woff2');
+  unicode-range: U+5300-57FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-4380c2bddc.woff2) format('woff2');
+  unicode-range: U+5800-5CFF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-994adf9942.woff2) format('woff2');
+  unicode-range: U+5D00-61FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-041d9804fa.woff2) format('woff2');
+  unicode-range: U+6200-66FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-c2dbc1a39f.woff2) format('woff2');
+  unicode-range: U+6700-6BFF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-2ef347a4c2.woff2) format('woff2');
+  unicode-range: U+6C00-70FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-7616fd8836.woff2) format('woff2');
+  unicode-range: U+7100-75FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-521daaf907.woff2) format('woff2');
+  unicode-range: U+7600-7AFF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-462f6685fe.woff2) format('woff2');
+  unicode-range: U+7B00-7FFF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-fa6b06645d.woff2) format('woff2');
+  unicode-range: U+8000-84FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-4d56a53389.woff2) format('woff2');
+  unicode-range: U+8500-89FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-4dc0f01871.woff2) format('woff2');
+  unicode-range: U+8A00-8EFF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-d8ba842254.woff2) format('woff2');
+  unicode-range: U+8F00-93FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-3da5e5c498.woff2) format('woff2');
+  unicode-range: U+9400-98FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-9ee624a0df.woff2) format('woff2');
+  unicode-range: U+9900-9DFF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-604590cf81.woff2) format('woff2');
+  unicode-range: U+9E00-A2FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-56b144ae46.woff2) format('woff2');
+  unicode-range: U+A300-A7FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-fcda87fd48.woff2) format('woff2');
+  unicode-range: U+A830-A83F, U+AB00-ABBF, U+AC00-AFFF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-c27a836adf.woff2) format('woff2');
+  unicode-range: U+B000-B4FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-83e8147cf3.woff2) format('woff2');
+  unicode-range: U+B500-B9FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-41dc6eabc7.woff2) format('woff2');
+  unicode-range: U+BA00-BEFF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-2c3bc90a51.woff2) format('woff2');
+  unicode-range: U+BF00-C3FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-e2e4dc8f97.woff2) format('woff2');
+  unicode-range: U+C400-C8FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-5b46ca7645.woff2) format('woff2');
+  unicode-range: U+C900-CDFF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-ced20c2d96.woff2) format('woff2');
+  unicode-range: U+CE00-D2FF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-0e0c5c67da.woff2) format('woff2');
+  unicode-range: U+D300-D7AF;
+}
+@font-face {
+  font-family: 'FJHC Unifont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/ecritures/unifont-32f669386a.woff2) format('woff2');
+  unicode-range: U+F900-FB1C, U+FE00-FE1F, U+FE30-FE6F, U+FF00-FFFD, U+1F12F;
+}
 /* Toutes les écritures (polices Noto, hébergées ici) : chacune ne se charge que si la page contient un de ses caractères. */
 @font-face {
   font-family: 'Noto Sans';
