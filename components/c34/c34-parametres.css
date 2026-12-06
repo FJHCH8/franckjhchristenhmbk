@@ -375,3 +375,8 @@ html.c34-actif .ptac .romains { margin-bottom: 14px; }
 html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.p2-sys-fjhc { width: auto; height: 34px; color: #fff; opacity: 0; animation: fjhc-sous-visage .5s steps(4) 3.6s forwards; }
 @keyframes fjhc-sous-visage { to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.p2-sys-fjhc { animation: none; opacity: 1; } }
+/* les chiffres romains sous le compteur du tracé, collés au visage */
+html.c34-actif .ptac .pd-panneau .p2-sys-logo .romains { margin: -2px 0 0; }
+/* visage, logo, compteur et chiffres romains tiennent toujours ensemble sur la première page : le visage suit la hauteur de l'écran */
+html .ptac .pd-panneau .p2-sys-logo svg.logo-profil { width: auto !important; height: clamp(84px, 100svh - 500px, 200px) !important; }
+@media (max-height: 640px) { html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.p2-sys-fjhc { height: 24px; } html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-profil) { gap: 6px; margin: 0 0 10px; } html.c34-actif .ptac .romains { font-size: 24px; } }

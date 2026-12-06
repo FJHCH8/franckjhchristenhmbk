@@ -431,6 +431,7 @@ function PanneauSysteme() {
         <span className="p2-trace">
           TRACÉ {deux(trace)}/{TRAITS_CHEVAL}
         </span>
+        <Romains p={trace / TRAITS_CHEVAL} />
       </div>
       <div className="p2-sys-nom">
         <Decode texte={SYSTEME.nom.toUpperCase()} delai={200} duree={700} />
@@ -439,7 +440,6 @@ function PanneauSysteme() {
         <T>version</T> {actuelle.numero}
         {"nom" in actuelle && actuelle.nom !== SYSTEME.nom ? ` · ${actuelle.nom}` : ""} · FJHC
       </div>
-      <Romains p={trace / TRAITS_CHEVAL} />
       <small className="p2-h">
         {"// "}
         <T>mise à jour</T>
