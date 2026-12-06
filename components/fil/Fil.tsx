@@ -9,6 +9,7 @@
 import Lenis from "lenis";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
+import { LocaleProvider, useTraduire } from "@/components/Locale";
 import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
 import "./fil.css";
@@ -22,6 +23,15 @@ const CHAPITRES = [
 ];
 
 export function Fil() {
+  return (
+    <LocaleProvider>
+      <FilContenu />
+    </LocaleProvider>
+  );
+}
+
+function FilContenu() {
+  const t = useTraduire();
   const racine = useRef<HTMLDivElement>(null);
   const trace = useRef<SVGPathElement>(null);
   const lueur = useRef<SVGPathElement>(null);
@@ -133,9 +143,9 @@ export function Fil() {
   const vus = Math.max(0, Math.min(total, allumes - 1));
   return (
     <main className="fil" ref={racine}>
-      <nav className={`fil-carte${allumes > 1 ? " on" : ""}`} aria-label="Progression">
+      <nav className={`fil-carte${allumes > 1 ? " on" : ""}`} aria-label={t("Progression")}>
         {CHAPITRES.map((c, i) => (
-          <i key={c.n} className={i < vus ? "on" : undefined} title={c.domaine} />
+          <i key={c.n} className={i < vus ? "on" : undefined} title={t(c.domaine)} />
         ))}
         <span>
           {fin ? "✦" : `${String(vus).padStart(2, "0")} / ${String(total).padStart(2, "0")}`}
@@ -167,8 +177,8 @@ export function Fil() {
           <i data-noeud className="fil-repere" style={{ left: "84%", top: "88%" }} />
         </div>
         <p className="fil-sur">TTHPITDAH · POLYMATHE</p>
-        <h1>Le fil</h1>
-        <p className="fil-chapo">Tout ce qui se sait tient à un seul fil. Tire-le.</p>
+        <h1>{t("Le fil")}</h1>
+        <p className="fil-chapo">{t("Tout ce qui se sait tient à un seul fil. Tire-le.")}</p>
         <p className="fil-indice">↓</p>
       </header>
 
@@ -181,9 +191,9 @@ export function Fil() {
             {c.n}
           </span>
           <div className="fil-texte">
-            <small>{c.domaine.toUpperCase()}</small>
+            <small>{t(c.domaine).toUpperCase()}</small>
             <h2>
-              {c.question.split(" ").map((m, k) => (
+              {t(c.question).split(" ").map((m, k) => (
                 <Fragment key={k}>
                   {k ? " " : null}
                   <span className="fil-mot" style={{ ["--k" as string]: k }}>
@@ -192,10 +202,10 @@ export function Fil() {
                 </Fragment>
               ))}
             </h2>
-            <p>{c.texte}</p>
+            <p>{t(c.texte)}</p>
             <p className="fil-fait">
-              <span>✦ LE SAVAIS-TU ?</span>
-              {c.fait}
+              <span>✦ {t("Le savais-tu ?").toUpperCase()}</span>
+              {t(c.fait)}
             </p>
           </div>
         </section>
@@ -204,10 +214,10 @@ export function Fil() {
       <section className={`fil-final${fin ? " vu" : ""}`}>
         <i data-noeud className="fil-repere fil-repere-fin" />
         <div className="fil-teodor">{fin ? <Teodor humeur="joie" ouverture={false} /> : null}</div>
-        <h2>Le fil mène à Teodor.</h2>
-        <p>Tu as allumé les {total} étoiles. Il t’accompagnera partout dans le site.</p>
+        <h2>{t("Le fil mène à Teodor.")}</h2>
+        <p>{t(`Tu as allumé les ${total} étoiles. Il t’accompagnera partout dans le site.`)}</p>
         <button type="button" className="fil-encore" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-          Retirer le fil ↑
+          {t("Retirer le fil ↑")}
         </button>
       </section>
     </main>

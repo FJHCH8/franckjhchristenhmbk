@@ -133,6 +133,8 @@ export function ParametresDisque({
   const props = useRef({ rubriques, choix, choixActif, libelleOuvrir, libelleTourner, ouvert, setSurvol, choisirOption });
   useEffect(() => {
     props.current = { rubriques, choix, choixActif, libelleOuvrir, libelleTourner, ouvert, setSurvol, choisirOption };
+    // les textes ont pu changer (langue choisie sur le disque) : on redessine tout de suite
+    relance();
   });
   const boucle = useRef<(now: number) => void>(() => {});
   const relance = () => {

@@ -596,6 +596,7 @@ function PanneauAaka() {
  */
 const ECART_PAGES = 48;
 function Pages({ children, ajuste }: { children: ReactNode; ajuste?: boolean }) {
+  const t = useTraduire();
   const boite = useRef<HTMLDivElement>(null);
   const dedans = useRef<HTMLDivElement>(null);
   const [n, setN] = useState(1);
@@ -652,7 +653,7 @@ function Pages({ children, ajuste }: { children: ReactNode; ajuste?: boolean }) 
       {n > 1 ? (
         <div className="pd-points" role="tablist" aria-label="Pages">
           {Array.from({ length: n }, (_, i) => (
-            <button key={i} type="button" role="tab" aria-selected={i === p} aria-label={`Page ${i + 1} sur ${n}`} className={i === p ? "on" : ""} onClick={() => (clic(), aller(i))} />
+            <button key={i} type="button" role="tab" aria-selected={i === p} aria-label={t(`Page ${i + 1} sur ${n}`)} className={i === p ? "on" : ""} onClick={() => (clic(), aller(i))} />
           ))}
         </div>
       ) : null}
@@ -860,7 +861,7 @@ export function Parametres() {
             <div className={`ptac${fermant ? " ferme" : ""}${choix ? " ouvert" : ""}${revient ? " revient" : ""}${disque ? " disque" : ""}`} role="dialog" aria-modal="true" aria-label="Paramètres">
               {disque ? (
                 <ParametresDisque
-                  rubriques={RUBRIQUES.map((r) => ({ id: r.id, nom: traduire(r.nom), aide: phrase(r.aide), px: cheminsPixel(r.icone, r.ph) }))}
+                  rubriques={RUBRIQUES.map((r) => ({ id: r.id, nom: traduire(r.nom), aide: traduire(phrase(r.aide)), px: cheminsPixel(r.icone, r.ph) }))}
                   survol={survol}
                   setSurvol={(k) => {
                     // une autre rubrique : celle qui est ouverte se replie d'abord

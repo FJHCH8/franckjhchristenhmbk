@@ -530,7 +530,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         <footer className="c-pied">
           <LogoFjhc className="c-pied-logo" />
           <span>Franck J.H. Christen © 2026</span>
-          <span>Gouloù-deiz 0.3.1226</span>
+          <span translate="no">Gouloù-deiz 0.3.1226</span>
         </footer>
       </main>
       </RadioRacine>
