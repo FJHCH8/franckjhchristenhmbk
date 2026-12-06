@@ -15,6 +15,8 @@ import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale"
 import { Icone, cheminsPixel, type NomIcone, type NomPh } from "@/components/Icone";
 import { ParametresDisque } from "@/components/c34/ParametresDisque";
 import { LogoOdyssee } from "@/components/LogoOdyssee";
+import { Teodor } from "@/components/teodor/Teodor";
+import "@/components/teodor/teodor.css";
 import { clic } from "@/lib/sons";
 
 type Choix = "langue" | "contact" | "apropos" | "systeme" | "edition" | "oeuf" | "mentions";
@@ -296,6 +298,15 @@ function PanneauContact() {
   );
 }
 
+/** Teodor signe la fin des mentions légales et de l'easter egg : petit, content, il suit le doigt. */
+function FinTeodor() {
+  return (
+    <div className="p2-fin-teo" aria-hidden="true">
+      <Teodor humeur="joie" ouverture={false} />
+    </div>
+  );
+}
+
 /** Les mentions légales du site (France : LCEN, RGPD). */
 export function PanneauMentions() {
   const blocs: [string, string[]][] = [
@@ -339,6 +350,7 @@ export function PanneauMentions() {
           ))}
         </Tq>
       ))}
+      <FinTeodor />
     </>
   );
 }
@@ -521,6 +533,7 @@ function PanneauAaka() {
           {texte || " "}
         </p>
       </Tq>
+      <FinTeodor />
     </>
   );
 }
