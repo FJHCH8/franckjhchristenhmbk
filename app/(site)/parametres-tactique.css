@@ -203,15 +203,18 @@
 .coeurs { gap: 3px; } .coeurs svg { flex: 1 1 0; min-width: 0; max-width: 18px; height: auto; aspect-ratio: 7 / 6; }
 .ptac .p2-vedette { display: none; }
 
-/* le logo : l'œil de Franck. La pupille apparaît quand son tour vient ; le sourcil d'un seul trait ne sert qu'en tout petit. */
-.logo-oeil .oeil-petit { display: none; }
-.logo-oeil .oeil-p { opacity: 0; animation: oeil-pupille .4s ease var(--debut, 0s) forwards; }
-@keyframes oeil-pupille { to { opacity: 1; } }
+/* le logo : l'œil de Franck. Il s'ouvre de gauche à droite, puis la pupille se pose. */
+.logo-oeil { overflow: visible; }
+.logo-oeil path { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; animation: none; }
+.logo-oeil .oeil-traits, .logo-oeil .oeil-iris { clip-path: inset(0 100% 0 0); animation: oeil-ouvre 1.6s cubic-bezier(.45, .05, .3, 1) .15s forwards !important; }
+.logo-oeil .oeil-pupille { opacity: 0; transform-box: fill-box; transform-origin: center; scale: .3; animation: oeil-pupille .5s cubic-bezier(.3, 1.6, .5, 1) 1.5s forwards !important; }
+@keyframes oeil-ouvre { to { clip-path: inset(0 0 0 0); } }
+@keyframes oeil-pupille { to { opacity: 1; scale: 1; } }
+/* en tout petit (en-tête) : traits épaissis, sans animation */
 .ptac-logo .logo-oeil { width: 30px !important; }
-.ptac-logo .logo-oeil .oeil-f { display: none; }
-.ptac-logo .logo-oeil .oeil-petit { display: inline; }
-.ptac-logo .logo-oeil :is(.oeil-m, .oeil-g, .oeil-petit) { stroke-width: 30px; }
-.ptac-logo .logo-oeil .oeil-p { animation: none; opacity: 1; }
+.ptac-logo .logo-oeil path { animation: none !important; clip-path: none !important; opacity: 1 !important; scale: 1 !important; }
+.ptac-logo .logo-oeil .oeil-traits { stroke: currentColor; stroke-width: 14px; stroke-linejoin: round; }
+.ptac-logo .logo-oeil .oeil-iris { stroke-width: 18px; }
 
 /* mentions légales : liens bleu foncé, adresses mail vertes, parenthèses rouges */
 .p2-texte .p2-lien { color: var(--lien, #4169e1) !important; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
