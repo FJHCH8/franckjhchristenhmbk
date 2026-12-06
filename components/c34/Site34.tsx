@@ -63,6 +63,57 @@ const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
 const chemins = (base: string): Record<Vue, string> => ({ accueil: base || "/", bienvenue: `${base}/bienvenue`, qui: `${base}/qui-suis-je`, projets: `${base}/projets` });
 const pageDe = (v: Vue) => PAGES_PLUS.find((p) => p.id === v)!;
 
+/**
+ * Un ressort (masse, raideur, amortissement) qui pousse une variable CSS vers sa cible, image par image.
+ * Rien ne passe par React pendant le mouvement : la valeur est écrite directement sur l'élément.
+ */
+function useRessort(ref: React.RefObject<HTMLElement | null>, cible: number, nom: string, { k = 210, z = 0.78, auPas }: { k?: number; z?: number; auPas?: (x: number) => void } = {}) {
+  const etat = useRef({ x: cible, v: 0, raf: 0, t: 0 });
+  const pas = useRef(auPas);
+  pas.current = auPas;
+  useEffect(() => {
+    const el = ref.current;
+    const e = etat.current;
+    if (!el) return;
+    const ecris = () => {
+      el.style.setProperty(nom, e.x.toFixed(4));
+      pas.current?.(e.x);
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      e.x = cible;
+      e.v = 0;
+      ecris();
+      return;
+    }
+    const c = 2 * Math.sqrt(k) * z;
+    const boucle = (t: number) => {
+      const dt = Math.min(1 / 30, e.t ? (t - e.t) / 1000 : 1 / 60);
+      e.t = t;
+      // intégration en sous-pas : stable même si une image saute
+      for (let i = 0; i < 4; i++) {
+        const a = -k * (e.x - cible) - c * e.v;
+        e.v += (a * dt) / 4;
+        e.x += (e.v * dt) / 4;
+      }
+      if (Math.abs(e.x - cible) < 0.0005 && Math.abs(e.v) < 0.001) {
+        e.x = cible;
+        e.v = 0;
+        e.raf = 0;
+        e.t = 0;
+        ecris();
+        return;
+      }
+      ecris();
+      e.raf = requestAnimationFrame(boucle);
+    };
+    ecris();
+    cancelAnimationFrame(e.raf);
+    e.t = 0;
+    e.raf = requestAnimationFrame(boucle);
+    return () => cancelAnimationFrame(e.raf);
+  }, [cible, k, z, nom, ref]);
+}
+
 function useMaintenant(pas = 1000) {
   const [t, setT] = useState<number | null>(null);
   useEffect(() => {
@@ -389,54 +440,92 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
     window.setTimeout(() => (setQ(""), setSel(0)), 260);
   };
   const etat = ouvert ? (fermant ? " ferme" : " on") : "";
-  // la carte des résultats pend sous le verre de la loupe : on suit sa position
+  // La loupe est un vrai objet : un verre et un manche, dessinés à chaque image.
+  // Elle se penche autour du point où le manche touche le verre (ce point ne bouge pas),
+  // puis le verre s'étire vers la gauche jusqu'au logo pour devenir la barre de recherche.
   const barre = useRef<HTMLDivElement>(null);
   const fond = useRef<HTMLDivElement>(null);
+  const geo = useRef({ hx: 0, hy: 0, gauche: 0 });
+  const verre = useRef<SVGRectElement>(null);
+  const manche = useRef<SVGLineElement>(null);
+  const groupe = useRef<SVGGElement>(null);
+  const mesure = useCallback(() => {
+    const b = barre.current?.querySelector(".c-rech-loupe")?.getBoundingClientRect();
+    const sh = barre.current?.closest(".c-sh")?.getBoundingClientRect();
+    const logo = barre.current?.closest(".c-sh")?.querySelector(".c-sh-logo")?.getBoundingClientRect();
+    if (!b || !sh) return;
+    const cx = b.left + b.width / 2 - sh.left;
+    const cy = b.top + b.height / 2 - sh.top;
+    // centre du verre fermé un peu en haut à gauche du bouton ; le manche part à 45°
+    geo.current = { hx: cx + 2.4, hy: cy, gauche: (logo ? logo.right - sh.left : 50) + 12 };
+    const f = fond.current;
+    if (f) {
+      f.style.setProperty("--rl", `${geo.current.gauche + sh.left}px`);
+      f.style.setProperty("--rw", `${geo.current.hx - geo.current.gauche}px`);
+      f.style.setProperty("--rb", `${sh.top + cy + 20}px`);
+    }
+    const c = barre.current;
+    if (c) {
+      c.style.setProperty("--g", `${geo.current.gauche}px`);
+      c.style.setProperty("--hx", `${geo.current.hx}px`);
+      c.style.setProperty("--hy", `${geo.current.hy}px`);
+    }
+  }, []);
+  const dessine = useCallback((p: number) => {
+    const { hx, hy, gauche } = geo.current;
+    if (!hx) return;
+    const cl = (x: number) => Math.min(1, Math.max(0, x));
+    const r0 = 6.5;
+    // 1. elle se penche : le manche passe de 45° à l'horizontale (le ressort peut dépasser un peu, comme un vrai geste)
+    const e1 = p <= 0.42 ? 1 - Math.pow(1 - cl(p / 0.42), 3) : 1 + Math.max(0, p - 1) * 1.5;
+    const angle = 45 * (1 - e1);
+    // 2. le verre s'étire : la hauteur arrive d'abord, puis la longueur
+    const s = Math.max(0, (p - 0.28) / 0.72);
+    const h = 2 * r0 + (40 - 2 * r0) * Math.min(1, cl(s * 1.7));
+    const W = hx - gauche;
+    const w = Math.max(h, 2 * r0 + (W - 2 * r0) * s);
+    groupe.current?.setAttribute("transform", `translate(${hx} ${hy}) rotate(${angle})`);
+    const v = verre.current;
+    if (v) {
+      v.setAttribute("x", String(-w));
+      v.setAttribute("y", String(-h / 2));
+      v.setAttribute("width", String(w));
+      v.setAttribute("height", String(h));
+      v.setAttribute("rx", String(h / 2));
+      v.style.fillOpacity = String(cl(s * 2));
+      v.style.strokeWidth = String(2 - 0.5 * cl(s));
+    }
+    const m = manche.current;
+    if (m) m.setAttribute("x2", String(7.5 + 12 * cl(s)));
+  }, []);
+  const boite = barre;
+  useRessort(boite, ouvert && !fermant ? 1 : 0, "--p", { k: 150, z: 0.82, auPas: dessine });
   useEffect(() => {
-    if (!ouvert) return;
-    const b = barre.current;
-    if (!b) return;
-    const maj = () => {
-      const r = b.querySelector(".c-loupe-verre")?.getBoundingClientRect();
-      if (r && fond.current) {
-        fond.current.style.setProperty("--rl", `${r.left}px`);
-        fond.current.style.setProperty("--rw", `${r.width}px`);
-        fond.current.style.setProperty("--rb", `${r.bottom}px`);
-      }
-    };
-    const ro = new ResizeObserver(maj);
-    ro.observe(b);
-    const v = b.querySelector(".c-loupe-verre");
-    if (v) ro.observe(v);
-    let raf = 0;
-    const debut = performance.now();
-    const boucle = () => {
-      maj();
-      if (performance.now() - debut < 900) raf = requestAnimationFrame(boucle);
-    };
-    boucle();
-    window.addEventListener("resize", maj);
-    return () => {
-      ro.disconnect();
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", maj);
-    };
+    mesure();
+    dessine(ouvert && !fermant ? 1 : 0);
+    const r = () => (mesure(), dessine(parseFloat(barre.current?.style.getPropertyValue("--p") || "0")));
+    window.addEventListener("resize", r);
+    return () => window.removeEventListener("resize", r);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ouvert]);
   return (
     <>
       <div className={`c-rech${etat}`} ref={barre}>
-        <span className="c-loupe" aria-hidden="true">
-          <i className="c-loupe-verre" />
-          <i className="c-loupe-manche" />
-        </span>
+        <svg className="c-loupe" aria-hidden="true">
+          <g ref={groupe}>
+            <rect ref={verre} className="c-loupe-verre" x="-13" y="-6.5" width="13" height="13" rx="6.5" />
+            <line ref={manche} className="c-loupe-manche" x1="0" y1="0" x2="7.5" y2="0" />
+          </g>
+        </svg>
         <button type="button" className="c-rech-loupe" aria-label={t("Rechercher")} onClick={() => (ouvert ? ref.current?.focus() : ouvrir())} />
+        <div className="c-rech-champ">
         <input
           ref={ref}
           value={q}
           tabIndex={ouvert ? 0 : -1}
           aria-hidden={!ouvert}
           onChange={(e) => (setQ(e.target.value), setSel(0))}
-          placeholder={t("Une page, un mot, une citation…")}
+          placeholder={t("Rechercher…")}
           onKeyDown={(e) => {
             if (e.key === "Escape") fini();
             if (e.key === "ArrowDown") {
@@ -458,6 +547,7 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
         <button type="button" className="c-rech-x" tabIndex={ouvert ? 0 : -1} onClick={fini} aria-label={t("Fermer")}>
           <Icone nom="close" />
         </button>
+        </div>
       </div>
       {ouvert ? (
         <div className={`c-rech-fond${fermant ? " ferme" : ""}`} onClick={fini} ref={fond}>
@@ -718,6 +808,17 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
     } else a.pause();
   };
   const ouvert = lit || pos > 0;
+  const boite = useRef<HTMLDivElement>(null);
+  useRessort(boite, ouvert ? 1 : 0, "--o", { k: 190, z: 0.74 });
+  useRessort(boite, lit ? 1 : 0, "--lit", { k: 320, z: 0.7 });
+  // largeur réelle de la pilule, pour que le bout droit glisse au pixel près
+  useEffect(() => {
+    const el = boite.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => el.style.setProperty("--w", `${el.querySelector(".c-ec-scene")?.clientWidth ?? 300}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const arreter = () => {
     const a = ref.current;
     if (a) {
@@ -733,7 +834,7 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
     if (a && duree) a.currentTime = Math.min(1, Math.max(0, (x.clientX - r.left) / r.width)) * duree;
   };
   return (
-    <div className={`c-ec${ouvert ? " ouvert" : ""}${lit ? " lit" : ""}`}>
+    <div className={`c-ec${ouvert ? " ouvert" : ""}${lit ? " lit" : ""}`} ref={boite}>
       <audio
         ref={ref}
         className="c-son"
@@ -750,34 +851,41 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
         onLoadedMetadata={(x) => setDuree(x.currentTarget.duration)}
       />
       <div className="c-ec-scene">
-        <div className="c-ec-pilule">
-          <button type="button" className="c-ec-play" onClick={basculer} aria-label={lit ? t("Pause") : t("Lecture")}>
-            <Icone nom={lit ? "pause" : "play_arrow"} />
-          </button>
-          <div
-            className="c-ec-piste"
-            role="slider"
-            aria-label={t("Position")}
-            aria-valuemin={0}
-            aria-valuemax={Math.round(duree)}
-            aria-valuenow={Math.round(pos)}
-            tabIndex={ouvert ? 0 : -1}
-            onClick={chercher}
-            onKeyDown={(k) => {
-              const a = ref.current;
-              if (!a) return;
-              if (k.key === "ArrowRight") a.currentTime = Math.min(duree, a.currentTime + 5);
-              if (k.key === "ArrowLeft") a.currentTime = Math.max(0, a.currentTime - 5);
-            }}
-          >
-            <i className="c-ec-fil" />
-            <i className="c-ec-plein" style={{ width: `${duree ? (pos / duree) * 100 : 0}%` }} />
-            <i className="c-ec-point" style={{ left: `${duree ? (pos / duree) * 100 : 0}%` }} />
-          </div>
-          <button type="button" className="c-ec-x" onClick={arreter} aria-label={t("Fermer")} tabIndex={ouvert ? 0 : -1}>
-            <Icone nom="close" />
-          </button>
+        {/* la pilule : un bout gauche fixe, un corps qui s'allonge, un bout droit qui glisse */}
+        <div className="c-ec-meca" aria-hidden="true">
+          <i className="c-ec-g" />
+          <i className="c-ec-m" />
+          <i className="c-ec-d" />
         </div>
+        <button type="button" className="c-ec-play" onClick={basculer} aria-label={lit ? t("Pause") : t("Lecture")}>
+          <span className={`c-ec-ico${lit ? " pause" : ""}`} aria-hidden="true">
+            <i />
+            <i />
+          </span>
+        </button>
+        <div
+          className="c-ec-piste"
+          role="slider"
+          aria-label={t("Position")}
+          aria-valuemin={0}
+          aria-valuemax={Math.round(duree)}
+          aria-valuenow={Math.round(pos)}
+          tabIndex={ouvert ? 0 : -1}
+          onClick={chercher}
+          onKeyDown={(k) => {
+            const a = ref.current;
+            if (!a) return;
+            if (k.key === "ArrowRight") a.currentTime = Math.min(duree, a.currentTime + 5);
+            if (k.key === "ArrowLeft") a.currentTime = Math.max(0, a.currentTime - 5);
+          }}
+        >
+          <i className="c-ec-fil" />
+          <i className="c-ec-plein" style={{ transform: `scaleX(${duree ? pos / duree : 0})` }} />
+          <i className="c-ec-point" style={{ left: `${duree ? (pos / duree) * 100 : 0}%` }} />
+        </div>
+        <button type="button" className="c-ec-x" onClick={arreter} aria-label={t("Fermer")} tabIndex={ouvert ? 0 : -1}>
+          <Icone nom="close" />
+        </button>
         <button type="button" className="c-ec-titre" onClick={basculer} tabIndex={-1}>
           <b>{t(e.titre).replace(/^L’/, "")}</b>
           <small>{ouvert ? `${minutes(pos)} / ${minutes(duree)}` : minutes(duree)}</small>
