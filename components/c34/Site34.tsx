@@ -445,7 +445,12 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         <span className="c-sh-param">
           <Parametres />
         </span>
-        <button type="button" className={`c-sh-ic c-burger${menu ? " ouvert" : ""}`} aria-label={t("Menu")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+        <button type="button" className={`c-sh-ic c-burger${menu ? " ouvert" : ""}`} aria-label={t("Menu")} aria-expanded={menu} onClick={(e) => {
+            // la ligne du déroulement part du bouton
+            const r = e.currentTarget.getBoundingClientRect();
+            document.documentElement.style.setProperty("--menu-ox", `${Math.round(r.left + r.width / 2)}px`);
+            setMenu((m) => !m);
+          }}>
           <Icone nom="menu" ph="plus" className="c-burger-plus" />
           <Icone nom="close" className="c-burger-x" />
         </button>
@@ -454,8 +459,9 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       {menu || menuFerme ? (
         <div className={`c-menu${menuFerme && !menu ? " ferme" : ""}`} onClick={() => setMenu(false)}>
           <nav className="c-menu-liste" onClick={(e) => e.stopPropagation()} aria-label={t("Menu")}>
-            {ONGLETS.map((o) => (
-              <button key={o.id} type="button" className={vue === o.id ? "on" : ""} onClick={() => aller(o.id)}>
+            {ONGLETS.map((o, n) => (
+              <button key={o.id} type="button" className={vue === o.id ? "on" : ""} onClick={() => aller(o.id)} style={{ "--n": n } as CSSProperties}>
+                <b className="c-menu-n">{String(n + 1).padStart(2, "0")}</b>
                 <span>{t(NOMS[o.id])}</span>
                 <Icone nom="chevron_right" />
               </button>

@@ -220,7 +220,7 @@ export function RadioPanneau() {
       </div>
       <ol className="c-radio-liste">
         {PISTES.map((x, i) => (
-          <li key={x.id}>
+          <li key={x.id} style={{ "--k": i } as CSSProperties}>
             <button type="button" className={i === r.k ? "on" : ""} onClick={() => (i === r.k ? r.basculer() : r.jouer(i))} style={{ "--k": i } as CSSProperties}>
               <i>{String(i + 1).padStart(2, "0")}</i>
               <span className="c-radio-lt">

@@ -302,3 +302,25 @@ html.c34-actif .ptac .pd-panneau .p2-aaka .tavissiv { color: #000; margin: 0; fo
 html.c34-actif .ptac .dec-stable { animation: dec-stable .5s var(--doux) backwards; }
 @keyframes dec-stable { from { opacity: 0; } }
 html.c34-actif .ptac .pd-scene text { font-kerning: normal; }
+
+/* ====================================================================== */
+/* Les Paramètres se déroulent comme le menu : la ligne part du bouton,    */
+/* s'étend, descend et dévoile l'écran ; puis, l'un après l'autre :         */
+/* la barre du haut, le surtitre tapé, le titre tapé, le disque qui monte   */
+/* (dessiné par ParametresDisque), et enfin le bouton « fermer ».          */
+/* ====================================================================== */
+html.c34-actif .ptac.ptac { animation: c-deroule .58s both !important; }
+html.c34-actif .ptac.ptac::after { content: ""; display: block !important; position: absolute; left: 0; right: 0; top: 0; z-index: 9; height: 1.5px; background: #f4f5f9; pointer-events: none;
+  transform-origin: var(--ptac-ox, calc(100% - 80px)) 0; animation: c-deroule-ligne .58s forwards; }
+html.c34-actif .ptac.ptac.ferme { animation: c-deroule .34s .1s reverse both !important; }
+html.c34-actif .ptac.ptac.ferme::after { animation: c-deroule-ligne .34s .1s reverse both; }
+html.c34-actif .ptac.ptac:not(.ferme) .ptac-haut { animation: x-fondu .3s ease .2s backwards !important; }
+html.c34-actif .ptac.ptac:not(.ferme) .ptac-titre small { animation: p-tape-l .36s steps(12) .38s backwards !important; }
+html.c34-actif .ptac.ptac:not(.ferme) .ptac-titre h2 { animation: p-tape-l .5s steps(11) .5s backwards !important; }
+html.c34-actif .ptac.ptac:not(.ferme) .ptac-bas { animation: x-fondu .35s ease 1.25s backwards !important; }
+html.c34-actif .ptac.ptac:not(.ferme) .tq { animation: c-leve .45s var(--doux, ease) backwards !important; animation-delay: calc(.7s + var(--i, 0) * 60ms) !important; }
+html.c34-actif .ptac.ptac.ferme > * { animation: x-fondu-out .12s ease forwards !important; }
+@media (prefers-reduced-motion: reduce) {
+  html.c34-actif .ptac.ptac, html.c34-actif .ptac.ptac * { animation: none !important; }
+  html.c34-actif .ptac.ptac::after { display: none !important; }
+}

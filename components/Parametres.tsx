@@ -762,8 +762,11 @@ export function Parametres() {
         className="param-ouvrir"
         aria-label="Paramètres"
         aria-expanded={ouvertFenetre}
-        onClick={() => {
+        onClick={(e) => {
           clic();
+          // la ligne du déroulement part du bouton
+          const r = e.currentTarget.getBoundingClientRect();
+          document.documentElement.style.setProperty("--ptac-ox", `${Math.round(r.left + r.width / 2)}px`);
           ouvrirSur(null);
         }}
       >

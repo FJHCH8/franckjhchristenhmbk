@@ -169,8 +169,8 @@ export function ParametresDisque({
     s.last = now;
     const t = (now - s.t0) / 1000;
     const mod = (k: number) => ((Math.round(k) % N) + N) % N;
-    // ouverture : après le dépliage du panneau
-    const ouv = cl((t - 0.45) / 1.6) * 1.5;
+    // ouverture : après le déroulement du panneau et le titre (le disque monte, puis s'ouvre)
+    const ouv = cl((t - 0.72) / 1.2) * 1.5;
     // ---- le grand disque ----
     if (avance(s.bas, dt) && s.lance) {
       // lancé au doigt : il s'est posé, c'est la nouvelle rubrique
