@@ -142,4 +142,6 @@ export const GA: string[] = [
   "Nuacht", "Féach ar fad", "Imeacht", "Imeacht ar siúl",
   // 455
   "Marbhsháinn", "Bán ag tosú",
+  // 457
+  "Uirlisí", "Ar fáil go luath", "Tá uirlisí le déanamh, le foghlaim agus le tuiscint ag teacht anseo.",
 ];

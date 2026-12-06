@@ -3,7 +3,7 @@ html, body { margin: 0; background: #000; color: #fff; }
 .e404 .teo-texte .teo-bas::before { display: none; }
 .e404 .teo-texte .teo-bas { display: block; margin: 0 0 8px; }
 
-/* ===== La 404 mise à jour (?v=1 terminal, ?v=2 tableau des départs, ?v=3 pas de signal) ===== */
+/* ===== La 404 mise à jour (pas de signal) ===== */
 .e4 { --b: #f4f5f9; --trait: rgba(255,255,255,.5); --filet: rgba(255,255,255,.16); --verre: rgba(110,110,110,.42); --doux: cubic-bezier(.19, 1, .22, 1);
   justify-content: center; gap: clamp(10px, 2.4svh, 22px); font-family: var(--m-texte), var(--ecritures), monospace; }
 .e4 > * { position: relative; z-index: 1; width: min(34rem, 100%); }
@@ -34,28 +34,6 @@ html, body { margin: 0; background: #000; color: #fff; }
 .e4-bt.e4-pri, .e4-bt:is(:hover, :focus-visible) { background: var(--b); border-color: var(--b); color: #000; }
 .e4-bt.e4-pri:is(:hover, :focus-visible) { background: transparent; color: var(--b); border-color: var(--trait); }
 
-/* 1. Terminal */
-.e4-term { border: 1.5px solid var(--trait); background: #030405; opacity: 0; translate: 0 8px; transition: opacity .5s var(--doux), translate .7s var(--doux); }
-.est-pret .e4-term, .est-pret .e4-tableau { opacity: 1; translate: 0 0; }
-.e4-ecran { min-height: calc(3 * 1.6em + 28px); padding: 12px 14px 16px; font: 400 14px/1.6 var(--m-texte), var(--ecritures), monospace; color: #d8e3ff; }
-.e4-ecran p { margin: 0; white-space: pre; overflow: hidden; }
-.e4-ecran em { font-style: normal; color: #6f9bff; }
-.e4-ecran .err span { color: #ff8a5c; }
-.e4-curseur { display: inline-block; width: .6em; height: 1.05em; margin-left: 1px; vertical-align: -.18em; background: var(--b); }
-.e4-curseur.clignote { animation: e4-cligne 1s steps(1) infinite; }
-@keyframes e4-cligne { 50% { opacity: 0; } }
-
-/* 2. Tableau des départs */
-.e4-tableau { border: 1.5px solid var(--trait); background: #07080a; opacity: 0; translate: 0 8px; transition: opacity .5s var(--doux), translate .7s var(--doux); }
-.e4-ligne { display: grid; grid-template-columns: 7.5em 1fr; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1.5px solid var(--filet); }
-.e4-barre + .e4-ligne { border-top: 0; }
-.e4-ligne small { font: 500 10px var(--m-texte), var(--ecritures), monospace; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.5); }
-.e4-volets { display: flex; gap: 4px; font: 400 clamp(54px, 16vw, 80px)/1 var(--m-titre), var(--ecritures), monospace; color: var(--b); }
-.e4-dest { font: 400 24px/1.1 var(--m-titre), var(--ecritures), monospace; color: var(--b); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.e4-etat { justify-self: start; padding: 3px 8px; border: 1.5px solid var(--filet); font: 600 11px var(--m-texte), var(--ecritures), monospace; letter-spacing: .14em; text-transform: uppercase; color: #c9ccd6; transition: background-color .4s var(--doux), color .4s var(--doux); }
-.e4-etat:not(.on) { animation: e4-cligne 1s steps(1) infinite; }
-.e4-etat.on { background: #ff5a1f; border-color: #ff5a1f; color: #000; }
-
 /* 3. Pas de signal */
 .e4-v3 > .e4-neige { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: .55; transition: opacity 1.6s var(--doux); }
 .e4-v3 > .e4-neige.calme { opacity: .09; }
@@ -63,4 +41,5 @@ html, body { margin: 0; background: #000; color: #fff; }
 .e4-mire { display: flex; justify-content: space-between; margin: 0; padding: 8px 0; border-bottom: 1.5px solid var(--filet); font: 400 22px/1 var(--m-titre), var(--ecritures), monospace; color: var(--b); }
 .e4-rec { color: #ff5a1f; animation: e4-cligne 1.2s steps(1) infinite; }
 
-@media (prefers-reduced-motion: reduce) { .e4-curseur, .e4-etat, .e4-rec { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .e4-rec { animation: none !important; } }
+@keyframes e4-cligne { 50% { opacity: 0; } }

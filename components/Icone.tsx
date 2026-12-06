@@ -3,6 +3,7 @@
  * Une seule bibliothèque pour tout le site.
  */
 const ICONES = {
+  build: ["M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"],
   home: ["M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"],
   person: ["M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"],
   search: ["M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"],
@@ -46,6 +47,7 @@ const ICONES = {
 
 /** Les mêmes icônes, dessinées au trait (style de l"interface Odyssée 0.7). Chaque pièce animable porte un nom. */
 const TRAITS: Record<keyof typeof ICONES, [string, string][]> = {
+  build: [["M14.5 9.5l7 7-2.5 2.5-7-7c-2 .8-4.4.3-6-1.3S3.7 6.6 4.3 4.7l3.2 3.2 2.4-2.4-3.2-3.2c1.9-.6 4.1-.1 5.6 1.4s2.1 3.8 1.3 5.8z", ""]],
   home: [["M4 10.5 12 4l8 6.5V20h-5.2v-5.8H9.2V20H4z", ""]],
   person: [["M12 4.4a3.6 3.6 0 1 1 0 7.2a3.6 3.6 0 1 1 0 -7.2z", "tete"], ["M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4", ""]],
   search: [["M10.5 4.5a6 6 0 1 1 0 12a6 6 0 1 1 0 -12z", "verre"], ["M15 15l5 5", "manche"]],
@@ -103,6 +105,7 @@ export type NomPh = keyof typeof PHOSPHOR;
 
 /** Icônes pixel (Pixelarticons, MIT, github.com/halfmage/pixelarticons) ; le cerveau est dessiné à la main dans la même grille. */
 const PIXEL: Partial<Record<string, string[]>> = {
+  build: ["M2 0h2v2h-2zM4 0h2v2h-2zM4 2h2v2h-2zM6 2h2v2h-2zM0 4h2v2h-2zM6 4h2v2h-2zM8 4h2v2h-2zM0 6h2v2h-2zM2 6h2v2h-2zM6 6h2v2h-2zM8 6h2v2h-2zM2 8h2v2h-2zM4 8h2v2h-2zM6 8h2v2h-2zM8 8h2v2h-2zM10 8h2v2h-2zM4 10h2v2h-2zM6 10h2v2h-2zM8 10h2v2h-2zM10 10h2v2h-2zM12 10h2v2h-2zM12 12h2v2h-2zM14 12h2v2h-2zM14 14h2v2h-2zM16 14h2v2h-2zM16 16h2v2h-2zM18 16h2v2h-2zM18 18h2v2h-2zM20 18h2v2h-2zM20 20h2v2h-2zM22 20h2v2h-2zM22 22h2v2h-2z"],
   home: ["M4 20h16v2H4zm16-10h2v10h-2zM2 10h2v10H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h4v2h-4zm4 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zM8 14h2v6H8zm2-2h4v2h-4zm4 2h2v6h-2z"],
   person: ["M9 2h6v2H9zm0 8h6v2H9zm6-6h2v6h-2zM7 4h2v6H7zM4 18h2v4H4zm14 0h2v4h-2zM8 14h8v2H8zm-2 2h2v2H6zm10 0h2v2h-2z"],
   search: ["M22 22h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-6-2H6v-2h8v2Zm4 0h-2v-2h2v2ZM6 16H4v-2h2v2Zm10 0h-2v-2h2v2ZM4 14H2V6h2v8Zm14 0h-2V6h2v8ZM6 6H4V4h2v2Zm10 0h-2V4h2v2Zm-2-2H6V2h8v2Z"],

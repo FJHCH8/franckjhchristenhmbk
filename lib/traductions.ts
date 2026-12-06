@@ -522,6 +522,9 @@ const LIGNES: [string, string, string, string][] = [
   ["événement en cours", "Laufende Veranstaltung", "Pågående evenemang", "Darvoud o ren"],
   ["échec et mat", "Schachmatt", "Schack matt", "Mat"],
   ["les blancs commencent", "Weiß beginnt", "Vit börjar", "Ar re wenn a grog"],
+  ["outils", "Werkzeuge", "Verktyg", "Ostilhoù"],
+  ["bientôt disponible", "Bald verfügbar", "Kommer snart", "A-benn nebeut"],
+  ["des outils pour faire, apprendre et comprendre arrivent ici.", "Werkzeuge zum Machen, Lernen und Verstehen kommen bald hierher.", "Verktyg för att skapa, lära och förstå kommer hit.", "Ostilhoù evit ober, deskiñ ha kompren a zeuio amañ."],
 ];
 
 

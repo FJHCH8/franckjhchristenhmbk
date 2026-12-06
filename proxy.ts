@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { enMaintenance } from "@/lib/maintenance";
 
 /** Les pages fermées pendant la maintenance (elles renvoient vers l'accueil, où est Teodor). */
-const FERMEES = ["/projets", "/qui-suis-je", "/etoiles", "/bienvenue", "/edition", "/tactique", "/aakanos", "/odyssee-test", "/maquette-ody"];
+const FERMEES = ["/projets", "/qui-suis-je", "/etoiles", "/bienvenue", "/edition", "/tactique", "/aakanos", "/odyssee-test", "/maquette-ody", "/outils"];
 
 /** Un téléphone ou une tablette Android ? (le navigateur le dit dans son « user-agent » et ses indices) */
 function android(request: NextRequest) {

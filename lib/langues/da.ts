@@ -142,4 +142,6 @@ export const DA: string[] = [
   "Aktuelt", "Se alt", "Begivenhed", "Igangværende begivenhed",
   // 455
   "Skakmat", "Hvid begynder",
+  // 457
+  "Værktøjer", "Kommer snart", "Værktøjer til at skabe, lære og forstå kommer her.",
 ];

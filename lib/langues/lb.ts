@@ -142,4 +142,6 @@ export const LB: string[] = [
   "Aktualitéit", "Alles gesinn", "Evenement", "Lafend Evenement",
   // 455
   "Schachmatt", "Wäiss fänkt un",
+  // 457
+  "Geschir", "Geschwënn disponibel", "Geschir fir ze maachen, ze léieren an ze verstoen kënnt heihinner.",
 ];

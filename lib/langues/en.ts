@@ -142,4 +142,6 @@ export const EN: string[] = [
   "News", "See all", "Event", "Event in progress",
   // 455
   "Checkmate", "White to move",
+  // 457
+  "Tools", "Coming soon", "Tools to make, learn and understand are coming here.",
 ];

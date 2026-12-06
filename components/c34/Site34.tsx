@@ -23,6 +23,7 @@ import { accelere, useSequence } from "@/components/c34/sequence";
 import { Defile } from "@/components/c34/Defile";
 import { Volet } from "@/components/c34/Volet";
 import { Lecteur, LecteurFichier } from "@/components/c34/Lecteur";
+import { Outils } from "@/components/c34/Outils";
 import { RadioPanneau, RadioRacine, RadioTemoin } from "@/components/c34/Radio";
 import { QuiStyle } from "@/components/c34/QuiStyles";
 import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
@@ -35,7 +36,7 @@ const geist = Inter({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "5
 // le style « moderne » : DM Sans partout
 const sansModerne = DM_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--c-moderne" });
 // les écritures du terminal : titres en VT323 (police d'écran, en pixels), textes et repères en Cascadia Mono
-const policeTitre = VT323({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--c-pixel" });
+const policeTitre = VT323({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--c-pixel", adjustFontFallback: false });
 const policeTexte = Cascadia_Mono({ subsets: ["latin", "latin-ext", "greek", "cyrillic"], weight: ["300", "400", "500", "600", "700"], variable: "--c-syne" });
 const policeSous = Cascadia_Mono({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--c-term" });
 const geistMono = Cormorant_Garamond({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--c-serif" });
@@ -61,12 +62,13 @@ const LE_LONG: number[] = (() => {
     return d < 4 && best >= 0 ? cumul[best]! / total : 1;
   });
 })();
-const NOMS: Record<Vue, string> = { accueil: "Étoiles", bienvenue: "Bienvenue", qui: "Qui suis-je", projets: "Projets" };
+const NOMS: Record<Vue, string> = { accueil: "Étoiles", bienvenue: "Bienvenue", qui: "Qui suis-je", projets: "Projets", outils: "Outils" };
 const ONGLETS: { id: Vue; icone: NomIcone }[] = [
   { id: "bienvenue", icone: "home" },
   { id: "accueil", icone: "star" },
   { id: "qui", icone: "person" },
   { id: "projets", icone: "folder" },
+  { id: "outils", icone: "build" },
 ];
 const RAPPORT = [
   "Bonjour, je m’appelle Franck J. H. Christen H. M. B. K.",
@@ -93,7 +95,7 @@ const deux = (n: number) => String(Math.max(0, Math.floor(n))).padStart(2, "0");
 const minutes = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${deux(s % 60)}` : "0:00");
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 // on atterrit sur Bienvenue (l'adresse de base) ; la constellation a sa propre adresse
-const chemins = (base: string): Record<Vue, string> => ({ bienvenue: base || "/", accueil: `${base}/etoiles`, qui: `${base}/qui-suis-je`, projets: `${base}/projets` });
+const chemins = (base: string): Record<Vue, string> => ({ bienvenue: base || "/", accueil: `${base}/etoiles`, qui: `${base}/qui-suis-je`, projets: `${base}/projets`, outils: `${base}/outils` });
 const pageDe = (v: Vue) => PAGES_PLUS.find((p) => p.id === v)!;
 
 /**
@@ -422,6 +424,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       { titre: "Bienvenue", ou: "Page", vue: "bienvenue", icone: "home" },
       { titre: "Qui suis-je", ou: "Page", vue: "qui", icone: "person" },
       { titre: "Projets", ou: "Page", vue: "projets", icone: "folder" },
+      { titre: "Outils", ou: "Page", vue: "outils", icone: "build" },
       { titre: "La polymathie", ou: "Bienvenue", vue: "bienvenue", ancre: "c-ecoutes", icone: "folder" },
       { titre: "L’autoromantisme", ou: "Bienvenue", vue: "bienvenue", ancre: "c-ecoutes", icone: "folder" },
       { titre: "TTHPI et TDAH", ou: "Bienvenue", vue: "bienvenue", ancre: "c-ecoutes", icone: "folder" },
@@ -512,6 +515,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         {vue === "accueil" ? <Accueil aller={aller} chercher={() => setCherche(true)} /> : null}
         {vue === "bienvenue" ? <Bienvenue /> : null}
         {vue === "qui" ? <Qui /> : null}
+        {vue === "outils" ? <Outils base={base} /> : null}
         {vue === "projets" ? <Projets citations={citations} projets={projets} charge={etoiles === null} rubrique={rubrique} setRubrique={setRubrique} /> : null}
         <footer className="c-pied">
           <span>Franck J.H. Christen © 2026</span>

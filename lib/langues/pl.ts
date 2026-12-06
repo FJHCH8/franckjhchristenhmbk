@@ -142,4 +142,6 @@ export const PL: string[] = [
   "Aktualności", "Zobacz wszystko", "Wydarzenie", "Trwające wydarzenie",
   // 455
   "Szach mat", "Białe zaczynają",
+  // 457
+  "Narzędzia", "Wkrótce dostępne", "Wkrótce pojawią się tu narzędzia do tworzenia, nauki i rozumienia.",
 ];

@@ -142,4 +142,6 @@ export const IS: string[] = [
   "Á döfinni", "Sjá allt", "Viðburður", "Viðburður í gangi",
   // 455
   "Skák og mát", "Hvítur byrjar",
+  // 457
+  "Verkfæri", "Væntanlegt", "Verkfæri til að skapa, læra og skilja eru á leiðinni hingað.",
 ];

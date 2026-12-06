@@ -14,7 +14,7 @@ import { Teodor, type Humeur } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
 import "./plus.css";
 
-export type VuePlus = "accueil" | "bienvenue" | "qui" | "projets";
+export type VuePlus = "accueil" | "bienvenue" | "qui" | "projets" | "outils";
 export type RubriquePlus = "citations" | "projets" | "evenements";
 
 type Matiere = "auto" | "plasma" | "lucioles" | "paillettes";
@@ -51,6 +51,7 @@ export const PAGES_PLUS: { id: VuePlus; nom: string; couleur: string; rgb: strin
     accroche: "« Ce qui se construit. »",
     contenu: ["Endurreisen, L’Aube et le cadran", "Les citations", "Les projets", "Les événements"],
   },
+  { id: "outils", nom: "Outils", couleur: "#f4f5f9", rgb: "200, 205, 220", etoile: -1, accroche: "« Bientôt disponible. »", contenu: [] },
 ];
 
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

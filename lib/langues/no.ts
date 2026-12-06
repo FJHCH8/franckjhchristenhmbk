@@ -142,4 +142,6 @@ export const NO: string[] = [
   "Aktuelt", "Se alt", "Hendelse", "Pågående hendelse",
   // 455
   "Sjakkmatt", "Hvit begynner",
+  // 457
+  "Verktøy", "Kommer snart", "Verktøy for å skape, lære og forstå kommer hit.",
 ];

@@ -10,7 +10,7 @@ import { Protection } from "@/components/Protection";
 const chakra = Chakra_Petch({ subsets: ["latin", "latin-ext"], weight: ["500", "700"], variable: "--p2" });
 const mono = Share_Tech_Mono({ subsets: ["latin"], weight: "400", variable: "--f-mono" });
 // l'allure du nouveau site : titres en pixels, textes en Cascadia Mono
-const pixel = VT323({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--m-titre" });
+const pixel = VT323({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--m-titre", adjustFontFallback: false });
 const cascadia = Cascadia_Mono({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--m-texte" });
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: "#000000" };

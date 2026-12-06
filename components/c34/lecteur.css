@@ -1,4 +1,4 @@
-/* Le lecteur audio du site (components/c34/Lecteur.tsx) : le même partout, trois allures à comparer (4, 5, 6). */
+/* Le lecteur audio du site (components/c34/Lecteur.tsx) : un sablier en pixels, le même partout. */
 .lc { --lb: #f4f5f9; --lt: rgba(255,255,255,.5); --lf: rgba(255,255,255,.16); --lv: rgba(110,110,110,.42); --lbleu: #9dbcff; --ld: cubic-bezier(.19, 1, .22, 1);
   position: relative; color: var(--lb); font-family: var(--c34-texte, monospace); border: 1.5px solid var(--lt); background: rgba(8,9,12,.72);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -17,345 +17,39 @@
 @media (hover: hover) { .lc .lc-bt:hover { background: var(--lb); border-color: var(--lb); color: #000; } }
 .lc :focus-visible { outline: 2px solid var(--lbleu); outline-offset: 2px; }
 
-/* ---------- 4. Cassette ---------- */
-.lc-4 { padding: 0; }
-.lc-4 .k7-etiquette { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 6px; background: var(--lb); color: #000; }
-.lc-4 .k7-n { display: grid; place-items: center; flex: none; min-width: 26px; height: 26px; padding: 0 3px; background: #000; color: var(--lb); font: 400 21px/1 var(--c34-titre, monospace); }
-.lc-4 .k7-titre { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.lc-4 .k7-titre b { font: 400 22px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-4 .k7-titre .lc-sous { color: rgba(0,0,0,.55); }
-.lc-4 .k7-face { flex: none; font: 400 17px/1 var(--c34-titre, monospace); color: rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
-.lc-4 .k7-fenetre { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px;
-  background: repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, transparent 1px 4px), #050608; border-bottom: 1.5px solid var(--lf); }
-.lc-4 .k7-bobine { width: 64px; height: 64px; flex: none; }
-.lc-4 .k7-bande { fill: #3a3d45; transition: d .4s; }
-.lc-4.joue .k7-bande { fill: #4a4e58; }
-.lc-4 .k7-moyeu { fill: var(--lb); transform-origin: 16px 16px; transform-box: view-box; }
-.lc-4 .k7-moyeu.tourne { animation: k7-tourne 1.2s steps(6) infinite; }
-@keyframes k7-tourne { to { transform: rotate(360deg); } }
-.lc-4 .k7-compteur { display: flex; align-items: center; gap: 3px; font: 400 30px/1 var(--c34-titre, monospace); color: var(--lb); }
-.lc-4 .k7-compteur i { font-style: normal; width: .3em; text-align: center; opacity: .7; }
-.lc-4.joue .k7-compteur i { animation: k7-clin 1s steps(1) infinite; }
-@keyframes k7-clin { 50% { opacity: .15; } }
-.lc-4 .k7-piste { position: relative; height: 16px; cursor: pointer; touch-action: manipulation; }
-.lc-4 .k7-piste::before { content: ""; position: absolute; left: 12px; right: 12px; top: 7px; height: 2px; background: var(--lf); }
-.lc-4 .k7-piste i { position: absolute; left: 12px; right: 12px; top: 6px; height: 4px; background: var(--lb); transform-origin: left; transition: transform .25s linear; }
-.lc-4 .lc-touches { padding: 0 12px 12px; }
-.lc-4 .lc-touches .lc-jouer { flex: 1; }
-.lc-4 .lc-touches.trois .lc-bt { flex: 1; }
-
-/* ---------- 5. Matrice ---------- */
-.lc-5 { padding: 10px 12px 12px; background: #030405; }
-.lc-5 .mx-haut { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; min-width: 0; }
-.lc-5 .mx-haut .lc-sous { flex: 1; min-width: 0; }
-.lc-5.joue .mx-haut .lc-sous { color: var(--lbleu); }
-.lc-5 .mx-ecran { display: block; width: 100%; height: 68px; font-family: var(--c34-titre, monospace); image-rendering: pixelated; cursor: pointer; touch-action: manipulation; }
-.lc-5 .mx-bas { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
-.lc-5 .mx-temps { font: 400 30px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
-.lc-5 .mx-temps em { font-style: normal; font-size: .6em; color: rgba(255,255,255,.5); }
-
-/* ---------- 6. Ruban ---------- */
-.lc-6 { padding: 0; }
-.lc-6 .rb-haut { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; border-bottom: 1.5px solid var(--lf); min-width: 0; }
-.lc-6 .rb-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.lc-6 .rb-t b { font: 400 22px/1.05 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-6 .rb-ruban { position: relative; height: 84px; overflow: hidden; background: #030405; }
-.lc-6 .rb-ruban::before, .lc-6 .rb-ruban::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; width: 22%; pointer-events: none; }
-.lc-6 .rb-ruban::before { left: 0; background: linear-gradient(90deg, #030405, rgba(3,4,5,0)); }
-.lc-6 .rb-ruban::after { right: 0; background: linear-gradient(-90deg, #030405, rgba(3,4,5,0)); }
-.lc-6 .rb-onde { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
-.lc-6.glisse .rb-onde { cursor: grabbing; }
-.lc-6 .rb-temps { position: absolute; z-index: 2; bottom: 6px; padding: 1px 5px; background: #000; font: 400 17px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; color: rgba(255,255,255,.75); pointer-events: none; }
-.lc-6 .rb-temps.gauche { left: 8px; color: var(--lb); }
-.lc-6 .rb-temps.droite { right: 8px; }
-.lc-6.glisse .rb-temps.gauche { background: var(--lbleu); color: #000; }
-
-
-/* ---------- 7. Platine ---------- */
-.lc-7 { display: flex; gap: 12px; padding: 10px; }
-.lc-7 .pl-plateau { position: relative; flex: none; width: 112px; height: 112px; padding: 4px; border: 1.5px solid var(--lf);
-  background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px), #050608; }
-.lc-7 .pl-disque { display: block; width: 100%; height: 100%; }
-.lc-7.joue .pl-disque { animation: pl-tourne 1.8s steps(12) infinite; }
-@keyframes pl-tourne { to { transform: rotate(360deg); } }
-.lc-7 .pl-num { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 400 16px/1 var(--c34-titre, monospace); color: #000; pointer-events: none; }
-.lc-7 .pl-bras { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); transform-origin: 89% 11%; transition: transform .9s var(--ld); pointer-events: none; filter: drop-shadow(0 0 0 #000) drop-shadow(1px 1px 0 #000); }
-.lc-7 .pl-droite { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
-.lc-7 .pl-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.lc-7 .pl-t b { font: 400 22px/1.05 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-7 .pl-temps { font: 400 20px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
-.lc-7 .pl-temps em { font-style: normal; color: rgba(255,255,255,.5); font-size: .8em; }
-.lc-7 .pl-piste { position: relative; height: 14px; cursor: pointer; touch-action: manipulation; }
-.lc-7 .pl-piste::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--lf); }
-.lc-7 .pl-piste i { position: absolute; left: 0; right: 0; top: 5px; height: 4px; background: var(--lb); transform-origin: left; transition: transform .25s linear; }
-.lc-7 .lc-touches .lc-bt { min-width: 38px; height: 38px; }
-
-/* ---------- 8. Oscilloscope ---------- */
-.lc-8 { padding: 0; }
-.lc-8 .os-haut { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1.5px solid var(--lf); min-width: 0; }
-.lc-8 .os-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.lc-8 .os-t b { font: 400 22px/1.05 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-8 .os-mesure { flex: none; font: 400 18px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
-.lc-8 .os-mesure i { font-style: normal; padding: 1px 4px; margin-right: 4px; background: var(--lbleu); color: #000; font-size: .85em; }
-.lc-8 .os-ecran { display: block; width: 100%; height: 92px; background: #030405; }
-.lc-8 .os-bas { display: flex; align-items: center; gap: 12px; padding: 10px 12px 12px; border-top: 1.5px solid var(--lf); }
-.lc-8 .os-segments { flex: 1; min-width: 0; display: flex; gap: 2px; height: 18px; cursor: pointer; touch-action: manipulation; }
-.lc-8 .os-segments i { flex: 1; background: rgba(255,255,255,.1); transition: background .2s; }
-.lc-8 .os-segments i.on { background: var(--lb); }
-.lc-8.joue .os-segments i.on:last-of-type, .lc-8.joue .os-segments i.on:has(+ i:not(.on)) { background: var(--lbleu); }
-
-/* ---------- 9. Cadran ---------- */
-.lc-9 { display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 10px; }
-.lc-9 .cd-cadran { position: relative; flex: none; width: 120px; height: 120px; cursor: pointer; touch-action: manipulation; }
-.lc-9 .cd-cadran svg { display: block; width: 100%; height: 100%; }
-.lc-9 .cd-balai { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
-  background: conic-gradient(from 0deg, rgba(157,188,255,0) 0deg, rgba(157,188,255,0) 300deg, rgba(157,188,255,.35) 360deg);
-  -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 35% 47%, transparent 48%); mask: radial-gradient(circle, transparent 0 34%, #000 35% 47%, transparent 48%); }
-.lc-9.joue .cd-balai { opacity: 1; animation: cd-balaie 2.4s steps(24) infinite; }
-@keyframes cd-balaie { to { transform: rotate(360deg); } }
-.lc-9 .cd-jouer { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 48px; height: 48px; padding: 0; }
-.lc-9 .cd-droite { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.lc-9 .cd-haut { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.lc-9 .cd-pc { font: 400 18px/1 var(--c34-titre, monospace); color: var(--lbleu); font-variant-numeric: tabular-nums; }
-.lc-9 .cd-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.lc-9 .cd-t b { font: 400 22px/1.05 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-9 .cd-temps { font: 400 24px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
-.lc-9 .cd-temps em { font-style: normal; color: rgba(255,255,255,.5); font-size: .7em; }
-.lc-9 .lc-touches .lc-bt { min-width: 38px; height: 38px; }
-
-/* plus serré */
-.lc.compact .k7-bobine { width: 52px; height: 52px; }
-.lc.compact .k7-compteur { font-size: 26px; }
-.lc.compact .mx-ecran { height: 56px; }
-.lc.compact .rb-ruban { height: 68px; }
-/* le titre en pixels partout, même là où la page impose une autre écriture aux <b> */
-.c34 .lc :is(.k7-titre b, .rb-t b, .pl-t b, .os-t b, .cd-t b) { font-family: var(--c34-titre, monospace) !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; }
-.c34 .lc .c-volet { font-family: var(--c34-titre, monospace); }
-@media (prefers-reduced-motion: reduce) { .lc-4 .k7-moyeu.tourne, .lc-4.joue .k7-compteur i, .lc-7.joue .pl-disque, .lc-9.joue .cd-balai { animation: none; } }
-
-/* ---------- 10. Console ---------- */
-.lc-10 { display: flex; gap: 12px; padding: 10px 12px 12px 10px; }
-.lc-10 .cs-vu { position: relative; flex: none; display: flex; gap: 3px; padding: 6px 6px 18px; border: 1.5px solid var(--lf); background: #030405; }
-.lc-10 .cs-vu > span { display: flex; flex-direction: column-reverse; gap: 2px; }
-.lc-10 .cs-vu i { display: block; width: 9px; height: 5px; background: rgba(255,255,255,.08); transition: background .08s; }
-.lc-10 .cs-vu i.on { background: var(--lb); }
-.lc-10 .cs-vu i.chaud { background: var(--lbleu); }
-.lc-10 .cs-vu small { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 600 8px var(--c34-sous, monospace); letter-spacing: .3em; color: rgba(255,255,255,.5); }
-.lc-10 .cs-corps { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.lc-10 .cs-haut { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.lc-10 .cs-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.lc-10 .cs-t b { font: 400 22px/1.05 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-10 .cs-fader { position: relative; height: 38px; margin: 0 11px; cursor: grab; touch-action: none; }
-.lc-10 .cs-fader.tenu { cursor: grabbing; }
-.lc-10 .cs-rail { position: absolute; left: 0; right: 0; top: 17px; height: 4px; background: #000; box-shadow: inset 0 0 0 1.5px var(--lf); }
-.lc-10 .cs-grad { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; }
-.lc-10 .cs-grad i { width: 1.5px; height: 5px; background: rgba(255,255,255,.3); }
-.lc-10 .cs-grad i:nth-child(5n + 1) { height: 8px; background: rgba(255,255,255,.55); }
-.lc-10 .cs-capuchon { position: absolute; top: 3px; width: 22px; height: 32px; margin-left: -11px; background: linear-gradient(#f4f5f9 0 45%, #000 45% 55%, #f4f5f9 55%); border: 1.5px solid #000; box-shadow: 0 0 0 1.5px var(--lb); transition: left .25s linear; }
-.lc-10 .cs-fader.tenu .cs-capuchon { transition: none; box-shadow: 0 0 0 1.5px var(--lbleu); }
-.lc-10 .cs-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.lc-10 .cs-temps { font: 400 24px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
-.lc-10 .cs-temps em { font-style: normal; color: rgba(255,255,255,.5); font-size: .7em; }
-.lc-10 .lc-touches .lc-bt { min-width: 38px; height: 38px; }
-
-/* ---------- 11. Télétexte ---------- */
-.lc-11 { padding: 8px 10px 10px; background: #000; font-family: var(--c34-titre, monospace); }
-.lc-11 .tt-ligne { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 8px; font: 400 18px/1 var(--c34-titre, monospace); }
-.lc-11 .tt-page { padding: 1px 5px; background: var(--lbleu); color: #000; }
-.lc-11 .tt-heure { font-variant-numeric: tabular-nums; color: var(--lb); }
-.lc-11 .tt-titre { margin: 0; height: 40px; overflow: hidden; }
-.lc-11 .tt-titre b { display: block; font: 400 22px/20px var(--c34-titre, monospace); text-transform: uppercase; letter-spacing: .04em; transform: scaleY(2); transform-origin: top; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-11 .tt-sous { margin: 4px 0 0; font: 400 17px/1 var(--c34-titre, monospace); color: var(--lbleu); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-11 .tt-mosaique { display: flex; gap: 0; margin: 10px 0; height: 14px; cursor: pointer; touch-action: manipulation; }
-.lc-11 .tt-mosaique i { flex: 1; background: radial-gradient(circle, rgba(255,255,255,.22) 0 1.5px, transparent 2px) center / 100% 100% no-repeat; }
-.lc-11 .tt-mosaique i.plein { background: var(--lb); }
-.lc-11 .tt-mosaique i.moitie { background: linear-gradient(90deg, var(--lb) 50%, transparent 50%); }
-.lc-11 .tt-touches { display: flex; gap: 6px; }
-.lc-11 .tt-k { flex: 1; height: 34px; padding: 0 6px; border: 0; font: 400 17px/1 var(--c34-titre, monospace) !important; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-11 .tt-k.blanc { background: var(--lb); color: #000; flex: 3; }
-.lc-11 .tt-k.blanc.on { background: var(--lbleu); }
-.lc-11 .tt-k.bleu { background: #1f3a78; color: var(--lb); }
-.lc-11 .tt-k.gris { background: #33363d; color: var(--lb); }
-.lc-11.joue .tt-heure { animation: k7-clin 1s steps(1) infinite; }
-
-/* ---------- 12. Pellicule ---------- */
-.lc-12 { padding: 0; }
-.lc-12 .pe-haut { display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-width: 0; }
-.lc-12 .pe-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.lc-12 .pe-t b { font: 400 22px/1.05 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-12 .pe-tc { flex: none; font: 400 17px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
-.lc-12 .pe-tc i { font-style: normal; padding: 0 4px; margin-right: 2px; border: 1.5px solid var(--lt); font-size: .85em; }
-.lc-12 .pe-bande { position: relative; height: 78px; overflow: hidden; padding: 12px 0; background:
-  repeating-linear-gradient(90deg, transparent 0 6px, #030405 6px 12px) 0 3px / 100% 6px no-repeat,
-  repeating-linear-gradient(90deg, transparent 0 6px, #030405 6px 12px) 0 calc(100% - 3px) / 100% 6px no-repeat, #2a2c32; }
-.lc-12 .pe-defile { position: absolute; top: 12px; bottom: 12px; left: 50%; display: flex; gap: 0; transition: transform .25s linear; }
-.lc-12 .pe-image { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 3px; height: 100%; padding: 6px 8px 14px; border: 0; border-right: 2px solid #2a2c32; background: #0b0c10; cursor: pointer; }
-.lc-12 .pe-image i { width: 4px; background: rgba(255,255,255,.3); }
-.lc-12 .pe-image.vue i { background: rgba(255,255,255,.6); }
-.lc-12 .pe-image.ici { background: #15171d; }
-.lc-12 .pe-image.ici i { background: var(--lb); }
-.lc-12 .pe-image small { position: absolute; left: 4px; bottom: 2px; font: 400 11px/1 var(--c34-titre, monospace); color: rgba(255,255,255,.4); }
-.lc-12 .pe-fenetre { position: absolute; top: 9px; bottom: 9px; left: 50%; width: 2px; margin-left: -1px; background: var(--lbleu); box-shadow: 0 0 0 1px #000; pointer-events: none; }
-.lc-12 .pe-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px 12px; }
-.lc-12 .pe-temps { font: 400 22px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; color: rgba(255,255,255,.75); }
-
-/* ---------- 13. Minimal ---------- */
-.lc-13 { padding: 14px 14px 12px; border-color: rgba(255,255,255,.22); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.lc-13 .mi-haut { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.lc-13 .mi-jouer { display: grid; place-items: center; flex: none; width: 56px; height: 56px; padding: 0; border: 1.5px solid var(--lb); background: transparent; color: var(--lb); transition: background-color .25s var(--ld), color .25s var(--ld); }
-.lc-13 .mi-jouer svg { width: 26px; height: 26px; }
-.lc-13 .mi-jouer.on, .lc-13 .mi-jouer:active { background: var(--lb); color: #000; }
-@media (hover: hover) { .lc-13 .mi-jouer:hover { background: var(--lb); color: #000; } }
-.lc-13 .mi-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.lc-13 .mi-t em { font: 400 16px/1 var(--c34-titre, monospace); font-style: normal; color: var(--lbleu); }
-.lc-13 .mi-t b { font: 400 28px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-13 .mi-ligne { position: relative; height: 34px; margin-top: 10px; cursor: pointer; touch-action: none; }
-.lc-13 .mi-ligne::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 1.5px; background: rgba(255,255,255,.22); }
-.lc-13 .mi-ligne > i { position: absolute; left: 0; top: 7px; height: 3.5px; background: var(--lb); transition: width .25s linear; }
-.lc-13 .mi-curseur { position: absolute; z-index: 1; top: 16px; padding: 0 4px; background: #000; font: 400 16px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; transition: left .25s linear; white-space: nowrap; }
-.lc-13 .mi-ligne.tenu :is(i, .mi-curseur) { transition: none; }
-.lc-13 .mi-ligne.tenu .mi-curseur { color: var(--lbleu); }
-.lc-13 .mi-fin { position: absolute; right: 0; top: 16px; font: 400 16px/1 var(--c34-titre, monospace); color: rgba(255,255,255,.45); }
-.lc-13 .mi-nav { display: flex; justify-content: space-between; margin-top: 6px; }
-.lc-13 .mi-nav button { padding: 6px 0; border: 0; background: none; color: rgba(255,255,255,.7); font: 600 10px var(--c34-sous, monospace) !important; letter-spacing: .2em; text-transform: uppercase; }
-.lc-13 .mi-nav button:active { color: var(--lb); }
-.c34 .lc :is(.cs-t b, .pe-t b, .mi-t b, .tt-titre b) { font-family: var(--c34-titre, monospace) !important; font-weight: 400 !important; text-transform: none !important; }
-.c34 .lc .tt-titre b { text-transform: uppercase !important; letter-spacing: .04em !important; }
-
-/* ---------- 14. Baladeur ---------- */
-.lc-14 { padding: 10px; background: #050608; }
-.lc-14 .bl-ecran { padding: 8px 10px 10px; border: 1.5px solid var(--lf); background: linear-gradient(180deg, #0d1016, #07090c); box-shadow: inset 0 0 0 3px #000; }
-.lc-14 .bl-l1 { display: flex; justify-content: space-between; font: 400 16px/1 var(--c34-titre, monospace); color: rgba(255,255,255,.5); letter-spacing: .08em; }
-.lc-14.joue .bl-mode { color: var(--lbleu); animation: k7-clin 1.2s steps(1) infinite; }
-.lc-14 .bl-l2 { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 8px 0 6px; }
-.lc-14 .bl-temps { display: flex; align-items: center; gap: 4px; }
-.lc-14 .bl-ch { width: 19px; height: 38px; }
-.lc-14 .bl-ch rect { fill: rgba(255,255,255,.06); transition: fill .08s; }
-.lc-14 .bl-ch rect.on { fill: var(--lb); }
-.lc-14 .bl-dp { width: 3px; height: 20px; background: linear-gradient(var(--lb) 0 3px, transparent 3px 14px, var(--lb) 14px); }
-.lc-14.joue .bl-dp { animation: k7-clin 1s steps(1) infinite; }
-.lc-14 .bl-spectre { display: flex; gap: 2px; height: 38px; }
-.lc-14 .bl-spectre span { display: flex; flex-direction: column-reverse; gap: 2px; width: 6px; }
-.lc-14 .bl-spectre i { flex: 1; background: rgba(255,255,255,.07); }
-.lc-14 .bl-spectre i.on { background: var(--lb); }
-.lc-14 .bl-spectre i.on:nth-child(n + 5) { background: var(--lbleu); }
-.lc-14 .bl-titre { margin: 0 0 8px; overflow: hidden; }
-.lc-14 .bl-titre b { display: block; font: 400 22px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-14 .bl-piste { display: flex; gap: 2px; height: 8px; cursor: pointer; }
-.lc-14 .bl-piste i { flex: 1; background: rgba(255,255,255,.1); }
-.lc-14 .bl-piste i.on { background: var(--lb); }
-.lc-14 .bl-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; min-width: 0; }
-.lc-14 .bl-bas .lc-sous { flex: 1; min-width: 0; }
-
-/* ---------- 15. Bobines ---------- */
-.lc-15 { padding: 0; }
-.lc-15 .bb-haut { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1.5px solid var(--lf); min-width: 0; }
-.lc-15 .bb-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.lc-15 .bb-t b { font: 400 22px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-15 .bb-meca { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 12px; background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px), #050608; }
-.lc-15 .bb-bobine { width: 92px; height: 92px; flex: none; }
-.lc-15 .bb-flasque { fill: rgba(255,255,255,.22); }
-.lc-15 .bb-bande { fill: #3a3d45; }
-.lc-15.joue .bb-bande { fill: #4c505b; }
-.lc-15 .bb-moyeu { fill: var(--lb); transform-box: view-box; transform-origin: 16px 16px; }
-.lc-15 .bb-moyeu.tourne { animation: k7-tourne 1.6s steps(8) infinite; }
-.lc-15 .bb-centre { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.lc-15 .bb-compteur { display: flex; gap: 2px; font: 400 28px/1 var(--c34-titre, monospace); }
-.lc-15 .bb-tete { position: relative; width: 100%; height: 14px; }
-.lc-15 .bb-tete::before { content: ""; position: absolute; left: -10px; right: -10px; top: 3px; height: 2px; background: #6b6f7a; }
-.lc-15 .bb-tete i { position: absolute; left: 50%; top: 0; translate: -50% 0; width: 18px; height: 14px; background: var(--lb); box-shadow: inset 0 -4px 0 #000; }
-.lc-15.joue .bb-tete i { background: var(--lbleu); }
-.lc-15 .bb-piste { position: relative; height: 14px; cursor: pointer; border-top: 1.5px solid var(--lf); }
-.lc-15 .bb-piste i { position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--lb); transform-origin: left; transition: transform .25s linear; }
-.lc-15 .bb-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px 12px; }
-.lc-15 .bb-temps { font: 400 26px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
-.lc-15 .bb-temps em { font-style: normal; font-size: .6em; color: rgba(255,255,255,.5); }
-
-/* ---------- 16. Radar ---------- */
-.lc-16 { display: flex; align-items: stretch; gap: 12px; padding: 12px; background: #030406; }
-.lc-16 .rd-ecran { flex: none; width: 128px; height: 128px; cursor: crosshair; image-rendering: pixelated; }
-.lc-16 .rd-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.lc-16 .rd-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.lc-16 .rd-t em { font: 400 15px/1 var(--c34-titre, monospace); font-style: normal; color: var(--lbleu); }
-.lc-16 .rd-t b { font: 400 22px/1 var(--c34-titre, monospace); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.lc-16 .rd-temps { margin-top: auto; font: 400 26px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
-.lc-16 .rd-temps em { font-style: normal; font-size: .6em; color: rgba(255,255,255,.5); }
-.lc-16 .rd-cap { font: 400 15px/1 var(--c34-titre, monospace); color: rgba(255,255,255,.5); letter-spacing: .1em; }
-.lc-16 .lc-touches { margin-top: 6px; }
-.lc-16 .lc-touches .lc-bt { min-width: 38px; height: 38px; }
-
-/* ---------- 17. Terminal ---------- */
-.lc-17 { padding: 10px 12px 12px; background: #000; font: 400 18px/1.15 var(--c34-titre, monospace); }
-.lc-17 p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-17 .tm-invite { color: var(--lbleu); }
-.lc-17 .tm-l b { font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
-.lc-17 .tm-gris { color: rgba(255,255,255,.45); }
-.lc-17 .tm-spectre { margin: 6px 0 2px; color: var(--lbleu); letter-spacing: 0; font-family: "FJHC Unifont", var(--c34-titre, monospace); line-height: 1; height: 18px; }
-.lc-17 .tm-barre { cursor: pointer; }
-.lc-17 .tm-barre span { color: var(--lb); }
-.lc-17 .tm-barre i { font-style: normal; color: rgba(255,255,255,.25); }
-.lc-17 .tm-etat { color: rgba(255,255,255,.5); }
-.lc-17 .tm-etat.on { color: var(--lbleu); }
-.lc-17 .tm-curseur { display: inline-block; width: 9px; height: 16px; margin-left: 4px; vertical-align: -2px; background: var(--lb); animation: k7-clin 1.06s steps(1) infinite; }
-.lc-17 .tm-touches { display: flex; gap: 10px; margin-top: 8px; }
-.lc-17 .tm-touches button { padding: 4px 2px; border: 0; background: none; color: var(--lb); font: 400 20px/1 var(--c34-titre, monospace); cursor: pointer; text-transform: uppercase; }
-.lc-17 .tm-touches button:is(:hover, :active), .lc-17 .tm-touches .lc-jouer.on { background: var(--lb); color: #000; }
-
-/* ---------- 18. Sablier ---------- */
+/* ---------- Le sablier ---------- */
 .lc-18 { display: flex; align-items: stretch; gap: 14px; padding: 12px; }
-.lc-18 .sb-verre { flex: none; width: 72px; height: 106px; }
-.lc-18 .sb-cadre { fill: rgba(255,255,255,.55); }
+.lc-18 .sb-socle { flex: none; display: grid; place-items: center; width: 72px; }
+.lc-18 .sb-verre { width: 72px; height: 106px; overflow: visible; transition: filter .4s; }
+/* le retournement : un demi-tour en six crans, comme une animation pixel */
+.lc-18 .sb-verre.retourne { animation: sb-retourne .66s steps(6) both; }
+@keyframes sb-retourne { from { transform: rotate(-180deg); } to { transform: rotate(0); } }
+.lc-18 .sb-cadre { fill: rgba(255,255,255,.55); transition: fill .3s; }
+.lc-18.joue .sb-cadre { fill: rgba(255,255,255,.78); }
+.lc-18 .sb-reflet { fill: rgba(255,255,255,.9); opacity: .35; }
+.lc-18.joue .sb-reflet { animation: sb-luit 2.4s steps(3) infinite; }
+@keyframes sb-luit { 50% { opacity: .85; } }
 .lc-18 .sb-sable { fill: var(--lb); }
-.lc-18 .sb-filet { stroke: var(--lbleu); stroke-width: 1; stroke-dasharray: 1 1; animation: sb-coule .3s steps(2) infinite; }
-@keyframes sb-coule { to { stroke-dashoffset: -2; } }
+.lc-18 .sb-grain { fill: var(--lbleu); }
+.lc-18 .sb-part { animation: sb-clin .42s steps(1) infinite; }
+.lc-18 .sb-pose { fill: var(--lbleu); }
+.lc-18:not(.joue) .sb-pose { fill: var(--lb); }
+@keyframes sb-clin { 50% { opacity: .2; } }
+/* fini : le tas brille une fois */
+.lc-18.fini .sb-verre { animation: sb-fin 1.2s steps(4) 1; }
+@keyframes sb-fin { 30% { filter: drop-shadow(0 0 6px rgba(157,188,255,.7)); } }
 .lc-18 .sb-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .lc-18 .sb-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .lc-18 .sb-t em { font: 400 15px/1 var(--c34-titre, monospace); font-style: normal; color: var(--lbleu); }
 .lc-18 .sb-t b { font: 400 22px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lc-18 .sb-temps { margin-top: auto; font: 400 28px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
-.lc-18 .sb-piste { position: relative; height: 12px; cursor: pointer; }
-.lc-18 .sb-piste::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 2px; background: var(--lf); }
-.lc-18 .sb-piste i { position: absolute; left: 0; right: 0; top: 4px; height: 4px; background: var(--lb); transform-origin: left; transition: transform .25s linear; }
+.lc-18 .sb-piste { position: relative; height: 14px; cursor: pointer; touch-action: manipulation; }
+.lc-18 .sb-piste::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--lf); }
+.lc-18 .sb-piste i { position: absolute; left: 0; right: 0; top: 5px; height: 4px; background: var(--lb); transform-origin: left; }
+.lc-18 .sb-piste b { position: absolute; top: 2px; width: 4px; height: 10px; margin-left: -2px; background: var(--lbleu); opacity: 0; transition: opacity .2s; }
+.lc-18.joue .sb-piste b, .lc-18 .sb-piste:hover b { opacity: 1; }
 .lc-18 .lc-touches .lc-bt { min-width: 38px; height: 38px; }
-
-/* ---------- 19. Carte perforée ---------- */
-.lc-19 { padding: 10px 12px 12px; }
-.lc-19 .cp-haut { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; min-width: 0; }
-.lc-19 .cp-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.lc-19 .cp-t b { font: 400 22px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-19 .cp-temps { font: 400 24px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
-.lc-19 .cp-carte { display: flex; gap: 1px; padding: 8px 8px 8px 18px; background: var(--lb); clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); }
-.lc-19 .cp-col { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; }
-.lc-19 .cp-col i { display: grid; place-items: center; height: 11px; font: 400 9px/1 var(--c34-titre, monospace); font-style: normal; color: rgba(0,0,0,.3); }
-.lc-19 .cp-col i.trou { background: #000; color: transparent; }
-.lc-19 .cp-col.ici { outline: 1.5px solid var(--lbleu); outline-offset: 0; }
-.lc-19.joue .cp-col.ici i.trou { animation: cp-poincon .4s steps(2) both; }
-@keyframes cp-poincon { from { background: var(--lbleu); } }
-.lc-19 .cp-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
-.lc-19 .cp-fin { font: 400 17px/1 var(--c34-titre, monospace); color: rgba(255,255,255,.55); }
-
-/* ---------- 20. Échecs ---------- */
-.lc-20 { display: flex; align-items: stretch; gap: 12px; padding: 12px; background: #050608; }
-.lc-20 .ec-plateau { flex: none; display: grid; grid-template-columns: repeat(8, 16px); grid-template-rows: repeat(8, 16px); border: 1.5px solid var(--lt); cursor: pointer; align-self: flex-start; }
-.lc-20 .ec-plateau i { display: grid; place-items: center; font: 400 16px/16px "FJHC Unifont", var(--c34-titre, monospace); font-style: normal; }
-.lc-20 .ec-plateau .cl { background: rgba(255,255,255,.13); }
-.lc-20 .ec-plateau .fo { background: rgba(255,255,255,.035); }
-.lc-20 .ec-plateau .der { background: rgba(157,188,255,.32); }
-.lc-20 .ec-plateau .echec { background: rgba(255,59,59,.55); }
-.lc-20.mat .ec-plateau .echec { animation: x-rouge-case .8s steps(1) infinite; }
-@keyframes x-rouge-case { 50% { background: rgba(255,59,59,.15); } }
-.lc-20 .ec-plateau span { display: block; line-height: 16px; }
-.lc-20 .ec-plateau span.bl { color: #f4f5f9; }
-.lc-20 .ec-plateau span.no { color: #000; text-shadow: 1px 0 #9dbcff, -1px 0 #9dbcff, 0 1px #9dbcff, 0 -1px #9dbcff; }
-.lc-20 .ec-plateau .der span { animation: ec-pose .25s steps(3) both; }
-@keyframes ec-pose { from { transform: translateY(-4px); opacity: .3; } }
-.lc-20 .ec-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.lc-20 .ec-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.lc-20 .ec-t em { font: 400 15px/1 var(--c34-titre, monospace); font-style: normal; color: var(--lbleu); }
-.lc-20 .ec-t b { font: 400 22px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-20 .ec-coup { margin-top: auto; font: 400 20px/1 "FJHC Unifont", var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lc-20 .ec-coup strong { font-weight: 400; color: #ff3b3b; }
-.lc-20.mat .ec-coup strong { animation: x-rouge 1s steps(1) infinite; text-transform: uppercase; }
-.lc-20 .ec-n { font: 400 15px/1 var(--c34-titre, monospace); color: rgba(255,255,255,.5); font-variant-numeric: tabular-nums; }
-.lc-20 .lc-touches .lc-bt { min-width: 38px; height: 38px; }
-@media (prefers-reduced-motion: reduce) { .lc-20 .ec-plateau span, .lc-20 .ec-plateau .echec, .lc-20 .ec-coup strong { animation: none !important; } }
+.lc.compact.lc-18 { padding: 10px; gap: 12px; }
+.lc.compact.lc-18 .sb-socle, .lc.compact.lc-18 .sb-verre { width: 58px; }
+.lc.compact.lc-18 .sb-verre { height: 86px; }
+@media (prefers-reduced-motion: reduce) { .lc-18 .sb-verre.retourne, .lc-18 .sb-part, .lc-18.joue .sb-reflet, .lc-18.fini .sb-verre { animation: none; } }

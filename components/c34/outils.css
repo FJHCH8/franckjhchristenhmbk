@@ -1,0 +1,29 @@
+/* La page Outils (components/c34/Outils.tsx) : « Bientôt disponible ». */
+.c-outils-page { --b: #f4f5f9; --e: cubic-bezier(.22, 1, .36, 1); min-height: calc(100svh - 120px); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 28px; padding: calc(var(--haut, 64px) + 24px) var(--gout, 16px) 48px; text-align: left; }
+.c-ou-scene { display: grid; place-items: center; width: 168px; height: 168px; border: 1.5px solid rgba(255,255,255,.5); background: rgba(110,110,110,.42);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: c-ou-vient .6s var(--e) both; }
+.c-ou-cle { width: 112px; height: 112px; overflow: visible; }
+.c-ou-cle rect { fill: var(--b); animation: c-ou-pixel .32s steps(2) both; }
+.c-ou-ecrou path { fill: #9dbcff; }
+.c-ou-ecrou { transform-origin: 21px 21px; transform-box: view-box; animation: c-ou-ecrou 2.4s steps(4) .9s infinite; }
+.c-ou-tourne { transform-origin: 21px 21px; transform-box: view-box; animation: c-ou-serre 2.4s steps(4) .9s infinite; }
+@keyframes c-ou-vient { from { opacity: 0; transform: translateY(12px); } }
+@keyframes c-ou-pixel { from { opacity: 0; } }
+@keyframes c-ou-serre { 0%, 55%, 100% { transform: rotate(0); } 25% { transform: rotate(-24deg); } }
+@keyframes c-ou-ecrou { 0%, 55%, 100% { transform: rotate(0); } 25% { transform: rotate(-30deg); } }
+.c-ou-texte { width: min(34rem, 100%); }
+.c-ou-texte > * { animation: c-ou-vient .6s var(--e) both; }
+.c-ou-texte > :nth-child(2) { animation-delay: .12s; }
+.c-ou-texte > :nth-child(3) { animation-delay: .24s; }
+.c-ou-texte > :nth-child(4) { animation-delay: .36s; }
+/* le surtitre des mentions légales : numéro dans un carré blanc, nom espacé, filet */
+.c-ou-sur { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font: 500 11px var(--c34-texte, monospace); letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+.c-ou-sur b { display: grid; place-items: center; flex: none; height: 26px; padding: 0 6px; background: var(--b); color: #000; font: 400 20px/1 var(--c34-titre, monospace); letter-spacing: 0; }
+.c-ou-sur::after { content: ""; flex: 1; height: 1.5px; background: rgba(255,255,255,.16); }
+.c-ou-texte h1 { margin: 0; font: 400 clamp(40px, 11vw, 64px)/.95 var(--c34-titre, monospace); color: var(--b); }
+.c-ou-p { margin: 12px 0 0; font: 400 13.5px/1.55 var(--c34-texte, monospace); color: #c9ccd6; }
+.c-ou-barre { display: flex; gap: 4px; margin: 22px 0 0; }
+.c-ou-barre i { flex: 1; height: 8px; background: rgba(255,255,255,.14); animation: c-ou-charge 2.2s steps(1) infinite; }
+@keyframes c-ou-charge { 0%, 40% { background: var(--b); } 41%, 100% { background: rgba(255,255,255,.14); } }
+@media (prefers-reduced-motion: reduce) { .c-outils-page * { animation: none !important; } }

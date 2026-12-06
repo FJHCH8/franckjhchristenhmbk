@@ -142,4 +142,6 @@ export const LA: string[] = [
   "Actualia", "Omnia videre", "Eventus", "Eventus qui nunc fit",
   // 455
   "Mattus", "Albi incipiunt",
+  // 457
+  "Instrumenta", "Mox praesto", "Instrumenta ad faciendum, discendum intellegendumque mox hic aderunt.",
 ];

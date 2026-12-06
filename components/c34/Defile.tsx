@@ -6,41 +6,14 @@
  * et se tient au doigt ou à la souris (on la tire pour aller plus vite).
  *
  * Le curseur ne saute pas : il rattrape la page en douceur (on suit aussi sa vitesse).
- * Cinq animations à comparer, choisies avec ?defile=1 à 5 (gardé dans le navigateur) :
- *  1. Tracé    — le rail se dessine de haut en bas, le curseur glisse depuis le bord ; au repos le rail se retire.
- *  2. Blocs    — une colonne de carrés qui s'allument jusqu'à l'endroit lu ; ils arrivent l'un après l'autre.
- *  3. Élastique — le curseur s'étire dans le sens où l'on défile, et reprend sa forme à l'arrêt.
- *  4. Traînée  — le curseur laisse derrière lui trois ombres qui le rattrapent.
- *  5. Règle    — une règle graduée ; les traits proches de l'endroit lu s'allongent comme une loupe.
+ * Trois animations mêlées :
+ *  — Blocs   : le rail est une colonne de carrés qui s'allument jusqu'à l'endroit lu ; ils arrivent l'un après l'autre.
+ *  — Règle   : à gauche, une règle graduée ; les traits proches de l'endroit lu s'allongent comme sous une loupe.
+ *  — Traînée : le curseur laisse derrière lui trois ombres bleues qui le rattrapent.
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 type Lenis = { scrollTo: (y: number, o?: { immediate?: boolean }) => void };
-type StyleDefile = 1 | 2 | 3 | 4 | 5;
-const CLE = "fjhc-defile";
-const valide = (n: number): n is StyleDefile => Number.isInteger(n) && n >= 1 && n <= 5;
-
-function useStyleDefile(): StyleDefile {
-  const [s, setS] = useState<StyleDefile>(1);
-  useEffect(() => {
-    let n = Number(new URLSearchParams(window.location.search).get("defile"));
-    if (valide(n)) {
-      try {
-        localStorage.setItem(CLE, String(n));
-      } catch {}
-    } else {
-      try {
-        n = Number(localStorage.getItem(CLE));
-      } catch {
-        n = 1;
-      }
-    }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- lu une fois après le montage (adresse, navigateur)
-    setS(valide(n) ? n : 1);
-  }, []);
-  return s;
-}
-
 const BLOCS = 24;
 const TRAITS = 21;
 
@@ -52,7 +25,6 @@ export function Defile({ cle }: { cle: unknown }) {
   const [tient, setTient] = useState(false);
   const repos = useRef(0);
   const relance = useRef<() => void>(() => {});
-  const style = useStyleDefile();
 
   useEffect(() => {
     let raf = 0;
@@ -115,10 +87,10 @@ export function Defile({ cle }: { cle: unknown }) {
     };
   }, [cle]);
 
-  // le rail vient d'apparaître (ou de changer d'allure) : on lui donne tout de suite sa position
+  // le rail vient d'apparaître : on lui donne tout de suite sa position
   useEffect(() => {
     relance.current();
-  }, [etat.utile, style]);
+  }, [etat.utile]);
 
   /** Aller à l'endroit montré par le doigt sur le rail (le milieu du curseur suit le doigt). */
   const aller = (y: number) => {
@@ -136,7 +108,7 @@ export function Defile({ cle }: { cle: unknown }) {
   return (
     <div
       ref={rail}
-      className={`c-defile d${style}${actif || tient ? " on" : ""}${tient ? " tient" : ""}`}
+      className={`c-defile dm${actif || tient ? " on" : ""}${tient ? " tient" : ""}`}
       style={{ "--t": etat.t } as CSSProperties}
       aria-hidden="true"
       onPointerDown={(e) => {
@@ -149,15 +121,15 @@ export function Defile({ cle }: { cle: unknown }) {
       onPointerUp={() => setTient(false)}
       onPointerCancel={() => setTient(false)}
     >
-      {style === 2
-        ? Array.from({ length: BLOCS }, (_, i) => <s key={i} className="c-defile-bloc" style={{ "--i": i } as CSSProperties} />)
-        : null}
-      {style === 5
-        ? Array.from({ length: TRAITS }, (_, i) => <s key={i} className="c-defile-trait" style={{ "--i": i } as CSSProperties} />)
-        : null}
-      {style === 4
-        ? [3, 2, 1].map((g) => <i key={g} className="c-defile-pouce c-defile-ombre" style={{ "--p": `var(--g${g})` } as CSSProperties} data-g={g} />)
-        : null}
+      {Array.from({ length: BLOCS }, (_, i) => (
+        <s key={`b${i}`} className="c-defile-bloc" style={{ "--i": i } as CSSProperties} />
+      ))}
+      {Array.from({ length: TRAITS }, (_, i) => (
+        <s key={`t${i}`} className="c-defile-trait" style={{ "--i": i } as CSSProperties} />
+      ))}
+      {[3, 2, 1].map((g) => (
+        <i key={g} className="c-defile-pouce c-defile-ombre" style={{ "--p": `var(--g${g})` } as CSSProperties} data-g={g} />
+      ))}
       <i className="c-defile-pouce">
         <b ref={etiquette}>00</b>
       </i>

@@ -142,4 +142,6 @@ export const FI: string[] = [
   "Ajankohtaista", "Näytä kaikki", "Tapahtuma", "Käynnissä oleva tapahtuma",
   // 455
   "Shakkimatti", "Valkea aloittaa",
+  // 457
+  "Työkalut", "Tulossa pian", "Työkaluja tekemiseen, oppimiseen ja ymmärtämiseen on tulossa tänne.",
 ];

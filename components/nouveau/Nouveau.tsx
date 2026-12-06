@@ -443,7 +443,7 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
 
       {(
         <main className="n-scene" key={`${vue}-${pret ? 1 : 0}`}>
-          {vue === "accueil" ? ameliore ? <EtoilesAccueil aller={(v) => allerPlus(v)} chercher={() => setCherchePlus(true)} /> : <Accueil /> : null}
+          {vue === "accueil" ? ameliore ? <EtoilesAccueil aller={(v) => v !== "outils" && allerPlus(v)} chercher={() => setCherchePlus(true)} /> : <Accueil /> : null}
           {vue === "bienvenue" ? <Accueil /> : null}
           {vue === "qui" ? ameliore ? <QuiPlus rapport={RAPPORT} album={<Album />} information={<InfoBloc />} /> : <Qui /> : null}
           {vue === "projets" ? (
@@ -487,7 +487,7 @@ function Site({ depart, base, version, moderne, ameliore }: { depart: Vue; base:
           index={index}
           choisir={(r) => {
             setCherchePlus(false);
-            allerPlus(r.vue, r.rubrique ?? null, r.ancre);
+            if (r.vue !== "outils") allerPlus(r.vue, r.rubrique ?? null, r.ancre);
           }}
         />
       ) : null}
