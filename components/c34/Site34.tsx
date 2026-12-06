@@ -30,7 +30,6 @@ type Media = { id: string; kind: "photo" | "video" | "audio" | "fichier"; nom: s
 type Etoile = { id: string; titre: string; texte: string; auteur: string; date: string; genre?: "citation" | "projet"; medias: Media[]; coeurs?: number };
 
 const ETOILES: [number, number][] = RONDS.map(([x, y]) => [(x - 27.2) / 140.9, (y - 17.6) / 158.9]);
-const VIGNETTES: Record<Vue, string> = { accueil: "/media/franck-poster.jpg", bienvenue: "/media/franck-enfant-900.webp", qui: "/media/franck.jpg", projets: "/explorer/autoromantisme.webp" };
 const NOMS: Record<Vue, string> = { accueil: "Étoiles", bienvenue: "Bienvenue", qui: "Qui suis-je", projets: "Projets" };
 const ONGLETS: { id: Vue; icone: NomIcone }[] = [
   { id: "accueil", icone: "star" },
@@ -390,12 +389,47 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
     window.setTimeout(() => (setQ(""), setSel(0)), 260);
   };
   const etat = ouvert ? (fermant ? " ferme" : " on") : "";
+  // la carte des résultats pend sous le verre de la loupe : on suit sa position
+  const barre = useRef<HTMLDivElement>(null);
+  const fond = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!ouvert) return;
+    const b = barre.current;
+    if (!b) return;
+    const maj = () => {
+      const r = b.querySelector(".c-loupe-verre")?.getBoundingClientRect();
+      if (r && fond.current) {
+        fond.current.style.setProperty("--rl", `${r.left}px`);
+        fond.current.style.setProperty("--rw", `${r.width}px`);
+        fond.current.style.setProperty("--rb", `${r.bottom}px`);
+      }
+    };
+    const ro = new ResizeObserver(maj);
+    ro.observe(b);
+    const v = b.querySelector(".c-loupe-verre");
+    if (v) ro.observe(v);
+    let raf = 0;
+    const debut = performance.now();
+    const boucle = () => {
+      maj();
+      if (performance.now() - debut < 900) raf = requestAnimationFrame(boucle);
+    };
+    boucle();
+    window.addEventListener("resize", maj);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", maj);
+    };
+  }, [ouvert]);
   return (
     <>
-      <div className={`c-rech${etat}`}>
-        <button type="button" className="c-rech-loupe" aria-label={t("Rechercher")} onClick={() => (ouvert ? ref.current?.focus() : ouvrir())}>
-          <Icone nom="search" />
-        </button>
+      <div className={`c-rech${etat}`} ref={barre}>
+        <span className="c-loupe" aria-hidden="true">
+          <i className="c-loupe-verre" />
+          <i className="c-loupe-manche" />
+        </span>
+        <button type="button" className="c-rech-loupe" aria-label={t("Rechercher")} onClick={() => (ouvert ? ref.current?.focus() : ouvrir())} />
         <input
           ref={ref}
           value={q}
@@ -426,14 +460,12 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
         </button>
       </div>
       {ouvert ? (
-        <div className={`c-rech-fond${fermant ? " ferme" : ""}`} onClick={fini}>
+        <div className={`c-rech-fond${fermant ? " ferme" : ""}`} onClick={fini} ref={fond}>
           <div className="c-rech-res" onClick={(e) => e.stopPropagation()}>
-            <p className="x-h">{q.trim() ? `${res.length} ${t("résultat(s)")}` : t("Suggestions")}</p>
             <div className="c-rech-liste" key={q.trim() ? "r" : "s"}>
               {res.map((r, k) => (
                 <button key={`${r.titre}-${r.ou}-${k}`} type="button" className={k === sel ? "sel" : ""} onPointerEnter={() => setSel(k)} onClick={() => choisir(r)} style={{ "--k": k } as CSSProperties}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="ic" src={VIGNETTES[r.vue]} alt="" />
+                  <span className="c-rech-n">{k + 1}</span>
                   <span className="txt">
                     <b>
                       <Surligne texte={t(r.titre)} q={q} />
@@ -446,6 +478,9 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
             </div>
             {q.trim() && res.length === 0 ? <p className="c-rien">{t("Rien trouvé.")}</p> : null}
           </div>
+          <p className="c-rech-compte" onClick={(e) => e.stopPropagation()}>
+            {q.trim() ? `${res.length} ${t(res.length > 1 ? "résultats" : "résultat")}` : t("Suggestions")}
+          </p>
         </div>
       ) : null}
     </>

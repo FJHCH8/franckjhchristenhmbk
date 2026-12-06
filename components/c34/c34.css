@@ -981,3 +981,52 @@ video.c-nuages { width: 100%; height: 100%; object-fit: cover; background: #4d8d
 .c-ec-x, .c-ec-x * { pointer-events: inherit; }
 .c-bv-rond { border-width: 2px; background: radial-gradient(closest-side, rgba(8,14,30,.55), rgba(8,14,30,.35) 85%, rgba(111,155,255,.25) 100%);
   transform: scale(calc(1 + var(--sy, 0) * .045)); opacity: clamp(0, calc(1 - var(--sy, 0) / 760), 1); border-color: rgba(157,188,255,.8); box-shadow: 0 0 24px rgba(111,155,255,.35); }
+
+/* ============ Recherche : la loupe se penche, le verre s'étire en barre, le manche reste ============ */
+.c34 .c-rech { position: relative; transition: flex-grow .65s cubic-bezier(.2, .8, .2, 1) .18s, padding .5s ease .18s, margin .5s; }
+.c34 .c-rech::after { display: none; }
+.c34 .c-rech.on { padding: 0 26px 0 14px; margin-right: 0; }
+.c-loupe { position: absolute; inset: 0; pointer-events: none; transform-origin: calc(100% - 20px) 26px; }
+.c-loupe-verre { position: absolute; left: calc(100% - 32px); top: 11px; width: 16px; height: 16px; border: 2px solid #fff; border-radius: 999px; background: transparent;
+  transition: left .65s cubic-bezier(.2, .8, .2, 1) .18s, top .45s cubic-bezier(.2, .8, .2, 1) .18s, width .65s cubic-bezier(.2, .8, .2, 1) .18s, height .45s cubic-bezier(.2, .8, .2, 1) .18s, border-color .4s, background .4s, border-width .3s; }
+.c-loupe-manche { position: absolute; left: calc(100% - 18.5px); top: 25.5px; width: 8px; height: 2.4px; border-radius: 2px; background: #fff; transform-origin: 0 50%; transform: rotate(45deg);
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1) .12s, left .65s cubic-bezier(.2, .8, .2, 1) .18s, top .45s cubic-bezier(.2, .8, .2, 1) .18s, width .5s cubic-bezier(.2, .8, .2, 1) .25s, background .4s; }
+.c-rech.on .c-loupe { animation: c-penche .42s cubic-bezier(.3, 0, .2, 1); }
+@keyframes c-penche { 0% { transform: none; } 45% { transform: rotate(-24deg) scale(1.1); } 100% { transform: none; } }
+.c-rech.on .c-loupe-verre { left: 0; top: 2px; width: calc(100% - 22px); height: 40px; border-width: 1.5px; border-color: rgba(157,188,255,.6); background: #0b0f18; }
+.c-rech.on .c-loupe-manche { left: calc(100% - 22px); top: 20.8px; width: 20px; transform: none; background: rgba(157,188,255,.8); }
+.c-rech.ferme .c-loupe-verre, .c-rech.ferme .c-loupe-manche { transition-delay: 0s; }
+.c34 .c-rech-loupe { position: absolute; right: 0; top: 0; width: 44px; height: 44px; z-index: 2; }
+.c34 .c-rech.on .c-rech-loupe { pointer-events: none; }
+.c34 .c-rech-loupe svg { display: none; }
+.c34 .c-rech:not(.on) .c-rech-loupe:hover { background: none; }
+.c34 .c-rech:not(.on):hover .c-loupe { transform: rotate(-10deg); transition: transform .4s; }
+.c34 .c-rech input { position: relative; z-index: 1; font-size: 16px; }
+.c34 .c-rech-eff, .c34 .c-rech-x { position: relative; z-index: 1; }
+.c34 .c-rech.on .c-rech-x { width: 32px; height: 32px; }
+/* l'en-tête pendant la recherche : le logo reste, le nom, la roue et le menu s'effacent */
+.c34 .c-sh.cherche { background: transparent !important; }
+.c34 .c-sh.cherche .c-sh-nom { flex-grow: 0; flex-basis: auto; opacity: 1; transform: none; pointer-events: auto; }
+.c34 .c-sh.cherche .x-marque { opacity: 0; max-width: 0; overflow: hidden; }
+.c34 .x-marque { max-width: 120px; transition: opacity .3s, max-width .5s cubic-bezier(.2, .8, .2, 1); }
+.c34 .c-sh .param-ouvrir, .c34 .c-sh .c-burger { transition: opacity .3s, width .5s cubic-bezier(.2, .8, .2, 1), margin .5s; }
+.c34 .c-sh.cherche .param-ouvrir, .c34 .c-sh.cherche .c-burger { opacity: 0; width: 0 !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important; overflow: hidden; pointer-events: none; }
+/* la carte des résultats pend sous la barre, puis « 13 résultats » */
+.c34 .c-rech-fond { inset: 0; display: flex; flex-direction: column; align-items: flex-start; padding: calc(var(--rb, 54px) - 22px) 0 40px var(--rl, 16px); background: rgba(0,0,0,.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); overflow-y: auto; }
+.c34 .c-rech-res { width: var(--rw, 300px); max-width: none; margin: 0; padding: 30px 14px 10px; border: 1.5px solid rgba(157,188,255,.35); border-top: 0; border-radius: 0 0 24px 24px; background: #0b0f18; max-height: 64svh; overflow-y: auto; overscroll-behavior: contain;
+  transform-origin: top; animation: c-pend .5s cubic-bezier(.2, .8, .2, 1) .45s backwards; }
+@keyframes c-pend { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.c34 .c-rech-liste > button { gap: 14px; padding: 12px 4px; border-bottom: 1px solid rgba(255,255,255,.07); animation: c-dos-leve .35s ease backwards; animation-delay: calc(var(--k) * 35ms + .6s); }
+.c34 .c-rech-liste > button:last-child { border-bottom: 0; }
+.c-rech-n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid rgba(255,255,255,.55); border-radius: 7px; font: 600 12px var(--c-sans); color: #fff; font-variant-numeric: lining-nums tabular-nums; transition: background .25s, border-color .25s, color .25s; }
+.c34 .c-rech-liste > button.sel .c-rech-n { background: #6f9bff; border-color: #6f9bff; color: #000; }
+.c34 .c-rech-liste .txt b { font: 500 17px/1.25 var(--c-sans); }
+.c34 .c-rech-liste .txt small { font: 600 9px var(--c-sans); letter-spacing: .14em; }
+.c34 .c-rech-liste > button > svg:last-child { width: 18px; }
+.c-rech-compte { margin: 14px 0 0 calc(var(--rw, 300px) / 2); transform: translateX(-50%); padding: 9px 22px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.4); background: #0b0f18; font: 600 11px var(--c-sans); letter-spacing: .14em; text-transform: uppercase; color: #fff; white-space: nowrap; animation: c-dos-leve .4s ease .7s backwards; }
+.c34 .c-rech-fond .c-rien { padding: 6px 4px 12px; }
+@media (prefers-reduced-motion: reduce) { .c-loupe, .c-loupe *, .c34 .c-rech-res, .c-rech-compte { animation: none !important; transition: none !important; } }
+.c34 .c-sh > .c-rech, .c34 .c-sh > .c-sh-nom { z-index: 60; }
+.c34 .c-rech-liste mark { color: #9dbcff; background: none; box-shadow: none; }
+.c34 .c-sh.cherche .x-marque { transition: opacity .12s, max-width .5s cubic-bezier(.2, .8, .2, 1); }
+.c34 .c-rech.ferme :is(input, .c-rech-eff, .c-rech-x) { opacity: 0 !important; transition: opacity .1s !important; }
