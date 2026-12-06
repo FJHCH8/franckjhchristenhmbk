@@ -208,4 +208,6 @@ export const PL: string[] = [
   "Ostatnia aktualizacja: # listopada # r.",
   // vérification des traductions (décembre 2026)
   "Kto wydaje tę stronę, kto ją hostuje i co robi z twoimi danymi.",
+  // vérification des traductions (décembre 2026)
+  "Gouloù-deiz · system strony i jego aktualizacje.",
 ];

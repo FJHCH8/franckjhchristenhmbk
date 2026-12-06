@@ -23,7 +23,7 @@ export const DUREE_PROFIL = 4340;
 
 export function LogoOdyssee({ className }: { className?: string }) {
   return (
-    <svg className={["logo-odyssee", "logo-profil", className].filter(Boolean).join(" ")} viewBox="125 91 852 1093" role="img" aria-label="Odyssée">
+    <svg className={["logo-odyssee", "logo-profil", className].filter(Boolean).join(" ")} viewBox="125 91 852 1093" role="img" aria-label="Gouloù-deiz">
       <g fill="currentColor" fillRule="evenodd" stroke="currentColor" strokeWidth={3} strokeLinejoin="round">
         {PIECES.map((p, i) => (
           <path key={i} d={p.d} pathLength={1} style={{ ["--debut" as string]: `${p.debut}s`, ["--duree" as string]: `${p.duree}s` } as CSSProperties} />

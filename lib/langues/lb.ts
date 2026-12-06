@@ -208,4 +208,6 @@ export const LB: string[] = [
   "Lescht Aktualiséierung: #. November #.",
   // vérification des traductions (décembre 2026)
   "Wien dëse Site erausgëtt, wien en host, a wat e mat dengen Donnéeë mécht.",
+  // vérification des traductions (décembre 2026)
+  "Gouloù-deiz · de System vum Site a seng Updates.",
 ];

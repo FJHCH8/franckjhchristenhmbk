@@ -208,4 +208,6 @@ export const DA: string[] = [
   "Senest opdateret: #. november #.",
   // vérification des traductions (décembre 2026)
   "Hvem der udgiver siden, hvem der hoster den, og hvad den gør med dine data.",
+  // vérification des traductions (décembre 2026)
+  "Gouloù-deiz · sidens system og dets opdateringer.",
 ];

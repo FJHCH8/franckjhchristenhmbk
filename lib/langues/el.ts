@@ -208,4 +208,6 @@ export const EL: string[] = [
   "Τελευταία ενημέρωση: # Νοεμβρίου #.",
   // vérification des traductions (décembre 2026)
   "Ποιος εκδίδει αυτόν τον ιστότοπο, ποιος τον φιλοξενεί και τι κάνει με τα δεδομένα σου.",
+  // vérification des traductions (décembre 2026)
+  "Gouloù-deiz · το σύστημα του ιστότοπου και οι ενημερώσεις του.",
 ];

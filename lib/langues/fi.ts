@@ -208,4 +208,6 @@ export const FI: string[] = [
   "Päivitetty viimeksi: #. marraskuuta #.",
   // vérification des traductions (décembre 2026)
   "Kuka julkaisee sivuston, kuka sitä ylläpitää ja mitä se tekee tiedoillesi.",
+  // vérification des traductions (décembre 2026)
+  "Gouloù-deiz · sivuston järjestelmä ja sen päivitykset.",
 ];

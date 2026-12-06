@@ -217,3 +217,6 @@
 .p2-texte .p2-paren { color: #ff4a4a; }
 /* l'œil, plus large que haut : on lui donne plus de place que le cheval */
 html .ptac .p2-sys-logo svg.logo-profil { width: 150px !important; height: auto !important; }
+/* le profil dans l'en-tête des paramètres : trait fin (l'ancien logo voulait un trait de 40), en entier */
+.ptac-logo .logo-profil { width: auto !important; height: 30px !important; flex: none; overflow: visible; }
+.ptac-logo .logo-profil g { stroke-width: 3 !important; }

@@ -208,4 +208,6 @@ export const GA: string[] = [
   "Nuashonrú deireanach: # Samhain #.",
   // vérification des traductions (décembre 2026)
   "Cé a fhoilsíonn an suíomh seo, cé a óstálann é, agus cad a dhéanann sé le do shonraí.",
+  // vérification des traductions (décembre 2026)
+  "Gouloù-deiz · córas an tsuímh agus a nuashonruithe.",
 ];

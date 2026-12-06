@@ -208,4 +208,6 @@ export const LA: string[] = [
   "Novissime renovatum: # Novembris #.",
   // vérification des traductions (décembre 2026)
   "Quis hunc situm edat, quis hospitetur, et quid de datis tuis faciat.",
+  // vérification des traductions (décembre 2026)
+  "Gouloù-deiz · systema situs et eius renovationes.",
 ];

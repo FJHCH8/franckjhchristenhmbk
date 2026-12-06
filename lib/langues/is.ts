@@ -208,4 +208,6 @@ export const IS: string[] = [
   "Síðast uppfært: #. nóvember #.",
   // vérification des traductions (décembre 2026)
   "Hver gefur síðuna út, hver hýsir hana og hvað hún gerir við gögnin þín.",
+  // vérification des traductions (décembre 2026)
+  "Gouloù-deiz · kerfi síðunnar og uppfærslur þess.",
 ];

@@ -365,3 +365,6 @@ html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-profil) .p2-trace { posi
   html.c34-actif .ptac.disque .ptac-titre { display: flex; align-items: baseline; justify-content: center; gap: 16px; text-align: center; margin-inline: auto; }
   html.c34-actif .ptac.disque .ptac-titre h2 { margin: 0; font-size: clamp(34px, 4.2vw, 52px); }
 }
+/* la couverture de la version tient entière sur une page du panneau (jamais coupée entre deux pages) */
+html.c34-actif .ptac .p2-sys-image { break-inside: avoid; width: min(100%, 340px, (100svh - 412px) * .75); max-width: none; margin-inline: auto; }
+html.c34-actif .ptac .p2-sys-image { container-type: inline-size; } html.c34-actif .ptac .p2-sys-image figcaption span { white-space: nowrap; font-size: min(26px, 12cqw); }

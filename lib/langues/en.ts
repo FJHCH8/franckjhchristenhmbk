@@ -208,4 +208,6 @@ export const EN: string[] = [
   "Last updated: November #, #.",
   // vérification des traductions (décembre 2026)
   "Who publishes this site, who hosts it, and what it does with your data.",
+  // vérification des traductions (décembre 2026)
+  "Gouloù-deiz · the site’s system and its updates.",
 ];

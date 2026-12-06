@@ -208,4 +208,6 @@ export const NO: string[] = [
   "Sist oppdatert: #. november #.",
   // vérification des traductions (décembre 2026)
   "Hvem som utgir nettstedet, hvem som drifter det, og hva det gjør med dataene dine.",
+  // vérification des traductions (décembre 2026)
+  "Gouloù-deiz · nettstedets system og oppdateringene.",
 ];

@@ -26,7 +26,7 @@ const RUBRIQUES: { id: Choix; nom: string; icone: NomIcone; ph?: NomPh; aide: st
   { id: "langue", nom: "langue", icone: "language", ph: "translate", aide: "CHOISIS LA LANGUE DU SITE." },
   { id: "contact", nom: "contact", icone: "mail", ph: "scroll", aide: "DEUX CHEMINS MÈNENT JUSQU’À FRANCK." },
   { id: "apropos", nom: "à propos", icone: "info", ph: "info", aide: "CE QU’EST CE SITE, ET COMMENT IL ÉVOLUE." },
-  { id: "systeme", nom: "système", icone: "phone_iphone", aide: "ODYSSÉE · LE SYSTÈME DU SITE ET SES MISES À JOUR." },
+  { id: "systeme", nom: "système", icone: "phone_iphone", aide: "GOULOÙ-DEIZ · LE SYSTÈME DU SITE ET SES MISES À JOUR." },
   { id: "edition", nom: "édition", icone: "edit", aide: "RÉSERVÉ À FRANCK · CODE À 6 CHIFFRES." },
   { id: "oeuf", nom: "easter egg", icone: "egg_alt", aide: "ÉCRIS EN TAVISSIV, LIS EN AAKA." },
   { id: "mentions", nom: "mentions légales", icone: "verified", aide: "QUI ÉDITE CE SITE, QUI L’HÉBERGE, ET CE QU’IL FAIT DE TES DONNÉES." },
@@ -57,7 +57,7 @@ const LANGUES_DISQUE: { id: LocaleName; nom: string }[] = [
 
 /** La fiche du système. Pour une nouvelle version, on l'ajoute en tête de liste. */
 const SYSTEME = {
-  nom: "Odyssée",
+  nom: "Gouloù-deiz",
   versions: [
     { numero: "0.3.1226", nom: "Gouloù-deiz", date: "6 décembre 2026", image: "/versions/goulou-deiz.webp" },
     { numero: "0.2", date: "24 novembre 2026" },
@@ -453,12 +453,12 @@ function PanneauSysteme() {
       </div>
       <div className="p2-sys-v">
         <T>version</T> {actuelle.numero}
-        {"nom" in actuelle ? ` · ${actuelle.nom}` : ""} · FJHC
+        {"nom" in actuelle && actuelle.nom !== SYSTEME.nom ? ` · ${actuelle.nom}` : ""} · FJHC
       </div>
       {"image" in actuelle ? (
         <figure className="p2-sys-image">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={actuelle.image} alt="" loading="lazy" />
+          <img src={actuelle.image} alt="" />
           <figcaption>
             <LogoFjhc className="p2-sys-image-logo" />
             <span>{actuelle.nom}</span>
@@ -896,7 +896,7 @@ export function Parametres() {
               ) : null}
               <header className="ptac-haut">
                 <span className="ptac-logo">
-                  <LogoOdyssee /> ODYSSÉE
+                  <LogoOdyssee /> GOULOÙ-DEIZ
                 </span>
                 <span className="cache-mobile">{SYSTEME.nom.toUpperCase()} {SYSTEME.versions[0]!.numero}</span>
                 <span className="cache-mobile">CONNEXION ÉTABLIE</span>
