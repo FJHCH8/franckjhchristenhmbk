@@ -1198,7 +1198,7 @@ html.c34-actif .c34 .c-sh .c-sh-nom:active .c-sh-logo.logo { transform: rotate(-
 @media (min-width: 480px) { .c34 .c-page:has(.c-cad) { padding-bottom: 210px; } }
 @media (prefers-reduced-motion: reduce) { .c-cad *, .c-cad { transition: none !important; animation: none !important; } }
 
-/* ============ Icônes 3D en verre : elles tournent lentement sur elles-mêmes ============ */
+/* ============ Icônes 3D au trait (constellation, comme le logo) : elles tournent lentement sur elles-mêmes ============ */
 .ic3d { display: none; }
 /* une grille de 11 × 11 images (121 vues sur un tour complet) : les colonnes défilent vite, les lignes lentement.
    Une grille plutôt qu'une longue bande : Safari sur iPhone n'anime pas bien les images très larges. */
@@ -1226,20 +1226,19 @@ html.c34-actif :is(button, a):hover > .ic3d { --tour: 3.3s; }
 
 /* en-tête : paramètres (cerveau), recherche (loupe), menu (plus) */
 html.c34-actif .c-sh-param .param-ouvrir > svg { display: none !important; }
-html.c34-actif .c-sh-param .param-ouvrir .ic3d { --ic3d: 46px; }
-html.c34-actif .c-rech-loupe .ic3d { --ic3d: 46px; opacity: calc(1 - clamp(0, calc(var(--p, 0) * 4), 1)); scale: calc(1 - var(--p, 0) * .3); }
+html.c34-actif .c-sh-param .param-ouvrir .ic3d { --ic3d: 36px; }
+html.c34-actif .c-rech-loupe .ic3d { --ic3d: 36px; opacity: calc(1 - clamp(0, calc(var(--p, 0) * 4), 1)); scale: calc(1 - var(--p, 0) * .3); }
 html.c34-actif .c-rech .c-loupe { opacity: clamp(0, calc(var(--p, 0) * 4), 1); }
 html.c34-actif .c-burger > span:not(.ic3d) { display: none; }
 html.c34-actif .c-burger { width: 44px !important; }
-html.c34-actif .c-burger .ic3d { --ic3d: 46px; transition: rotate .7s var(--ressort, ease), scale .5s var(--ressort, ease); }
+html.c34-actif .c-burger .ic3d { --ic3d: 36px; transition: rotate .7s var(--ressort, ease), scale .5s var(--ressort, ease); }
 /* menu ouvert : le plus se couche de 45° et devient une croix */
 html.c34-actif .c-burger.ouvert .ic3d { rotate: 45deg; scale: .92; animation: none; background-position: 0 0; }
 
 /* Paramètres : langue (globe), contact (parchemin), à propos (i) */
 html.c34-actif .ptac .p2-tuile:has(.ic3d) > svg, html.c34-actif .ptac .p2-vedette span:has(.ic3d) > svg { display: none; }
-html.c34-actif .ptac .p2-tuile .ic3d { --ic3d: 40px; margin: -9px; }
-html.c34-actif .ptac .p2-vedette span .ic3d { --ic3d: 110px; }
-html.c34-actif .ptac .p2-vedette span:has(.ic3d) { border-color: transparent !important; background: none !important; box-shadow: none !important; }
+html.c34-actif .ptac .p2-tuile .ic3d { --ic3d: 30px; margin: -4px; }
+html.c34-actif .ptac .p2-vedette span .ic3d { --ic3d: 62px; }
 html.c34-actif .ptac .p2-vedette span:has(.ic3d)::before, html.c34-actif .ptac .p2-vedette span:has(.ic3d)::after { display: none; }
 /* l'icône 3D dans la vedette ne prend pas le style du cercle qui l'entoure */
 html.c34-actif .ptac .p2-vedette span.ic3d { width: var(--ic3d) !important; height: var(--ic3d) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;

@@ -29,7 +29,7 @@ const RUBRIQUES: { id: Choix; nom: string; icone: NomIcone; aide: string }[] = [
   { id: "mentions", nom: "mentions légales", icone: "verified", aide: "QUI ÉDITE CE SITE, QUI L’HÉBERGE, ET CE QU’IL FAIT DE TES DONNÉES." },
 ];
 const CHOIX = RUBRIQUES.map((r) => r.id);
-/** Icônes 3D en verre de la nouvelle interface (langue, contact, à propos). */
+/** Icônes 3D au trait de la nouvelle interface (langue, contact, à propos). */
 const EN_3D: Partial<Record<Choix, Nom3D>> = { langue: "globe", contact: "parchemin", apropos: "info" };
 
 /** La fiche du système. Pour une nouvelle version, on l'ajoute en tête de liste. */

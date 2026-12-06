@@ -1,5 +1,5 @@
 /**
- * Icônes 3D en verre (cerveau, loupe, plus, parchemin, info, globe) : une bande de 121 images
+ * Icônes 3D au trait, façon constellation comme le logo (cerveau, loupe, plus, parchemin, info, globe) : une bande de 121 images
  * qui fait tourner l'objet sur lui-même. Affichées seulement sur la nouvelle interface (html.c34-actif).
  */
 export type Nom3D = "cerveau" | "loupe" | "plus" | "parchemin" | "info" | "globe";
