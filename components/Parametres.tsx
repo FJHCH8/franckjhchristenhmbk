@@ -15,6 +15,7 @@ import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale"
 import { Icone, cheminsPixel, type NomIcone, type NomPh } from "@/components/Icone";
 import { ParametresDisque } from "@/components/c34/ParametresDisque";
 import { LogoOdyssee } from "@/components/LogoOdyssee";
+import { LogoFjhc } from "@/components/LogoFjhc";
 import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
 import { clic } from "@/lib/sons";
@@ -58,6 +59,7 @@ const LANGUES_DISQUE: { id: LocaleName; nom: string }[] = [
 const SYSTEME = {
   nom: "Odyssée",
   versions: [
+    { numero: "0.3.1226", nom: "Gouloù-deiz", date: "6 décembre 2026", image: "/versions/goulou-deiz.webp" },
     { numero: "0.2", date: "24 novembre 2026" },
     { numero: "0.1", date: "23 novembre 2026" },
     { numero: "0.0", date: "9 novembre 2026" },
@@ -412,8 +414,19 @@ function PanneauSysteme() {
         <Decode texte={SYSTEME.nom.toUpperCase()} delai={200} duree={700} />
       </div>
       <div className="p2-sys-v">
-        <T>version</T> {actuelle.numero} · FJHC
+        <T>version</T> {actuelle.numero}
+        {"nom" in actuelle ? ` · ${actuelle.nom}` : ""} · FJHC
       </div>
+      {"image" in actuelle ? (
+        <figure className="p2-sys-image">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={actuelle.image} alt="" loading="lazy" />
+          <figcaption>
+            <LogoFjhc className="p2-sys-image-logo" />
+            <span>{actuelle.nom}</span>
+          </figcaption>
+        </figure>
+      ) : null}
       <Segments p={trace / TRAITS_CHEVAL} />
       <small className="p2-h">
         {"// "}
@@ -423,7 +436,7 @@ function PanneauSysteme() {
         <Tq key={v.numero} i={k + 2}>
           <div className={`p2-ver${k === 0 ? " act" : ""}`}>
             <b>{v.numero}</b>
-            <span>{v.date}</span>
+            <span>{"nom" in v ? `${v.nom} · ` : ""}{v.date}</span>
             <em>{k === 0 ? <T>actuelle</T> : null}</em>
           </div>
         </Tq>

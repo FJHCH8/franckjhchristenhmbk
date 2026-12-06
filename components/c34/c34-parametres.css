@@ -350,3 +350,9 @@ html.c34-actif .ptac.ptac:not(.ferme) :is(.ptac-haut, .ptac-bas, .ptac-titre sma
 .p2-fin-teo { display: flex; justify-content: center; padding: 28px 0 8px; }
 .p2-fin-teo .teodor { width: 84px; }
 .p2-fin-teo .teodor-halo { display: none; }
+
+/* la couverture de la version (Gouloù-deiz) : le tableau, le monogramme et le nom posés en bas */
+.p2-sys-image { position: relative; margin: 6px 0 16px; aspect-ratio: 3 / 4; max-width: 340px; overflow: hidden; background: #111; }
+.p2-sys-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.p2-sys-image figcaption { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 40px 16px 14px; background: linear-gradient(transparent, rgba(0,0,0,.75)); color: #fff; font: 400 26px/1 "VT323", "FJHC Unifont", var(--ecritures), monospace; letter-spacing: .02em; }
+.p2-sys-image-logo { height: 28px; width: auto; flex: none; }
