@@ -1897,16 +1897,7 @@ html.c34-actif .c34:has(.c-menu:not(.ferme)) .c-main { transition-delay: .05s; }
 /* Tout tient sur un seul écran (sauf Qui suis-je) : Bienvenue,            */
 /* la Constellation, Projets, et le menu. On retire les espaces inutiles. */
 /* ====================================================================== */
-/* --- Bienvenue : la photo prend la place qui reste, le texte et les écoutes dessous --- */
-html.c34-actif .c34 .c-bv-ecran { display: flex; flex-direction: column; height: 100svh; min-height: 100svh; }
-html.c34-actif .c34 .c-bv-ecran .c-bv-hero { flex: 1 1 0; height: auto; min-height: 120px; }
-html.c34-actif .c34 .c-bv-ecran .c-bv-hero .x-hero-fond img { object-position: 50% 22%; }
-html.c34-actif .c34 .c-bv-ecran .c-bv-hero-t { padding-bottom: 6px; }
-html.c34-actif .c34 .c-bv-ecran .c-bv-titre { font-size: clamp(42px, min(13vw, 8svh), 96px); }
-html.c34-actif .c34 .c-bv-ecran .c-bv-descendre, html.c34-actif .c34 .c-bv-ecran .c-bv-rail { display: none; }
-html.c34-actif .c34 .c-bv-ecran .c-bv-corps { flex: none; width: 100%; padding: 10px var(--gout) calc(env(safe-area-inset-bottom) + 12px); }
-html.c34-actif .c34 .c-bv-ecran .c-bv-partie { padding-bottom: 12px; opacity: 1 !important; filter: none !important; }
-html.c34-actif .c34 .c-bv-ecran .c-bv-partie:last-child { padding-bottom: 0; }
+/* --- Bienvenue défile (photo plein écran, puis les parties) ; titres de partie façon mentions --- */
 /* les titres de partie : numéro dans un carré blanc, nom espacé, filet */
 html.c34-actif .c34 .c-bv-ecran .c-bv-h { gap: 12px; margin-bottom: 8px; }
 html.c34-actif .c34 .c-bv-ecran .c-bv-h b { order: -1; display: grid; place-items: center; min-width: 26px; padding: 0 3px; height: 26px; background: #f4f5f9; color: #000; font: 400 20px/1 var(--c34-titre); }
@@ -1914,15 +1905,14 @@ html.c34-actif .c34 .c-bv-ecran .c-bv-nom { height: auto; padding: 0; border: 0 
   font: 500 11px var(--c34-sous) !important; letter-spacing: .14em !important; text-transform: uppercase; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.c34-actif .c34 .c-bv-ecran .c-bv-nom .c-nuages { display: none; }
 html.c34-actif .c34 .c-bv-ecran .c-bv-trait { height: 1.5px; background: rgba(255,255,255,.16) !important; }
-html.c34-actif .c34 .c-bv-ecran .c-bv-texte p { margin: 0 0 4px; font-size: clamp(12.5px, 1.9svh, 15px); line-height: 1.42; }
 html.c34-actif .c34 .c-bv-ecran .c-bv-ecoutes { gap: 6px; padding-left: 0; }
 /* --- la Constellation : la carte prend la hauteur qui reste --- */
 html.c34-actif .c34 .c-accueil { display: flex; flex-direction: column; height: 100svh; }
 html.c34-actif .c34 .c-accueil .c-ciel-carte { flex: 1 1 0; height: auto !important; min-height: 220px; margin-top: 14px; margin-bottom: calc(env(safe-area-inset-bottom) + 14px); }
 /* --- ces écrans n'ont ni pied de page, ni défilement, ni flou de bords --- */
-html.c34-actif .c34 .c-main:has(.c-bv-ecran, .c-accueil) { padding-bottom: 0 !important; min-height: 0 !important; }
-html.c34-actif .c34 .c-main:has(.c-bv-ecran, .c-accueil) > .c-pied { display: none !important; }
-.c34:has(.c-proj-ecran, .c-bv-ecran, .c-accueil) .c-bord { display: none; }
+html.c34-actif .c34 .c-main:has(.c-accueil) { padding-bottom: 0 !important; min-height: 0 !important; }
+html.c34-actif .c34 .c-main:has(.c-accueil) > .c-pied { display: none !important; }
+.c34:has(.c-proj-ecran, .c-accueil) .c-bord { display: none; }
 /* --- le menu : tout sur un écran (la liste des morceaux se parcourt avec précédente / suivante) --- */
 html.c34-actif .c34 .c-menu-liste { padding: 6px 0 0; }
 html.c34-actif .c34 .c-menu-liste > * { height: clamp(44px, 6.6svh, 60px); }
@@ -1997,3 +1987,13 @@ html.c34-actif .c34:has(.c-menu:not(.ferme)) .c-main,
 html.c34-actif.param-ouvert:not(:has(.ptac.ferme)) .c34 .c-main { filter: none; opacity: 1; scale: none; }
 /* la radio dans le menu : le lecteur du site */
 .c34 .c-radio-poste, html.c34-actif .c34 .c-menu .c-radio-poste { display: block; padding: 0; border: 0; background: none; animation: none; }
+
+/* ====================================================================== */
+/* Le dossier des Projets : en-tête opaque, barre « Fermer » à elle,      */
+/* contenu visible tout de suite, fond calme sans bande grise.           */
+/* ====================================================================== */
+html.c34-actif .c34:has(.c-dos) .c-sh { background: #000 !important; }
+html.c34-actif .c34 .c-dos::before { opacity: .55; filter: grayscale(.6) brightness(.16); }
+html.c34-actif .c34 .c-dos-barre { position: sticky; top: 0; z-index: 5; justify-content: flex-start; padding: 8px var(--gout); background: #000; border-bottom: 1.5px solid rgba(255,255,255,.16); }
+html.c34-actif .c34 .c-dos-corps { padding-top: 14px; }
+html.c34-actif .c34 .c-dos .c-medias img + img { display: none; }

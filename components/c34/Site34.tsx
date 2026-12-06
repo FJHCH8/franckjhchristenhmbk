@@ -1022,7 +1022,6 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
         onLoadedMetadata={(x) => setDuree(x.currentTarget.duration)}
       />
       <Lecteur
-        compact
         titre={t(e.titre).replace(/^L’/, "")}
         joue={lit}
         t={pos}
@@ -1853,7 +1852,7 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
           ) : null}
           {e.medias?.length ? (
             <div className="c-medias">
-              {e.medias.slice(0, 4).map((m) =>
+              {[...e.medias.filter((m) => m.kind === "photo").slice(0, 1), ...e.medias.filter((m) => m.kind !== "photo").slice(0, 3)].map((m) =>
                 m.kind === "photo" ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img key={m.id} src={`/api/media/${m.id}`} alt="" />
