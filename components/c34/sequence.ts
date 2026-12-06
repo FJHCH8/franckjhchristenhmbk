@@ -30,7 +30,12 @@ export function useSequence(racine: RefObject<HTMLElement | null>, cle: unknown)
   useEffect(() => {
     const root = racine.current;
     if (!root) return;
-    const els = [...root.querySelectorAll<HTMLElement>("[data-pas]")];
+    // un bloc qui a sa propre séquence (data-seq, ex. un dossier ouvert) se joue tout seul
+    const a_moi = (e: HTMLElement) => {
+      const proche = e.closest("[data-seq]");
+      return !proche || proche === root;
+    };
+    const els = [...root.querySelectorAll<HTMLElement>("[data-pas]")].filter(a_moi);
     els.forEach((e) => e.classList.remove("pas-on"));
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       els.forEach((e) => e.classList.add("pas-on"));
@@ -43,6 +48,7 @@ export function useSequence(racine: RefObject<HTMLElement | null>, cle: unknown)
     }
     const pas = [...groupes.entries()].sort((a, b) => a[0] - b[0]).map(([, g]) => g);
     let fini = false;
+    let veille: MutationObserver | null = null;
     void (async () => {
       // l'intro du site joue d'abord : la page attend qu'elle soit finie
       while (document.documentElement.classList.contains("intro-joue") && !fini) await attendre(80);
@@ -55,9 +61,16 @@ export function useSequence(racine: RefObject<HTMLElement | null>, cle: unknown)
         const d = duree(g);
         await attendre(Math.min(2400, Math.max(120, d * 0.8)));
       }
+      if (fini) return;
+      // ce qui apparaît plus tard (un détail qu'on change, une liste qui arrive) joue son entrée tout de suite
+      veille = new MutationObserver(() => {
+        root.querySelectorAll<HTMLElement>("[data-pas]:not(.pas-on)").forEach((e) => a_moi(e) && e.classList.add("pas-on"));
+      });
+      veille.observe(root, { childList: true, subtree: true });
     })();
     return () => {
       fini = true;
+      veille?.disconnect();
       // si on quitte avant la fin, tout ce qui reste s'affiche (rien ne doit rester caché)
       els.forEach((e) => e.classList.add("pas-on"));
     };

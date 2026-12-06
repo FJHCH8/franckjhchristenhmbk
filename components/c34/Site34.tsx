@@ -18,6 +18,7 @@ import { PAGES_PLUS, type Resultat, type RubriquePlus, type VuePlus } from "@/co
 import { EVENEMENTS } from "@/lib/paris";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { useSequence } from "@/components/c34/sequence";
+import { Defile } from "@/components/c34/Defile";
 import { QuiStyle } from "@/components/c34/QuiStyles";
 import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
 import { ENVELOPPES } from "@/lib/enveloppes";
@@ -437,6 +438,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
 
   return (
     <div ref={racine} className={`c34 st-moderne ${geist.variable} ${geistMono.variable} ${sansModerne.variable} ${policeTitre.variable} ${policeTexte.variable} ${policeSous.variable}`}>
+      <Defile cle={vue} />
       <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : ""}`}>
         <button type="button" className="c-sh-nom" onClick={() => aller("accueil")} aria-label="Franck J.H. Christen">
           <Logo className="c-sh-logo" anime key={vue} />
@@ -1670,6 +1672,8 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
       const e = v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2;
       el.style.setProperty("--e", e.toFixed(4));
       el.dataset.ouvert = v > 0.5 ? "1" : "0";
+      // les dossiers entrent une fois, quand la scène commence à s'ouvrir
+      if (v > 0.28 || calme) el.dataset.vu = "1";
       if (v !== cible) raf = requestAnimationFrame(pas);
     };
     const f = () => {
@@ -1699,7 +1703,7 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
     <section className="c-page c-proj">
       <div className="c-scene" ref={scene} style={{ "--e": 0 } as CSSProperties}>
         <div className="c-scene-in">
-          <div className="c-proj-img" aria-hidden="true">
+          <div className="c-proj-img" aria-hidden="true" data-pas="0.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/explorer/autoromantisme.webp" alt="" />
           </div>
@@ -1843,6 +1847,8 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
   const [cible, setCible] = useState<HTMLElement | null>(null);
   const [part, setPart] = useState(false);
   useEffect(() => setCible(document.querySelector<HTMLElement>(".c34")), []);
+  // le contenu entre pas à pas, une fois la tuile agrandie
+  useSequence(el, `${r}-${cible ? 1 : 0}`);
   const coupe = () => {
     const d = el.current;
     const s = document.querySelector<HTMLElement>(`.c-pt[data-r="${r}"]`);
@@ -1882,7 +1888,7 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
   });
   if (!cible) return null;
   return createPortal(
-    <div ref={el} className={`c-dos c-pt-${r}${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={tr(r === "citations" ? "Citations" : r === "projets" ? "Projets" : "Événements")} data-lenis-prevent="">
+    <div ref={el} data-seq="" className={`c-dos c-pt-${r}${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={tr(r === "citations" ? "Citations" : r === "projets" ? "Projets" : "Événements")} data-lenis-prevent="">
       <div className="c-dos-barre">
         <button type="button" className="c-dos-retour" onClick={sortir}>
           <Icone nom="expand_more" />
@@ -1933,9 +1939,9 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
   const e = elements[actif];
   return (
     <div className="c-int-page">
-      <small className="c-lab">{`${deux(elements.length)} — ${tr(rubrique === "citations" ? "Interceptions" : rubrique === "projets" ? "Missions" : "Opérations")}`}</small>
-      <h2 className="c-int-titre">
-        {tr(titre)}
+      <Surtitre texte={`${deux(elements.length)} — ${tr(rubrique === "citations" ? "Interceptions" : rubrique === "projets" ? "Missions" : "Opérations")}`} />
+      <h2 className="c-int-titre" data-pas="2">
+        <Tape texte={tr(titre)} />
       </h2>
       <div className="c-int-liste">
         {elements.length === 0 ? <p className="c-rien">{tr("Aucun élément pour l’instant.")}</p> : null}
@@ -1944,6 +1950,7 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
             key={x.id}
             type="button"
             className={`c-l${actif === k ? " sel" : ""}${ouvert !== null && ouvert !== k ? " estompe" : ""}`}
+            data-pas="4"
             style={{ "--k": k } as CSSProperties}
             onMouseEnter={() => ouvert === null && setSel(k)}
             onClick={(ev) => {
@@ -1962,7 +1969,7 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
         ))}
       </div>
       {e ? (
-        <div className="c-detail" key={`${e.id}-${ouvert === null ? "a" : "o"}`}>
+        <div className="c-detail" data-pas="3" key={`${e.id}-${ouvert === null ? "a" : "o"}`}>
                     <small className="c-lab">{`${deux(actif + 1)} — ${tr(titre)}`}</small>
           {rubrique === "citations" ? (
             <blockquote className="c-cit">« {e.texte} »</blockquote>

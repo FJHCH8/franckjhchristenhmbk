@@ -1505,3 +1505,74 @@ html.c34-actif .c34 .c-bv-rond { display: none !important; }
 html.c34-actif .c34 .c-bv-descendre { width: 54px; height: 54px; margin: 22px 0 0; border: 1.5px solid var(--seg-trait) !important; background: var(--seg-fond) !important; box-shadow: none !important; }
 html.c34-actif .c34 .c-bv-descendre svg { width: 24px; height: 24px; }
 .c-bv-hero::after { display: none !important; }
+
+/* ============ Les liens : bleu royal partout ============ */
+html.c34-actif { --lien: #4169e1; --lien-clair: #6d8cf0; }
+html.c34-actif a, html.c34-actif .c34 .c-lien { color: var(--lien) !important; }
+html.c34-actif .c34 .c-sec-bt { border-color: var(--lien) !important; }
+html.c34-actif .c34 .c-sec-bt:is(:hover, :active) { background: var(--lien) !important; border-color: var(--lien) !important; color: #fff !important; }
+html.c34-actif .c34 .c-fichier { border-color: rgba(65,105,225,.6) !important; }
+html.c34-actif a:focus-visible { outline: 1.5px solid var(--lien-clair); outline-offset: 3px; }
+
+/* ============ La barre de défilement ============ */
+html.c34-actif, html.c34-actif body { scrollbar-width: none; }
+html.c34-actif::-webkit-scrollbar, html.c34-actif body::-webkit-scrollbar { display: none; }
+/* les zones qui défilent dedans (dossier, menu, recherche, paramètres) : un trait fin, un curseur carré */
+html.c34-actif :is(.c-dos, .c-menu, .c-rech-fond, .c-rech-res, .c-pt-dedans, .c-transcription) { scrollbar-width: thin; scrollbar-color: #f4f5f9 transparent; }
+html.c34-actif :is(.c-dos, .c-menu, .c-rech-fond, .c-rech-res, .c-pt-dedans, .c-transcription)::-webkit-scrollbar { width: 4px; }
+html.c34-actif :is(.c-dos, .c-menu, .c-rech-fond, .c-rech-res, .c-pt-dedans, .c-transcription)::-webkit-scrollbar-thumb { background: #f4f5f9; border-radius: 0; }
+html.c34-actif :is(.c-dos, .c-menu, .c-rech-fond, .c-rech-res, .c-pt-dedans, .c-transcription)::-webkit-scrollbar-track { background: transparent; }
+
+.c-defile { position: fixed; z-index: 44; right: 0; top: calc(var(--haut, 64px) + 10px); bottom: calc(env(safe-area-inset-bottom) + 14px); width: 22px; touch-action: none; cursor: grab;
+  opacity: 0; transition: opacity .45s var(--doux, ease); }
+.c-defile.on { opacity: 1; transition-duration: .15s; }
+.c-defile.tient { cursor: grabbing; }
+/* le rail : un trait fin, gradué tous les dixièmes comme une règle */
+.c-defile::before { content: ""; position: absolute; right: 6px; top: 0; bottom: 0; width: 1.5px; background: rgba(255,255,255,.16); }
+.c-defile::after { content: ""; position: absolute; right: 4px; top: 0; bottom: 0; width: 5.5px;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,.28) 0 1.5px, transparent 1.5px 10%); }
+/* le curseur : un bloc blanc, carré, qui glisse sans rebond */
+.c-defile-pouce { position: absolute; right: 4px; width: 5.5px; height: calc(var(--t) * 100%); min-height: 28px; top: calc(var(--p) * (100% - max(28px, var(--t) * 100%))); background: #f4f5f9; }
+.c-defile.tient .c-defile-pouce { right: 3px; width: 7.5px; }
+/* l'étiquette : l'endroit où l'on est, en %, dans un petit carré blanc comme les numéros des mentions légales */
+.c-defile-pouce b { position: absolute; right: 14px; top: 50%; translate: 0 -50%; display: grid; place-items: center; min-width: 30px; height: 22px; padding: 0 4px;
+  border: 1.5px solid rgba(255,255,255,.5); background: rgba(110,110,110,.42); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font: 400 18px/1 var(--c34-titre, monospace); color: #f4f5f9; font-variant-numeric: tabular-nums; pointer-events: none;
+  opacity: 0; transform: translateX(6px); transition: opacity .25s var(--doux, ease), transform .25s var(--doux, ease); }
+.c-defile.on .c-defile-pouce b { opacity: 1; transform: none; }
+.c-defile.tient .c-defile-pouce b { background: #f4f5f9; border-color: #f4f5f9; color: #000; }
+@media (prefers-reduced-motion: reduce) { .c-defile, .c-defile-pouce b { transition: none; } }
+
+/* ============ Projets : chaque élément entre après le précédent ============ */
+/* 0.5 — l'image se découvre de haut en bas, puis s'éclaire */
+html.c34-actif .c34 .c-proj-img.pas-on { animation: p-image .7s var(--doux) both !important; }
+@keyframes p-image { from { clip-path: inset(0 0 100% 0); filter: brightness(.2); } 70% { filter: brightness(.6); } to { clip-path: inset(0 0 0 0); filter: none; } }
+/* les dossiers : cachés tant que la scène ne s'ouvre pas, puis l'un après l'autre */
+html.c34-actif .c34 .c-scene:not([data-vu]) .c-pt { opacity: 0; }
+html.c34-actif .c34 .c-scene[data-vu] .c-pt { animation: p-tuile .5s var(--doux) calc(var(--k, 0) * 160ms) both !important; }
+@keyframes p-tuile { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+html.c34-actif .c34 .c-scene[data-vu] .c-pt::before { animation: p-tuile-fond .9s var(--doux) calc(var(--k, 0) * 160ms) both; }
+@keyframes p-tuile-fond { from { opacity: 0; transform: scale(1.12); } }
+html.c34-actif .c34 .c-scene[data-vu] .c-pt :is(small) { animation: p-tape-l .4s steps(12) calc(.3s + var(--k, 0) * 160ms) both; }
+html.c34-actif .c34 .c-scene[data-vu] .c-pt .c-pt-n { animation: p-plaque .45s var(--doux) calc(.45s + var(--k, 0) * 160ms) both; transform-origin: 50% 50%; }
+html.c34-actif .c34 .c-scene[data-vu] .c-pt :is(b, em) { animation: p-tape-l .45s steps(14) calc(.6s + var(--k, 0) * 160ms) both; }
+
+/* ============ Dossier ouvert : barre, surtitre, titre tapé, lignes une à une, détail ============ */
+html.c34-actif .c34 .c-dos .c-dos-corps { animation: none !important; }
+html.c34-actif .c34 .c-dos-retour { animation: p-cadre .35s var(--doux) .3s both; }
+html.c34-actif .c34 .c-dos .c-int-titre { margin-top: 8px; }
+html.c34-actif .c34 .c-dos .c-l.pas-on { animation: p-ligne .38s var(--doux) calc(var(--k, 0) * 90ms) both !important; }
+@keyframes p-ligne { from { clip-path: inset(0 100% 0 0); opacity: .4; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+html.c34-actif .c34 .c-dos .c-detail.pas-on { animation: p-deplie .45s var(--doux) both !important; }
+html.c34-actif .c34 .c-dos .c-detail.pas-on > * { animation: x-fondu .3s ease calc(.25s + var(--i, 0) * 80ms) both !important; }
+html.c34-actif .c34 .c-dos .c-detail.pas-on > :nth-child(2) { --i: 1; }
+html.c34-actif .c34 .c-dos .c-detail.pas-on > :nth-child(3) { --i: 2; }
+html.c34-actif .c34 .c-dos .c-detail.pas-on > :nth-child(n + 4) { --i: 3; }
+@media (prefers-reduced-motion: reduce) {
+  html.c34-actif .c34 .c-scene .c-pt, html.c34-actif .c34 .c-scene .c-pt * { opacity: 1; animation: none !important; }
+}
+/* dossier ouvert : la page derrière se tait (rien ne transparaît sous la barre du haut) ; elle revient pour la fermeture */
+html.c34-actif .c34:has(.c-dos:not(.part)) .c-proj .c-scene-in { visibility: hidden; transition: visibility 0s linear .56s; }
+/* dans le dossier : le détail (en haut) avant la liste (en bas) ; le filet de la liste n'arrive qu'avec ses lignes */
+html.c34-actif .c34 .c-dos .c-int-liste { transition: border-color .3s var(--doux); }
+html.c34-actif .c34 .c-dos .c-int-liste:has(> .c-l:not(.pas-on)) { border-top-color: transparent; }
