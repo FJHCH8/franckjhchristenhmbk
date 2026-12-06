@@ -11,8 +11,7 @@ import { Cascadia_Mono, Cormorant_Garamond, DM_Sans, Inter, VT323 } from "next/f
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, estEtrangere, useLocale, useTraduire } from "@/components/Locale";
-import { LIGNE, RONDS } from "@/components/Logo";
-import { Teodor } from "@/components/teodor/Teodor";
+import { LIGNE, Logo, RONDS } from "@/components/Logo";
 import "@/components/teodor/teodor.css";
 import { Parametres } from "@/components/Parametres";
 import { useSeul, useLecteursNatifs } from "@/lib/seul";
@@ -454,14 +453,14 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       <div className="c-bord bas" aria-hidden="true"><i /><i /><i /><i /></div>
       <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : ""}`}>
         <button type="button" className="c-sh-nom" onClick={() => aller("bienvenue")} aria-label="Franck J.H. Christen">
-          <span className="c-sh-teo" aria-hidden="true">
-            <Teodor humeur="joie" ouverture={false} />
-          </span>
-          <svg className="x-marque x-logo" viewBox="66 66 848 648" role="img" aria-label="FJHC">
+          <span className="x-marque x-logo-boite">
+            <svg className="x-logo" viewBox="66 66 848 648" role="img" aria-label="FJHC">
             <g fill="none" stroke="currentColor" strokeWidth="44" strokeLinecap="round" strokeLinejoin="round">
               <path d="M230 100H100V680H230V100H490V680M360 100V680M620 100V680M100 390H620M360 100L230 245L360 390L490 245M360 100L620 390M230 390L360 680M490 680L620 390M620 390L880 100H750V390L880 680V608" />
             </g>
           </svg>
+          </span>
+          <Logo className="c-sh-logo" anime />
         </button>
         <RadioTemoin />
         <Recherche ouvert={cherche} fermant={rechFerme} ouvrir={() => (setMenu(false), setCherche(true))} fermer={() => fermerRecherche()} index={index} choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))} />
