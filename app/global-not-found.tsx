@@ -1,5 +1,6 @@
 import "@/app/ecritures.css";
 import { Ecritures } from "@/components/Ecritures";
+import { Surligneur } from "@/components/Surligneur";
 import type { Metadata, Viewport } from "next";
 import { Cascadia_Mono, Chakra_Petch, Share_Tech_Mono, VT323 } from "next/font/google";
 import { LocaleProvider } from "@/components/Locale";
@@ -25,6 +26,7 @@ export default function GlobalNotFound() {
     <html lang="de">
       <body className={`${chakra.variable} ${mono.variable} ${pixel.variable} ${cascadia.variable}`}>
         <Ecritures />
+        <Surligneur />
         <Protection />
         <LocaleProvider>
           <Page404 />

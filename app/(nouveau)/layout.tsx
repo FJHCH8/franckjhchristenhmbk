@@ -1,5 +1,6 @@
 import "@/app/ecritures.css";
 import { Ecritures } from "@/components/Ecritures";
+import { Surligneur } from "@/components/Surligneur";
 import type { Metadata, Viewport } from "next";
 import { Chakra_Petch, Noto_Sans, Share_Tech_Mono } from "next/font/google";
 import Script from "next/script";
@@ -54,6 +55,7 @@ export default function DispositionOdyssee({ children }: { children: ReactNode }
     <html lang="fr" suppressHydrationWarning>
       <body className={[titre, metro, mono].map((f) => f.variable).join(" ")}>
         <Ecritures />
+        <Surligneur />
         <Protection />
         <Script id="intro-init" strategy="beforeInteractive">
           {introScript}

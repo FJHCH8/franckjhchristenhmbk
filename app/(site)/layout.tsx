@@ -1,5 +1,6 @@
 import "@/app/ecritures.css";
 import { Ecritures } from "@/components/Ecritures";
+import { Surligneur } from "@/components/Surligneur";
 import type { Metadata, Viewport } from "next";
 import {
   Noto_Sans,
@@ -196,6 +197,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html lang="fr" suppressHydrationWarning>
       <body className={`${polices} ${chrono.variable}`}>
         <Ecritures />
+        <Surligneur />
         <Protection />
         <Script id="theme-init" strategy="beforeInteractive">
           {themeInitScript}
