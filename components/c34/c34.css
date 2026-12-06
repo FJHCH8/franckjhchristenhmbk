@@ -989,6 +989,8 @@ video.c-nuages { width: 100%; height: 100%; object-fit: cover; background: #4d8d
 .c34 .c-sh.cherche .c-sh-nom { flex-grow: 1 !important; opacity: 1 !important; transform: none !important; pointer-events: auto; }
 .c34 .x-marque, .c34 .c-sh .param-ouvrir, .c34 .c-sh .c-burger { transition: opacity .25s ease; }
 .c34 .c-sh.cherche .x-marque { opacity: 0; }
+/* le logo (le monogramme dessiné) à la place des lettres FJHC */
+.c34 .x-logo { display: block; flex: none; height: 32px; width: auto; color: #fff; overflow: visible; }
 .c34 .c-sh.cherche .param-ouvrir, .c34 .c-sh.cherche .c-burger { opacity: 0; pointer-events: none; }
 
 /* ============ Écoute : un mécanisme en trois pièces, poussé par un ressort (--o) ============ */

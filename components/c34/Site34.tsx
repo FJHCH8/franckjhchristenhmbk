@@ -457,7 +457,11 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
           <span className="c-sh-teo" aria-hidden="true">
             <Teodor humeur="joie" ouverture={false} />
           </span>
-          <span className="x-marque">FJHC</span>
+          <svg className="x-marque x-logo" viewBox="66 66 848 648" role="img" aria-label="FJHC">
+            <g fill="none" stroke="currentColor" strokeWidth="44" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M230 100H100V680H230V100H490V680M360 100V680M620 100V680M100 390H620M360 100L230 245L360 390L490 245M360 100L620 390M230 390L360 680M490 680L620 390M620 390L880 100H750V390L880 680V608" />
+            </g>
+          </svg>
         </button>
         <RadioTemoin />
         <Recherche ouvert={cherche} fermant={rechFerme} ouvrir={() => (setMenu(false), setCherche(true))} fermer={() => fermerRecherche()} index={index} choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))} />
