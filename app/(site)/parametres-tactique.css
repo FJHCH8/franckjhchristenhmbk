@@ -202,3 +202,20 @@
 
 .coeurs { gap: 3px; } .coeurs svg { flex: 1 1 0; min-width: 0; max-width: 18px; height: auto; aspect-ratio: 7 / 6; }
 .ptac .p2-vedette { display: none; }
+
+/* le logo : l'œil de Franck. La pupille apparaît quand son tour vient ; le sourcil d'un seul trait ne sert qu'en tout petit. */
+.logo-oeil .oeil-petit { display: none; }
+.logo-oeil .oeil-p { opacity: 0; animation: oeil-pupille .4s ease var(--debut, 0s) forwards; }
+@keyframes oeil-pupille { to { opacity: 1; } }
+.ptac-logo .logo-oeil { width: 30px !important; }
+.ptac-logo .logo-oeil .oeil-f { display: none; }
+.ptac-logo .logo-oeil .oeil-petit { display: inline; }
+.ptac-logo .logo-oeil :is(.oeil-m, .oeil-g, .oeil-petit) { stroke-width: 30px; }
+.ptac-logo .logo-oeil .oeil-p { animation: none; opacity: 1; }
+
+/* mentions légales : liens bleu foncé, adresses mail vertes, parenthèses rouges */
+.p2-texte .p2-lien { color: var(--lien, #4169e1) !important; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.p2-texte .p2-mail { color: #2fd27a !important; text-decoration: none; }
+.p2-texte .p2-paren { color: #ff4a4a; }
+/* l'œil, plus large que haut : on lui donne plus de place que le cheval */
+html .ptac .p2-sys-logo svg.logo-oeil { width: 150px !important; height: auto !important; }

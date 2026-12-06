@@ -14,7 +14,7 @@ import { createPortal } from "react-dom";
 import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
 import { Icone, cheminsPixel, type NomIcone, type NomPh } from "@/components/Icone";
 import { ParametresDisque } from "@/components/c34/ParametresDisque";
-import { LogoOdyssee } from "@/components/LogoOdyssee";
+import { LogoOdyssee, TRAITS_OEIL } from "@/components/LogoOdyssee";
 import { LogoFjhc } from "@/components/LogoFjhc";
 import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
@@ -65,7 +65,7 @@ const SYSTEME = {
     { numero: "0.0", date: "9 novembre 2026" },
   ],
 };
-const TRAITS_CHEVAL = 19;
+const TRAITS_CHEVAL = TRAITS_OEIL;
 const CLE_APPARENCE = "fjch-apparence";
 const CARS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/%&";
 const deux = (n: number) => String(n).padStart(2, "0");
@@ -300,6 +300,42 @@ function PanneauContact() {
   );
 }
 
+/**
+ * Un texte avec ses couleurs : les liens en bleu foncé, les adresses mail en vert,
+ * ce qui est entre parenthèses en rouge (un lien dans des parenthèses reste bleu).
+ */
+const MOTIF_RICHE = /([\w.+-]+@[\w-]+\.[\w.]+\w)|((?:https?:\/\/)?(?:[\w-]+\.)+(?:com|fr|org|net|app|io)(?:\/[^\s)]*)?)|(\([^)]*\))/g;
+function Riche({ texte }: { texte: string }) {
+  const morceaux: ReactNode[] = [];
+  let i = 0;
+  for (const m of texte.matchAll(MOTIF_RICHE)) {
+    const k = m.index ?? 0;
+    if (k > i) morceaux.push(texte.slice(i, k));
+    const [tout, mail, lien, paren] = m;
+    if (mail)
+      morceaux.push(
+        <a key={k} className="p2-mail" href={`mailto:${mail}`}>
+          {mail}
+        </a>,
+      );
+    else if (lien)
+      morceaux.push(
+        <a key={k} className="p2-lien" href={lien.startsWith("http") ? lien : `https://${lien}`} target="_blank" rel="noopener noreferrer">
+          {lien}
+        </a>,
+      );
+    else if (paren)
+      morceaux.push(
+        <span key={k} className="p2-paren">
+          (<Riche texte={paren.slice(1, -1)} />)
+        </span>,
+      );
+    i = k + tout.length;
+  }
+  if (i < texte.length) morceaux.push(texte.slice(i));
+  return <>{morceaux}</>;
+}
+
 /** Teodor signe la fin des mentions légales et de l'easter egg : petit, content, il suit le doigt. */
 function FinTeodor() {
   return (
@@ -311,6 +347,8 @@ function FinTeodor() {
 
 /** Les mentions légales du site (France : LCEN, RGPD). */
 export function PanneauMentions() {
+  const t = useTraduire();
+  const { locale } = useLocale();
   const blocs: [string, string[]][] = [
     ["éditeur", ["Franck J.H. Christen H.M.B.K., personne physique. Site personnel, sans but commercial.", "Directeur de la publication : Franck J.H. Christen.", "Contact : franckjhchristen@gmail.com"]],
     ["hébergeur", ["Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.", "vercel.com"]],
@@ -347,7 +385,7 @@ export function PanneauMentions() {
           </small>
           {lignes.map((l) => (
             <p key={l} className="p2-texte">
-              <T>{l}</T>
+              {locale === "tavissiv" ? <T>{l}</T> : <Riche texte={t(l)} />}
             </p>
           ))}
         </Tq>
@@ -394,7 +432,7 @@ function PanneauSysteme() {
     const debut = performance.now();
     let raf = 0;
     const pas = (n: number) => {
-      const v = Math.min(TRAITS_CHEVAL, Math.ceil(((n - debut) / 3300) * TRAITS_CHEVAL));
+      const v = Math.min(TRAITS_CHEVAL, Math.ceil(((n - debut) / 4800) * TRAITS_CHEVAL));
       setTrace(v);
       if (v < TRAITS_CHEVAL) raf = requestAnimationFrame(pas);
     };

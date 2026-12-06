@@ -4688,3 +4688,13 @@ html body .param-lancer {
 html body .param-lancer svg { width: 1.4rem; height: 1.4rem; fill: currentColor; }
 html body .param-lancer:hover { background: #e8e8e8; }
 html body .param-lancer:active { transform: scale(0.98); }
+
+/* le logo : l'œil de Franck. La pupille apparaît quand son tour vient ; le sourcil d'un seul trait ne sert qu'en tout petit. */
+.logo-oeil .oeil-petit { display: none; }
+.logo-oeil .oeil-p { opacity: 0; animation: oeil-pupille .4s ease var(--debut, 0s) forwards; }
+@keyframes oeil-pupille { to { opacity: 1; } }
+.ptac-logo .logo-oeil { width: 30px !important; }
+.ptac-logo .logo-oeil .oeil-f { display: none; }
+.ptac-logo .logo-oeil .oeil-petit { display: inline; }
+.ptac-logo .logo-oeil :is(.oeil-m, .oeil-g, .oeil-petit) { stroke-width: 30px; }
+.ptac-logo .logo-oeil .oeil-p { animation: none; opacity: 1; }
