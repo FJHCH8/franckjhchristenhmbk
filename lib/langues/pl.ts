@@ -140,4 +140,6 @@ export const PL: string[] = [
   "Tutaj publikuję to, co robię: moje projekty, moje pomysły, moje badania, mój głos.", "Polihistor i autoromantyk — łączę to, co wydaje się rozdzielone.", "Nie spiesz się.", "Tożsamość", "# · Francja", "Profil", "TTHPI · ADHD", "Spojrzenie", "To, na co nikt nie patrzy",
   // 451
   "Aktualności", "Zobacz wszystko", "Wydarzenie", "Trwające wydarzenie",
+  // 455
+  "Szach mat", "Białe zaczynają",
 ];

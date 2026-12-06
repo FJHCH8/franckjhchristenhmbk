@@ -485,25 +485,24 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
               <Icone nom="arrow_forward" />
             </button>
             {[...EVENEMENTS]
-              .filter((ev) => (maintenant ?? EVENEMENTS[1].debut) < ev.fin)
-              .reverse()
-              .map((ev, k) => {
+              .filter((ev) => {
                 const n = maintenant ?? EVENEMENTS[1].debut;
-                return (
-                  <button key={ev.id} type="button" className="x-ev" style={{ "--k": k } as CSSProperties} onClick={() => aller("projets", "evenements")}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={ev.id === "aube" ? "/explorer/autoromantisme.webp" : "/explorer/endurreisen.webp"} alt="" />
-                    <span>
-                      <em className="x-ev-tag">{t(n >= ev.debut ? "Événement en cours" : "Événement")}</em>
-                      <b>{ev.nom}</b>
-                      <small>
-                        {new Date(ev.debut).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })} → {new Date(ev.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}
-                      </small>
-                    </span>
-                    <Icone nom="arrow_forward" />
-                  </button>
-                );
-              })}
+                return n >= ev.debut && n < ev.fin;
+              })
+              .reverse()
+              .map((ev, k) => (
+                <button key={ev.id} type="button" className="x-ev" style={{ "--k": k } as CSSProperties} onClick={() => aller("projets", "evenements")}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={ev.id === "aube" ? "/explorer/autoromantisme.webp" : "/explorer/endurreisen.webp"} alt="" />
+                  <span>
+                    <b>{ev.nom}</b>
+                    <small>
+                      {new Date(ev.debut).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })} → {new Date(ev.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}
+                    </small>
+                  </span>
+                  <Icone nom="arrow_forward" />
+                </button>
+              ))}
           </div>
           <RadioPanneau />
         </div>
@@ -1872,7 +1871,7 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
       : rubrique === "projets"
         ? projets.map((p) => ({ id: p.id, titre: p.titre || p.texte, texte: p.texte, date: p.date, medias: p.medias, coeurs: p.coeurs }))
         : [
-            { id: "endu", titre: "Endurreisen", texte: "Le compte à rebours de l’ouverture des projets.", date: "01.12.2026", image: "/explorer/endurreisen.webp", compte: { cible: OUVERTURE, avant: "Ouverture dans" } },
+            { id: "endu", titre: "Endurreisen", texte: "Le compte à rebours de l’ouverture des projets.", date: "23.07.2026 → 03.12.2026", image: "/explorer/endurreisen.webp", compte: { cible: OUVERTURE, avant: "Ouverture dans" } },
             {
               id: "aube",
               titre: "L’Aube",

@@ -2,7 +2,7 @@
 
 /**
  * Le lecteur audio du site : le même pour tout ce qui se joue (la radio, les écoutes de Bienvenue,
- * les sons des dossiers). Seize allures à comparer ; le choix se fait avec ?lecteur=4 à 19
+ * les sons des dossiers). Dix-sept allures à comparer ; le choix se fait avec ?lecteur=4 à 20
  * (il est gardé dans le navigateur et suivi par tous les lecteurs ouverts).
  *  4. Cassette — une étiquette blanche, deux bobines en pixels qui tournent (la bande passe de l'une à l'autre),
  *                un compteur à volets, des touches de magnétophone.
@@ -20,6 +20,7 @@
  *  16. Radar   — l'aiguille fait un tour pendant le morceau, le son s'affiche en échos derrière elle.
  *  17. Terminal — une ligne de commande : spectre en caractères, barre [████····], curseur qui clignote.
  *  18. Sablier — le sable passe d'en haut à en bas au fil du morceau.
+ *  20. Échecs  — le chrono est une partie qui se joue toute seule, au hasard, et finit par un mat avec le morceau.
  *  19. Carte perforée — une colonne poinçonnée toutes les quelques secondes ; on touche une colonne pour y aller.
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from "react";
@@ -27,12 +28,13 @@ import { Icone } from "@/components/Icone";
 import { useTraduire } from "@/components/Locale";
 import { Volet } from "@/components/c34/Volet";
 import { useSeul } from "@/lib/seul";
+import { enEchec, GLYPHES, nomCase, partie, type Partie } from "@/lib/echecs";
 import "./volet.css";
 import "./lecteur.css";
 
-export type StyleLecteur = 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19;
+export type StyleLecteur = 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20;
 const CLE = "fjhc-lecteur";
-const valide = (n: number): n is StyleLecteur => Number.isInteger(n) && n >= 4 && n <= 19;
+const valide = (n: number): n is StyleLecteur => Number.isInteger(n) && n >= 4 && n <= 20;
 
 /** L'allure choisie : ?lecteur=N dans l'adresse, sinon celle gardée, sinon 4. */
 export function useStyleLecteur(): StyleLecteur {
@@ -1418,8 +1420,101 @@ function Carte(p: ProprietesLecteur) {
   );
 }
 
+/* ---------------- 20. Échecs ---------------- */
+
+/** Le chrono en partie d'échecs : elle se joue toute seule, au hasard, un coup après l'autre au fil du morceau,
+ *  et le mat tombe à la fin. Quand on recommence, les pièces se remettent ; à chaque écoute complète, une nouvelle partie. */
+function Echecs(p: ProprietesLecteur) {
+  const tr = useTraduire();
+  const piste = usePiste(p);
+  const part = p.duree ? Math.min(1, p.t / p.duree) : 0;
+  const [base, setBase] = useState(0);
+  const [manche, setManche] = useState(0);
+  const [jeu, setJeu] = useState<Partie | null>(null);
+  // une partie complète écoutée, puis retour au début : nouvelle partie
+  const [avant, setAvant] = useState(part);
+  if (part !== avant) {
+    if (avant > 0.97 && part < 0.03) setManche((m) => m + 1);
+    setAvant(part);
+  }
+  useEffect(() => {
+    // le hasard de la visite (après le montage, pour que serveur et navigateur affichent la même position de départ)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tiré une seule fois, dans le navigateur
+    setBase(Math.floor(Math.random() * 1e9));
+  }, []);
+  useEffect(() => {
+    let h = base + manche * 7919;
+    for (const c of p.titre) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0;
+    // calculée juste après l'affichage, pour ne pas retenir la page
+    const id = window.setTimeout(() => setJeu(partie(h)), 30);
+    return () => window.clearTimeout(id);
+  }, [base, manche, p.titre]);
+  const N = jeu?.coups.length ?? 0;
+  const k = jeu ? Math.min(N, Math.ceil(part * N)) : 0;
+  const b = jeu?.positions[k] ?? null;
+  const dernier = jeu && k > 0 ? jeu.coups[k - 1]! : null;
+  const trait = k % 2 === 0; // aux blancs de jouer
+  const echec = b ? enEchec(b, trait) : false;
+  const mat = !!jeu && k === N;
+  const roi = b && echec ? b.indexOf(trait ? "K" : "k") : -1;
+  const piece = dernier && b ? b[dernier.vers]! : "";
+  return (
+    <div className={`lc lc-20${p.joue ? " joue" : ""}${mat ? " mat" : ""}${p.compact ? " compact" : ""}`}>
+      <div
+        className="ec-plateau"
+        {...piste}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          p.aller((e.clientX - r.left) / r.width);
+        }}
+      >
+        {Array.from({ length: 64 }, (_, s) => {
+          const c = b ? b[s]! : "";
+          const clair = ((s >> 3) + (s & 7)) % 2 === 0;
+          const cls = [clair ? "cl" : "fo", dernier && (s === dernier.de || s === dernier.vers) ? "der" : "", s === roi ? "echec" : ""].join(" ");
+          return (
+            <i key={s} className={cls}>
+              {c ? (
+                <span key={dernier && s === dernier.vers ? `${k}` : "p"} className={c === c.toUpperCase() ? "bl" : "no"}>
+                  {GLYPHES[c.toLowerCase()]}
+                </span>
+              ) : null}
+            </i>
+          );
+        })}
+      </div>
+      <div className="ec-info">
+        <span className="ec-t">
+          {p.numero ? <em>{p.numero}</em> : null}
+          <b lang="und">{p.titre}</b>
+          {p.sous ? <small className="lc-sous">{p.sous}</small> : null}
+        </span>
+        <span className="ec-coup">
+          {mat ? (
+            <strong>{tr("Échec et mat")}</strong>
+          ) : dernier ? (
+            <>
+              {GLYPHES[piece.toLowerCase()]} {nomCase(dernier.de)}
+              {dernier.prise ? "×" : "→"}
+              {nomCase(dernier.vers)}
+              {echec ? <strong> +</strong> : null}
+            </>
+          ) : (
+            tr("Les blancs commencent")
+          )}
+        </span>
+        <span className="ec-n">
+          {String(k).padStart(3, "0")}/{String(N).padStart(3, "0")} · {mmss(p.t)}
+        </span>
+        <Touches p={p} />
+      </div>
+    </div>
+  );
+}
+
 export function Lecteur(p: ProprietesLecteur) {
   const style = useStyleLecteur();
+  if (style === 20) return <Echecs {...p} />;
   if (style === 14) return <Baladeur {...p} />;
   if (style === 15) return <Bobines {...p} />;
   if (style === 16) return <Radar {...p} />;

@@ -44,6 +44,6 @@ export const AUBE_END_MS = zonedToUtc(2027, 6, 3, 0, 0, "Europe/Paris");
 
 /** Les comptes à rebours : à leur fin, chacun devient une case « événement ». */
 export const EVENEMENTS = [
-  { id: "endurreisen", nom: "Endurreisen", debut: PROJECTS_START_MS, fin: PROJECTS_OPENING_MS },
+  { id: "endurreisen", nom: "Endurreisen", debut: PROJECTS_START_MS, fin: AUBE_START_MS },
   { id: "aube", nom: "L'aube", debut: AUBE_START_MS, fin: AUBE_END_MS },
 ] as const;

@@ -140,4 +140,6 @@ export const EN: string[] = [
   "Here, I publish what I do: my projects, my ideas, my research, my voice.", "Polymath and autoromantic, I connect what seems separate.", "Take your time.", "Identity", "# · France", "Profile", "TTHPI · ADHD", "Gaze", "What nobody looks at",
   // 451
   "News", "See all", "Event", "Event in progress",
+  // 455
+  "Checkmate", "White to move",
 ];

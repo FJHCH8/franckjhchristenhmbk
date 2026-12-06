@@ -514,6 +514,8 @@ const LIGNES: [string, string, string, string][] = [
   ["tout voir", "Alles ansehen", "Visa allt", "Gwelet pep tra"],
   ["événement", "Veranstaltung", "Evenemang", "Darvoud"],
   ["événement en cours", "Laufende Veranstaltung", "Pågående evenemang", "Darvoud o ren"],
+  ["échec et mat", "Schachmatt", "Schack matt", "Mat"],
+  ["les blancs commencent", "Weiß beginnt", "Vit börjar", "Ar re wenn a grog"],
 ];
 
 

@@ -2095,10 +2095,12 @@ html.c34-actif .c34 .c-bv-descendre svg { width: 32px; height: 32px; }
 .c34 .x-actu svg { width: 18px; height: 18px; transition: transform .3s var(--doux, ease); }
 .c34 .x-actu:is(:hover, :focus-visible) small { color: #f4f5f9; }
 .c34 .x-actu:is(:hover, :focus-visible) svg { transform: translateX(4px); }
-.c34 .x-ev-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px; border: 1.5px solid #ff3b3b; color: #ff3b3b; font: 400 15px/1 var(--c34-titre, monospace); font-style: normal; letter-spacing: .12em; text-transform: uppercase; animation: x-rouge 1.1s steps(1) infinite; }
-.c34 .x-ev-tag::before { content: ""; width: 7px; height: 7px; background: currentColor; }
-@keyframes x-rouge { 50% { color: rgba(255,59,59,.25); border-color: rgba(255,59,59,.25); } }
-@media (prefers-reduced-motion: reduce) { .c34 .x-ev-tag { animation: none; } }
+/* « Actualité » en rouge qui clignote : il y a quelque chose en cours */
+html.c34-actif .c34 .x-actu span { display: inline-flex; align-items: center; gap: 8px; color: #ff3b3b; animation: x-rouge 1.1s steps(1) infinite; }
+@keyframes x-rouge { 50% { color: rgba(255,59,59,.3); } }
+html.c34-actif .c34 .x-avenir > .x-actu::before { background: #ff3b3b !important; animation: x-rouge-fond 1.1s steps(1) infinite; }
+@keyframes x-rouge-fond { 50% { background: rgba(255,59,59,.3); } }
+@media (prefers-reduced-motion: reduce) { html.c34-actif .c34 .x-actu span, html.c34-actif .c34 .x-avenir > .x-actu::before { animation: none; } }
 
 /* Recherche : la page s'assombrit et se floute peu à peu (le flou monte avec le noir au lieu de surgir à la fin) */
 @property --rf { syntax: "<number>"; inherits: true; initial-value: 1; }

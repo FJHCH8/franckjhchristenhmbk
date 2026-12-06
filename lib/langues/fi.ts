@@ -140,4 +140,6 @@ export const FI: string[] = [
   "Täällä julkaisen sen, mitä teen: projektini, ideani, tutkimukseni, ääneni.", "Polymaattina ja autoromantikkona yhdistän sen, mikä näyttää erilliseltä.", "Ota aikasi.", "Henkilöllisyys", "# · Ranska", "Profiili", "TTHPI · ADHD", "Katse", "Se, mitä kukaan ei katso",
   // 451
   "Ajankohtaista", "Näytä kaikki", "Tapahtuma", "Käynnissä oleva tapahtuma",
+  // 455
+  "Shakkimatti", "Valkea aloittaa",
 ];

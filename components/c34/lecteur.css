@@ -333,3 +333,29 @@
 @keyframes cp-poincon { from { background: var(--lbleu); } }
 .lc-19 .cp-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
 .lc-19 .cp-fin { font: 400 17px/1 var(--c34-titre, monospace); color: rgba(255,255,255,.55); }
+
+/* ---------- 20. Échecs ---------- */
+.lc-20 { display: flex; align-items: stretch; gap: 12px; padding: 12px; background: #050608; }
+.lc-20 .ec-plateau { flex: none; display: grid; grid-template-columns: repeat(8, 16px); grid-template-rows: repeat(8, 16px); border: 1.5px solid var(--lt); cursor: pointer; align-self: flex-start; }
+.lc-20 .ec-plateau i { display: grid; place-items: center; font: 400 16px/16px "FJHC Unifont", var(--c34-titre, monospace); font-style: normal; }
+.lc-20 .ec-plateau .cl { background: rgba(255,255,255,.13); }
+.lc-20 .ec-plateau .fo { background: rgba(255,255,255,.035); }
+.lc-20 .ec-plateau .der { background: rgba(157,188,255,.32); }
+.lc-20 .ec-plateau .echec { background: rgba(255,59,59,.55); }
+.lc-20.mat .ec-plateau .echec { animation: x-rouge-case .8s steps(1) infinite; }
+@keyframes x-rouge-case { 50% { background: rgba(255,59,59,.15); } }
+.lc-20 .ec-plateau span { display: block; line-height: 16px; }
+.lc-20 .ec-plateau span.bl { color: #f4f5f9; }
+.lc-20 .ec-plateau span.no { color: #000; text-shadow: 1px 0 #9dbcff, -1px 0 #9dbcff, 0 1px #9dbcff, 0 -1px #9dbcff; }
+.lc-20 .ec-plateau .der span { animation: ec-pose .25s steps(3) both; }
+@keyframes ec-pose { from { transform: translateY(-4px); opacity: .3; } }
+.lc-20 .ec-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.lc-20 .ec-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lc-20 .ec-t em { font: 400 15px/1 var(--c34-titre, monospace); font-style: normal; color: var(--lbleu); }
+.lc-20 .ec-t b { font: 400 22px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-20 .ec-coup { margin-top: auto; font: 400 20px/1 "FJHC Unifont", var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-20 .ec-coup strong { font-weight: 400; color: #ff3b3b; }
+.lc-20.mat .ec-coup strong { animation: x-rouge 1s steps(1) infinite; text-transform: uppercase; }
+.lc-20 .ec-n { font: 400 15px/1 var(--c34-titre, monospace); color: rgba(255,255,255,.5); font-variant-numeric: tabular-nums; }
+.lc-20 .lc-touches .lc-bt { min-width: 38px; height: 38px; }
+@media (prefers-reduced-motion: reduce) { .lc-20 .ec-plateau span, .lc-20 .ec-plateau .echec, .lc-20 .ec-coup strong { animation: none !important; } }
