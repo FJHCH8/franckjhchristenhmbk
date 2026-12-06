@@ -486,7 +486,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
             {[...EVENEMENTS].reverse().map((ev, k) => (
               <button key={ev.id} type="button" className="x-ev" style={{ "--k": k } as CSSProperties} onClick={() => aller("projets", "evenements")}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={ev.id === "aube" ? "/explorer/autoromantisme.webp" : "/explorer/polymathie.webp"} alt="" />
+                <img src={ev.id === "aube" ? "/explorer/autoromantisme.webp" : "/explorer/endurreisen.webp"} alt="" />
                 <span>
                   <b>{ev.nom}</b>
                   <small>
@@ -1705,7 +1705,7 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
     <section className="c-page c-proj c-proj-ecran">
       <div className="c-proj-img" aria-hidden="true" data-pas="0.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/explorer/autoromantisme.webp" alt="" />
+        <img src={actif?.id === "endurreisen" ? "/explorer/endurreisen.webp" : "/explorer/autoromantisme.webp"} alt="" />
       </div>
       <div className="c-proj-corps">
         <div className="c-proj-t">
@@ -1890,7 +1890,7 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
   );
 }
 
-type Element = { id: string; titre: string; texte: string; date?: string; auteur?: string; medias?: Media[]; coeurs?: number; compte?: { cible: number; avant: string }; hanck?: boolean; dossiers?: string[] };
+type Element = { id: string; titre: string; texte: string; date?: string; auteur?: string; medias?: Media[]; coeurs?: number; compte?: { cible: number; avant: string }; hanck?: boolean; dossiers?: string[]; image?: string };
 
 function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubrique: RubriquePlus; citations: Etoile[]; projets: Etoile[] }) {
   const tr = useTraduire();
@@ -1902,7 +1902,7 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
       : rubrique === "projets"
         ? projets.map((p) => ({ id: p.id, titre: p.titre || p.texte, texte: p.texte, date: p.date, medias: p.medias, coeurs: p.coeurs }))
         : [
-            { id: "endu", titre: "Endurreisen", texte: "Le compte à rebours de l’ouverture des projets.", date: "01.12.2026", compte: { cible: OUVERTURE, avant: "Ouverture dans" } },
+            { id: "endu", titre: "Endurreisen", texte: "Le compte à rebours de l’ouverture des projets.", date: "01.12.2026", image: "/explorer/endurreisen.webp", compte: { cible: OUVERTURE, avant: "Ouverture dans" } },
             {
               id: "aube",
               titre: "L’Aube",
@@ -1972,6 +1972,12 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
                   <Icone nom="folder" /> {tr(d)}
                 </span>
               ))}
+            </div>
+          ) : null}
+          {e.image ? (
+            <div className="c-ev-image">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={e.image} alt="" />
             </div>
           ) : null}
           {e.hanck ? (

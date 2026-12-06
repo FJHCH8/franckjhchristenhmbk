@@ -1683,3 +1683,6 @@ html.c34-actif .c34 .c-ap > .c-bt { animation: p-cadre .4s var(--doux) 1.85s bot
   html.c34-actif .c34 :is(.c-ap, .c-ap *, .c-et, .c-et *, .c-et::before, .c-ciel-traits path) { animation: none !important; }
   html.c34-actif .c34 .c-et.ici .c-viseur { opacity: 1; }
 }
+/* l'image d'un événement dans son détail (Endurreisen : l'œil) */
+.c34 .c-ev-image { margin: 4px 0 14px; border: 1.5px solid rgba(255,255,255,.5); aspect-ratio: 4 / 3; overflow: hidden; }
+.c34 .c-ev-image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 52%; }
