@@ -919,58 +919,103 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
 
 /* ============================== LA BOUSSOLE DE LECTURE ============================== */
 
-const CAD = { w: 390, h: 170, cx: 195, cy: 372, rOut: 300, rMid: 256, rIn: 212, a0: 228, a1: 312 };
+const CAD = { w: 390, h: 160, cx: 195, cy: 330, rOut: 300, rIn: 274, a0: 230, a1: 310, depart: 218 };
 const CAD_NOMS = ["Début", "Important", "À retenir", "Fin"];
+const CAD_NB = 81;
 const pt = (r: number, a: number) => {
   const t = (a * Math.PI) / 180;
   return [CAD.cx + r * Math.cos(t), CAD.cy + r * Math.sin(t)] as const;
 };
+const f2 = (n: number) => n.toFixed(2);
 const arc = (r: number, a: number, b: number) => {
   const [x0, y0] = pt(r, a);
   const [x1, y1] = pt(r, b);
-  return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+  return `M${f2(x0)} ${f2(y0)}A${r} ${r} 0 0 1 ${f2(x1)} ${f2(y1)}`;
 };
-const secteur = (a: number, b: number) => {
-  const [x0, y0] = pt(CAD.rIn, a);
-  const [x1, y1] = pt(CAD.rOut, a);
-  const [x2, y2] = pt(CAD.rOut, b);
-  const [x3, y3] = pt(CAD.rIn, b);
-  return `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}A${CAD.rOut} ${CAD.rOut} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}L${x3.toFixed(2)} ${y3.toFixed(2)}A${CAD.rIn} ${CAD.rIn} 0 0 0 ${x0.toFixed(2)} ${y0.toFixed(2)}Z`;
+const secteur = (a: number, b: number, rIn: number = CAD.rIn, rOut: number = CAD.rOut) => {
+  const [x0, y0] = pt(rIn, a);
+  const [x1, y1] = pt(rOut, a);
+  const [x2, y2] = pt(rOut, b);
+  const [x3, y3] = pt(rIn, b);
+  return `M${f2(x0)} ${f2(y0)}L${f2(x1)} ${f2(y1)}A${rOut} ${rOut} 0 0 1 ${f2(x2)} ${f2(y2)}L${f2(x3)} ${f2(y3)}A${rIn} ${rIn} 0 0 0 ${f2(x0)} ${f2(y0)}Z`;
 };
 
 /**
- * La boussole : un cadran en bas de l'écran, sur fond flou. Plus la lecture avance, plus il se remplit.
- * Le remplissage suit la lecture par un ressort (pas de saut), l'aiguille lumineuse court sur le bord.
+ * La boussole : un instrument de précision posé en bas de l'écran, sur fond flou.
+ * L'anneau se remplit avec la lecture (ressort, pas de saut). Les noms des parties sont gravés dans l'anneau :
+ * sous le bleu ils passent en encre sombre (copie découpée par le remplissage). Les graduations grossissent
+ * à l'approche de l'index, comme sous une loupe, et une lueur suit l'index.
  */
 function Cadran({ vu, partie, pousse, q, setQ, nb, aller }: { vu: boolean; partie: number; pousse: React.MutableRefObject<((p: number) => void) | null>; q: string; setQ: (s: string) => void; nb: number; aller: (k: number) => void }) {
   const t = useTraduire();
   const plein = useRef<SVGPathElement>(null);
+  const lueur = useRef<SVGPathElement>(null);
+  const sillage = useRef<SVGPathElement>(null);
+  const coupe = useRef<SVGPathElement>(null);
+  const index = useRef<SVGLineElement>(null);
   const point = useRef<SVGCircleElement>(null);
+  const halo = useRef<SVGCircleElement>(null);
+  const reflet = useRef<SVGPathElement>(null);
+  const degrade = useRef<SVGLinearGradientElement>(null);
   const graduations = useRef<SVGGElement>(null);
+  const pourcent = useRef<HTMLElement>(null);
   const boite = useRef<HTMLDivElement>(null);
   const champ = useRef<HTMLInputElement>(null);
   const [cherche, setCherche] = useState(false);
-  useRessort(boite, vu ? 1 : 0, "--v", { k: 170, z: 0.8 });
+  useRessort(boite, vu ? 1 : 0, "--v", { k: 150, z: 0.82 });
   useRessort(boite, cherche ? 1 : 0, "--c", { k: 210, z: 0.78 });
   const pas = CAD.a1 - CAD.a0;
-  const ticks = useMemo(() => Array.from({ length: 29 }, (_, i) => CAD.a0 + (pas * i) / 28), [pas]);
+  const ticks = useMemo(() => Array.from({ length: CAD_NB }, (_, i) => CAD.a0 + (pas * i) / (CAD_NB - 1)), [pas]);
   useEffect(() => {
     const e = { x: 0, v: 0, cible: 0, raf: 0, t: 0 };
     const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lignes = graduations.current ? Array.from(graduations.current.querySelectorAll("line")) : [];
     const dessine = () => {
-      const a = CAD.a0 + pas * Math.min(1.02, Math.max(0, e.x));
-      plein.current?.setAttribute("d", e.x > 0.001 ? secteur(215, a) : "");
+      const x = Math.min(1, Math.max(0, e.x));
+      const a = CAD.a0 + pas * x;
+      const vide = x < 0.002;
+      const d = vide ? "" : secteur(CAD.depart, a);
+      plein.current?.setAttribute("d", d);
+      lueur.current?.setAttribute("d", d);
+      coupe.current?.setAttribute("d", vide ? "M0 0Z" : secteur(CAD.depart, a, CAD.rIn - 2, CAD.rOut + 2));
+      sillage.current?.setAttribute("d", vide ? "" : secteur(CAD.depart, a, 196, CAD.rIn));
+      reflet.current?.setAttribute("d", vide ? "" : arc(CAD.rOut - 1.2, CAD.depart, a));
+      // le dégradé suit l'index : sombre loin derrière, clair au bord qui avance
+      const [gx] = pt(CAD.rOut, a);
+      degrade.current?.setAttribute("x1", f2(Math.min(gx - 60, gx * 0.15)));
+      degrade.current?.setAttribute("x2", f2(gx));
+      const [ix0, iy0] = pt(CAD.rIn - 6, a);
+      const [ix1, iy1] = pt(CAD.rOut + 4, a);
+      index.current?.setAttribute("x1", f2(ix0));
+      index.current?.setAttribute("y1", f2(iy0));
+      index.current?.setAttribute("x2", f2(ix1));
+      index.current?.setAttribute("y2", f2(iy1));
       const [px, py] = pt(CAD.rOut, a);
-      point.current?.setAttribute("cx", px.toFixed(2));
-      point.current?.setAttribute("cy", py.toFixed(2));
-      point.current?.style.setProperty("opacity", e.x > 0.003 ? "1" : "0");
-      graduations.current?.querySelectorAll("line").forEach((l, i) => l.classList.toggle("on", ticks[i]! <= a));
+      point.current?.setAttribute("cx", f2(px));
+      point.current?.setAttribute("cy", f2(py));
+      const [hx, hy] = pt(CAD.rIn + 13, a);
+      halo.current?.setAttribute("cx", f2(hx));
+      halo.current?.setAttribute("cy", f2(hy));
+      boite.current?.style.setProperty("--x", vide ? "0" : "1");
+      lignes.forEach((l, i) => {
+        const ta = ticks[i]!;
+        const ecart = (ta - a) / 2.2;
+        const loupe = Math.exp(-ecart * ecart);
+        const maj = i % 20 === 0;
+        const long = (maj ? 9 : i % 5 === 0 ? 6 : 4) + loupe * 7;
+        const [x1, y1] = pt(CAD.rOut + 4 + long, ta);
+        l.setAttribute("x2", f2(x1));
+        l.setAttribute("y2", f2(y1));
+        l.style.opacity = String(Math.min(1, (ta <= a ? 0.85 : maj ? 0.5 : 0.24) + loupe * 0.6));
+        l.classList.toggle("on", ta <= a && !vide);
+      });
+      if (pourcent.current) pourcent.current.textContent = String(Math.round(x * 100));
     };
     const boucle = (tm: number) => {
       const dt = Math.min(1 / 30, e.t ? (tm - e.t) / 1000 : 1 / 60);
       e.t = tm;
       const k = 90;
-      const c = 2 * Math.sqrt(k) * 0.92;
+      const c = 2 * Math.sqrt(k) * 0.9;
       for (let i = 0; i < 4; i++) {
         const acc = -k * (e.x - e.cible) - c * e.v;
         e.v += (acc * dt) / 4;
@@ -1004,49 +1049,116 @@ function Cadran({ vu, partie, pousse, q, setQ, nb, aller }: { vu: boolean; parti
       pousse.current = null;
     };
   }, [pousse, pas, ticks]);
+  const quart = (k: number) => [CAD.a0 + (pas * k) / 4, CAD.a0 + (pas * (k + 1)) / 4] as const;
   const bornes = [1, 2, 3].map((k) => CAD.a0 + (pas * k) / 4);
+  const rTexte = (CAD.rIn + CAD.rOut) / 2;
+  const noms = (classe: string) => (
+    <g className={classe}>
+      {CAD_NOMS.map((nom, k) => (
+        <text key={nom} className={`${k === partie ? "ici" : ""}${k < partie ? " lu" : ""}`} dy="3.1" style={{ "--k": k } as CSSProperties}>
+          <textPath href={`#c-cad-voie-${k}`} startOffset="50%" textAnchor="middle">
+            {t(nom).toUpperCase()}
+          </textPath>
+        </text>
+      ))}
+    </g>
+  );
   return (
     <div className={`c-cad${vu ? " vu" : ""}${cherche ? " cherche" : ""}`} ref={boite} aria-label={t("Progression de la lecture")}>
-      <svg className="c-cad-svg" viewBox={`0 0 ${CAD.w} ${CAD.h}`} preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <svg className="c-cad-svg" viewBox={`0 0 ${CAD.w} ${CAD.h}`} aria-hidden="false">
         <defs>
-          <linearGradient id="c-cad-bleu" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0" stopColor="#2f6bf0" />
-            <stop offset="1" stopColor="#8fb6ff" />
+          <linearGradient ref={degrade} id="c-cad-bleu" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={CAD.w} y2="0">
+            <stop offset="0" stopColor="#1a3590" />
+            <stop offset=".7" stopColor="#4a7bf2" />
+            <stop offset=".94" stopColor="#8fb2ff" />
+            <stop offset="1" stopColor="#c4d7ff" />
           </linearGradient>
+          <radialGradient id="c-cad-fond" gradientUnits="userSpaceOnUse" cx={CAD.cx} cy={CAD.cy} r={CAD.rIn}>
+            <stop offset=".72" stopColor="#000" />
+            <stop offset="1" stopColor="#fff" />
+          </radialGradient>
+          <mask id="c-cad-fondu" maskUnits="userSpaceOnUse" x="0" y="0" width={CAD.w} height={CAD.h}>
+            <rect width={CAD.w} height={CAD.h} fill="url(#c-cad-fond)" />
+          </mask>
+          <radialGradient id="c-cad-halo">
+            <stop offset="0" stopColor="#8fb2ff" stopOpacity=".55" />
+            <stop offset="1" stopColor="#8fb2ff" stopOpacity="0" />
+          </radialGradient>
+          <filter id="c-cad-flou" x="-20%" y="-60%" width="140%" height="220%">
+            <feGaussianBlur stdDeviation="6" />
+          </filter>
+          <clipPath id="c-cad-coupe">
+            <path ref={coupe} d="M0 0Z" />
+          </clipPath>
+          {CAD_NOMS.map((nom, k) => {
+            const [a, b] = quart(k);
+            return <path key={nom} id={`c-cad-voie-${k}`} d={arc(rTexte, a, b)} />;
+          })}
         </defs>
-        <path ref={plein} className="c-cad-plein" />
-        <path className="c-cad-arc o" d={arc(CAD.rOut, 205, 335)} pathLength={1} />
-        <path className="c-cad-arc m" d={arc(CAD.rMid, 205, 335)} pathLength={1} />
-        <path className="c-cad-arc i" d={arc(CAD.rIn, 205, 335)} pathLength={1} />
-        {bornes.map((a, k) => {
-          const [x0, y0] = pt(CAD.rOut, a);
-          const [x1, y1] = pt(CAD.rIn - 90, a);
-          return <line key={a} className="c-cad-borne" x1={x0} y1={y0} x2={x1} y2={y1} pathLength={1} style={{ "--k": k } as CSSProperties} />;
-        })}
-        <g ref={graduations} className="c-cad-grad">
-          {ticks.map((a, i) => {
-            const [x0, y0] = pt(CAD.rOut - 2, a);
-            const [x1, y1] = pt(CAD.rOut - (i % 7 === 0 ? 12 : 7), a);
-            return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} />;
+        {/* sous l'anneau : arcs concentriques et rayons qui s'effacent vers le centre, sillage bleu */}
+        <g mask="url(#c-cad-fondu)">
+          <path ref={sillage} className="c-cad-sillage" />
+          <path className="c-cad-arc f" d={arc(CAD.rIn - 14, 200, 340)} pathLength={1} />
+          <path className="c-cad-arc f2" d={arc(CAD.rIn - 30, 200, 340)} pathLength={1} />
+          {bornes.map((a, k) => {
+            const [x0, y0] = pt(CAD.rIn, a);
+            const [x1, y1] = pt(CAD.rIn - 70, a);
+            return <line key={a} className="c-cad-rayon" x1={x0} y1={y0} x2={x1} y2={y1} pathLength={1} style={{ "--k": k } as CSSProperties} />;
           })}
         </g>
-        <circle ref={point} className="c-cad-point" r="4.5" />
+        <circle ref={halo} className="c-cad-halo" r="58" fill="url(#c-cad-halo)" />
+        {/* l'anneau */}
+        <path className="c-cad-piste" d={secteur(200, 340)} />
+        <path ref={lueur} className="c-cad-lueur" filter="url(#c-cad-flou)" />
+        <path ref={plein} className="c-cad-plein" />
+        <path ref={reflet} className="c-cad-reflet" />
+        {noms("c-cad-noms")}
+        <g clipPath="url(#c-cad-coupe)">{noms("c-cad-noms encre")}</g>
+        {bornes.map((a, k) => {
+          const [x0, y0] = pt(CAD.rIn, a);
+          const [x1, y1] = pt(CAD.rOut, a);
+          return <line key={a} className="c-cad-borne" x1={x0} y1={y0} x2={x1} y2={y1} style={{ "--k": k } as CSSProperties} />;
+        })}
+        <path className="c-cad-arc o" d={arc(CAD.rOut, 200, 340)} pathLength={1} />
+        <path className="c-cad-arc i" d={arc(CAD.rIn, 200, 340)} pathLength={1} />
+        <g ref={graduations} className="c-cad-grad">
+          {ticks.map((a, i) => {
+            const [x0, y0] = pt(CAD.rOut + 4, a);
+            return <line key={i} x1={f2(x0)} y1={f2(y0)} x2={f2(x0)} y2={f2(y0)} style={{ "--i": i / CAD_NB } as CSSProperties} />;
+          })}
+        </g>
+        <line ref={index} className="c-cad-index" />
+        <circle ref={point} className="c-cad-point" r="3.2" />
+        {CAD_NOMS.map((nom, k) => {
+          const [a, b] = quart(k);
+          return (
+            <path
+              key={nom}
+              className="c-cad-zone"
+              d={secteur(a, b, CAD.rIn - 8, CAD.rOut + 18)}
+              role="button"
+              tabIndex={vu ? 0 : -1}
+              aria-label={t(nom)}
+              onClick={() => aller(k)}
+              onKeyDown={(ev) => {
+                if (ev.key === "Enter" || ev.key === " ") {
+                  ev.preventDefault();
+                  aller(k);
+                }
+              }}
+            />
+          );
+        })}
       </svg>
-      {CAD_NOMS.map((nom, k) => {
-        const a = CAD.a0 + (pas * (k + 0.5)) / 4;
-        const [x, y] = pt(CAD.rOut + 21, a);
-        return (
-          <button
-            key={nom}
-            type="button"
-            className={`c-cad-nom${k === partie ? " ici" : ""}${k < partie ? " lu" : ""}`}
-            style={{ left: `${(x / CAD.w) * 100}%`, top: `${(y / CAD.w) * 100}cqw`, "--a": `${a + 90}deg`, "--k": k } as CSSProperties}
-            onClick={() => aller(k)}
-          >
-            {t(nom)}
-          </button>
-        );
-      })}
+      <div className="c-cad-lec" aria-live="off">
+        <span className="c-cad-pc">
+          <b ref={pourcent}>0</b>
+          <i>%</i>
+        </span>
+        <span className="c-cad-ou" key={partie}>
+          <em>{String(partie + 1).padStart(2, "0")}</em> {t(CAD_NOMS[partie] ?? "")}
+        </span>
+      </div>
       <div className="c-cad-rech">
         <button
           type="button"

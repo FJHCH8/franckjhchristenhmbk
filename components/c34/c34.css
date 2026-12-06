@@ -1136,38 +1136,65 @@ html.c34-actif .c34 .c-sh .c-sh-nom:active .c-sh-logo.logo { transform: rotate(-
 @media (prefers-reduced-motion: reduce) { .c-sh-logo *, ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; } }
 
 /* ============ La boussole de lecture (Qui suis-je) ============ */
-.c-cad { --v: 0; --c: 0; position: fixed; z-index: 40; left: 50%; bottom: 0; width: min(100%, 480px); aspect-ratio: 390 / 170; container-type: inline-size;
-  translate: -50% calc((1 - var(--v)) * 110%); border-radius: 34px 34px 0 0; overflow: hidden; isolation: isolate;
-  background: rgba(8, 11, 20, .5); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid rgba(157,188,255,.2); border-bottom: 0; box-shadow: 0 -20px 60px rgba(0,0,0,.45); pointer-events: none; }
+.c-cad { --v: 0; --c: 0; --x: 0; position: fixed; z-index: 40; left: 50%; bottom: 0; width: min(100%, 480px); aspect-ratio: 390 / 160; container-type: inline-size;
+  translate: -50% calc((1 - var(--v)) * 112%); border-radius: 30px 30px 0 0; overflow: hidden; isolation: isolate; pointer-events: none;
+  background: linear-gradient(180deg, rgba(24, 30, 48, .62) 0%, rgba(6, 8, 14, .93) 70%);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1), inset 0 0 0 1px rgba(255,255,255,.04), 0 -26px 60px rgba(0,0,0,.5); }
+.c-cad::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(157,188,255,.07), transparent 60%); }
 .c-cad.vu { pointer-events: auto; }
 .c-cad-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.c-cad-plein { fill: url(#c-cad-bleu); opacity: .9; }
-.c-cad-arc { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--v)); }
-.c-cad-arc.m { stroke: rgba(255,255,255,.28); stroke-width: 1; }
-.c-cad-arc.i { stroke: rgba(255,255,255,.4); }
-.c-cad-borne { stroke: rgba(255,255,255,.4); stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: clamp(0, calc(1 - (var(--v) * 1.4 - var(--k) * .12)), 1); }
-.c-cad-grad line { stroke: rgba(255,255,255,.22); stroke-width: 1; transition: stroke .35s ease; }
-.c-cad-grad line.on { stroke: #fff; }
-.c-cad-point { fill: #fff; filter: drop-shadow(0 0 6px #9dbcff) drop-shadow(0 0 2px #fff); transition: opacity .3s; }
-/* les étiquettes posées sur le bord du cadran, inclinées comme lui */
-.c-cad-nom { position: absolute; z-index: 2; translate: -50% -50%; rotate: var(--a); padding: 5px 11px; border-radius: 999px; border: 1.3px solid rgba(255,255,255,.55); background: rgba(8,11,20,.55);
-  font: 600 9.5px var(--c-sans); letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; color: #e4e9f5;
-  opacity: clamp(0, calc(var(--v) * 2 - .4 - var(--k) * .15), 1); scale: calc(.7 + .3 * clamp(0, calc(var(--v) * 1.6 - var(--k) * .12), 1));
-  transition: background .4s var(--ressort, ease), border-color .4s, color .4s, box-shadow .5s; }
-.c-cad-nom.lu { border-color: rgba(157,188,255,.6); color: #c9d6f5; }
-.c-cad-nom.ici { background: #6f9bff; border-color: #6f9bff; color: #050812; box-shadow: 0 0 18px rgba(111,155,255,.55); }
-/* la loupe en haut à droite : elle s'étire en champ de recherche dans la boussole */
-.c-cad-rech { position: absolute; z-index: 3; right: 14px; top: 12px; height: 40px; width: calc(40px + var(--c) * (100cqw - 68px)); border-radius: 999px; display: flex; align-items: center; flex-direction: row-reverse;
-  border: 1.3px solid rgba(255,255,255, calc(var(--c) * .45)); background: rgba(8,11,20, calc(var(--c) * .85)); overflow: hidden; }
-.c-cad-loupe { flex: none; width: 38px; height: 38px; display: grid; place-items: center; color: #fff; }
-.c-cad-loupe svg { width: 22px; height: 22px; }
+.c-cad-svg text { font-family: var(--c-sans); }
+/* l'anneau */
+.c-cad-piste { fill: rgba(255,255,255,.035); opacity: var(--v); }
+.c-cad-plein { fill: url(#c-cad-bleu); }
+.c-cad-lueur { fill: #5f8cff; opacity: calc(.55 * var(--v)); }
+.c-cad-sillage { fill: #4f7ff5; opacity: .13; }
+.c-cad-reflet { fill: none; stroke: rgba(255,255,255,.45); stroke-width: .8; }
+.c-cad-halo { opacity: calc(var(--x) * var(--v)); transition: opacity .5s; }
+.c-cad-arc { fill: none; stroke: rgba(255,255,255,.5); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--v)); vector-effect: non-scaling-stroke; }
+.c-cad-arc.i { stroke: rgba(255,255,255,.26); stroke-dashoffset: clamp(0, calc(1.15 - var(--v) * 1.15), 1); }
+.c-cad-arc.f { stroke: rgba(255,255,255,.14); stroke-dashoffset: clamp(0, calc(1.3 - var(--v) * 1.3), 1); }
+.c-cad-arc.f2 { stroke: rgba(255,255,255,.08); stroke-dashoffset: clamp(0, calc(1.45 - var(--v) * 1.45), 1); }
+.c-cad-borne { stroke: rgba(5,8,16,.55); stroke-width: 1; opacity: var(--v); }
+.c-cad-rayon { stroke: rgba(255,255,255,.22); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: clamp(0, calc(1 - (var(--v) * 1.5 - .3 - var(--k) * .1)), 1); vector-effect: non-scaling-stroke; }
+/* les graduations : elles se lèvent l'une après l'autre, puis grossissent près de l'index */
+.c-cad-grad line { stroke: #fff; stroke-width: .8; stroke-linecap: round; translate: 0 calc((1 - clamp(0, calc(var(--v) * 2.2 - var(--i) * 1.2), 1)) * 8px);
+  transition: stroke .4s ease; }
+.c-cad-grad line.on { stroke: #b9cfff; }
+.c-cad-index { stroke: #fff; stroke-width: 1.6; stroke-linecap: round; opacity: var(--x); filter: drop-shadow(0 0 3px #9dbcff) drop-shadow(0 0 1px #fff); }
+.c-cad-point { fill: #fff; opacity: var(--x); filter: drop-shadow(0 0 5px #9dbcff); }
+/* les noms gravés dans l'anneau ; sous le bleu, la copie découpée passe en encre sombre */
+.c-cad-noms text { font-size: 7.6px; font-weight: 600; letter-spacing: 2.1px; fill: rgba(255,255,255,.38);
+  opacity: clamp(0, calc(var(--v) * 2.4 - 1 - var(--k) * .22), 1); transition: fill .5s ease; }
+.c-cad-noms text.lu { fill: rgba(185,207,255,.7); }
+.c-cad-noms text.ici { fill: #fff; }
+.c-cad-noms.encre text, .c-cad-noms.encre text.ici, .c-cad-noms.encre text.lu { fill: #06112e; }
+.c-cad-zone { fill: transparent; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.c-cad-zone:focus-visible { fill: rgba(157,188,255,.12); }
+/* la lecture au centre : le pourcentage et la partie en cours */
+.c-cad-lec { position: absolute; left: 50%; top: 21cqw; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none;
+  opacity: calc(clamp(0, calc(var(--v) * 2 - 1), 1) * (1 - var(--c))); }
+.c-cad-pc { display: flex; align-items: flex-start; color: #fff; font: 300 34px/1 var(--c-sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.c-cad-pc i { font-style: normal; font-size: 13px; font-weight: 500; margin: 4px 0 0 3px; color: #9dbcff; letter-spacing: 0; }
+.c-cad-ou { font: 600 9px var(--c-sans); letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.6); white-space: nowrap;
+  animation: c-cad-ou .6s var(--ressort, ease) both; }
+.c-cad-ou em { font-style: normal; color: #9dbcff; margin-right: 4px; }
+@keyframes c-cad-ou { from { opacity: 0; translate: 0 6px; filter: blur(3px); } }
+/* la loupe en haut à droite : elle s'étire en champ de recherche */
+.c-cad-rech { position: absolute; z-index: 3; right: 12px; top: 12px; height: 38px; width: calc(38px + var(--c) * (100cqw - 62px)); border-radius: 999px; display: flex; align-items: center; flex-direction: row-reverse;
+  border: 1px solid rgba(255,255,255, calc(.14 + var(--c) * .3)); background: rgba(10,13,22, calc(.45 + var(--c) * .45)); overflow: hidden;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: clamp(0, calc(var(--v) * 2 - .8), 1); }
+.c-cad-loupe { flex: none; width: 36px; height: 36px; display: grid; place-items: center; color: #fff; }
+.c-cad-loupe svg { width: 18px; height: 18px; }
 .c-cad-rech input { flex: 1; min-width: 0; height: 100%; padding: 0 4px 0 16px; background: none; border: 0; outline: 0; color: #fff; font: 400 16px var(--c-sans); opacity: clamp(0, calc(var(--c) * 2 - 1), 1); }
 .c-cad-rech input::placeholder { color: #6d7380; }
 .c-cad:not(.cherche) .c-cad-rech input { pointer-events: none; }
 .c-cad-nb { flex: none; margin-right: 2px; padding: 3px 9px; border-radius: 999px; background: #6f9bff; color: #050812; font: 700 11px var(--c-sans); }
-.c-cad.cherche .c-cad-nom { opacity: calc(1 - var(--c) * .7); }
+.c-cad-grad, .c-cad-index, .c-cad-point { transition: opacity .3s; }
+.c-cad.cherche .c-cad-grad { opacity: calc(1 - var(--c)); }
 /* la page laisse la place à la boussole */
-.c34 .c-page:has(.c-cad) { padding-bottom: 46vw; }
-@media (min-width: 480px) { .c34 .c-page:has(.c-cad) { padding-bottom: 230px; } }
-@media (prefers-reduced-motion: reduce) { .c-cad *, .c-cad { transition: none !important; } }
+.c34 .c-page:has(.c-cad) { padding-bottom: 44vw; }
+@media (min-width: 480px) { .c34 .c-page:has(.c-cad) { padding-bottom: 210px; } }
+@media (prefers-reduced-motion: reduce) { .c-cad *, .c-cad { transition: none !important; animation: none !important; } }
