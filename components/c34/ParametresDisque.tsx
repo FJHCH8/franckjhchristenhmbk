@@ -255,7 +255,7 @@ export function ParametresDisque({
           h += `<rect data-act="opt:${o.id}" x="${f1(x - 54)}" y="${f1(y - 70)}" width="108" height="84" fill="rgba(0,0,0,0)" transform="rotate(${f1(a + 90)} ${f1(x)} ${f1(y)})" style="cursor:pointer"/>`;
           // taille et espacement fixes : seule la clarté change, le mot ne bouge pas sur l'arc
           const op = (0.3 + 0.7 * pj) * vu * doux(ap * 1.4) * Math.max(0, 1 - Math.max(0, Math.abs(q) - 1.4) / 0.6);
-          h += `<text pointer-events="none" dy="-10" font-size="19" font-weight="600" letter-spacing=".01em" fill="rgba(255,255,255,${op.toFixed(3)})"><textPath href="#pd-lh" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(o.nom, ap)}</textPath></text>`;
+          h += `<text class="t-titre" pointer-events="none" dy="-10" font-size="19" font-weight="600" letter-spacing=".01em" fill="rgba(255,255,255,${op.toFixed(3)})"><textPath href="#pd-lh" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(o.nom, ap)}</textPath></text>`;
         });
       } else {
         // une rubrique sans choix : son aide, posée sur l'arc, et un bloc « ouvrir » sur le disque
@@ -276,7 +276,7 @@ export function ParametresDisque({
         const ab = doux(seg(lum, 0.75, 1));
         if (ab > 0) {
           // le bloc se remplit de bas en haut, comme le bouton actif du sélecteur
-          h += `<g data-act="ouvrir" style="cursor:pointer"><rect x="${f1(SX - 62)}" y="${f1(yTop - 19)}" width="124" height="38" fill="rgba(110,110,110,.42)" stroke="rgba(255,255,255,.5)" stroke-width="1.5" opacity="${ab.toFixed(2)}"/><rect x="${f1(SX - 62)}" y="${f1(yTop + 19 - 38 * ab)}" width="124" height="${f1(38 * ab)}" fill="#f4f5f9"/><text x="${f1(SX)}" y="${f1(yTop + 4)}" text-anchor="middle" font-size="10" font-weight="600" letter-spacing=".24em" fill="#000" opacity="${ab.toFixed(2)}">${esc(P.libelleOuvrir.toUpperCase())}</text></g>`;
+          h += `<g data-act="ouvrir" style="cursor:pointer"><rect x="${f1(SX - 62)}" y="${f1(yTop - 19)}" width="124" height="38" fill="rgba(110,110,110,.42)" stroke="rgba(255,255,255,.5)" stroke-width="1.5" opacity="${ab.toFixed(2)}"/><rect x="${f1(SX - 62)}" y="${f1(yTop + 19 - 38 * ab)}" width="124" height="${f1(38 * ab)}" fill="#f4f5f9"/><text x="${f1(SX)}" y="${f1(yTop + 4)}" class="t-sous" text-anchor="middle" font-size="10" font-weight="600" letter-spacing=".14em" fill="#000" opacity="${ab.toFixed(2)}">${esc(P.libelleOuvrir.toUpperCase())}</text></g>`;
         }
       }
     }
@@ -322,14 +322,14 @@ export function ParametresDisque({
       // le nom suit la courbe : plus grand et plus serré au centre, plus espacé en s'éloignant
       // seul le nom du centre se lit : il se fond avec son voisin pendant qu'on tourne, sans jamais le toucher
       const voisin = seg(prox, 0.35, 1);
-      h += `<text font-size="10" font-weight="600" letter-spacing=".2em" fill="rgba(255,255,255,${(vis * voisin).toFixed(3)})"><textPath href="#pd-lb" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(r.nom.toUpperCase(), arr)}</textPath></text>`;
+      h += `<text class="t-sous" font-size="10" font-weight="600" letter-spacing=".12em" fill="rgba(255,255,255,${(vis * voisin).toFixed(3)})"><textPath href="#pd-lb" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(r.nom.toUpperCase(), arr)}</textPath></text>`;
     });
     h += `</g>`;
     // sous le disque : l'aide de la rubrique, puis le geste
     const reste = 1 - seg(s.pan, 0, 0.25);
     const aide = P.choix[rubId] ? P.rubriques[mod(s.rub)]!.aide : "";
-    h += `<text x="${f1(SX)}" y="${f1(apex + 74)}" text-anchor="middle" font-size="9" font-weight="600" letter-spacing=".24em" fill="rgba(255,255,255,${(0.5 * cl(lum * 1.5) * reste).toFixed(2)})">${esc(aide.toUpperCase())}</text>`;
-    h += `<text x="${f1(SX)}" y="${f1(apex + 100)}" text-anchor="middle" font-size="9" font-weight="600" letter-spacing=".24em" fill="rgba(255,255,255,${(0.24 * doux(seg(ouv, 1, 1.3)) * reste).toFixed(2)})">‹  ${esc(P.libelleTourner.toUpperCase())}  ›</text>`;
+    h += `<text x="${f1(SX)}" y="${f1(apex + 74)}" class="t-sous" text-anchor="middle" font-size="9" font-weight="500" letter-spacing=".12em" fill="rgba(255,255,255,${(0.5 * cl(lum * 1.5) * reste).toFixed(2)})">${esc(aide.toUpperCase())}</text>`;
+    h += `<text x="${f1(SX)}" y="${f1(apex + 100)}" class="t-sous" text-anchor="middle" font-size="9" font-weight="500" letter-spacing=".12em" fill="rgba(255,255,255,${(0.24 * doux(seg(ouv, 1, 1.3)) * reste).toFixed(2)})">‹  ${esc(P.libelleTourner.toUpperCase())}  ›</text>`;
     if (svg.current) {
       svg.current.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.current.innerHTML = h;

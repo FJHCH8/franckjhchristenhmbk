@@ -7,7 +7,7 @@
  * il est réservé à la maintenance, à la page 404 et aux pages d'erreur.
  */
 import { createPortal, flushSync } from "react-dom";
-import { Cormorant_Garamond, DM_Sans, Inter } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, Inter, JetBrains_Mono, Pixelify_Sans, Syne } from "next/font/google";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
@@ -25,6 +25,10 @@ import "./c34-parametres.css";
 const geist = Inter({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "500", "600", "700"], variable: "--c-sans" });
 // le style « moderne » : DM Sans partout
 const sansModerne = DM_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--c-moderne" });
+// les trois écritures : titres en pixel, textes en Syne, sous-textes en écriture de terminal
+const policeTitre = Pixelify_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--c-pixel" });
+const policeTexte = Syne({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--c-syne" });
+const policeSous = JetBrains_Mono({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--c-term" });
 const geistMono = Cormorant_Garamond({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--c-serif" });
 
 type Vue = VuePlus;
@@ -276,7 +280,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   // les Paramètres (ouverts hors de la page) prennent aussi le style et les polices
   useEffect(() => {
     const h = document.documentElement;
-    const cl = ["c34-actif", "st-moderne", geist.variable, geistMono.variable, sansModerne.variable];
+    const cl = ["c34-actif", "st-moderne", geist.variable, geistMono.variable, sansModerne.variable, policeTitre.variable, policeTexte.variable, policeSous.variable];
     h.classList.add(...cl);
     return () => h.classList.remove(...cl);
   }, []);
@@ -373,7 +377,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   );
 
   return (
-    <div ref={racine} className={`c34 st-moderne ${geist.variable} ${geistMono.variable} ${sansModerne.variable}`}>
+    <div ref={racine} className={`c34 st-moderne ${geist.variable} ${geistMono.variable} ${sansModerne.variable} ${policeTitre.variable} ${policeTexte.variable} ${policeSous.variable}`}>
       <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : ""}`}>
         <button type="button" className="c-sh-nom" onClick={() => aller("accueil")} aria-label="Franck J.H. Christen">
           <Logo className="c-sh-logo" anime key={vue} />

@@ -1351,3 +1351,30 @@ html.c34-actif .c34 .x-hero-t > :nth-child(1) { animation-delay: .55s !important
 html.c34-actif .c34 .x-hero-t > :nth-child(2) { animation-delay: .68s !important; }
 html.c34-actif .c34 .x-hero-t > :nth-child(3) { animation-delay: .81s !important; }
 html.c34-actif .c34 .x-hero-t > :nth-child(n+4) { animation-delay: .94s !important; }
+
+/* ====================================================================== */
+/* Trois écritures : titres en pixel (Pixelify Sans), textes en Syne,      */
+/* sous-textes (repères, étiquettes, boutons) en écriture de terminal.      */
+/* ====================================================================== */
+html.c34-actif, .c34 {
+  --c34-titre: var(--c-pixel), "Pixelify Sans", monospace;
+  --c34-texte: var(--c-syne), "Syne", system-ui, sans-serif;
+  --c34-sous: var(--c-term), "JetBrains Mono", ui-monospace, monospace;
+}
+html.st-moderne, .c34.st-moderne, html.c34-actif .ptac { --c-moderne: var(--c-syne); --c-sans: var(--c-syne); --c-serif: var(--c-pixel); --c-mono: var(--c-term); }
+/* les titres */
+.c34 :is(h1, h2, .x-titre, .x-titre-s, .c-sec, .c-int-titre, .c-detail h3, .c-ap-h b, .c-pt b, .c-t2 b, .x-ev b, .c-audio-txt b, .c-l-nom, .c-rech-liste .txt b, .c-menu-liste > *, .c-compte b, .x-marque),
+html.c34-actif .ptac :is(.ptac-titre h2, .ptac-logo, .pd-panneau h3, .p2-sys-nom),
+html.c34-actif .pd-scene .t-titre {
+  font-family: var(--c34-titre) !important; letter-spacing: 0 !important;
+}
+.st-moderne .x-titre, html.c34-actif .ptac .ptac-titre h2 { font-weight: 600; line-height: 1.02; }
+/* les sous-textes */
+.c34 :is(small, .c-tag, .c-tabs button, .c-pt small, .x-ev small, .c-rech-liste .txt small, .c-pied, .c-meta small, .c-prog button, .c-ap-h small, .c-bt, .c-bv-descendre, .c-bv-nom, .c-cad-ou, .c-chif small, .c-coord, .c-dos-retour, .c-et em, .c-fig, .c-indice, .c-lab, .c-lien, .c-mini, .c-ov, .c-rech-compte, .c-rien, .c-vid-seg button, .c-proj-pilule, .x-bouton, .x-date),
+html.c34-actif .ptac :is(.ptac-haut, .ptac-bas, .ptac-quitter, .p2-fermer, .ptac-titre small, .pd-rubrique, .p2-canal small, .p2-def small, .p2-h, .p2-trace, .p2-sys-v, .p2-ver, .p2-decode, .p2-aaka small),
+html.c34-actif .ptac .p2-pave button::after,
+html.c34-actif .pd-scene .t-sous {
+  font-family: var(--c34-sous) !important; letter-spacing: .1em !important;
+}
+html.c34-actif .ptac .ptac-haut .ptac-logo { letter-spacing: .08em !important; }
+html.c34-actif .ptac-titre small, html.c34-actif .ptac .pd-rubrique { font-weight: 500 !important; }
