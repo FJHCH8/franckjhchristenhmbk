@@ -1,13 +1,13 @@
 import { Suspense } from "react";
-import { Nouveau } from "@/components/nouveau/Nouveau";
+import { Site34 } from "@/components/c34/Site34";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata("Projets", "Citations et projets.", "/projets");
 
-export default function Projets() {
+export default function Page() {
   return (
     <Suspense>
-      <Nouveau vue="projets" />
+      <Site34 vue="projets" base="" />
     </Suspense>
   );
 }
