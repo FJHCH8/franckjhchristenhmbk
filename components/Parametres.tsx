@@ -495,6 +495,77 @@ function PanneauAaka() {
   );
 }
 
+/**
+ * Le contenu d'une rubrique tient toujours dans l'écran, sans défilement vertical :
+ * trop long, il se range en pages côte à côte (on glisse, ou on touche les carrés) ;
+ * ou bien (ajuste) il se réduit juste ce qu'il faut pour tenir.
+ */
+const ECART_PAGES = 48;
+function Pages({ children, ajuste }: { children: ReactNode; ajuste?: boolean }) {
+  const boite = useRef<HTMLDivElement>(null);
+  const dedans = useRef<HTMLDivElement>(null);
+  const [n, setN] = useState(1);
+  const [p, setP] = useState(0);
+  const [k, setK] = useState(1);
+  const glisse = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const el = boite.current;
+    const ct = dedans.current;
+    if (!el || !ct) return;
+    const mesure = () => {
+      if (ajuste) setK(Math.min(1, el.clientHeight / Math.max(1, ct.scrollHeight)));
+      else setN(Math.max(1, Math.round((el.scrollWidth + ECART_PAGES) / (el.clientWidth + ECART_PAGES))));
+    };
+    mesure();
+    const ro = new ResizeObserver(mesure);
+    ro.observe(el);
+    ro.observe(ct);
+    // les textes qui se décodent changent un peu de taille : on remesure après eux
+    const t = [300, 900, 1600].map((d) => window.setTimeout(mesure, d));
+    return () => {
+      ro.disconnect();
+      t.forEach(clearTimeout);
+    };
+  }, [ajuste]);
+  const aller = (q: number) => {
+    const el = boite.current;
+    if (!el) return;
+    const v = Math.max(0, Math.min(n - 1, q));
+    setP(v);
+    el.scrollTo({ left: v * (el.clientWidth + ECART_PAGES), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  return (
+    <>
+      <div
+        ref={boite}
+        className={`pd-pages${ajuste ? " ajuste" : ""}`}
+        style={{ "--ecart": `${ECART_PAGES}px` } as CSSProperties}
+        onPointerDown={(e) => {
+          glisse.current = e.clientX;
+        }}
+        onPointerUp={(e) => {
+          const x = glisse.current;
+          glisse.current = null;
+          if (x === null || ajuste || n < 2) return;
+          const dx = e.clientX - x;
+          if (Math.abs(dx) > 36) aller(p + (dx < 0 ? 1 : -1));
+        }}
+      >
+        <div ref={dedans} className="pd-pages-in" style={ajuste && k < 1 ? { transform: `scale(${k.toFixed(3)})` } : undefined}>
+          {children}
+        </div>
+      </div>
+      {n > 1 ? (
+        <div className="pd-points" role="tablist" aria-label="Pages">
+          {Array.from({ length: n }, (_, i) => (
+            <button key={i} type="button" role="tab" aria-selected={i === p} aria-label={`Page ${i + 1} sur ${n}`} className={i === p ? "on" : ""} onClick={() => (clic(), aller(i))} />
+          ))}
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 /* ---------------- la fenêtre ---------------- */
 
 export function Parametres() {
@@ -712,12 +783,12 @@ export function Parametres() {
                 />
               ) : null}
               {disque && choix ? (
-                <div className="pd-panneau" data-lenis-prevent="" key={choix}>
-                  <div className="p2-panneau">
-                    <small>
-                      {`// ${deux(rang(choix) + 1)} · `}
-                      <T>{RUBRIQUES[rang(choix)]!.nom}</T>
-                    </small>
+                <div className={`pd-panneau pd-${choix}`} key={choix}>
+                  <small className="pd-rubrique">
+                    <b>{deux(rang(choix) + 1)}</b>
+                    <T>{RUBRIQUES[rang(choix)]!.nom}</T>
+                  </small>
+                  <Pages ajuste={choix === "edition" || choix === "oeuf"}>
                     {choix === "langue" ? <PanneauLangue /> : null}
                     {choix === "contact" ? <PanneauContact /> : null}
                     {choix === "apropos" ? <PanneauAPropos /> : null}
@@ -725,10 +796,7 @@ export function Parametres() {
                     {choix === "edition" ? <PanneauEdition onOk={editionOk} /> : null}
                     {choix === "oeuf" ? <PanneauAaka /> : null}
                     {choix === "mentions" ? <PanneauMentions /> : null}
-                    <button type="button" className="p2-fermer" onClick={retour}>
-                      <Icone nom="arrow_back" /> <T>retour</T>
-                    </button>
-                  </div>
+                  </Pages>
                 </div>
               ) : null}
               <header className="ptac-haut">
