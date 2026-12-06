@@ -1915,7 +1915,7 @@ html.c34-actif .c34 .c-bv-ecran .c-bv-nom { height: auto; padding: 0; border: 0 
 html.c34-actif .c34 .c-bv-ecran .c-bv-nom .c-nuages { display: none; }
 html.c34-actif .c34 .c-bv-ecran .c-bv-trait { height: 1.5px; background: rgba(255,255,255,.16) !important; }
 html.c34-actif .c34 .c-bv-ecran .c-bv-texte p { margin: 0 0 4px; font-size: clamp(12.5px, 1.9svh, 15px); line-height: 1.42; }
-html.c34-actif .c34 .c-bv-ecran .c-bv-ecoutes { gap: 4px; padding-left: 0; zoom: .78; }
+html.c34-actif .c34 .c-bv-ecran .c-bv-ecoutes { gap: 6px; padding-left: 0; }
 /* --- la Constellation : la carte prend la hauteur qui reste --- */
 html.c34-actif .c34 .c-accueil { display: flex; flex-direction: column; height: 100svh; }
 html.c34-actif .c34 .c-accueil .c-ciel-carte { flex: 1 1 0; height: auto !important; min-height: 220px; margin-top: 14px; margin-bottom: calc(env(safe-area-inset-bottom) + 14px); }
@@ -1979,3 +1979,21 @@ html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-fl { animation: c-arrive .4s var(-
 html.c34-actif .c34 .c-proj-ecran .c-pt-face .c-pt-bas b { font-size: clamp(22px, min(4.2svh, 6.4vw), 38px) !important; overflow: hidden; text-overflow: clip; white-space: nowrap; min-width: 0; }
 html.c34-actif .c34 .c-proj-ecran .c-pt-face .c-pt-bas { min-width: 0; }
 html.c34-actif .c34 .c-proj-ecran .c-pt-face .c-pt-fl { width: 30px; height: 30px; }
+
+/* ====================================================================== */
+/* Passages : un fondu. Entre les pages, à l'ouverture du menu et des      */
+/* Paramètres : tout apparaît et disparaît en fondu, rien d'autre.          */
+/* ====================================================================== */
+::view-transition-old(root) { animation: vt-fondu-part .22s ease both !important; }
+::view-transition-new(root) { animation: vt-fondu-arrive .32s ease .08s both !important; }
+@keyframes vt-fondu-part { to { opacity: 0; } }
+@keyframes vt-fondu-arrive { from { opacity: 0; } }
+html.c34-actif .c34 .c-menu { background: #000 !important; animation: x-fondu .3s ease both !important; }
+html.c34-actif .c34 .c-menu.ferme { animation: x-fondu-out .24s ease forwards !important; }
+html.c34-actif .c34 .c-menu::after { display: none !important; }
+html.c34-actif .c34 .c-menu :not(.c-niveaux i, .lc-pixels i), html.c34-actif .c34 .c-menu .c-menu-liste > *, html.c34-actif .c34 .c-menu.ferme > *, html.c34-actif .c34 .c-menu.ferme .c-menu-liste > * { animation: none !important; }
+/* la page derrière ne bouge plus : le panneau la couvre en fondu */
+html.c34-actif .c34:has(.c-menu:not(.ferme)) .c-main,
+html.c34-actif.param-ouvert:not(:has(.ptac.ferme)) .c34 .c-main { filter: none; opacity: 1; scale: none; }
+/* la radio dans le menu : le lecteur du site */
+.c34 .c-radio-poste, html.c34-actif .c34 .c-menu .c-radio-poste { display: block; padding: 0; border: 0; background: none; animation: none; }

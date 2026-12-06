@@ -339,3 +339,9 @@ html.c34-actif .ptac.ptac.disque::after { display: none !important; }
 html.c34-actif .ptac.ptac > .pixel-vague { position: fixed !important; z-index: 0 !important; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: none !important; }
 html.c34-actif .ptac.ptac.disque:not(.ferme) :is(.ptac-titre small, .ptac-titre h2) { animation: none !important; }
 html.c34-actif .ptac.ptac.disque:not(.ferme) .ptac-haut { animation: x-fondu .35s ease .3s backwards !important; }
+
+/* Passage : un fondu (la fenêtre entière), le disque se pose dedans. */
+html.c34-actif .ptac.ptac, html.c34-actif .ptac.ptac.disque { background: #000 !important; animation: x-fondu .3s ease both !important; }
+html.c34-actif .ptac.ptac.ferme, html.c34-actif .ptac.ptac.disque.ferme { animation: x-fondu-out .25s ease forwards !important; }
+html.c34-actif .ptac.ptac::after { display: none !important; }
+html.c34-actif .ptac.ptac:not(.ferme) :is(.ptac-haut, .ptac-bas, .ptac-titre small, .ptac-titre h2), html.c34-actif .ptac.ptac.ferme > * { animation: none !important; }

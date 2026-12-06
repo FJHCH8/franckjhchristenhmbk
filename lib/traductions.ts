@@ -34,6 +34,7 @@ const MOIS: [string, string, string, string][] = [
 
 const LIGNES: [string, string, string, string][] = [
   // la 404 mise à jour
+  ["son", "Ton", "Ljud", "Son"],
   ["voir la constellation", "Die Konstellation ansehen", "Se konstellationen", "Gwelet ar steredeg"],
   ["départs", "Abfahrten", "Avgångar", "Loc’hadennoù"],
   ["voie", "Gleis", "Spår", "Hent"],

@@ -22,7 +22,7 @@ import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { accelere, useSequence } from "@/components/c34/sequence";
 import { Defile } from "@/components/c34/Defile";
 import { Volet } from "@/components/c34/Volet";
-import { Decode, PixelVague } from "@/components/c34/Vague";
+import { Lecteur, LecteurFichier } from "@/components/c34/Lecteur";
 import { RadioPanneau, RadioRacine, RadioTemoin } from "@/components/c34/Radio";
 import { QuiStyle } from "@/components/c34/QuiStyles";
 import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
@@ -246,15 +246,13 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   const [cherche, setCherche] = useState(false);
   const [menu, setMenuBrut] = useState(false);
   const [menuFerme, setMenuFerme] = useState(false);
-  // le point d'où part la vague de pixels du menu (le bouton)
-  const [origineMenu, setOrigineMenu] = useState({ x: 370, y: 30 });
   const [rechFerme, setRechFerme] = useState(false);
   const setMenu = useCallback((v: boolean | ((m: boolean) => boolean)) => {
     setMenuBrut((m) => {
       const suivant = typeof v === "function" ? v(m) : v;
       if (m && !suivant) {
         setMenuFerme(true);
-        window.setTimeout(() => setMenuFerme(false), 500);
+        window.setTimeout(() => setMenuFerme(false), 260);
       }
       return suivant;
     });
@@ -451,12 +449,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         <span className="c-sh-param">
           <Parametres />
         </span>
-        <button type="button" className={`c-sh-ic c-burger${menu ? " ouvert" : ""}`} aria-label={t("Menu")} aria-expanded={menu} onClick={(e) => {
-            // la ligne du déroulement part du bouton
-            const r = e.currentTarget.getBoundingClientRect();
-            setOrigineMenu({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-            setMenu((m) => !m);
-          }}>
+        <button type="button" className={`c-sh-ic c-burger${menu ? " ouvert" : ""}`} aria-label={t("Menu")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
           <Icone nom="menu" ph="plus" className="c-burger-plus" />
           <Icone nom="close" className="c-burger-x" />
         </button>
@@ -464,14 +457,11 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
 
       {menu || menuFerme ? (
         <div className={`c-menu${menuFerme && !menu ? " ferme" : ""}`} onClick={() => setMenu(false)}>
-          <PixelVague ouvert={menu} origine={origineMenu} />
           <nav className="c-menu-liste" onClick={(e) => e.stopPropagation()} aria-label={t("Menu")}>
             {ONGLETS.map((o, n) => (
               <button key={o.id} type="button" className={vue === o.id ? "on" : ""} onClick={() => aller(o.id)} style={{ "--n": n } as CSSProperties}>
                 <b className="c-menu-n">{String(n + 1).padStart(2, "0")}</b>
-                <span>
-                  <Decode texte={t(NOMS[o.id])} delai={250 + n * 70} duree={380} />
-                </span>
+                <span>{t(NOMS[o.id])}</span>
                 <Icone nom="chevron_right" />
               </button>
             ))}
@@ -995,7 +985,7 @@ function Bienvenue() {
   );
 }
 
-/** Une écoute : image, lecture / pause, barre que l'on touche, temps, transcription. */
+/** Une écoute : le lecteur du site (le même que la radio), puis le texte et la transcription. */
 function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
   const t = useTraduire();
   const { locale } = useLocale();
@@ -1008,110 +998,14 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
   const basculer = () => {
     const a = ref.current;
     if (!a) return;
-    if (a.paused) {
-      void a.play().catch(() => {});
-    } else a.pause();
+    if (a.paused) void a.play().catch(() => {});
+    else a.pause();
   };
   const ouvert = lit || pos > 0;
   // un autre audio, une vidéo ou un menu s'ouvre : l'écoute se met en pause
   useSeul(`ecoute-${e.audio}`, lit, () => ref.current?.pause());
-  const boite = useRef<HTMLDivElement>(null);
-  useRessort(boite, ouvert ? 1 : 0, "--o", { k: 190, z: 0.74 });
-  useRessort(boite, lit ? 1 : 0, "--lit", { k: 320, z: 0.7 });
-  // largeur réelle de la pilule, pour que le bout droit glisse au pixel près
-  useEffect(() => {
-    const el = boite.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => el.style.setProperty("--w", `${el.querySelector(".c-ec-scene")?.clientWidth ?? 300}px`));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  // La ligne et l'icône sont dessinées à chaque image : la ligne vibre au rythme réel de la voix
-  // (enveloppe calculée depuis le fichier), plus fort près de la tête de lecture ; blanche derrière, grise devant.
-  // L'icône passe du chevron › aux deux barres de pause avec un petit ressort.
-  const svg = useRef<SVGSVGElement>(null);
-  const icone = useRef<SVGGElement>(null);
-  const anim = useRef({ raf: 0, amp: 0, voix: 0, l: 0, lv: 0, t: 0, last: 0 });
-  const litRef = useRef(lit);
-  litRef.current = lit;
-  const reveille = useCallback(() => {
-    const st = anim.current;
-    if (st.raf) return;
-    const env = ENVELOPPES[e.audio] ?? "";
-    const pas = (now: number) => {
-      const dt = st.last ? Math.min(0.05, (now - st.last) / 1000) : 1 / 60;
-      st.last = now;
-      st.t += dt;
-      const a = ref.current;
-      const enLecture = litRef.current;
-      // ressort de l'icône
-      const k = 420, z = 2 * Math.sqrt(k);
-      st.lv += (k * ((enLecture ? 1 : 0) - st.l) - z * st.lv) * dt;
-      st.l += st.lv * dt;
-      st.amp += ((enLecture ? 1 : 0) - st.amp) * Math.min(1, dt * (enLecture ? 5 : 3.2));
-      const ct = a?.currentTime ?? 0;
-      const fort = env ? parseInt(env[Math.min(env.length - 1, Math.floor(ct / 0.08))] ?? "0", 36) / 35 : 0.5;
-      st.voix += (fort - st.voix) * Math.min(1, dt * 14);
-      const l = st.l;
-      const ic = icone.current;
-      if (ic) {
-        const m = (x0: number, x1: number) => (x0 + (x1 - x0) * l).toFixed(2);
-        const [p1, p2] = ic.children as unknown as SVGPathElement[];
-        p1?.setAttribute("d", `M${m(-2.6, -4)} ${m(-7, -7)}L${m(4.4, -4)} ${m(0, 7)}`);
-        p2?.setAttribute("d", `M${m(4.4, 4)} ${m(0, -7)}L${m(-2.6, 4)} ${m(7, 7)}`);
-      }
-      const sv = svg.current;
-      const W = sv?.clientWidth ?? 0;
-      if (sv && W) {
-        const d = a && a.duration ? ct / a.duration : 0;
-        const tete = W * d;
-        const T = st.t;
-        const y = (x: number) => {
-          const g = Math.exp(-Math.pow((x - tete) / (W * 0.2), 2));
-          const bord = Math.sqrt(Math.sin((Math.PI * Math.min(W, Math.max(0, x))) / W));
-          const A = 10 * (0.3 + 0.7 * st.voix) * st.amp * (0.22 + 0.78 * g) * bord;
-          return 13 + A * (0.8 * Math.sin(x * 0.21 - T * 9) * Math.sin(x * 0.047 + T * 2.1) + 0.28 * Math.sin(x * 0.53 + T * 13));
-        };
-        let chemin = "";
-        for (let x = 0; x <= W; x += 3) chemin += `${x ? "L" : "M"}${x} ${y(x).toFixed(2)}`;
-        chemin += `L${W} 13`;
-        const [gris, blanc] = sv.querySelectorAll<SVGPathElement>(".c-ec-onde");
-        gris?.setAttribute("d", chemin);
-        blanc?.setAttribute("d", chemin);
-        sv.querySelector(".c-ec-clip")?.setAttribute("width", String(tete + 6));
-        const pt = sv.querySelector(".c-ec-tete");
-        pt?.setAttribute("cx", tete.toFixed(2));
-        pt?.setAttribute("cy", y(tete).toFixed(2));
-        sv.querySelector(".c-ec-bout.d")?.setAttribute("cx", String(W));
-      }
-      const calme = !enLecture && st.amp < 0.002 && Math.abs(st.l) < 0.001 && Math.abs(st.lv) < 0.01;
-      if (calme) {
-        st.raf = 0;
-        st.last = 0;
-      } else st.raf = requestAnimationFrame(pas);
-    };
-    st.raf = requestAnimationFrame(pas);
-  }, [e.audio]);
-  useEffect(() => {
-    reveille();
-  }, [lit, pos, reveille]);
-  useEffect(() => () => cancelAnimationFrame(anim.current.raf), []);
-  const arreter = () => {
-    const a = ref.current;
-    if (a) {
-      a.pause();
-      a.currentTime = 0;
-    }
-    setPos(0);
-    setTexte(false);
-  };
-  const chercher = (x: { clientX: number; currentTarget: HTMLElement }) => {
-    const r = x.currentTarget.getBoundingClientRect();
-    const a = ref.current;
-    if (a && duree) a.currentTime = Math.min(1, Math.max(0, (x.clientX - r.left) / r.width)) * duree;
-  };
   return (
-    <div className={`c-ec${ouvert ? " ouvert" : ""}${lit ? " lit" : ""}`} ref={boite}>
+    <div className={`c-ec${ouvert ? " ouvert" : ""}${lit ? " lit" : ""}`}>
       <audio
         ref={ref}
         className="c-son"
@@ -1127,58 +1021,19 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
         onTimeUpdate={(x) => setPos(x.currentTarget.currentTime)}
         onLoadedMetadata={(x) => setDuree(x.currentTarget.duration)}
       />
-      <div className="c-ec-scene">
-        {/* la pilule : un bout gauche fixe, un corps qui s'allonge, un bout droit qui glisse */}
-        <div className="c-ec-meca" aria-hidden="true">
-          <i className="c-ec-g" />
-          <i className="c-ec-m" />
-          <i className="c-ec-d" />
-        </div>
-        <button type="button" className="c-ec-play" onClick={basculer} aria-label={lit ? t("Pause") : t("Lecture")}>
-          <svg className="c-ec-ico" viewBox="-12 -12 24 24" aria-hidden="true">
-            <g ref={icone}>
-              <path d="M-2.6 -7L4.4 0" />
-              <path d="M4.4 0L-2.6 7" />
-            </g>
-          </svg>
-        </button>
-        <div
-          className="c-ec-piste"
-          role="slider"
-          aria-label={t("Position")}
-          aria-valuemin={0}
-          aria-valuemax={Math.round(duree)}
-          aria-valuenow={Math.round(pos)}
-          tabIndex={ouvert ? 0 : -1}
-          onClick={chercher}
-          onKeyDown={(k) => {
-            const a = ref.current;
-            if (!a) return;
-            if (k.key === "ArrowRight") a.currentTime = Math.min(duree, a.currentTime + 5);
-            if (k.key === "ArrowLeft") a.currentTime = Math.max(0, a.currentTime - 5);
-          }}
-        >
-          <svg ref={svg} className="c-ec-ligne" height="26" aria-hidden="true">
-            <defs>
-              <clipPath id={`ec-${e.id}`}>
-                <rect className="c-ec-clip" x="-6" y="-10" width="0" height="46" />
-              </clipPath>
-            </defs>
-            <path className="c-ec-onde gris" d="M0 13H300" />
-            <path className="c-ec-onde blanc" d="M0 13H300" clipPath={`url(#ec-${e.id})`} />
-            <circle className="c-ec-bout g" cx="0" cy="13" r="3" />
-            <circle className="c-ec-bout d" cx="300" cy="13" r="3" />
-            <circle className="c-ec-tete" cx="0" cy="13" r="4.2" />
-          </svg>
-        </div>
-        <button type="button" className="c-ec-x" onClick={arreter} aria-label={t("Fermer")} tabIndex={ouvert ? 0 : -1}>
-          <Icone nom="close" />
-        </button>
-        <button type="button" className="c-ec-titre" onClick={basculer} tabIndex={-1}>
-          <b>{t(e.titre).replace(/^L’/, "")}</b>
-          <small>{ouvert ? `${minutes(pos)} / ${minutes(duree)}` : minutes(duree)}</small>
-        </button>
-      </div>
+      <Lecteur
+        compact
+        titre={t(e.titre).replace(/^L’/, "")}
+        joue={lit}
+        t={pos}
+        duree={duree}
+        onde={ENVELOPPES[e.audio]}
+        basculer={basculer}
+        aller={(x) => {
+          const a = ref.current;
+          if (a && duree) a.currentTime = Math.min(1, Math.max(0, x)) * duree;
+        }}
+      />
       {ouvert ? (
         <div className="c-ec-plus">
           <p>{t(e.texte)}</p>
@@ -2005,7 +1860,7 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
                 ) : m.kind === "video" ? (
                   <video key={m.id} src={`/api/media/${m.id}`} controls playsInline />
                 ) : m.kind === "audio" ? (
-                  <audio key={m.id} src={`/api/media/${m.id}`} controls />
+                  <LecteurFichier key={m.id} src={`/api/media/${m.id}`} titre={m.nom || tr("Son")} />
                 ) : (
                   <a key={m.id} href={`/api/media/${m.id}`} className="c-fichier">
                     <Icone nom="edit" /> {m.nom}

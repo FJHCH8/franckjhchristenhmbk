@@ -169,8 +169,8 @@ export function ParametresDisque({
     s.last = now;
     const t = (now - s.t0) / 1000;
     const mod = (k: number) => ((Math.round(k) % N) + N) % N;
-    // ouverture : après le déroulement du panneau et le titre (le disque monte, puis s'ouvre)
-    const ouv = cl((t - 0.72) / 1.2) * 1.5;
+    // ouverture : le disque se pose pendant le fondu de la fenêtre
+    const ouv = cl((t - 0.05) / 1.0) * 1.5;
     // ---- le grand disque ----
     if (avance(s.bas, dt) && s.lance) {
       // lancé au doigt : il s'est posé, c'est la nouvelle rubrique
@@ -282,7 +282,7 @@ export function ParametresDisque({
     }
     // le grand disque
     const m = doux(seg(ouv, 0, 0.45));
-    const dy = (1 - m) * 260;
+    const dy = (1 - m) * 18;
     const ouvA = 62 * io(seg(ouv, 0.05, 0.5));
     h += `<g transform="translate(0 ${f1(dy)})">`;
     h += `<path d="${arc(D, R, -90 - ouvA, -90 + ouvA)}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>`;

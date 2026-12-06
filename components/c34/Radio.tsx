@@ -7,9 +7,9 @@
  * Elle se met en pause quand un autre son ou une vidéo se lance, et passe seule à la piste suivante.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Icone } from "@/components/Icone";
 import { useTraduire } from "@/components/Locale";
 import { annonceSeul } from "@/lib/seul";
+import { Lecteur } from "./Lecteur";
 
 export type Piste = { id: string; titre: string; sous: string; src: string };
 
@@ -40,7 +40,6 @@ type Etat = {
 const Contexte = createContext<Etat | null>(null);
 export const useRadio = () => useContext(Contexte);
 
-const mmss = (s: number) => (Number.isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
 
 export function RadioRacine({ children }: { children: ReactNode }) {
   const son = useRef<HTMLAudioElement>(null);
@@ -169,54 +168,22 @@ export function RadioPanneau() {
   const t = useTraduire();
   if (!r) return null;
   const p = PISTES[r.k]!;
-  const part = r.duree ? r.t / r.duree : 0;
   return (
     <div className="c-radio" onClick={(e) => e.stopPropagation()}>
       <p className="x-h">{t("Radio")}</p>
-      <div className="c-radio-poste">
-        <div className="c-radio-haut">
-          <span className="c-radio-n">{String(r.k + 1).padStart(2, "0")}</span>
-          <div className="c-radio-t" key={p.id}>
-            <b lang="und">{p.titre}</b>
-            <small>{t(p.sous)}</small>
-          </div>
-          <Niveaux n={6} />
-        </div>
-        <div
-          className="c-radio-barre"
-          role="slider"
-          tabIndex={0}
-          aria-label={t("Position")}
-          aria-valuemin={0}
-          aria-valuemax={Math.round(r.duree || 0)}
-          aria-valuenow={Math.round(r.t)}
-          onClick={(e) => {
-            const b = e.currentTarget.getBoundingClientRect();
-            r.aller((e.clientX - b.left) / b.width);
-          }}
-          onKeyDown={(e) => {
-            if (!r.duree) return;
-            if (e.key === "ArrowRight") r.aller((r.t + 5) / r.duree);
-            if (e.key === "ArrowLeft") r.aller((r.t - 5) / r.duree);
-          }}
-        >
-          <i style={{ transform: `scaleX(${part})` }} />
-        </div>
-        <p className="c-radio-temps">
-          <span>{mmss(r.t)}</span>
-          <span>{mmss(r.duree)}</span>
-        </p>
-        <div className="c-radio-boutons">
-          <button type="button" onClick={r.precedente} aria-label={t("Précédente")}>
-            <Icone nom="skip_previous" />
-          </button>
-          <button type="button" className={`c-radio-jouer${r.joue ? " on" : ""}`} onClick={r.basculer} aria-label={t(r.joue ? "Pause" : "Lecture")}>
-            <Icone nom={r.joue ? "pause" : "play_arrow"} />
-          </button>
-          <button type="button" onClick={r.suivante} aria-label={t("Suivante")}>
-            <Icone nom="skip_next" />
-          </button>
-        </div>
+      <div className="c-radio-poste" key={p.id}>
+        <Lecteur
+          numero={String(r.k + 1).padStart(2, "0")}
+          titre={p.titre}
+          sous={t(p.sous)}
+          joue={r.joue}
+          t={r.t}
+          duree={r.duree}
+          basculer={r.basculer}
+          aller={r.aller}
+          precedente={r.precedente}
+          suivante={r.suivante}
+        />
       </div>
       <ol className="c-radio-liste">
         {PISTES.map((x, i) => (
