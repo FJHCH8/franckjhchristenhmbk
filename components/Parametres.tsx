@@ -14,6 +14,7 @@ import { createPortal } from "react-dom";
 import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
 import { Icone, cheminsPixel, type NomIcone, type NomPh } from "@/components/Icone";
 import { ParametresDisque } from "@/components/c34/ParametresDisque";
+import { Decode as Decodage, PixelVague } from "@/components/c34/Vague";
 import { LogoOdyssee } from "@/components/LogoOdyssee";
 import { clic } from "@/lib/sons";
 
@@ -629,6 +630,8 @@ export function Parametres() {
   };
 
   /** Fermeture : le rideau remonte, puis la fenêtre disparaît. */
+  // le point d'où part la vague de pixels (le bouton)
+  const [origine, setOrigine] = useState({ x: 300, y: 30 });
   const fermer = () => {
     clic();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -766,7 +769,7 @@ export function Parametres() {
           clic();
           // la ligne du déroulement part du bouton
           const r = e.currentTarget.getBoundingClientRect();
-          document.documentElement.style.setProperty("--ptac-ox", `${Math.round(r.left + r.width / 2)}px`);
+          setOrigine({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
           ouvrirSur(null);
         }}
       >
@@ -775,6 +778,7 @@ export function Parametres() {
       {ouvertFenetre
         ? createPortal(
             <div className={`ptac${fermant ? " ferme" : ""}${choix ? " ouvert" : ""}${revient ? " revient" : ""}${disque ? " disque" : ""}`} role="dialog" aria-modal="true" aria-label="Paramètres">
+              {disque ? <PixelVague ouvert={!fermant} origine={origine} /> : null}
               {disque ? (
                 <ParametresDisque
                   rubriques={RUBRIQUES.map((r) => ({ id: r.id, nom: traduire(r.nom), aide: phrase(r.aide), px: cheminsPixel(r.icone, r.ph) }))}
@@ -823,10 +827,8 @@ export function Parametres() {
               <div className="ptac-defile" data-lenis-prevent="">
                 <div className="ptac-contenu">
                   <div className="ptac-titre">
-                    <small>{"// OPTIONS"}</small>
-                    <h2>
-                      <T>paramètres</T>
-                    </h2>
+                    <small>{disque ? <Decodage texte="// OPTIONS" delai={300} duree={320} /> : "// OPTIONS"}</small>
+                    <h2>{disque && locale !== "tavissiv" ? <Decodage texte={traduire("paramètres")} delai={400} duree={420} /> : <T>paramètres</T>}</h2>
                   </div>
 
                   {choix && !disque ? (

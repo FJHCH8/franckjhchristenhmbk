@@ -332,3 +332,10 @@ html.c34-actif .ptac.ptac::after { height: 64px; top: -62px;
 html.c34-actif .ptac.ptac.ferme::after { animation: c-deroule-scan .36s .1s reverse both; }
 html.c34-actif .ptac.ptac { animation: c-deroule .6s both !important; }
 html.c34-actif .ptac.ptac.ferme { animation: c-deroule .36s .1s reverse both !important; }
+
+/* Les Paramètres s'ouvrent aussi en vague de pixels, depuis leur bouton ; le titre se décode. */
+html.c34-actif .ptac.ptac.disque, html.c34-actif .ptac.ptac.disque.ferme { background: transparent; animation: none !important; }
+html.c34-actif .ptac.ptac.disque::after { display: none !important; }
+html.c34-actif .ptac.ptac > .pixel-vague { position: fixed !important; z-index: 0 !important; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: none !important; }
+html.c34-actif .ptac.ptac.disque:not(.ferme) :is(.ptac-titre small, .ptac-titre h2) { animation: none !important; }
+html.c34-actif .ptac.ptac.disque:not(.ferme) .ptac-haut { animation: x-fondu .35s ease .3s backwards !important; }

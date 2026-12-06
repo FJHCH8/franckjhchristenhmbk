@@ -1871,3 +1871,24 @@ html.param-ouvert .c-bord { opacity: 0; }
   html.c34-actif .c34 .c-main { transition: none; }
   .c-bord.bas { animation: none; }
 }
+
+/* ====================================================================== */
+/* Le menu s'ouvre en vague de pixels (components/c34/Vague.tsx) :          */
+/* le panneau n'a plus de fond ni de ligne ; la toile de carrés est son     */
+/* fond. Les noms se décodent, le reste s'imprime quand la vague est passée. */
+/* ====================================================================== */
+html.c34-actif .c34 .c-menu, html.c34-actif .c34 .c-menu.ferme { background: transparent; animation: none !important; }
+html.c34-actif .c34 .c-menu::after { display: none; }
+html.c34-actif .c34 .c-menu > .pixel-vague { position: fixed; z-index: -1; left: 0; top: var(--haut); width: 100%; height: calc(100dvh - var(--haut)); pointer-events: none; }
+html.c34-actif .c34 .c-menu.ferme > .pixel-vague { animation: none !important; }
+html.c34-actif .c34 .c-menu .c-menu-liste span, html.c34-actif .c34 .c-menu:not(.ferme) .c-menu-liste span { animation: none !important; }
+html.c34-actif .c34 .c-menu:not(.ferme) .c-menu-liste > * { --d: calc(.2s + var(--n, 0) * 70ms); }
+html.c34-actif .c34 .c-menu:not(.ferme) .x-avenir > .x-h { animation-delay: .42s !important; }
+html.c34-actif .c34 .c-menu:not(.ferme) .x-avenir > .x-ev { animation-delay: calc(.5s + var(--k, 0) * 80ms) !important; }
+html.c34-actif .c34 .c-menu:not(.ferme) .c-radio > .x-h { animation-delay: .62s; }
+html.c34-actif .c34 .c-menu:not(.ferme) .c-radio-poste { animation-delay: .7s; }
+html.c34-actif .c34 .c-menu:not(.ferme) .c-radio-liste > li { animation-delay: calc(.78s + var(--k, 0) * 50ms); }
+/* fermeture : les lignes partent d'abord, de bas en haut, puis la vague se retire vers le bouton */
+html.c34-actif .c34 .c-menu.ferme .c-menu-liste > * { animation: x-fondu-out .12s ease forwards !important; }
+/* la page derrière recule pendant que la vague passe */
+html.c34-actif .c34:has(.c-menu:not(.ferme)) .c-main { transition-delay: .05s; }

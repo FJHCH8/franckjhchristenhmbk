@@ -22,6 +22,7 @@ import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { accelere, useSequence } from "@/components/c34/sequence";
 import { Defile } from "@/components/c34/Defile";
 import { Volet } from "@/components/c34/Volet";
+import { Decode, PixelVague } from "@/components/c34/Vague";
 import { RadioPanneau, RadioRacine, RadioTemoin } from "@/components/c34/Radio";
 import { QuiStyle } from "@/components/c34/QuiStyles";
 import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
@@ -245,6 +246,8 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   const [cherche, setCherche] = useState(false);
   const [menu, setMenuBrut] = useState(false);
   const [menuFerme, setMenuFerme] = useState(false);
+  // le point d'où part la vague de pixels du menu (le bouton)
+  const [origineMenu, setOrigineMenu] = useState({ x: 370, y: 30 });
   const [rechFerme, setRechFerme] = useState(false);
   const setMenu = useCallback((v: boolean | ((m: boolean) => boolean)) => {
     setMenuBrut((m) => {
@@ -451,7 +454,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         <button type="button" className={`c-sh-ic c-burger${menu ? " ouvert" : ""}`} aria-label={t("Menu")} aria-expanded={menu} onClick={(e) => {
             // la ligne du déroulement part du bouton
             const r = e.currentTarget.getBoundingClientRect();
-            document.documentElement.style.setProperty("--menu-ox", `${Math.round(r.left + r.width / 2)}px`);
+            setOrigineMenu({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
             setMenu((m) => !m);
           }}>
           <Icone nom="menu" ph="plus" className="c-burger-plus" />
@@ -461,11 +464,14 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
 
       {menu || menuFerme ? (
         <div className={`c-menu${menuFerme && !menu ? " ferme" : ""}`} onClick={() => setMenu(false)}>
+          <PixelVague ouvert={menu} origine={origineMenu} />
           <nav className="c-menu-liste" onClick={(e) => e.stopPropagation()} aria-label={t("Menu")}>
             {ONGLETS.map((o, n) => (
               <button key={o.id} type="button" className={vue === o.id ? "on" : ""} onClick={() => aller(o.id)} style={{ "--n": n } as CSSProperties}>
                 <b className="c-menu-n">{String(n + 1).padStart(2, "0")}</b>
-                <span>{t(NOMS[o.id])}</span>
+                <span>
+                  <Decode texte={t(NOMS[o.id])} delai={250 + n * 70} duree={380} />
+                </span>
                 <Icone nom="chevron_right" />
               </button>
             ))}
