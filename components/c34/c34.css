@@ -1034,3 +1034,79 @@ video.c-nuages { opacity: 1; clip-path: circle(0% at 50% 50%); transform: scale(
   transition: clip-path 1.3s cubic-bezier(.65, 0, .35, 1), transform 1.8s cubic-bezier(.2, .8, .2, 1), filter 1.2s ease; }
 .c-bv-partie.ici video.c-nuages { clip-path: circle(75% at 50% 50%); transform: none; filter: none; }
 @media (prefers-reduced-motion: reduce) { video.c-nuages { transition: none; } }
+
+/* =====================================================================
+   Odyssée 0.7 · icônes au trait et mouvements à ressort
+   Une seule physique pour toute l'interface : des courbes calculées à
+   partir d'un vrai ressort (masse 1, raideur k, amortissement z).
+   ===================================================================== */
+html.c34-actif {
+  --ic-trait: inline; --ic-plein: none;
+  /* k 170 · z .72 : le geste principal (léger dépassement, puis il se pose) */
+  --ressort: linear(0, 0.038, 0.131, 0.252, 0.383, 0.513, 0.631, 0.735, 0.821, 0.89, 0.943, 0.981, 1.008, 1.024, 1.034, 1.037, 1.037, 1.035, 1.03, 1.025, 1.021, 1.016, 1.012, 1.008, 1.005, 1.003, 1.001, 1, 0.999, 0.999, 1);
+  /* k 260 · z .85 : précis, presque sans rebond (apparitions, fondus en mouvement) */
+  --ressort-net: linear(0, 0.031, 0.107, 0.205, 0.313, 0.42, 0.521, 0.613, 0.693, 0.761, 0.818, 0.864, 0.901, 0.931, 0.953, 0.97, 0.982, 0.991, 0.997, 1.001, 1.004, 1.005, 1.006, 1.006, 1.005, 1.004, 1.003, 1.002, 1.001, 1);
+  /* k 120 · z .55 : vivant, pour les petites pièces (pointes de flèche, coches) */
+  --ressort-vif: linear(0, 0.058, 0.197, 0.377, 0.564, 0.736, 0.88, 0.989, 1.064, 1.107, 1.124, 1.123, 1.109, 1.088, 1.064, 1.041, 1.022, 1.006, 0.995, 0.988, 0.985, 0.984, 0.985, 0.988, 0.991, 0.994, 0.996, 0.999, 1.001, 1.002, 1);
+}
+/* tout ce qui utilisait l'ancienne courbe suit maintenant le ressort */
+.c34, html.c34-actif .ptac { --spatial: var(--ressort-net); --metro: var(--ressort-net); }
+
+/* --- les pièces des icônes : chaque mouvement a un aller ET un retour --- */
+.c34 .ic-trait *, html.c34-actif .ptac .ic-trait * { transform-box: fill-box; transform-origin: center; transition: transform .7s var(--ressort-vif), stroke-dashoffset .6s var(--ressort-net), opacity .3s ease; }
+/* flèches : la pointe avance, le fût s'allonge */
+.c34 :is(button, a):is(:hover, :active, :focus-visible) .ic-trait .tete { transform: translateX(3px); }
+.c34 :is(button, a):is(:hover, :active, :focus-visible) .ic-arrow_back .tete, .c34 :is(button, a):is(:hover, :active, :focus-visible) .ic-chevron_left .tete { transform: translateX(-3px); }
+.c34 :is(button, a):is(:hover, :active, :focus-visible) .ic-trait .fut { transform: scaleX(1.12); }
+.c34 :is(button, a):is(:hover, :active, :focus-visible) .ic-expand_more .tete { transform: translateY(2px); }
+.c34 :is(button, a):is(:hover, :active, :focus-visible) .ic-expand_less .tete { transform: translateY(-2px); }
+html.c34-actif .ptac :is(button, a):is(:hover, :active, :focus-visible) .ic-trait .tete { transform: translateX(3px); }
+html.c34-actif .ptac :is(button, a):is(:hover, :active, :focus-visible) .ic-arrow_back .tete { transform: translateX(-3px); }
+/* croix : ses deux branches se tracent l'une après l'autre à l'apparition ; elle pivote d'un quart au survol */
+.c34 .ic-close .b1, .c34 .ic-close .b2, html.c34-actif .ptac .ic-close .b1, html.c34-actif .ptac .ic-close .b2 { stroke-dasharray: 1; animation: ic-trace .45s var(--ressort-net) both; }
+.c34 .ic-close .b2, html.c34-actif .ptac .ic-close .b2 { animation-delay: .12s; }
+.c34 .ic-close, html.c34-actif .ptac .ic-close { transform-origin: 12px 12px; transition: transform .7s var(--ressort); }
+.c34 :is(button, a):is(:hover, :active) .ic-close, html.c34-actif .ptac :is(button, a):is(:hover, :active) .ic-close { transform: rotate(90deg); }
+@keyframes ic-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* coches : elles se dessinent */
+.c34 .ic-trait .coche, html.c34-actif .ptac .ic-trait .coche { stroke-dasharray: 1; animation: ic-trace .55s var(--ressort-net) .1s both; }
+/* roue des réglages : elle tourne d'un huitième au survol, d'un quart quand les réglages s'ouvrent */
+.c34 .param-ouvrir .ic-settings { transform-origin: 12px 12px; transition: transform .9s var(--ressort); }
+.c34 .param-ouvrir:hover .ic-settings { transform: rotate(45deg); }
+html.param-ouvert .c34 .param-ouvrir .ic-settings { transform: rotate(90deg); }
+.c34 .param-ouvrir .ic-settings .axe { transition: transform .6s var(--ressort-vif); }
+.c34 .param-ouvrir:active .ic-settings .axe { transform: scale(.7); }
+/* globe : le méridien tourne comme la Terre (dans la vedette des réglages) */
+html.c34-actif .ptac .p2-vedette .ic-language .meridien { animation: ic-tourne 4.8s linear infinite; }
+@keyframes ic-tourne { 0% { transform: scaleX(1); } 25% { transform: scaleX(.05); } 50% { transform: scaleX(-1); } 75% { transform: scaleX(.05); } 100% { transform: scaleX(1); } }
+/* enveloppe : le rabat s'ouvre */
+html.c34-actif .ptac .p2-vedette .ic-mail .rabat { transform-origin: 50% 0; animation: ic-rabat 1.1s var(--ressort) .5s both; }
+@keyframes ic-rabat { from { transform: scaleY(1); } to { transform: scaleY(-.55) translateY(-1px); } }
+/* info : le point tombe à sa place */
+html.c34-actif .ptac .p2-vedette .ic-info .point { animation: ic-tombe .8s var(--ressort-vif) .5s both; }
+@keyframes ic-tombe { from { transform: translateY(-6px); opacity: 0; } }
+/* œuf : il vacille */
+html.c34-actif .ptac .p2-vedette .ic-egg_alt .oeuf { transform-origin: 50% 90%; animation: ic-vacille 2.4s ease-in-out .6s infinite; }
+@keyframes ic-vacille { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-9deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
+/* crayon : il écrit */
+html.c34-actif .ptac .p2-vedette .ic-edit .crayon { animation: ic-ecrit 1.6s ease-in-out .5s 2 both; }
+@keyframes ic-ecrit { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-1.5px, 1px) rotate(-4deg); } 50% { transform: translate(1px, -.5px); } 75% { transform: translate(-1px, 1.2px) rotate(3deg); } }
+/* téléphone, bouclier : un léger rebond d'arrivée */
+html.c34-actif .ptac .p2-vedette :is(.ic-phone_iphone, .ic-verified) { transform-origin: 12px 12px; animation: ic-arrive .9s var(--ressort-vif) .45s both; }
+@keyframes ic-arrive { from { transform: scale(.6) rotate(-8deg); } }
+/* appareil photo : l'objectif fait la mise au point */
+.c34 :is(a, button):is(:hover, :active) .ic-photo_camera .objectif, html.c34-actif .ptac :is(a, button):is(:hover, :active) .ic-photo_camera .objectif { transform: scale(.72); }
+/* étoile : elle scintille au survol */
+.c34 :is(a, button):is(:hover, :active) .ic-star .etoile { transform: rotate(72deg) scale(1.1); }
+/* volume : les ondes partent l'une après l'autre */
+.c34 .ic-volume_up .onde1 { animation: ic-onde 1.6s ease-in-out infinite; }
+.c34 .ic-volume_up .onde2 { animation: ic-onde 1.6s ease-in-out .25s infinite; }
+@keyframes ic-onde { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+/* effacer : la croix se trace */
+.c34 .ic-backspace .croix { stroke-dasharray: 1; animation: ic-trace .4s var(--ressort-net) both; }
+
+/* --- le menu : trois traits arrondis qui se croisent en ✕ sur un ressort --- */
+.c34 .c-burger i { height: 2px; border-radius: 2px; transition: top .5s var(--ressort-net), transform .8s var(--ressort), opacity .25s ease, width .6s var(--ressort-vif); }
+
+/* les mouvements continus et les tracés s'arrêtent si l'appareil demande moins d'animations */
+@media (prefers-reduced-motion: reduce) { .c34 .ic-trait *, html.c34-actif .ptac .ic-trait *, .c34 .ic-trait, html.c34-actif .ptac .ic-trait { animation: none !important; transition: none !important; } }

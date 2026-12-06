@@ -42,6 +42,47 @@ const ICONES = {
   check: ["M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"],
 } as const;
 
+/** Les mêmes icônes, dessinées au trait (style de l"interface Odyssée 0.7). Chaque pièce animable porte un nom. */
+const TRAITS: Record<keyof typeof ICONES, [string, string][]> = {
+  home: [["M4 10.5 12 4l8 6.5V20h-5.2v-5.8H9.2V20H4z", ""]],
+  person: [["M12 4.4a3.6 3.6 0 1 1 0 7.2a3.6 3.6 0 1 1 0 -7.2z", "tete"], ["M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4", ""]],
+  search: [["M10.5 4.5a6 6 0 1 1 0 12a6 6 0 1 1 0 -12z", "verre"], ["M15 15l5 5", "manche"]],
+  settings: [["M18.90 10.31 L21.10 10.63 L21.10 13.37 L18.90 13.69 L18.07 15.68 L19.40 17.46 L17.46 19.40 L15.68 18.07 L13.69 18.90 L13.37 21.10 L10.63 21.10 L10.31 18.90 L8.32 18.07 L6.54 19.40 L4.60 17.46 L5.93 15.68 L5.10 13.69 L2.90 13.37 L2.90 10.63 L5.10 10.31 L5.93 8.32 L4.60 6.54 L6.54 4.60 L8.32 5.93 L10.31 5.10 L10.63 2.90 L13.37 2.90 L13.69 5.10 L15.68 5.93 L17.46 4.60 L19.40 6.54 L18.07 8.32Z", "roue"], ["M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0 -6z", "axe"]],
+  language: [["M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0 -18z", ""], ["M12 3c-2.6 2.6-3.8 5.6-3.8 9s1.2 6.4 3.8 9c2.6-2.6 3.8-5.6 3.8-9S14.6 5.6 12 3z", "meridien"], ["M3.6 9h16.8M3.6 15h16.8", ""]],
+  mail: [["M5 6h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z", ""], ["M4.6 7.2 12 12.8l7.4-5.6", "rabat"]],
+  info: [["M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0 -18z", ""], ["M12 11v5.5", "barre"], ["M12 7.7v.1", "point"]],
+  folder: [["M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2h8A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z", ""]],
+  edit: [["M4 20l1-4.5L15.5 5a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L8.5 19z", "crayon"], ["M14 6.5l3.5 3.5", ""]],
+  arrow_back: [["M19 12H5", "fut"], ["M11 6l-6 6 6 6", "tete"]],
+  arrow_forward: [["M5 12h14", "fut"], ["M13 6l6 6-6 6", "tete"]],
+  close: [["M6 6l12 12", "b1"], ["M18 6 6 18", "b2"]],
+  chevron_right: [["M9.5 6l6 6-6 6", "tete"]],
+  chevron_left: [["M14.5 6l-6 6 6 6", "tete"]],
+  expand_more: [["M6 9.5l6 6 6-6", "tete"]],
+  expand_less: [["M6 14.5l6-6 6 6", "tete"]],
+  play_arrow: [["M8 5.5v13l10.5-6.5z", ""]],
+  pause: [["M8.5 5.5v13", "b1"], ["M15.5 5.5v13", "b2"]],
+  image: [["M5 4.5h14A1.5 1.5 0 0 1 20.5 6v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5z", ""], ["M4 17l5-5 4 4 2.5-2.5L20 18", ""], ["M15.5 7.5a1.5 1.5 0 1 1 0 3.0a1.5 1.5 0 1 1 0 -3.0z", "soleil"]],
+  calendar_today: [["M6 5.5h12A1.5 1.5 0 0 1 19.5 7v11.5A1.5 1.5 0 0 1 18 20H6a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 6 5.5z", ""], ["M4.5 10h15M8.5 3.5v4M15.5 3.5v4", ""]],
+  star: [["M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z", "etoile"]],
+  photo_camera: [["M4 8a1.5 1.5 0 0 1 1.5-1.5H8l1.5-2h5l1.5 2h2.5A1.5 1.5 0 0 1 20 8v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z", ""], ["M12 9.4a3.4 3.4 0 1 1 0 6.8a3.4 3.4 0 1 1 0 -6.8z", "objectif"]],
+  egg_alt: [["M12 3.5c3.6 0 6.5 5 6.5 9.2a6.5 6.5 0 0 1-13 0C5.5 8.5 8.4 3.5 12 3.5zM8.6 13.2l1.7 1.3 1.7-1.3 1.7 1.3 1.7-1.3", "oeuf"]],
+  phone_iphone: [["M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3z", ""], ["M10.5 18h3", ""]],
+  verified: [["M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6z", ""], ["M8.8 12.2l2.2 2.2 4.4-4.6", "coche"]],
+  format_quote: [["M6.5 11.5a2 2 0 1 1 4 0c0 2.5-1.5 4.5-4 5.5M13.5 11.5a2 2 0 1 1 4 0c0 2.5-1.5 4.5-4 5.5", ""]],
+  lightbulb: [["M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1v.5h5V16c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z", "ampoule"], ["M9.5 19h5M10.5 21.5h3", ""]],
+  volume_up: [["M4 9.5h3.5L12 5.5v13l-4.5-4H4z", ""], ["M15.5 9a4 4 0 0 1 0 6", "onde1"], ["M18 6.5a7.5 7.5 0 0 1 0 11", "onde2"]],
+  volume_off: [["M4 9.5h3.5L12 5.5v13l-4.5-4H4z", ""], ["M16 9.5l5 5M21 9.5l-5 5", "croix"]],
+  schedule: [["M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0 -18z", ""], ["M12 7.5V12l3 2", "aiguilles"]],
+  north_west: [["M17 17 7 7", "fut"], ["M7 14V7h7", "tete"]],
+  history: [["M4.5 12a7.5 7.5 0 1 0 2.2-5.3", "arc"], ["M4 4.5V8h3.5", ""], ["M12 8.5V12l2.5 1.8", "aiguilles"]],
+  backspace: [["M8.5 5.5H19A1.5 1.5 0 0 1 20.5 7v10a1.5 1.5 0 0 1-1.5 1.5H8.5L3 12z", ""], ["M11 9.5l5 5M16 9.5l-5 5", "croix"]],
+  palette: [["M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.2-1.6-1.2-2.8 0-1 .8-1.6 1.8-1.6h2.1a4 4 0 0 0 4-4C20.5 6.8 16.7 3.5 12 3.5z", ""], ["M7.5 11.5v.1M9.5 7.8v.1M14 7.3v.1M16.8 10v.1", ""]],
+  auto_stories: [["M12 6.5c-2-1.5-4.5-2-7.5-2v13c3 0 5.5.5 7.5 2 2-1.5 4.5-2 7.5-2v-13c-3 0-5.5.5-7.5 2z", ""], ["M12 6.5v13", ""]],
+  menu: [["M4 7h16", "b1"], ["M4 12h16", "b2"], ["M4 17h16", "b3"]],
+  check: [["M5 12.5l4.5 4.5L19 7.5", "coche"]],
+};
+
 export type NomIcone = keyof typeof ICONES;
 
 export function Icone({ nom, className, titre }: { nom: NomIcone; className?: string; titre?: string }) {
@@ -54,9 +95,17 @@ export function Icone({ nom, className, titre }: { nom: NomIcone; className?: st
       aria-label={titre}
       aria-hidden={titre ? undefined : true}
     >
-      {ICONES[nom].map((d, i) => (
-        <path key={i} d={d} />
-      ))}
+      {/* pleines partout ; au trait quand l'interface Odyssée 0.7 le demande (variables --ic-plein / --ic-trait) */}
+      <g className="ic-plein" style={{ display: "var(--ic-plein, inline)" }}>
+        {ICONES[nom].map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </g>
+      <g className={`ic-trait ic-${nom}`} style={{ display: "var(--ic-trait, none)" }} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+        {TRAITS[nom].map(([d, c], i) => (
+          <path key={i} d={d} className={c || undefined} pathLength={c ? 1 : undefined} />
+        ))}
+      </g>
     </svg>
   );
 }
