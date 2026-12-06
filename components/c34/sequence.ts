@@ -9,7 +9,7 @@
 import { useEffect, type RefObject } from "react";
 
 /** La vitesse des entrées : 1 = la durée écrite dans le CSS ; au-dessus, tout se joue plus vite (délais compris). */
-export const VITESSE = 1.4;
+export const VITESSE = 1.6;
 
 /** Joue plus vite les entrées d'un élément (et de ce qu'il contient). Les boucles sans fin gardent leur rythme. */
 export function accelere(el: Element | null | undefined) {
@@ -72,7 +72,7 @@ export function useSequence(racine: RefObject<HTMLElement | null>, cle: unknown)
         g.forEach((e) => accelere(e));
         await image();
         const d = duree(g) / VITESSE;
-        await attendre(Math.min(1800, Math.max(100, d * 0.75)));
+        await attendre(Math.min(1500, Math.max(90, d * 0.72)));
       }
       if (fini) return;
       // ce qui apparaît plus tard (un détail qu'on change, une liste qui arrive) joue son entrée tout de suite

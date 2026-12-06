@@ -1686,3 +1686,38 @@ html.c34-actif .c34 .c-ap > .c-bt { animation: p-cadre .4s var(--doux) 1.85s bot
 /* l'image d'un événement dans son détail (Endurreisen : l'œil) */
 .c34 .c-ev-image { margin: 4px 0 14px; border: 1.5px solid rgba(255,255,255,.5); aspect-ratio: 4 / 3; overflow: hidden; }
 .c34 .c-ev-image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 52%; }
+
+/* =====================================================================
+   Finition des entrées : plus fluides, plus travaillées.
+   Chaque révélation combine trois choses légères en même temps — la découpe qui s'ouvre,
+   un petit glissement (quelques pixels) et l'opacité — sur une courbe qui accélère vite
+   puis se pose longuement, sans jamais dépasser (pas de rebond).
+   Les mêmes noms d'animation sont redéfinis ici : la dernière définition l'emporte partout.
+   ===================================================================== */
+html.c34-actif { --doux: cubic-bezier(.19, 1, .22, 1); }
+@keyframes p-cadre { from { clip-path: inset(0 100% 0 0); opacity: .3; transform: translateX(-6px); } 60% { opacity: 1; } to { clip-path: inset(0 0 0 0); opacity: 1; transform: none; } }
+@keyframes p-tuile { from { clip-path: inset(0 100% 0 0); opacity: .2; transform: translateY(10px); } 55% { opacity: 1; } to { clip-path: inset(0 0 0 0); opacity: 1; transform: none; } }
+@keyframes p-tuile-fond { from { opacity: 0; transform: scale(1.14); filter: brightness(.3); } to { opacity: 1; transform: scale(1); filter: none; } }
+@keyframes p-ligne { from { clip-path: inset(0 100% 0 0); opacity: 0; transform: translateX(-10px); } 50% { opacity: 1; } to { clip-path: inset(0 0 0 0); opacity: 1; transform: none; } }
+@keyframes p-deplie { from { clip-path: inset(0 0 100% 0); opacity: .4; transform: translateY(-6px); } 60% { opacity: 1; } to { clip-path: inset(0 0 0 0); opacity: 1; transform: none; } }
+@keyframes p-pose { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes p-plaque { from { opacity: 0; transform: perspective(320px) rotateX(-75deg) translateY(-6px); } 45% { opacity: 1; } to { opacity: 1; transform: perspective(320px) rotateX(0) translateY(0); } }
+@keyframes p-image { from { clip-path: inset(0 0 100% 0); filter: brightness(.15) blur(6px); transform: scale(1.06); } 65% { filter: brightness(.7) blur(0); } to { clip-path: inset(0 0 0 0); filter: none; transform: scale(1); } }
+@keyframes p-carre { from { clip-path: inset(100% 0 0 0); color: transparent; transform: translateY(4px); } 65% { clip-path: inset(0 0 0 0); color: transparent; transform: none; } to { clip-path: inset(0 0 0 0); } }
+@keyframes c-leve { from { opacity: 0; transform: translateY(14px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes x-fondu { from { opacity: 0; } to { opacity: 1; } }
+@keyframes c-ap-deplie { from { clip-path: inset(100% 0 0 0); transform: translateY(16px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes c-vise { from { opacity: 0; width: 60px; height: 60px; transform: rotate(45deg); } 70% { opacity: 1; } to { opacity: 1; width: 22px; height: 22px; transform: rotate(0); } }
+@keyframes c-et-vient { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
+@keyframes q-developpe { from { clip-path: inset(0 0 100% 0); filter: brightness(2); } to { clip-path: inset(0 0 0 0); filter: none; } }
+/* la frappe : un peu plus vive, et le curseur reste net */
+html.c34-actif .c34 .pas-on .tape > span, html.c34-actif .c34 .tape.pas-on > span { animation-duration: calc(var(--n) * 50ms) !important; }
+html.c34-actif .c34 .pas-on .tape::after { animation: p-curseur-vu .01s linear both, p-curseur .46s steps(1) calc(var(--n) * 50ms) 3 both !important; }
+html.c34-actif .c34 .c-ap .tape::after { animation-delay: 0s, calc(.85s + var(--n) * 50ms) !important; }
+/* le glissement des cartes et panneaux se fait sur le GPU (pas de saccade) */
+html.c34-actif .c34 :is(.c-ciel-carte, .c-proj-img, .c-pt, .c-ap, .c-detail, .q-b5 > *, .x-bouton, .c-proj-pilule).pas-on,
+html.c34-actif .c34 .c-pts.pas-on .c-pt { backface-visibility: hidden; }
+/* les grandes images (Bienvenue, Qui suis-je) : elles se posent — un léger recul et la lumière qui monte — avant le titre */
+html.c34-actif .c34 .x-hero-fond.pas-on { animation: p-image-pose 1.1s var(--doux) both !important; }
+@keyframes p-image-pose { from { transform: scale(1.07); filter: brightness(.45); } to { transform: scale(1); filter: none; } }
+html.c34-actif .c34 .x-hero-fond[data-pas]:not(.pas-on) { animation: none !important; opacity: 1; transform: scale(1.07); filter: brightness(.45); }

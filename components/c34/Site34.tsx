@@ -214,7 +214,7 @@ function Volet({ c }: { c: string }) {
 function Hero({ img, video, date, titre, bouton, onBouton, haut = false, children }: { img: string; video?: string; date: string; titre: ReactNode; bouton?: string; onBouton?: () => void; haut?: boolean; children?: ReactNode }) {
   return (
     <section className={`x-hero${haut ? " x-hero-haut" : ""}`}>
-      <div className="x-hero-fond" aria-hidden="true">
+      <div className="x-hero-fond" aria-hidden="true" data-pas="0.5">
         {video ? (
           <video src={video} poster={img} autoPlay muted loop playsInline preload="metadata" />
         ) : (
@@ -967,7 +967,7 @@ function Bienvenue() {
   return (
     <section className="c-page c-bv">
       <header className="c-bv-hero">
-        <div className="x-hero-fond" aria-hidden="true">
+        <div className="x-hero-fond" aria-hidden="true" data-pas="0.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/media/franck-enfant-1500.webp" alt="" />
         </div>
