@@ -17,7 +17,7 @@ import { useSeul, useLecteursNatifs } from "@/lib/seul";
 import { PAGES_PLUS, type Resultat, type RubriquePlus, type VuePlus } from "@/components/nouveau/Plus";
 import { EVENEMENTS } from "@/lib/paris";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
-import { useSequence } from "@/components/c34/sequence";
+import { accelere, useSequence } from "@/components/c34/sequence";
 import { Defile } from "@/components/c34/Defile";
 import { QuiStyle } from "@/components/c34/QuiStyles";
 import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
@@ -765,11 +765,12 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
   const fermer = useCallback(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setOuvert(null);
     setSortie(true);
+    requestAnimationFrame(() => accelere(document.querySelector(".c-accueil")));
     window.clearTimeout(minuterie.current);
     minuterie.current = window.setTimeout(() => {
       setOuvert(null);
       setSortie(false);
-    }, 360);
+    }, 280);
   }, []);
   const choisir = (v: Vue) => {
     window.clearTimeout(minuterie.current);
@@ -778,6 +779,15 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
     else setOuvert(v);
   };
   useEffect(() => () => window.clearTimeout(minuterie.current), []);
+  // le viseur et le panneau se jouent à la même vitesse que le reste du site
+  useEffect(() => {
+    if (!ouvert) return;
+    const id = requestAnimationFrame(() => {
+      accelere(document.querySelector(".c-accueil .c-ap"));
+      accelere(document.querySelector(".c-accueil .c-et.ici"));
+    });
+    return () => cancelAnimationFrame(id);
+  }, [ouvert]);
   useSeul("accueil-carte", ouvert !== null, () => fermer());
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && fermer();

@@ -17,6 +17,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { accelere } from "@/components/c34/sequence";
 
 type Partie = { nom: string; lignes: number[] };
 type Props = {
@@ -579,6 +580,9 @@ function Ciel({ t, rapport, parties, album, info }: Props) {
  */
 function Bloc5({ children, className = "" }: { children: ReactNode; className?: string }) {
   const [ref, vu] = useVu<HTMLDivElement>(0.25);
+  useEffect(() => {
+    if (vu) accelere(ref.current);
+  }, [vu, ref]);
   return (
     <div ref={ref} className={`q-b5 ${className}${vu ? " vu" : ""}`}>
       {children}

@@ -8,6 +8,18 @@
  */
 import { useEffect, type RefObject } from "react";
 
+/** La vitesse des entrées : 1 = la durée écrite dans le CSS ; au-dessus, tout se joue plus vite (délais compris). */
+export const VITESSE = 1.4;
+
+/** Joue plus vite les entrées d'un élément (et de ce qu'il contient). Les boucles sans fin gardent leur rythme. */
+export function accelere(el: Element | null | undefined) {
+  if (!el) return;
+  for (const a of el.getAnimations({ subtree: true })) {
+    const fin = Number(a.effect?.getComputedTiming().endTime ?? 0);
+    if (Number.isFinite(fin) && a.playbackRate === 1) a.playbackRate = VITESSE;
+  }
+}
+
 const attendre = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 const image = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
@@ -53,18 +65,23 @@ export function useSequence(racine: RefObject<HTMLElement | null>, cle: unknown)
       // l'intro du site joue d'abord : la page attend qu'elle soit finie
       while (document.documentElement.classList.contains("intro-joue") && !fini) await attendre(80);
       // la page précédente sort d'abord (transition de page)
-      await attendre(320);
+      await attendre(240);
       for (const g of pas) {
         if (fini) return;
         g.forEach((e) => e.classList.add("pas-on"));
+        g.forEach((e) => accelere(e));
         await image();
-        const d = duree(g);
-        await attendre(Math.min(2400, Math.max(120, d * 0.8)));
+        const d = duree(g) / VITESSE;
+        await attendre(Math.min(1800, Math.max(100, d * 0.75)));
       }
       if (fini) return;
       // ce qui apparaît plus tard (un détail qu'on change, une liste qui arrive) joue son entrée tout de suite
       veille = new MutationObserver(() => {
-        root.querySelectorAll<HTMLElement>("[data-pas]:not(.pas-on)").forEach((e) => a_moi(e) && e.classList.add("pas-on"));
+        root.querySelectorAll<HTMLElement>("[data-pas]:not(.pas-on)").forEach((e) => {
+          if (!a_moi(e)) return;
+          e.classList.add("pas-on");
+          accelere(e);
+        });
       });
       veille.observe(root, { childList: true, subtree: true });
     })();
