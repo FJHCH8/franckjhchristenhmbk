@@ -255,7 +255,7 @@ export function ParametresDisque({
           h += `<rect data-act="opt:${o.id}" x="${f1(x - 54)}" y="${f1(y - 70)}" width="108" height="84" fill="rgba(0,0,0,0)" transform="rotate(${f1(a + 90)} ${f1(x)} ${f1(y)})" style="cursor:pointer"/>`;
           // taille et espacement fixes : seule la clarté change, le mot ne bouge pas sur l'arc
           const op = (0.3 + 0.7 * pj) * vu * doux(ap * 1.4) * Math.max(0, 1 - Math.max(0, Math.abs(q) - 1.4) / 0.6);
-          h += `<text class="t-titre" pointer-events="none" dy="-10" font-size="19" font-weight="600" letter-spacing=".01em" fill="rgba(255,255,255,${op.toFixed(3)})"><textPath href="#pd-lh" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(o.nom, ap)}</textPath></text>`;
+          h += `<text class="t-titre" pointer-events="none" dy="-10" font-size="25" font-weight="400" letter-spacing=".01em" fill="rgba(255,255,255,${op.toFixed(3)})"><textPath href="#pd-lh" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(o.nom, ap)}</textPath></text>`;
         });
       } else {
         // une rubrique sans choix : son aide, posée sur l'arc, et un bloc « ouvrir » sur le disque

@@ -1398,3 +1398,46 @@ html.c34-actif .ptac-titre small, html.c34-actif .ptac .pd-rubrique { font-weigh
 .c-accueil:not(.a2) .c-indice { bottom: 18px; }
 @media (hover: none) { .c-sh-ic:hover, .c-sh-param .param-ouvrir:hover { background: none !important; } }
 .c-accueil:not(.a2) .c-coord { top: 12px; bottom: auto; }
+
+/* ====================================================================== */
+/* Les écritures du terminal : titres en VT323, le reste en Cascadia Mono  */
+/* ====================================================================== */
+.c34 :is(h1, h2, .x-titre, .x-titre-s, .c-sec, .c-int-titre, .c-detail h3, .c-ap-h b, .c-pt b, .c-t2 b, .x-ev b, .c-audio-txt b, .c-l-nom, .c-rech-liste .txt b, .c-menu-liste > *, .c-compte b, .x-marque),
+html.c34-actif .ptac :is(.ptac-titre h2, .ptac-logo, .pd-panneau h3, .p2-sys-nom),
+html.c34-actif .pd-scene .t-titre { font-weight: 400 !important; font-synthesis: none; }
+/* VT323 est plus petite à taille égale : les titres grandissent d'un tiers */
+.st-moderne .x-titre { font-size: clamp(56px, 15vw, 112px); line-height: .9; }
+.st-moderne .x-titre-s { font-size: clamp(48px, 12vw, 80px); }
+.st-moderne .c-menu-liste > * { font-size: 38px; }
+.c34 :is(.c-sec, .c-int-titre) { font-size: 1.3em; }
+.c34 :is(.x-ev b, .c-pt b, .c-t2 b, .c-l-nom, .c-rech-liste .txt b, .c-compte b, .c-audio-txt b, .c-ap-h b, .c-detail h3) { font-size: 1.32em; line-height: 1.05; }
+.st-moderne .x-marque { font-size: 24px; letter-spacing: .06em !important; }
+html.c34-actif .ptac .ptac-titre h2 { font-size: clamp(60px, 16vw, 104px); line-height: .9; }
+html.c34-actif .ptac .pd-panneau h3 { font-size: 28px; line-height: 1.05; }
+html.c34-actif .ptac .p2-sys-nom { font-size: 34px; letter-spacing: .14em !important; }
+html.c34-actif .ptac .ptac-logo { font-size: 18px; }
+.c34, html.c34-actif .ptac { font-size-adjust: none; }
+.c34 p, html.c34-actif .ptac .p2-texte { font-size: .94em; }
+
+/* ====================================================================== */
+/* Le compte à rebours en volets (horloge de gare)                         */
+/* ====================================================================== */
+.c-proj-chif b { display: flex; gap: 3px; font: 400 clamp(46px, 13vw, 84px)/1 var(--c34-titre) !important; letter-spacing: 0 !important; color: #f4f5f9; }
+.c-volet { position: relative; display: block; width: .62em; height: 1.04em; perspective: 4em; }
+.c-volet > span { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: #17191e; border: 1.5px solid rgba(255,255,255,.16); backface-visibility: hidden; }
+.c-volet > span > span { display: block; height: 1.04em; line-height: 1.04em; text-align: center; }
+.c-volet .v-haut { top: 0; border-bottom: 0; transform-origin: 50% 100%; }
+.c-volet .v-bas { bottom: 0; border-top: 0; transform-origin: 50% 0; background: #1d2026; }
+.c-volet .v-bas > span { margin-top: -.52em; }
+/* la charnière : une fente noire au milieu */
+.c-volet::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #000; }
+.c-volet .v-tombe { z-index: 2; animation: v-tombe .28s cubic-bezier(.5, 0, .9, .4) forwards; }
+.c-volet .v-arrive { z-index: 2; animation: v-arrive .32s cubic-bezier(.2, .7, .3, 1) .26s both; }
+@keyframes v-tombe { to { transform: rotateX(-90deg); filter: brightness(.6); } }
+@keyframes v-arrive { from { transform: rotateX(90deg); filter: brightness(1.6); } }
+.c-proj-chif i { font-family: var(--c34-titre); color: #4a5875; align-self: center; }
+.c-proj-chif small { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .c-volet .v-tombe, .c-volet .v-arrive { animation: none; display: none; } }
+/* le compteur tient toujours dans la largeur */
+.c-proj-chif b { font-size: clamp(30px, 10.2vw, 72px) !important; gap: 2px; }
+.c-proj-chif i { padding: 0 clamp(2px, 1vw, 10px); font-size: clamp(24px, 7vw, 56px); }

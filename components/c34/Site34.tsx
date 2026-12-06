@@ -7,7 +7,7 @@
  * il est réservé à la maintenance, à la page 404 et aux pages d'erreur.
  */
 import { createPortal, flushSync } from "react-dom";
-import { Cormorant_Garamond, DM_Sans, Inter, JetBrains_Mono, Pixelify_Sans, Syne } from "next/font/google";
+import { Cascadia_Mono, Cormorant_Garamond, DM_Sans, Inter, VT323 } from "next/font/google";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
@@ -25,10 +25,10 @@ import "./c34-parametres.css";
 const geist = Inter({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "500", "600", "700"], variable: "--c-sans" });
 // le style « moderne » : DM Sans partout
 const sansModerne = DM_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--c-moderne" });
-// les trois écritures : titres en pixel, textes en Syne, sous-textes en écriture de terminal
-const policeTitre = Pixelify_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--c-pixel" });
-const policeTexte = Syne({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--c-syne" });
-const policeSous = JetBrains_Mono({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--c-term" });
+// les écritures du terminal : titres en VT323 (police d'écran, en pixels), textes et repères en Cascadia Mono
+const policeTitre = VT323({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--c-pixel" });
+const policeTexte = Cascadia_Mono({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "500", "600", "700"], variable: "--c-syne" });
+const policeSous = Cascadia_Mono({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--c-term" });
 const geistMono = Cormorant_Garamond({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--c-serif" });
 
 type Vue = VuePlus;
@@ -148,6 +148,35 @@ function Surtitre({ texte }: { texte: string }) {
       {m ? <b>{m[1]!.padStart(2, "0")}</b> : <i aria-hidden="true" />}
       <span>{m ? m[2] : texte}</span>
     </p>
+  );
+}
+
+/**
+ * Un chiffre en volet, comme une horloge de gare : à chaque changement, le haut de l'ancien chiffre bascule
+ * vers l'avant, puis le bas du nouveau retombe à sa place.
+ */
+function Volet({ c }: { c: string }) {
+  const [etat, setEtat] = useState({ cur: c, old: c, n: 0 });
+  if (etat.cur !== c) setEtat({ cur: c, old: etat.cur, n: etat.n + 1 });
+  return (
+    <span className="c-volet" aria-hidden="true">
+      <span className="v-haut">
+        <span>{etat.cur}</span>
+      </span>
+      <span className="v-bas">
+        <span>{etat.n ? etat.old : etat.cur}</span>
+      </span>
+      {etat.n ? (
+        <>
+          <span key={`h${etat.n}`} className="v-haut v-tombe">
+            <span>{etat.old}</span>
+          </span>
+          <span key={`b${etat.n}`} className="v-bas v-arrive">
+            <span>{etat.cur}</span>
+          </span>
+        </>
+      ) : null}
+    </span>
   );
 }
 
@@ -1645,7 +1674,11 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
                     <span key={noms[k]}>
                       {k ? <i aria-hidden="true">:</i> : null}
                       <span>
-                        <b>{maintenant ? deux(v) : "--"}</b>
+                        <b>
+                          {[...(maintenant ? deux(v) : "--")].map((ch, j) => (
+                            <Volet key={j} c={ch} />
+                          ))}
+                        </b>
                         <small>{t(noms[k]!)}</small>
                       </span>
                     </span>
