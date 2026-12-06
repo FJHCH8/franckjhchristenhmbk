@@ -8,6 +8,7 @@
  * Ouverture directe possible avec « ?parametres=<rubrique> ».
  */
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSeul } from "@/lib/seul";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
@@ -545,6 +546,8 @@ export function Parametres() {
       setChoix(null);
     }, 320);
   };
+  // une seule chose ouverte à la fois : si un menu, un audio ou une vidéo s'ouvre, la fenêtre se ferme
+  useSeul("parametres", ouvertFenetre && !fermant, fermer);
 
   // Un lien « /?parametres=contact » (ou les anciennes pages) ouvre directement la bonne rubrique.
   useEffect(() => {

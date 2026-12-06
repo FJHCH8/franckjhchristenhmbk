@@ -13,6 +13,7 @@ import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
 import { LIGNE, Logo, RONDS } from "@/components/Logo";
 import { Parametres } from "@/components/Parametres";
+import { useSeul, useLecteursNatifs } from "@/lib/seul";
 import { PAGES_PLUS, type Resultat, type RubriquePlus, type VuePlus } from "@/components/nouveau/Plus";
 import { EVENEMENTS } from "@/lib/paris";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
@@ -246,6 +247,11 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
     },
     [CHEMIN, vue, setMenu],
   );
+
+  // une seule chose ouverte à la fois : menu, recherche, paramètres, audio, vidéo
+  useSeul("menu", menu, () => setMenu(false));
+  useSeul("recherche", cherche && !rechFerme, () => fermerRecherche());
+  useLecteursNatifs();
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -588,6 +594,7 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
 function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () => void }) {
   const t = useTraduire();
   const [ouvert, setOuvert] = useState<Vue | null>(null);
+  useSeul("accueil-carte", ouvert !== null, () => setOuvert(null));
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && setOuvert(null);
     window.addEventListener("keydown", k);
@@ -809,11 +816,12 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
     const a = ref.current;
     if (!a) return;
     if (a.paused) {
-      document.querySelectorAll<HTMLAudioElement>("audio.c-son").forEach((x) => x !== a && x.pause());
       void a.play().catch(() => {});
     } else a.pause();
   };
   const ouvert = lit || pos > 0;
+  // un autre audio, une vidéo ou un menu s'ouvre : l'écoute se met en pause
+  useSeul(`ecoute-${e.audio}`, lit, () => ref.current?.pause());
   const boite = useRef<HTMLDivElement>(null);
   useRessort(boite, ouvert ? 1 : 0, "--o", { k: 190, z: 0.74 });
   useRessort(boite, lit ? 1 : 0, "--lit", { k: 320, z: 0.7 });
@@ -1323,6 +1331,8 @@ function Album() {
   const [muet, setMuet] = useState(true);
   const [duree, setDuree] = useState(0);
   const v = useRef<HTMLVideoElement>(null);
+  // la vidéo compte comme « ouverte » dès qu'elle joue avec le son ; muette, elle reste un simple décor
+  useSeul("album", lit && !muet && k === 0, () => setLit(false));
   useEffect(() => {
     const el = v.current;
     if (!el) return;
