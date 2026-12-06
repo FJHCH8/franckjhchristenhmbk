@@ -59,7 +59,7 @@ const LANGUES_DISQUE: { id: LocaleName; nom: string }[] = [
 const SYSTEME = {
   nom: "Gouloù-deiz",
   versions: [
-    { numero: "0.3.1226", nom: "Gouloù-deiz", date: "6 décembre 2026", image: "/versions/goulou-deiz.webp" },
+    { numero: "0.3.1226", nom: "Gouloù-deiz", date: "6 décembre 2026" },
     { numero: "0.2", date: "24 novembre 2026" },
     { numero: "0.1", date: "23 novembre 2026" },
     { numero: "0.0", date: "9 novembre 2026" },
@@ -427,6 +427,7 @@ function PanneauSysteme() {
     <div className="p2-sys">
       <div className="p2-sys-logo">
         <LogoOdyssee />
+        <LogoFjhc className="p2-sys-fjhc" />
         <span className="p2-trace">
           TRACÉ {deux(trace)}/{TRAITS_CHEVAL}
         </span>
@@ -438,16 +439,6 @@ function PanneauSysteme() {
         <T>version</T> {actuelle.numero}
         {"nom" in actuelle && actuelle.nom !== SYSTEME.nom ? ` · ${actuelle.nom}` : ""} · FJHC
       </div>
-      {"image" in actuelle ? (
-        <figure className="p2-sys-image">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={actuelle.image} alt="" />
-          <figcaption>
-            <LogoFjhc className="p2-sys-image-logo" />
-            <span>{actuelle.nom}</span>
-          </figcaption>
-        </figure>
-      ) : null}
       <Romains p={trace / TRAITS_CHEVAL} />
       <small className="p2-h">
         {"// "}
