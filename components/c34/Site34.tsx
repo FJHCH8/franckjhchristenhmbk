@@ -376,11 +376,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
           <Parametres />
         </span>
         <button type="button" className={`c-sh-ic c-burger${menu ? " ouvert" : ""}`} aria-label={t("Menu")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
-          <span aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
+          <Icone nom="menu" ph="plus" className="c-burger-plus" />
         </button>
       </header>
 

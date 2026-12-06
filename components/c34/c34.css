@@ -1040,7 +1040,7 @@ video.c-nuages { opacity: 0; clip-path: none; transform: none; filter: none; tra
    partir d'un vrai ressort (masse 1, raideur k, amortissement z).
    ===================================================================== */
 html.c34-actif {
-  --ic-trait: inline; --ic-plein: none;
+  --ic-trait: inline; --ic-plein: none; --ic-ph: inline; --ic-ph-off: none;
   /* k 170 · z .72 : le geste principal (léger dépassement, puis il se pose) */
   --ressort: linear(0, 0.038, 0.131, 0.252, 0.383, 0.513, 0.631, 0.735, 0.821, 0.89, 0.943, 0.981, 1.008, 1.024, 1.034, 1.037, 1.037, 1.035, 1.03, 1.025, 1.021, 1.016, 1.012, 1.008, 1.005, 1.003, 1.001, 1, 0.999, 0.999, 1);
   /* k 260 · z .85 : précis, presque sans rebond (apparitions, fondus en mouvement) */
@@ -1197,3 +1197,22 @@ html.c34-actif .c34 .c-sh .c-sh-nom:active .c-sh-logo.logo { transform: rotate(-
 .c34 .c-page:has(.c-cad) { padding-bottom: 44vw; }
 @media (min-width: 480px) { .c34 .c-page:has(.c-cad) { padding-bottom: 210px; } }
 @media (prefers-reduced-motion: reduce) { .c-cad *, .c-cad { transition: none !important; animation: none !important; } }
+
+/* ============ Icônes Phosphor (licence MIT) : cerveau, plus, parchemin, i, traduction ============ */
+/* menu : un plus fin qui se couche de 45° pour devenir une croix, avec le ressort de l'interface */
+html.c34-actif .c-burger { width: 44px !important; }
+html.c34-actif .c-burger .c-burger-plus { width: 24px !important; height: 24px !important; transition: rotate .75s var(--ressort, ease), scale .45s var(--ressort, ease) !important; }
+html.c34-actif .c-burger:hover .c-burger-plus { rotate: 90deg; }
+html.c34-actif .c-burger.ouvert .c-burger-plus { rotate: 225deg; scale: 1.05; }
+html.c34-actif .c-burger:active .c-burger-plus { scale: .82; }
+/* paramètres : le cerveau s'incline un peu au survol et au toucher */
+html.c34-actif .c-sh-param .param-ouvrir svg { transition: rotate .8s var(--ressort, ease), scale .45s var(--ressort, ease) !important; }
+html.c34-actif .c-sh-param .param-ouvrir:hover svg { rotate: -10deg; scale: 1.06; }
+html.c34-actif .c-sh-param .param-ouvrir:active svg { rotate: 8deg; scale: .86; }
+/* dans les Paramètres : l'icône de la ligne choisie se soulève légèrement */
+html.c34-actif .ptac .p2-tuile svg { transition: scale .5s var(--ressort, ease), translate .5s var(--ressort, ease); }
+html.c34-actif .ptac .p2-ligne:hover .p2-tuile svg { scale: 1.12; translate: 0 -1px; }
+/* la loupe de l'en-tête prend la même finesse de trait que les icônes Phosphor */
+html.c34-actif .c-loupe-verre { stroke-width: 1.6; }
+html.c34-actif .c-loupe-manche { stroke-width: 1.9; }
+html.c34-actif .c-sh-param .param-ouvrir svg { width: 23px !important; height: 23px !important; }

@@ -12,16 +12,16 @@ import { useSeul } from "@/lib/seul";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
-import { Icone, type NomIcone } from "@/components/Icone";
+import { Icone, type NomIcone, type NomPh } from "@/components/Icone";
 import { LogoOdyssee } from "@/components/LogoOdyssee";
 import { clic } from "@/lib/sons";
 
 type Choix = "langue" | "contact" | "apropos" | "systeme" | "edition" | "oeuf" | "mentions";
 
-const RUBRIQUES: { id: Choix; nom: string; icone: NomIcone; aide: string }[] = [
-  { id: "langue", nom: "langue", icone: "language", aide: "CHOISIS LA LANGUE DU SITE." },
-  { id: "contact", nom: "contact", icone: "mail", aide: "DEUX CHEMINS MÈNENT JUSQU’À FRANCK." },
-  { id: "apropos", nom: "à propos", icone: "info", aide: "CE QU’EST CE SITE, ET COMMENT IL ÉVOLUE." },
+const RUBRIQUES: { id: Choix; nom: string; icone: NomIcone; ph?: NomPh; aide: string }[] = [
+  { id: "langue", nom: "langue", icone: "language", ph: "translate", aide: "CHOISIS LA LANGUE DU SITE." },
+  { id: "contact", nom: "contact", icone: "mail", ph: "scroll", aide: "DEUX CHEMINS MÈNENT JUSQU’À FRANCK." },
+  { id: "apropos", nom: "à propos", icone: "info", ph: "info", aide: "CE QU’EST CE SITE, ET COMMENT IL ÉVOLUE." },
   { id: "systeme", nom: "système", icone: "phone_iphone", aide: "ODYSSÉE · LE SYSTÈME DU SITE ET SES MISES À JOUR." },
   { id: "edition", nom: "édition", icone: "edit", aide: "RÉSERVÉ À FRANCK · CODE À 6 CHIFFRES." },
   { id: "oeuf", nom: "easter egg", icone: "egg_alt", aide: "ÉCRIS EN TAVISSIV, LIS EN AAKA." },
@@ -662,7 +662,7 @@ export function Parametres() {
           ouvrirSur(null);
         }}
       >
-        <Icone nom="settings" />
+        <Icone nom="settings" ph="brain" />
       </button>
       {ouvertFenetre
         ? createPortal(
@@ -689,7 +689,7 @@ export function Parametres() {
                   {choix ? (
                     <div className="p2-vedette" aria-hidden="true">
                       <span ref={vedette}>
-                        <Icone nom={RUBRIQUES[rang(choix)]!.icone} />
+                        <Icone nom={RUBRIQUES[rang(choix)]!.icone} ph={RUBRIQUES[rang(choix)]!.ph} />
                       </span>
                       <b>
                         <T>{RUBRIQUES[rang(choix)]!.nom}</T>
@@ -718,7 +718,7 @@ export function Parametres() {
                             >
                               <b className="p2-num">{deux(k + 1)}</b>
                               <span className="p2-tuile">
-                                <Icone nom={r.icone} />
+                                <Icone nom={r.icone} ph={r.ph} />
                               </span>
                               <span className="p2-nom">
                                 <T>{r.nom}</T>
