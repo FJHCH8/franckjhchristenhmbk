@@ -1613,3 +1613,73 @@ html.c34-actif .c34 .c-proj-ecran .c-pt-ligne b { flex: none; }
 html.c34-actif .c34 .c-main:has(.c-proj-ecran) { padding-bottom: 0 !important; min-height: 0 !important; }
 html.c34-actif .c34 .c-main:has(.c-proj-ecran) > :not(.c-proj-ecran):not(:has(.c-proj-ecran)) { display: none !important; }
 html.c34-actif:has(.c-proj-ecran) { overscroll-behavior-y: none; }
+
+/* ============ Constellation : l'entrée ============
+   1. la carte se déplie   2. la légende FIG. se tape   3. le trait se dessine d'une étoile à l'autre,
+   et chaque étoile s'allume quand il l'atteint (un éclat carré)   4. les noms se tapent   5. au repos : une lueur parcourt le trait */
+html.c34-actif .c34 .c-ciel-carte .c-ciel-traits path.fond { stroke: rgba(255,255,255,.3); stroke-width: 1; }
+html.c34-actif .c34 .c-ciel-carte.pas-on .c-ciel-traits path.fond { stroke-dasharray: 1; animation: p-trace 1.6s cubic-bezier(.45, 0, .25, 1) .5s both !important; }
+html.c34-actif .c34 .c-ciel-traits .lueur { display: block !important; stroke: #f4f5f9; stroke-width: 1.6; stroke-linecap: butt; filter: none; stroke-dasharray: .035 .965; opacity: 0; }
+html.c34-actif .c34 .c-ciel-carte.pas-on .c-ciel-traits .lueur { animation: c-lueur 5.5s linear 3s infinite !important; }
+@keyframes c-lueur { 0% { stroke-dashoffset: .035; opacity: 0; } 4% { opacity: .9; } 70% { opacity: .9; } 78% { stroke-dashoffset: -.965; opacity: 0; } 100% { stroke-dashoffset: -.965; opacity: 0; } }
+/* les étoiles : des carrés (pixels) */
+html.c34-actif .c34 .c-et i { border-radius: 0; width: 3px; height: 3px; background: #f4f5f9; box-shadow: none; }
+html.c34-actif .c34 .c-et.nav i { width: 8px; height: 8px; box-shadow: 0 0 0 3px rgba(255,255,255,.08); transition: width .3s var(--doux), height .3s var(--doux), box-shadow .3s var(--doux); }
+html.c34-actif .c34 .c-et.k3 i { width: 6px; height: 6px; }
+html.c34-actif .c34 .c-ciel-carte.pas-on .c-et { animation: c-et-vient .35s var(--doux) calc(.5s + var(--t, 1) * 1.6s) both !important; }
+@keyframes c-et-vient { from { opacity: 0; scale: .3; } }
+/* l'éclat : un carré qui s'ouvre et s'efface une seule fois quand le trait arrive */
+html.c34-actif .c34 .c-et::before { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; translate: -50% -50%; border: 1.5px solid #f4f5f9; opacity: 0; pointer-events: none; }
+html.c34-actif .c34 .c-ciel-carte.pas-on .c-et::before { animation: c-eclat .6s var(--doux) calc(.5s + var(--t, 1) * 1.6s) both; }
+html.c34-actif .c34 .c-et.deco::before { width: 5px; height: 5px; border-width: 1px; }
+@keyframes c-eclat { 0% { opacity: .9; width: 6px; height: 6px; } 100% { opacity: 0; width: 30px; height: 30px; } }
+/* au repos, les petites étoiles respirent doucement, chacune à son rythme */
+html.c34-actif .c34 .c-ciel-carte.pas-on .c-et.deco i { animation: c-respire 3.6s ease-in-out calc(3s + var(--k) * -.7s) infinite !important; }
+@keyframes c-respire { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+/* les noms se tapent après le tracé */
+html.c34-actif .c34 .c-et em { transition: background-color .25s var(--doux), color .25s var(--doux); padding: 2px 4px; }
+html.c34-actif .c34 .c-ciel-carte.pas-on .c-et em { animation: p-tape-l .4s steps(12) calc(2.2s + var(--k) * 110ms) both; }
+html.c34-actif .c34 .c-ciel-carte.pas-on .c-indice { animation: p-cadre .4s var(--doux) 2.7s both !important; }
+
+/* ============ Constellation : toucher une étoile ============
+   1. un viseur carré se resserre sur l'étoile, les autres s'éteignent   2. son nom devient un bloc blanc
+   3. le panneau se déplie depuis le bas   4. numéro, titre tapé, phrase, liste ligne à ligne, bouton Entrer.
+   La fermeture rejoue tout à l'envers. */
+html.c34-actif .c34 .c-viseur { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; translate: -50% -50%; pointer-events: none; opacity: 0;
+  background:
+    linear-gradient(#f4f5f9, #f4f5f9) 0 0 / 6px 1.5px, linear-gradient(#f4f5f9, #f4f5f9) 0 0 / 1.5px 6px,
+    linear-gradient(#f4f5f9, #f4f5f9) 100% 0 / 6px 1.5px, linear-gradient(#f4f5f9, #f4f5f9) 100% 0 / 1.5px 6px,
+    linear-gradient(#f4f5f9, #f4f5f9) 0 100% / 6px 1.5px, linear-gradient(#f4f5f9, #f4f5f9) 0 100% / 1.5px 6px,
+    linear-gradient(#f4f5f9, #f4f5f9) 100% 100% / 6px 1.5px, linear-gradient(#f4f5f9, #f4f5f9) 100% 100% / 1.5px 6px;
+  background-repeat: no-repeat; }
+html.c34-actif .c34 .c-et.ici .c-viseur { animation: c-vise .34s var(--doux) both; }
+@keyframes c-vise { from { opacity: 0; width: 54px; height: 54px; } to { opacity: 1; width: 22px; height: 22px; } }
+html.c34-actif .c34 .c-accueil.sortie .c-et.ici .c-viseur { animation: c-vise-part .25s var(--doux) both; }
+@keyframes c-vise-part { from { opacity: 1; width: 22px; height: 22px; } to { opacity: 0; width: 54px; height: 54px; } }
+html.c34-actif .c34 .c-et.ici i { width: 10px; height: 10px; box-shadow: 0 0 0 4px rgba(255,255,255,.14); }
+html.c34-actif .c34 .c-et.ici em { background: #f4f5f9; color: #000 !important; transition-delay: .18s; }
+html.c34-actif .c34 .c-accueil.sortie .c-et.ici em { background: transparent; color: var(--mut) !important; transition-delay: 0s; }
+html.c34-actif .c34 .c-et { transition: opacity .35s var(--doux); }
+html.c34-actif .c34 .c-et.eteint { opacity: .22; }
+html.c34-actif .c34 .c-accueil.sortie .c-et.eteint { opacity: 1; }
+html.c34-actif .c34 .c-accueil.ouvert .c-ciel-traits { opacity: .35; transition: opacity .4s var(--doux); }
+html.c34-actif .c34 .c-accueil.sortie .c-ciel-traits { opacity: 1; }
+/* le panneau, carré, et son contenu pas à pas */
+html.c34-actif .c34 .c-ap { border-radius: 0; border: 1.5px solid rgba(255,255,255,.5); animation: c-ap-deplie .4s var(--doux) .3s both !important; }
+@keyframes c-ap-deplie { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+html.c34-actif .c34 .c-accueil.sortie .c-ap { animation: c-ap-replie .3s var(--doux) both !important; }
+@keyframes c-ap-replie { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(100% 0 0 0); } }
+html.c34-actif .c34 .c-ap > * { animation: none !important; }
+html.c34-actif .c34 .c-ap-num { border-radius: 0; border: 0; background: #f4f5f9; color: #000; font-family: var(--c34-titre); animation: p-carre .35s var(--doux) .62s both !important; }
+html.c34-actif .c34 .c-ap-h small { animation: p-tape-l .3s steps(10) .75s both; }
+html.c34-actif .c34 .c-ap .tape > span { animation-delay: .85s !important; }
+html.c34-actif .c34 .c-ap .tape::after { animation-delay: 0s, calc(.85s + var(--n) * 62ms) !important; }
+html.c34-actif .c34 .c-ap .c-x { animation: x-fondu .3s ease .7s both !important; }
+html.c34-actif .c34 .c-ap > .c-q { animation: x-fondu .4s ease 1.15s both !important; }
+html.c34-actif .c34 .c-ap > .c-lab { animation: p-tape-l .35s steps(14) 1.3s both !important; }
+html.c34-actif .c34 .c-ap .c-sl p { animation: p-ligne .35s var(--doux) calc(1.45s + var(--k, 0) * 110ms) both; }
+html.c34-actif .c34 .c-ap > .c-bt { animation: p-cadre .4s var(--doux) 1.85s both !important; }
+@media (prefers-reduced-motion: reduce) {
+  html.c34-actif .c34 :is(.c-ap, .c-ap *, .c-et, .c-et *, .c-et::before, .c-ciel-traits path) { animation: none !important; }
+  html.c34-actif .c34 .c-et.ici .c-viseur { opacity: 1; }
+}

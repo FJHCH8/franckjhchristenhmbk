@@ -40,10 +40,26 @@ type Media = { id: string; kind: "photo" | "video" | "audio" | "fichier"; nom: s
 type Etoile = { id: string; titre: string; texte: string; auteur: string; date: string; genre?: "citation" | "projet"; medias: Media[]; coeurs?: number };
 
 const ETOILES: [number, number][] = RONDS.map(([x, y]) => [(x - 27.2) / 140.9, (y - 17.6) / 158.9]);
+/** Où se trouve chaque étoile le long du tracé (0 = début, 1 = fin) : le trait les allume quand il passe. */
+const LE_LONG: number[] = (() => {
+  const pts = [...LIGNE.matchAll(/(-?[\d.]+)\s+(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
+  const cumul = [0];
+  for (let i = 1; i < pts.length; i++) cumul.push(cumul[i - 1]! + Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]));
+  const total = cumul.at(-1) || 1;
+  return RONDS.map(([x, y]) => {
+    let best = -1;
+    let d = Infinity;
+    pts.forEach(([px, py], i) => {
+      const e = Math.hypot(px - x, py - y);
+      if (e < d) [d, best] = [e, i];
+    });
+    return d < 4 && best >= 0 ? cumul[best]! / total : 1;
+  });
+})();
 const NOMS: Record<Vue, string> = { accueil: "Étoiles", bienvenue: "Bienvenue", qui: "Qui suis-je", projets: "Projets" };
 const ONGLETS: { id: Vue; icone: NomIcone }[] = [
-  { id: "accueil", icone: "star" },
   { id: "bienvenue", icone: "home" },
+  { id: "accueil", icone: "star" },
   { id: "qui", icone: "person" },
   { id: "projets", icone: "folder" },
 ];
@@ -71,7 +87,8 @@ const ECOUTES = [
 const deux = (n: number) => String(Math.max(0, Math.floor(n))).padStart(2, "0");
 const minutes = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${deux(s % 60)}` : "0:00");
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-const chemins = (base: string): Record<Vue, string> => ({ accueil: base || "/", bienvenue: `${base}/bienvenue`, qui: `${base}/qui-suis-je`, projets: `${base}/projets` });
+// on atterrit sur Bienvenue (l'adresse de base) ; la constellation a sa propre adresse
+const chemins = (base: string): Record<Vue, string> => ({ bienvenue: base || "/", accueil: `${base}/etoiles`, qui: `${base}/qui-suis-je`, projets: `${base}/projets` });
 const pageDe = (v: Vue) => PAGES_PLUS.find((p) => p.id === v)!;
 
 /**
@@ -234,7 +251,7 @@ function Hero({ img, video, date, titre, bouton, onBouton, haut = false, childre
 
 const versAncre = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-export function Site34({ vue = "accueil", base = "/test" }: { vue?: Vue; base?: string }) {
+export function Site34({ vue = "bienvenue", base = "/test" }: { vue?: Vue; base?: string }) {
   return (
     <LocaleProvider>
       <Site depart={vue} base={base} />
@@ -440,7 +457,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
     <div ref={racine} className={`c34 st-moderne ${geist.variable} ${geistMono.variable} ${sansModerne.variable} ${policeTitre.variable} ${policeTexte.variable} ${policeSous.variable}`}>
       <Defile cle={vue} />
       <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : ""}`}>
-        <button type="button" className="c-sh-nom" onClick={() => aller("accueil")} aria-label="Franck J.H. Christen">
+        <button type="button" className="c-sh-nom" onClick={() => aller("bienvenue")} aria-label="Franck J.H. Christen">
           <Logo className="c-sh-logo" anime key={vue} />
           <span className="x-marque">FJHC</span>
         </button>
@@ -742,12 +759,31 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
 function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () => void }) {
   const t = useTraduire();
   const [ouvert, setOuvert] = useState<Vue | null>(null);
-  useSeul("accueil-carte", ouvert !== null, () => setOuvert(null));
+  // la fermeture rejoue l'ouverture à l'envers (le panneau se replie, le viseur s'efface), puis tout se retire
+  const [sortie, setSortie] = useState(false);
+  const minuterie = useRef(0);
+  const fermer = useCallback(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setOuvert(null);
+    setSortie(true);
+    window.clearTimeout(minuterie.current);
+    minuterie.current = window.setTimeout(() => {
+      setOuvert(null);
+      setSortie(false);
+    }, 360);
+  }, []);
+  const choisir = (v: Vue) => {
+    window.clearTimeout(minuterie.current);
+    setSortie(false);
+    if (ouvert === v) fermer();
+    else setOuvert(v);
+  };
+  useEffect(() => () => window.clearTimeout(minuterie.current), []);
+  useSeul("accueil-carte", ouvert !== null, () => fermer());
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && setOuvert(null);
+    const k = (e: KeyboardEvent) => e.key === "Escape" && fermer();
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, []);
+  }, [fermer]);
   const p = ouvert ? pageDe(ouvert) : null;
   const numero = p ? PAGES_PLUS.indexOf(p) : 0;
   // propositions d'accueil : /test?accueil=1 à 4
@@ -757,12 +793,12 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
     if (n >= 1 && n <= 4) setStyle(n);
   }, []);
   return (
-    <section className={`c-accueil a${style}${ouvert ? " ouvert" : ""}`}>
+    <section className={`c-accueil a${style}${ouvert ? " ouvert" : ""}${sortie ? " sortie" : ""}`}>
       <div className="x-section c-pad">
         <Surtitre texte={style === 3 ? t("Franck J. H. Christen") : t("La constellation")} />
         <h1 className="x-titre x-titre-s" data-pas="2">{style === 3 ? (<>Franck<br /><em className="c-mot">Christen</em></>) : <Tape texte={t("Constellation")} />}</h1>
       </div>
-      <div className="c-ciel-carte" data-pas="3" onClick={() => setOuvert(null)}>
+      <div className="c-ciel-carte" data-pas="3" onClick={() => ouvert && fermer()}>
         <div className="c-ciel-fond" aria-hidden="true" />
         <span className="c-fig">FIG. 01 — {t("Constellation").toUpperCase()}</span>
         <span className="c-coord">RA 17h42 · DEC −23°</span>
@@ -779,7 +815,7 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
           </svg>
           {ETOILES.map(([x, y], k) => {
             const pg = PAGES_PLUS.find((z) => z.etoile === k);
-            const style = { left: `${x * 100}%`, top: `${y * 100}%`, "--k": k } as CSSProperties;
+            const style = { left: `${x * 100}%`, top: `${y * 100}%`, "--k": k, "--t": LE_LONG[k] ?? 1 } as CSSProperties;
             if (pg)
               return (
                 <button
@@ -789,10 +825,11 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
                   style={style}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setOuvert(ouvert === pg.id ? null : pg.id);
+                    choisir(pg.id);
                   }}
                   aria-label={t(pg.nom)}
                 >
+                  <b className="c-viseur" aria-hidden="true" />
                   <i />
                   <em>{t(pg.nom)}</em>
                 </button>
@@ -826,16 +863,18 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
       <p className="c-legende c-pad" data-pas="4">{t("Chaque étoile est une page. Touche-la pour voir ce qu’elle contient, puis entre.")}</p>
 
       {p ? (
-        <div className="c-ap" key={p.id} role="dialog" aria-label={t(p.nom)}>
+        <div className="c-ap pas-on" key={p.id} role="dialog" aria-label={t(p.nom)}>
                     <div className="c-ap-h">
             <span className="c-ap-num">0{numero}</span>
             <div>
               <small>
                 0{numero} · {t("Page")}
               </small>
-              <b>{t(p.nom)}</b>
+              <b>
+                <Tape texte={t(p.nom)} />
+              </b>
             </div>
-            <button type="button" className="c-x" onClick={() => setOuvert(null)} aria-label={t("Fermer")}>
+            <button type="button" className="c-x" onClick={fermer} aria-label={t("Fermer")}>
               <Icone nom="close" />
             </button>
           </div>
@@ -843,7 +882,7 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
           <p className="c-lab">{t("Dans cette page")}</p>
           <div className="c-sl">
             {p.contenu.map((c, k) => (
-              <p key={c}>
+              <p key={c} style={{ "--k": k } as CSSProperties}>
                 <i>0{k + 1}</i>
                 <span>{t(c)}</span>
               </p>

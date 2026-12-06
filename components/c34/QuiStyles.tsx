@@ -570,117 +570,62 @@ function Ciel({ t, rapport, parties, album, info }: Props) {
   );
 }
 
-/* ---------------- 5. Odyssée : fiche + passeport + ciel ---------------- */
+/* ---------------- 5. Simple : la page retenue ---------------- */
 
 /**
- * La page retenue. En haut, la pièce d'identité (le passeport : portrait tramé, champs de la fiche, bande MRZ),
- * qui se compose pas à pas quand elle arrive. Puis la route : un rail à gauche se remplit en descendant ;
- * chaque partie est un visa tamponné (le carré numéroté de la fiche), chaque phrase une étoile qui s'allume.
+ * Qui suis-je, en simple. Un portrait en pixels à côté de quatre champs, puis les quatre parties
+ * avec la mise en page des mentions légales (numéro dans un carré blanc, nom espacé, filet), puis l'album.
+ * Chaque bloc entre une fois, quand on l'atteint : le filet se trace, le titre se tape, le texte apparaît.
  */
-function Odyssee({ t, rapport, parties, album, info }: Props) {
-  const [carte, carteVue] = useVu<HTMLDivElement>(0.3);
-  const route = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = route.current;
-    if (!el) return;
-    const plein = el.querySelector<HTMLElement>(".q-route-plein");
-    const astres = [...el.querySelectorAll<HTMLElement>(".q-astre")];
-    let raf = 0;
-    const maj = () => {
-      raf = 0;
-      const ligne = window.innerHeight * 0.62;
-      const r = el.getBoundingClientRect();
-      // le rail se remplit jusqu'à la ligne de lecture, sans dépasser la dernière étoile
-      const dernier = astres.at(-1);
-      const fin = dernier
-        ? dernier.getBoundingClientRect().top - r.top + 10
-        : r.height;
-      if (plein)
-        plein.style.height = `${Math.min(fin, Math.max(0, ligne - r.top))}px`;
-      for (const a of astres)
-        a.classList.toggle("on", a.getBoundingClientRect().top < ligne);
-    };
-    const f = () => void (raf ||= requestAnimationFrame(maj));
-    maj();
-    window.addEventListener("scroll", f, { passive: true });
-    window.addEventListener("resize", f);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", f);
-      window.removeEventListener("resize", f);
-    };
-  }, []);
+function Bloc5({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const [ref, vu] = useVu<HTMLDivElement>(0.25);
+  return (
+    <div ref={ref} className={`q-b5 ${className}${vu ? " vu" : ""}`}>
+      {children}
+    </div>
+  );
+}
+
+function Simple({ t, rapport, parties, album, info }: Props) {
   const champs: [string, string][] = [
-    [t("Nom"), "CHRISTEN H.M.B.K."],
-    [t("Prénoms"), "FRANCK J. H."],
-    [t("Naissance"), "2007 · FRA"],
+    [t("Nom"), "Franck J. H. Christen H. M. B. K."],
+    [t("Naissance"), "2007 · France"],
     [t("Profil"), "TTHPI · TDAH"],
+    [t("Regard"), t("Ce que personne ne regarde")],
   ];
   return (
-    <div className="q-mix c-pad">
-      {/* on observe l'enveloppe : la carte elle-même est découpée tant qu'elle n'est pas apparue */}
-      <div ref={carte}>
-        <section
-          className={`q-carte${carteVue ? " vu" : ""}`}
-          aria-label={t("Identité")}
-        >
-          <p className="q-pays">
-            <span>{t("Passeport")}</span>
-            <span>FJHC · 00</span>
-          </p>
-          <div className="q-id-corps">
-            <div className="q-photo">
-              <Trame src="/media/franck.jpg" cols={84} rangs={108} />
-            </div>
-            <dl className="q-champs-id">
-              {champs.map(([k, v], i) => (
-                <div key={k} style={{ "--i": i } as CSSProperties}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <p className="q-regard" style={{ "--i": 4 } as CSSProperties}>
-            <span>{t("Regard")}</span>
-            {t("Ce que personne ne regarde")}
-          </p>
-          <p className="q-mrz">
-            <span>{mrz("P<FRA CHRISTEN<<FRANCK J H H M B K", 36)}</span>
-            <span>{mrz("FJHC2007 7FRA 2007 TTHPI TDAH POLYMATH", 36)}</span>
-          </p>
-        </section>
-      </div>
-
-      <div className="q-route" ref={route}>
-        <i className="q-route-rail" aria-hidden="true">
-          <i className="q-route-plein" />
-        </i>
-        {parties.map((p, k) => (
-          <section key={p.nom} className="q-etape">
-            <div className="q-astre q-astre-visa">
-              <i className="q-point" aria-hidden="true" />
-              <div className="q-tampon">
-                <b>{deux(k + 1)}</b>
-                <span>{t(p.nom)}</span>
-                <em>
-                  {t("Visa")} · {deux(k + 1)}/{deux(parties.length)}
-                </em>
+    <div className="q-simple c-pad">
+      <Bloc5 className="q-ident">
+        <p className="q-entete">
+          <b>00</b>
+          <span>{t("Identité")}</span>
+        </p>
+        <div className="q-ident-corps">
+          <Trame src="/media/franck.jpg" cols={72} rangs={90} />
+          <dl className="q-champs">
+            {champs.map(([k, v], i) => (
+              <div key={k} style={{ "--i": i } as CSSProperties}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
               </div>
-            </div>
-            <h3 className="q-astre q-h">
-              <i className="q-point" aria-hidden="true" />
-              {t(rapport[p.lignes[0]!]!)}
-            </h3>
-            {p.lignes.slice(1).map((i) => (
-              <p key={i} className="q-astre q-p">
-                <i className="q-point" aria-hidden="true" />
-                {t(rapport[i]!)}
-              </p>
             ))}
-          </section>
-        ))}
-      </div>
+          </dl>
+        </div>
+      </Bloc5>
+      {parties.map((p, k) => (
+        <Bloc5 key={p.nom}>
+          <p className="q-entete">
+            <b>{deux(k + 1)}</b>
+            <span>{t(p.nom)}</span>
+          </p>
+          <h3 className="q-h">{t(rapport[p.lignes[0]!]!)}</h3>
+          {p.lignes.slice(1).map((i, j) => (
+            <p key={i} className="q-p" style={{ "--i": j } as CSSProperties}>
+              {t(rapport[i]!)}
+            </p>
+          ))}
+        </Bloc5>
+      ))}
       <div className="q-apres">
         {album}
         {info}
@@ -690,7 +635,7 @@ function Odyssee({ t, rapport, parties, album, info }: Props) {
 }
 
 export function QuiStyle({ n, ...p }: Props & { n: number }) {
-  if (n === 5) return <Odyssee {...p} />;
+  if (n === 5) return <Simple {...p} />;
   if (n === 1) return <Fiche {...p} />;
   if (n === 2) return <Terminal {...p} />;
   if (n === 3) return <Passeport {...p} />;

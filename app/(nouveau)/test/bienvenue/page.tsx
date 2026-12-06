@@ -1,10 +1,6 @@
-import { Suspense } from "react";
-import { Site34 } from "@/components/c34/Site34";
+import { redirect } from "next/navigation";
 
+// Bienvenue est maintenant la page d'arrivée, à l'adresse /test
 export default function Page() {
-  return (
-    <Suspense>
-      <Site34 vue="bienvenue" base="/test" />
-    </Suspense>
-  );
+  redirect("/test");
 }
