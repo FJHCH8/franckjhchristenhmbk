@@ -11,7 +11,7 @@ import { Cascadia_Mono, Cormorant_Garamond, DM_Sans, Inter, VT323 } from "next/f
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, estEtrangere, useLocale, useTraduire } from "@/components/Locale";
-import { LIGNE, Logo, RONDS } from "@/components/Logo";
+import { LIGNE, RONDS } from "@/components/Logo";
 import "@/components/teodor/teodor.css";
 import { Parametres } from "@/components/Parametres";
 import { useSeul, useLecteursNatifs } from "@/lib/seul";
@@ -30,6 +30,16 @@ import { ENVELOPPES } from "@/lib/enveloppes";
 import "./c34.css";
 import "./c34-parametres.css";
 import "./qui-styles.css";
+
+/** Le monogramme (à gauche) et la constellation (à droite), même hauteur, dessinés en un seul masque. */
+const MONOGRAMME = "M230 100H100V680H230V100H490V680M360 100V680M620 100V680M100 390H620M360 100L230 245L360 390L490 245M360 100L620 390M230 390L360 680M490 680L620 390M620 390L880 100H750V390L880 680V608";
+const MASQUE_LOGO = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 26">` +
+    `<svg x="0" y="1" width="31.4" height="24" viewBox="66 66 848 648"><path d="${MONOGRAMME}" fill="none" stroke="#000" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
+    `<svg x="40" y="0" width="28" height="26" viewBox="15 5 166 184"><path d="${LIGNE}" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
+    RONDS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10"/>`).join("") +
+    `</svg></svg>`,
+)}")`;
 
 const geist = Inter({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "500", "600", "700"], variable: "--c-sans" });
 // le style « moderne » : DM Sans partout
@@ -453,14 +463,8 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       <div className="c-bord bas" aria-hidden="true"><i /><i /><i /><i /></div>
       <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : ""}`}>
         <button type="button" className="c-sh-nom" onClick={() => aller("bienvenue")} aria-label="Franck J.H. Christen">
-          <span className="x-marque x-logo-boite">
-            <svg className="x-logo" viewBox="66 66 848 648" role="img" aria-label="FJHC">
-            <g fill="none" stroke="currentColor" strokeWidth="44" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M230 100H100V680H230V100H490V680M360 100V680M620 100V680M100 390H620M360 100L230 245L360 390L490 245M360 100L620 390M230 390L360 680M490 680L620 390M620 390L880 100H750V390L880 680V608" />
-            </g>
-          </svg>
-            <Logo className="c-sh-logo" anime />
-          </span>
+          {/* la place des deux logos ; on les peint juste après l'en-tête (voir .x-logo-inv) */}
+          <span className="x-marque x-logo-place" role="img" aria-label="FJHC" />
         </button>
         <RadioTemoin />
         <Recherche ouvert={cherche} fermant={rechFerme} ouvrir={() => (setMenu(false), setCherche(true))} fermer={() => fermerRecherche()} index={index} choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))} />
@@ -472,6 +476,9 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
           <Icone nom="close" className="c-burger-x" />
         </button>
       </header>
+      {/* Les deux logos côte à côte : leurs traits inversent les couleurs de ce qui passe derrière, sans fond.
+          Hors de l'en-tête, qui a une transition de vue et ne laisserait pas voir la page derrière lui. */}
+      <span className={`x-logo-inv${cherche && !rechFerme ? " cache" : ""}`} aria-hidden="true" style={{ "--masque": MASQUE_LOGO } as CSSProperties} />
 
       {menu || menuFerme ? (
         <div className={`c-menu${menuFerme && !menu ? " ferme" : ""}`} onClick={() => setMenu(false)}>
@@ -568,7 +575,7 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
   const mesure = useCallback(() => {
     const b = barre.current?.querySelector(".c-rech-loupe")?.getBoundingClientRect();
     const sh = barre.current?.closest(".c-sh")?.getBoundingClientRect();
-    const logo = barre.current?.closest(".c-sh")?.querySelector(".c-sh-logo")?.getBoundingClientRect();
+    const logo = barre.current?.closest(".c-sh")?.querySelector(".x-logo-place")?.getBoundingClientRect();
     if (!b || !sh) return;
     const cx = b.left + b.width / 2 - sh.left;
     const cy = b.top + b.height / 2 - sh.top;
