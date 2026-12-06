@@ -615,6 +615,15 @@ export function Parametres() {
   };
   const retour = () => {
     if (revient) return;
+    if (choix && disque) {
+      clic();
+      setRevient(true);
+      window.setTimeout(() => {
+        setRevient(false);
+        setChoix(null);
+      }, 320);
+      return;
+    }
     if (choix) {
       clic();
       const r = vedette.current?.getBoundingClientRect();
@@ -683,19 +692,44 @@ export function Parametres() {
       </button>
       {ouvertFenetre
         ? createPortal(
-            <div className={`ptac${fermant ? " ferme" : ""}${choix ? " ouvert" : ""}${revient ? " revient" : ""}${disque && !choix ? " disque" : ""}`} role="dialog" aria-modal="true" aria-label="Paramètres">
-              {disque && !choix ? (
+            <div className={`ptac${fermant ? " ferme" : ""}${choix ? " ouvert" : ""}${revient ? " revient" : ""}${disque ? " disque" : ""}`} role="dialog" aria-modal="true" aria-label="Paramètres">
+              {disque ? (
                 <ParametresDisque
                   rubriques={RUBRIQUES.map((r) => ({ id: r.id, nom: traduire(r.nom), aide: phrase(r.aide), px: cheminsPixel(r.icone, r.ph) }))}
                   survol={survol}
-                  setSurvol={setSurvol}
-                  ouvrir={(id) => choisir(id as Choix)}
+                  setSurvol={(k) => {
+                    // une autre rubrique : celle qui est ouverte se replie d'abord
+                    if (choix) retour();
+                    setSurvol(k);
+                  }}
+                  ouvrir={(id) => (clic(), setChoix(id as Choix))}
                   choix={{ langue: LANGUES_DISQUE }}
                   choixActif={{ langue: locale }}
                   choisirOption={(_, o) => (clic(), setLocale(o as LocaleName))}
                   libelleOuvrir={traduire("ouvrir")}
                   libelleTourner={traduire("glisse pour tourner")}
+                  ouvert={!!choix}
                 />
+              ) : null}
+              {disque && choix ? (
+                <div className="pd-panneau" data-lenis-prevent="" key={choix}>
+                  <div className="p2-panneau">
+                    <small>
+                      {`// ${deux(rang(choix) + 1)} · `}
+                      <T>{RUBRIQUES[rang(choix)]!.nom}</T>
+                    </small>
+                    {choix === "langue" ? <PanneauLangue /> : null}
+                    {choix === "contact" ? <PanneauContact /> : null}
+                    {choix === "apropos" ? <PanneauAPropos /> : null}
+                    {choix === "systeme" ? <PanneauSysteme /> : null}
+                    {choix === "edition" ? <PanneauEdition onOk={editionOk} /> : null}
+                    {choix === "oeuf" ? <PanneauAaka /> : null}
+                    {choix === "mentions" ? <PanneauMentions /> : null}
+                    <button type="button" className="p2-fermer" onClick={retour}>
+                      <Icone nom="arrow_back" /> <T>retour</T>
+                    </button>
+                  </div>
+                </div>
               ) : null}
               <header className="ptac-haut">
                 <span className="ptac-logo">
@@ -716,7 +750,7 @@ export function Parametres() {
                     </h2>
                   </div>
 
-                  {choix ? (
+                  {choix && !disque ? (
                     <div className="p2-vedette" aria-hidden="true">
                       <span ref={vedette}>
                         <Icone nom={RUBRIQUES[rang(choix)]!.icone} ph={RUBRIQUES[rang(choix)]!.ph} />
@@ -727,7 +761,7 @@ export function Parametres() {
                     </div>
                   ) : null}
 
-                  {disque && !choix ? null : (
+                  {disque ? null : (
                   <div className="ptac-gauche">
                     <div className="p2-liste" key={choix ?? "liste"}>
                       {lignes.map((r) => {
@@ -767,7 +801,7 @@ export function Parametres() {
                   </div>
 
                   )}
-                  {disque && !choix ? null : (
+                  {disque ? null : (
                   <div className="ptac-droite">
                     {choix ? (
                       <div className="p2-panneau" key={choix}>

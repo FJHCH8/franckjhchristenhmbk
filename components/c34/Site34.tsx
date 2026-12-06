@@ -244,11 +244,16 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       };
       // passage d'une page à l'autre : l'ancienne s'enfonce et s'efface, la nouvelle monte (l'en-tête ne bouge pas)
       const doc = document as Document & { startViewTransition?: (f: () => void) => unknown };
-      if (doc.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(() => flushSync(change));
-      else change();
-      if (ancre) window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
+      const passer = () => {
+        if (doc.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(() => flushSync(change));
+        else change();
+        if (ancre) window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 900);
+      };
+      // depuis le menu : il se replie d'abord dans son bouton, la page change ensuite
+      if (menu) window.setTimeout(passer, 430);
+      else passer();
     },
-    [CHEMIN, vue, setMenu],
+    [CHEMIN, vue, setMenu, menu],
   );
 
   // une seule chose ouverte à la fois : menu, recherche, paramètres, audio, vidéo
