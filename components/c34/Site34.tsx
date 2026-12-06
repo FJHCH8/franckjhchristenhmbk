@@ -191,9 +191,11 @@ function Surtitre({ texte }: { texte: string }) {
 
 /** Un titre tapé au clavier, lettre par lettre, avec son curseur (la police est à chasse fixe : 1 ch = 1 lettre). */
 function Tape({ texte }: { texte: string }) {
+  // une fois tapé, le titre peut revenir à la ligne (« Добро пожаловать », « Degemer mat » sur un téléphone)
+  const [fini, setFini] = useState<string | null>(null);
   return (
-    <span className="tape" style={{ "--n": [...texte].length } as CSSProperties}>
-      <span>{texte}</span>
+    <span className={`tape${fini === texte ? " fini" : ""}`} style={{ "--n": [...texte].length } as CSSProperties}>
+      <span onAnimationEnd={(e) => e.animationName === "p-tape" && setFini(texte)}>{texte}</span>
     </span>
   );
 }

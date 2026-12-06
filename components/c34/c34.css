@@ -2187,3 +2187,9 @@ html.c34-actif .c34 .c-pt-copie { transform: none !important; opacity: 1; visibi
   transition: top .45s var(--doux, ease), height .45s var(--doux, ease); }
 /* étoile touchée : plus d'indice en bas, la constellation prend toute la place au-dessus du panneau */
 .c-accueil.ouvert:not(.a2) .c-ciel { --ht: 40px; --hb: 26px; }
+/* le titre d'accueil tient toujours sur sa ligne : « Willkommen », « Tervetuloa », « пожаловать » (10 lettres) ne sont plus coupés */
+.c-bv-hero-t { container-type: inline-size; }
+.c-bv-titre { font-size: clamp(48px, 22cqw, 150px); overflow-wrap: normal; }
+html.c34-actif .c34 .tape.fini { display: inline; }
+html.c34-actif .c34 .tape.fini > span { display: inline; white-space: normal; max-width: none; overflow: visible; animation: none !important; }
+html:is([lang="ru"], [lang="el"]) .c-bv-titre { font-size: clamp(40px, 16cqw, 120px); }
