@@ -59,9 +59,9 @@ const PARTIES = [
   { nom: "Ce site", lignes: [5, 6] },
 ];
 const ECOUTES = [
-  { id: "polymathie" as const, titre: "La polymathie", texte: "Chercher partout, relier ce qui semble séparé.", image: "/explorer/polymathie.webp", audio: "/explorer/polymathie.mp3", legende: "Benjamin Franklin, par David Martin (1767)" },
-  { id: "autoromantisme" as const, titre: "L’autoromantisme", texte: "Die Autoromantik nach Franck Christen. Avec Freya.", image: "/explorer/autoromantisme.webp", audio: "/explorer/autoromantisme.mp3", legende: "Titessis, par Franck J.H. Christen" },
-  { id: "tthpi" as const, titre: "TTHPI et TDAH", texte: "Doppelte Außergewöhnlichkeit. Avec Addal Ditella.", image: "/explorer/tthpi-tdah.webp", audio: "/explorer/tthpi-tdah.mp3", legende: "Deux constellations, un seul esprit" },
+  { id: "polymathie" as const, titre: "La polymathie", texte: "Chercher partout, relier ce qui semble séparé.", audio: "/explorer/polymathie.mp3" },
+  { id: "autoromantisme" as const, titre: "L’autoromantisme", texte: "Die Autoromantik nach Franck Christen. Avec Freya.", audio: "/explorer/autoromantisme.mp3" },
+  { id: "tthpi" as const, titre: "TTHPI et TDAH", texte: "Doppelte Außergewöhnlichkeit. Avec Addal Ditella.", audio: "/explorer/tthpi-tdah.mp3" },
 ];
 
 const deux = (n: number) => String(Math.max(0, Math.floor(n))).padStart(2, "0");
