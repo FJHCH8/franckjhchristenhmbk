@@ -1,3 +1,5 @@
+import { PERSON_NAME } from "@/lib/site";
+
 /** Le monogramme du site, tracé au trait (couleur : currentColor). C'est aussi l'icône du site. */
 export const MONOGRAMME =
   "M230 100H100V680H230V100H490V680M360 100V680M620 100V680M100 390H620M360 100L230 245L360 390L490 245M360 100L620 390M230 390L360 680M490 680L620 390M620 390L880 100H750V390L880 680V608";
@@ -10,7 +12,12 @@ export function LogoFjhc({ className, trait = 44 }: { className?: string; trait?
   );
 }
 
-/** Le logo posé en bas de l'écran, au centre (pages Teodor : 404, erreur, maintenance…). */
+/** La signature en bas de l'écran, au centre (pages Teodor : 404, erreur, maintenance, banni) : le monogramme et le nom. */
 export function PiedLogo() {
-  return <LogoFjhc className="teo-pied-logo" trait={48} />;
+  return (
+    <p className="teo-marque" translate="no">
+      <LogoFjhc className="logo-fjhc" trait={52} />
+      <span>{PERSON_NAME.toUpperCase()}</span>
+    </p>
+  );
 }

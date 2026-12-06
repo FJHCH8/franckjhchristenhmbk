@@ -10,10 +10,8 @@ import { PiedLogo } from "@/components/LogoFjhc";
 import { Cascadia_Mono, VT323 } from "next/font/google";
 import { useCallback, useEffect, useState } from "react";
 import { LocaleProvider, useTraduire } from "@/components/Locale";
-import { Logo } from "@/components/Logo";
 import { Volet } from "@/components/c34/Volet";
 import { OUVERTURE_SITE } from "@/lib/maintenance";
-import { PERSON_NAME } from "@/lib/site";
 import { Nouveautes } from "./Nouveautes";
 import { Teodor } from "./Teodor";
 import "./teodor.css";
@@ -99,10 +97,6 @@ function Contenu() {
         </button>
       </div>
       <Nouveautes ouvert={nouv} fermer={fermer} origine={origine} />
-      <p className="teo-marque" translate="no">
-        <Logo />
-        <span>{PERSON_NAME.toUpperCase()}</span>
-      </p>
       <PiedLogo />
     </main>
   );

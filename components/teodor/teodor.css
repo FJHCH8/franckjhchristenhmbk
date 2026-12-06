@@ -328,6 +328,6 @@
 .teo-v2 .teo-texte .teo-sous { margin-top: 10px; }
 .teo-v2 .teo-fleche { margin-bottom: 64px; }
 
-/* le monogramme du site, en bas de l'écran (404, erreur, maintenance, banni) */
-.teo-page > .teo-pied-logo, .e4 > .teo-pied-logo { position: absolute; z-index: 5; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); translate: -50% 0; height: 24px; width: auto; color: #fff; opacity: .75; pointer-events: none; }
-.teo-page:has(.teo-marque) > .teo-pied-logo { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 30px); }
+/* la signature du bas : le monogramme (plus large que haut) et le nom */
+.teo-marque svg.logo-fjhc { width: auto; height: 17px; }
+.e4 > .teo-marque { width: auto; }

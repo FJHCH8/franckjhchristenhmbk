@@ -4,8 +4,6 @@
 import { PiedLogo } from "@/components/LogoFjhc";
 import { useEffect, useState } from "react";
 import { LocaleProvider, useTraduire } from "@/components/Locale";
-import { Logo } from "@/components/Logo";
-import { PERSON_NAME } from "@/lib/site";
 import { Teodor } from "./Teodor";
 import "./teodor.css";
 
@@ -25,10 +23,6 @@ function Contenu() {
         <h1>{t("Vous avez un Android ? Dommage.")}</h1>
         <p className="teo-sous">{t("(Le site n’est accessible qu’avec un iPhone ou un ordinateur.)")}</p>
       </div>
-      <p className="teo-marque" translate="no">
-        <Logo />
-        <span>{PERSON_NAME.toUpperCase()}</span>
-      </p>
       <PiedLogo />
     </main>
   );
