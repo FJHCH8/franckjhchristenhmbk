@@ -1441,3 +1441,67 @@ html.c34-actif .ptac .ptac-logo { font-size: 18px; }
 /* le compteur tient toujours dans la largeur */
 .c-proj-chif b { font-size: clamp(30px, 10.2vw, 72px) !important; gap: 2px; }
 .c-proj-chif i { padding: 0 clamp(2px, 1vw, 10px); font-size: clamp(24px, 7vw, 56px); }
+
+/* ====================================================================== */
+/* Les animations enchaînées (voir sequence.ts) : un pas attend le précédent */
+/* ====================================================================== */
+/* avant son tour, un élément attend caché (au bout de 14 s il s’affiche quand même, sans animation) */
+html.c34-actif .c34 [data-pas]:not(.pas-on) { animation: p-attend 0s linear 14s both !important; }
+html.c34-actif .c34 [data-pas]:not(.pas-on), html.c34-actif .c34 [data-pas]:not(.pas-on) *, html.c34-actif .c34 [data-pas]:not(.pas-on)::after, html.c34-actif .c34 [data-pas]:not(.pas-on)::before { transition: none !important; }
+html.c34-actif .c34 [data-pas]:not(.pas-on) * , html.c34-actif .c34 [data-pas]:not(.pas-on)::after { animation: none !important; }
+@keyframes p-attend { from { opacity: 0; } to { opacity: 1; } }
+html.c34-actif .c34 [data-pas].pas-on { animation: none; }
+
+/* 1. le surtitre : le carré se remplit de bas en haut, le numéro apparaît, le texte se tape, puis le filet file jusqu'au bord */
+html.c34-actif .c34 .x-sur.pas-on b { animation: p-carre .38s var(--doux) both !important; }
+html.c34-actif .c34 .x-sur.pas-on i { animation: p-carre .3s var(--doux) both !important; }
+html.c34-actif .c34 .x-sur.pas-on span { animation: p-tape-l calc(var(--n, 12) * 26ms) steps(var(--n, 12)) .3s both !important; }
+html.c34-actif .c34 .x-sur.pas-on::after { animation: c-trait .55s var(--doux) calc(.3s + var(--n, 12) * 26ms) both !important; }
+@keyframes p-carre { from { clip-path: inset(100% 0 0 0); color: transparent; } 70% { clip-path: inset(0 0 0 0); color: transparent; } to { clip-path: inset(0 0 0 0); } }
+@keyframes p-tape-l { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* 2. le titre : tapé lettre par lettre, le curseur le suit, clignote, puis s'en va */
+html.c34-actif .c34 .tape { display: inline-flex; align-items: baseline; max-width: 100%; }
+html.c34-actif .c34 .tape > span { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; }
+html.c34-actif .c34 .tape::after { content: ""; display: inline-block; width: .5ch; height: .72em; margin-left: .06em; background: currentColor; opacity: 0; }
+html.c34-actif .c34 .pas-on .tape > span, html.c34-actif .c34 .tape.pas-on > span { animation: p-tape calc(var(--n) * 62ms) steps(var(--n)) both; }
+html.c34-actif .c34 .pas-on .tape::after { animation: p-curseur-vu .01s linear both, p-curseur .5s steps(1) calc(var(--n) * 62ms) 3 both; }
+@keyframes p-tape { from { max-width: 0; } to { max-width: calc(var(--n) * 1ch + 1px); } }
+@keyframes p-curseur-vu { to { opacity: 1; } }
+@keyframes p-curseur { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
+html.c34-actif .c34 .x-titre.pas-on, html.c34-actif .c34 .c-bv-titre.pas-on { animation: none !important; opacity: 1; transform: none; }
+
+/* 3. le bouton : son cadre se trace de gauche à droite, puis son texte s'allume */
+html.c34-actif .c34 .x-bouton.pas-on { animation: p-cadre .42s var(--doux) both !important; }
+html.c34-actif .c34 .x-bouton.pas-on > * { animation: x-fondu .3s ease .3s both !important; }
+@keyframes p-cadre { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes x-fondu { from { opacity: 0; } }
+/* la ligne d'étiquette se tape aussi */
+html.c34-actif .c34 .c-tape-l.pas-on { animation: p-tape-l calc(var(--n, 16) * 24ms) steps(var(--n, 16)) both !important; }
+/* 4. la flèche du bas : elle descend une fois en place, puis respire */
+html.c34-actif .c34 :is(.x-suite, .c-proj-suite, .c-bv-descendre).pas-on { animation: p-pose .45s var(--doux) both !important; }
+@keyframes p-pose { from { opacity: 0; transform: translateY(-10px); } }
+/* le compte à rebours : les plaques basculent l'une après l'autre */
+html.c34-actif .c34 .c-proj-chif.pas-on > span { animation: p-plaque .42s var(--doux) calc(var(--v, 0) * 90ms) both; transform-origin: 50% 50%; }
+@keyframes p-plaque { from { opacity: 0; transform: perspective(300px) rotateX(-80deg); } }
+html.c34-actif .c34 .c-proj-chif.pas-on > span > i { animation: c-cligne 1s steps(1) calc(.5s + var(--v, 0) * 90ms) infinite; }
+/* la barre d'avancée : le cadre se trace, puis elle se remplit */
+html.c34-actif .c34 .c-proj-pilule.pas-on { animation: p-cadre .45s var(--doux) both !important; }
+html.c34-actif .c34 .c-proj-pilule.pas-on > i { animation: p-remplit .7s var(--doux) .35s both; transform-origin: left; }
+@keyframes p-remplit { from { transform: scaleX(0); } }
+/* la carte du ciel : son cadre se déplie de haut en bas, puis le tracé de la constellation */
+html.c34-actif .c34 .c-ciel-carte.pas-on { animation: p-deplie .55s var(--doux) both !important; }
+@keyframes p-deplie { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+html.c34-actif .c34 .c-ciel-carte.pas-on .c-ciel-traits path { stroke-dasharray: 1; animation: p-trace 1.1s var(--doux) .35s both; }
+@keyframes p-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+html.c34-actif .c34 .c-ciel-carte.pas-on .c-et { animation: p-etoile .35s var(--doux) calc(.35s + var(--k, 0) * 90ms) both !important; }
+@keyframes p-etoile { from { opacity: 0; scale: .2; } }
+html.c34-actif .c34 .c-ciel-carte.pas-on :is(.c-fig, .c-coord) { animation: p-tape-l .5s steps(14) .2s both; }
+/* la légende arrive en dernier */
+html.c34-actif .c34 .c-legende.pas-on { animation: c-leve .45s var(--doux) both !important; }
+
+/* Bienvenue : plus de halo, un bouton carré comme le reste */
+html.c34-actif .c34 .c-bv-rond { display: none !important; }
+html.c34-actif .c34 .c-bv-descendre { width: 54px; height: 54px; margin: 22px 0 0; border: 1.5px solid var(--seg-trait) !important; background: var(--seg-fond) !important; box-shadow: none !important; }
+html.c34-actif .c34 .c-bv-descendre svg { width: 24px; height: 24px; }
+.c-bv-hero::after { display: none !important; }

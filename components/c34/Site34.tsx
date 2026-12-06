@@ -17,6 +17,7 @@ import { useSeul, useLecteursNatifs } from "@/lib/seul";
 import { PAGES_PLUS, type Resultat, type RubriquePlus, type VuePlus } from "@/components/nouveau/Plus";
 import { EVENEMENTS } from "@/lib/paris";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
+import { useSequence } from "@/components/c34/sequence";
 import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
 import { ENVELOPPES } from "@/lib/enveloppes";
 import "./c34.css";
@@ -145,7 +146,7 @@ function useMaintenant(pas = 1000) {
 function Surtitre({ texte }: { texte: string }) {
   const m = texte.match(/^(\d{1,2})\s*[—-]\s*(.*)$/);
   return (
-    <p className="x-date x-sur">
+    <p className="x-date x-sur" data-pas="1" style={{ "--n": (m ? m[2]! : texte).length } as CSSProperties}>
       {m ? <b>{m[1]!.padStart(2, "0")}</b> : <i aria-hidden="true" />}
       <span>{m ? m[2] : texte}</span>
     </p>
@@ -156,6 +157,15 @@ function Surtitre({ texte }: { texte: string }) {
  * Un chiffre en volet, comme une horloge de gare : à chaque changement, le haut de l'ancien chiffre bascule
  * vers l'avant, puis le bas du nouveau retombe à sa place.
  */
+/** Un titre tapé au clavier, lettre par lettre, avec son curseur (la police est à chasse fixe : 1 ch = 1 lettre). */
+function Tape({ texte }: { texte: string }) {
+  return (
+    <span className="tape" style={{ "--n": [...texte].length } as CSSProperties}>
+      <span>{texte}</span>
+    </span>
+  );
+}
+
 function Volet({ c }: { c: string }) {
   const [etat, setEtat] = useState({ cur: c, old: c, n: 0 });
   if (etat.cur !== c) setEtat({ cur: c, old: etat.cur, n: etat.n + 1 });
@@ -194,9 +204,9 @@ function Hero({ img, video, date, titre, bouton, onBouton, haut = false, childre
       </div>
       <div className="x-hero-t">
         <Surtitre texte={date} />
-        <h1 className="x-titre">{titre}</h1>
+        <h1 className="x-titre" data-pas="2">{typeof titre === "string" ? <Tape texte={titre} /> : titre}</h1>
         {bouton ? (
-          <button type="button" className="x-bouton" onClick={onBouton}>
+          <button type="button" className="x-bouton" data-pas="3" onClick={onBouton}>
             <span>{bouton}</span>
             <Icone nom="arrow_forward" />
           </button>
@@ -205,6 +215,7 @@ function Hero({ img, video, date, titre, bouton, onBouton, haut = false, childre
       <button
         type="button"
         className="x-suite"
+        data-pas="4"
         aria-label="Descendre"
         onClick={(e) => {
           const h = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
@@ -234,6 +245,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   const [vue, setVue] = useState<Vue>(depart);
   const [etoiles, setEtoiles] = useState<Etoile[] | null>(null);
   const racine = useRef<HTMLDivElement>(null);
+  useSequence(racine, vue);
   const [cherche, setCherche] = useState(false);
   const [menu, setMenuBrut] = useState(false);
   const [menuFerme, setMenuFerme] = useState(false);
@@ -744,9 +756,9 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
     <section className={`c-accueil a${style}${ouvert ? " ouvert" : ""}`}>
       <div className="x-section c-pad">
         <Surtitre texte={style === 3 ? t("Franck J. H. Christen") : t("La constellation")} />
-        <h1 className="x-titre x-titre-s">{style === 3 ? (<>Franck<br /><em className="c-mot">Christen</em></>) : t("Constellation")}</h1>
+        <h1 className="x-titre x-titre-s" data-pas="2">{style === 3 ? (<>Franck<br /><em className="c-mot">Christen</em></>) : <Tape texte={t("Constellation")} />}</h1>
       </div>
-      <div className="c-ciel-carte" onClick={() => setOuvert(null)}>
+      <div className="c-ciel-carte" data-pas="3" onClick={() => setOuvert(null)}>
         <div className="c-ciel-fond" aria-hidden="true" />
         <span className="c-fig">FIG. 01 — {t("Constellation").toUpperCase()}</span>
         <span className="c-coord">RA 17h42 · DEC −23°</span>
@@ -807,7 +819,7 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
         </div>
         {!ouvert ? <p className="c-indice">{t("Touche une étoile")}</p> : null}
       </div>
-      <p className="c-legende c-pad">{t("Chaque étoile est une page. Touche-la pour voir ce qu’elle contient, puis entre.")}</p>
+      <p className="c-legende c-pad" data-pas="4">{t("Chaque étoile est une page. Touche-la pour voir ce qu’elle contient, puis entre.")}</p>
 
       {p ? (
         <div className="c-ap" key={p.id} role="dialog" aria-label={t(p.nom)}>
@@ -907,9 +919,10 @@ function Bienvenue() {
           <img src="/media/franck-enfant-1500.webp" alt="" />
         </div>
         <div className="c-bv-hero-t">
-          <h1 className="c-bv-titre">{t("Bienvenue")}</h1>
-          <button type="button" className="c-bv-descendre" aria-label={t("Descendre")} onClick={() => corps.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-            <i className="c-bv-rond" aria-hidden="true" />
+          <h1 className="c-bv-titre" data-pas="1">
+            <Tape texte={t("Bienvenue")} />
+          </h1>
+          <button type="button" className="c-bv-descendre" data-pas="2" aria-label={t("Descendre")} onClick={() => corps.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
             <Icone nom="expand_more" />
           </button>
         </div>
@@ -1664,16 +1677,18 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
           <div className="c-proj-corps">
             <div className="c-proj-t">
               <Surtitre texte={`03 — « ${t("Ce qui se construit.")} »`} />
-              <h1 className="x-titre">{t("Projets")}</h1>
+              <h1 className="x-titre" data-pas="2">
+                <Tape texte={t("Projets")} />
+              </h1>
             </div>
             {actif ? (
               <div className="c-proj-cpt" ref={compteur}>
-                <p className="c-lab">
+                <p className="c-lab c-tape-l" data-pas="3" style={{ "--n": `${t(n < actif.debut ? "Bientôt" : "En cours")} · ${actif.nom}`.length } as CSSProperties}>
                   {t(n < actif.debut ? "Bientôt" : "En cours")} · {actif.nom}
                 </p>
-                <div className="c-proj-chif" role="timer" aria-label={compteTexte(maintenant, n < actif.debut ? actif.debut : actif.fin)}>
+                <div className="c-proj-chif" data-pas="4" role="timer" aria-label={compteTexte(maintenant, n < actif.debut ? actif.debut : actif.fin)}>
                   {morceaux.map((v, k) => (
-                    <span key={noms[k]}>
+                    <span key={noms[k]} style={{ "--v": k } as CSSProperties}>
                       {k ? <i aria-hidden="true">:</i> : null}
                       <span>
                         <b>
@@ -1690,7 +1705,7 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
             ) : null}
             <div className="c-proj-glisse">
               {actif ? (
-                <div className="c-proj-pilule">
+                <div className="c-proj-pilule" data-pas="5">
                   <i style={{ width: `${Math.max(2, avance * 100)}%` }} />
                   <span className="long">
                     {jour(actif.debut)} → {jour(actif.fin)}
@@ -1704,7 +1719,7 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
               <Tuiles t={maintenant} citations={citations} projets={projets} charge={charge} sel={rubrique} setSel={setRubrique} />
             </div>
           </div>
-          <button type="button" className="c-proj-suite" onClick={voir}>
+          <button type="button" className="c-proj-suite" data-pas="6" onClick={voir}>
             <span>{t("Les dossiers")}</span>
             <Icone nom="expand_more" />
           </button>
