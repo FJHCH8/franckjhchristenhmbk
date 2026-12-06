@@ -1803,11 +1803,36 @@ html.c34-actif .c34 .c-menu.ferme > * { animation: x-fondu-out .12s ease forward
   html.c34-actif .c34 .c-menu::after { display: none; }
 }
 
-/* Barre du haut : plus de flou. Le texte qui passe dessous ne s'amincit plus et ne se brouille plus :
-   la barre devient simplement noire et pleine en défilant, avec un filet net en bas (le style « seg »). */
-.c34 .c-sh, .c34.defile .c-sh { background: rgba(0,0,0, clamp(0, calc(var(--sy, 0) / 30), 1)); }
-.c34.defile .c-sh { background: #000; }
-.c34 .c-sh::before { display: none; }
-.c34 .c-sh::after { top: auto; bottom: 0; height: 1.5px; background: rgba(255,255,255,.16); -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none;
-  opacity: min(1, calc((var(--sy, 0) - 20) / 60)); }
+/* ====================================================================== */
+/* Les bords de l'écran : en haut (sous la barre) et en bas, ce qui défile */
+/* s'amincit et se floute peu à peu vers le bord, comme s'il s'enfonçait.  */
+/* Quatre calques de flou de plus en plus fort, chacun sur sa bande, et un */
+/* voile noir en dégradé qui affine les traits. L'en-tête reste par-dessus. */
+/* ====================================================================== */
+.c34 .c-sh, .c34.defile .c-sh { background: transparent; }
+.c34 .c-sh::before, .c34 .c-sh::after { display: none; }
 .c34 .c-sh.menu-ouvert, .c34 .c-sh.cherche { background: #000; }
+.c-bord { position: fixed; z-index: 39; left: 0; right: 0; pointer-events: none; }
+.c-bord.haut { top: 0; height: calc(var(--haut) + 72px); opacity: clamp(0, calc(var(--sy, 0) / 80), 1); }
+.c-bord.bas { bottom: 0; height: calc(env(safe-area-inset-bottom) + 110px); }
+.c-bord > i { position: absolute; inset: 0; }
+.c-bord > i:nth-child(1) { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
+.c-bord > i:nth-child(2) { -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px); }
+.c-bord > i:nth-child(3) { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.c-bord > i:nth-child(4) { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* en haut, le flou grandit vers le haut */
+.c-bord.haut > i:nth-child(1) { -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 25%); mask-image: linear-gradient(to top, transparent 0%, #000 25%); }
+.c-bord.haut > i:nth-child(2) { -webkit-mask-image: linear-gradient(to top, transparent 20%, #000 48%); mask-image: linear-gradient(to top, transparent 20%, #000 48%); }
+.c-bord.haut > i:nth-child(3) { -webkit-mask-image: linear-gradient(to top, transparent 42%, #000 70%); mask-image: linear-gradient(to top, transparent 42%, #000 70%); }
+.c-bord.haut > i:nth-child(4) { -webkit-mask-image: linear-gradient(to top, transparent 62%, #000 92%); mask-image: linear-gradient(to top, transparent 62%, #000 92%); }
+/* en bas, il grandit vers le bas */
+.c-bord.bas > i:nth-child(1) { -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 25%); mask-image: linear-gradient(to bottom, transparent 0%, #000 25%); }
+.c-bord.bas > i:nth-child(2) { -webkit-mask-image: linear-gradient(to bottom, transparent 20%, #000 48%); mask-image: linear-gradient(to bottom, transparent 20%, #000 48%); }
+.c-bord.bas > i:nth-child(3) { -webkit-mask-image: linear-gradient(to bottom, transparent 42%, #000 70%); mask-image: linear-gradient(to bottom, transparent 42%, #000 70%); }
+.c-bord.bas > i:nth-child(4) { -webkit-mask-image: linear-gradient(to bottom, transparent 62%, #000 92%); mask-image: linear-gradient(to bottom, transparent 62%, #000 92%); }
+/* le voile : il affine les traits en s'approchant du bord */
+.c-bord.haut::after, .c-bord.bas::after { content: ""; position: absolute; inset: 0; }
+.c-bord.haut::after { background: linear-gradient(to top, rgba(0,0,0,0), rgba(0,0,0,.35) 45%, rgba(0,0,0,.82)); }
+.c-bord.bas::after { background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.35) 45%, rgba(0,0,0,.85)); }
+/* menu, recherche ou dossier ouverts : les bords se retirent */
+.c34:has(.c-menu, .c-dos) .c-bord { opacity: 0; }

@@ -433,6 +433,9 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
     <div ref={racine} className={`c34 st-moderne ${geist.variable} ${geistMono.variable} ${sansModerne.variable} ${policeTitre.variable} ${policeTexte.variable} ${policeSous.variable}`}>
       <RadioRacine>
       <Defile cle={vue} />
+      {/* les bords de l'écran : ce qui défile s'amincit et se floute en haut et en bas */}
+      <div className="c-bord haut" aria-hidden="true"><i /><i /><i /><i /></div>
+      <div className="c-bord bas" aria-hidden="true"><i /><i /><i /><i /></div>
       <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : ""}`}>
         <button type="button" className="c-sh-nom" onClick={() => aller("bienvenue")} aria-label="Franck J.H. Christen">
           <span className="c-sh-teo" aria-hidden="true">
