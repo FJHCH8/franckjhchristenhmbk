@@ -9,7 +9,7 @@
  */
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSeul } from "@/lib/seul";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
 import { Icone, cheminsPixel, type NomIcone, type NomPh } from "@/components/Icone";
@@ -125,32 +125,15 @@ function Tq({ i, children, className = "" }: { i: number; children: ReactNode; c
   );
 }
 
-function Segments({ p }: { p: number; n?: number; delai?: number }) {
-  // Barre de chargement : un mélange du jeu 8 bits et des cœurs de jeu d'aventure.
-  // Des cœurs en pixels, en relief comme des blocs, qui se remplissent un par un (le dernier à moitié).
-  const id = useId().replace(/:/g, "");
-  const n = 10;
-  const v = Math.max(0, Math.min(1, p)) * n;
+function Romains({ p }: { p: number }) {
+  // La date de la version en chiffres romains, à la place des cœurs : chaque chiffre s'allume avec le tracé.
+  const texte = "IIIXIIMMXXVI";
+  const v = Math.max(0, Math.min(1, p)) * texte.length;
   return (
-    <div className="coeurs" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)}>
-      {Array.from({ length: n }, (_, k) => {
-        const f = Math.max(0, Math.min(1, Math.round((v - k) * 2) / 2));
-        return (
-          <svg key={k} viewBox="0 0 7 6" preserveAspectRatio="none" shapeRendering="crispEdges" style={{ animationDelay: `${k * 70}ms` }} className={f === 1 ? "plein" : f > 0 ? "moitie" : ""}>
-            <defs>
-              <clipPath id={`${id}-${k}`}>
-                <rect x="0" y="0" width={7 * f} height="6" />
-              </clipPath>
-            </defs>
-            <path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" fill="#2a2d31" />
-            <g clipPath={`url(#${id}-${k})`}>
-              <path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" fill="#8fd0ff" />
-              <path d="M1 1h1v1H1zM2 0h1v1H2z" fill="#eef8ff" />
-              <path d="M5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3z" fill="#4f9fdc" />
-            </g>
-          </svg>
-        );
-      })}
+    <div className="romains" translate="no" role="progressbar" aria-label={texte} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)}>
+      {[...texte].map((c, k) => (
+        <span key={k} className={k < v ? "plein" : ""}>{c}</span>
+      ))}
     </div>
   );
 }
@@ -450,7 +433,6 @@ function PanneauSysteme() {
       </div>
       <div className="p2-sys-nom">
         <Decode texte={SYSTEME.nom.toUpperCase()} delai={200} duree={700} />
-        <span className="p2-sys-date" translate="no">IIIXIIMMXXVI</span>
       </div>
       <div className="p2-sys-v">
         <T>version</T> {actuelle.numero}
@@ -462,14 +444,11 @@ function PanneauSysteme() {
           <img src={actuelle.image} alt="" />
           <figcaption>
             <LogoFjhc className="p2-sys-image-logo" />
-            <span>
-              {actuelle.nom}
-              <small className="p2-sys-date" translate="no">IIIXIIMMXXVI</small>
-            </span>
+            <span>{actuelle.nom}</span>
           </figcaption>
         </figure>
       ) : null}
-      <Segments p={trace / TRAITS_CHEVAL} />
+      <Romains p={trace / TRAITS_CHEVAL} />
       <small className="p2-h">
         {"// "}
         <T>mise à jour</T>

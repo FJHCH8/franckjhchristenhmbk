@@ -368,9 +368,12 @@ html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-profil) .p2-trace { posi
 /* la couverture de la version tient entière sur une page du panneau (jamais coupée entre deux pages) */
 html.c34-actif .ptac .p2-sys-image { break-inside: avoid; width: min(100%, 340px, (100svh - 412px) * .75); max-width: none; margin-inline: auto; }
 html.c34-actif .ptac .p2-sys-image { container-type: inline-size; } html.c34-actif .ptac .p2-sys-image figcaption span { white-space: nowrap; font-size: min(26px, 12cqw); }
-/* la date en chiffres romains sous le nom Gouloù-deiz */
-html.c34-actif .ptac .p2-sys-nom .p2-sys-date { display: block; margin-top: 4px; font-family: "Cascadia Mono", monospace; font-size: 13px; letter-spacing: .28em; opacity: .7; }
-html.c34-actif .ptac .p2-sys-image figcaption span { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1; }
-html.c34-actif .ptac .p2-sys-image figcaption .p2-sys-date { font-size: .42em; letter-spacing: .22em; opacity: .8; margin-top: 4px; }
-html.c34-actif .ptac .p2-sys-nom { break-inside: avoid; }
-html.c34-actif .ptac .p2-sys-nom .p2-sys-date { margin-top: 2px; font-size: 12px; }
+/* la date en chiffres romains à la place des cœurs : chaque chiffre s'allume avec le tracé */
+.romains { display: flex; justify-content: center; gap: 2px; margin-top: 12px; font-family: var(--c34-titre, "VT323", monospace); font-size: 30px; line-height: 1; letter-spacing: 0; }
+.romains span { color: #2a2d31; transition: color .25s steps(2); }
+.romains span.plein { color: #8fd0ff; text-shadow: 0 2px 0 #4f9fdc; }
+/* le numéro long (0.3.1226) ne chevauche plus le nom et la date de la version */
+html.c34-actif .ptac .pd-panneau .p2-ver { height: auto; min-height: 40px; padding-block: 6px; }
+html.c34-actif .ptac .pd-panneau .p2-ver b { width: auto; min-width: 40px; flex: none; }
+html.c34-actif .ptac .pd-panneau .p2-ver span { min-width: 0; line-height: 1.35; }
+html.c34-actif .ptac .romains { margin-bottom: 14px; }
