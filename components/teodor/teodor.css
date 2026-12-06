@@ -295,3 +295,35 @@
 .teo-actions { display: flex; justify-content: center; gap: 12px; margin: 26px 0 0; }
 .teo-bt { display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border: 1px solid rgba(255,255,255,.6); background: none; color: #fff; font: 500 12px "Helvetica Neue", Helvetica, system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; cursor: pointer; transition: background .3s, color .3s; }
 .teo-bt:hover { background: #fff; color: #000; }
+
+/* ===== Maintenance, mise à jour : l'allure du nouveau site ===== */
+.teo-v2 { --m-blanc: #f4f5f9; }
+.teo-v2 .teo-texte { width: min(34rem, calc(100% - 32px)); }
+/* le surtitre des mentions légales : numéro dans un carré blanc, nom espacé, filet */
+.teo-v2 .teo-sur { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font: 500 11px var(--m-texte), var(--ecritures), monospace; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+.teo-v2 .teo-sur b { display: grid; place-items: center; flex: none; width: 26px; height: 26px; background: var(--m-blanc); color: #000; font: 400 20px/1 var(--m-titre), var(--ecritures), monospace; letter-spacing: 0; }
+.teo-v2 .teo-sur::after { content: ""; flex: 1; height: 1.5px; background: rgba(255,255,255,.18); }
+.teo-v2 .teo-texte h1 { font: 400 clamp(42px, 12.5vw, 72px)/1 var(--m-titre), var(--ecritures), monospace; letter-spacing: 0; text-align: left; color: var(--m-blanc); }
+.teo-v2 .teo-texte .teo-sous { margin-top: 8px; font: 400 14px/1.5 var(--m-texte), var(--ecritures), monospace; color: #b9c2ff; text-align: left; }
+.teo-v2 .teo-texte .teo-bas { margin-top: 22px; font: 400 13px/1.5 var(--m-texte), var(--ecritures), monospace; letter-spacing: .02em; color: #c9ccd6; text-align: left; }
+.teo-v2 .teo-texte .teo-bas::before { border-radius: 0; width: 8px; height: 8px; background: var(--m-blanc); box-shadow: none; }
+/* le compte à rebours en volets */
+.teo-v2 .teo-volets { display: flex; align-items: flex-start; margin-top: 14px; font-variant-numeric: tabular-nums; }
+.teo-v2 .teo-bloc { display: flex; align-items: flex-start; }
+.teo-v2 .teo-bloc > span { display: flex; flex-direction: column; align-items: center; }
+.teo-v2 .teo-bloc b { display: flex; gap: 3px; font: 400 clamp(40px, 12vw, 64px)/1 var(--m-titre), var(--ecritures), monospace; color: var(--m-blanc); }
+.teo-v2 .teo-bloc > i { padding: 0 clamp(4px, 1.6vw, 10px); font: 400 clamp(34px, 10vw, 54px)/1.1 var(--m-titre), var(--ecritures), monospace; font-style: normal; color: #4a5875; align-self: center; animation: teo-cligne 1s steps(1) infinite; }
+@keyframes teo-cligne { 50% { opacity: .25; } }
+.teo-v2 .teo-bloc small { margin-top: 8px; font: 500 9px var(--m-texte), var(--ecritures), monospace; letter-spacing: .16em; text-transform: uppercase; color: #8b93a3; }
+/* le bouton : un carré du site, verre gris, blanc au toucher */
+.teo-v2 .teo-fleche { display: inline-flex; flex-direction: row; align-items: center; gap: 10px; margin-top: 24px; height: 48px; padding: 0 16px 0 18px; border: 1.5px solid rgba(255,255,255,.5); border-radius: 0;
+  background: rgba(110,110,110,.42); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--m-blanc); font: 500 11px var(--m-texte), var(--ecritures), monospace; letter-spacing: .2em;
+  transition: background-color .35s cubic-bezier(.19, 1, .22, 1), color .35s cubic-bezier(.19, 1, .22, 1), border-color .35s cubic-bezier(.19, 1, .22, 1); }
+.teo-v2 .teo-fleche:is(:hover, :active) { background: var(--m-blanc); border-color: var(--m-blanc); color: #000; }
+.teo-v2 .teo-fleche svg { animation: none; }
+.teo-v2 .teo-marque { font-family: var(--m-texte), var(--ecritures), monospace; }
+@media (prefers-reduced-motion: reduce) { .teo-v2 .teo-bloc > i { animation: none; } }
+.teo-v2 .teo-texte { text-align: left; }
+.teo-v2 .teo-texte h1 { line-height: .95 !important; font-size: clamp(40px, 11vw, 68px) !important; }
+.teo-v2 .teo-texte .teo-sous { margin-top: 10px; }
+.teo-v2 .teo-fleche { margin-bottom: 64px; }

@@ -1357,11 +1357,11 @@ html.c34-actif .c34 .x-hero-t > :nth-child(n+4) { animation-delay: .94s !importa
 /* sous-textes (repères, étiquettes, boutons) en écriture de terminal.      */
 /* ====================================================================== */
 html.c34-actif, .c34 {
-  --c34-titre: var(--c-pixel), "Pixelify Sans", monospace;
-  --c34-texte: var(--c-syne), "Syne", system-ui, sans-serif;
-  --c34-sous: var(--c-term), "JetBrains Mono", ui-monospace, monospace;
+  --c34-titre: var(--c-pixel), "Pixelify Sans", var(--ecritures), monospace;
+  --c34-texte: var(--c-syne), "Syne", var(--ecritures), system-ui, sans-serif;
+  --c34-sous: var(--c-term), "JetBrains Mono", var(--ecritures), ui-monospace, monospace;
 }
-html.st-moderne, .c34.st-moderne, html.c34-actif .ptac { --c-moderne: var(--c-syne); --c-sans: var(--c-syne); --c-serif: var(--c-pixel); --c-mono: var(--c-term); }
+html.st-moderne, .c34.st-moderne, html.c34-actif .ptac { --c-moderne: var(--c-syne), var(--ecritures); --c-sans: var(--c-syne), var(--ecritures); --c-serif: var(--c-pixel), var(--ecritures); --c-mono: var(--c-term), var(--ecritures); }
 /* les titres */
 .c34 :is(h1, h2, .x-titre, .x-titre-s, .c-sec, .c-int-titre, .c-detail h3, .c-ap-h b, .c-pt b, .c-t2 b, .x-ev b, .c-audio-txt b, .c-l-nom, .c-rech-liste .txt b, .c-menu-liste > *, .c-compte b, .x-marque),
 html.c34-actif .ptac :is(.ptac-titre h2, .ptac-logo, .pd-panneau h3, .p2-sys-nom),
@@ -1423,21 +1423,8 @@ html.c34-actif .ptac .ptac-logo { font-size: 18px; }
 /* Le compte à rebours en volets (horloge de gare)                         */
 /* ====================================================================== */
 .c-proj-chif b { display: flex; gap: 3px; font: 400 clamp(46px, 13vw, 84px)/1 var(--c34-titre) !important; letter-spacing: 0 !important; color: #f4f5f9; }
-.c-volet { position: relative; display: block; width: .62em; height: 1.04em; perspective: 4em; }
-.c-volet > span { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: #17191e; border: 1.5px solid rgba(255,255,255,.16); backface-visibility: hidden; }
-.c-volet > span > span { display: block; height: 1.04em; line-height: 1.04em; text-align: center; }
-.c-volet .v-haut { top: 0; border-bottom: 0; transform-origin: 50% 100%; }
-.c-volet .v-bas { bottom: 0; border-top: 0; transform-origin: 50% 0; background: #1d2026; }
-.c-volet .v-bas > span { margin-top: -.52em; }
-/* la charnière : une fente noire au milieu */
-.c-volet::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #000; }
-.c-volet .v-tombe { z-index: 2; animation: v-tombe .28s cubic-bezier(.5, 0, .9, .4) forwards; }
-.c-volet .v-arrive { z-index: 2; animation: v-arrive .32s cubic-bezier(.2, .7, .3, 1) .26s both; }
-@keyframes v-tombe { to { transform: rotateX(-90deg); filter: brightness(.6); } }
-@keyframes v-arrive { from { transform: rotateX(90deg); filter: brightness(1.6); } }
 .c-proj-chif i { font-family: var(--c34-titre); color: #4a5875; align-self: center; }
 .c-proj-chif small { margin-top: 8px; }
-@media (prefers-reduced-motion: reduce) { .c-volet .v-tombe, .c-volet .v-arrive { animation: none; display: none; } }
 /* le compteur tient toujours dans la largeur */
 .c-proj-chif b { font-size: clamp(30px, 10.2vw, 72px) !important; gap: 2px; }
 .c-proj-chif i { padding: 0 clamp(2px, 1vw, 10px); font-size: clamp(24px, 7vw, 56px); }
@@ -1721,3 +1708,51 @@ html.c34-actif .c34 .c-pts.pas-on .c-pt { backface-visibility: hidden; }
 html.c34-actif .c34 .x-hero-fond.pas-on { animation: p-image-pose 1.1s var(--doux) both !important; }
 @keyframes p-image-pose { from { transform: scale(1.07); filter: brightness(.45); } to { transform: scale(1); filter: none; } }
 html.c34-actif .c34 .x-hero-fond[data-pas]:not(.pas-on) { animation: none !important; opacity: 1; transform: scale(1.07); filter: brightness(.45); }
+
+/* ============ La radio ============ */
+/* les niveaux : des barres carrées qui montent et descendent par paliers (pixels) quand la radio joue */
+.c34 .c-niveaux { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.c34 .c-niveaux i { display: block; width: 3px; height: 3px; background: currentColor; transition: height .3s var(--doux); }
+.c34 .c-niveaux.joue i { animation: c-niveau calc(.62s + var(--i) * .11s) steps(4) calc(var(--i) * -.23s) infinite alternate; }
+@keyframes c-niveau { 0% { height: 3px; } 35% { height: 11px; } 60% { height: 6px; } 100% { height: 14px; } }
+@media (prefers-reduced-motion: reduce) { .c34 .c-niveaux.joue i { animation: none; height: 9px; } }
+/* le témoin dans l'en-tête */
+.c34 .c-radio-temoin { display: grid; place-items: center; width: 40px; height: 40px; flex: none; color: #f4f5f9; animation: x-fondu .3s ease both; }
+.c34 .c-radio-temoin .c-niveaux { height: 16px; }
+/* le panneau, dans le menu */
+.c34 .c-radio { max-width: 640px; margin: 0 auto; padding: 0 var(--gout) 56px; }
+.c34 .c-radio > .x-h { margin-bottom: 16px; }
+.c34 .c-radio-poste { border: 1.5px solid rgba(255,255,255,.5); background: rgba(110,110,110,.18); padding: 16px; }
+.c34 .c-radio-haut { display: flex; align-items: center; gap: 14px; }
+.c34 .c-radio-n { display: grid; place-items: center; flex: none; width: 44px; height: 44px; background: #f4f5f9; color: #000; font: 400 28px/1 var(--c34-titre); }
+.c34 .c-radio-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; animation: p-tape-l .45s steps(16) both; }
+.c34 .c-radio-t b { font: 400 26px/1.05 var(--c34-titre), var(--c34-texte); font-family: var(--c34-titre), var(--c34-texte), system-ui, sans-serif; color: #f4f5f9; overflow-wrap: anywhere; }
+.c34 .c-radio-t small { font: 500 10px var(--c34-sous); letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c34 .c-radio-haut > .c-niveaux { color: #9dbcff; height: 22px; gap: 3px; }
+.c34 .c-radio-haut > .c-niveaux i { width: 4px; }
+.c34 .c-radio-barre { position: relative; height: 22px; margin-top: 16px; cursor: pointer; }
+.c34 .c-radio-barre::before { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 1.5px; background: rgba(255,255,255,.2); }
+.c34 .c-radio-barre i { position: absolute; left: 0; right: 0; top: 8px; height: 6px; background: #f4f5f9; transform-origin: left; transition: transform .25s linear; }
+.c34 .c-radio-temps { display: flex; justify-content: space-between; margin: 4px 0 0; font: 400 18px/1 var(--c34-titre); color: rgba(255,255,255,.65); font-variant-numeric: tabular-nums; }
+.c34 .c-radio-boutons { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.c34 .c-radio-boutons button { display: grid; place-items: center; width: 54px; height: 54px; border: 1.5px solid rgba(255,255,255,.5); background: rgba(110,110,110,.42); color: #f4f5f9;
+  transition: background-color .3s var(--doux), color .3s var(--doux), border-color .3s var(--doux); }
+.c34 .c-radio-boutons button svg { width: 24px; height: 24px; }
+.c34 .c-radio-boutons button:is(:hover, :active), .c34 .c-radio-boutons .c-radio-jouer.on { background: #f4f5f9; border-color: #f4f5f9; color: #000; }
+.c34 .c-radio-boutons .c-radio-jouer { width: 74px; }
+/* la liste des morceaux : la mise en page des mentions légales */
+.c34 .c-radio-liste { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1.5px solid rgba(255,255,255,.16); }
+.c34 .c-radio-liste button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 13px 2px; border-bottom: 1.5px solid rgba(255,255,255,.16); text-align: left; color: #f4f5f9; transition: background-color .3s var(--doux);
+  animation: p-ligne .4s var(--doux) calc(.35s + var(--k) * 70ms) both; }
+.c34 .c-radio-liste button > i { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border: 1.5px solid rgba(255,255,255,.4); font: 400 18px/1 var(--c34-titre); font-style: normal; color: rgba(255,255,255,.75); transition: background-color .3s var(--doux), color .3s var(--doux); }
+.c34 .c-radio-liste button.on > i { background: #f4f5f9; border-color: #f4f5f9; color: #000; }
+.c34 .c-radio-liste .c-radio-lt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.c34 .c-radio-liste b { font: 400 20px/1.05 var(--c34-titre); font-family: var(--c34-titre), var(--c34-texte), system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c34 .c-radio-liste small { font: 500 9px var(--c34-sous); letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c34 .c-radio-liste .c-niveaux { color: #9dbcff; }
+.c34 .c-radio-liste button:hover { background: rgba(255,255,255,.04); }
+
+/* Teodor à la place du logo, dans l'en-tête : petit, vivant, il suit le doigt */
+.c-sh-teo { position: relative; display: block; flex: none; width: 38px; height: 38px; margin: -6px 0 -6px -4px; pointer-events: none; }
+.c-sh-teo .teodor { width: 38px; }
+.c-sh-teo .teodor-halo { display: none; }

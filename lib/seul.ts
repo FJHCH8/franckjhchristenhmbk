@@ -7,6 +7,8 @@ import { useEffect, useRef } from "react";
  * Celui qui s'ouvre l'annonce ; tous les autres se ferment (ou se mettent en pause).
  */
 const SEUL = "fjhc-seul";
+/** Des panneaux (pas des sons) : la radio peut jouer pendant qu'ils sont ouverts. */
+const PANNEAUX = new Set(["menu", "recherche", "accueil-carte", "parametres"]);
 
 export function annonceSeul(qui: unknown) {
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(SEUL, { detail: qui }));
@@ -24,7 +26,10 @@ export function useSeul(qui: string, ouvert: boolean, fermer: () => void) {
   }, [ouvert, qui]);
   useEffect(() => {
     const ecoute = (e: Event) => {
-      if ((e as CustomEvent).detail !== qui && o.current) f.current();
+      const autre = (e as CustomEvent).detail;
+      // la radio coupe les autres sons, mais ne ferme pas les panneaux (menu, recherche…)
+      if (autre === "radio" && PANNEAUX.has(qui)) return;
+      if (autre !== qui && o.current) f.current();
     };
     window.addEventListener(SEUL, ecoute);
     return () => window.removeEventListener(SEUL, ecoute);

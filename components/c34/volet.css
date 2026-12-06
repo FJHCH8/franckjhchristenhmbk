@@ -1,0 +1,14 @@
+/* Un chiffre en volet, comme une horloge de gare (partagé : le site et la page de maintenance). */
+.c-volet { position: relative; display: block; width: .62em; height: 1.04em; perspective: 4em; }
+.c-volet > span { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: #17191e; border: 1.5px solid rgba(255,255,255,.16); backface-visibility: hidden; }
+.c-volet > span > span { display: block; height: 1.04em; line-height: 1.04em; text-align: center; }
+.c-volet .v-haut { top: 0; border-bottom: 0; transform-origin: 50% 100%; }
+.c-volet .v-bas { bottom: 0; border-top: 0; transform-origin: 50% 0; background: #1d2026; }
+.c-volet .v-bas > span { margin-top: -.52em; }
+/* la charnière : une fente noire au milieu */
+.c-volet::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: #000; }
+.c-volet .v-tombe { z-index: 2; animation: v-tombe .28s cubic-bezier(.5, 0, .9, .4) forwards; }
+.c-volet .v-arrive { z-index: 2; animation: v-arrive .32s cubic-bezier(.2, .7, .3, 1) .26s both; }
+@keyframes v-tombe { to { transform: rotateX(-90deg); filter: brightness(.6); } }
+@keyframes v-arrive { from { transform: rotateX(90deg); filter: brightness(1.6); } }
+@media (prefers-reduced-motion: reduce) { .c-volet .v-tombe, .c-volet .v-arrive { animation: none; display: none; } }

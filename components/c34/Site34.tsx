@@ -11,7 +11,9 @@ import { Cascadia_Mono, Cormorant_Garamond, DM_Sans, Inter, VT323 } from "next/f
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
-import { LIGNE, Logo, RONDS } from "@/components/Logo";
+import { LIGNE, RONDS } from "@/components/Logo";
+import { Teodor } from "@/components/teodor/Teodor";
+import "@/components/teodor/teodor.css";
 import { Parametres } from "@/components/Parametres";
 import { useSeul, useLecteursNatifs } from "@/lib/seul";
 import { PAGES_PLUS, type Resultat, type RubriquePlus, type VuePlus } from "@/components/nouveau/Plus";
@@ -19,6 +21,8 @@ import { EVENEMENTS } from "@/lib/paris";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { accelere, useSequence } from "@/components/c34/sequence";
 import { Defile } from "@/components/c34/Defile";
+import { Volet } from "@/components/c34/Volet";
+import { RadioPanneau, RadioRacine, RadioTemoin } from "@/components/c34/Radio";
 import { QuiStyle } from "@/components/c34/QuiStyles";
 import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
 import { ENVELOPPES } from "@/lib/enveloppes";
@@ -31,7 +35,7 @@ const geist = Inter({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "5
 const sansModerne = DM_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], variable: "--c-moderne" });
 // les écritures du terminal : titres en VT323 (police d'écran, en pixels), textes et repères en Cascadia Mono
 const policeTitre = VT323({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--c-pixel" });
-const policeTexte = Cascadia_Mono({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "500", "600", "700"], variable: "--c-syne" });
+const policeTexte = Cascadia_Mono({ subsets: ["latin", "latin-ext", "greek", "cyrillic"], weight: ["300", "400", "500", "600", "700"], variable: "--c-syne" });
 const policeSous = Cascadia_Mono({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--c-term" });
 const geistMono = Cormorant_Garamond({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--c-serif" });
 
@@ -173,10 +177,6 @@ function Surtitre({ texte }: { texte: string }) {
   );
 }
 
-/**
- * Un chiffre en volet, comme une horloge de gare : à chaque changement, le haut de l'ancien chiffre bascule
- * vers l'avant, puis le bas du nouveau retombe à sa place.
- */
 /** Un titre tapé au clavier, lettre par lettre, avec son curseur (la police est à chasse fixe : 1 ch = 1 lettre). */
 function Tape({ texte }: { texte: string }) {
   return (
@@ -186,30 +186,6 @@ function Tape({ texte }: { texte: string }) {
   );
 }
 
-function Volet({ c }: { c: string }) {
-  const [etat, setEtat] = useState({ cur: c, old: c, n: 0 });
-  if (etat.cur !== c) setEtat({ cur: c, old: etat.cur, n: etat.n + 1 });
-  return (
-    <span className="c-volet" aria-hidden="true">
-      <span className="v-haut">
-        <span>{etat.cur}</span>
-      </span>
-      <span className="v-bas">
-        <span>{etat.n ? etat.old : etat.cur}</span>
-      </span>
-      {etat.n ? (
-        <>
-          <span key={`h${etat.n}`} className="v-haut v-tombe">
-            <span>{etat.old}</span>
-          </span>
-          <span key={`b${etat.n}`} className="v-bas v-arrive">
-            <span>{etat.cur}</span>
-          </span>
-        </>
-      ) : null}
-    </span>
-  );
-}
 
 function Hero({ img, video, date, titre, bouton, onBouton, haut = false, children }: { img: string; video?: string; date: string; titre: ReactNode; bouton?: string; onBouton?: () => void; haut?: boolean; children?: ReactNode }) {
   return (
@@ -455,12 +431,16 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
 
   return (
     <div ref={racine} className={`c34 st-moderne ${geist.variable} ${geistMono.variable} ${sansModerne.variable} ${policeTitre.variable} ${policeTexte.variable} ${policeSous.variable}`}>
+      <RadioRacine>
       <Defile cle={vue} />
       <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : ""}`}>
         <button type="button" className="c-sh-nom" onClick={() => aller("bienvenue")} aria-label="Franck J.H. Christen">
-          <Logo className="c-sh-logo" anime key={vue} />
+          <span className="c-sh-teo" aria-hidden="true">
+            <Teodor humeur="joie" ouverture={false} />
+          </span>
           <span className="x-marque">FJHC</span>
         </button>
+        <RadioTemoin />
         <Recherche ouvert={cherche} fermant={rechFerme} ouvrir={() => (setMenu(false), setCherche(true))} fermer={() => fermerRecherche()} index={index} choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))} />
         <span className="c-sh-param">
           <Parametres />
@@ -497,6 +477,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
               </button>
             ))}
           </div>
+          <RadioPanneau />
         </div>
       ) : null}
 
@@ -510,8 +491,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
           <span>Odyssée 0.7</span>
         </footer>
       </main>
-
-
+      </RadioRacine>
     </div>
   );
 }

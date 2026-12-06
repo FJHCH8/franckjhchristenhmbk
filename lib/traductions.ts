@@ -33,6 +33,18 @@ const MOIS: [string, string, string, string][] = [
 ];
 
 const LIGNES: [string, string, string, string][] = [
+  // la 404 mise à jour
+  ["voir la constellation", "Die Konstellation ansehen", "Se konstellationen", "Gwelet ar steredeg"],
+  ["départs", "Abfahrten", "Avgångar", "Loc’hadennoù"],
+  ["voie", "Gleis", "Spår", "Hent"],
+  ["destination", "Ziel", "Destination", "Pal"],
+  ["état", "Status", "Status", "Stad"],
+  ["introuvable", "Nicht gefunden", "Hittades inte", "Kollet"],
+  ["recherche…", "Suche…", "Söker…", "O klask…"],
+  ["destination inconnue", "Unbekanntes Ziel", "Okänd destination", "Pal dianav"],
+  ["aucun train ne part vers cette adresse. tout ce à quoi vous pouvez accéder se trouve sur le site.", "Kein Zug fährt zu dieser Adresse. Alles, worauf Sie zugreifen können, finden Sie auf der Seite.", "Inget tåg går till den här adressen. Allt du kan nå finns på webbplatsen.", "Tren ebet ne ya d’ar chomlec’h-mañ. Kement a c’hallit tizhout a zo war al lec’hienn."],
+  ["pas de signal", "Kein Signal", "Ingen signal", "Sinad ebet"],
+  ["ne répond pas. tout ce à quoi vous pouvez accéder se trouve sur le site.", "antwortet nicht. Alles, worauf Sie zugreifen können, finden Sie auf der Seite.", "svarar inte. Allt du kan nå finns på webbplatsen.", "ne respont ket. Kement a c’hallit tizhout a zo war al lec’hienn."],
   // actualité : Hanck 7 Pro Max
   ["// nouveau", "// Neu", "// Nytt", "// Nevez"],
   ["archives d’odyssée #.#", "Archiv von Odyssée #.#", "Arkiv från Odyssée #.#", "Dielloù Odyssée #.#"],
@@ -463,6 +475,19 @@ const LIGNES: [string, string, string, string][] = [
   ["lire", "Lesen", "Läs", "Lenn"],
   ["voir", "Ansehen", "Visa", "Gwelet"],
   ["projets · événement", "Projekte · Ereignis", "Projekt · händelse", "Raktresoù · darvoud"],
+  // maintenance (mise à jour) et radio
+  ["maintenance", "Wartung", "Underhåll", "Kempenn"],
+  ["le nouveau site ouvre aujourd’hui à # h.", "Die neue Seite öffnet heute um # Uhr.", "Den nya webbplatsen öppnar i dag kl. #.", "Digoret e vo al lec’hienn nevez hiziv da # eur."],
+  ["min", "Min.", "min", "m"],
+  ["sec", "Sek.", "sek", "s"],
+  ["suivante", "Nächster", "Nästa", "War-lerc’h"],
+  ["précédente", "Vorheriger", "Föregående", "A-raok"],
+  ["mettre la radio en pause", "Radio pausieren", "Pausa radion", "Ehanañ ar skingomz"],
+  ["hymne orthodoxe · grec", "Orthodoxer Hymnus · Griechisch", "Ortodox hymn · grekiska", "Kanaouenn ortodoks · gresianeg"],
+  ["the mist covered mountains · gaélique écossais", "The Mist Covered Mountains · Schottisch-Gälisch", "The Mist Covered Mountains · skotsk gäliska", "The Mist Covered Mountains · gouezeleg Bro-Skos"],
+  ["chant des bateliers de la volga · russe", "Lied der Wolgaschlepper · Russisch", "Pråmdragarnas sång på Volga · ryska", "Kan bagerien ar Volga · rusianeg"],
+  ["fjhc · tavissiv", "FjhC · Tavissiv", "FjhC · tavissiv", "FjhC · tavissiv"],
+  ["chant · inuktitut", "Gesang · Inuktitut", "Sång · inuktitut", "Kan · inuktitut"],
 ];
 
 
