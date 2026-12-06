@@ -449,11 +449,13 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
   };
   const etat = ouvert ? (fermant ? " ferme" : " on") : "";
   // La loupe est un vrai objet : un verre et un manche, dessinés à chaque image.
-  // Elle se penche autour du point où le manche touche le verre (ce point ne bouge pas),
-  // puis le verre s'étire vers la gauche jusqu'au logo pour devenir la barre de recherche.
+  // 1. elle tombe : elle bascule sous son propre poids autour du point où le manche touche le verre
+  //    (la chute accélère), touche l'horizontale, rebondit un peu et se pose ;
+  // 2. elle glisse jusqu'au milieu de l'en-tête en décrivant un petit arc ;
+  // 3. sa lunette s'élargit des deux côtés à la fois et devient la barre de recherche, centrée.
   const barre = useRef<HTMLDivElement>(null);
   const fond = useRef<HTMLDivElement>(null);
-  const geo = useRef({ hx: 0, hy: 0, gauche: 0 });
+  const geo = useRef({ hx: 0, hy: 0, mil: 0, W: 0 });
   const verre = useRef<SVGRectElement>(null);
   const manche = useRef<SVGLineElement>(null);
   const groupe = useRef<SVGGElement>(null);
@@ -464,35 +466,53 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
     if (!b || !sh) return;
     const cx = b.left + b.width / 2 - sh.left;
     const cy = b.top + b.height / 2 - sh.top;
-    // centre du verre fermé un peu en haut à gauche du bouton ; le manche part à 45°
-    geo.current = { hx: cx + 2.4, hy: cy, gauche: (logo ? logo.right - sh.left : 50) + 12 };
+    const marge = (logo ? logo.right - sh.left : 50) + 16;
+    const W = Math.max(180, Math.min(560, sh.width - 2 * marge));
+    const mil = sh.width / 2;
+    geo.current = { hx: cx + 2.4, hy: cy, mil, W };
     const f = fond.current;
     if (f) {
-      f.style.setProperty("--rl", `${geo.current.gauche + sh.left}px`);
-      f.style.setProperty("--rw", `${geo.current.hx - geo.current.gauche}px`);
+      f.style.setProperty("--rl", `${sh.left + mil - W / 2}px`);
+      f.style.setProperty("--rw", `${W}px`);
       f.style.setProperty("--rb", `${sh.top + cy + 20}px`);
     }
     const c = barre.current;
     if (c) {
-      c.style.setProperty("--g", `${geo.current.gauche}px`);
-      c.style.setProperty("--hx", `${geo.current.hx}px`);
-      c.style.setProperty("--hy", `${geo.current.hy}px`);
+      c.style.setProperty("--g", `${mil - W / 2}px`);
+      c.style.setProperty("--hx", `${mil + W / 2}px`);
+      c.style.setProperty("--hy", `${cy}px`);
     }
   }, []);
   const dessine = useCallback((p: number) => {
-    const { hx, hy, gauche } = geo.current;
+    const { hx, hy, mil, W } = geo.current;
     if (!hx) return;
     const cl = (x: number) => Math.min(1, Math.max(0, x));
+    const doux = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
     const r0 = 6.5;
-    // 1. elle se penche : le manche passe de 45° à l'horizontale (le ressort peut dépasser un peu, comme un vrai geste)
-    const e1 = p <= 0.42 ? 1 - Math.pow(1 - cl(p / 0.42), 3) : 1 + Math.max(0, p - 1) * 1.5;
-    const angle = 45 * (1 - e1);
-    // 2. le verre s'étire : la hauteur arrive d'abord, puis la longueur
-    const s = Math.max(0, (p - 0.28) / 0.72);
-    const h = 2 * r0 + (40 - 2 * r0) * Math.min(1, cl(s * 1.7));
-    const W = hx - gauche;
-    const w = Math.max(h, 2 * r0 + (W - 2 * r0) * s);
-    groupe.current?.setAttribute("transform", `translate(${hx} ${hy}) rotate(${angle})`);
+    // p avance au rythme du temps (1,15 s à l'ouverture) : chaque geste a sa place
+    // 1. la chute (0 → 0,26) : angle en t², comme sous la pesanteur ; puis un rebond amorti sous l'horizontale
+    const tc = cl(p / 0.26);
+    let angle = 45 * (1 - tc * tc);
+    if (p > 0.26) {
+      const u = (p - 0.26) / 0.2;
+      angle = u < 1 ? -7 * Math.sin(u * Math.PI * 1.5) * Math.pow(1 - u, 1.6) : 0;
+    }
+    const rad = (angle * Math.PI) / 180;
+    const co = Math.cos(rad), si = Math.sin(rad);
+    // 3. la lunette (0,5 → 1) : la hauteur d'abord, puis la largeur, qui dépasse à peine et revient
+    const s = cl((p - 0.5) / 0.5);
+    const h = 2 * r0 + (40 - 2 * r0) * doux(cl(s * 2.6));
+    const sl = cl((s - 0.2) / 0.8);
+    const s1 = sl - 1;
+    const largeur = sl <= 0 ? 0 : 1 + 2.2 * s1 * s1 * s1 + 1.2 * s1 * s1;
+    const w = Math.max(h, 2 * r0 + (W - 2 * r0) * largeur);
+    // 2. le glissement (0,2 → 0,58) : le centre du verre part vers le milieu en décrivant un petit arc
+    const tm = doux(cl((p - 0.2) / 0.38));
+    const lx0 = hx - r0 * co, ly0 = hy - r0 * si;
+    const lx = lx0 + (mil - lx0) * tm;
+    const ly = ly0 + (hy - ly0) * tm - 9 * Math.sin(Math.PI * tm);
+    const px = lx + (w / 2) * co, py = ly + (w / 2) * si;
+    groupe.current?.setAttribute("transform", `translate(${px.toFixed(2)} ${py.toFixed(2)}) rotate(${angle.toFixed(2)})`);
     const v = verre.current;
     if (v) {
       v.setAttribute("x", String(-w));
@@ -501,13 +521,38 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
       v.setAttribute("height", String(h));
       v.setAttribute("rx", String(h / 2));
       v.style.fillOpacity = String(cl(s * 2));
-      v.style.strokeWidth = String(2 - 0.5 * cl(s));
     }
     const m = manche.current;
-    if (m) m.setAttribute("x2", String(7.5 + 12 * cl(s)));
+    if (m) m.setAttribute("x2", String(7.5 + 4 * cl(s)));
   }, []);
   const boite = barre;
-  useRessort(boite, ouvert && !fermant ? 1 : 0, "--p", { k: 150, z: 0.82, auPas: dessine });
+  // une ligne de temps plutôt qu'un ressort : 1,15 s pour ouvrir, 0,7 s pour refermer (les gestes à l'envers)
+  const temps = useRef({ t: 0, raf: 0, last: 0 });
+  useEffect(() => {
+    const cible = ouvert && !fermant ? 1 : 0;
+    const duree = cible ? 1150 : 700;
+    const st = temps.current;
+    const pose = () => {
+      boite.current?.style.setProperty("--p", st.t.toFixed(4));
+      dessine(st.t);
+    };
+    cancelAnimationFrame(st.raf);
+    st.last = 0;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      st.t = cible;
+      pose();
+      return;
+    }
+    const pas = (now: number) => {
+      const dt = st.last ? Math.min(50, now - st.last) : 16;
+      st.last = now;
+      st.t = cible > st.t ? Math.min(cible, st.t + dt / duree) : Math.max(cible, st.t - dt / duree);
+      pose();
+      st.raf = st.t !== cible ? requestAnimationFrame(pas) : 0;
+    };
+    st.raf = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(st.raf);
+  }, [ouvert, fermant, dessine, boite]);
   useEffect(() => {
     mesure();
     dessine(ouvert && !fermant ? 1 : 0);

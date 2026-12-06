@@ -954,13 +954,13 @@ video.c-nuages { width: 100%; height: 100%; object-fit: cover; background: #4d8d
 
 /* la carte des résultats pend sous la barre, puis « 13 résultats » */
 .c34 .c-rech-fond { inset: 0; display: flex; flex-direction: column; align-items: flex-start; padding: calc(var(--rb, 54px) - 22px) 0 40px var(--rl, 16px); background: rgba(0,0,0,.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); overflow-y: auto; }
-.c34 .c-rech-res { width: var(--rw, 300px); max-width: none; margin: 0; padding: 30px 14px 10px; border: 1.5px solid rgba(157,188,255,.35); border-top: 0; border-radius: 0 0 24px 24px; background: #0b0f18; max-height: 64svh; overflow-y: auto; overscroll-behavior: contain;
+.c34 .c-rech-res { width: var(--rw, 300px); max-width: none; margin: 0; padding: 30px 14px 10px; border: 1.5px solid rgba(255,255,255,.28); border-top: 0; border-radius: 0 0 24px 24px; background: #0b0f18; max-height: 64svh; overflow-y: auto; overscroll-behavior: contain;
   transform-origin: top; animation: c-pend .5s cubic-bezier(.2, .8, .2, 1) .45s backwards; }
 @keyframes c-pend { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 .c34 .c-rech-liste > button { gap: 14px; padding: 12px 4px; border-bottom: 1px solid rgba(255,255,255,.07); animation: c-dos-leve .35s ease backwards; animation-delay: calc(var(--k) * 35ms + .6s); }
 .c34 .c-rech-liste > button:last-child { border-bottom: 0; }
 .c-rech-n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid rgba(255,255,255,.55); border-radius: 7px; font: 600 12px var(--c-sans); color: #fff; font-variant-numeric: lining-nums tabular-nums; transition: background .25s, border-color .25s, color .25s; }
-.c34 .c-rech-liste > button.sel .c-rech-n { background: #6f9bff; border-color: #6f9bff; color: #000; }
+.c34 .c-rech-liste > button.sel .c-rech-n { background: #fff; border-color: #fff; color: #000; }
 .c34 .c-rech-liste .txt b { font: 500 17px/1.25 var(--c-sans); }
 .c34 .c-rech-liste .txt small { font: 600 9px var(--c-sans); letter-spacing: .14em; }
 .c34 .c-rech-liste > button > svg:last-child { width: 18px; }
@@ -968,7 +968,7 @@ video.c-nuages { width: 100%; height: 100%; object-fit: cover; background: #4d8d
 .c34 .c-rech-fond .c-rien { padding: 6px 4px 12px; }
 @media (prefers-reduced-motion: reduce) { .c-loupe, .c-loupe *, .c34 .c-rech-res, .c-rech-compte { animation: none !important; transition: none !important; } }
 .c34 .c-sh > .c-rech, .c34 .c-sh > .c-sh-nom { z-index: 60; }
-.c34 .c-rech-liste mark { color: #9dbcff; background: none; box-shadow: none; }
+.c34 .c-rech-liste mark { color: #fff; background: none; box-shadow: inset 0 -1.5px 0 rgba(255,255,255,.7); }
 
 /* ============ Recherche : loupe dessinée image par image (ressort) ============ */
 .c34 .c-sh > .c-rech { position: static !important; flex: 0 0 44px !important; min-width: 44px; padding: 0 !important; margin: 0 !important; transition: none; }
@@ -976,7 +976,7 @@ video.c-nuages { width: 100%; height: 100%; object-fit: cover; background: #4d8d
 .c-loupe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 61; }
 .c-loupe-verre { fill: #0b0f18; fill-opacity: 0; stroke: #fff; stroke-width: 2; }
 .c-loupe-manche { stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
-.c34 .c-rech.on .c-loupe-verre { stroke: color-mix(in srgb, #fff calc((1 - var(--p, 0)) * 100%), #9dbcff); }
+.c34 .c-rech.on .c-loupe-verre { stroke: #fff; }
 .c34 .c-rech-loupe { position: relative; z-index: 62; width: 44px; height: 44px; background: none !important; }
 .c34 .c-rech.on .c-rech-loupe { pointer-events: none; }
 .c-rech-champ { position: absolute; z-index: 62; left: calc(var(--g, 60px) + 14px); width: calc(var(--hx, 270px) - var(--g, 60px) - 20px); top: calc(var(--hy, 32px) - 20px); height: 40px; display: flex; align-items: center; gap: 2px;
@@ -1216,3 +1216,14 @@ html.c34-actif .ptac .p2-ligne:hover .p2-tuile svg { scale: 1.12; translate: 0 -
 html.c34-actif .c-loupe-verre { stroke-width: 1.6; }
 html.c34-actif .c-loupe-manche { stroke-width: 1.9; }
 html.c34-actif .c-sh-param .param-ouvrir svg { width: 23px !important; height: 23px !important; }
+
+/* ---------- recherche : barre centrée, tout en blanc ; le champ et la carte suivent la chorégraphie ---------- */
+html.c34-actif .c-rech-champ { transform: scale(calc(.96 + .04 * clamp(0, var(--p, 0), 1))); transform-origin: center; opacity: clamp(0, calc((var(--p, 0) - .78) * 4.5), 1); }
+html.c34-actif .c-rech input::placeholder { color: #8b8f99; }
+html.c34-actif .c-rech input { caret-color: #fff; }
+html.c34-actif .c34 .c-rech-res { animation: c-pend .55s cubic-bezier(.2, .8, .2, 1) .95s backwards; }
+html.c34-actif .c34 .c-rech-liste > button { animation-delay: calc(var(--k) * 32ms + 1.05s); }
+html.c34-actif .c-rech-compte { animation-delay: 1.2s; }
+/* le logo glisse doucement pendant que la barre s'installe au milieu */
+html.c34-actif .c34 .c-sh .c-sh-logo { transition: transform .7s var(--ressort, ease), opacity .4s; }
+html.c34-actif .c34 .c-rech-liste > button.sel > svg:last-child { color: #fff; }
