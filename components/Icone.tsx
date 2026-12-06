@@ -105,7 +105,7 @@ export type NomPh = keyof typeof PHOSPHOR;
 
 /** Icônes pixel (Pixelarticons, MIT, github.com/halfmage/pixelarticons) ; le cerveau est dessiné à la main dans la même grille. */
 const PIXEL: Partial<Record<string, string[]>> = {
-  build: ["M2 0h2v2h-2zM4 0h2v2h-2zM4 2h2v2h-2zM6 2h2v2h-2zM0 4h2v2h-2zM6 4h2v2h-2zM8 4h2v2h-2zM0 6h2v2h-2zM2 6h2v2h-2zM6 6h2v2h-2zM8 6h2v2h-2zM2 8h2v2h-2zM4 8h2v2h-2zM6 8h2v2h-2zM8 8h2v2h-2zM10 8h2v2h-2zM4 10h2v2h-2zM6 10h2v2h-2zM8 10h2v2h-2zM10 10h2v2h-2zM12 10h2v2h-2zM12 12h2v2h-2zM14 12h2v2h-2zM14 14h2v2h-2zM16 14h2v2h-2zM16 16h2v2h-2zM18 16h2v2h-2zM18 18h2v2h-2zM20 18h2v2h-2zM20 20h2v2h-2zM22 20h2v2h-2zM22 22h2v2h-2z"],
+  build: ["M2 3h21v2H2zM7 1h2v2H7zM6 5h3v15H6zM2 5h3v3H2zM19 5h1v7h-1zM17 12h5v2h-5zM17 14h1v2h-1zM21 14h1v2h-1zM3 20h10v2H3zM2 22h12v1H2zM10 7h2v1h-2zM12 9h2v1h-2zM14 7h2v1h-2z"],
   home: ["M4 20h16v2H4zm16-10h2v10h-2zM2 10h2v10H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h4v2h-4zm4 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zM8 14h2v6H8zm2-2h4v2h-4zm4 2h2v6h-2z"],
   person: ["M9 2h6v2H9zm0 8h6v2H9zm6-6h2v6h-2zM7 4h2v6H7zM4 18h2v4H4zm14 0h2v4h-2zM8 14h8v2H8zm-2 2h2v2H6zm10 0h2v2h-2z"],
   search: ["M22 22h-2v-2h2v2Zm-2-2h-2v-2h2v2Zm-6-2H6v-2h8v2Zm4 0h-2v-2h2v2ZM6 16H4v-2h2v2Zm10 0h-2v-2h2v2ZM4 14H2V6h2v8Zm14 0h-2V6h2v8ZM6 6H4V4h2v2Zm10 0h-2V4h2v2Zm-2-2H6V2h8v2Z"],

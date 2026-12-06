@@ -1357,11 +1357,11 @@ html.c34-actif .c34 .x-hero-t > :nth-child(n+4) { animation-delay: .94s !importa
 /* sous-textes (repères, étiquettes, boutons) en écriture de terminal.      */
 /* ====================================================================== */
 html.c34-actif, .c34 {
-  --c34-titre: var(--c-pixel), "FJHC Unifont", var(--ecritures), monospace;
+  --c34-titre: "VT323", "FJHC Unifont", var(--ecritures), monospace;
   --c34-texte: var(--c-syne), "Syne", var(--ecritures), system-ui, sans-serif;
   --c34-sous: var(--c-term), "JetBrains Mono", var(--ecritures), ui-monospace, monospace;
 }
-html.st-moderne, .c34.st-moderne, html.c34-actif .ptac { --c-moderne: var(--c-syne), var(--ecritures); --c-sans: var(--c-syne), var(--ecritures); --c-serif: var(--c-pixel), "FJHC Unifont", var(--ecritures); --c-mono: var(--c-term), var(--ecritures); }
+html.st-moderne, .c34.st-moderne, html.c34-actif .ptac { --c-moderne: var(--c-syne), var(--ecritures); --c-sans: var(--c-syne), var(--ecritures); --c-serif: "VT323", "FJHC Unifont", var(--ecritures); --c-mono: var(--c-term), var(--ecritures); }
 /* les titres */
 .c34 :is(h1, h2, .x-titre, .x-titre-s, .c-sec, .c-int-titre, .c-detail h3, .c-ap-h b, .c-pt b, .c-t2 b, .x-ev b, .c-audio-txt b, .c-l-nom, .c-rech-liste .txt b, .c-menu-liste > *, .c-compte b, .x-marque),
 html.c34-actif .ptac :is(.ptac-titre h2, .ptac-logo, .pd-panneau h3, .p2-sys-nom),
@@ -2030,34 +2030,37 @@ html.c34-actif .c34 .c-bv-rond { display: none !important; }
 html.c34-actif .c34 .c-bv-descendre svg { width: 32px; height: 32px; }
 
 /* ---------- barre de défilement : blocs + règle + traînée (components/c34/Defile.tsx) ---------- */
-.c-defile { --e: cubic-bezier(.22, 1, .36, 1); --H: max(28px, var(--t) * 100%); width: 30px; }
+/* plus maigre : blocs de 3 px, curseur de 3 px, règle courte. Elle entre en vague depuis l'endroit lu
+   (les blocs les plus proches d'abord), et se retire dans l'autre sens ; les blocs voisins du curseur s'allongent. */
+.c-defile { --e: cubic-bezier(.22, 1, .36, 1); --H: max(28px, var(--t) * 100%); width: 24px; }
 .c-defile.dm::before, .c-defile.dm::after { display: none; }
 .c-defile .c-defile-pouce { top: calc(var(--p, 0) * (100% - var(--H))); transition: right .2s var(--e), width .2s var(--e); }
 .c-defile s { position: absolute; text-decoration: none; pointer-events: none; }
-/* les blocs : allumés jusqu'à l'endroit lu, éteints après ; ils glissent du bord l'un après l'autre */
-.c-defile.dm .c-defile-bloc { --x: calc(var(--p, 0) * 23 - var(--i)); right: 4px; width: 6px; top: calc(var(--i) * 100% / 24); height: calc(100% / 24 - 3px);
-  background: #f4f5f9; opacity: calc(clamp(.12, calc(var(--x) + 1), 1) * .42); translate: 14px 0;
-  transition: translate .4s var(--e) calc((23 - var(--i)) * 10ms); }
-.c-defile.dm.on .c-defile-bloc { translate: 0 0; transition-delay: calc(var(--i) * 14ms); }
-/* la règle : à gauche des blocs, les traits proches de l'endroit lu s'allongent */
+/* les blocs */
+.c-defile.dm .c-defile-bloc { --x: calc(var(--p, 0) * 23 - var(--i)); --d: max(var(--x), -1 * var(--x)); --pres: max(0, 1 - var(--d) / 2.5);
+  right: 4px; width: 3px; top: calc(var(--i) * 100% / 24); height: calc(100% / 24 - 3px); transform-origin: 100% 50%;
+  /* l'éclat suit le curseur sans retard (pas de transition) ; seule l'entrée est animée (translate, opacity) */
+  background: rgba(244, 245, 249, calc(clamp(.12, calc(var(--x) + 1), 1) * .4 + var(--pres) * .35)); transform: scaleX(calc(1 + var(--pres) * .8));
+  translate: 10px 0; opacity: 0;
+  transition: translate .32s var(--e) calc((12 - min(12, var(--d))) * 14ms), opacity .25s ease calc((12 - min(12, var(--d))) * 14ms); }
+.c-defile.dm.on .c-defile-bloc { translate: 0 0; opacity: 1;
+  transition: translate .42s var(--e) calc(min(12, var(--d)) * 16ms), opacity .3s ease calc(min(12, var(--d)) * 16ms); }
+/* la règle, à gauche */
 .c-defile.dm .c-defile-trait { --x: calc(var(--p, 0) * 20 - var(--i)); --l: max(0, 1 - max(var(--x), -1 * var(--x)) / 3);
-  right: 13px; top: calc(var(--i) * 5% - .75px); height: 1.5px; width: calc(3px + var(--l) * 10px); background: #f4f5f9; opacity: calc(.25 + var(--l) * .75);
-  transform-origin: 100% 50%; transform: scaleX(0); transition: transform .35s var(--e) calc((20 - var(--i)) * 8ms); }
-.c-defile.dm .c-defile-trait:nth-child(5n + 1) { height: 2px; }
-.c-defile.dm.on .c-defile-trait { transform: none; transition-delay: calc(80ms + var(--i) * 16ms); }
-/* le curseur blanc et ses trois ombres bleues qui le rattrapent */
-.c-defile.dm .c-defile-pouce { width: 6px; translate: 12px 0; transition: translate .35s var(--e), right .2s var(--e), width .2s var(--e); }
-.c-defile.dm.on .c-defile-pouce { translate: 0 0; }
+  right: 10px; top: calc(var(--i) * 5% - .5px); height: 1px; width: calc(2px + var(--l) * 7px); background: rgba(244, 245, 249, calc(.22 + var(--l) * .78));
+  transform-origin: 100% 50%; transform: scaleX(0); transition: transform .3s var(--e) calc((20 - var(--i)) * 6ms); }
+.c-defile.dm .c-defile-trait:nth-child(5n + 1) { height: 1.5px; }
+.c-defile.dm.on .c-defile-trait { transform: none; transition: transform .38s var(--e) calc(120ms + max(var(--x), -1 * var(--x)) * 22ms); }
+/* le curseur et ses ombres */
+.c-defile.dm .c-defile-pouce { right: 4px; width: 3px; opacity: 0; transform: translateX(8px) scaleY(.4);
+  transition: transform .4s var(--e), opacity .25s ease, right .2s var(--e), width .2s var(--e); }
+.c-defile.dm.on .c-defile-pouce { opacity: 1; transform: none; transition-delay: .06s; }
 .c-defile.dm .c-defile-ombre { background: #9dbcff; pointer-events: none; }
-.c-defile.dm .c-defile-ombre[data-g="1"] { opacity: .55; }
-.c-defile.dm .c-defile-ombre[data-g="2"] { opacity: .3; }
-.c-defile.dm .c-defile-ombre[data-g="3"] { opacity: .15; }
-.c-defile.dm.on .c-defile-ombre[data-g="1"] { transition-delay: .05s; }
-.c-defile.dm.on .c-defile-ombre[data-g="2"] { transition-delay: .1s; }
-.c-defile.dm.on .c-defile-ombre[data-g="3"] { transition-delay: .15s; }
-.c-defile.dm.tient .c-defile-pouce:not(.c-defile-ombre) { right: 3px; width: 8px; background: #9dbcff; }
-.c-defile.dm.tient .c-defile-bloc { background: #9dbcff; }
-
+.c-defile.dm.on .c-defile-ombre[data-g="1"] { opacity: .55; transition-delay: .1s; }
+.c-defile.dm.on .c-defile-ombre[data-g="2"] { opacity: .3; transition-delay: .14s; }
+.c-defile.dm.on .c-defile-ombre[data-g="3"] { opacity: .15; transition-delay: .18s; }
+.c-defile.dm.tient .c-defile-pouce:not(.c-defile-ombre) { right: 3px; width: 5px; background: #9dbcff; }
+.c-defile.dm.tient .c-defile-bloc { background: rgba(157, 188, 255, calc(.35 + var(--pres) * .65)); }
 @media (prefers-reduced-motion: reduce) {
   .c-defile :is(.c-defile-pouce, .c-defile-bloc, .c-defile-trait) { transition: none !important; }
 }
@@ -2134,3 +2137,8 @@ html.c34-actif .c34 .c-tr-retour i::after { content: ""; position: absolute; ins
 html.c34-actif .c34 .c-tr-retour b { flex: none; display: grid; place-items: center; min-width: 22px; height: 20px; background: #9dbcff; color: #000; font: 400 17px/1 var(--c34-titre, monospace); }
 html.c34-actif .c34 .c-transcription.libre { border-color: rgba(157,188,255,.7); }
 @media (prefers-reduced-motion: reduce) { html.c34-actif .c34 .c-tr-retour i::after { animation-timing-function: linear; } }
+
+/* la copie de la tuile qui voyage à l'ouverture et à la fermeture d'un dossier : sans ses propres animations */
+/* sans transitions ; ses animations d'entrée sont terminées tout de suite (Site34 · Dossier · copie) */
+html.c34-actif .c34 .c-pt-copie, html.c34-actif .c34 .c-pt-copie * { transition: none !important; }
+html.c34-actif .c34 .c-pt-copie { transform: none !important; opacity: 1; visibility: visible !important; }

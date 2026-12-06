@@ -17,11 +17,11 @@ html, body { margin: 0; background: #000; color: #fff; }
 .e4-texte.vu > :nth-child(3) { transition-delay: .24s; }
 .e4-texte.vu > :nth-child(4) { transition-delay: .36s; }
 .e4-sur { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font: 500 11px var(--m-texte), var(--ecritures), monospace; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.72); }
-.e4-sur b { display: grid; place-items: center; flex: none; height: 26px; padding: 0 6px; background: var(--b); color: #000; font: 400 20px/1 var(--m-titre), var(--ecritures), monospace; letter-spacing: 0; }
+.e4-sur b { display: grid; place-items: center; flex: none; height: 26px; padding: 0 6px; background: var(--b); color: #000; font: 400 20px/1 "VT323", "FJHC Unifont", var(--ecritures), monospace; letter-spacing: 0; }
 .e4-sur::after { content: ""; flex: 1; height: 1.5px; background: var(--filet); transform-origin: left; }
 .e4-texte.vu .e4-sur::after { animation: e4-trait .7s var(--doux) .2s both; }
 @keyframes e4-trait { from { transform: scaleX(0); } }
-.e4-texte h1 { margin: 0; font: 400 clamp(38px, 10.5vw, 60px)/.95 var(--m-titre), var(--ecritures), monospace; color: var(--b); text-align: left; }
+.e4-texte h1 { margin: 0; font: 400 clamp(38px, 10.5vw, 60px)/.95 "VT323", "FJHC Unifont", var(--ecritures), monospace; color: var(--b); text-align: left; }
 .e4-p { margin: 10px 0 0; font: 400 13.5px/1.55 var(--m-texte), var(--ecritures), monospace; color: #c9ccd6; }
 .e4-chemin { padding: 0 4px; background: rgba(255,255,255,.1); color: var(--b); }
 
@@ -38,7 +38,7 @@ html, body { margin: 0; background: #000; color: #fff; }
 .e4-v3 > .e4-neige { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: .55; transition: opacity 1.6s var(--doux); }
 .e4-v3 > .e4-neige.calme { opacity: .09; }
 .e4-v3::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 40%, #000 100%); }
-.e4-mire { display: flex; justify-content: space-between; margin: 0; padding: 8px 0; border-bottom: 1.5px solid var(--filet); font: 400 22px/1 var(--m-titre), var(--ecritures), monospace; color: var(--b); }
+.e4-mire { display: flex; justify-content: space-between; margin: 0; padding: 8px 0; border-bottom: 1.5px solid var(--filet); font: 400 22px/1 "VT323", "FJHC Unifont", var(--ecritures), monospace; color: var(--b); }
 .e4-rec { color: #ff5a1f; animation: e4-cligne 1.2s steps(1) infinite; }
 
 @media (prefers-reduced-motion: reduce) { .e4-rec { animation: none !important; } }

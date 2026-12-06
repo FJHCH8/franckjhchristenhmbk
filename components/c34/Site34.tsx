@@ -1892,39 +1892,60 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
   useEffect(() => setCible(document.querySelector<HTMLElement>(".c34")), []);
   // le contenu entre pas à pas, une fois la tuile agrandie
   useSequence(el, `${r}-${cible ? 1 : 0}`);
-  /** la tuile vue depuis le dossier : la découpe de départ, et une étape où la largeur est déjà prise mais pas la hauteur */
-  const coupe = () => {
+  const calme = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /**
+   * Une copie de la tuile touchée (son image, son numéro, son titre), posée par-dessus tout, qui voyage entre
+   * la place de la tuile et le plein écran. Elle garde les classes de ses parents pour garder son allure.
+   */
+  const copie = () => {
     const d = el.current;
     const s = document.querySelector<HTMLElement>(`.c-pt[data-r="${r}"]`);
-    if (!d || !s) return null;
-    const a = d.getBoundingClientRect();
+    if (!d || !s || !cible) return null;
     const b = s.getBoundingClientRect();
-    const h = Math.max(0, b.top - a.top);
-    const bas = Math.max(0, a.bottom - b.bottom);
-    return {
-      tuile: `inset(${h}px ${Math.max(0, a.right - b.right)}px ${bas}px ${Math.max(0, b.left - a.left)}px)`,
-      large: `inset(${h}px 0px ${bas}px 0px)`,
-    };
+    const a = d.getBoundingClientRect();
+    let dedans: HTMLElement = s.cloneNode(true) as HTMLElement;
+    dedans.classList.remove("grand", "reduit", "retourne");
+    dedans.classList.add("c-pt-copie");
+    const tuile = dedans;
+    for (let p = s.parentElement; p && p !== cible; p = p.parentElement) {
+      const w = document.createElement("div");
+      w.className = p.className;
+      w.style.display = "contents";
+      w.appendChild(dedans);
+      dedans = w;
+    }
+    Object.assign(tuile.style, { position: "fixed", zIndex: "47", margin: "0", left: "0", top: "0", width: `${b.width}px`, height: `${b.height}px`, pointerEvents: "none", gridArea: "auto" });
+    cible.appendChild(dedans);
+    // la copie rejouerait l'écriture de son titre et de son numéro : on la montre déjà écrite
+    tuile.getAnimations({ subtree: true }).forEach((x) => {
+      if (x instanceof CSSAnimation && x.effect?.getComputedTiming().iterations !== Infinity) x.finish();
+      else if (x instanceof CSSAnimation) x.cancel();
+    });
+    const ici = { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` };
+    const plein = { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` };
+    return { s, tuile, ici, plein, retirer: () => dedans.remove() };
   };
-  const calme = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   useEffect(() => {
     if (!cible) return;
-    const c = coupe();
-    // la tuile s'élargit d'abord, puis se déplie en hauteur ; le fond se pose en reculant légèrement
-    if (c && !calme())
-      el.current?.animate(
-        [
-          { clipPath: c.tuile, easing: "cubic-bezier(.5, 0, .2, 1)" },
-          { clipPath: c.large, offset: 0.38, easing: "cubic-bezier(.2, .8, .2, 1)" },
-          { clipPath: "inset(0px 0px 0px 0px)" },
-        ],
-        { duration: 680 },
-      );
     const lenis = (window as Window & { __lenis?: { stop: () => void; start: () => void } }).__lenis;
     lenis?.stop();
     const avant = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
+    // ouverture : la tuile se soulève et grandit jusqu'au plein écran, le dossier apparaît sous elle, puis elle s'efface
+    const c = calme() ? null : copie();
+    if (c) {
+      c.s.style.visibility = "hidden";
+      c.tuile.animate([c.ici, c.plein], { duration: 560, easing: "cubic-bezier(.65, 0, .2, 1)", fill: "forwards" });
+      el.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 420, easing: "ease-out", fill: "backwards" });
+      const f = c.tuile.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 560, easing: "ease-in", fill: "forwards" });
+      f.onfinish = () => {
+        c.retirer();
+        c.s.style.visibility = "";
+      };
+    }
     return () => {
+      c?.retirer();
+      if (c) c.s.style.visibility = "";
       document.documentElement.style.overflow = avant;
       lenis?.start();
     };
@@ -1932,25 +1953,20 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
   }, [cible]);
   const sortir = () => {
     if (part) return;
-    const c = coupe();
-    if (!c || calme()) return fermer();
+    const c = calme() ? null : copie();
+    if (!c) return fermer();
     setPart(true);
-    // le contenu s'efface, le dossier se replie en hauteur puis rentre dans sa tuile, qui s'allume un instant
-    const a = el.current?.animate(
-      [
-        { clipPath: "inset(0px 0px 0px 0px)", easing: "cubic-bezier(.6, 0, .4, 1)" },
-        { clipPath: c.large, offset: 0.6, easing: "cubic-bezier(.4, 0, .2, 1)" },
-        { clipPath: c.tuile },
-      ],
-      { duration: 560, delay: 90, fill: "forwards" },
-    );
-    const fin = () => {
-      const s = document.querySelector<HTMLElement>(`.c-pt[data-r="${r}"]`);
-      s?.animate([{ boxShadow: "inset 0 0 0 2px #f4f5f9", filter: "brightness(1.6)" }, { boxShadow: "inset 0 0 0 0 transparent", filter: "none" }], { duration: 520, easing: "ease-out" });
+    // fermeture : la tuile réapparaît en plein écran par-dessus le dossier, qui s'efface, puis elle rentre à sa place
+    c.s.style.visibility = "hidden";
+    c.tuile.animate([{ ...c.plein, opacity: 0 }, { ...c.plein, opacity: 1 }], { duration: 160, easing: "ease-out", fill: "forwards" });
+    el.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: 160, fill: "forwards" });
+    const a = c.tuile.animate([c.plein, c.ici], { duration: 520, delay: 180, easing: "cubic-bezier(.65, 0, .2, 1)", fill: "forwards" });
+    a.onfinish = () => {
+      c.s.style.visibility = "";
+      c.retirer();
+      c.s.animate([{ boxShadow: "inset 0 0 0 2px #f4f5f9", filter: "brightness(1.5)" }, { boxShadow: "inset 0 0 0 0 transparent", filter: "none" }], { duration: 520, easing: "ease-out" });
       fermer();
     };
-    if (a) a.onfinish = fin;
-    else fin();
   };
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && sortir();
