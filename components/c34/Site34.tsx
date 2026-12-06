@@ -18,10 +18,12 @@ import { PAGES_PLUS, type Resultat, type RubriquePlus, type VuePlus } from "@/co
 import { EVENEMENTS } from "@/lib/paris";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { useSequence } from "@/components/c34/sequence";
+import { QuiStyle } from "@/components/c34/QuiStyles";
 import { TRANSCRIPTIONS, type LangueTranscription } from "@/lib/transcriptions";
 import { ENVELOPPES } from "@/lib/enveloppes";
 import "./c34.css";
 import "./c34-parametres.css";
+import "./qui-styles.css";
 
 const geist = Inter({ subsets: ["latin", "latin-ext"], weight: ["300", "400", "500", "600", "700"], variable: "--c-sans" });
 // le style « moderne » : DM Sans partout
@@ -1481,6 +1483,33 @@ function Qui() {
     ["infos", "Infos"],
   ];
   const nb = RAPPORT.filter(visible).length;
+  // les styles proposés pour cette page : ?style=1 … 4 (sans rien : la page actuelle)
+  const [style, setStyle] = useState(0);
+  useEffect(() => {
+    const n = Number(new URLSearchParams(window.location.search).get("style"));
+    if (n >= 1 && n <= 4) setStyle(n);
+  }, []);
+  const info = (
+    <div className="c-tile c-info">
+      <p className="c-lab">{t("Information")}</p>
+      <p className="c-txt">{t("Ici, des vocaux, vidéos, photos, textes et fichiers seront partagés sur cette page. Suivez le compte Instagram de Franck et peut-être serez-vous averti des nouveautés.")}</p>
+      <a className="c-bt c-sec-bt" href="https://www.instagram.com/fjhchristenhmbk/" target="_blank" rel="noopener noreferrer">
+        <span>
+          <Icone nom="photo_camera" /> @fjhchristenhmbk
+        </span>
+        <Icone nom="arrow_forward" />
+      </a>
+    </div>
+  );
+  if (style)
+    return (
+      <section className={`c-page q-style q-s${style}`}>
+        <Hero img="/media/franck.jpg" date={`02 — « ${t("Je suis né différent.")} »`} titre={t("Qui suis-je")} bouton={t("Lire")} onBouton={() => versAncre("c-lire")} haut />
+        <div id="c-lire">
+          <QuiStyle n={style} t={t} rapport={RAPPORT} parties={PARTIES} album={<Album />} info={info} />
+        </div>
+      </section>
+    );
   return (
     <section className="c-page">
       <Hero img="/media/franck.jpg" date={`02 — « ${t("Je suis né différent.")} »`} titre={t("Qui suis-je")} bouton={t("Lire")} onBouton={() => versAncre("c-lire")} haut />

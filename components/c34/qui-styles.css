@@ -1,0 +1,73 @@
+/* Qui suis-je : les styles proposés (?style=1 … 4). Même grammaire partout :
+   angles droits, filet clair de 1,5 px, verre gris, bloc blanc pour l'actif, titres VT323, texte Cascadia Mono. */
+.q-style { --q-trait: rgba(255,255,255,.5); --q-filet: rgba(255,255,255,.16); --q-verre: rgba(110,110,110,.42); --q-blanc: #f4f5f9; }
+.q-style .q-entete { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; font: 500 11px var(--c34-sous); letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.75); }
+.q-style .q-entete b { display: grid; place-items: center; flex: none; width: 26px; height: 26px; background: var(--q-blanc); color: #000; font-weight: 700; letter-spacing: 0; }
+.q-style .q-entete::after { content: ""; flex: 1; height: 1.5px; background: var(--q-filet); }
+.q-style .q-h { margin: 0 0 12px; font: 400 30px/1.05 var(--c34-titre); color: #f4f5f9; }
+.q-style .q-p { margin: 0 0 12px; font: 400 15px/1.6 var(--c34-texte); color: #d6d6d6; }
+.q-style .q-apres { display: grid; gap: 28px; margin-top: 40px; padding-bottom: 60px; }
+.q-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- 1. Fiche ---------- */
+.q-fiche { display: grid; gap: 36px; padding-top: 36px; padding-bottom: 60px; }
+.q-fiche .q-bloc { animation: c-leve .5s var(--doux) both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+.q-champs { display: grid; margin: 0; border-top: 1.5px solid var(--q-filet); }
+.q-champs > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; padding: 12px 0; border-bottom: 1.5px solid var(--q-filet); }
+.q-champs dt { font: 500 10px/1.8 var(--c34-sous); letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+.q-champs dd { margin: 0; font: 400 15px/1.4 var(--c34-texte); color: #f4f5f9; }
+
+/* ---------- 2. Terminal ---------- */
+.q-term { padding: 28px var(--gout) 0; }
+.q-fenetre { border: 1.5px solid var(--q-trait); background: #030405; }
+.q-barre { display: flex; justify-content: space-between; margin: 0; padding: 8px 12px; background: var(--q-blanc); color: #000; font: 600 10px var(--c34-sous); letter-spacing: .12em; text-transform: uppercase; }
+.q-ecran { padding: 16px 14px 22px; font: 400 14px/1.55 var(--c34-texte); color: #d8e3ff; }
+.q-ascii { margin: 14px 0 18px; font: 400 min(9px, calc((100vw - 90px) / 38.6))/1 var(--c34-texte); letter-spacing: 0; letter-spacing: 0; color: #9dbcff; white-space: pre; overflow: hidden; }
+.q-cmd { margin-bottom: 16px; }
+.q-invite { margin: 0 0 4px; color: #f4f5f9; }
+.q-chemin { color: #6f9bff; }
+.q-sortie { margin: 0 0 6px; color: #cfd6e6; }
+.q-gris { color: rgba(255,255,255,.45); font-size: 12px; }
+.q-reste { color: transparent; }
+.q-curseur { display: inline-block; width: .6em; height: 1.05em; margin: 0 -.6em -.18em 0; background: #f4f5f9; animation: q-clignote 1s steps(1) infinite; }
+.q-curseur.fixe { margin-right: 0; }
+@keyframes q-clignote { 50% { opacity: 0; } }
+.q-cmd:not(.part) { opacity: .0; }
+
+/* ---------- 3. Passeport ---------- */
+.q-pass { padding-top: 32px; }
+.q-feuilles { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border: 1.5px solid var(--q-trait); background: #07080a; }
+.q-feuilles::-webkit-scrollbar { display: none; }
+.q-feuille { container-type: inline-size; flex: 0 0 100%; scroll-snap-align: start; min-height: 470px; padding: 18px 16px; display: flex; flex-direction: column; background:
+  repeating-linear-gradient(0deg, transparent 0 23px, rgba(255,255,255,.035) 23px 24px); }
+.q-pays { display: flex; justify-content: space-between; margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1.5px solid var(--q-filet); font: 600 10px var(--c34-sous); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+.q-id-corps { display: grid; grid-template-columns: 42% 1fr; gap: 14px; align-items: start; }
+.q-trame { width: 100%; height: auto; image-rendering: pixelated; border: 1.5px solid var(--q-trait); }
+.q-id dl { margin: 0; display: grid; gap: 10px; }
+.q-id dt { font: 500 9px var(--c34-sous); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+.q-id dd { margin: 2px 0 0; font: 400 22px/1 var(--c34-titre); color: #f4f5f9; }
+.q-mrz { margin: auto 0 0; padding-top: 16px; border-top: 1.5px solid var(--q-filet); font: 500 calc(100cqw / 22.5)/1.5 var(--c34-texte); letter-spacing: 0; color: #f4f5f9; white-space: nowrap; overflow: hidden; }
+.q-tampon { display: inline-flex; align-self: flex-start; align-items: center; gap: 12px; margin: 6px 0 22px; padding: 10px 14px 10px 10px; border: 1.5px solid var(--q-trait); outline: 1.5px solid var(--q-trait); outline-offset: 3px; font: 400 26px var(--c34-titre); text-transform: uppercase; color: #f4f5f9; }
+.q-tampon b { display: grid; place-items: center; width: 34px; height: 34px; background: var(--q-blanc); color: #000; font: 400 22px var(--c34-titre); }
+.q-onglets { display: flex; gap: 6px; margin-top: 12px; }
+.q-onglets button { flex: 1; display: grid; place-items: center; padding: 0; height: 38px; border: 1.5px solid var(--q-trait); background: var(--q-verre); color: #f4f5f9; font: 600 11px var(--c34-sous); letter-spacing: .12em; transition: background .3s var(--doux), color .3s var(--doux); }
+.q-onglets button.on { background: var(--q-blanc); color: #000; }
+
+/* ---------- 4. Ciel ---------- */
+.q-ciel { padding-top: 24px; }
+.q-ciel-carte { position: relative; height: calc(var(--n) * 170px); margin: 24px var(--gout) 0; }
+.q-ciel-carte svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.q-trait-fond, .q-trait { fill: none; vector-effect: non-scaling-stroke; stroke-width: 1.5; }
+.q-trait-fond { stroke: rgba(255,255,255,.14); }
+.q-trait { stroke: #9dbcff; stroke-dasharray: 1; }
+.q-astre { position: absolute; left: 0; right: 0; transform: translateY(-14px); }
+.q-astre > i { position: absolute; top: 8px; width: 12px; height: 12px; margin-left: -6px; background: rgba(255,255,255,.25); transition: background .4s var(--doux), box-shadow .6s var(--doux), scale .5s var(--doux); }
+.q-astre.on > i { background: var(--q-blanc); box-shadow: 0 0 0 5px rgba(111,155,255,.25); scale: 1.15; }
+.q-astre-t { position: absolute; top: 0; width: 64%; opacity: .12; transform: translateY(8px); transition: opacity .6s var(--doux), transform .6s var(--doux); }
+.q-astre.g .q-astre-t { left: calc(4% + 30px); width: auto; right: 0; }
+.q-astre.d .q-astre-t { left: 4%; text-align: right; }
+.q-astre.d .q-entete { flex-direction: row-reverse; }
+.q-astre.on .q-astre-t { opacity: 1; transform: none; }
+.q-astre-t > p:last-child { margin: 0; font: 400 15px/1.55 var(--c34-texte); color: #e8e8e8; }
+.q-astre .q-entete { margin-bottom: 8px; }
+@media (prefers-reduced-motion: reduce) { .q-astre-t { opacity: 1; transform: none; } .q-cmd:not(.part) { opacity: 1; } }
