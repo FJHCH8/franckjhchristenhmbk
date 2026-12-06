@@ -138,4 +138,6 @@ export const GA: string[] = [
   "FJHC · Tavissiv", "Amhrán · Ionúitis",
   // 442
   "Anseo, foilsím a bhfuil á dhéanamh agam: mo thionscadail, mo smaointe, mo thaighde, mo ghuth.", "Ilsaoi agus féinrómánsaí, nascaim a bhfuil scartha, dar leat.", "Glac do chuid ama.", "Féiniúlacht", "# · An Fhrainc", "Próifíl", "TTHPI · ADHD", "Amharc", "An rud nach bhféachann aon duine air",
+  // 451
+  "Nuacht", "Féach ar fad", "Imeacht", "Imeacht ar siúl",
 ];

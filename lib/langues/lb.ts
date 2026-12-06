@@ -138,4 +138,6 @@ export const LB: string[] = [
   "FJHC · Tavissiv", "Gesang · Inuktitut",
   // 442
   "Hei publizéieren ech, wat ech maachen: meng Projeten, meng Iddien, meng Recherchen, meng Stëmm.", "Polymath an Autoromantiker, verbannen ech dat, wat getrennt schéngt.", "Huel dir Zäit.", "Identitéit", "# · Frankräich", "Profil", "TTHPI · ADHS", "Bléck", "Dat, wat keen ukuckt",
+  // 451
+  "Aktualitéit", "Alles gesinn", "Evenement", "Lafend Evenement",
 ];

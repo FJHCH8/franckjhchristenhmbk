@@ -221,3 +221,115 @@
 .lc-13 .mi-nav button:active { color: var(--lb); }
 .c34 .lc :is(.cs-t b, .pe-t b, .mi-t b, .tt-titre b) { font-family: var(--c34-titre, monospace) !important; font-weight: 400 !important; text-transform: none !important; }
 .c34 .lc .tt-titre b { text-transform: uppercase !important; letter-spacing: .04em !important; }
+
+/* ---------- 14. Baladeur ---------- */
+.lc-14 { padding: 10px; background: #050608; }
+.lc-14 .bl-ecran { padding: 8px 10px 10px; border: 1.5px solid var(--lf); background: linear-gradient(180deg, #0d1016, #07090c); box-shadow: inset 0 0 0 3px #000; }
+.lc-14 .bl-l1 { display: flex; justify-content: space-between; font: 400 16px/1 var(--c34-titre, monospace); color: rgba(255,255,255,.5); letter-spacing: .08em; }
+.lc-14.joue .bl-mode { color: var(--lbleu); animation: k7-clin 1.2s steps(1) infinite; }
+.lc-14 .bl-l2 { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 8px 0 6px; }
+.lc-14 .bl-temps { display: flex; align-items: center; gap: 4px; }
+.lc-14 .bl-ch { width: 19px; height: 38px; }
+.lc-14 .bl-ch rect { fill: rgba(255,255,255,.06); transition: fill .08s; }
+.lc-14 .bl-ch rect.on { fill: var(--lb); }
+.lc-14 .bl-dp { width: 3px; height: 20px; background: linear-gradient(var(--lb) 0 3px, transparent 3px 14px, var(--lb) 14px); }
+.lc-14.joue .bl-dp { animation: k7-clin 1s steps(1) infinite; }
+.lc-14 .bl-spectre { display: flex; gap: 2px; height: 38px; }
+.lc-14 .bl-spectre span { display: flex; flex-direction: column-reverse; gap: 2px; width: 6px; }
+.lc-14 .bl-spectre i { flex: 1; background: rgba(255,255,255,.07); }
+.lc-14 .bl-spectre i.on { background: var(--lb); }
+.lc-14 .bl-spectre i.on:nth-child(n + 5) { background: var(--lbleu); }
+.lc-14 .bl-titre { margin: 0 0 8px; overflow: hidden; }
+.lc-14 .bl-titre b { display: block; font: 400 22px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-14 .bl-piste { display: flex; gap: 2px; height: 8px; cursor: pointer; }
+.lc-14 .bl-piste i { flex: 1; background: rgba(255,255,255,.1); }
+.lc-14 .bl-piste i.on { background: var(--lb); }
+.lc-14 .bl-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; min-width: 0; }
+.lc-14 .bl-bas .lc-sous { flex: 1; min-width: 0; }
+
+/* ---------- 15. Bobines ---------- */
+.lc-15 { padding: 0; }
+.lc-15 .bb-haut { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1.5px solid var(--lf); min-width: 0; }
+.lc-15 .bb-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lc-15 .bb-t b { font: 400 22px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-15 .bb-meca { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 12px; background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px), #050608; }
+.lc-15 .bb-bobine { width: 92px; height: 92px; flex: none; }
+.lc-15 .bb-flasque { fill: rgba(255,255,255,.22); }
+.lc-15 .bb-bande { fill: #3a3d45; }
+.lc-15.joue .bb-bande { fill: #4c505b; }
+.lc-15 .bb-moyeu { fill: var(--lb); transform-box: view-box; transform-origin: 16px 16px; }
+.lc-15 .bb-moyeu.tourne { animation: k7-tourne 1.6s steps(8) infinite; }
+.lc-15 .bb-centre { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.lc-15 .bb-compteur { display: flex; gap: 2px; font: 400 28px/1 var(--c34-titre, monospace); }
+.lc-15 .bb-tete { position: relative; width: 100%; height: 14px; }
+.lc-15 .bb-tete::before { content: ""; position: absolute; left: -10px; right: -10px; top: 3px; height: 2px; background: #6b6f7a; }
+.lc-15 .bb-tete i { position: absolute; left: 50%; top: 0; translate: -50% 0; width: 18px; height: 14px; background: var(--lb); box-shadow: inset 0 -4px 0 #000; }
+.lc-15.joue .bb-tete i { background: var(--lbleu); }
+.lc-15 .bb-piste { position: relative; height: 14px; cursor: pointer; border-top: 1.5px solid var(--lf); }
+.lc-15 .bb-piste i { position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--lb); transform-origin: left; transition: transform .25s linear; }
+.lc-15 .bb-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px 12px; }
+.lc-15 .bb-temps { font: 400 26px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
+.lc-15 .bb-temps em { font-style: normal; font-size: .6em; color: rgba(255,255,255,.5); }
+
+/* ---------- 16. Radar ---------- */
+.lc-16 { display: flex; align-items: stretch; gap: 12px; padding: 12px; background: #030406; }
+.lc-16 .rd-ecran { flex: none; width: 128px; height: 128px; cursor: crosshair; image-rendering: pixelated; }
+.lc-16 .rd-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.lc-16 .rd-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lc-16 .rd-t em { font: 400 15px/1 var(--c34-titre, monospace); font-style: normal; color: var(--lbleu); }
+.lc-16 .rd-t b { font: 400 22px/1 var(--c34-titre, monospace); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.lc-16 .rd-temps { margin-top: auto; font: 400 26px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
+.lc-16 .rd-temps em { font-style: normal; font-size: .6em; color: rgba(255,255,255,.5); }
+.lc-16 .rd-cap { font: 400 15px/1 var(--c34-titre, monospace); color: rgba(255,255,255,.5); letter-spacing: .1em; }
+.lc-16 .lc-touches { margin-top: 6px; }
+.lc-16 .lc-touches .lc-bt { min-width: 38px; height: 38px; }
+
+/* ---------- 17. Terminal ---------- */
+.lc-17 { padding: 10px 12px 12px; background: #000; font: 400 18px/1.15 var(--c34-titre, monospace); }
+.lc-17 p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-17 .tm-invite { color: var(--lbleu); }
+.lc-17 .tm-l b { font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+.lc-17 .tm-gris { color: rgba(255,255,255,.45); }
+.lc-17 .tm-spectre { margin: 6px 0 2px; color: var(--lbleu); letter-spacing: 0; font-family: "FJHC Unifont", var(--c34-titre, monospace); line-height: 1; height: 18px; }
+.lc-17 .tm-barre { cursor: pointer; }
+.lc-17 .tm-barre span { color: var(--lb); }
+.lc-17 .tm-barre i { font-style: normal; color: rgba(255,255,255,.25); }
+.lc-17 .tm-etat { color: rgba(255,255,255,.5); }
+.lc-17 .tm-etat.on { color: var(--lbleu); }
+.lc-17 .tm-curseur { display: inline-block; width: 9px; height: 16px; margin-left: 4px; vertical-align: -2px; background: var(--lb); animation: k7-clin 1.06s steps(1) infinite; }
+.lc-17 .tm-touches { display: flex; gap: 10px; margin-top: 8px; }
+.lc-17 .tm-touches button { padding: 4px 2px; border: 0; background: none; color: var(--lb); font: 400 20px/1 var(--c34-titre, monospace); cursor: pointer; text-transform: uppercase; }
+.lc-17 .tm-touches button:is(:hover, :active), .lc-17 .tm-touches .lc-jouer.on { background: var(--lb); color: #000; }
+
+/* ---------- 18. Sablier ---------- */
+.lc-18 { display: flex; align-items: stretch; gap: 14px; padding: 12px; }
+.lc-18 .sb-verre { flex: none; width: 72px; height: 106px; }
+.lc-18 .sb-cadre { fill: rgba(255,255,255,.55); }
+.lc-18 .sb-sable { fill: var(--lb); }
+.lc-18 .sb-filet { stroke: var(--lbleu); stroke-width: 1; stroke-dasharray: 1 1; animation: sb-coule .3s steps(2) infinite; }
+@keyframes sb-coule { to { stroke-dashoffset: -2; } }
+.lc-18 .sb-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.lc-18 .sb-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lc-18 .sb-t em { font: 400 15px/1 var(--c34-titre, monospace); font-style: normal; color: var(--lbleu); }
+.lc-18 .sb-t b { font: 400 22px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-18 .sb-temps { margin-top: auto; font: 400 28px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
+.lc-18 .sb-piste { position: relative; height: 12px; cursor: pointer; }
+.lc-18 .sb-piste::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 2px; background: var(--lf); }
+.lc-18 .sb-piste i { position: absolute; left: 0; right: 0; top: 4px; height: 4px; background: var(--lb); transform-origin: left; transition: transform .25s linear; }
+.lc-18 .lc-touches .lc-bt { min-width: 38px; height: 38px; }
+
+/* ---------- 19. Carte perforée ---------- */
+.lc-19 { padding: 10px 12px 12px; }
+.lc-19 .cp-haut { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; min-width: 0; }
+.lc-19 .cp-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lc-19 .cp-t b { font: 400 22px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-19 .cp-temps { font: 400 24px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
+.lc-19 .cp-carte { display: flex; gap: 1px; padding: 8px 8px 8px 18px; background: var(--lb); clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); }
+.lc-19 .cp-col { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.lc-19 .cp-col i { display: grid; place-items: center; height: 11px; font: 400 9px/1 var(--c34-titre, monospace); font-style: normal; color: rgba(0,0,0,.3); }
+.lc-19 .cp-col i.trou { background: #000; color: transparent; }
+.lc-19 .cp-col.ici { outline: 1.5px solid var(--lbleu); outline-offset: 0; }
+.lc-19.joue .cp-col.ici i.trou { animation: cp-poincon .4s steps(2) both; }
+@keyframes cp-poincon { from { background: var(--lbleu); } }
+.lc-19 .cp-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.lc-19 .cp-fin { font: 400 17px/1 var(--c34-titre, monospace); color: rgba(255,255,255,.55); }

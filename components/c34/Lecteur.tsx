@@ -2,7 +2,7 @@
 
 /**
  * Le lecteur audio du site : le même pour tout ce qui se joue (la radio, les écoutes de Bienvenue,
- * les sons des dossiers). Dix allures à comparer ; le choix se fait avec ?lecteur=4 à 13
+ * les sons des dossiers). Seize allures à comparer ; le choix se fait avec ?lecteur=4 à 19
  * (il est gardé dans le navigateur et suivi par tous les lecteurs ouverts).
  *  4. Cassette — une étiquette blanche, deux bobines en pixels qui tournent (la bande passe de l'une à l'autre),
  *                un compteur à volets, des touches de magnétophone.
@@ -15,6 +15,12 @@
  *  11. Télétexte — une page de télétexte : numéro de page, titre en double hauteur, barre en mosaïque, touches de couleur.
  *  12. Pellicule — une bande de film à perforations qui défile ; une image = 5 secondes, on touche une image pour y aller.
  *  13. Minimal — un grand bouton, le titre, une seule ligne ; le temps suit la tête de lecture.
+ *  14. Baladeur — un écran à cristaux : chiffres à sept segments, spectre, piste en tirets.
+ *  15. Bobines — un magnétophone à bandes : deux grandes bobines, un compteur à volets, la tête de lecture.
+ *  16. Radar   — l'aiguille fait un tour pendant le morceau, le son s'affiche en échos derrière elle.
+ *  17. Terminal — une ligne de commande : spectre en caractères, barre [████····], curseur qui clignote.
+ *  18. Sablier — le sable passe d'en haut à en bas au fil du morceau.
+ *  19. Carte perforée — une colonne poinçonnée toutes les quelques secondes ; on touche une colonne pour y aller.
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as PE } from "react";
 import { Icone } from "@/components/Icone";
@@ -24,9 +30,9 @@ import { useSeul } from "@/lib/seul";
 import "./volet.css";
 import "./lecteur.css";
 
-export type StyleLecteur = 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13;
+export type StyleLecteur = 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19;
 const CLE = "fjhc-lecteur";
-const valide = (n: number): n is StyleLecteur => Number.isInteger(n) && n >= 4 && n <= 13;
+const valide = (n: number): n is StyleLecteur => Number.isInteger(n) && n >= 4 && n <= 19;
 
 /** L'allure choisie : ?lecteur=N dans l'adresse, sinon celle gardée, sinon 4. */
 export function useStyleLecteur(): StyleLecteur {
@@ -1014,8 +1020,412 @@ function Minimal(p: ProprietesLecteur) {
   );
 }
 
+/* ---------------- 14. Baladeur ---------------- */
+
+const SEGS: Record<string, string> = { "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcfgd" };
+const SEG_R: Record<string, [number, number, number, number]> = { a: [2, 0, 6, 2], b: [8, 2, 2, 7], c: [8, 11, 2, 7], d: [2, 18, 6, 2], e: [0, 11, 2, 7], f: [0, 2, 2, 7], g: [2, 9, 6, 2] };
+
+/** un chiffre à sept segments ; les segments éteints restent visibles en fantôme, comme sur un écran à cristaux */
+function Chiffre({ c }: { c: string }) {
+  const on = SEGS[c] ?? "";
+  return (
+    <svg className="bl-ch" viewBox="0 0 10 20" shapeRendering="crispEdges" aria-hidden="true">
+      {Object.entries(SEG_R).map(([k, [x, y, w, h]]) => (
+        <rect key={k} x={x} y={y} width={w} height={h} className={on.includes(k) ? "on" : ""} />
+      ))}
+    </svg>
+  );
+}
+
+function Baladeur(p: ProprietesLecteur) {
+  const piste = usePiste(p);
+  const niveau = useNiveau(p.onde, p.titre);
+  const tic = useTic(p.joue, 110);
+  const part = p.duree ? Math.min(1, p.t / p.duree) : 0;
+  const temps = mmss(p.t);
+  const N = 20;
+  const bandes = Array.from({ length: 7 }, (_, k) => (p.joue ? Math.max(1, Math.round(niveau(Math.min(1, part + k * 0.004)) * (0.55 + 0.45 * Math.abs(Math.sin(tic * (0.5 + k * 0.13) + k * 1.9))) * 6)) : 0));
+  return (
+    <div className={`lc lc-14${p.joue ? " joue" : ""}${p.compact ? " compact" : ""}`}>
+      <div className="bl-ecran">
+        <div className="bl-l1">
+          <span className="bl-mode">{p.joue ? "▶ PLAY" : "■ STOP"}</span>
+          <span>TR {String(p.numero ?? "1").padStart(2, "0")}</span>
+        </div>
+        <div className="bl-l2">
+          <div className="bl-temps" role="timer" aria-label={`${temps} / ${mmss(p.duree)}`}>
+            {[...temps].map((c, i) => (c === ":" ? <i key={i} className="bl-dp" /> : <Chiffre key={i} c={c} />))}
+          </div>
+          <div className="bl-spectre" aria-hidden="true">
+            {bandes.map((h, k) => (
+              <span key={k}>
+                {Array.from({ length: 6 }, (_, i) => (
+                  <i key={i} className={i < h ? "on" : ""} />
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+        <p className="bl-titre">
+          <b lang="und">{p.titre}</b>
+        </p>
+        <div
+          className="bl-piste"
+          {...piste}
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            p.aller((e.clientX - r.left) / r.width);
+          }}
+        >
+          {Array.from({ length: N }, (_, i) => (
+            <i key={i} className={i < Math.round(part * N) ? "on" : ""} />
+          ))}
+        </div>
+      </div>
+      <div className="bl-bas">
+        {p.sous ? <small className="lc-sous">{p.sous}</small> : <span />}
+        <Touches p={p} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- 15. Bobines ---------------- */
+
+function Reel({ plein, joue }: { plein: number; joue: boolean }) {
+  const r = Math.round(6.5 + plein * 9);
+  const bande = useMemo(() => disque(r, 5.6), [r]);
+  return (
+    <svg className="bb-bobine" viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">
+      <path d={disque(15.6, 15)} className="bb-flasque" />
+      <path d={bande} className="bb-bande" />
+      <g className={`bb-moyeu${joue ? " tourne" : ""}`}>
+        <path d={MOYEU} />
+        <path d="M15 6h2v4h-2zM15 22h2v4h-2zM6 15h4v2h-4zM22 15h4v2h-4z" />
+      </g>
+    </svg>
+  );
+}
+
+function Bobines(p: ProprietesLecteur) {
+  const piste = usePiste(p);
+  const part = p.duree ? Math.min(1, p.t / p.duree) : 0;
+  const compteur = String(Math.floor(p.t) % 1000).padStart(3, "0");
+  return (
+    <div className={`lc lc-15${p.joue ? " joue" : ""}${p.compact ? " compact" : ""}`}>
+      <div className="bb-haut">
+        {p.numero ? <span className="lc-n">{p.numero}</span> : null}
+        <span className="bb-t">
+          <b lang="und">{p.titre}</b>
+          {p.sous ? <small className="lc-sous">{p.sous}</small> : null}
+        </span>
+      </div>
+      <div className="bb-meca">
+        <Reel plein={1 - part} joue={p.joue} />
+        <div className="bb-centre">
+          <div className="bb-compteur" aria-label={mmss(p.t)}>
+            {[...compteur].map((c, i) => (
+              <Volet key={i} c={c} />
+            ))}
+          </div>
+          <span className="bb-tete" aria-hidden="true">
+            <i />
+          </span>
+        </div>
+        <Reel plein={part} joue={p.joue} />
+      </div>
+      <div
+        className="bb-piste"
+        {...piste}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          p.aller((e.clientX - r.left) / r.width);
+        }}
+      >
+        <i style={{ transform: `scaleX(${part})` }} />
+      </div>
+      <div className="bb-bas">
+        <span className="bb-temps">
+          {mmss(p.t)}
+          <em> / {mmss(p.duree)}</em>
+        </span>
+        <Touches p={p} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- 16. Radar ---------------- */
+
+function Radar(p: ProprietesLecteur) {
+  const piste = usePiste(p);
+  const can = useRef<HTMLCanvasElement>(null);
+  const niveau = useNiveau(p.onde, p.titre);
+  const fluide = useTempsFluide(p.t, p.joue, p.duree);
+  const etat = useRef({ p, niveau, fluide });
+  useEffect(() => {
+    etat.current = { p, niveau, fluide };
+  });
+  useEffect(() => {
+    const c = can.current;
+    if (!c) return;
+    const x = c.getContext("2d")!;
+    const G = 41; // une grille de 41 × 41 pixels
+    let raf = 0;
+    const dessiner = (now: number) => {
+      const { p, niveau, fluide } = etat.current;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = c.clientWidth;
+      if (c.width !== Math.round(w * dpr)) c.width = c.height = Math.round(w * dpr);
+      const u = c.width / G;
+      x.clearRect(0, 0, c.width, c.height);
+      const px = (gx: number, gy: number, coul: string) => {
+        x.fillStyle = coul;
+        x.fillRect(Math.round(gx * u), Math.round(gy * u), Math.ceil(u * 0.86), Math.ceil(u * 0.86));
+      };
+      const m = (G - 1) / 2;
+      const part = p.duree ? fluide() / p.duree : 0;
+      const ang = part * Math.PI * 2 - Math.PI / 2;
+      for (let gy = 0; gy < G; gy++)
+        for (let gx = 0; gx < G; gx++) {
+          const d = Math.hypot(gx - m, gy - m);
+          if (d > m + 0.5) continue;
+          const anneau = Math.abs(d - m) < 0.6 || Math.abs(d - m * 0.66) < 0.45 || Math.abs(d - m * 0.33) < 0.45;
+          const croix = gx === m || gy === m;
+          let a = Math.atan2(gy - m, gx - m) - -Math.PI / 2;
+          if (a < 0) a += Math.PI * 2;
+          const lu = a / (Math.PI * 2) <= part;
+          // le balayage : un sillage qui s'éteint derrière l'aiguille
+          let retard = part * Math.PI * 2 - a;
+          if (retard < 0) retard += Math.PI * 2;
+          const sillage = p.joue || part > 0 ? Math.max(0, 1 - retard / 1.1) : 0;
+          // les échos : le son dessiné en rayons
+          const r = niveau(Math.min(1, a / (Math.PI * 2))) * m;
+          const echo = lu && d <= r && d > 2 && (gx + gy * 3) % 4 === 0;
+          if (echo) px(gx, gy, sillage > 0.05 ? `rgba(157,188,255,${0.45 + sillage * 0.55})` : "rgba(244,245,249,.5)");
+          else if (sillage > 0.02 && d <= m) px(gx, gy, `rgba(157,188,255,${sillage * 0.28})`);
+          else if (anneau || croix) px(gx, gy, "rgba(255,255,255,.16)");
+          else if (lu && d <= m) px(gx, gy, "rgba(255,255,255,.035)");
+        }
+      // l'aiguille
+      for (let k = 0; k <= m; k += 0.5) px(Math.round(m + Math.cos(ang) * k), Math.round(m + Math.sin(ang) * k), "#f4f5f9");
+      if (p.joue && Math.floor(now / 500) % 2) px(m, m, "#9dbcff");
+      raf = p.joue ? requestAnimationFrame(dessiner) : 0;
+    };
+    raf = requestAnimationFrame(dessiner);
+    return () => cancelAnimationFrame(raf);
+  }, [p.joue, p.t, p.duree]);
+  return (
+    <div className={`lc lc-16${p.joue ? " joue" : ""}${p.compact ? " compact" : ""}`}>
+      <canvas
+        ref={can}
+        className="rd-ecran"
+        {...piste}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          let a = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) + Math.PI / 2;
+          if (a < 0) a += Math.PI * 2;
+          p.aller(a / (Math.PI * 2));
+        }}
+      />
+      <div className="rd-info">
+        <span className="rd-t">
+          {p.numero ? <em>{p.numero}</em> : null}
+          <b lang="und">{p.titre}</b>
+          {p.sous ? <small className="lc-sous">{p.sous}</small> : null}
+        </span>
+        <span className="rd-temps">
+          {mmss(p.t)}
+          <em> / {mmss(p.duree)}</em>
+        </span>
+        <span className="rd-cap">{String(Math.round((p.duree ? p.t / p.duree : 0) * 360)).padStart(3, "0")}°</span>
+        <Touches p={p} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- 17. Terminal ---------------- */
+
+const BARRES = "▁▂▃▄▅▆▇█";
+
+function Terminal(p: ProprietesLecteur) {
+  const tr = useTraduire();
+  const piste = usePiste(p);
+  const niveau = useNiveau(p.onde, p.titre);
+  const tic = useTic(p.joue, 120);
+  const part = p.duree ? Math.min(1, p.t / p.duree) : 0;
+  const W = 22;
+  const plein = Math.round(part * W);
+  const spectre = Array.from({ length: W + 7 }, (_, k) => {
+    if (!p.joue) return "▁";
+    const v = niveau(Math.min(1, part + (k - 14) * 0.002)) * (0.6 + 0.4 * Math.abs(Math.sin(tic * 0.7 + k * 1.3)));
+    return BARRES[Math.min(7, Math.floor(v * 8))];
+  }).join("");
+  return (
+    <div className={`lc lc-17${p.joue ? " joue" : ""}${p.compact ? " compact" : ""}`}>
+      <p className="tm-l">
+        <span className="tm-invite">fjhc:~$</span> play <b lang="und">{p.titre}</b>
+      </p>
+      {p.sous ? <p className="tm-l tm-gris"># {p.sous}</p> : null}
+      <p className="tm-spectre" aria-hidden="true">
+        {spectre}
+      </p>
+      <p
+        className="tm-barre"
+        {...piste}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          p.aller((e.clientX - r.left) / r.width);
+        }}
+      >
+        [<span>{"█".repeat(plein)}</span>
+        <i>{"·".repeat(W - plein)}</i>] {String(Math.round(part * 100)).padStart(3, " ")}%
+      </p>
+      <p className="tm-l">
+        {mmss(p.t)} / {mmss(p.duree)} <span className={`tm-etat${p.joue ? " on" : ""}`}>{p.joue ? "[RUN]" : "[PAUSE]"}</span>
+        <i className="tm-curseur" aria-hidden="true" />
+      </p>
+      <div className="tm-touches">
+        {p.precedente ? (
+          <button type="button" onClick={p.precedente} aria-label={tr("Précédente")}>
+            [&lt;&lt;]
+          </button>
+        ) : null}
+        <button type="button" className={`lc-jouer${p.joue ? " on" : ""}`} onClick={p.basculer}>
+          [ {tr(p.joue ? "Pause" : "Lecture")} ]
+        </button>
+        {p.suivante ? (
+          <button type="button" onClick={p.suivante} aria-label={tr("Suivante")}>
+            [&gt;&gt;]
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- 18. Sablier ---------------- */
+
+const SAB = (() => {
+  const W = 15;
+  const m = 7;
+  const larg = (r: number) => Math.min(6, Math.round(Math.abs(r - 11) * 0.62));
+  const haut: [number, number, number][] = [];
+  const bas: [number, number, number][] = [];
+  const verre: string[] = [];
+  for (let r = 0; r < 23; r++)
+    for (let x = 0; x < W; x++) {
+      const dx = Math.abs(x - m);
+      const hw = larg(r);
+      if (dx === hw + 1 || ((r === 0 || r === 22) && dx <= hw + 1)) verre.push(`M${x + 1} ${r + 1}h1v1h-1z`);
+      if (dx > hw || r === 11) continue;
+      if (r < 11) haut.push([x, r, 10 - r - dx * 0.5]);
+      else bas.push([x, r, 22 - r + dx * 0.7]);
+    }
+  haut.sort((a, b) => a[2] - b[2]);
+  bas.sort((a, b) => a[2] - b[2]);
+  return { haut, bas, verre: verre.join("") };
+})();
+
+function Sablier(p: ProprietesLecteur) {
+  const piste = usePiste(p);
+  const part = p.duree ? Math.min(1, p.t / p.duree) : 0;
+  const reste = Math.round((1 - part) * SAB.haut.length);
+  const tombe = Math.round(part * SAB.bas.length);
+  const chemin = (l: [number, number, number][]) => l.map(([x, y]) => `M${x + 1} ${y + 1}h1v1h-1z`).join("");
+  const sommet = tombe ? Math.min(...SAB.bas.slice(0, tombe).map(([, y]) => y)) : 23;
+  return (
+    <div className={`lc lc-18${p.joue ? " joue" : ""}${p.compact ? " compact" : ""}`}>
+      <svg className="sb-verre" viewBox="0 0 17 25" shapeRendering="crispEdges" aria-hidden="true">
+        <path d={SAB.verre} className="sb-cadre" />
+        <path d={chemin(SAB.haut.slice(0, reste))} className="sb-sable" />
+        <path d={chemin(SAB.bas.slice(0, tombe))} className="sb-sable" />
+        {p.joue && reste > 0 ? <line x1="8.5" x2="8.5" y1="12" y2={sommet + 1} className="sb-filet" /> : null}
+      </svg>
+      <div className="sb-info">
+        <span className="sb-t">
+          {p.numero ? <em>{p.numero}</em> : null}
+          <b lang="und">{p.titre}</b>
+          {p.sous ? <small className="lc-sous">{p.sous}</small> : null}
+        </span>
+        <span className="sb-temps">
+          −{mmss(Math.max(0, p.duree - p.t))}
+        </span>
+        <div
+          className="sb-piste"
+          {...piste}
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            p.aller((e.clientX - r.left) / r.width);
+          }}
+        >
+          <i style={{ transform: `scaleX(${part})` }} />
+        </div>
+        <Touches p={p} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- 19. Carte perforée ---------------- */
+
+function Carte(p: ProprietesLecteur) {
+  const piste = usePiste(p);
+  const niveau = useNiveau(p.onde, p.titre);
+  const C = 30;
+  const R = 9;
+  const part = p.duree ? Math.min(1, p.t / p.duree) : 0;
+  const ici = Math.min(C - 1, Math.floor(part * C));
+  const trous = useMemo(
+    () =>
+      Array.from({ length: C }, (_, i) => {
+        const n = Math.max(1, Math.round(niveau(i / (C - 1)) * 4));
+        const s = new Set<number>();
+        for (let k = 0; s.size < n && k < 20; k++) s.add((i * 7 + k * 5 + ((i * k) % 3)) % R);
+        return s;
+      }),
+    [niveau],
+  );
+  return (
+    <div className={`lc lc-19${p.joue ? " joue" : ""}${p.compact ? " compact" : ""}`}>
+      <div className="cp-haut">
+        {p.numero ? <span className="lc-n">{p.numero}</span> : null}
+        <span className="cp-t">
+          <b lang="und">{p.titre}</b>
+          {p.sous ? <small className="lc-sous">{p.sous}</small> : null}
+        </span>
+        <span className="cp-temps">{mmss(p.t)}</span>
+      </div>
+      <div className="cp-carte" {...piste}>
+        {trous.map((s, i) => (
+          <button key={i} type="button" tabIndex={-1} aria-hidden="true" className={`cp-col${i < ici ? " lue" : i === ici ? " ici" : ""}`} onClick={() => p.aller(i / C)}>
+            {Array.from({ length: R }, (_, r) => (
+              <i key={r} className={s.has(r) && i <= ici ? "trou" : ""}>
+                {r}
+              </i>
+            ))}
+          </button>
+        ))}
+      </div>
+      <div className="cp-bas">
+        <span className="cp-fin">
+          {String(ici + 1).padStart(2, "0")}/{C} · {mmss(p.duree)}
+        </span>
+        <Touches p={p} />
+      </div>
+    </div>
+  );
+}
+
 export function Lecteur(p: ProprietesLecteur) {
   const style = useStyleLecteur();
+  if (style === 14) return <Baladeur {...p} />;
+  if (style === 15) return <Bobines {...p} />;
+  if (style === 16) return <Radar {...p} />;
+  if (style === 17) return <Terminal {...p} />;
+  if (style === 18) return <Sablier {...p} />;
+  if (style === 19) return <Carte {...p} />;
   if (style === 10) return <Console {...p} />;
   if (style === 11) return <Teletexte {...p} />;
   if (style === 12) return <Pellicule {...p} />;
@@ -1034,6 +1444,11 @@ export function LecteurFichier({ src, titre, sous }: { src: string; titre: strin
   const [joue, setJoue] = useState(false);
   const [t, setT] = useState(0);
   const [duree, setDuree] = useState(0);
+  // le son a pu lire sa durée avant que la page ne soit prête : on la reprend au montage
+  useEffect(() => {
+    const d = son.current?.duration;
+    if (d && Number.isFinite(d)) setDuree(d);
+  }, []);
   useSeul(`fichier-${src}`, joue, () => son.current?.pause());
   return (
     <>
@@ -1045,7 +1460,7 @@ export function LecteurFichier({ src, titre, sous }: { src: string; titre: strin
         onPause={() => setJoue(false)}
         onEnded={() => setJoue(false)}
         onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
-        onLoadedMetadata={(e) => setDuree(e.currentTarget.duration)}
+        onLoadedMetadata={(e) => setDuree(e.currentTarget.duration)} onDurationChange={(e) => Number.isFinite(e.currentTarget.duration) && setDuree(e.currentTarget.duration)}
       />
       <Lecteur
         titre={titre}

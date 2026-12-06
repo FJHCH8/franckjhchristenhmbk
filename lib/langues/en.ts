@@ -138,4 +138,6 @@ export const EN: string[] = [
   "FJHC · Tavissiv", "Song · Inuktitut",
   // 442
   "Here, I publish what I do: my projects, my ideas, my research, my voice.", "Polymath and autoromantic, I connect what seems separate.", "Take your time.", "Identity", "# · France", "Profile", "TTHPI · ADHD", "Gaze", "What nobody looks at",
+  // 451
+  "News", "See all", "Event", "Event in progress",
 ];

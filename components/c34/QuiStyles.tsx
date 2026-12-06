@@ -340,7 +340,7 @@ function Terminal({ t, rapport, parties, album, info }: Props) {
         </p>
         <div className="q-ecran">
           <p className="q-sortie q-gris">
-            Odyssée [version 0.7] · (c) 2026 Franck J.H. Christen
+            Odyssée [version 1.0] · (c) 2026 Franck J.H. Christen
           </p>
           <Ascii src="/media/franck.jpg" />
           {blocs.map((b, k) => (

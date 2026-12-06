@@ -138,4 +138,6 @@ export const FI: string[] = [
   "FJHC · tavissiv", "Laulu · inuktitut",
   // 442
   "Täällä julkaisen sen, mitä teen: projektini, ideani, tutkimukseni, ääneni.", "Polymaattina ja autoromantikkona yhdistän sen, mikä näyttää erilliseltä.", "Ota aikasi.", "Henkilöllisyys", "# · Ranska", "Profiili", "TTHPI · ADHD", "Katse", "Se, mitä kukaan ei katso",
+  // 451
+  "Ajankohtaista", "Näytä kaikki", "Tapahtuma", "Käynnissä oleva tapahtuma",
 ];

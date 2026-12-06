@@ -47,6 +47,11 @@ export function RadioRacine({ children }: { children: ReactNode }) {
   const [joue, setJoue] = useState(false);
   const [t, setT] = useState(0);
   const [duree, setDuree] = useState(0);
+  // le son a pu lire sa durée avant que la page ne soit prête : on la reprend au montage
+  useEffect(() => {
+    const d = son.current?.duration;
+    if (d && Number.isFinite(d)) setDuree(d);
+  }, []);
   const voulu = useRef(false);
 
   const jouer = useCallback((n?: number) => {

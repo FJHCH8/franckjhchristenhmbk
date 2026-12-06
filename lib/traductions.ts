@@ -510,6 +510,10 @@ const LIGNES: [string, string, string, string][] = [
   ["tthpi · tdah", "TTHPI · ADHS", "TTHPI · ADHD", "TTHPI · TDAH"],
   ["regard", "Blick", "Blick", "Sell"],
   ["ce que personne ne regarde", "Was niemand ansieht", "Det ingen ser på", "Ar pezh na sell den outañ"],
+  ["actualité", "Aktuelles", "Aktuellt", "Keleier"],
+  ["tout voir", "Alles ansehen", "Visa allt", "Gwelet pep tra"],
+  ["événement", "Veranstaltung", "Evenemang", "Darvoud"],
+  ["événement en cours", "Laufende Veranstaltung", "Pågående evenemang", "Darvoud o ren"],
 ];
 
 

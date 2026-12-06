@@ -238,6 +238,7 @@ export function Site34({ vue = "bienvenue", base = "/test" }: { vue?: Vue; base?
 
 function Site({ depart, base }: { depart: Vue; base: string }) {
   const t = useTraduire();
+  const maintenant = useMaintenant();
   const CHEMIN = useMemo(() => chemins(base), [base]);
   const [vue, setVue] = useState<Vue>(depart);
   const [etoiles, setEtoiles] = useState<Etoile[] | null>(null);
@@ -478,20 +479,31 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
             ))}
           </nav>
           <div className="x-avenir" onClick={(e) => e.stopPropagation()}>
-            <p className="x-h">{t("Événements")}</p>
-            {[...EVENEMENTS].reverse().map((ev, k) => (
-              <button key={ev.id} type="button" className="x-ev" style={{ "--k": k } as CSSProperties} onClick={() => aller("projets", "evenements")}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={ev.id === "aube" ? "/explorer/autoromantisme.webp" : "/explorer/endurreisen.webp"} alt="" />
-                <span>
-                  <b>{ev.nom}</b>
-                  <small>
-                    {new Date(ev.debut).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })} → {new Date(ev.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}
-                  </small>
-                </span>
-                <Icone nom="arrow_forward" />
-              </button>
-            ))}
+            <button type="button" className="x-h x-actu" onClick={() => aller("projets", "evenements")}>
+              <span>{t("Actualité")}</span>
+              <small>{t("Tout voir")}</small>
+              <Icone nom="arrow_forward" />
+            </button>
+            {[...EVENEMENTS]
+              .filter((ev) => (maintenant ?? EVENEMENTS[1].debut) < ev.fin)
+              .reverse()
+              .map((ev, k) => {
+                const n = maintenant ?? EVENEMENTS[1].debut;
+                return (
+                  <button key={ev.id} type="button" className="x-ev" style={{ "--k": k } as CSSProperties} onClick={() => aller("projets", "evenements")}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={ev.id === "aube" ? "/explorer/autoromantisme.webp" : "/explorer/endurreisen.webp"} alt="" />
+                    <span>
+                      <em className="x-ev-tag">{t(n >= ev.debut ? "Événement en cours" : "Événement")}</em>
+                      <b>{ev.nom}</b>
+                      <small>
+                        {new Date(ev.debut).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })} → {new Date(ev.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" })}
+                      </small>
+                    </span>
+                    <Icone nom="arrow_forward" />
+                  </button>
+                );
+              })}
           </div>
           <RadioPanneau />
         </div>
@@ -504,7 +516,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         {vue === "projets" ? <Projets citations={citations} projets={projets} charge={etoiles === null} rubrique={rubrique} setRubrique={setRubrique} /> : null}
         <footer className="c-pied">
           <span>Franck J.H. Christen © 2026</span>
-          <span>Odyssée 0.7</span>
+          <span>Odyssée 1.0</span>
         </footer>
       </main>
       </RadioRacine>
@@ -1005,6 +1017,11 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
   const [lit, setLit] = useState(false);
   const [pos, setPos] = useState(0);
   const [duree, setDuree] = useState(0);
+  // le son a pu lire sa durée avant que la page ne soit prête : on la reprend au montage
+  useEffect(() => {
+    const d = ref.current?.duration;
+    if (d && Number.isFinite(d)) setDuree(d);
+  }, []);
   const [texte, setTexte] = useState(false);
   const basculer = () => {
     const a = ref.current;
@@ -1030,7 +1047,7 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
           setPos(0);
         }}
         onTimeUpdate={(x) => setPos(x.currentTarget.currentTime)}
-        onLoadedMetadata={(x) => setDuree(x.currentTarget.duration)}
+        onLoadedMetadata={(x) => setDuree(x.currentTarget.duration)} onDurationChange={(x) => Number.isFinite(x.currentTarget.duration) && setDuree(x.currentTarget.duration)}
       />
       <Lecteur
         titre={t(e.titre).replace(/^L’/, "")}
@@ -1054,12 +1071,56 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
         </div>
       ) : null}
       {texte && ouvert ? (
-        <div className="c-transcription" lang={langue} translate="no">
-          {TRANSCRIPTIONS[e.id][langue].map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-        </div>
+        <Transcription
+          paragraphes={TRANSCRIPTIONS[e.id][langue]}
+          langue={langue}
+          part={duree ? pos / duree : 0}
+          aller={(x) => {
+            const a = ref.current;
+            if (a && duree) a.currentTime = x * duree;
+          }}
+        />
       ) : null}
+    </div>
+  );
+}
+
+/** La transcription : des paragraphes numérotés ; celui qu'on entend s'éclaire, on touche un paragraphe pour l'écouter. */
+function Transcription({ paragraphes, langue, part, aller }: { paragraphes: string[]; langue: string; part: number; aller: (x: number) => void }) {
+  const t = useTraduire();
+  const boite = useRef<HTMLDivElement>(null);
+  // le début de chaque paragraphe dans le temps, au prorata de sa longueur
+  const bornes = useMemo(() => {
+    const total = paragraphes.reduce((n, p) => n + p.length, 0) || 1;
+    return paragraphes.map((_, i) => paragraphes.slice(0, i).reduce((n, p) => n + p.length, 0) / total);
+  }, [paragraphes]);
+  let ici = 0;
+  bornes.forEach((b, i) => {
+    if (part >= b) ici = i;
+  });
+  const enCours = part > 0;
+  useEffect(() => {
+    const b = boite.current;
+    const p = b?.querySelector<HTMLElement>(`[data-i="${ici}"]`);
+    if (b && p && enCours) b.scrollTo({ top: p.offsetTop - b.clientHeight / 3, behavior: "smooth" });
+  }, [ici, enCours]);
+  return (
+    <div className="c-transcription" lang={langue} translate="no">
+      <p className="c-tr-tete" translate="yes">
+        <span>{t("Transcription")}</span>
+        <i />
+        <small>
+          {String(ici + 1).padStart(2, "0")} / {String(paragraphes.length).padStart(2, "0")}
+        </small>
+      </p>
+      <div ref={boite} className="c-tr-texte">
+        {paragraphes.map((p, i) => (
+          <button key={i} type="button" data-i={i} className={`c-tr-p${enCours && i === ici ? " ici" : ""}${enCours && i < ici ? " lu" : ""}`} onClick={() => aller(bornes[i] ?? 0)}>
+            <b>{String(i + 1).padStart(2, "0")}</b>
+            <span>{p}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -1498,6 +1559,11 @@ function Album() {
   const [muet, setMuet] = useState(true);
   const [duree, setDuree] = useState(0);
   const v = useRef<HTMLVideoElement>(null);
+  // le son a pu lire sa durée avant que la page ne soit prête : on la reprend au montage
+  useEffect(() => {
+    const d = v.current?.duration;
+    if (d && Number.isFinite(d)) setDuree(d);
+  }, []);
   // la vidéo compte comme « ouverte » dès qu'elle joue avec le son ; muette, elle reste un simple décor
   useSeul("album", lit && !muet && k === 0, () => setLit(false));
   useEffect(() => {
@@ -1509,7 +1575,7 @@ function Album() {
   return (
     <div className="c-vid" id="c-album">
       {k === 0 ? (
-        <video ref={v} src="/media/franck.mp4" poster="/media/franck-poster.jpg" autoPlay loop playsInline muted={muet} onLoadedMetadata={(e) => setDuree(e.currentTarget.duration)} />
+        <video ref={v} src="/media/franck.mp4" poster="/media/franck-poster.jpg" autoPlay loop playsInline muted={muet} onLoadedMetadata={(e) => setDuree(e.currentTarget.duration)} onDurationChange={(e) => Number.isFinite(e.currentTarget.duration) && setDuree(e.currentTarget.duration)} />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
         <img src="/media/franck.jpg" alt="Franck J.H. Christen" />
@@ -1712,19 +1778,34 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
   useEffect(() => setCible(document.querySelector<HTMLElement>(".c34")), []);
   // le contenu entre pas à pas, une fois la tuile agrandie
   useSequence(el, `${r}-${cible ? 1 : 0}`);
+  /** la tuile vue depuis le dossier : la découpe de départ, et une étape où la largeur est déjà prise mais pas la hauteur */
   const coupe = () => {
     const d = el.current;
     const s = document.querySelector<HTMLElement>(`.c-pt[data-r="${r}"]`);
     if (!d || !s) return null;
     const a = d.getBoundingClientRect();
     const b = s.getBoundingClientRect();
-    return `inset(${Math.max(0, b.top - a.top)}px ${Math.max(0, a.right - b.right)}px ${Math.max(0, a.bottom - b.bottom)}px ${Math.max(0, b.left - a.left)}px)`;
+    const h = Math.max(0, b.top - a.top);
+    const bas = Math.max(0, a.bottom - b.bottom);
+    return {
+      tuile: `inset(${h}px ${Math.max(0, a.right - b.right)}px ${bas}px ${Math.max(0, b.left - a.left)}px)`,
+      large: `inset(${h}px 0px ${bas}px 0px)`,
+    };
   };
   const calme = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   useEffect(() => {
     if (!cible) return;
     const c = coupe();
-    if (c && !calme()) el.current?.animate([{ clipPath: c }, { clipPath: "inset(0px 0px 0px 0px)" }], { duration: 560, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    // la tuile s'élargit d'abord, puis se déplie en hauteur ; le fond se pose en reculant légèrement
+    if (c && !calme())
+      el.current?.animate(
+        [
+          { clipPath: c.tuile, easing: "cubic-bezier(.5, 0, .2, 1)" },
+          { clipPath: c.large, offset: 0.38, easing: "cubic-bezier(.2, .8, .2, 1)" },
+          { clipPath: "inset(0px 0px 0px 0px)" },
+        ],
+        { duration: 680 },
+      );
     const lenis = (window as Window & { __lenis?: { stop: () => void; start: () => void } }).__lenis;
     lenis?.stop();
     const avant = document.documentElement.style.overflow;
@@ -1740,9 +1821,22 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
     const c = coupe();
     if (!c || calme()) return fermer();
     setPart(true);
-    const a = el.current?.animate([{ clipPath: "inset(0px 0px 0px 0px)" }, { clipPath: c }], { duration: 420, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" });
-    if (a) a.onfinish = fermer;
-    else fermer();
+    // le contenu s'efface, le dossier se replie en hauteur puis rentre dans sa tuile, qui s'allume un instant
+    const a = el.current?.animate(
+      [
+        { clipPath: "inset(0px 0px 0px 0px)", easing: "cubic-bezier(.6, 0, .4, 1)" },
+        { clipPath: c.large, offset: 0.6, easing: "cubic-bezier(.4, 0, .2, 1)" },
+        { clipPath: c.tuile },
+      ],
+      { duration: 560, delay: 90, fill: "forwards" },
+    );
+    const fin = () => {
+      const s = document.querySelector<HTMLElement>(`.c-pt[data-r="${r}"]`);
+      s?.animate([{ boxShadow: "inset 0 0 0 2px #f4f5f9", filter: "brightness(1.6)" }, { boxShadow: "inset 0 0 0 0 transparent", filter: "none" }], { duration: 520, easing: "ease-out" });
+      fermer();
+    };
+    if (a) a.onfinish = fin;
+    else fin();
   };
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && sortir();
