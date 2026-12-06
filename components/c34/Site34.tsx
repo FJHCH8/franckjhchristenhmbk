@@ -960,7 +960,7 @@ function Bienvenue() {
     },
   ];
   return (
-    <section className="c-page c-bv">
+    <section className="c-page c-bv c-bv-ecran">
       <header className="c-bv-hero">
         <div className="x-hero-fond" aria-hidden="true" data-pas="0.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -985,7 +985,7 @@ function Bienvenue() {
                 <span>{t(p.titre)}</span>
               </span>
               <i className="c-bv-trait" aria-hidden="true" />
-              <b>{k + 1}.</b>
+              <b>{String(k + 1).padStart(2, "0")}</b>
             </h2>
             {p.contenu}
           </section>

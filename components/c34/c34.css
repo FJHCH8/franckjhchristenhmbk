@@ -1892,3 +1892,54 @@ html.c34-actif .c34 .c-menu:not(.ferme) .c-radio-liste > li { animation-delay: c
 html.c34-actif .c34 .c-menu.ferme .c-menu-liste > * { animation: x-fondu-out .12s ease forwards !important; }
 /* la page derrière recule pendant que la vague passe */
 html.c34-actif .c34:has(.c-menu:not(.ferme)) .c-main { transition-delay: .05s; }
+
+/* ====================================================================== */
+/* Tout tient sur un seul écran (sauf Qui suis-je) : Bienvenue,            */
+/* la Constellation, Projets, et le menu. On retire les espaces inutiles. */
+/* ====================================================================== */
+/* --- Bienvenue : la photo prend la place qui reste, le texte et les écoutes dessous --- */
+html.c34-actif .c34 .c-bv-ecran { display: flex; flex-direction: column; height: 100svh; min-height: 100svh; }
+html.c34-actif .c34 .c-bv-ecran .c-bv-hero { flex: 1 1 0; height: auto; min-height: 120px; }
+html.c34-actif .c34 .c-bv-ecran .c-bv-hero .x-hero-fond img { object-position: 50% 22%; }
+html.c34-actif .c34 .c-bv-ecran .c-bv-hero-t { padding-bottom: 6px; }
+html.c34-actif .c34 .c-bv-ecran .c-bv-titre { font-size: clamp(42px, min(13vw, 8svh), 96px); }
+html.c34-actif .c34 .c-bv-ecran .c-bv-descendre, html.c34-actif .c34 .c-bv-ecran .c-bv-rail { display: none; }
+html.c34-actif .c34 .c-bv-ecran .c-bv-corps { flex: none; width: 100%; padding: 10px var(--gout) calc(env(safe-area-inset-bottom) + 12px); }
+html.c34-actif .c34 .c-bv-ecran .c-bv-partie { padding-bottom: 12px; opacity: 1 !important; filter: none !important; }
+html.c34-actif .c34 .c-bv-ecran .c-bv-partie:last-child { padding-bottom: 0; }
+/* les titres de partie : numéro dans un carré blanc, nom espacé, filet */
+html.c34-actif .c34 .c-bv-ecran .c-bv-h { gap: 12px; margin-bottom: 8px; }
+html.c34-actif .c34 .c-bv-ecran .c-bv-h b { order: -1; display: grid; place-items: center; min-width: 26px; padding: 0 3px; height: 26px; background: #f4f5f9; color: #000; font: 400 20px/1 var(--c34-titre); }
+html.c34-actif .c34 .c-bv-ecran .c-bv-nom { height: auto; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; color: rgba(255,255,255,.75) !important;
+  font: 500 11px var(--c34-sous) !important; letter-spacing: .14em !important; text-transform: uppercase; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.c34-actif .c34 .c-bv-ecran .c-bv-nom .c-nuages { display: none; }
+html.c34-actif .c34 .c-bv-ecran .c-bv-trait { height: 1.5px; background: rgba(255,255,255,.16) !important; }
+html.c34-actif .c34 .c-bv-ecran .c-bv-texte p { margin: 0 0 4px; font-size: clamp(12.5px, 1.9svh, 15px); line-height: 1.42; }
+html.c34-actif .c34 .c-bv-ecran .c-bv-ecoutes { gap: 4px; padding-left: 0; zoom: .78; }
+/* --- la Constellation : la carte prend la hauteur qui reste --- */
+html.c34-actif .c34 .c-accueil { display: flex; flex-direction: column; height: 100svh; }
+html.c34-actif .c34 .c-accueil .c-ciel-carte { flex: 1 1 0; height: auto !important; min-height: 220px; margin-top: 14px; margin-bottom: calc(env(safe-area-inset-bottom) + 14px); }
+/* --- ces écrans n'ont ni pied de page, ni défilement, ni flou de bords --- */
+html.c34-actif .c34 .c-main:has(.c-bv-ecran, .c-accueil) { padding-bottom: 0 !important; min-height: 0 !important; }
+html.c34-actif .c34 .c-main:has(.c-bv-ecran, .c-accueil) > .c-pied { display: none !important; }
+.c34:has(.c-proj-ecran, .c-bv-ecran, .c-accueil) .c-bord { display: none; }
+/* --- le menu : tout sur un écran (la liste des morceaux se parcourt avec précédente / suivante) --- */
+html.c34-actif .c34 .c-menu-liste { padding: 6px 0 0; }
+html.c34-actif .c34 .c-menu-liste > * { height: clamp(44px, 6.6svh, 60px); }
+html.c34-actif.st-moderne .c34 .c-menu-liste > *, html.c34-actif .st-moderne .c-menu-liste > * { font-size: clamp(26px, 4.4svh, 36px); }
+html.c34-actif .c34 .c-menu .x-avenir { margin-top: 12px; padding-bottom: 0; }
+html.c34-actif .c34 .c-menu .x-h { margin-bottom: 4px; }
+html.c34-actif .c34 .c-menu .x-ev { gap: 12px; padding: 7px 0; }
+html.c34-actif .c34 .c-menu .x-ev img { width: 44px; height: 44px; }
+html.c34-actif .c34 .c-menu .x-ev b { font-size: 1.08em; }
+html.c34-actif .c34 .c-menu .c-radio { margin-top: 12px; padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
+html.c34-actif .c34 .c-menu .c-radio-liste { display: none; }
+html.c34-actif .c34 .c-menu .c-radio-poste { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 10px 12px; }
+html.c34-actif .c34 .c-menu :is(.c-radio-haut, .c-radio-barre) { grid-column: 1 / -1; }
+html.c34-actif .c34 .c-menu .c-radio-barre { margin-top: 6px; }
+html.c34-actif .c34 .c-menu .c-radio-temps { grid-column: 1; align-self: center; margin: 0; gap: 10px; justify-content: flex-start; font-size: 16px; }
+html.c34-actif .c34 .c-menu .c-radio-temps span + span::before { content: "/ "; color: rgba(255,255,255,.35); }
+html.c34-actif .c34 .c-menu .c-radio-boutons { grid-column: 2; margin-top: 4px; gap: 6px; }
+html.c34-actif .c34 .c-menu .c-radio-boutons button { width: 42px; height: 42px; }
+html.c34-actif .c34 .c-menu .c-radio-boutons button svg { width: 20px; height: 20px; }
+html.c34-actif .c34 .c-bv-ecran .c-ec:not(.ouvert) .c-ec-x { display: none; }
