@@ -136,11 +136,11 @@ const PIXEL: Partial<Record<string, string[]>> = {
   expand_less: ["M13 8h-2v2h2V8Zm-2 2H9v2h2v-2Zm4 0h-2v2h2v-2Zm-6 2H7v2h2v-2Zm8 0h-2v2h2v-2ZM7 14H5v2h2v-2Zm12 0h-2v2h2v-2Z"],
   check: ["M10 18H8v-2h2v2Zm-2-2H6v-2h2v2Zm4-2v2h-2v-2h2Zm-6 0H4v-2h2v2Zm8 0h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2V8h2v2Zm2-2h-2V6h2v2Z"],
   egg_alt: ["M11 1h2v4h-2zm0 22h2v-4h-2zM9 5h2v4H9zm0 14h2v-4H9zm4-14h2v4h-2zm0 14h2v-4h-2zM5 9h4v2H5zm14 0h-4v2h4zM1 11h4v2H1zm22 0h-4v2h4zM5 13h4v2H5zm14 0h-4v2h4z"],
-  ph_plus: ["M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"],
+  ph_plus: ["M10 2h2v2h-2zM10 4h2v2h-2zM10 6h2v2h-2zM10 8h2v2h-2zM2 10h18v2h-18zM10 12h2v2h-2zM10 14h2v2h-2zM10 16h2v2h-2zM10 18h2v2h-2z"],
   ph_scroll: ["M16 19h2v2H4v-2h10v-2h2v2ZM6 15h8v2H4v2H2v-4h2V5h2v10ZM20 5h2v6h-2v8h-2V5H6V3h14v2Z"],
   ph_info: ["M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zm-9 5h2V7h-2zm0 8h2v-6h-2z"],
   ph_translate: ["M7 2h4v2H7zM2 5h14v2H2zm9 2h2v2h-2zM9 9h2v2H9zm-2 2h2v2H7zM5 9h2v2H5zm4 4h2v2H9zm-4 0h2v2H5zm8 2h2v7h-2zm2-2h5v2h-5zm5 2h2v7h-2zm-5 2h5v2h-5z"],
-  ph_brain: ["M6 2h8v2h-8zM4 4h2v2h-2zM14 4h4v2h-4zM2 6h2v2h-2zM8 6h4v2h-4zM18 6h2v2h-2zM0 8h2v2h-2zM6 8h2v2h-2zM12 8h2v2h-2zM20 8h2v2h-2zM0 10h2v2h-2zM12 10h2v2h-2zM16 10h2v2h-2zM22 10h2v2h-2zM0 12h2v2h-2zM4 12h4v2h-4zM10 12h2v2h-2zM16 12h2v2h-2zM22 12h2v2h-2zM2 14h2v2h-2zM8 14h2v2h-2zM14 14h2v2h-2zM22 14h2v2h-2zM4 16h2v2h-2zM12 16h2v2h-2zM18 16h4v2h-4zM6 18h6v2h-6zM14 18h4v2h-4zM14 20h2v2h-2zM14 22h2v2h-2z"],
+  ph_brain: ["M4 2h6v2h-6zM12 2h6v2h-6zM2 4h2v2h-2zM10 4h2v2h-2zM18 4h2v2h-2zM0 6h2v2h-2zM6 6h2v2h-2zM10 6h2v2h-2zM14 6h2v2h-2zM20 6h2v2h-2zM0 8h2v2h-2zM4 8h2v2h-2zM10 8h2v2h-2zM16 8h2v2h-2zM20 8h2v2h-2zM0 10h2v2h-2zM10 10h2v2h-2zM20 10h2v2h-2zM0 12h2v2h-2zM4 12h4v2h-4zM10 12h2v2h-2zM14 12h4v2h-4zM20 12h2v2h-2zM0 14h2v2h-2zM10 14h2v2h-2zM20 14h2v2h-2zM2 16h2v2h-2zM8 16h2v2h-2zM12 16h2v2h-2zM18 16h2v2h-2zM4 18h4v2h-4zM10 18h2v2h-2zM14 18h4v2h-4zM10 20h2v2h-2z"],
 };
 
 export type NomIcone = keyof typeof ICONES;

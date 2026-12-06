@@ -1378,3 +1378,23 @@ html.c34-actif .pd-scene .t-sous {
 }
 html.c34-actif .ptac .ptac-haut .ptac-logo { letter-spacing: .08em !important; }
 html.c34-actif .ptac-titre small, html.c34-actif .ptac .pd-rubrique { font-weight: 500 !important; }
+
+/* ====================================================================== */
+/* La mise en page des mentions légales, un peu partout :                  */
+/* numéro dans un carré blanc · capitales de terminal · filet jusqu'au bord */
+/* ====================================================================== */
+.c34 .x-sur { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 100%; color: rgba(255,255,255,.78); font-weight: 500; }
+.c34 .x-sur::before { display: none; }
+.c34 .x-sur b { display: grid; place-items: center; flex: none; width: 26px; height: 26px; background: #f4f5f9; color: #000; font-weight: 700; letter-spacing: 0; }
+.c34 .x-sur i { flex: none; width: 8px; height: 8px; background: #f4f5f9; }
+.c34 .x-sur span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c34 .x-sur::after, .c34 .x-h::after { content: ""; flex: 1 1 24px; min-width: 24px; height: 1.5px; background: rgba(255,255,255,.18); transform-origin: left; animation: c-trait .6s var(--doux) .45s backwards; }
+@keyframes c-trait { from { transform: scaleX(0); } }
+.c-accueil.a4 > .x-section .x-sur { justify-content: flex-start; }
+.c34 .x-h { display: flex; align-items: center; gap: 12px; padding-bottom: 0; margin-bottom: 14px; border-bottom: 0; color: rgba(255,255,255,.7); }
+.c34 .x-h::before { content: ""; flex: none; width: 8px; height: 8px; background: #f4f5f9; }
+/* bien droit : la constellation reste dans son cadre, l'indice en dessous des étoiles ; pas de fond gris resté après un toucher */
+.c-accueil:not(.a2) .c-ciel { top: 48px; bottom: 78px; }
+.c-accueil:not(.a2) .c-indice { bottom: 18px; }
+@media (hover: none) { .c-sh-ic:hover, .c-sh-param .param-ouvrir:hover { background: none !important; } }
+.c-accueil:not(.a2) .c-coord { top: 12px; bottom: auto; }

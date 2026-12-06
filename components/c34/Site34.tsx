@@ -137,6 +137,20 @@ function useMaintenant(pas = 1000) {
 }
 
 /** Grande image (ou vidéo) plein écran qui s'assombrit vers le noir, date en mono, titre, bouton fantôme. */
+/**
+ * Le surtitre, mis en page comme l'en-tête des rubriques des Paramètres :
+ * le numéro dans un carré blanc, le texte en capitales de terminal, puis un filet jusqu'au bord.
+ */
+function Surtitre({ texte }: { texte: string }) {
+  const m = texte.match(/^(\d{1,2})\s*[—-]\s*(.*)$/);
+  return (
+    <p className="x-date x-sur">
+      {m ? <b>{m[1]!.padStart(2, "0")}</b> : <i aria-hidden="true" />}
+      <span>{m ? m[2] : texte}</span>
+    </p>
+  );
+}
+
 function Hero({ img, video, date, titre, bouton, onBouton, haut = false, children }: { img: string; video?: string; date: string; titre: ReactNode; bouton?: string; onBouton?: () => void; haut?: boolean; children?: ReactNode }) {
   return (
     <section className={`x-hero${haut ? " x-hero-haut" : ""}`}>
@@ -149,7 +163,7 @@ function Hero({ img, video, date, titre, bouton, onBouton, haut = false, childre
         )}
       </div>
       <div className="x-hero-t">
-        <p className="x-date">{date}</p>
+        <Surtitre texte={date} />
         <h1 className="x-titre">{titre}</h1>
         {bouton ? (
           <button type="button" className="x-bouton" onClick={onBouton}>
@@ -441,6 +455,9 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
 /* ============================== RECHERCHE QUI S'ÉTIRE ============================== */
 
 /** La loupe du haut s'étire en barre ; les résultats tombent dessous, un à un. */
+/** La loupe au repos, case par case (12 × 12, comme les icônes pixel). */
+const LOUPE_PX = ["............", "..####......", ".#....#.....", "#......#....", "#......#....", "#......#....", "#......#....", ".#....#.....", "..####.#....", "........#...", ".........#..", "..........#."];
+
 function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert: boolean; fermant: boolean; ouvrir: () => void; fermer: () => void; index: Resultat[]; choisir: (r: Resultat) => void }) {
   const t = useTraduire();
   const [q, setQ] = useState("");
@@ -466,7 +483,7 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
   // 2. la lunette s'étire en pilule, le manche reste accroché au bout droit, et devient la barre.
   const barre = useRef<HTMLDivElement>(null);
   const fond = useRef<HTMLDivElement>(null);
-  const geo = useRef({ hx: 0, hy: 0, mil: 0, W: 0 });
+  const geo = useRef({ hx: 0, hy: 0, mil: 0, W: 0, cx: 0, cy: 0 });
   // la loupe est peinte en pixels : une toile à demi-résolution (1 pixel = 2 px d'écran, comme les icônes),
   // agrandie sans lissage ; après chaque image, chaque pixel devient franc (blanc, fond ou vide)
   const toile = useRef<HTMLCanvasElement>(null);
@@ -480,7 +497,7 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
     const marge = (logo ? logo.right - sh.left : 50) + 16;
     const W = Math.max(180, Math.min(560, sh.width - 2 * marge));
     const mil = sh.width / 2;
-    geo.current = { hx: cx + 2.4, hy: cy, mil, W };
+    geo.current = { hx: cx + 2.4, hy: cy, mil, W, cx, cy };
     const f = fond.current;
     if (f) {
       f.style.setProperty("--rl", `${sh.left + mil - W / 2}px`);
@@ -526,6 +543,14 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, CW, CH);
+    // au repos : la loupe dessinée case par case, sur la même grille que les autres icônes (1 case = 2 px)
+    if (p <= 0.001) {
+      const ox = Math.round((geo.current.cx - 12) / 2);
+      const oy = Math.round((geo.current.cy - 12) / 2);
+      ctx.fillStyle = "#fff";
+      LOUPE_PX.forEach((ligne, y) => [...ligne].forEach((c, x) => c === "#" && ctx.fillRect(ox + x, oy + y, 1, 1)));
+      return;
+    }
     ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
     ctx.translate(px, py);
     ctx.rotate(rad);
@@ -687,7 +712,7 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
   return (
     <section className={`c-accueil a${style}${ouvert ? " ouvert" : ""}`}>
       <div className="x-section c-pad">
-        <p className="x-date">{style === 3 ? t("Franck J. H. Christen") : t("La constellation")}</p>
+        <Surtitre texte={style === 3 ? t("Franck J. H. Christen") : t("La constellation")} />
         <h1 className="x-titre x-titre-s">{style === 3 ? (<>Franck<br /><em className="c-mot">Christen</em></>) : t("Constellation")}</h1>
       </div>
       <div className="c-ciel-carte" onClick={() => setOuvert(null)}>
@@ -1607,7 +1632,7 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
           </div>
           <div className="c-proj-corps">
             <div className="c-proj-t">
-              <p className="x-date">03 — « {t("Ce qui se construit.")} »</p>
+              <Surtitre texte={`03 — « ${t("Ce qui se construit.")} »`} />
               <h1 className="x-titre">{t("Projets")}</h1>
             </div>
             {actif ? (
