@@ -1769,11 +1769,16 @@ function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | nu
           0,
           <div className="c-pt-int">
             <div className="c-pt-face">
-              <small>{tr("Interceptions")}</small>
-              <span className="c-pt-n">
-                {deux(citations.length)}
+              <small className="c-pt-sur">
+                <span className="c-pt-n">{deux(citations.length)}</span>
+                <span>{tr("Interceptions")}</span>
+              </small>
+              <span className="c-pt-bas">
+                <b>{tr("Citations")}</b>
+                <i className="c-pt-fl" aria-hidden="true">
+                  <Icone nom="arrow_forward" />
+                </i>
               </span>
-              <b>{tr("Citations")}</b>
             </div>
             <div className="c-pt-face dos">
               <small>{tr("Dernière")}</small>
@@ -1787,11 +1792,16 @@ function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | nu
           1,
           <div className="c-pt-int">
             <div className="c-pt-face">
-              <small>{tr("Missions")}</small>
-              <span className="c-pt-n">
-                {deux(projets.length)}
+              <small className="c-pt-sur">
+                <span className="c-pt-n">{deux(projets.length)}</span>
+                <span>{tr("Missions")}</span>
+              </small>
+              <span className="c-pt-bas">
+                <b>{tr("Projets")}</b>
+                <i className="c-pt-fl" aria-hidden="true">
+                  <Icone nom="arrow_forward" />
+                </i>
               </span>
-              <b>{tr("Projets")}</b>
             </div>
             <div className="c-pt-face dos">
               <small>{tr("Dernier")}</small>
@@ -1804,16 +1814,22 @@ function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | nu
           "evenements",
           2,
           <>
-            <small>{tr("Opérations")}</small>
-            <span className="c-pt-ligne">
-              <span className="c-pt-n">
-                {deux(finis)}
+            <small className="c-pt-sur">
+              <span className="c-pt-n">{deux(finis)}</span>
+              <span>{tr("Opérations")}</span>
+            </small>
+            <span className="c-pt-bas">
+              <span>
+                <b>{tr("Événements")}</b>
+                {/* l'état de l'événement, sans répéter le compte à rebours du haut */}
+                <em>
+                  {AUBE.nom} · {tr(t != null && t >= AUBE.fin ? "Terminé" : t != null && t >= AUBE.debut ? "En cours" : "Bientôt")}
+                </em>
               </span>
-              <b>{tr("Événements")}</b>
+              <i className="c-pt-fl" aria-hidden="true">
+                <Icone nom="arrow_forward" />
+              </i>
             </span>
-            <em>
-              {AUBE.nom} · {compteTexte(t, t != null && t >= AUBE.debut ? AUBE.fin : AUBE.debut)}
-            </em>
           </>,
           "c",
         )}

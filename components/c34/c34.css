@@ -1943,3 +1943,39 @@ html.c34-actif .c34 .c-menu .c-radio-boutons { grid-column: 2; margin-top: 4px; 
 html.c34-actif .c34 .c-menu .c-radio-boutons button { width: 42px; height: 42px; }
 html.c34-actif .c34 .c-menu .c-radio-boutons button svg { width: 20px; height: 20px; }
 html.c34-actif .c34 .c-bv-ecran .c-ec:not(.ouvert) .c-ec-x { display: none; }
+
+/* ====================================================================== */
+/* Projets : les tuiles dans la grammaire du site.                         */
+/* En haut : le compte dans un carré blanc, le nom espacé, un filet.       */
+/* En bas : le grand nom en pixels et une flèche dans un carré « seg ».     */
+/* L'image respire au milieu : un voile seulement en haut et en bas.        */
+/* ====================================================================== */
+html.c34-actif .c34 .c-proj-ecran .c-pt { border: 1.5px solid rgba(255,255,255,.32); border-radius: 0; transition: border-color .35s var(--doux); }
+html.c34-actif .c34 .c-proj-ecran .c-pt:has(.c-pt-btn:is(:hover, :focus-visible, :active)) { border-color: #f4f5f9; }
+html.c34-actif .c34 .c-proj-ecran .c-pt::before { filter: grayscale(.35) brightness(.72); }
+html.c34-actif .c34 .c-proj-ecran .c-pt::after { background: linear-gradient(180deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,0) 34%, rgba(0,0,0,0) 48%, rgba(0,0,0,.88) 100%); }
+html.c34-actif .c34 .c-proj-ecran .c-pt-btn { padding: 12px !important; justify-content: space-between; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-face { justify-content: space-between; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-sur { display: flex; align-items: center; gap: 10px; margin: 0; font: 500 10px var(--c34-sous); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.82); }
+html.c34-actif .c34 .c-proj-ecran .c-pt-sur::after { content: ""; flex: 1; height: 1.5px; background: rgba(255,255,255,.22); }
+html.c34-actif .c34 .c-proj-ecran .c-pt-sur .c-pt-n { display: grid; place-items: center; flex: none; min-width: 30px; height: 30px; margin: 0; padding: 0 4px; background: #f4f5f9; color: #000;
+  font: 400 26px/1 var(--c34-titre) !important; letter-spacing: 0; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-bas { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-bas > span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-bas b { font: 400 clamp(24px, 4.2svh, 38px)/1 var(--c34-titre) !important; letter-spacing: 0 !important; color: #f4f5f9; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-bas em { display: block !important; font: 500 10px var(--c34-sous); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: #9dbcff; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-fl { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 1.5px solid rgba(255,255,255,.5); background: rgba(110,110,110,.42);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #f4f5f9; transition: background-color .35s var(--doux), color .35s var(--doux), border-color .35s var(--doux); }
+html.c34-actif .c34 .c-proj-ecran .c-pt-fl svg { width: 18px; height: 18px; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-btn:is(:hover, :focus-visible, :active) .c-pt-fl { background: #f4f5f9; border-color: #f4f5f9; color: #000; }
+/* l'arrivée : le carré, puis le nom tapé, le filet, le grand nom, la flèche */
+html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-sur .c-pt-n { animation: p-carre .35s var(--doux) calc(.3s + var(--k, 0) * 160ms) both !important; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-sur { animation: none !important; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-sur > span:last-child { animation: p-tape-l .4s steps(12) calc(.42s + var(--k, 0) * 160ms) both; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-sur::after { animation: c-trait .5s var(--doux) calc(.55s + var(--k, 0) * 160ms) both; transform-origin: left; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-bas b { animation: p-tape-l .45s steps(10) calc(.62s + var(--k, 0) * 160ms) both !important; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-bas em { animation: x-fondu .4s ease calc(.8s + var(--k, 0) * 160ms) both !important; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-fl { animation: c-arrive .4s var(--doux) calc(.75s + var(--k, 0) * 160ms) both; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-face .c-pt-bas b { font-size: clamp(22px, min(4.2svh, 6.4vw), 38px) !important; overflow: hidden; text-overflow: clip; white-space: nowrap; min-width: 0; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-face .c-pt-bas { min-width: 0; }
+html.c34-actif .c34 .c-proj-ecran .c-pt-face .c-pt-fl { width: 30px; height: 30px; }
