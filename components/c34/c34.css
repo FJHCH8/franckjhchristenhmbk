@@ -1110,3 +1110,64 @@ html.c34-actif .ptac .p2-vedette :is(.ic-phone_iphone, .ic-verified) { transform
 
 /* les mouvements continus et les tracés s'arrêtent si l'appareil demande moins d'animations */
 @media (prefers-reduced-motion: reduce) { .c34 .ic-trait *, html.c34-actif .ptac .ic-trait *, .c34 .ic-trait, html.c34-actif .ptac .ic-trait { animation: none !important; transition: none !important; } }
+
+/* ---------- iPhone : la vidéo de nuages reste dans la pilule (Safari ignorait l'arrondi) ---------- */
+.c-bv-nom { -webkit-mask-image: -webkit-radial-gradient(white, black); mask-image: radial-gradient(#000, #000); transform: translateZ(0); }
+video.c-nuages { border-radius: inherit; }
+
+/* ---------- passage entre les pages (View Transitions) ---------- */
+.c34 .c-sh { view-transition-name: entete; }
+::view-transition-group(entete) { animation: none; }
+::view-transition-old(root) { animation: vt-part .32s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: vt-arrive .75s var(--ressort-net, ease) .08s both; }
+@keyframes vt-part { to { opacity: 0; transform: translateY(-14px) scale(.985); filter: blur(6px); } }
+@keyframes vt-arrive { from { opacity: 0; transform: translateY(26px) scale(1.01); filter: blur(4px); } }
+
+/* ---------- le logo : la ligne se trace du haut vers le bas, chaque étoile s'allume quand elle l'atteint ---------- */
+.c-sh-logo.logo-anime .logo-ligne { stroke-dasharray: 1; animation: logo-trace 1.1s cubic-bezier(.45, 0, .2, 1) .15s both; }
+.c-sh-logo.logo-anime circle { animation: logo-etoile .7s var(--ressort-vif, ease) both; animation-delay: calc(.15s + var(--t) * 1.1s); }
+@keyframes logo-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes logo-etoile { 0% { transform: scale(0); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1); } }
+/* au toucher : la constellation pivote et revient, l'étoile du haut scintille */
+.c-sh-logo { transition: transform .9s var(--ressort, ease) !important; }
+html.c34-actif .c34 .c-sh .c-sh-nom:active .c-sh-logo.logo { transform: rotate(-18deg) scale(.92) !important; }
+.c-sh-logo circle:first-child { animation: logo-etoile .7s var(--ressort-vif, ease) .15s both, logo-scintille 4s ease-in-out 2s infinite !important; }
+@keyframes logo-scintille { 0%, 86%, 100% { opacity: 1; } 92% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .c-sh-logo *, ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; } }
+
+/* ============ La boussole de lecture (Qui suis-je) ============ */
+.c-cad { --v: 0; --c: 0; position: fixed; z-index: 40; left: 50%; bottom: 0; width: min(100%, 480px); aspect-ratio: 390 / 170; container-type: inline-size;
+  translate: -50% calc((1 - var(--v)) * 110%); border-radius: 34px 34px 0 0; overflow: hidden; isolation: isolate;
+  background: rgba(8, 11, 20, .5); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(157,188,255,.2); border-bottom: 0; box-shadow: 0 -20px 60px rgba(0,0,0,.45); pointer-events: none; }
+.c-cad.vu { pointer-events: auto; }
+.c-cad-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.c-cad-plein { fill: url(#c-cad-bleu); opacity: .9; }
+.c-cad-arc { fill: none; stroke: rgba(255,255,255,.55); stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--v)); }
+.c-cad-arc.m { stroke: rgba(255,255,255,.28); stroke-width: 1; }
+.c-cad-arc.i { stroke: rgba(255,255,255,.4); }
+.c-cad-borne { stroke: rgba(255,255,255,.4); stroke-width: 1.2; stroke-dasharray: 1; stroke-dashoffset: clamp(0, calc(1 - (var(--v) * 1.4 - var(--k) * .12)), 1); }
+.c-cad-grad line { stroke: rgba(255,255,255,.22); stroke-width: 1; transition: stroke .35s ease; }
+.c-cad-grad line.on { stroke: #fff; }
+.c-cad-point { fill: #fff; filter: drop-shadow(0 0 6px #9dbcff) drop-shadow(0 0 2px #fff); transition: opacity .3s; }
+/* les étiquettes posées sur le bord du cadran, inclinées comme lui */
+.c-cad-nom { position: absolute; z-index: 2; translate: -50% -50%; rotate: var(--a); padding: 5px 11px; border-radius: 999px; border: 1.3px solid rgba(255,255,255,.55); background: rgba(8,11,20,.55);
+  font: 600 9.5px var(--c-sans); letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; color: #e4e9f5;
+  opacity: clamp(0, calc(var(--v) * 2 - .4 - var(--k) * .15), 1); scale: calc(.7 + .3 * clamp(0, calc(var(--v) * 1.6 - var(--k) * .12), 1));
+  transition: background .4s var(--ressort, ease), border-color .4s, color .4s, box-shadow .5s; }
+.c-cad-nom.lu { border-color: rgba(157,188,255,.6); color: #c9d6f5; }
+.c-cad-nom.ici { background: #6f9bff; border-color: #6f9bff; color: #050812; box-shadow: 0 0 18px rgba(111,155,255,.55); }
+/* la loupe en haut à droite : elle s'étire en champ de recherche dans la boussole */
+.c-cad-rech { position: absolute; z-index: 3; right: 14px; top: 12px; height: 40px; width: calc(40px + var(--c) * (100cqw - 68px)); border-radius: 999px; display: flex; align-items: center; flex-direction: row-reverse;
+  border: 1.3px solid rgba(255,255,255, calc(var(--c) * .45)); background: rgba(8,11,20, calc(var(--c) * .85)); overflow: hidden; }
+.c-cad-loupe { flex: none; width: 38px; height: 38px; display: grid; place-items: center; color: #fff; }
+.c-cad-loupe svg { width: 22px; height: 22px; }
+.c-cad-rech input { flex: 1; min-width: 0; height: 100%; padding: 0 4px 0 16px; background: none; border: 0; outline: 0; color: #fff; font: 400 16px var(--c-sans); opacity: clamp(0, calc(var(--c) * 2 - 1), 1); }
+.c-cad-rech input::placeholder { color: #6d7380; }
+.c-cad:not(.cherche) .c-cad-rech input { pointer-events: none; }
+.c-cad-nb { flex: none; margin-right: 2px; padding: 3px 9px; border-radius: 999px; background: #6f9bff; color: #050812; font: 700 11px var(--c-sans); }
+.c-cad.cherche .c-cad-nom { opacity: calc(1 - var(--c) * .7); }
+/* la page laisse la place à la boussole */
+.c34 .c-page:has(.c-cad) { padding-bottom: 46vw; }
+@media (min-width: 480px) { .c34 .c-page:has(.c-cad) { padding-bottom: 230px; } }
+@media (prefers-reduced-motion: reduce) { .c-cad *, .c-cad { transition: none !important; } }

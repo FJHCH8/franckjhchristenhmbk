@@ -6,7 +6,7 @@
  * repères en petites capitales espacées (Inter), filets d'or, boutons fantômes. Teodor n'apparaît pas ici :
  * il est réservé à la maintenance, à la page 404 et aux pages d'erreur.
  */
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { Cormorant_Garamond, DM_Sans, Inter } from "next/font/google";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
@@ -233,9 +233,15 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         return;
       }
       if (window.location.pathname !== CHEMIN[v]) window.history.pushState(null, "", CHEMIN[v]);
-      setVue(v);
-      setRubrique(r);
-      window.scrollTo({ top: 0 });
+      const change = () => {
+        setVue(v);
+        setRubrique(r);
+        window.scrollTo({ top: 0 });
+      };
+      // passage d'une page à l'autre : l'ancienne s'enfonce et s'efface, la nouvelle monte (l'en-tête ne bouge pas)
+      const doc = document as Document & { startViewTransition?: (f: () => void) => unknown };
+      if (doc.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(() => flushSync(change));
+      else change();
       if (ancre) window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
     },
     [CHEMIN, vue, setMenu],
@@ -356,7 +362,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
     <div ref={racine} className={`c34 st-moderne ${geist.variable} ${geistMono.variable} ${sansModerne.variable}`}>
       <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : ""}`}>
         <button type="button" className="c-sh-nom" onClick={() => aller("accueil")} aria-label="Franck J.H. Christen">
-          <Logo className="c-sh-logo" />
+          <Logo className="c-sh-logo" anime key={vue} />
           <span className="x-marque">FJHC</span>
         </button>
         <Recherche ouvert={cherche} fermant={rechFerme} ouvrir={() => (setMenu(false), setCherche(true))} fermer={() => fermerRecherche()} index={index} choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))} />
@@ -911,6 +917,158 @@ function Ecoute({ e }: { e: (typeof ECOUTES)[number] }) {
   );
 }
 
+/* ============================== LA BOUSSOLE DE LECTURE ============================== */
+
+const CAD = { w: 390, h: 170, cx: 195, cy: 372, rOut: 300, rMid: 256, rIn: 212, a0: 228, a1: 312 };
+const CAD_NOMS = ["Début", "Important", "À retenir", "Fin"];
+const pt = (r: number, a: number) => {
+  const t = (a * Math.PI) / 180;
+  return [CAD.cx + r * Math.cos(t), CAD.cy + r * Math.sin(t)] as const;
+};
+const arc = (r: number, a: number, b: number) => {
+  const [x0, y0] = pt(r, a);
+  const [x1, y1] = pt(r, b);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+};
+const secteur = (a: number, b: number) => {
+  const [x0, y0] = pt(CAD.rIn, a);
+  const [x1, y1] = pt(CAD.rOut, a);
+  const [x2, y2] = pt(CAD.rOut, b);
+  const [x3, y3] = pt(CAD.rIn, b);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}A${CAD.rOut} ${CAD.rOut} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}L${x3.toFixed(2)} ${y3.toFixed(2)}A${CAD.rIn} ${CAD.rIn} 0 0 0 ${x0.toFixed(2)} ${y0.toFixed(2)}Z`;
+};
+
+/**
+ * La boussole : un cadran en bas de l'écran, sur fond flou. Plus la lecture avance, plus il se remplit.
+ * Le remplissage suit la lecture par un ressort (pas de saut), l'aiguille lumineuse court sur le bord.
+ */
+function Cadran({ vu, partie, pousse, q, setQ, nb, aller }: { vu: boolean; partie: number; pousse: React.MutableRefObject<((p: number) => void) | null>; q: string; setQ: (s: string) => void; nb: number; aller: (k: number) => void }) {
+  const t = useTraduire();
+  const plein = useRef<SVGPathElement>(null);
+  const point = useRef<SVGCircleElement>(null);
+  const graduations = useRef<SVGGElement>(null);
+  const boite = useRef<HTMLDivElement>(null);
+  const champ = useRef<HTMLInputElement>(null);
+  const [cherche, setCherche] = useState(false);
+  useRessort(boite, vu ? 1 : 0, "--v", { k: 170, z: 0.8 });
+  useRessort(boite, cherche ? 1 : 0, "--c", { k: 210, z: 0.78 });
+  const pas = CAD.a1 - CAD.a0;
+  const ticks = useMemo(() => Array.from({ length: 29 }, (_, i) => CAD.a0 + (pas * i) / 28), [pas]);
+  useEffect(() => {
+    const e = { x: 0, v: 0, cible: 0, raf: 0, t: 0 };
+    const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dessine = () => {
+      const a = CAD.a0 + pas * Math.min(1.02, Math.max(0, e.x));
+      plein.current?.setAttribute("d", e.x > 0.001 ? secteur(215, a) : "");
+      const [px, py] = pt(CAD.rOut, a);
+      point.current?.setAttribute("cx", px.toFixed(2));
+      point.current?.setAttribute("cy", py.toFixed(2));
+      point.current?.style.setProperty("opacity", e.x > 0.003 ? "1" : "0");
+      graduations.current?.querySelectorAll("line").forEach((l, i) => l.classList.toggle("on", ticks[i]! <= a));
+    };
+    const boucle = (tm: number) => {
+      const dt = Math.min(1 / 30, e.t ? (tm - e.t) / 1000 : 1 / 60);
+      e.t = tm;
+      const k = 90;
+      const c = 2 * Math.sqrt(k) * 0.92;
+      for (let i = 0; i < 4; i++) {
+        const acc = -k * (e.x - e.cible) - c * e.v;
+        e.v += (acc * dt) / 4;
+        e.x += (e.v * dt) / 4;
+      }
+      if (Math.abs(e.x - e.cible) < 0.0004 && Math.abs(e.v) < 0.001) {
+        e.x = e.cible;
+        e.raf = 0;
+        e.t = 0;
+        dessine();
+        return;
+      }
+      dessine();
+      e.raf = requestAnimationFrame(boucle);
+    };
+    pousse.current = (p) => {
+      e.cible = p;
+      if (calme) {
+        e.x = p;
+        dessine();
+        return;
+      }
+      if (!e.raf) {
+        e.t = 0;
+        e.raf = requestAnimationFrame(boucle);
+      }
+    };
+    dessine();
+    return () => {
+      cancelAnimationFrame(e.raf);
+      pousse.current = null;
+    };
+  }, [pousse, pas, ticks]);
+  const bornes = [1, 2, 3].map((k) => CAD.a0 + (pas * k) / 4);
+  return (
+    <div className={`c-cad${vu ? " vu" : ""}${cherche ? " cherche" : ""}`} ref={boite} aria-label={t("Progression de la lecture")}>
+      <svg className="c-cad-svg" viewBox={`0 0 ${CAD.w} ${CAD.h}`} preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="c-cad-bleu" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stopColor="#2f6bf0" />
+            <stop offset="1" stopColor="#8fb6ff" />
+          </linearGradient>
+        </defs>
+        <path ref={plein} className="c-cad-plein" />
+        <path className="c-cad-arc o" d={arc(CAD.rOut, 205, 335)} pathLength={1} />
+        <path className="c-cad-arc m" d={arc(CAD.rMid, 205, 335)} pathLength={1} />
+        <path className="c-cad-arc i" d={arc(CAD.rIn, 205, 335)} pathLength={1} />
+        {bornes.map((a, k) => {
+          const [x0, y0] = pt(CAD.rOut, a);
+          const [x1, y1] = pt(CAD.rIn - 90, a);
+          return <line key={a} className="c-cad-borne" x1={x0} y1={y0} x2={x1} y2={y1} pathLength={1} style={{ "--k": k } as CSSProperties} />;
+        })}
+        <g ref={graduations} className="c-cad-grad">
+          {ticks.map((a, i) => {
+            const [x0, y0] = pt(CAD.rOut - 2, a);
+            const [x1, y1] = pt(CAD.rOut - (i % 7 === 0 ? 12 : 7), a);
+            return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} />;
+          })}
+        </g>
+        <circle ref={point} className="c-cad-point" r="4.5" />
+      </svg>
+      {CAD_NOMS.map((nom, k) => {
+        const a = CAD.a0 + (pas * (k + 0.5)) / 4;
+        const [x, y] = pt(CAD.rOut + 21, a);
+        return (
+          <button
+            key={nom}
+            type="button"
+            className={`c-cad-nom${k === partie ? " ici" : ""}${k < partie ? " lu" : ""}`}
+            style={{ left: `${(x / CAD.w) * 100}%`, top: `${(y / CAD.w) * 100}cqw`, "--a": `${a + 90}deg`, "--k": k } as CSSProperties}
+            onClick={() => aller(k)}
+          >
+            {t(nom)}
+          </button>
+        );
+      })}
+      <div className="c-cad-rech">
+        <button
+          type="button"
+          className="c-cad-loupe"
+          aria-label={t(cherche ? "Fermer" : "Chercher dans la page")}
+          onClick={() => {
+            setCherche((c) => {
+              if (c) setQ("");
+              else window.setTimeout(() => champ.current?.focus(), 200);
+              return !c;
+            });
+          }}
+        >
+          <Icone nom={cherche ? "close" : "search"} />
+        </button>
+        <input ref={champ} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Chercher dans la page")} tabIndex={cherche ? 0 : -1} aria-hidden={!cherche} />
+        {cherche && q ? <span className="c-cad-nb">{nb}</span> : null}
+      </div>
+    </div>
+  );
+}
+
 /* ============================== QUI SUIS-JE ============================== */
 
 type Filtre = "tout" | "texte" | "medias" | "infos";
@@ -938,25 +1096,27 @@ function Qui() {
   const m = norm(q.trim());
   const visible = (l: string) => !m || norm(t(l)).includes(m) || norm(l).includes(m);
   const montre = (f: Filtre) => filtre === "tout" || filtre === f;
-  // suivi de lecture : chaque segment se remplit au fil de la lecture de sa partie
-  const prog = useRef<HTMLElement>(null);
+  // suivi de lecture : la boussole du bas se remplit au fil de la lecture (chaque partie = un quart du cadran)
+  const pousse = useRef<((p: number) => void) | null>(null);
+  const [vu, setVu] = useState(false);
   useEffect(() => {
     let raf = 0;
     const maj = () => {
       raf = 0;
       const ligne = window.innerHeight * 0.55;
       let cur = 0;
+      let somme = 0;
       refs.current.forEach((el, k) => {
-        const b = prog.current?.children[k] as HTMLElement | undefined;
-        if (!el) return b?.style.setProperty("--f", "0");
+        if (!el) return;
         const r = el.getBoundingClientRect();
-        const f = Math.min(1, Math.max(0, (ligne - r.top) / Math.max(1, r.height)));
-        b?.style.setProperty("--f", f.toFixed(3));
+        somme += Math.min(1, Math.max(0, (ligne - r.top) / Math.max(1, r.height)));
         if (r.top < ligne) cur = k;
       });
-      const fin = refs.current.filter(Boolean).length;
-      const tout = refs.current.every((el) => !el || el.getBoundingClientRect().bottom < ligne);
-      setPartie(tout ? fin : cur);
+      const n = PARTIES.length;
+      pousse.current?.(somme / n);
+      setPartie(cur);
+      const rap = document.getElementById("c-rapport")?.getBoundingClientRect();
+      setVu(!!rap && rap.top < window.innerHeight * 0.8 && rap.bottom > window.innerHeight * 0.3);
     };
     const f = () => void (raf ||= requestAnimationFrame(maj));
     maj();
@@ -987,27 +1147,6 @@ function Qui() {
             </button>
           ))}
         </div>
-        <label className="c-champ">
-          <Icone nom="search" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Chercher dans la page")} />
-          {q ? (
-            <button type="button" onClick={() => setQ("")} aria-label={t("Effacer")}>
-              <Icone nom="close" />
-            </button>
-          ) : (
-            <kbd>⌘K</kbd>
-          )}
-        </label>
-        {montre("texte") ? (
-          <nav className="c-prog" ref={prog} aria-label={t("Sommaire")}>
-            {PARTIES.map((pt, k) => (
-              <button key={pt.nom} type="button" aria-current={k === partie ? "step" : undefined} className={k < partie ? "on" : k === partie ? "cur" : ""} onClick={() => document.getElementById(`c-partie-${k}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-                <i>{k < partie ? <Icone nom="check" /> : `0${k + 1}`}</i>
-                <span>{t(pt.nom)}</span>
-              </button>
-            ))}
-          </nav>
-        ) : null}
       </div>
 
       <div className="c-pad">
@@ -1034,6 +1173,17 @@ function Qui() {
             })}
             {nb === 0 ? <p className="c-rien">{t("Aucune phrase ne correspond.")}</p> : null}
           </div>
+        ) : null}
+        {montre("texte") ? (
+          <Cadran
+            vu={vu}
+            partie={partie}
+            pousse={pousse}
+            q={q}
+            setQ={setQ}
+            nb={nb}
+            aller={(k) => document.getElementById(`c-partie-${k}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          />
         ) : null}
 
         {montre("infos") && (!m || norm(t("Information Instagram")).includes(m)) ? (
