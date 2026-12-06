@@ -544,7 +544,7 @@ export function Parametres() {
       setFermant(false);
       setOuvertFenetre(false);
       setChoix(null);
-    }, 320);
+    }, 460);
   };
   // une seule chose ouverte à la fois : si un menu, un audio ou une vidéo s'ouvre, la fenêtre se ferme
   useSeul("parametres", ouvertFenetre && !fermant, fermer);

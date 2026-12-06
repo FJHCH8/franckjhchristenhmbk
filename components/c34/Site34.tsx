@@ -195,7 +195,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       const suivant = typeof v === "function" ? v(m) : v;
       if (m && !suivant) {
         setMenuFerme(true);
-        window.setTimeout(() => setMenuFerme(false), 260);
+        window.setTimeout(() => setMenuFerme(false), 460);
       }
       return suivant;
     });
@@ -206,7 +206,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       setCherche(false);
       setRechFerme(false);
       ensuite?.();
-    }, 230);
+    }, 780);
   }, []);
 
   const [rubrique, setRubrique] = useState<RubriquePlus | null>(null);
@@ -380,6 +380,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         </span>
         <button type="button" className={`c-sh-ic c-burger${menu ? " ouvert" : ""}`} aria-label={t("Menu")} aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
           <Icone nom="menu" ph="plus" className="c-burger-plus" />
+          <Icone nom="close" className="c-burger-x" />
         </button>
       </header>
 
@@ -544,8 +545,10 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
       pose();
       st.raf = st.t !== cible ? requestAnimationFrame(pas) : 0;
     };
-    st.raf = requestAnimationFrame(pas);
-    return () => cancelAnimationFrame(st.raf);
+    // à la fermeture, les résultats remontent d'abord dans la barre ; la barre ne redevient loupe qu'après
+    const attente = !cible && fermant ? 220 : 0;
+    const id = window.setTimeout(() => (st.raf = requestAnimationFrame(pas)), attente);
+    return () => (window.clearTimeout(id), cancelAnimationFrame(st.raf));
   }, [ouvert, fermant, dessine, boite]);
   useEffect(() => {
     mesure();
