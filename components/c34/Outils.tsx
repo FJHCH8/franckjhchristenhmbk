@@ -2,11 +2,11 @@
 
 /**
  * La page Outils. Pour l'instant : la grue en 8 bits dans son écran cathodique, « Bientôt disponible »,
- * et le panneau d'avertissement FJHC en dessous. La version de /test (base = "/test") est celle qu'on personnalisera
+ * et le panneau d'avertissement FJHC à côté du titre de la page. La version de /test (base = "/test") est celle qu'on personnalisera
  * en premier ; elle montre la même chose tant qu'elle n'a pas son contenu.
  */
 import { EcranGrue } from "@/components/Grue";
-import { EcranDanger } from "@/components/PanneauDanger";
+import { PanneauDanger } from "@/components/PanneauDanger";
 import { useTraduire } from "@/components/Locale";
 import "./outils.css";
 
@@ -20,6 +20,8 @@ export function Outils({ base }: { base: string }) {
         <p className="c-ou-sur">
           <b>05</b>
           <span>{t("Outils")}</span>
+          {/* le panneau d'avertissement FJHC, à côté du titre */}
+          <PanneauDanger className="c-ou-signe" />
         </p>
         <h1>{t("Bientôt disponible")}</h1>
         <p className="c-ou-p">{t("Des outils pour faire, apprendre et comprendre arrivent ici.")}</p>
@@ -29,8 +31,6 @@ export function Outils({ base }: { base: string }) {
           ))}
         </p>
       </div>
-      {/* le panneau d'avertissement FJHC, sous « Bientôt disponible » */}
-      <EcranDanger className="c-ou-panneau" />
     </section>
   );
 }
