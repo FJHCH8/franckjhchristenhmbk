@@ -230,4 +230,11 @@ export const LB: string[] = [
   "Versich",
   "Récidive",
   "Verkleedte Retour",
+  "Gespaart IP-Adress",
+  "Verdächtegt Verhalen",
+  "Ze vill Duebelklicken",
+  "Definitiv",
+  "Bis den",
+  "Keen",
+  "D'Enn vun der Spär ofwaarden",
 ];

@@ -230,4 +230,11 @@ export const NO: string[] = [
   "Forsøk",
   "Gjentakelse",
   "Forkledd retur",
+  "Utestengt IP-adresse",
+  "Mistenkelig oppførsel",
+  "For mange dobbeltklikk",
+  "Permanent",
+  "Til og med",
+  "Ingen",
+  "Vent til utestengingen er over",
 ];

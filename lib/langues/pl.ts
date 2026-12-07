@@ -230,4 +230,11 @@ export const PL: string[] = [
   "Próby",
   "Recydywa",
   "Powrót w przebraniu",
+  "Zablokowany adres IP",
+  "Podejrzane zachowanie",
+  "Za dużo podwójnych kliknięć",
+  "Na stałe",
+  "Do",
+  "Brak",
+  "Poczekać na koniec blokady",
 ];

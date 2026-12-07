@@ -230,4 +230,11 @@ export const DA: string[] = [
   "Forsøg",
   "Gentagelse",
   "Forklædt tilbagevenden",
+  "Spærret IP-adresse",
+  "Mistænkelig adfærd",
+  "For mange dobbeltklik",
+  "Permanent",
+  "Indtil",
+  "Ingen",
+  "Vent til udelukkelsen er slut",
 ];

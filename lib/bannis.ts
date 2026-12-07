@@ -13,6 +13,22 @@ import path from "node:path";
 import { get, put } from "@vercel/blob";
 
 export const COOKIE_BAN = "fjhc-ban";
+/** La cause du ban et, pour un ban à durée, sa fin : « android », « ip », « suspect.1796… », « clics.1796… ». */
+export const COOKIE_CAUSE = "fjhc-ban-cause";
+
+/**
+ * Les causes de ban, et combien de temps chacune dure (null : tant que la cause est là, ou définitif).
+ *  — android : le téléphone est un Android (proxy.ts) ;
+ *  — ip      : l'adresse IP est dans la liste BAN_IPS (variable d'environnement sur Vercel, séparée par des virgules) ;
+ *  — suspect : trop d'actions interdites coup sur coup (clic droit, copie, enregistrer, code source, outils de développement…) ;
+ *  — clics   : trop de double-clics (ou double-tapes) coup sur coup.
+ * Les deux dernières sont repérées dans le navigateur (components/Bannissement.tsx) et posées par /api/bannis/signaler.
+ */
+export const CAUSES = { android: null, ip: null, suspect: 24 * 3600 * 1000, clics: 3600 * 1000 } as const;
+export type Cause = keyof typeof CAUSES;
+export const estCause = (c: unknown): c is Cause => typeof c === "string" && c in CAUSES;
+/** Les causes que le navigateur peut signaler lui-même. */
+export const CAUSES_SIGNALEES: Cause[] = ["suspect", "clics"];
 export const COOKIE_TENTATIVES = "fjhc-ban-n";
 export const CLE_BAN = "fjhc-ban";
 
@@ -31,7 +47,7 @@ export function nouveauNumero() {
   return `FJ-${l}-${(o[4]! % 99) + 1}`;
 }
 
-export type Dossier = { premier: number; dernier: number; tentatives: number; deguise: boolean };
+export type Dossier = { premier: number; dernier: number; tentatives: number; deguise: boolean; cause?: Cause };
 type Registre = Record<string, Dossier>;
 
 /** Le registre ne grossit pas sans fin. */
@@ -64,8 +80,8 @@ async function ecrire(r: Registre) {
 
 let file: Promise<unknown> = Promise.resolve();
 
-/** Note une visite d'un banni et rend son dossier à jour. */
-export function noterVisite(numero: string, deguise: boolean): Promise<Dossier | null> {
+/** Note une visite (compter = false : on ouvre seulement le dossier, la visite de la page de ban suivra). */
+export function noterVisite(numero: string, deguise: boolean, cause: Cause = "android", compter = true): Promise<Dossier | null> {
   const tache = file.then(async () => {
     const r = await lire();
     const maintenant = Date.now();
@@ -74,9 +90,10 @@ export function noterVisite(numero: string, deguise: boolean): Promise<Dossier |
       if (Object.keys(r).length >= MAX) return null;
       d = r[numero] = { premier: maintenant, dernier: maintenant, tentatives: 0, deguise: false };
     }
-    d.tentatives += 1;
+    if (compter) d.tentatives += 1;
     d.dernier = maintenant;
     d.deguise = d.deguise || deguise;
+    d.cause = cause;
     await ecrire(r);
     return d;
   });

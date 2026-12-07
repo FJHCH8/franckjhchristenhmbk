@@ -230,4 +230,11 @@ export const GA: string[] = [
   "Iarrachtaí",
   "Athchiontú",
   "Filleadh faoi cheilt",
+  "Seoladh IP coiscthe",
+  "Iompar amhrasach",
+  "An iomarca cliceáil dhúbailte",
+  "Buan",
+  "Go dtí",
+  "Dada",
+  "Fan go gcríochnóidh an cosc",
 ];

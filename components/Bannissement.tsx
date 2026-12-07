@@ -1,26 +1,116 @@
 "use client";
 
 /**
- * Le garde du bannissement, sur toutes les pages : un visiteur déjà banni qui a effacé ses cookies (mais pas le
- * stockage du navigateur) retrouve son numéro de dossier, et le site le renvoie sur la page de ban.
+ * Le garde du bannissement, sur toutes les pages.
+ *  1. Un visiteur déjà banni qui a effacé ses cookies (mais pas le stockage du navigateur) retrouve son n° de
+ *     dossier et sa cause, et le site le renvoie sur la page de ban (tant que le ban n'est pas fini).
+ *  2. Il repère les comportements à bannir et les signale au site (/api/bannis/signaler) :
+ *     — « suspect » : SUSPECT_MAX actions interdites en moins d'une minute (clic droit, copie, glisser une image,
+ *       enregistrer, imprimer, code source, outils de développement…) ;
+ *     — « clics » : CLICS_MAX double-clics (ou double-tapes) en moins de 30 secondes.
+ *  L'espace d'édition n'est pas surveillé.
  */
 import { useEffect } from "react";
 
 const CLE = "fjhc-ban";
 const FORMAT = /^FJ-[A-HJ-NP-Z]{4}-[1-9][0-9]{0,2}$/;
+const SUSPECT_MAX = 12;
+const SUSPECT_FENETRE = 60_000;
+const CLICS_MAX = 15;
+const CLICS_FENETRE = 30_000;
+
+type Garde = { n: string; c: string; f: number };
+const unAn = 400 * 24 * 3600;
+
+function lire(): Garde | null {
+  try {
+    const v = localStorage.getItem(CLE);
+    if (!v) return null;
+    // ancien format : le numéro seul (ban Android)
+    if (FORMAT.test(v)) return { n: v, c: "android", f: 0 };
+    const g = JSON.parse(v) as Garde;
+    return FORMAT.test(g.n) ? g : null;
+  } catch {
+    return null;
+  }
+}
+
+function poser(nom: string, valeur: string, fin: number) {
+  const age = fin ? Math.max(0, Math.round((fin - Date.now()) / 1000)) : unAn;
+  document.cookie = `${nom}=${valeur}; path=/; max-age=${age}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
+}
 
 export function Bannissement() {
   useEffect(() => {
-    let numero: string | null = null;
-    try {
-      numero = localStorage.getItem(CLE);
-    } catch {
-      return;
+    // 1. le ban gardé dans le navigateur
+    const g = lire();
+    if (g) {
+      if (g.f && Date.now() > g.f) {
+        try {
+          localStorage.removeItem(CLE);
+        } catch {}
+      } else if (!document.cookie.split("; ").some((c) => c === `${CLE}=${g.n}`)) {
+        poser(CLE, g.n, g.f);
+        poser("fjhc-ban-cause", g.f ? `${g.c}.${g.f}` : g.c, g.f);
+        location.replace("/banni");
+        return;
+      }
     }
-    if (!numero || !FORMAT.test(numero)) return;
-    if (document.cookie.split("; ").some((c) => c === `${CLE}=${numero}`)) return;
-    document.cookie = `${CLE}=${numero}; path=/; max-age=${400 * 24 * 3600}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
-    location.replace("/banni");
+    if (location.pathname.startsWith("/edition") || location.pathname.startsWith("/banni")) return;
+    // 2. les comportements à bannir
+    let parti = false;
+    const signaler = (cause: "suspect" | "clics") => {
+      if (parti) return;
+      parti = true;
+      fetch("/api/bannis/signaler", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ cause }) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { numero?: string; fin?: number } | null) => {
+          if (d?.numero) {
+            try {
+              localStorage.setItem(CLE, JSON.stringify({ n: d.numero, c: cause, f: d.fin ?? 0 }));
+            } catch {}
+          }
+          location.replace("/banni");
+        })
+        .catch(() => (parti = false));
+    };
+    const compteur = (max: number, fenetre: number, cause: "suspect" | "clics") => {
+      const fois: number[] = [];
+      return () => {
+        const n = Date.now();
+        fois.push(n);
+        while (fois.length && n - fois[0]! > fenetre) fois.shift();
+        if (fois.length >= max) signaler(cause);
+      };
+    };
+    const suspect = compteur(SUSPECT_MAX, SUSPECT_FENETRE, "suspect");
+    const clic = compteur(CLICS_MAX, CLICS_FENETRE, "clics");
+    const champ = (t: EventTarget | null) => t instanceof HTMLElement && !!t.closest("input, textarea, select, [contenteditable]");
+    const interdit = (e: Event) => {
+      if (!champ(e.target)) suspect();
+    };
+    const touches = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      const cmd = e.ctrlKey || e.metaKey;
+      if (e.key === "F12" || (cmd && e.shiftKey && ["i", "j", "c"].includes(k)) || (cmd && e.altKey && ["i", "j", "c", "u"].includes(k)) || (cmd && ["s", "u", "p"].includes(k))) suspect();
+    };
+    let derniere = 0;
+    const tape = (e: TouchEvent) => {
+      const n = Date.now();
+      if (n - derniere < 320 && !champ(e.target)) clic();
+      derniere = n;
+    };
+    const evts = ["contextmenu", "copy", "cut", "dragstart"] as const;
+    evts.forEach((n) => document.addEventListener(n, interdit));
+    document.addEventListener("keydown", touches);
+    document.addEventListener("dblclick", clic);
+    document.addEventListener("touchend", tape, { passive: true });
+    return () => {
+      evts.forEach((n) => document.removeEventListener(n, interdit));
+      document.removeEventListener("keydown", touches);
+      document.removeEventListener("dblclick", clic);
+      document.removeEventListener("touchend", tape);
+    };
   }, []);
   return null;
 }

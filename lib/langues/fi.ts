@@ -230,4 +230,11 @@ export const FI: string[] = [
   "Yritykset",
   "Uusinta",
   "Naamioitu paluu",
+  "Estetty IP-osoite",
+  "Epäilyttävä toiminta",
+  "Liikaa kaksoisnapsautuksia",
+  "Pysyvä",
+  "Asti",
+  "Ei mitään",
+  "Odota eston päättymistä",
 ];

@@ -611,6 +611,13 @@ const LIGNES: [string, string, string, string][] = [
   ["tentatives", "Versuche", "Försök", "Klaskoù"],
   ["récidive", "Rückfall", "Återfall", "Adkouezh"],
   ["retour déguisé", "Getarnte Rückkehr", "Förklädd återkomst", "Distro dindan diguz"],
+  ["adresse ip bannie", "Gesperrte IP-Adresse", "Spärrad IP-adress", "Chomlec'h IP forbannet"],
+  ["comportement suspect", "Verdächtiges Verhalten", "Misstänkt beteende", "Emzalc'h amheus"],
+  ["trop de double-clics", "Zu viele Doppelklicks", "För många dubbelklick", "Re a glikoù doubl"],
+  ["définitive", "Endgültig", "Permanent", "Da viken"],
+  ["jusqu’au", "Bis zum", "Till och med", "Betek"],
+  ["aucun", "Keiner", "Inget", "Hini ebet"],
+  ["attendre la fin du bannissement", "Das Ende der Sperre abwarten", "Vänta tills avstängningen är slut", "Gortoz fin ar forbannerezh"],
 ];
 
 

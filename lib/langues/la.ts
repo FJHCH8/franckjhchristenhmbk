@@ -230,4 +230,11 @@ export const LA: string[] = [
   "Conatus",
   "Iteratio",
   "Reditus fucatus",
+  "Inscriptio IP interdicta",
+  "Mores suspecti",
+  "Nimis multi ictus bini",
+  "Perpetua",
+  "Usque ad",
+  "Nullum",
+  "Finem exclusionis exspectare",
 ];

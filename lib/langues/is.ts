@@ -230,4 +230,11 @@ export const IS: string[] = [
   "Tilraunir",
   "Ítrekun",
   "Dulbúin endurkoma",
+  "Bannað IP-tölu",
+  "Grunsamleg hegðun",
+  "Of mörg tvísmelli",
+  "Varanlegt",
+  "Til",
+  "Ekkert",
+  "Bíða eftir að banninu ljúki",
 ];

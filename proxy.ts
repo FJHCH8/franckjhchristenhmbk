@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { enMaintenance } from "@/lib/maintenance";
-import { COOKIE_BAN, FORMAT_NUMERO, nouveauNumero } from "@/lib/bannis";
+import { COOKIE_BAN, COOKIE_CAUSE, FORMAT_NUMERO, nouveauNumero } from "@/lib/bannis";
 
 /** Les pages fermées pendant la maintenance (elles renvoient vers l'accueil, où est Teodor). */
 const FERMEES = ["/projets", "/qui-suis-je", "/etoiles", "/bienvenue", "/edition", "/outils"];
@@ -30,6 +30,18 @@ const FIN_ESSAI = Date.parse("2026-12-08T15:00:00Z");
 const DUREE_ESSAI = 3 * 60 * 1000;
 const COOKIE_ESSAI = "fjhc-ban-essai";
 
+/** L'adresse IP du visiteur (Vercel la donne en premier dans x-forwarded-for). */
+function adresse(request: NextRequest) {
+  return (request.headers.get("x-forwarded-for") ?? "").split(",")[0]!.trim() || request.headers.get("x-real-ip") || "";
+}
+
+/** Les adresses IP bannies : variable d'environnement BAN_IPS sur Vercel, séparées par des virgules. */
+function ipBannie(request: NextRequest) {
+  const liste = (process.env.BAN_IPS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const ip = adresse(request);
+  return !!ip && liste.includes(ip);
+}
+
 export function proxy(request: NextRequest) {
   const chemin = request.nextUrl.pathname;
   // un banni le reste : même s'il revient déguisé (mode ordinateur, autre navigateur), son numéro de dossier le suit
@@ -45,14 +57,22 @@ export function proxy(request: NextRequest) {
       const finEssai = fin || maintenant + DUREE_ESSAI;
       // le n° de dossier de l'essai disparaît avec l'essai ; la fin de l'essai, elle, est gardée (un seul essai par iPhone)
       res.cookies.set(COOKIE_BAN, deja ? dossier : nouveauNumero(), { path: "/", expires: new Date(finEssai), sameSite: "lax", secure });
+      res.cookies.set(COOKIE_CAUSE, "android", { path: "/", expires: new Date(finEssai), sameSite: "lax", secure });
       if (!fin) res.cookies.set(COOKIE_ESSAI, String(finEssai), { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax", secure });
       return res;
     }
   }
-  if (android(request) || (deja && !iphone)) {
+  // les causes qui durent tant qu'elles sont là : l'adresse IP, l'Android (le cookie est rafraîchi à chaque visite)
+  const cause = ipBannie(request) ? "ip" : android(request) ? "android" : null;
+  if (cause || deja) {
     const res = chemin === "/banni" ? NextResponse.next() : NextResponse.rewrite(new URL("/banni", request.url));
-    // le cookie est lu par la page (numéro affiché sur la fiche), il n'est donc pas httpOnly ; 400 jours (le plus long permis)
-    res.cookies.set(COOKIE_BAN, deja ? dossier : nouveauNumero(), { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax", secure: request.nextUrl.protocol === "https:" });
+    if (cause) {
+      // les cookies sont lus par la page (numéro et cause sur la fiche), ils ne sont donc pas httpOnly ; 400 jours (le plus long permis)
+      const options = { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax" as const, secure: request.nextUrl.protocol === "https:" };
+      res.cookies.set(COOKIE_BAN, deja ? dossier : nouveauNumero(), options);
+      res.cookies.set(COOKIE_CAUSE, cause, options);
+    }
+    // un ban à durée (comportement suspect, double-clics) garde ses cookies tels quels : ils s'effacent à la fin du ban
     return res;
   }
   if (chemin === "/banni" || chemin.startsWith("/banni/")) return NextResponse.redirect(new URL("/", request.url), 307);

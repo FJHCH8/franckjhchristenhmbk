@@ -230,4 +230,11 @@ export const EN: string[] = [
   "Attempts",
   "Repeat offence",
   "Disguised return",
+  "Banned IP address",
+  "Suspicious behaviour",
+  "Too many double-clicks",
+  "Permanent",
+  "Until",
+  "None",
+  "Wait for the ban to end",
 ];
