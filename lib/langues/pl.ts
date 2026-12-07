@@ -210,4 +210,6 @@ export const PL: string[] = [
   "Kto wydaje tę stronę, kto ją hostuje i co robi z twoimi danymi.",
   // vérification des traductions (décembre 2026)
   "Gouloù-deiz · system strony i jego aktualizacje.",
+  // la nouvelle 404 (décembre 2026)
+  "Co właściwie próbujesz tu zrobić?",
 ];

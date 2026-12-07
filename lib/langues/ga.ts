@@ -210,4 +210,6 @@ export const GA: string[] = [
   "Cé a fhoilsíonn an suíomh seo, cé a óstálann é, agus cad a dhéanann sé le do shonraí.",
   // vérification des traductions (décembre 2026)
   "Gouloù-deiz · córas an tsuímh agus a nuashonruithe.",
+  // la nouvelle 404 (décembre 2026)
+  "Cad atá tú ag iarraidh a dhéanamh ansin?",
 ];

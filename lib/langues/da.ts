@@ -210,4 +210,6 @@ export const DA: string[] = [
   "Hvem der udgiver siden, hvem der hoster den, og hvad den gør med dine data.",
   // vérification des traductions (décembre 2026)
   "Gouloù-deiz · sidens system og dets opdateringer.",
+  // la nouvelle 404 (décembre 2026)
+  "Hvad prøver du egentlig at gøre der?",
 ];

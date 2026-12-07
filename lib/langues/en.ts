@@ -210,4 +210,6 @@ export const EN: string[] = [
   "Who publishes this site, who hosts it, and what it does with your data.",
   // vérification des traductions (décembre 2026)
   "Gouloù-deiz · the site’s system and its updates.",
+  // la nouvelle 404 (décembre 2026)
+  "What exactly are you trying to do here?",
 ];

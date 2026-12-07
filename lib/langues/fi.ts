@@ -210,4 +210,6 @@ export const FI: string[] = [
   "Kuka julkaisee sivuston, kuka sitä ylläpitää ja mitä se tekee tiedoillesi.",
   // vérification des traductions (décembre 2026)
   "Gouloù-deiz · sivuston järjestelmä ja sen päivitykset.",
+  // la nouvelle 404 (décembre 2026)
+  "Mitä oikein yrität tehdä?",
 ];

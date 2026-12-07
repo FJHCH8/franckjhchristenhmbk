@@ -210,4 +210,6 @@ export const RU: string[] = [
   "Кто издаёт этот сайт, кто его размещает и что он делает с твоими данными.",
   // vérification des traductions (décembre 2026)
   "Gouloù-deiz · система сайта и её обновления.",
+  // la nouvelle 404 (décembre 2026)
+  "Что вы там пытаетесь сделать?",
 ];

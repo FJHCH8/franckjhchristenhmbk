@@ -210,4 +210,6 @@ export const LB: string[] = [
   "Wien dëse Site erausgëtt, wien en host, a wat e mat dengen Donnéeë mécht.",
   // vérification des traductions (décembre 2026)
   "Gouloù-deiz · de System vum Site a seng Updates.",
+  // la nouvelle 404 (décembre 2026)
+  "Wat probéiert Dir do eigentlech?",
 ];

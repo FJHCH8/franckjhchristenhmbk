@@ -210,4 +210,6 @@ export const LA: string[] = [
   "Quis hunc situm edat, quis hospitetur, et quid de datis tuis faciat.",
   // vérification des traductions (décembre 2026)
   "Gouloù-deiz · systema situs et eius renovationes.",
+  // la nouvelle 404 (décembre 2026)
+  "Quid hic facere conaris?",
 ];

@@ -591,6 +591,8 @@ const LIGNES: [string, string, string, string][] = [
   ["Qui édite ce site, qui l’héberge, et ce qu’il fait de tes données.", "Wer diese Seite herausgibt, wer sie hostet und was sie mit deinen Daten macht.", "Vem som ger ut sajten, vem som är värd för den och vad den gör med dina uppgifter.", "Piv a embann al lec’hienn, piv he herberc’h, ha petra a ra gant da roadennoù."],
   // vérification des traductions (décembre 2026) : Paramètres, recherche, Qui suis-je, le fil
   ["Gouloù-deiz · le système du site et ses mises à jour.", "Gouloù-deiz · das System der Seite und seine Updates.", "Gouloù-deiz · webbplatsens system och dess uppdateringar.", "Gouloù-deiz · reizhiad al lec’hienn hag he hizivadurioù."],
+  // la nouvelle 404 (décembre 2026)
+  ["vous essayez de faire quoi là ?", "Was versuchen Sie da eigentlich?", "Vad försöker du göra där?", "Petra emaoc’h o klask ober aze ?"],
 ];
 
 

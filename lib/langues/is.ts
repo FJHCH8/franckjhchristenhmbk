@@ -210,4 +210,6 @@ export const IS: string[] = [
   "Hver gefur síðuna út, hver hýsir hana og hvað hún gerir við gögnin þín.",
   // vérification des traductions (décembre 2026)
   "Gouloù-deiz · kerfi síðunnar og uppfærslur þess.",
+  // la nouvelle 404 (décembre 2026)
+  "Hvað ertu eiginlega að reyna að gera?",
 ];

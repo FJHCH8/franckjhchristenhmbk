@@ -210,4 +210,6 @@ export const NO: string[] = [
   "Hvem som utgir nettstedet, hvem som drifter det, og hva det gjør med dataene dine.",
   // vérification des traductions (décembre 2026)
   "Gouloù-deiz · nettstedets system og oppdateringene.",
+  // la nouvelle 404 (décembre 2026)
+  "Hva prøver du egentlig å gjøre der?",
 ];
