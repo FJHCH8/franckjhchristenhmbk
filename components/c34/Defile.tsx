@@ -14,7 +14,7 @@
  * leurs noms s'affichent, l'étiquette dit dans quelle partie on est, et le curseur s'aimante sur les repères.
  * En arrivant tout en haut ou tout en bas, le curseur s'allume un instant.
  */
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 
 type Lenis = { scrollTo: (y: number, o?: { immediate?: boolean }) => void };
 type Repere = { f: number; nom: string };
@@ -29,7 +29,11 @@ const nomDe = (e: Element) => {
   return t.length > 24 ? `${t.slice(0, 23)}…` : t;
 };
 
-export function Defile({ cle }: { cle: unknown }) {
+/**
+ * zone : une boîte qui défile toute seule (un dossier ouvert). Sans zone, c'est la page entière.
+ * Dans une zone, la barre est la même, posée par-dessus, et ses repères sont les titres de la zone.
+ */
+export function Defile({ cle, zone }: { cle: unknown; zone?: RefObject<HTMLElement | null> }) {
   const rail = useRef<HTMLDivElement>(null);
   const etiquette = useRef<HTMLElement>(null);
   const partie = useRef<HTMLElement>(null);
@@ -47,9 +51,11 @@ export function Defile({ cle }: { cle: unknown }) {
     let raf = 0;
     let bord = 0;
     const m = { vu: -1, v: 0, avant: 0, g1: 0, g2: 0, g3: 0, ici: -2, auBord: false };
+    const z = zone?.current ?? null;
     const cible = () => {
-      const course = document.documentElement.scrollHeight - window.innerHeight;
-      return course > 0 ? Math.min(1, Math.max(0, window.scrollY / course)) : 0;
+      const course = z ? z.scrollHeight - z.clientHeight : document.documentElement.scrollHeight - window.innerHeight;
+      const y = z ? z.scrollTop : window.scrollY;
+      return course > 0 ? Math.min(1, Math.max(0, y / course)) : 0;
     };
     const boucle = () => {
       raf = 0;
@@ -101,8 +107,8 @@ export function Defile({ cle }: { cle: unknown }) {
       pousser();
     };
     const mesurer = () => {
-      const H = document.documentElement.scrollHeight;
-      const h = window.innerHeight;
+      const H = z ? z.scrollHeight : document.documentElement.scrollHeight;
+      const h = z ? z.clientHeight : window.innerHeight;
       const t = Math.min(1, Math.max(0.08, h / H));
       const utile = H - h > h * 0.1;
       setEtat((e) => (Math.abs(e.t - t) < 1e-3 && e.utile === utile ? e : { t, utile }));
@@ -110,11 +116,12 @@ export function Defile({ cle }: { cle: unknown }) {
       const course = H - h;
       const l: Repere[] = [];
       if (course > 0)
-        document.querySelectorAll(".c-main :is(h1, h2, h3)").forEach((e) => {
-          if (e.closest(".c-dos, [hidden]") || !e.getClientRects().length) return;
+        (z ? z.querySelectorAll(":is(h1, h2, h3)") : document.querySelectorAll(".c-main :is(h1, h2, h3)")).forEach((e) => {
+          if ((!z && e.closest(".c-dos")) || e.closest("[hidden]") || !e.getClientRects().length) return;
           const nom = nomDe(e);
           if (!nom) return;
-          const f = Math.min(1, Math.max(0, (e.getBoundingClientRect().top + window.scrollY - h * 0.2) / course));
+          const haut = z ? e.getBoundingClientRect().top - z.getBoundingClientRect().top + z.scrollTop : e.getBoundingClientRect().top + window.scrollY;
+          const f = Math.min(1, Math.max(0, (haut - h * 0.2) / course));
           if (l.length && f - l[l.length - 1]!.f < 0.02) return;
           l.push({ f, nom });
         });
@@ -134,18 +141,22 @@ export function Defile({ cle }: { cle: unknown }) {
     };
     mesurer();
     const ro = new ResizeObserver(mesurer);
-    ro.observe(document.body);
-    window.addEventListener("scroll", defile, { passive: true });
+    if (z) {
+      ro.observe(z);
+      Array.from(z.children).forEach((c) => ro.observe(c));
+    } else ro.observe(document.body);
+    const source: HTMLElement | Window = z ?? window;
+    source.addEventListener("scroll", defile, { passive: true });
     window.addEventListener("resize", mesurer);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.clearTimeout(repos.current);
       window.clearTimeout(bord);
-      window.removeEventListener("scroll", defile);
+      source.removeEventListener("scroll", defile);
       window.removeEventListener("resize", mesurer);
     };
-  }, [cle]);
+  }, [cle, zone]);
 
   // le rail vient d'apparaître (ou ses repères ont changé) : on lui donne tout de suite sa position
   useEffect(() => {
@@ -156,7 +167,8 @@ export function Defile({ cle }: { cle: unknown }) {
   const aller = (y: number) => {
     const r = rail.current?.getBoundingClientRect();
     if (!r) return;
-    const course = document.documentElement.scrollHeight - window.innerHeight;
+    const z = zone?.current ?? null;
+    const course = z ? z.scrollHeight - z.clientHeight : document.documentElement.scrollHeight - window.innerHeight;
     const libre = r.height * (1 - etat.t);
     let p = libre > 0 ? Math.min(1, Math.max(0, (y - r.top - (r.height * etat.t) / 2) / libre)) : 0;
     const k = reps.current.findIndex((x) => Math.abs(x.f - p) < AIMANT);
@@ -164,6 +176,10 @@ export function Defile({ cle }: { cle: unknown }) {
     if (k !== colle) {
       setColle(k);
       if (k >= 0) navigator.vibrate?.(8);
+    }
+    if (z) {
+      z.scrollTo({ top: p * course, behavior: "instant" as ScrollBehavior });
+      return;
     }
     const lenis = (window as Window & { __lenis?: Lenis }).__lenis;
     if (lenis) lenis.scrollTo(p * course, { immediate: true });
@@ -174,11 +190,12 @@ export function Defile({ cle }: { cle: unknown }) {
     setColle(-1);
   };
 
+  const z0 = Boolean(zone);
   if (!etat.utile) return null;
   return (
     <div
       ref={rail}
-      className={`c-defile dm${actif || tient ? " on" : ""}${tient ? " tient" : ""}`}
+      className={`c-defile dm${z0 ? " dans" : ""}${actif || tient ? " on" : ""}${tient ? " tient" : ""}`}
       style={{ "--t": etat.t } as CSSProperties}
       aria-hidden="true"
       onPointerDown={(e) => {

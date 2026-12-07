@@ -2005,7 +2005,8 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
   }, [cible, part]);
   if (!cible) return null;
   return createPortal(
-    <div ref={el} data-seq="" className={`c-dos c-pt-${r}${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={tr(r === "citations" ? "Citations" : r === "projets" ? "Projets" : "Événements")} data-lenis-prevent="">
+    <>
+      <div ref={el} data-seq="" className={`c-dos c-pt-${r}${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={tr(r === "citations" ? "Citations" : r === "projets" ? "Projets" : "Événements")} data-lenis-prevent="">
       <div className="c-dos-barre">
         <button type="button" className="c-dos-retour" onClick={sortir}>
           <Icone nom="expand_more" />
@@ -2015,7 +2016,10 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
       <div className="c-dos-corps">
         {pret ? <Interieur t={t} rubrique={r} citations={citations} projets={projets} /> : null}
       </div>
-    </div>,
+      </div>
+      {/* la barre de défilement du site, la même que pour la page, pour le dossier */}
+      {pret && !part ? <Defile cle={r} zone={el} /> : null}
+    </>,
     cible,
   );
 }

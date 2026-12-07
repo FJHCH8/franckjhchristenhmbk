@@ -2226,3 +2226,13 @@ html.c34-actif .c34 .c-pt.glisse-droite { --gx: 102%; --gy: 0; }
 @keyframes pt-glisse { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--gx), var(--gy), 0); } }
 /* le dossier s'ouvre sur du noir : son image de fond n'arrive qu'ensuite, en fondu */
 @keyframes c-dos-fond { from { transform: scale(1.06); opacity: 0; } to { transform: scale(1); } }
+.c-defile.dans { z-index: 47; }
+
+/* Le « + » du menu : un seul geste continu. Le + pivote de 135° et devient la croix (un + tourné est une croix),
+   puis revient. Plus de fondu croisé avec une seconde icône (il laissait le bouton vide un instant). */
+html.c34-actif .c34 .c-burger .c-burger-x { display: none !important; }
+html.c34-actif .c34 .c-burger .c-burger-plus { opacity: 1 !important; scale: 1; transition: rotate .5s cubic-bezier(.32, .72, 0, 1), scale .18s ease !important; }
+html.c34-actif .c34 .c-burger:not(.ouvert) .c-burger-plus, html.c34-actif .c34 .c-burger:not(.ouvert):hover .c-burger-plus { rotate: 0deg; }
+html.c34-actif .c34 .c-burger.ouvert .c-burger-plus, html.c34-actif .c34 .c-burger.ouvert:hover .c-burger-plus { rotate: 135deg; }
+html.c34-actif .c34 .c-burger:active .c-burger-plus { scale: .86; }
+@media (prefers-reduced-motion: reduce) { html.c34-actif .c34 .c-burger .c-burger-plus { transition: none !important; } }
