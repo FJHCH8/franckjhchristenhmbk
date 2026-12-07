@@ -212,13 +212,4 @@ export const LA: string[] = [
   "Gouloù-deiz · systema situs et eius renovationes.",
   // la nouvelle 404 (décembre 2026)
   "Quid hic facere conaris?",
-  // la 404 en alerte d’urgence (décembre 2026)
-  "Systema monitionis periculi",
-  "Rete Franck J.H. Christen",
-  "edidit",
-  "Monitum de inscriptione non inventa",
-  "Inscriptio petita:",
-  "Haec inscriptio in rete non est.",
-  "Tranquillus mane. Puga Redire preme ut eo redeas unde venisti.",
-  "Finis nuntii.",
 ];

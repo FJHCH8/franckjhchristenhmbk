@@ -1,10 +1,9 @@
 "use client";
 
 /**
- * La page 404, en alerte d'urgence (le style des écrans d'alerte télévisés : froid, institutionnel, lent).
- * 1. Noir.  2. L'avis officiel en 4 lignes centrées, dans un cadre rouge fin, qui apparaissent en blocs.
- * 3. Cut sec au noir.  4. Le panneau FJHC, « 404 » en signes FJHC, la question et le bouton retour.
- * Tout du long : un bandeau qui défile lentement en bas, et un léger filtre de transmission analogique.
+ * La page 404 : le panneau d'avertissement FJHC (dans son effet cathodique), « 404 » en signes FJHC,
+ * la question et un bouton retour. Un son d'alerte se joue tout seul à l'arrivée, sans commande pour le couper,
+ * et sans apparaître dans les commandes de lecture du téléphone (il passe par Web Audio, pas par un lecteur).
  * Les textes suivent la langue du visiteur (l'allemand par défaut).
  */
 import { PiedLogo } from "@/components/LogoFjhc";
@@ -14,11 +13,59 @@ import { EcranDanger } from "@/components/PanneauDanger";
 import "@/components/teodor/teodor.css";
 import "./introuvable.css";
 
-/** Le déroulé, en millisecondes depuis l'arrivée sur la page. */
-const AVIS = 400; // l'avis officiel apparaît
-const COUPE = 5200; // cut au noir
-const PANNEAU = 5500; // le panneau
-const TEXTE = 8000; // la question et le bouton
+/** La question et le bouton arrivent une fois le panneau allumé et « 404 » tracé (ms). */
+const TEXTE = 2600;
+
+/** Le son d'alerte de la 404. */
+const SON = "/audio/alerte-404.wav";
+
+/**
+ * Joue le son d'alerte dès l'arrivée, une seule fois. Il passe par Web Audio : pas d'élément <audio>,
+ * donc rien dans le centre de contrôle ni sur l'écran verrouillé. Si le navigateur bloque le son
+ * tant que le visiteur n'a pas touché la page, il part au premier contact.
+ */
+function useSonAlerte() {
+  useEffect(() => {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    // iPhone : jouer même quand le bouton silencieux est activé
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = "playback";
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = null;
+    const ctx = new Ctx();
+    let tampon: AudioBuffer | null = null;
+    let joue = false;
+    let fini = false;
+    const jouer = () => {
+      if (joue || fini || !tampon || ctx.state !== "running") return;
+      joue = true;
+      const source = ctx.createBufferSource();
+      source.buffer = tampon;
+      source.connect(ctx.destination);
+      source.start();
+      retirer();
+    };
+    const debloquer = () => {
+      ctx.resume().then(jouer, () => undefined);
+    };
+    const gestes = ["pointerdown", "touchend", "keydown", "click"] as const;
+    const retirer = () => gestes.forEach((g) => window.removeEventListener(g, debloquer, true));
+    gestes.forEach((g) => window.addEventListener(g, debloquer, true));
+    fetch(SON)
+      .then((r) => r.arrayBuffer())
+      .then((b) => ctx.decodeAudioData(b))
+      .then((t) => {
+        tampon = t;
+        debloquer();
+      })
+      .catch(() => undefined);
+    return () => {
+      fini = true;
+      retirer();
+      void ctx.close();
+    };
+  }, []);
+}
 
 /** Les signes : le 4 (case et marche) et le signe du milieu, posés sur une grille de 20 de haut. */
 const QUATRE = ["M0 0H6V20", "M0 0V8H6", "M6 12H12V20"];
@@ -62,78 +109,26 @@ function Retour() {
   );
 }
 
-/** L'adresse demandée (elle n'existe que dans le navigateur). */
-function useChemin() {
-  const [chemin, setChemin] = useState("/");
-  useEffect(() => {
-    const p = decodeURIComponent(window.location.pathname || "/");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- l'adresse n'existe que dans le navigateur
-    setChemin(p.length > 40 ? `${p.slice(0, 39)}…` : p);
-  }, []);
-  return chemin;
-}
-
-/** Le bandeau du bas : les détails de l'avis, qui défilent lentement et sans fin. */
-function Bandeau() {
-  const t = useTraduire();
-  const chemin = useChemin();
-  const texte = [
-    `${t("Système d’alerte d’urgence")} — 404`,
-    `${t("Adresse demandée :")} ${chemin}`,
-    t("Cette adresse n’existe pas sur le réseau."),
-    t("Restez calme. Utilisez le bouton retour pour revenir là où vous étiez."),
-    t("Fin du message."),
-  ].join("   ·   ");
-  return (
-    <div className="e4-crawl" aria-hidden="true" style={{ "--duree": `${Math.max(24, texte.length * 0.22)}s` } as CSSProperties}>
-      <p>
-        <span>{texte}</span>
-        <span>{texte}</span>
-      </p>
-    </div>
-  );
-}
-
 export function Page404() {
   const t = useTraduire();
-  const [ecoule, setEcoule] = useState(0);
+  const [pret, setPret] = useState(false);
+  useSonAlerte();
   useEffect(() => {
     // la page a sa propre ouverture : on retire celle du site, qui jouait en double en dessous
     document.documentElement.classList.remove("intro-joue");
     document.querySelector(".intro")?.remove();
-    // mouvements réduits : on va directement au panneau
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- dépend d'une préférence du navigateur
-      setEcoule(TEXTE);
-      return;
-    }
-    const ids = [AVIS, COUPE, PANNEAU, TEXTE].map((ms) => window.setTimeout(() => setEcoule(ms), ms));
-    return () => ids.forEach((id) => window.clearTimeout(id));
+    const id = window.setTimeout(() => setPret(true), TEXTE);
+    return () => window.clearTimeout(id);
   }, []);
-  const avis = ecoule >= AVIS && ecoule < COUPE;
-  const panneau = ecoule >= PANNEAU;
   return (
-    <main className={`teo-page e404 e4 e4-v4 e4-eas${panneau ? " est-pret" : ""}`}>
-      {avis ? (
-        <section className="e4-avis" role="alert">
-          <p className="e4-l1">{t("Système d’alerte d’urgence")}</p>
-          <p className="e4-l2">{t("Le réseau de Franck J.H. Christen")}</p>
-          <p className="e4-l3">{t("a émis un")}</p>
-          <p className="e4-l4">{t("Avis d’adresse introuvable")}</p>
-        </section>
-      ) : null}
-      {panneau ? (
-        <>
-          <EcranDanger className="e4-panneau" />
-          <Signes404 />
-          <div className={`e4-texte${ecoule >= TEXTE ? " vu" : ""}`}>
-            <h1>{t("Vous essayez de faire quoi là ?")}</h1>
-            <Retour />
-          </div>
-          <PiedLogo />
-        </>
-      ) : null}
-      {ecoule >= AVIS ? <Bandeau /> : null}
+    <main className="teo-page e404 e4 e4-v4 e4-eas est-pret">
+      <EcranDanger className="e4-panneau" />
+      <Signes404 />
+      <div className={`e4-texte${pret ? " vu" : ""}`}>
+        <h1>{t("Vous essayez de faire quoi là ?")}</h1>
+        <Retour />
+      </div>
+      <PiedLogo />
       <span className="e4-vhs" aria-hidden="true" />
     </main>
   );

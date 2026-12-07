@@ -46,34 +46,15 @@ html, body { margin: 0; background: #000; color: #fff; }
 .e4-v4 .e4-bt { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .e4-signes path { animation: none; stroke-dashoffset: 0; } }
 
-/* ===== La 404 en alerte d'urgence : noir, blanc, rouge, gris. Cuts secs, apparitions en blocs, lent. ===== */
-.e4-eas { --eas: "VT323", "FJHC Unifont", var(--ecritures), monospace; padding-bottom: calc(max(28px, env(safe-area-inset-bottom)) + 44px); }
-.e4-eas .teo-marque { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 44px); }
-/* l'avis officiel : 4 lignes centrées dans un cadre rouge fin */
-.e4-avis { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(30rem, 100%); padding: 34px 18px; border: 1.5px solid #c8102e;
-  text-align: center; text-transform: uppercase; font-family: var(--eas); color: #fff; animation: e4-net .35s ease-out both; }
-.e4-avis p { margin: 0; animation: e4-bloc .3s ease-out both; }
-.e4-l1 { font-size: clamp(24px, 7vw, 34px); letter-spacing: .06em; }
-.e4-l2 { font-size: clamp(18px, 5.2vw, 24px); color: #d6d6d6; animation-delay: .8s !important; }
-.e4-l3 { font-size: clamp(16px, 4.6vw, 20px); color: #9a9a9a; animation-delay: 1.5s !important; }
-.e4-l4 { margin-top: 10px !important; font-size: clamp(30px, 9vw, 46px); line-height: 1; animation-delay: 2.3s !important; }
-@keyframes e4-bloc { from { opacity: 0; } }
-@keyframes e4-net { from { opacity: 0; } }
-/* le panneau et la suite arrivent par fondus courts, sans glissement */
+/* ===== La 404 : police pixel en majuscules, apparitions par fondus courts, léger filtre de transmission ===== */
+.e4-eas { --eas: "VT323", "FJHC Unifont", var(--ecritures), monospace; }
 .e4-eas > .e4-panneau, .e4-eas > .e4-signes { animation: e4-net .4s ease-out both; }
+@keyframes e4-net { from { opacity: 0; } }
 .e4-eas .e4-texte > * { translate: 0 0 !important; transition: opacity .35s ease-out !important; }
 .e4-eas .e4-texte h1 { font-family: var(--eas); text-transform: uppercase; }
 .e4-eas .e4-texte.vu > :nth-child(2) { transition-delay: .9s !important; }
-/* le bandeau qui défile en bas : blanc sur rouge, lent et constant */
-.e4-crawl { position: absolute; left: 0; right: 0; bottom: max(0px, env(safe-area-inset-bottom)); z-index: 3; overflow: hidden; height: 40px; width: auto !important;
-  display: flex; align-items: center; background: #c8102e; border-top: 1.5px solid #fff; color: #fff; font: 400 22px/1 var(--eas); text-transform: uppercase; white-space: nowrap;
-  animation: e4-net .3s ease-out both; }
-.e4-crawl p { display: flex; margin: 0; width: max-content; animation: e4-defile var(--duree, 40s) linear infinite; will-change: transform; }
-.e4-crawl span { padding-right: 4em; }
-@keyframes e4-defile { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
-/* la transmission analogique : lignes de balayage, très léger bruit, bords à peine assombris */
+/* la transmission analogique : lignes de balayage, bords à peine assombris */
 .e4-vhs { position: absolute; inset: 0; z-index: 4; pointer-events: none; width: auto !important;
   background: repeating-linear-gradient(180deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px), radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(0,0,0,.5));
   animation: crt-scintille 3.2s steps(1) infinite; }
-.e4-eas .e4-avis, .e4-eas .e4-crawl { text-shadow: .6px 0 rgba(255,60,60,.45), -.6px 0 rgba(80,170,255,.4); }
-@media (prefers-reduced-motion: reduce) { .e4-crawl p, .e4-vhs { animation: none; } .e4-avis p { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .e4-vhs { animation: none; } }

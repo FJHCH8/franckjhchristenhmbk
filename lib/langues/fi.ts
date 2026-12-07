@@ -212,13 +212,4 @@ export const FI: string[] = [
   "Gouloù-deiz · sivuston järjestelmä ja sen päivitykset.",
   // la nouvelle 404 (décembre 2026)
   "Mitä oikein yrität tehdä?",
-  // la 404 en alerte d’urgence (décembre 2026)
-  "Hätävaroitusjärjestelmä",
-  "Franck J.H. Christenin verkko",
-  "on antanut",
-  "Ilmoitus: osoitetta ei löydy",
-  "Pyydetty osoite:",
-  "Tätä osoitetta ei ole verkossa.",
-  "Pysy rauhallisena. Palaa Takaisin-painikkeella sinne, missä olit.",
-  "Viesti päättyy.",
 ];

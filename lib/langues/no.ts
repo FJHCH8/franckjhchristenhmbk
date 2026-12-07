@@ -212,13 +212,4 @@ export const NO: string[] = [
   "Gouloù-deiz · nettstedets system og oppdateringene.",
   // la nouvelle 404 (décembre 2026)
   "Hva prøver du egentlig å gjøre der?",
-  // la 404 en alerte d’urgence (décembre 2026)
-  "Nødvarslingssystem",
-  "Franck J.H. Christens nettverk",
-  "har sendt ut et",
-  "Melding om ukjent adresse",
-  "Forespurt adresse:",
-  "Denne adressen finnes ikke i nettverket.",
-  "Behold roen. Bruk Tilbake-knappen for å gå tilbake dit du var.",
-  "Slutt på meldingen.",
 ];
