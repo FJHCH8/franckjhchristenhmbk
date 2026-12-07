@@ -36,7 +36,7 @@ type Article = {
 };
 
 export const ARTICLES: Article[] = [
-  { id: "site", nom: "Création de site internet", prix: "Sur devis", detail: "Création sur mesure de votre site : nous faisons tout à votre place — hébergement, nom de domaine, certificat SSL, mise en page, liens…", pay: "En une ou plusieurs fois", ic: "site", c: "#5ab8ff", c2: "#ffd23f", anim: "tape" },
+  { id: "site", nom: "Création de site internet", prix: "Sur devis", detail: "Création sur mesure de votre site : nous faisons tout à votre place — hébergement, nom de domaine, certificat SSL, mise en page, liens…", pay: "En une ou plusieurs fois", ic: "site", c: "#5ab8ff", c2: "#4be3a1", anim: "tape" },
   { id: "dlc", nom: "DLC étiquette discrète", prix: "30 € / mois", detail: "Notre nom n’apparaît plus partout sur votre site : seulement dans les mentions légales et le système.", pay: "Mensuel", ic: "etiquette", c: "#ffd23f", c2: "#ff5a4e", anim: "flotte" },
   { id: "conlang", nom: "Conlang complète", prix: "10 €", detail: "Une langue construite complète, sur mesure, selon ce que vous voulez.", pay: "En une fois", ic: "langue", c: "#b48cff", c2: "#7dffb0", anim: "tape" },
   { id: "document", nom: "Document explicatif", prix: "5 €", detail: "Un document explicatif sur mesure, sur le sujet de votre choix.", pay: "En une fois", ic: "doc", c: "#f4f5f9", c2: "#5ab8ff", anim: "flotte" },
@@ -77,11 +77,83 @@ const PX = {
   montage: ["##........##", "##.#....#.##", "...#....#...", "....#..#....", ".....##.....", ".....##.....", "....#..#....", "..ooo..ooo..", ".o...oo...o.", ".o...oo...o.", "..ooo..ooo..", "............"],
 };
 
+/** L'ordinateur, sur 24 × 21 : l'écran, le pied, le clavier, la souris. Lettres : # cadre (couleur de l'article),
+ *  o voyants qui clignotent, s/S écran (lignes alternées), K touches. */
+const ORDI_CADRE = [
+  ".######################.",
+  ...Array.from({ length: 11 }, (_, i) => `.#${(i % 2 ? "S" : "s").repeat(20)}#.`),
+  ".######################.",
+  ".##########o###########.",
+  "..........####..........",
+  "..........####..........",
+  "......############......",
+  "........................",
+  "####################.##.",
+  "#KK.KK.KK.KK.KK.KK.##o.#",
+  "########################",
+];
+/** Dans l'écran, une tête de lion (d'après le lionceau en pixels de Franck), à moitié présente : elle dépasse du bas
+ *  de l'écran et monte et redescend d'une ligne. Dessinée à moitié puis retournée en miroir.
+ *  k contour, M crinière, m h pelage, P oreilles, f face, c museau, e y yeux, p nez, w moustaches. */
+const LION_GAUCHE = [
+  "...kkk.M.M",
+  ".MkPPPkkkk",
+  "MMkPPmmmhm",
+  ".Mkmmmhmmm",
+  "MMkmmkkfff",
+  ".Mkmfyefff",
+  "MMkmffffff",
+  ".Mkmffffpp",
+  "MMkmwwcccp",
+  ".Mkmmcccck",
+  "MMkkmmcccc",
+];
+const LION = LION_GAUCHE.map((l) => l + [...l].reverse().join(""));
+const PALETTE_ORDI: Record<string, string> = {
+  s: "#0b1c3a", S: "#10264c", K: "#cfd8e6",
+  k: "#2a1608", M: "#6b3f1a", m: "#a8652a", h: "#d39a52", P: "#e9b0a0", f: "#e9c38a", c: "#f8ead0", e: "#1a0e05", y: "#e8a21a", p: "#e0707a", w: "#ffffff",
+};
+/** le lion seul, posé dans l'écran à partir de la ligne 2 + dy, coupé par le bas de l'écran (ligne 11) */
+const lionImage = (dy: number) =>
+  ORDI_CADRE.map((r, y) => {
+    const l = LION[y - 2 - dy];
+    if (!l || y > 11) return ".".repeat(24);
+    return `..${l}..`;
+  });
+const ORDI_FOND = ORDI_CADRE;
+const ORDI = ORDI_CADRE;
+const ORDI_IMAGES = [lionImage(0), lionImage(1)];
+
 const chemin = (lignes: string[], c = "#") => lignes.flatMap((r, y) => [...r].map((ch, x) => (ch === c ? `M${x} ${y}h1v1h-1z` : ""))).join("");
 
-function Pixel({ a, className }: { a: Article; className?: string }) {
+function Couleurs({ lignes }: { lignes: string[] }) {
   return (
-    <svg className={["pu-px", `pu-a-${a.anim}`, className].filter(Boolean).join(" ")} viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true" style={{ "--c": a.c, "--c2": a.c2 } as CSSProperties}>
+    <>
+      {Object.entries(PALETTE_ORDI).map(([c, f]) => {
+        const d = chemin(lignes, c);
+        return d ? <path key={c} d={d} fill={f} /> : null;
+      })}
+    </>
+  );
+}
+
+function Pixel({ a, className }: { a: Article; className?: string }) {
+  const style = { "--c": a.c, "--c2": a.c2 } as CSSProperties;
+  if (a.ic === "site")
+    return (
+      <svg className={["pu-px", "pu-px-grand", `pu-a-${a.anim}`, className].filter(Boolean).join(" ")} viewBox="0 0 24 21" shapeRendering="crispEdges" aria-hidden="true" style={style}>
+        <Couleurs lignes={ORDI_FOND} />
+        {ORDI_IMAGES.map((im, i) => (
+          <g key={i} className={`pu-im pu-im-${i}`}>
+            <Couleurs lignes={im} />
+          </g>
+        ))}
+        <path d={chemin(ORDI)} fill="var(--c)" />
+        <path className="pu-px-o" d={chemin(ORDI, "o")} fill="var(--c2)" />
+      </svg>
+    );
+  return (
+    <svg className={["pu-px", `pu-a-${a.anim}`, className].filter(Boolean).join(" ")} viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true" style={style}>
       <path d={chemin(PX[a.ic])} fill="var(--c)" />
       <path className="pu-px-o" d={chemin(PX[a.ic], "o")} fill="var(--c2)" />
     </svg>
@@ -177,7 +249,7 @@ export function Boutique() {
   const [panier, setPanierBrut] = useState<Ligne[]>([]);
   useEffect(() => {
     setPanierBrut(lirePanier());
-    // un lien partagé (/boutique#audio) ouvre directement la fiche
+    // un lien partagé (/pulpys#audio) ouvre directement la fiche
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (ARTICLES.some((a) => a.id === id)) setFiche(id);
   }, []);
@@ -328,7 +400,7 @@ function Fiche({ a, nb, fermer, voirPanier, ajouter, commander }: { a: Article; 
   const prix = a.duree ? euros(a.duree(min)) : t(a.prix);
   const ligne = (): Ligne => (a.duree ? { id: a.id, min } : { id: a.id });
   const partager = async () => {
-    const url = `${window.location.origin}/boutique#${a.id}`;
+    const url = `${window.location.origin}/pulpys#${a.id}`;
     try {
       if (navigator.share) await navigator.share({ title: `${t(a.nom)} · Pulpys Shop`, text: t(a.detail), url });
       else {
@@ -347,6 +419,7 @@ function Fiche({ a, nb, fermer, voirPanier, ajouter, commander }: { a: Article; 
     <div className="pu-panneau" role="dialog" aria-modal="true" aria-label={t(a.nom)} style={{ "--c": a.c, "--c2": a.c2 } as CSSProperties}>
       <Barre fermer={fermer} nb={nb} voirPanier={voirPanier} />
       <div className="pu-image">
+        <i className="pu-aurore" aria-hidden="true" />
         <i className="pu-etoiles" aria-hidden="true" />
         <Pixel a={a} className="pu-grand-ic" />
         <Pulpy className="pu-image-pulpy" />
@@ -584,14 +657,6 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
             {devis ? ` + ${t("devis")}` : ""}
           </b>
         </div>
-        <p className="pu-tk-lab">{t("Paiement")}</p>
-        <div className="pu-tk-fois" role="radiogroup" aria-label={t("Paiement")}>
-          {[1, 2, 3, 4, 5].map((f) => (
-            <button key={f} type="button" role="radio" aria-checked={f === fois} className={f === fois ? "on" : ""} disabled={envoye} onClick={() => setFois(f)}>
-              ×{f}
-            </button>
-          ))}
-        </div>
         {fois > 1 ? (
           <div className="pu-tk-ligne pu-tk-petit">
             <span>
@@ -618,31 +683,42 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
           </div>
         ) : null}
         <hr />
-        <label className="pu-tk-champ">
-          <span>{t("Nom")}</span>
-          <input value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" disabled={envoye} />
-        </label>
-        <label className="pu-tk-champ">
-          <span>{t("Votre demande")}</span>
-          <textarea value={demande} onChange={(e) => setDemande(e.target.value)} rows={4} placeholder={t("Ce que vous voulez, le ton, la date…")} disabled={envoye} />
-        </label>
-        <hr />
-        <label className="pu-tk-coche">
-          <input type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} disabled={envoye} />
-          <span>{t("J’ai lu et j’accepte les conditions. Je demande que le travail commence dès réception de mon paiement et je renonce à mon droit de rétractation.")}</span>
-        </label>
-        <Conditions className="pu-tk-lois" />
-        <hr />
-        <p className="pu-tk-contact">
-          <span>{t("Contact")}</span>
-          <EmailDefile revele={accord} />
-        </p>
-        <p className="pu-tk-pied">{t("Réponse sous 12 h avec les coordonnées du virement. Pas de réponse ? Renvoyez votre e-mail.")}</p>
         <CodeBarres graine={ticket.n} />
         <p className="pu-tk-merci">*** {t("Merci de votre visite")} ***</p>
         {accord ? <span className={`pu-tampon${envoye ? " envoye" : ""}`}>{envoye ? t("Envoyé") : t("Approuvé")}</span> : null}
       </div>
       </div>
+      {envoye ? null : (
+        <div className="pu-form">
+          <p className="pu-lab">{t("Paiement")}</p>
+          <div className="pu-durees pu-fois" role="radiogroup" aria-label={t("Paiement")}>
+            {[1, 2, 3, 4, 5].map((f) => (
+              <button key={f} type="button" role="radio" aria-checked={f === fois} className={f === fois ? "on" : ""} onClick={() => setFois(f)}>
+                ×{f}
+              </button>
+            ))}
+          </div>
+          <p className="pu-aide">{fois > 1 ? `${t("En")} ${fois} ${t("fois")} : ${t("prix")} ×1,2 + ${frais} € ${t("de frais")}, ${t("soit")} ${fois} × ${euros(echeance)}.` : t("En une fois, sans frais.")}</p>
+          <label>
+            {t("Nom")}
+            <input value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" />
+          </label>
+          <label>
+            {t("Votre demande")}
+            <textarea value={demande} onChange={(e) => setDemande(e.target.value)} rows={5} placeholder={t("Ce que vous voulez, le ton, la date…")} />
+          </label>
+          <label className="pu-coche">
+            <input type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} />
+            <span>{t("J’ai lu et j’accepte les conditions. Je demande que le travail commence dès réception de mon paiement et je renonce à mon droit de rétractation.")}</span>
+          </label>
+          <div className="pu-note">
+            <span>{t("Contact")}</span>
+            <EmailDefile revele={accord} />
+            <p>{t("Votre application e-mail s’ouvre avec la commande déjà écrite. Réponse sous 12 h avec les coordonnées du virement. Pas de réponse ? Renvoyez votre e-mail.")}</p>
+          </div>
+          <Conditions />
+        </div>
+      )}
       {envoye ? (
         <div className="pu-envoye">
           <p>

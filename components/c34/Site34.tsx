@@ -107,7 +107,7 @@ const deux = (n: number) => String(Math.max(0, Math.floor(n))).padStart(2, "0");
 const minutes = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${deux(s % 60)}` : "0:00");
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 // on atterrit sur Bienvenue (l'adresse de base) ; la constellation a sa propre adresse
-const chemins = (base: string): Record<Vue, string> => ({ bienvenue: base || "/", accueil: `${base}/etoiles`, qui: `${base}/qui-suis-je`, projets: `${base}/projets`, outils: `${base}/outils`, boutique: `${base}/boutique` });
+const chemins = (base: string): Record<Vue, string> => ({ bienvenue: base || "/", accueil: `${base}/etoiles`, qui: `${base}/qui-suis-je`, projets: `${base}/projets`, outils: `${base}/outils`, boutique: `${base}/pulpys` });
 const pageDe = (v: Vue) => PAGES_PLUS.find((p) => p.id === v)!;
 
 /**
