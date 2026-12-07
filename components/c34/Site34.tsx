@@ -34,10 +34,11 @@ import "./qui-styles.css";
 
 /** Le monogramme (à gauche) et la constellation (à droite), même hauteur, dessinés en un seul masque. */
 const MASQUE_LOGO = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="68" height="26" viewBox="0 0 68 26" overflow="visible">` +
+  // dessiné à 10× sa taille d'affichage : le navigateur rend le masque net (sinon il l'agrandit et les traits se bosselent)
+  `<svg xmlns="http://www.w3.org/2000/svg" width="680" height="260" viewBox="0 0 68 26" overflow="visible">` +
     `<svg x="0" y="1" width="31.4" height="24" viewBox="66 66 848 648" overflow="visible"><path d="${MONOGRAMME}" fill="none" stroke="#000" stroke-width="33" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
-    `<svg x="40" y="0" width="28" height="26" viewBox="15 5 166 184" overflow="visible"><path d="${LIGNE}" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` +
-    RONDS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10"/>`).join("") +
+    `<svg x="40" y="0" width="28" height="26" viewBox="15 5 166 184" overflow="visible"><path d="${LIGNE}" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` +
+    RONDS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8.5"/>`).join("") +
     `</svg></svg>`,
 )}")`;
 
