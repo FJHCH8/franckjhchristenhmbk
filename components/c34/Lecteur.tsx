@@ -128,9 +128,11 @@ const SAB = (() => {
       if (dx === hw + 1 || ((r === 0 || r === 22) && dx <= hw + 1)) verre.push(`M${x + 1} ${r + 1}h1v1h-1z`);
       // un reflet sur le verre, du côté gauche, en haut et en bas
       if (x === m - hw && hw >= 3 && (r === 3 || r === 4 || r === 18 || r === 19)) reflet.push(`M${x + 1} ${r + 1}h1v1h-1z`);
-      if (dx > hw || r === 11) continue;
+      // le sable reste dans le verre : ni sur ses deux bords (lignes 0 et 22), ni dans le col
+      if (dx > hw || r === 11 || r === 0 || r === 22) continue;
       if (r < 11) haut.push([x, r, 10 - r - dx * 0.5]);
-      else bas.push([x, r, 22 - r + dx * 0.7]);
+      // le tas monte en cône (plus haut au centre), comme du vrai sable
+      else bas.push([x, r, 21 - r + dx * 1.35]);
     }
   haut.sort((a, b) => a[2] - b[2]);
   bas.sort((a, b) => a[2] - b[2]);
@@ -199,6 +201,11 @@ function Sablier(p: ProprietesLecteur) {
           {coule && partant ? <path d={carre([partant])} className="sb-sable sb-part" /> : null}
           <path d={carre(pose.slice(0, Math.max(0, tombe - 1)))} className="sb-sable" />
           {dernier ? <path d={carre([dernier])} className="sb-sable sb-pose" /> : null}
+          {/* le filet : un trait de sable continu du col au tas, qui scintille d'un cran à chaque image */}
+          {coule && Math.min(sommet, 22) > 12 ? (
+            <rect x={8} y={13} width="1" height={Math.min(sommet, 22) - 12} className="sb-filet" style={{ opacity: 0.55 + 0.35 * niveau(part) }} />
+          ) : null}
+          {coule ? <rect x={8} y={12} width="1" height="1" className="sb-col" /> : null}
           {grains.map(([x, y], i) => (
             <rect key={i} x={x + 1} y={y + 1} width="1" height="1" className="sb-grain" />
           ))}

@@ -20,7 +20,7 @@
 /* ---------- Le sablier ---------- */
 .lc-18 { display: flex; align-items: center; gap: 12px; padding: 12px; }
 .lc-18 .sb-socle { flex: none; display: grid; place-items: center; width: 46px; }
-.lc-18 .sb-verre { width: 46px; height: 68px; overflow: visible; transition: filter .4s; }
+.lc-18 .sb-verre { width: 46px; height: 68px; overflow: visible; transition: filter .3s steps(2); }
 /* le retournement : un demi-tour en six crans, comme une animation pixel */
 .lc-18 .sb-verre.retourne { animation: sb-retourne .66s steps(6) both; }
 @keyframes sb-retourne { from { transform: rotate(-180deg); } to { transform: rotate(0); } }
@@ -31,6 +31,11 @@
 @keyframes sb-luit { 50% { opacity: .85; } }
 .lc-18 .sb-sable { fill: var(--lb); }
 .lc-18 .sb-grain { fill: var(--lbleu); }
+.lc-18 .sb-filet { fill: var(--lb); animation: sb-filet .24s steps(1) infinite; }
+@keyframes sb-filet { 50% { fill: var(--lbleu); } }
+.lc-18 .sb-col { fill: #fff; animation: sb-clin .3s steps(1) infinite; }
+/* lecture : le verre s'éclaire d'un coup (pas de fondu), pause : il s'éteint d'un cran */
+.lc-18.joue .sb-verre { filter: drop-shadow(0 0 3px rgba(157, 188, 255, .35)); }
 .lc-18 .sb-part { animation: sb-clin .42s steps(1) infinite; }
 .lc-18 .sb-pose { fill: var(--lbleu); }
 .lc-18:not(.joue) .sb-pose { fill: var(--lb); }
@@ -52,4 +57,4 @@
 .lc.compact.lc-18 { padding: 10px; gap: 12px; }
 .lc.compact.lc-18 .sb-socle, .lc.compact.lc-18 .sb-verre { width: 38px; }
 .lc.compact.lc-18 .sb-verre { height: 56px; }
-@media (prefers-reduced-motion: reduce) { .lc-18 .sb-verre.retourne, .lc-18 .sb-part, .lc-18.joue .sb-reflet, .lc-18.fini .sb-verre { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lc-18 .sb-filet, .lc-18 .sb-col, .lc-18 .sb-verre.retourne, .lc-18 .sb-part, .lc-18.joue .sb-reflet, .lc-18.fini .sb-verre { animation: none; } }
