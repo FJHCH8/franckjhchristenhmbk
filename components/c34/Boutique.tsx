@@ -3,11 +3,12 @@
 /**
  * La page Boutique : Pulpys Shop. Pulpy, le poulpe rouge qui tient son panier, présente les services de Franck.
  *  - la boutique : le bouton « i » (les conditions), la recherche, la grille de cartes (larges et étroites en alternance),
- *    le panier flottant ;
- *  - la fiche d'un article : grande image, description, durée (audio, vidéo), Partager et Commander ;
- *  - la commande : le panier, le nom, la demande, l'accord sur les conditions. Elle part par e-mail (l'application
- *    e-mail du visiteur s'ouvre avec la commande déjà écrite) : pas de service de paiement, donc rien n'est prélevé.
- *    La réponse arrive sous 12 h avec les coordonnées du virement.
+ *    chacune avec son icône 8 bits en couleur et animée, et le panier flottant ;
+ *  - la fiche d'un article : grande image, description, durée (audio, vidéo), Partager, Ajouter au panier, Commander ;
+ *  - la commande : un ticket de caisse rétro qui sort de l'imprimante de Pulpy. Le visiteur y choisit le paiement
+ *    (en 1 à 5 fois), écrit son nom et sa demande, accepte les conditions : l'adresse e-mail, masquée jusque-là,
+ *    se révèle lettre par lettre. La commande part par e-mail (l'application e-mail du visiteur s'ouvre avec le ticket
+ *    déjà écrit) ; la réponse arrive sous 12 h avec les coordonnées du virement.
  * Le panier reste dans le navigateur du visiteur (localStorage), le temps qu'il commande.
  */
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
@@ -18,6 +19,7 @@ import "./boutique.css";
 
 export const EMAIL_BOUTIQUE = "franckjhchristen@gmail.com";
 
+type Anim = "saute" | "pulse" | "ecrit" | "flotte" | "coupe" | "tape";
 type Article = {
   id: string;
   nom: string;
@@ -25,57 +27,68 @@ type Article = {
   detail: string;
   pay: string;
   ic: keyof typeof PX;
+  /** la couleur de l'article, et celle des pixels qui clignotent */
+  c: string;
+  c2: string;
+  anim: Anim;
   /** pour l'audio et la vidéo : le prix (en euros) selon la durée (en minutes) */
   duree?: (min: number) => number;
 };
 
 export const ARTICLES: Article[] = [
-  { id: "site", nom: "Création de site internet", prix: "Sur devis", detail: "Création sur mesure de votre site : nous faisons tout à votre place — hébergement, nom de domaine, certificat SSL, mise en page, liens…", pay: "En une ou plusieurs fois", ic: "site" },
-  { id: "dlc", nom: "DLC étiquette discrète", prix: "30 € / mois", detail: "Notre nom n’apparaît plus partout sur votre site : seulement dans les mentions légales et le système.", pay: "Mensuel", ic: "etiquette" },
-  { id: "conlang", nom: "Conlang complète", prix: "10 €", detail: "Une langue construite complète, sur mesure, selon ce que vous voulez.", pay: "En une fois", ic: "langue" },
-  { id: "document", nom: "Document explicatif", prix: "5 €", detail: "Un document explicatif sur mesure, sur le sujet de votre choix.", pay: "En une fois", ic: "doc" },
-  { id: "autographe", nom: "Autographe personnalisé", prix: "5 €", detail: "Un autographe à votre nom.", pay: "En une fois", ic: "plume" },
-  { id: "lettre", nom: "Lettre personnalisée", prix: "5 €", detail: "Une lettre écrite pour vous.", pay: "En une fois", ic: "lettre" },
-  { id: "audio", nom: "Audio personnalisé", prix: "5 € / 10 min", detail: "Un audio enregistré pour vous : message, histoire, voix pour un projet… Dites-nous ce que vous voulez entendre.", pay: "En une fois", ic: "audio", duree: (m) => (m / 10) * 5 },
-  { id: "video", nom: "Vidéo personnalisée", prix: "15 € / 10 min", detail: "Une vidéo tournée pour vous. 10 min : 15 €, puis 10 € de plus par tranche de 10 min.", pay: "En une fois", ic: "video", duree: (m) => 15 + (m / 10 - 1) * 10 },
-  { id: "montage", nom: "Montage vidéo", prix: "Sur devis", detail: "Le montage de vos images, selon votre projet.", pay: "Selon le projet", ic: "montage" },
+  { id: "site", nom: "Création de site internet", prix: "Sur devis", detail: "Création sur mesure de votre site : nous faisons tout à votre place — hébergement, nom de domaine, certificat SSL, mise en page, liens…", pay: "En une ou plusieurs fois", ic: "site", c: "#5ab8ff", c2: "#ffd23f", anim: "tape" },
+  { id: "dlc", nom: "DLC étiquette discrète", prix: "30 € / mois", detail: "Notre nom n’apparaît plus partout sur votre site : seulement dans les mentions légales et le système.", pay: "Mensuel", ic: "etiquette", c: "#ffd23f", c2: "#ff5a4e", anim: "flotte" },
+  { id: "conlang", nom: "Conlang complète", prix: "10 €", detail: "Une langue construite complète, sur mesure, selon ce que vous voulez.", pay: "En une fois", ic: "langue", c: "#b48cff", c2: "#7dffb0", anim: "tape" },
+  { id: "document", nom: "Document explicatif", prix: "5 €", detail: "Un document explicatif sur mesure, sur le sujet de votre choix.", pay: "En une fois", ic: "doc", c: "#f4f5f9", c2: "#5ab8ff", anim: "flotte" },
+  { id: "autographe", nom: "Autographe personnalisé", prix: "5 €", detail: "Un autographe à votre nom.", pay: "En une fois", ic: "plume", c: "#ff9a3d", c2: "#5ab8ff", anim: "ecrit" },
+  { id: "lettre", nom: "Lettre personnalisée", prix: "5 €", detail: "Une lettre écrite pour vous.", pay: "En une fois", ic: "lettre", c: "#ff7eb0", c2: "#ff3b5c", anim: "saute" },
+  { id: "audio", nom: "Audio personnalisé", prix: "5 € / 10 min", detail: "Un audio enregistré pour vous : message, histoire, voix pour un projet… Dites-nous ce que vous voulez entendre.", pay: "En une fois", ic: "audio", c: "#4be3a1", c2: "#ffd23f", anim: "saute", duree: (m) => (m / 10) * 5 },
+  { id: "video", nom: "Vidéo personnalisée", prix: "15 € / 10 min", detail: "Une vidéo tournée pour vous. 10 min : 15 €, puis 10 € de plus par tranche de 10 min.", pay: "En une fois", ic: "video", c: "#ff5a4e", c2: "#f4f5f9", anim: "pulse", duree: (m) => 15 + (m / 10 - 1) * 10 },
+  { id: "montage", nom: "Montage vidéo", prix: "Sur devis", detail: "Le montage de vos images, selon votre projet.", pay: "Selon le projet", ic: "montage", c: "#3df0ff", c2: "#ff7eb0", anim: "coupe" },
 ];
 
+/** Paiement en plusieurs fois : le prix × 1,2, plus des frais selon le nombre de paiements. */
+const MAJORATION = 1.2;
+const FRAIS: Record<number, number> = { 1: 0, 2: 20, 3: 30, 4: 40, 5: 50 };
+
 export const LOIS: [string, string][] = [
-  ["Remboursement", "Aucun remboursement complet : le travail commence dès réception de votre demande. Annulation sous 30 min : remboursement à 50 %. Après 30 min : aucun remboursement."],
-  ["Paiement en plusieurs fois", "Si les paiements s’arrêtent, quelle qu’en soit la raison, votre site est rendu illisible."],
+  ["Remboursement", "Aucun remboursement complet : le travail commence dès réception de votre paiement. Annulation sous 30 min : remboursement à 50 %. Après 30 min : aucun remboursement."],
+  ["Paiement en plusieurs fois", "En 2, 3, 4 ou 5 fois : le prix est multiplié par 1,2, plus 20 €, 30 €, 40 € ou 50 € de frais selon le nombre de paiements. Si les paiements s’arrêtent, quelle qu’en soit la raison, votre site est rendu illisible."],
   ["Accès", "Vous avez pleinement accès au site et à tout dès que le paiement est reçu. Sans paiement, pas d’accès."],
   ["Paiement", "Par virement bancaire, avec les coordonnées envoyées par e-mail."],
   ["Après la commande", "Toutes les demandes se font par e-mail. Réponse sous 12 h ; sans réponse, renvoyez votre e-mail."],
 ];
 
 const DUREES = [10, 20, 30, 40, 50, 60];
+const euros = (n: number) => `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n)} €`;
 
 /* ---------------- les dessins en 8 bits ---------------- */
 
+// « # » : la couleur de l'article ; « o » : les pixels qui clignotent, dans la deuxième couleur
 const PX = {
-  site: ["############", "#..........#", "############", "#..........#", "#.####.###.#", "#.####.....#", "#.####.###.#", "#..........#", "#.########.#", "#..........#", "############", "...######..."],
-  etiquette: ["....######..", "...#......#.", "..#..##...#.", "..#..##...#.", ".#.........#", "#..........#", "#..#####...#", "#..........#", "#..####....#", "#..........#", "############", "............"],
-  langue: ["############", "#..........#", "#.##.#.###.#", "#..........#", "#.###.##.#.#", "#..........#", "############", ".....##.....", "....#.......", "...#........", "............", "............"],
-  doc: ["..#######...", "..#.....##..", "..#.###..#..", "..#......#..", "..#.####.#..", "..#......#..", "..#.####.#..", "..#......#..", "..#.###..#..", "..#......#..", "..########..", "............"],
-  plume: [".........###", "........####", ".......####.", "......####..", ".....####...", "....####....", "...####.....", "..####......", "..##........", ".#..........", "#...######..", "............"],
-  lettre: ["############", "##........##", "#.#......#.#", "#..#....#..#", "#...#..#...#", "#....##....#", "#..........#", "#..........#", "#..........#", "############", "............", "............"],
-  audio: ["...........#", "........####", ".....####..#", "....#......#", "....#......#", "....#......#", "....#....###", "....#...####", "..###....##.", ".####.......", "..##........", "............"],
-  video: ["############", "#..........#", "#...#......#", "#...##.....#", "#...###....#", "#...####...#", "#...###....#", "#...##.....#", "#...#......#", "#..........#", "############", "............"],
-  montage: ["##........##", "##.#....#.##", "...#....#...", "....#..#....", ".....##.....", ".....##.....", "....#..#....", "..###..###..", ".#...##...#.", ".#...##...#.", "..###..###..", "............"],
+  site: ["############", "#.o.o.o....#", "############", "#..........#", "#.oooo.###.#", "#.oooo.....#", "#.oooo.###.#", "#..........#", "#.########.#", "#..........#", "############", "...######..."],
+  etiquette: ["....######..", "...#......#.", "..#..oo...#.", "..#..oo...#.", ".#.........#", "#..........#", "#..#####...#", "#..........#", "#..####....#", "#..........#", "############", "............"],
+  langue: ["############", "#..........#", "#.oo.o.ooo.#", "#..........#", "#.ooo.oo.o.#", "#..........#", "############", ".....##.....", "....#.......", "...#........", "............", "............"],
+  doc: ["..#######...", "..#.....##..", "..#.ooo..#..", "..#......#..", "..#.oooo.#..", "..#......#..", "..#.oooo.#..", "..#......#..", "..#.ooo..#..", "..#......#..", "..########..", "............"],
+  plume: [".........###", "........####", ".......####.", "......####..", ".....####...", "....####....", "...####.....", "..####......", "..oo........", ".o..........", "o...oooooo..", "............"],
+  lettre: ["############", "##........##", "#.#......#.#", "#..#....#..#", "#...#..#...#", "#....##....#", "#...o.o....#", "#...ooo....#", "#....o.....#", "############", "............", "............"],
+  audio: ["o..........#", "........####", ".....####..#", "....#......#", "..o.#......#", "....#......#", "....#....###", "....#...####", "..###....##.", ".####.....o.", "..##........", "............"],
+  video: ["############", "#..........#", "#...o......#", "#...oo.....#", "#...ooo....#", "#...oooo...#", "#...ooo....#", "#...oo.....#", "#...o......#", "#..........#", "############", "............"],
+  montage: ["##........##", "##.#....#.##", "...#....#...", "....#..#....", ".....##.....", ".....##.....", "....#..#....", "..ooo..ooo..", ".o...oo...o.", ".o...oo...o.", "..ooo..ooo..", "............"],
 };
 
-const chemin = (lignes: string[]) => lignes.flatMap((r, y) => [...r].map((c, x) => (c === "#" ? `M${x} ${y}h1v1h-1z` : ""))).join("");
+const chemin = (lignes: string[], c = "#") => lignes.flatMap((r, y) => [...r].map((ch, x) => (ch === c ? `M${x} ${y}h1v1h-1z` : ""))).join("");
 
-function Pixel({ k, className }: { k: keyof typeof PX; className?: string }) {
+function Pixel({ a, className }: { a: Article; className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-      <path d={chemin(PX[k])} fill="currentColor" />
+    <svg className={["pu-px", `pu-a-${a.anim}`, className].filter(Boolean).join(" ")} viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true" style={{ "--c": a.c, "--c2": a.c2 } as CSSProperties}>
+      <path d={chemin(PX[a.ic])} fill="var(--c)" />
+      <path className="pu-px-o" d={chemin(PX[a.ic], "o")} fill="var(--c2)" />
     </svg>
   );
 }
 
-/** Pulpy : le poulpe rouge qui tient le panier bleu. */
+/** Pulpy : le poulpe rouge qui tient le panier bleu. Deux images pour les tentacules, qui ondulent. */
 const PULPY = [
   "........####............",
   "......##rrrr##..........",
@@ -88,20 +101,26 @@ const PULPY = [
   "...#rrrrryyrrrrrrkbcbck.",
   "...#drrrrrrrrrrd#.kkkk..",
   "....#ddrrrrrrdd#........",
-  "...#rr#rr#rr#rr#........",
-  "..#rd##rd#rd##rd#.......",
-  "..#d#.#d#.#d#.#rd#......",
-  ".#d#..#d#..#d#..#d#.....",
-  ".##....#....##...##.....",
+];
+const TENTACULES = [
+  ["...#rr#rr#rr#rr#........", "..#rd##rd#rd##rd#.......", "..#d#.#d#.#d#.#rd#......", ".#d#..#d#..#d#..#d#.....", ".##....#....##...##....."],
+  ["...#rr#rr#rr#rr#........", "...#rd#rd##rd#rd#.......", "..#d#.#d#..#d#.#d#......", "..#d#..#d#..#d#.#d#.....", "...##...##...##..##....."],
 ];
 const COULEURS: Record<string, string> = { "#": "#1a0606", r: "#e2463b", l: "#ff9a86", d: "#a3271f", w: "#fff", y: "#f2c53d", k: "#0b1a3a", b: "#3d8bff", c: "#a9cdff" };
-const PULPY_TRACES = Object.keys(COULEURS).map((c) => [COULEURS[c]!, PULPY.flatMap((r, y) => [...r].map((ch, x) => (ch === c ? `M${x} ${y}h1v1h-1z` : ""))).join("")] as const);
+const traces = (lignes: string[], dy = 0) => Object.keys(COULEURS).map((c) => [COULEURS[c]!, lignes.flatMap((r, y) => [...r].map((ch, x) => (ch === c ? `M${x} ${y + dy}h1v1h-1z` : ""))).join("")] as const);
+const TETE = traces(PULPY);
+const BRAS = TENTACULES.map((t) => traces(t, PULPY.length));
 
 export function Pulpy({ className }: { className?: string }) {
   return (
     <svg className={["pulpy", className].filter(Boolean).join(" ")} viewBox="0 0 24 16" shapeRendering="crispEdges" role="img" aria-label="Pulpy">
-      {PULPY_TRACES.map(([f, d]) => (
-        <path key={f} d={d} fill={f} />
+      <g className="pulpy-corps">
+        {TETE.map(([f, d]) => (d ? <path key={f} d={d} fill={f} /> : null))}
+      </g>
+      {BRAS.map((b, i) => (
+        <g key={i} className={`pulpy-bras b${i}`}>
+          {b.map(([f, d]) => (d ? <path key={f} d={d} fill={f} /> : null))}
+        </g>
       ))}
     </svg>
   );
@@ -115,7 +134,7 @@ function Panier({ className }: { className?: string }) {
     </svg>
   );
 }
-
+const PARTAGE = ["......##....", ".....####...", "....######..", "......##....", "......##....", "..#...##..#.", "..#...##..#.", "..#........#", "..#........#", "..##########", "............", "............"];
 const LOUPE = "M3 0h4v1H3zM2 1h1v1H2zM7 1h1v1H7zM1 2h1v4H1zM8 2h1v4H8zM2 6h1v1H2zM7 6h1v1H7zM3 7h4v1H3zM8 7h1v1H8zM9 8h1v1H9zM10 9h1v1h-1zM11 10h1v1h-1z";
 
 /** Les panneaux et le panier flottant passent au-dessus des bords flous du site : ils sont posés à la racine .c34. */
@@ -171,11 +190,9 @@ export function Boutique() {
       return n;
     });
   }, []);
-  // la fiche ou la commande ouverte se ferme avec Échap, et le bouton retour du téléphone
   const ouvrirFiche = (id: string | null) => {
     setFiche(id);
-    const url = id ? `#${id}` : window.location.pathname;
-    window.history.replaceState(null, "", url);
+    window.history.replaceState(null, "", id ? `#${id}` : window.location.pathname);
   };
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -207,7 +224,18 @@ export function Boutique() {
       <div className="pu-haut">
         <Pulpy />
         <h1>
-          Pulpys <span>Shop</span>
+          {[..."Pulpys"].map((l, i) => (
+            <i key={i} style={{ "--k": i } as CSSProperties}>
+              {l}
+            </i>
+          ))}{" "}
+          <span>
+            {[..."Shop"].map((l, i) => (
+              <i key={i} style={{ "--k": i + 7 } as CSSProperties}>
+                {l}
+              </i>
+            ))}
+          </span>
         </h1>
       </div>
       <div className="pu-rech">
@@ -224,9 +252,9 @@ export function Boutique() {
       {infos ? <Conditions /> : null}
       <div className="pu-grille">
         {liste.map((a, i) => (
-          <button key={a.id} type="button" className={`pu-carte${[1, 0, 0, 1][i % 4] ? " l" : ""}`} style={{ "--i": i } as CSSProperties} onClick={() => ouvrirFiche(a.id)}>
+          <button key={a.id} type="button" className={`pu-carte${[1, 0, 0, 1][i % 4] ? " l" : ""}`} style={{ "--i": i, "--c": a.c } as CSSProperties} onClick={() => ouvrirFiche(a.id)}>
             <span className="pu-num">{String(ARTICLES.indexOf(a) + 1).padStart(2, "0")}</span>
-            <Pixel k={a.ic} className="pu-ic" />
+            <Pixel a={a} className="pu-ic" />
             <span>
               <b>{t(a.nom)}</b>
               <small>{t(a.prix)}</small>
@@ -235,38 +263,36 @@ export function Boutique() {
         ))}
         {liste.length === 0 ? <p className="pu-vide">{t("Aucun résultat.")}</p> : null}
       </div>
-      <p className="pu-pied">
-        {t("Commandes par e-mail")} · <a href={`mailto:${EMAIL_BOUTIQUE}`}>{EMAIL_BOUTIQUE}</a>
-      </p>
+      <p className="pu-pied">{t("Commandes par e-mail · réponse sous 12 h")}</p>
 
       <Dessus>
-      <button type="button" className={`pu-flottant${nb ? " plein" : ""}`} aria-label={`${t("Panier")} (${nb})`} onClick={() => setCommande(true)}>
-        <Panier />
-        {nb ? <i>{nb}</i> : null}
-      </button>
-
-      {fiche ? (
-        <Fiche
-          a={article(fiche)}
-          nb={nb}
-          fermer={() => ouvrirFiche(null)}
-          voirPanier={() => setCommande(true)}
-          commander={(l) => {
-            setPanier((p) => [...p, l]);
-            setCommande(true);
-          }}
-        />
-      ) : null}
-      {commande ? <Commande panier={panier} retirer={(k) => setPanier((p) => p.filter((_, j) => j !== k))} vider={() => setPanier(() => [])} fermer={() => setCommande(false)} /> : null}
+        <button type="button" className={`pu-flottant${nb ? " plein" : ""}`} aria-label={`${t("Panier")} (${nb})`} onClick={() => setCommande(true)}>
+          <Panier />
+          {nb ? <i key={nb}>{nb}</i> : null}
+        </button>
+        {fiche ? (
+          <Fiche
+            a={article(fiche)}
+            nb={nb}
+            fermer={() => ouvrirFiche(null)}
+            voirPanier={() => setCommande(true)}
+            ajouter={(l) => setPanier((p) => [...p, l])}
+            commander={(l) => {
+              setPanier((p) => [...p, l]);
+              setCommande(true);
+            }}
+          />
+        ) : null}
+        {commande ? <Commande panier={panier} retirer={(k) => setPanier((p) => p.filter((_, j) => j !== k))} vider={() => setPanier(() => [])} fermer={() => setCommande(false)} /> : null}
       </Dessus>
     </section>
   );
 }
 
-function Conditions() {
+function Conditions({ className = "pu-lois" }: { className?: string }) {
   const t = useTraduire();
   return (
-    <dl className="pu-lois">
+    <dl className={className}>
       {LOIS.map(([k, v]) => (
         <div key={k}>
           <dt>{t(k)}</dt>
@@ -277,34 +303,34 @@ function Conditions() {
   );
 }
 
-function Barre({ fermer, nb, voirPanier, children }: { fermer: () => void; nb: number; voirPanier?: () => void; children?: ReactNode }) {
+function Barre({ fermer, nb, voirPanier }: { fermer: () => void; nb: number; voirPanier?: () => void }) {
   const t = useTraduire();
   return (
     <div className="pu-barre">
       <button type="button" className="pu-carre" onClick={fermer} aria-label={t("Retour")}>
         <Icone nom="arrow_back" />
       </button>
-      {children}
       {voirPanier ? (
         <button type="button" className="pu-carre pu-mini-panier" onClick={voirPanier} aria-label={`${t("Panier")} (${nb})`}>
           <Panier />
-          {nb ? <i>{nb}</i> : null}
+          {nb ? <i key={nb}>{nb}</i> : null}
         </button>
       ) : null}
     </div>
   );
 }
 
-function Fiche({ a, nb, fermer, voirPanier, commander }: { a: Article; nb: number; fermer: () => void; voirPanier: () => void; commander: (l: Ligne) => void }) {
+function Fiche({ a, nb, fermer, voirPanier, ajouter, commander }: { a: Article; nb: number; fermer: () => void; voirPanier: () => void; ajouter: (l: Ligne) => void; commander: (l: Ligne) => void }) {
   const t = useTraduire();
   const [min, setMin] = useState(10);
   const [partage, setPartage] = useState(false);
-  const prix = a.duree ? `${a.duree(min)} €` : t(a.prix);
+  const [ajoute, setAjoute] = useState(0);
+  const prix = a.duree ? euros(a.duree(min)) : t(a.prix);
+  const ligne = (): Ligne => (a.duree ? { id: a.id, min } : { id: a.id });
   const partager = async () => {
     const url = `${window.location.origin}/boutique#${a.id}`;
-    const donnees = { title: `${t(a.nom)} · Pulpys Shop`, text: t(a.detail), url };
     try {
-      if (navigator.share) await navigator.share(donnees);
+      if (navigator.share) await navigator.share({ title: `${t(a.nom)} · Pulpys Shop`, text: t(a.detail), url });
       else {
         await navigator.clipboard.writeText(url);
         setPartage(true);
@@ -312,16 +338,22 @@ function Fiche({ a, nb, fermer, voirPanier, commander }: { a: Article; nb: numbe
       }
     } catch {}
   };
+  useEffect(() => {
+    if (!ajoute) return;
+    const id = window.setTimeout(() => setAjoute(0), 1600);
+    return () => window.clearTimeout(id);
+  }, [ajoute]);
   return (
-    <div className="pu-panneau" role="dialog" aria-modal="true" aria-label={t(a.nom)}>
+    <div className="pu-panneau" role="dialog" aria-modal="true" aria-label={t(a.nom)} style={{ "--c": a.c, "--c2": a.c2 } as CSSProperties}>
       <Barre fermer={fermer} nb={nb} voirPanier={voirPanier} />
       <div className="pu-image">
-        <Pixel k={a.ic} />
+        <i className="pu-etoiles" aria-hidden="true" />
+        <Pixel a={a} className="pu-grand-ic" />
         <Pulpy className="pu-image-pulpy" />
       </div>
       <div className="pu-titre">
         <span className="pu-mini">
-          <Pixel k={a.ic} />
+          <Pixel a={a} />
         </span>
         <h2>{t(a.nom)}</h2>
       </div>
@@ -341,13 +373,13 @@ function Fiche({ a, nb, fermer, voirPanier, commander }: { a: Article; nb: numbe
       <dl className="pu-infos">
         <div>
           <dt>{t("Prix")}</dt>
-          <dd>{prix}</dd>
+          <dd key={prix} className="pu-prix">
+            {prix}
+          </dd>
         </div>
         <div>
           <dt>{t("Paiement")}</dt>
-          <dd>
-            {t(a.pay)} · {t("virement")}
-          </dd>
+          <dd>{t("Virement, en 1 à 5 fois")}</dd>
         </div>
         <div>
           <dt>{t("Réponse")}</dt>
@@ -357,10 +389,26 @@ function Fiche({ a, nb, fermer, voirPanier, commander }: { a: Article; nb: numbe
       <p className="pu-lab">{t("Conditions")}</p>
       <Conditions />
       <div className="pu-actions">
-        <button type="button" className="pu-bt" onClick={partager}>
-          {partage ? t("Lien copié") : t("Partager")}
+        <button type="button" className="pu-bt pu-bt-carre" onClick={partager} aria-label={t("Partager")} title={t("Partager")}>
+          {partage ? (
+            <Icone nom="check" />
+          ) : (
+            <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
+              <path d={chemin(PARTAGE)} fill="currentColor" />
+            </svg>
+          )}
         </button>
-        <button type="button" className="pu-bt plein" onClick={() => commander(a.duree ? { id: a.id, min } : { id: a.id })}>
+        <button
+          type="button"
+          className={`pu-bt${ajoute ? " fait" : ""}`}
+          onClick={() => {
+            ajouter(ligne());
+            setAjoute((k) => k + 1);
+          }}
+        >
+          {ajoute ? `✓ ${t("Ajouté")}` : t("Ajouter au panier")}
+        </button>
+        <button type="button" className="pu-bt plein" onClick={() => commander(ligne())}>
           {t("Commander")} <em>{prix}</em>
         </button>
       </div>
@@ -368,53 +416,237 @@ function Fiche({ a, nb, fermer, voirPanier, commander }: { a: Article; nb: numbe
   );
 }
 
+/** L'adresse e-mail, masquée (des A) tant que les conditions ne sont pas acceptées ; ensuite chaque lettre défile
+ *  dans l'alphabet (a, b, c… z, 0… 9) jusqu'à la bonne, l'une après l'autre. */
+const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
+const masque = (s: string) => s.replace(/[^@.]/g, "A");
+function EmailDefile({ revele }: { revele: boolean }) {
+  const [texte, setTexte] = useState(masque(EMAIL_BOUTIQUE));
+  const [fini, setFini] = useState(false);
+  useEffect(() => {
+    setFini(false);
+    if (!revele) {
+      setTexte(masque(EMAIL_BOUTIQUE));
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTexte(EMAIL_BOUTIQUE);
+      setFini(true);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const pas = (t: number) => {
+      const e = (t - t0) / 26;
+      let reste = false;
+      const s = [...EMAIL_BOUTIQUE]
+        .map((c, i) => {
+          if (c === "@" || c === ".") return c;
+          const k = Math.floor(e - i * 1.6);
+          const cible = ALPHABET.indexOf(c);
+          if (k < 0) {
+            reste = true;
+            return "A";
+          }
+          if (k >= cible) return c;
+          reste = true;
+          return ALPHABET[k]!;
+        })
+        .join("");
+      setTexte(s);
+      if (reste) raf = requestAnimationFrame(pas);
+      else setFini(true);
+    };
+    raf = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(raf);
+  }, [revele]);
+  return fini ? (
+    <a className="pu-email" href={`mailto:${EMAIL_BOUTIQUE}`}>
+      {texte}
+    </a>
+  ) : (
+    <span className={`pu-email${revele ? " defile" : " cache"}`} aria-label={revele ? EMAIL_BOUTIQUE : undefined}>
+      {texte}
+    </span>
+  );
+}
+
+/** Des barres de code-barres, toujours les mêmes pour un même numéro de ticket. */
+function CodeBarres({ graine }: { graine: number }) {
+  let x = graine || 7;
+  const barres: [number, number][] = [];
+  let pos = 0;
+  while (pos < 96) {
+    x = (x * 1103515245 + 12345) % 2147483648;
+    const l = 1 + (x % 3);
+    barres.push([pos, l]);
+    pos += l + 1 + ((x >> 4) % 2);
+  }
+  return (
+    <svg className="pu-barres" viewBox="0 0 96 18" preserveAspectRatio="none" shapeRendering="crispEdges" aria-hidden="true">
+      {barres.map(([p, l]) => (
+        <rect key={p} x={p} y={0} width={l} height={18} />
+      ))}
+    </svg>
+  );
+}
+
 function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer: (k: number) => void; vider: () => void; fermer: () => void }) {
   const t = useTraduire();
   const [nom, setNom] = useState("");
   const [demande, setDemande] = useState("");
+  const [fois, setFois] = useState(1);
   const [accord, setAccord] = useState(false);
   const [envoye, setEnvoye] = useState(false);
+  const [ticket] = useState(() => ({ n: 1000 + Math.floor(Math.random() * 9000), date: new Date() }));
   const prixConnus = panier.map(prixLigne);
-  const total = prixConnus.reduce<number>((s, p) => s + (p ?? 0), 0);
+  const base = prixConnus.reduce<number>((s, p) => s + (p ?? 0), 0);
   const devis = prixConnus.some((p) => p === null);
+  const frais = FRAIS[fois] ?? 0;
+  const total = fois > 1 ? base * MAJORATION + frais : base;
+  const echeance = total / fois;
+  const pret = panier.length > 0 && nom.trim() && demande.trim() && accord;
+  const date = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(ticket.date);
   const libelle = (l: Ligne) => {
     const a = article(l.id);
     const p = prixLigne(l);
-    return `${a.nom}${l.min ? ` · ${l.min} min` : ""} · ${p === null ? a.prix : `${p} €`}`;
+    return `${a.nom}${l.min ? ` · ${l.min} min` : ""} · ${p === null ? a.prix : euros(p)}`;
   };
-  const totalTexte = `${total} €${devis ? ` + ${t("sur devis")}` : ""}`;
-  const pret = panier.length > 0 && nom.trim() && demande.trim() && accord;
   const envoyer = () => {
     if (!pret) return;
     // la commande s'écrit en français : c'est la langue dans laquelle Franck la lit
     const corps = [
       "Bonjour,",
       "",
-      "Je souhaite commander sur Pulpys Shop :",
+      `Je souhaite commander sur Pulpys Shop (ticket n° ${ticket.n}, ${date}) :`,
       ...panier.map((l) => `- ${libelle(l)}`),
       "",
-      `Total : ${total} €${devis ? " + sur devis" : ""}`,
+      `Sous-total : ${euros(base)}${devis ? " + sur devis" : ""}`,
+      fois > 1 ? `Paiement en ${fois} fois : sous-total × 1,2 + ${frais} € de frais` : "Paiement en 1 fois",
+      `Total : ${euros(total)}${devis ? " + sur devis" : ""}${fois > 1 ? `, soit ${fois} × ${euros(echeance)}` : ""}`,
       "",
       "Ma demande :",
       demande.trim(),
       "",
       `Nom : ${nom.trim()}`,
       "",
-      "J’ai lu et j’accepte les conditions de Pulpys Shop. Je demande que le travail commence dès réception de ma demande et je renonce à mon droit de rétractation.",
+      "J’ai lu et j’accepte les conditions de Pulpys Shop. Je demande que le travail commence dès réception de mon paiement et je renonce à mon droit de rétractation.",
     ].join("\n");
-    const sujet = `Commande Pulpys Shop · ${nom.trim()}`;
+    const sujet = `Commande Pulpys Shop n° ${ticket.n} · ${nom.trim()}`;
     window.location.href = `mailto:${EMAIL_BOUTIQUE}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
     setEnvoye(true);
   };
   return (
     <div className="pu-panneau pu-commande" role="dialog" aria-modal="true" aria-label={t("Commande")}>
       <Barre fermer={fermer} nb={panier.length} />
-      <h2 className="pu-grand">{t("Commande")}</h2>
+      <div className="pu-imprimante" aria-hidden="true">
+        <span>PULPY-MATIC</span>
+        <i />
+      </div>
+      <div className="pu-tk-sortie">
+      <div className={`pu-ticket${envoye ? " envoye" : ""}`}>
+        <div className="pu-tk-tete">
+          <Pulpy />
+          <b>PULPYS SHOP</b>
+          <small>★ {t("Ticket de caisse")} ★</small>
+          <small>
+            N° {ticket.n} · {date}
+          </small>
+        </div>
+        <hr />
+        {panier.length === 0 ? <p className="pu-tk-vide">{t("Votre panier est vide.")}</p> : null}
+        <ul className="pu-tk-lignes">
+          {panier.map((l, k) => {
+            const a = article(l.id);
+            const p = prixLigne(l);
+            return (
+              <li key={k} style={{ "--k": k } as CSSProperties}>
+                <Pixel a={a} />
+                <span>
+                  {t(a.nom)}
+                  {l.min ? ` · ${l.min} min` : ""}
+                </span>
+                <b>{p === null ? t(a.prix) : euros(p)}</b>
+                {envoye ? null : (
+                  <button type="button" aria-label={t("Retirer")} onClick={() => retirer(k)}>
+                    ×
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <hr />
+        <div className="pu-tk-ligne">
+          <span>{t("Sous-total")}</span>
+          <b>
+            {euros(base)}
+            {devis ? ` + ${t("devis")}` : ""}
+          </b>
+        </div>
+        <p className="pu-tk-lab">{t("Paiement")}</p>
+        <div className="pu-tk-fois" role="radiogroup" aria-label={t("Paiement")}>
+          {[1, 2, 3, 4, 5].map((f) => (
+            <button key={f} type="button" role="radio" aria-checked={f === fois} className={f === fois ? "on" : ""} disabled={envoye} onClick={() => setFois(f)}>
+              ×{f}
+            </button>
+          ))}
+        </div>
+        {fois > 1 ? (
+          <div className="pu-tk-ligne pu-tk-petit">
+            <span>
+              {t("Majoration")} ×1,2 + {t("frais")}
+            </span>
+            <b>
+              {euros(base * (MAJORATION - 1))} + {euros(frais)}
+            </b>
+          </div>
+        ) : null}
+        <div className="pu-tk-ligne pu-tk-total">
+          <span>{t("Total")}</span>
+          <b key={`${total}-${fois}`}>
+            {euros(total)}
+            {devis ? ` + ${t("devis")}` : ""}
+          </b>
+        </div>
+        {fois > 1 ? (
+          <div className="pu-tk-ligne pu-tk-petit">
+            <span>
+              {fois} {t("paiements de")}
+            </span>
+            <b>{euros(echeance)}</b>
+          </div>
+        ) : null}
+        <hr />
+        <label className="pu-tk-champ">
+          <span>{t("Nom")}</span>
+          <input value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" disabled={envoye} />
+        </label>
+        <label className="pu-tk-champ">
+          <span>{t("Votre demande")}</span>
+          <textarea value={demande} onChange={(e) => setDemande(e.target.value)} rows={4} placeholder={t("Ce que vous voulez, le ton, la date…")} disabled={envoye} />
+        </label>
+        <hr />
+        <label className="pu-tk-coche">
+          <input type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} disabled={envoye} />
+          <span>{t("J’ai lu et j’accepte les conditions. Je demande que le travail commence dès réception de mon paiement et je renonce à mon droit de rétractation.")}</span>
+        </label>
+        <Conditions className="pu-tk-lois" />
+        <hr />
+        <p className="pu-tk-contact">
+          <span>{t("Contact")}</span>
+          <EmailDefile revele={accord} />
+        </p>
+        <p className="pu-tk-pied">{t("Réponse sous 12 h avec les coordonnées du virement. Pas de réponse ? Renvoyez votre e-mail.")}</p>
+        <CodeBarres graine={ticket.n} />
+        <p className="pu-tk-merci">*** {t("Merci de votre visite")} ***</p>
+        {accord ? <span className={`pu-tampon${envoye ? " envoye" : ""}`}>{envoye ? t("Envoyé") : t("Approuvé")}</span> : null}
+      </div>
+      </div>
       {envoye ? (
         <div className="pu-envoye">
-          <Pulpy />
           <p>
-            <b>{t("Votre e-mail est prêt.")}</b> {t("Envoyez-le depuis votre application e-mail. Nous vous répondons sous 12 h avec les coordonnées du virement. Pas de réponse ? Renvoyez votre e-mail.")}
+            <b>{t("Votre e-mail est prêt.")}</b> {t("Envoyez-le depuis votre application e-mail. Nous vous répondons sous 12 h avec les coordonnées du virement.")}
           </p>
           <button
             type="button"
@@ -428,52 +660,6 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
           </button>
         </div>
       ) : (
-        <div className="pu-form">
-          {panier.length === 0 ? <p className="pu-vide">{t("Votre panier est vide.")}</p> : null}
-          {panier.map((l, k) => {
-            const a = article(l.id);
-            const p = prixLigne(l);
-            return (
-              <div key={k} className="pu-recap">
-                <Pixel k={a.ic} />
-                <b>
-                  {t(a.nom)}
-                  {l.min ? ` · ${l.min} min` : ""}
-                </b>
-                <span>{p === null ? t(a.prix) : `${p} €`}</span>
-                <button type="button" aria-label={t("Retirer")} onClick={() => retirer(k)}>
-                  <Icone nom="close" />
-                </button>
-              </div>
-            );
-          })}
-          {panier.length ? (
-            <div className="pu-total">
-              <span>{t("Total")}</span>
-              <b>{totalTexte}</b>
-            </div>
-          ) : null}
-          <label>
-            {t("Nom")}
-            <input value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" />
-          </label>
-          <label>
-            {t("Votre demande")}
-            <textarea value={demande} onChange={(e) => setDemande(e.target.value)} rows={5} placeholder={t("Ce que vous voulez, le ton, la date…")} />
-          </label>
-          <div className="pu-note">
-            <b>{t("Et après ?")}</b> {t("Votre application e-mail s’ouvre avec la commande déjà écrite. Nous vous répondons sous 12 h avec les coordonnées du virement. Pas de réponse ? Renvoyez votre e-mail.")}
-            <br />
-            <a href={`mailto:${EMAIL_BOUTIQUE}`}>{EMAIL_BOUTIQUE}</a>
-          </div>
-          <label className="pu-coche">
-            <input type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} />
-            <span>{t("J’ai lu et j’accepte les conditions. Je demande que le travail commence dès réception de ma demande et je renonce à mon droit de rétractation.")}</span>
-          </label>
-          <Conditions />
-        </div>
-      )}
-      {envoye ? null : (
         <div className="pu-actions">
           <button type="button" className="pu-bt plein" disabled={!pret} onClick={envoyer}>
             {t("Envoyer par e-mail")}
