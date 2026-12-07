@@ -35,3 +35,26 @@
 .c-ou-barre i { flex: 1; height: 8px; background: rgba(255,255,255,.14); animation: c-ou-charge 2.2s steps(1) infinite; }
 @keyframes c-ou-charge { 0%, 40% { background: var(--b); } 41%, 100% { background: rgba(255,255,255,.14); } }
 @media (prefers-reduced-motion: reduce) { .c-outils-page * { animation: none !important; } }
+
+/* Écran cathodique par-dessus la grue */
+.c-ou-scene { position: relative; overflow: hidden; isolation: isolate; border-radius: 14px / 11px; }
+.c-ou-scene .c-ou-grue { filter: drop-shadow(.6px 0 0 rgba(255, 60, 60, .55)) drop-shadow(-.6px 0 0 rgba(60, 170, 255, .55)) drop-shadow(0 0 3px rgba(190, 220, 255, .45)); }
+.c-ou-crt { position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+  /* lignes de balayage + trame de luminophores rouge, vert, bleu */
+  background:
+    repeating-linear-gradient(180deg, rgba(0,0,0,.38) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255,40,40,.07) 0 1px, rgba(40,255,90,.07) 1px 2px, rgba(60,110,255,.07) 2px 3px);
+  /* verre bombé : bords assombris, centre plus lumineux */
+  box-shadow: inset 0 0 26px 6px rgba(0,0,0,.75), inset 0 0 70px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08);
+  animation: crt-scintille 3.2s steps(1) infinite; }
+.c-ou-crt::before { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(120% 95% at 50% 45%, rgba(170,210,255,.10), transparent 55%, rgba(0,0,0,.35) 100%); }
+/* reflet de la vitre */
+.c-ou-crt::after { content: ""; position: absolute; left: 6%; top: 5%; width: 46%; height: 30%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,255,255,.10), transparent); transform: rotate(-8deg); }
+/* la bande lumineuse qui descend lentement l'écran */
+.c-ou-crt > i { position: absolute; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(180deg, transparent, rgba(200,225,255,.07) 45%, rgba(200,225,255,.11) 50%, transparent);
+  transform: translate3d(0, -100%, 0); animation: crt-bande 6s linear infinite; will-change: transform; }
+@keyframes crt-bande { to { transform: translate3d(0, 560%, 0); } }
+@keyframes crt-scintille { 0%, 100% { opacity: 1; } 47% { opacity: .9; } 48% { opacity: 1; } 83% { opacity: .94; } 84% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .c-ou-crt, .c-ou-crt > i { animation: none; } .c-ou-crt > i { display: none; } }

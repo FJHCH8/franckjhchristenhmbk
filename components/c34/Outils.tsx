@@ -109,6 +109,10 @@ export function Outils({ base }: { base: string }) {
     <section className={`c-page c-outils-page${base === "/test" ? " essai" : ""}`}>
       <div className="c-ou-scene">
         <Grue />
+        {/* le filtre « écran cathodique » posé par-dessus la grue : balayage, luminophores, courbure, reflet */}
+        <span className="c-ou-crt" aria-hidden="true">
+          <i />
+        </span>
       </div>
       <div className="c-ou-texte">
         <p className="c-ou-sur">
