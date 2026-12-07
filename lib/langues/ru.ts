@@ -212,4 +212,10 @@ export const RU: string[] = [
   "Gouloù-deiz · система сайта и её обновления.",
   // la nouvelle 404 (décembre 2026)
   "Что вы там пытаетесь сделать?",
+  // « Je suis » et ses mots qui tournent (décembre 2026)
+  "Я",
+  "TTHPI",
+  "СДВГ",
+  "Правый",
+  "И многое другое…",
 ];

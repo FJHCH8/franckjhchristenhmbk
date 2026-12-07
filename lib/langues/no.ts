@@ -212,4 +212,10 @@ export const NO: string[] = [
   "Gouloù-deiz · nettstedets system og oppdateringene.",
   // la nouvelle 404 (décembre 2026)
   "Hva prøver du egentlig å gjøre der?",
+  // « Je suis » et ses mots qui tournent (décembre 2026)
+  "Jeg er",
+  "TTHPI",
+  "ADHD",
+  "Høyreorientert",
+  "Og så mye mer…",
 ];

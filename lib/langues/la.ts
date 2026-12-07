@@ -212,4 +212,10 @@ export const LA: string[] = [
   "Gouloù-deiz · systema situs et eius renovationes.",
   // la nouvelle 404 (décembre 2026)
   "Quid hic facere conaris?",
+  // « Je suis » et ses mots qui tournent (décembre 2026)
+  "Sum",
+  "TTHPI",
+  "ADHD",
+  "Dextrae partis",
+  "Et multo plura…",
 ];

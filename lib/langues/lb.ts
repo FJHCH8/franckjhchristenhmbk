@@ -212,4 +212,10 @@ export const LB: string[] = [
   "Gouloù-deiz · de System vum Site a seng Updates.",
   // la nouvelle 404 (décembre 2026)
   "Wat probéiert Dir do eigentlech?",
+  // « Je suis » et ses mots qui tournent (décembre 2026)
+  "Ech sinn",
+  "TTHPI",
+  "ADHS",
+  "Riets",
+  "An esou vill méi…",
 ];

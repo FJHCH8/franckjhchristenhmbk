@@ -593,6 +593,12 @@ const LIGNES: [string, string, string, string][] = [
   ["Gouloù-deiz · le système du site et ses mises à jour.", "Gouloù-deiz · das System der Seite und seine Updates.", "Gouloù-deiz · webbplatsens system och dess uppdateringar.", "Gouloù-deiz · reizhiad al lec’hienn hag he hizivadurioù."],
   // la nouvelle 404 (décembre 2026)
   ["vous essayez de faire quoi là ?", "Was versuchen Sie da eigentlich?", "Vad försöker du göra där?", "Petra emaoc’h o klask ober aze ?"],
+  // « Je suis » et ses mots qui tournent, sous Bienvenue (décembre 2026)
+  ["je suis", "Ich bin", "Jag är", "Me zo"],
+  ["tthpi", "TTHPI", "TTHPI", "TTHPI"],
+  ["tdah", "ADHS", "ADHD", "TDAH"],
+  ["de droite", "Rechts", "Höger", "A-zehou"],
+  ["et tellement plus…", "Und so viel mehr…", "Och så mycket mer…", "Ha kement all…"],
 ];
 
 

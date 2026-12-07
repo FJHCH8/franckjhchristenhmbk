@@ -212,4 +212,10 @@ export const FI: string[] = [
   "Gouloù-deiz · sivuston järjestelmä ja sen päivitykset.",
   // la nouvelle 404 (décembre 2026)
   "Mitä oikein yrität tehdä?",
+  // « Je suis » et ses mots qui tournent (décembre 2026)
+  "Olen",
+  "TTHPI",
+  "ADHD",
+  "Oikeistolainen",
+  "Ja paljon muuta…",
 ];

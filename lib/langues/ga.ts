@@ -212,4 +212,10 @@ export const GA: string[] = [
   "Gouloù-deiz · córas an tsuímh agus a nuashonruithe.",
   // la nouvelle 404 (décembre 2026)
   "Cad atá tú ag iarraidh a dhéanamh ansin?",
+  // « Je suis » et ses mots qui tournent (décembre 2026)
+  "Is mise",
+  "TTHPI",
+  "ADHD",
+  "Den eite dheis",
+  "Agus i bhfad níos mó…",
 ];

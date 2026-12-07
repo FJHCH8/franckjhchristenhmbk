@@ -202,6 +202,35 @@ function Tape({ texte }: { texte: string }) {
 }
 
 
+/** Les mots qui tournent après « Je suis » (le dernier reste un peu plus longtemps). */
+const JE_SUIS = ["TTHPI", "TDAH", "Autoromantique", "De droite", "Polymathe", "Et tellement plus…"];
+
+/**
+ * « Je suis » et un mot qui tourne : le mot monte et laisse sa place au suivant. Tous les mots sont empilés
+ * dans la même case, à la largeur du plus long : rien ne bouge autour pendant qu'ils tournent.
+ */
+function JeSuis() {
+  const t = useTraduire();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const id = window.setTimeout(() => setN((k) => (k + 1) % JE_SUIS.length), n === JE_SUIS.length - 1 ? 3400 : 2000);
+    return () => window.clearTimeout(id);
+  }, [n]);
+  const avant = (n + JE_SUIS.length - 1) % JE_SUIS.length;
+  return (
+    <p className="c-js" data-pas="1.5">
+      <span>{t("Je suis")}</span>
+      <span className="c-js-roue" aria-live="off">
+        {JE_SUIS.map((m, k) => (
+          <span key={m} className={k === n ? "ici" : k === avant ? "parti" : ""} aria-hidden={k !== n}>
+            {t(m)}
+          </span>
+        ))}
+      </span>
+    </p>
+  );
+}
+
 function Hero({ img, video, date, titre, bouton, onBouton, haut = false, children }: { img: string; video?: string; date: string; titre: ReactNode; bouton?: string; onBouton?: () => void; haut?: boolean; children?: ReactNode }) {
   return (
     <section className={`x-hero${haut ? " x-hero-haut" : ""}`}>
@@ -1006,6 +1035,7 @@ function Bienvenue() {
           <h1 className="c-bv-titre" data-pas="1">
             <Tape texte={t("Bienvenue")} />
           </h1>
+          <JeSuis />
           <button type="button" className="c-bv-descendre" data-pas="2" aria-label={t("Descendre")} onClick={() => corps.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
             <Icone nom="expand_more" />
           </button>
@@ -1899,7 +1929,7 @@ function Tuiles({ t, citations, projets, charge, sel, setSel }: { t: number | nu
   );
 }
 
-/** Le dossier ouvert : plein écran sous la barre du haut, il naît de la tuile touchée et y retourne en se fermant. */
+/** Le dossier ouvert : plein écran sous la barre du haut. L'image de la tuile glisse hors de son cadre pour l'ouvrir, et y revient par le même côté quand il se ferme. */
 function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer: () => void; t: number | null; citations: Etoile[]; projets: Etoile[] }) {
   const tr = useTraduire();
   const el = useRef<HTMLDivElement>(null);
@@ -1911,38 +1941,6 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
   // le contenu entre pas à pas, une fois la tuile agrandie
   useSequence(el, `${r}-${cible ? 1 : 0}-${pret ? 1 : 0}`);
   const calme = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /**
-   * Une copie de la tuile touchée (son image, son numéro, son titre), posée par-dessus tout, qui voyage entre
-   * la place de la tuile et le plein écran. Elle garde les classes de ses parents pour garder son allure.
-   */
-  const copie = () => {
-    const d = el.current;
-    const s = document.querySelector<HTMLElement>(`.c-pt[data-r="${r}"]`);
-    if (!d || !s || !cible) return null;
-    const b = s.getBoundingClientRect();
-    const a = d.getBoundingClientRect();
-    let dedans: HTMLElement = s.cloneNode(true) as HTMLElement;
-    dedans.classList.remove("grand", "reduit", "retourne");
-    dedans.classList.add("c-pt-copie");
-    const tuile = dedans;
-    for (let p = s.parentElement; p && p !== cible; p = p.parentElement) {
-      const w = document.createElement("div");
-      w.className = p.className;
-      w.style.display = "contents";
-      w.appendChild(dedans);
-      dedans = w;
-    }
-    Object.assign(tuile.style, { position: "fixed", zIndex: "47", margin: "0", left: "0", top: "0", width: `${b.width}px`, height: `${b.height}px`, pointerEvents: "none", gridArea: "auto" });
-    cible.appendChild(dedans);
-    // la copie rejouerait l'écriture de son titre et de son numéro : on la montre déjà écrite
-    tuile.getAnimations({ subtree: true }).forEach((x) => {
-      if (x instanceof CSSAnimation && x.effect?.getComputedTiming().iterations !== Infinity) x.finish();
-      else if (x instanceof CSSAnimation) x.cancel();
-    });
-    const ici = { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` };
-    const plein = { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` };
-    return { s, tuile, ici, plein, retirer: () => dedans.remove() };
-  };
   useEffect(() => {
     if (!cible) return;
     const lenis = (window as Window & { __lenis?: { stop: () => void; start: () => void } }).__lenis;
@@ -1975,20 +1973,21 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
   const sortir = () => {
     if (part || parti.current) return;
     parti.current = true;
-    const c = calme() ? null : copie();
-    if (!c) return fermer();
-    // fermeture : la tuile réapparaît en plein écran par-dessus le dossier et rentre aussitôt à sa place, d'un seul geste.
-    // Les animations partent d'abord (elles tournent sur la carte graphique) ; la page se met à jour à l'image suivante.
-    c.s.style.visibility = "hidden";
-    c.tuile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: "ease-out", fill: "backwards" });
-    c.tuile.animate([c.plein, c.ici], { duration: 540, delay: 90, easing: "cubic-bezier(.32, .72, 0, 1)", fill: "both" }).onfinish = () => {
-      c.s.style.visibility = "";
-      c.retirer();
-      c.s.animate([{ boxShadow: "inset 0 0 0 2px #f4f5f9" }, { boxShadow: "inset 0 0 0 0 transparent" }], { duration: 420, easing: "ease-out" });
-      fermer();
-    };
-    el.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, delay: 120, fill: "forwards" });
+    const s = calme() ? null : document.querySelector<HTMLElement>(`.c-pt[data-r="${r}"]`);
+    if (!s) return fermer();
+    // fermeture : le miroir de l'ouverture. Le dossier s'efface et laisse du noir, puis l'image de la tuile
+    // revient dans son cadre par le côté où elle était partie (Événements par le bas, Citations par la gauche,
+    // Projets par la droite).
+    // (animé en direct et non par une classe : la tuile est redessinée par React à la fermeture, une classe posée
+    // à la main serait effacée)
+    const depart = r === "evenements" ? "0, 102%" : r === "citations" ? "-102%, 0" : "102%, 0";
+    const cibles: [HTMLElement, string | undefined][] = [[s, "::before"], [s, "::after"], ...[...s.children].map((e): [HTMLElement, undefined] => [e as HTMLElement, undefined])];
+    for (const [e, pseudoElement] of cibles)
+      e.animate([{ transform: `translate3d(${depart}, 0)` }, { transform: "translate3d(0, 0, 0)" }], { duration: 420, delay: 240, easing: "cubic-bezier(.25, .8, .45, 1)", fill: "backwards", pseudoElement });
+    el.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: "ease-in", fill: "forwards" });
     requestAnimationFrame(() => setPart(true));
+    // le dossier est effacé : on le retire, l'image de la tuile finit de revenir
+    window.setTimeout(fermer, 260);
   };
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && sortir();

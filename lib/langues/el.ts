@@ -212,4 +212,10 @@ export const EL: string[] = [
   "Gouloù-deiz · το σύστημα του ιστότοπου και οι ενημερώσεις του.",
   // la nouvelle 404 (décembre 2026)
   "Τι προσπαθείτε να κάνετε εκεί;",
+  // « Je suis » et ses mots qui tournent (décembre 2026)
+  "Είμαι",
+  "TTHPI",
+  "ΔΕΠΥ",
+  "Δεξιός",
+  "Και τόσα άλλα…",
 ];
