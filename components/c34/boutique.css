@@ -294,3 +294,85 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .c34 :is(.pu-evapore, .pu-imprimante, .pu-ticket, .pu-final, .pu-tape > span, .pu-final a.pu-bt) { animation-duration: 0s !important; animation-delay: 0s !important; }
 }
+
+/* --- deuxième série de fonds du cadran (data-fond) --- */
+.c34 .pu-image[data-fond] .pu-aurore::before { content: none; }
+/* ocean : sous la mer de Pulpy — deux rangs de vagues en escalier qui ondulent, des bulles qui montent */
+.c34 .pu-image[data-fond="ocean"] .pu-aurore { background: linear-gradient(180deg, #021426, #03294a 55%, #053a63); }
+.c34 .pu-image[data-fond="ocean"] .pu-aurore::after { content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 0, transparent 8px, color-mix(in srgb, var(--c) 22%, #053a63) 9px) 0 100% / 24px 44% repeat-x,
+    radial-gradient(circle at 50% 0, transparent 8px, color-mix(in srgb, var(--c) 38%, #032c4c) 9px) 12px 100% / 24px 24% repeat-x;
+  animation: pu-vagues 1.6s steps(4) infinite; image-rendering: pixelated; }
+@keyframes pu-vagues { to { background-position: 24px 100%, -12px 100%; } }
+.c34 .pu-image[data-fond="ocean"] .pu-aurore::before { content: ""; position: absolute; inset: 0 0 -120px;
+  background: radial-gradient(circle, transparent 2.5px, rgba(190,235,255,.55) 3px 4px, transparent 4.5px) 10px 30px / 70px 120px,
+              radial-gradient(circle, rgba(190,235,255,.45) 2px, transparent 2.5px) 44px 90px / 70px 120px;
+  animation: pu-bulles 3s steps(15) infinite; }
+@keyframes pu-bulles { to { transform: translateY(-120px); } }
+
+/* tunnel : des carrés qui s'enfoncent, comme un saut dans l'hyperespace */
+.c34 .pu-image[data-fond="tunnel"] .pu-aurore { background: #05040b; }
+.c34 .pu-image[data-fond="tunnel"] .pu-aurore::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px;
+  --l: color-mix(in srgb, var(--c) 70%, #000);
+  box-shadow: 0 0 0 2px var(--l), 0 0 0 6px #05040b, 0 0 0 8px var(--l), 0 0 0 13px #05040b, 0 0 0 15px var(--l), 0 0 0 23px #05040b, 0 0 0 25px var(--l),
+    0 0 0 37px #05040b, 0 0 0 39px var(--l), 0 0 0 57px #05040b, 0 0 0 59px var(--l), 0 0 0 86px #05040b, 0 0 0 88px var(--l), 0 0 0 128px #05040b, 0 0 0 130px var(--l),
+    0 0 0 188px #05040b, 0 0 0 190px var(--l), 0 0 0 275px #05040b, 0 0 0 277px var(--l);
+  animation: pu-tunnel .9s steps(6) infinite; }
+@keyframes pu-tunnel { to { transform: scale(1.46); } }
+.c34 .pu-image[data-fond="tunnel"] .pu-aurore::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle, rgba(5,4,11,.9) 0 6%, transparent 18%, transparent 55%, rgba(5,4,11,.6)); }
+
+/* ville : une ville la nuit en pixels, la lune, des fenêtres qui s'allument et s'éteignent */
+.c34 .pu-image[data-fond="ville"] .pu-aurore {
+  --immeubles: linear-gradient(#000 0 0) 2% 100% / 13% 48% no-repeat, linear-gradient(#000 0 0) 15% 100% / 10% 66% no-repeat, linear-gradient(#000 0 0) 25% 100% / 15% 38% no-repeat,
+    linear-gradient(#000 0 0) 42% 100% / 11% 74% no-repeat, linear-gradient(#000 0 0) 56% 100% / 14% 52% no-repeat, linear-gradient(#000 0 0) 72% 100% / 9% 62% no-repeat,
+    linear-gradient(#000 0 0) 84% 100% / 14% 44% no-repeat, linear-gradient(#000 0 0) 100% 100% / 8% 58% no-repeat;
+  background: radial-gradient(circle at 80% 22%, #f4efd8 0 18px, rgba(244,239,216,.15) 19px 26px, transparent 27px),
+    radial-gradient(#fff 1px, transparent 1.5px) 0 0 / 37px 29px, linear-gradient(180deg, #060818, color-mix(in srgb, var(--c) 30%, #0b0f28) 100%); }
+.c34 .pu-image[data-fond="ville"] .pu-aurore::before { content: ""; position: absolute; inset: 0; background: var(--immeubles); }
+.c34 .pu-image[data-fond="ville"] .pu-aurore::after { content: ""; position: absolute; inset: 0;
+  background: conic-gradient(at 4px 5px, transparent 75%, #ffd23f 0) 2px 3px / 10px 12px, conic-gradient(at 4px 5px, transparent 75%, color-mix(in srgb, var(--c) 60%, #fff) 0) 7px 9px / 20px 24px;
+  -webkit-mask: var(--immeubles); mask: var(--immeubles); animation: pu-fenetres 2.4s steps(1) infinite; }
+@keyframes pu-fenetres { 0%, 33% { opacity: 1; background-position: 2px 3px, 7px 9px; } 34%, 66% { opacity: .75; background-position: 12px 3px, 7px 21px; } 67%, 100% { opacity: .9; background-position: 2px 15px, 17px 9px; } }
+
+/* radar : les cercles, le balayage qui tourne par crans, les échos */
+.c34 .pu-image[data-fond="radar"] .pu-aurore { --r: color-mix(in srgb, var(--c) 55%, transparent);
+  background: linear-gradient(var(--r) 0 0) 50% 0 / 1.5px 100% no-repeat, linear-gradient(var(--r) 0 0) 0 50% / 100% 1.5px no-repeat,
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 34px, var(--r) 34px 35.5px), #020a06; }
+.c34 .pu-image[data-fond="radar"] .pu-aurore::after { content: ""; position: absolute; inset: -40%; background: conic-gradient(from 0deg, color-mix(in srgb, var(--c) 60%, transparent), transparent 22%); animation: pu-rayons-radar 3s steps(24) infinite; }
+@keyframes pu-rayons-radar { to { transform: rotate(360deg); } }
+.c34 .pu-image[data-fond="radar"] .pu-aurore::before { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle, var(--c) 0 3px, transparent 4px) 22% 30% / 100% 100% no-repeat, radial-gradient(circle, var(--c) 0 3px, transparent 4px) 74% 66% / 100% 100% no-repeat, radial-gradient(circle, var(--c) 0 2px, transparent 3px) 64% 22% / 100% 100% no-repeat;
+  background-size: 200% 200%; background-position: 22% 30%, 74% 66%, 64% 22%; animation: pu-clignote 1.5s steps(1) infinite; }
+
+/* enseigne : une enseigne à LED, « PULPYS SHOP » qui défile en points lumineux */
+.c34 .pu-image[data-fond="enseigne"] .pu-aurore { background: radial-gradient(circle, color-mix(in srgb, var(--c) 14%, #0a0a0c) 1.6px, transparent 2px) 0 0 / 6px 6px, #050506; }
+.c34 .pu-image[data-fond="enseigne"] .pu-aurore::after { content: "PULPYS SHOP ★ PULPYS SHOP ★ PULPYS SHOP ★ "; position: absolute; left: 0; top: 50%; translate: 0 -50%; white-space: nowrap;
+  font: 400 150px/1 "VT323", monospace; color: color-mix(in srgb, var(--c) 75%, #000); text-shadow: 0 0 12px var(--c);
+  -webkit-mask: radial-gradient(circle, #000 1.8px, transparent 2.2px) 0 0 / 6px 6px; mask: radial-gradient(circle, #000 1.8px, transparent 2.2px) 0 0 / 6px 6px;
+  animation: pu-defile 8s steps(80) infinite; }
+@keyframes pu-defile { to { transform: translateX(-33.33%); } }
+
+/* poulpes : un papier peint de petits Pulpy qui glisse en diagonale */
+.c34 .pu-image[data-fond="poulpes"] .pu-aurore { inset: -48px 0 0 -48px; background-color: #07060c;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cg fill='%23ffffff' fill-opacity='.11'%3E%3Cpath d='M4 2h4v1h1v4H3V3h1zM3 7h1v2H3zM5 7h1v3H5zM7 7h1v2H7zM16 14h4v1h1v4h-6v-4h1zM15 19h1v2h-1zM17 19h1v3h-1zM19 19h1v2h-1z'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cpath d='M4 4h1v1H4zM7 4h1v1H7zM16 16h1v1h-1zM19 16h1v1h-1z'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(135deg, color-mix(in srgb, var(--c) 16%, transparent), transparent);
+  background-size: 48px 48px, 100% 100%; animation: pu-damier 3.2s steps(8) infinite; }
+
+/* plasma : un plasma de démo rétro, en gros pixels, qui change de couleur par paliers */
+.c34 .pu-image[data-fond="plasma"] .pu-aurore { inset: -20%; background:
+    radial-gradient(circle at 30% 30%, var(--c), transparent 38%), radial-gradient(circle at 70% 40%, var(--c2), transparent 40%),
+    radial-gradient(circle at 45% 75%, color-mix(in srgb, var(--c) 50%, #5a2cff), transparent 42%), #0a0614;
+  filter: saturate(1.4) brightness(.55); animation: pu-plasma 6s steps(12) infinite; }
+@keyframes pu-plasma { 0% { filter: saturate(1.4) brightness(.55) hue-rotate(0deg); transform: rotate(0deg); } 100% { filter: saturate(1.4) brightness(.55) hue-rotate(360deg); transform: rotate(360deg); } }
+.c34 .pu-image[data-fond="plasma"]::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 1px, transparent 1px 8px), repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 8px); }
+
+/* planete : une planète à anneau, à la couleur de l'article, devant des étoiles qui scintillent */
+.c34 .pu-image[data-fond="planete"] .pu-aurore { background:
+    radial-gradient(#fff 1px, transparent 1.5px) 0 0 / 43px 37px, radial-gradient(#a9cdff 1px, transparent 1.5px) 19px 13px / 61px 53px, #04030a; }
+.c34 .pu-image[data-fond="planete"] .pu-aurore::before { content: ""; position: absolute; right: 8%; top: 10%; width: 34%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 70%, #fff) 0 18%, color-mix(in srgb, var(--c) 70%, #000) 19% 55%, color-mix(in srgb, var(--c) 35%, #000) 56%);
+  animation: pu-flotte 3.2s steps(1) infinite; }
+.c34 .pu-image[data-fond="planete"] .pu-aurore::after { content: ""; position: absolute; right: -1%; top: 10%; width: 52%; aspect-ratio: 52 / 34; transform: rotate(-14deg); animation: pu-flotte 3.2s steps(1) infinite;
+  background: radial-gradient(ellipse 50% 16% at 50% 50%, transparent 78%, color-mix(in srgb, var(--c2) 80%, #fff) 80% 96%, transparent 98%); }

@@ -66,9 +66,17 @@ export const LOIS: [string, string][] = [
  *  rayons  — des rayons qui tournent par crans, comme un écran de victoire ;
  *  barres  — les barres de couleur d'un écran d'alerte (EAS), assombries, et une bande qui descend ;
  *  code    — un terminal : des colonnes de traits qui tombent, à la couleur de l'article ;
- *  aurore  — l'aurore d'avant.
+ *  aurore  — l'aurore d'avant ;
+ *  ocean   — sous la mer de Pulpy : des vagues en escalier qui ondulent et des bulles qui montent ;
+ *  tunnel  — des carrés qui s'enfoncent, comme un saut dans l'hyperespace ;
+ *  ville   — une ville la nuit en pixels, ses fenêtres qui s'allument et s'éteignent ;
+ *  radar   — l'écran d'un radar : les cercles, le balayage qui tourne par crans, les échos ;
+ *  enseigne — une enseigne à LED où « PULPYS SHOP » défile ;
+ *  poulpes — un papier peint de petits Pulpy qui glisse ;
+ *  plasma  — un plasma de démo rétro qui change de couleur par paliers ;
+ *  planete — une planète à anneau devant les étoiles.
  */
-type Fond = "grille" | "damier" | "rayons" | "barres" | "code" | "aurore";
+type Fond = "grille" | "damier" | "rayons" | "barres" | "code" | "aurore" | "ocean" | "tunnel" | "ville" | "radar" | "enseigne" | "poulpes" | "plasma" | "planete";
 const FOND: Fond = "grille";
 
 const DUREES = [10, 20, 30, 40, 50, 60];
