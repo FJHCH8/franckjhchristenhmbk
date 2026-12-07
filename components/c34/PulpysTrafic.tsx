@@ -128,7 +128,7 @@ function Ciel({ noel }: { noel: boolean }) {
             <span>NOËL −10 % DÈS 100 €</span>
             <i className="pu-corde" />
             <svg viewBox="0 0 16 7" width={32} height={14} shapeRendering="crispEdges">
-              <Sprite lignes={AVION.map((l) => [...l].reverse().join(""))} couleurs={{ "#": "#ff3b3b", w: "#ffd27a", r: "#f4f5f9", g: "#4be3a1" }} />
+              <Sprite lignes={AVION} couleurs={{ "#": "#ff3b3b", w: "#ffd27a", r: "#f4f5f9", g: "#4be3a1" }} />
             </svg>
           </div>
         </>

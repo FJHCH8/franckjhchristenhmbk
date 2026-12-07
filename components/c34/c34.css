@@ -2306,8 +2306,8 @@ html.c34-actif .c34 .x-hero :is(.x-sur, .x-titre, .c-bv-nom) { filter: drop-shad
 html.c34-actif .c34 .x-hero .x-sur > span { background-image: linear-gradient(90deg, #8db4ff, #dbe7ff 50%, #fff 50%); }
 
 /* le symbole de Franck dans la roue « Je suis » : à la hauteur des capitales d'à côté (écrasé en hauteur), posé sur la ligne, sans animation à lui */
-.c-js-roue .c-js-sym { display: block; height: .74em; width: 1.45em; margin-top: .16em; }
-.c-js-roue .c-js-sym path { stroke-width: .07em; stroke-linecap: square; stroke-linejoin: miter; }
+.c-js-roue .c-js-sym { display: block; height: .57em; width: 1.12em; margin-top: .305em; }
+.c-js-roue .c-js-sym path { stroke-width: .055em; stroke-linecap: square; stroke-linejoin: miter; }
 
 /* ====================================================================== */
 /* Projets : la progression façon Windows 98, minimaliste — un sillon     */
@@ -2330,3 +2330,7 @@ html.c34-actif .c34 .c-proj-ecran .c-proj-pilule.pas-on { animation: none !impor
 html.c34-actif .c34 .c-proj-ecran .c-proj-pilule.pas-on > i { transform: none; animation: c-w98 1.1s steps(14, jump-none) .2s both; }
 @keyframes c-w98 { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @media (prefers-reduced-motion: reduce) { html.c34-actif .c34 .c-proj-ecran .c-proj-pilule.pas-on > i { animation: none; } }
+
+/* moins d'espaces vides : le pied de page se rapproche du contenu, Bienvenue commence juste sous la photo */
+html.c34-actif .c34 .c-main > .c-pied { margin-top: 44px; padding-top: 18px; }
+html.c34-actif .c34 .c-bv-corps { padding-top: 36px; scroll-margin-top: var(--haut, 64px); }

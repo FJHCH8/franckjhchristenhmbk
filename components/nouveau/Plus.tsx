@@ -67,7 +67,7 @@ export const PAGES_PLUS: { id: VuePlus; nom: string; couleur: string; rgb: strin
     rgb: "226, 70, 59",
     etoile: 8,
     accroche: "« Pulpys Shop. »",
-    contenu: ["Le disque des services", "La discussion : e-mail, téléphone, visio", "La commande sur ticket, réponse sous 12 h"],
+    contenu: ["Le disque des services", "La discussion : e-mail, téléphone, visio", "Le coaching en visio : 60 € l’heure", "La commande sur ticket, réponse sous 12 h"],
   },
 ];
 

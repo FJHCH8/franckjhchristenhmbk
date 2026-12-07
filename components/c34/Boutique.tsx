@@ -58,6 +58,18 @@ export const ARTICLES: Article[] = [
       { id: "visio", nom: "Par visio", unite: "min", pas: [10, 20, 30, 40, 50, 60], prix: (n) => (n / 10) * 15 },
     ],
   },
+  {
+    id: "coaching",
+    nom: "Coaching",
+    prix: "60 € / h",
+    detail: "Un coaching en visio, une heure pour avancer sur ce qui compte pour vous : apprendre, décider, vous organiser, mener un projet.",
+    pay: "En une fois",
+    ic: "etoile",
+    c: "#ffd23f",
+    c2: "#f4f5f9",
+    anim: "pulse",
+    formules: [{ id: "visio", nom: "Par visio", unite: "h", pas: [1, 2, 3, 4, 5, 6], prix: (n) => n * 60 }],
+  },
   { id: "dlc", nom: "DLC étiquette discrète", prix: "30 € / mois", detail: "Notre nom n’apparaît plus partout sur votre site : seulement dans les mentions légales et le système.", pay: "Mensuel", ic: "etiquette", c: "#ffd23f", c2: "#ff5a4e", anim: "flotte" },
   { id: "conlang", nom: "Conlang complète", prix: "10 €", detail: "Une langue construite complète, sur mesure, selon ce que vous voulez.", pay: "En une fois", ic: "langue", c: "#b48cff", c2: "#7dffb0", anim: "tape" },
   { id: "document", nom: "Document explicatif", prix: "5 €", detail: "Un document explicatif sur mesure, sur le sujet de votre choix.", pay: "En une fois", ic: "doc", c: "#f4f5f9", c2: "#5ab8ff", anim: "flotte" },
@@ -74,11 +86,13 @@ export const noelEnCours = (t = Date.now()) => t >= NOEL.debut && t < NOEL.fin;
 
 /** Paiement en plusieurs fois : le prix × 1,2, plus des frais selon le nombre de paiements. */
 const MAJORATION = 1.2;
-const FRAIS: Record<number, number> = { 1: 0, 2: 20, 3: 30, 4: 40, 5: 50 };
+/** En plusieurs fois = une mensualité par mois, 24 au plus ; 10 € de frais par mensualité. */
+const FOIS_MAX = 24;
+const fraisDe = (fois: number) => (fois > 1 ? fois * 10 : 0);
 
 export const LOIS: [string, string][] = [
   ["Remboursement", "Aucun remboursement complet : le travail commence dès réception de votre paiement. Annulation sous 30 min : remboursement à 50 %. Après 30 min : aucun remboursement."],
-  ["Paiement en plusieurs fois", "En 2, 3, 4 ou 5 fois : le prix est multiplié par 1,2, plus 20 €, 30 €, 40 € ou 50 € de frais selon le nombre de paiements. Si les paiements s’arrêtent, quelle qu’en soit la raison, votre site est rendu illisible."],
+  ["Paiement en plusieurs fois", "De 2 à 24 mensualités, une par mois : le prix est multiplié par 1,2, plus 10 € de frais par mensualité. Si les paiements s’arrêtent, quelle qu’en soit la raison, votre site est rendu illisible."],
   ["Accès", "Vous avez pleinement accès au site et à tout dès que le paiement est reçu. Sans paiement, pas d’accès."],
   ["Paiement", "Par virement bancaire, avec les coordonnées envoyées par e-mail."],
   ["Après la commande", "Toutes les demandes se font par e-mail. Réponse sous 12 h ; sans réponse, renvoyez votre e-mail."],
@@ -120,6 +134,7 @@ const PX = {
   lettre: ["############", "##........##", "#.#......#.#", "#..#....#..#", "#...#..#...#", "#....##....#", "#...o.o....#", "#...ooo....#", "#....o.....#", "############", "............", "............"],
   audio: ["o..........#", "........####", ".....####..#", "....#......#", "..o.#......#", "....#......#", "....#....###", "....#...####", "..###....##.", ".####.....o.", "..##........", "............"],
   video: ["############", "#..........#", "#...o......#", "#...oo.....#", "#...ooo....#", "#...oooo...#", "#...ooo....#", "#...oo.....#", "#...o......#", "#..........#", "############", "............"],
+  etoile: [".....##.....", ".....##.....", "....####....", "....####....", "############", ".####oo####.", "..###oo###..", "...######...", "...######...", "..###..###..", "..##....##..", ".##......##."],
   discussion: ["............", ".##########.", "#..........#", "#.oo.oo.oo.#", "#..........#", ".##.#######.", "..#.#.......", "..##........", "..#.........", "............", "............", "............"],
   montage: ["##........##", "##.#....#.##", "...#....#...", "....#..#....", ".....##.....", ".....##.....", "....#..#....", "..ooo..ooo..", ".o...oo...o.", ".o...oo...o.", "..ooo..ooo..", "............"],
 };
@@ -374,11 +389,20 @@ const GRANDS: Partial<Record<keyof typeof PX, string[]>> = { discussion: BULLES,
 /** L'icône d'un article pour le disque : sa grille, d'une seule couleur, centrée sur 24 × 24 (les traits fins « l » restent dehors). */
 function cheminsDisque(a: Article): string[] {
   const g = a.ic === "site" ? ORDI : (GRANDS[a.ic] ?? PX[a.ic]);
-  const w = Math.max(...g.map((l) => l.length));
-  const h = g.length;
-  const k = 24 / Math.max(w, h);
-  const ox = (24 - w * k) / 2;
-  const oy = (24 - h * k) / 2;
+  // le cadre du dessin lui-même (les traits fins « l » et les marges vides ne comptent pas) : l'icône reste au milieu du carré
+  const plein = (c?: string) => !!c && c !== "." && c !== "l" && c !== " ";
+  let x0 = 99, x1 = -1, y0 = 99, y1 = -1;
+  g.forEach((l, y) => [...l].forEach((c, x) => {
+    if (!plein(c)) return;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }));
+  const w = x1 - x0 + 1;
+  const h = y1 - y0 + 1;
+  // un pixel = un nombre entier de points quand c'est possible : l'icône reste nette
+  const kf = 24 / Math.max(w, h);
+  const k = kf >= 1 ? Math.floor(kf) : kf;
+  const ox = Math.round((24 - w * k) / 2) - x0 * k;
+  const oy = Math.round((24 - h * k) / 2) - y0 * k;
   const n = (v: number) => +v.toFixed(3);
   let d = "";
   g.forEach((l, y) => {
@@ -581,25 +605,6 @@ const VILLE = (() => {
   return { murs, toits, fen, antennes, guir };
 })();
 
-/** Un bip 8 bits (onde carrée, 70 ms), joué seulement si le visiteur a activé le son. */
-let audio: AudioContext | null = null;
-function bip(freq: number) {
-  try {
-    audio ??= new AudioContext();
-    if (audio.state === "suspended") void audio.resume();
-    const o = audio.createOscillator();
-    const g = audio.createGain();
-    o.type = "square";
-    o.frequency.value = freq;
-    const t0 = audio.currentTime;
-    g.gain.setValueAtTime(0.045, t0);
-    g.gain.setValueAtTime(0, t0 + 0.07);
-    o.connect(g).connect(audio.destination);
-    o.start(t0);
-    o.stop(t0 + 0.08);
-  } catch {}
-}
-
 function Ville({ noel }: { noel: boolean }) {
   // trois calques qui tournent ensemble : la ville, puis ses lumières qui clignotent à part
   // (seule l'opacité d'un calque change : la ville n'est jamais redessinée, le mouvement reste fluide)
@@ -721,7 +726,12 @@ export function Boutique() {
       return n;
     });
   }, []);
-  const ouvrirFiche = (id: string | null) => {
+  const [porte, setPorte] = useState<{ id: string; x: number; y: number; c: string } | null>(null);
+  const ouvrirFiche = (id: string | null, depuisDisque = false) => {
+    if (id && depuisDisque) {
+      const d = document.querySelector(".pu-disque")?.getBoundingClientRect();
+      if (d) setPorte({ id, x: d.left + d.width / 2, y: d.top + d.height * 0.56 - 36, c: article(id).c });
+    }
     setFiche(id);
     window.history.replaceState(null, "", id ? `#${id}` : window.location.pathname);
   };
@@ -749,32 +759,7 @@ export function Boutique() {
   // Noël (décidé dans le navigateur : la page est d'abord rendue sur le serveur)
   const [noel, setNoel] = useState(false);
   useEffect(() => setNoel(noelEnCours()), []);
-  // le son du disque : un petit bip 8 bits à chaque article, coupé par défaut (le choix est retenu)
-  const [son, setSon] = useState(false);
-  useEffect(() => {
-    try {
-      setSon(localStorage.getItem("pulpys-son") === "1");
-    } catch {}
-  }, []);
-  const basculerSon = () =>
-    setSon((v) => {
-      try {
-        localStorage.setItem("pulpys-son", v ? "0" : "1");
-      } catch {}
-      if (!v) bip(660);
-      return !v;
-    });
-  const sonRef = useRef(son);
-  sonRef.current = son;
   const setSurvol = setSurvolBrut;
-  const premier = useRef(true);
-  useEffect(() => {
-    if (premier.current) {
-      premier.current = false;
-      return;
-    }
-    if (sonRef.current) bip(440 + ((survol * 7) % 12) * 40);
-  }, [survol]);
   const rubriques = useMemo(() => ARTICLES.map((a) => ({ id: a.id, nom: t(a.nom), aide: `${t(a.prix)} · ${t(a.pay)}`, px: cheminsDisque(a), c: a.c })), [t]);
 
   return (
@@ -795,12 +780,6 @@ export function Boutique() {
             ))}
           </span>
         </h1>
-        <button type="button" className={`pu-son${son ? " on" : ""}`} aria-pressed={son} aria-label={son ? t("Couper le son") : t("Activer le son")} title={son ? t("Couper le son") : t("Activer le son")} onClick={basculerSon}>
-          <svg viewBox="0 0 12 10" width={24} height={20} shapeRendering="crispEdges" aria-hidden="true">
-            <path d="M0 3h3v4H0zM3 2h1v6H3zM4 1h1v8H4zM5 0h1v10H5z" fill="currentColor" />
-            {son ? <path d="M8 3h1v4H8zM10 1h1v8h-1z" fill="currentColor" /> : <path d="M7 3h1v1H7zM8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM10 3h1v1h-1zM9 4h1v1H9zM8 5h1v1H8zM7 6h1v1H7z" fill="currentColor" />}
-          </svg>
-        </button>
       </div>
       {/* le disque des articles, seul : son dos est une petite planète noire, couverte d'une ville,
           qui tourne lentement avec le ciel étoilé autour d'elle */}
@@ -824,7 +803,7 @@ export function Boutique() {
           rubriques={rubriques}
           survol={survol}
           setSurvol={setSurvol}
-          ouvrir={(id) => ouvrirFiche(id)}
+          ouvrir={(id) => ouvrirFiche(id, true)}
           choix={{}}
           choixActif={{}}
           choisirOption={() => {}}
@@ -851,6 +830,15 @@ export function Boutique() {
               setPanier((p) => [...p, l]);
               setCommande(true);
             }}
+          />
+        ) : null}
+        {porte ? (
+          <div
+            key={porte.id + porte.x}
+            className="pu-porte"
+            aria-hidden="true"
+            style={{ "--x": `${Math.round(porte.x)}px`, "--y": `${Math.round(porte.y)}px`, "--c": porte.c } as CSSProperties}
+            onAnimationEnd={(e) => e.target === e.currentTarget && e.animationName === "pu-porte-part" && setPorte(null)}
           />
         ) : null}
         {commande ? <Commande panier={panier} retirer={(k) => setPanier((p) => p.filter((_, j) => j !== k))} vider={() => setPanier(() => [])} fermer={() => setCommande(false)} /> : null}
@@ -963,11 +951,11 @@ function Fiche({ a, nb, couleurs, fermer, voirPanier, ajouter, commander }: { a:
               </button>
             ))}
           </div>
-          <p className="pu-lab">{t(F.unite === "min" ? "Durée" : "Réponses")}</p>
-          <div className="pu-durees" role="radiogroup" aria-label={t(F.unite === "min" ? "Durée" : "Réponses")}>
+          <p className="pu-lab">{t(F.unite === "réponses" ? "Réponses" : "Durée")}</p>
+          <div className="pu-durees" role="radiogroup" aria-label={t(F.unite === "réponses" ? "Réponses" : "Durée")}>
             {F.pas.map((m) => (
               <button key={m} type="button" role="radio" aria-checked={m === n} className={m === n ? "on" : ""} onClick={() => setN(m)}>
-                {m} {F.unite === "min" ? "min" : t("rép.")}
+                {m} {F.unite === "réponses" ? t("rép.") : F.unite}
               </button>
             ))}
           </div>
@@ -982,7 +970,7 @@ function Fiche({ a, nb, couleurs, fermer, voirPanier, ajouter, commander }: { a:
         </div>
         <div>
           <dt>{t("Paiement")}</dt>
-          <dd>{t("Virement, en 1 à 5 fois")}</dd>
+          <dd>{t("Virement, en une fois ou jusqu’à 24 mois")}</dd>
         </div>
         <div>
           <dt>{t("Réponse")}</dt>
@@ -1111,6 +1099,22 @@ function TapeTexte({ texte, debut = 0, pas = 0.022 }: { texte: string; debut?: n
   );
 }
 
+/**
+ * La signature du ticket, d'après celle de Franck, redressée et rendue symétrique : la moitié gauche
+ * (un carré, puis des lettres en angles droits et diagonales) est reflétée autour de l'axe central.
+ * Elle se trace d'un coup de plume, en quelques pas.
+ */
+const SIGNATURE_G = "M4 30h10v14H4zM22 54V12l12 34V8M42 54V8h14L42 28l18 26M66 10v44M66 32h14M80 10v44M88 10h24L88 52h26M8 62l112-10";
+function Signature() {
+  return (
+    <svg className="pu-signature" viewBox="0 0 240 66" aria-label="Signature" role="img">
+      <path d={SIGNATURE_G} pathLength={1} />
+      <path d={SIGNATURE_G} pathLength={1} transform="translate(240 0) scale(-1 1)" />
+      <path d="M120 2v58" pathLength={1} />
+    </svg>
+  );
+}
+
 function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer: (k: number) => void; vider: () => void; fermer: () => void }) {
   const t = useTraduire();
   const [nom, setNom] = useState("");
@@ -1126,7 +1130,7 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
   const prixConnus = panier.map(prixLigne);
   const base = prixConnus.reduce<number>((s, p) => s + (p ?? 0), 0);
   const devis = prixConnus.some((p) => p === null);
-  const frais = FRAIS[fois] ?? 0;
+  const frais = fraisDe(fois);
   // Noël : −10 % dès 100 € (les devis aussi profitent de la remise)
   const [noel] = useState(() => noelEnCours());
   const remise = noel && base >= NOEL.seuil ? base * NOEL.remise : 0;
@@ -1150,8 +1154,8 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
       "",
       `Sous-total : ${euros(base)}${devis ? " + sur devis" : ""}`,
       ...(remise ? [`Promo de Noël −10 % dès 100 € : −${euros(remise)}${devis ? " (et −10 % sur le devis)" : ""}`] : noel && devis ? ["Promo de Noël : −10 % si le total, devis compris, atteint 100 €"] : []),
-      fois > 1 ? `Paiement en ${fois} fois : sous-total × 1,2 + ${frais} € de frais` : "Paiement en 1 fois",
-      `Total : ${euros(total)}${devis ? " + sur devis" : ""}${fois > 1 ? `, soit ${fois} × ${euros(echeance)}` : ""}`,
+      fois > 1 ? `Paiement en ${fois} mensualités (une par mois) : sous-total × 1,2 + ${frais} € de frais` : "Paiement en 1 fois",
+      `Total : ${euros(total)}${devis ? " + sur devis" : ""}${fois > 1 ? `, soit ${fois} × ${euros(echeance)} par mois` : ""}`,
       "",
       "Ma demande :",
       demande.trim(),
@@ -1252,7 +1256,7 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
         {fois > 1 ? (
           <div className="pu-tk-ligne pu-tk-petit">
             <span>
-              {fois} {t("paiements de")}
+              {fois} {t("mensualités de")}
             </span>
             <b>{euros(echeance)}</b>
           </div>
@@ -1260,6 +1264,7 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
         <hr />
         <CodeBarres graine={ticket.n} />
         <p className="pu-tk-merci">*** {t("Merci de votre visite")} ***</p>
+        <Signature />
         {accord ? <span className={`pu-tampon${envoye ? " envoye" : ""}`}>{envoye ? t("Envoyé") : t("Approuvé")}</span> : null}
       </div>
       </div>
@@ -1267,13 +1272,23 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
         <div className="pu-form pu-evapore">
           <p className="pu-lab">{t("Paiement")}</p>
           <div className="pu-durees pu-fois" role="radiogroup" aria-label={t("Paiement")}>
-            {[1, 2, 3, 4, 5].map((f) => (
+            {[1, 3, 6, 12, 24].map((f) => (
               <button key={f} type="button" role="radio" aria-checked={f === fois} className={f === fois ? "on" : ""} onClick={() => setFois(f)}>
-                ×{f}
+                {f === 1 ? "×1" : `${f} ${t("mois")}`}
               </button>
             ))}
           </div>
-          <p className="pu-aide">{fois > 1 ? `${t("En")} ${fois} ${t("fois")} : ${t("prix")} ×1,2 + ${frais} € ${t("de frais")}, ${t("soit")} ${fois} × ${euros(echeance)}.` : t("En une fois, sans frais.")}</p>
+          {/* au mois près, de 1 à 24 */}
+          <div className="pu-mois">
+            <button type="button" className="pu-carre" aria-label={t("Un mois de moins")} disabled={fois <= 1} onClick={() => setFois((f) => Math.max(1, f - 1))}>
+              −
+            </button>
+            <output aria-live="polite">{fois === 1 ? t("En une fois") : `${fois} ${t("mensualités")}`}</output>
+            <button type="button" className="pu-carre" aria-label={t("Un mois de plus")} disabled={fois >= FOIS_MAX} onClick={() => setFois((f) => Math.min(FOIS_MAX, f + 1))}>
+              +
+            </button>
+          </div>
+          <p className="pu-aide">{fois > 1 ? `${fois} ${t("mensualités, une par mois")} : ${t("prix")} ×1,2 + ${frais} € ${t("de frais")}, ${t("soit")} ${euros(echeance)} ${t("par mois")}.` : t("En une fois, sans frais.")}</p>
           <label>
             {t("Nom")}
             <input value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" />

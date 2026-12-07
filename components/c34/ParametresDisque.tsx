@@ -317,11 +317,14 @@ export function ParametresDisque({
       const sz = 44;
       // le bloc se remplit de blanc quand il passe au centre (et se vide en le quittant)
       const blanc = prox * prox * doux(seg(ouv, 0.95, 1.15));
-      h += `<g opacity="${vis.toFixed(3)}" transform="rotate(${f1(a + 90)} ${f1(x)} ${f1(y)})" data-act="rub:${i}" style="cursor:pointer">`;
-      h += `<rect x="${f1(x - sz / 2)}" y="${f1(y - sz / 2)}" width="${f1(sz)}" height="${f1(sz)}" fill="rgba(110,110,110,.3)" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>`;
+      // le fond de la carte devient plein bien avant l'icône : on ne voit pas le décor à travers
+      h += `<g transform="rotate(${f1(a + 90)} ${f1(x)} ${f1(y)})" data-act="rub:${i}" style="cursor:pointer">`;
+      h += `<rect class="pd-carte" x="${f1(x - sz / 2)}" y="${f1(y - sz / 2)}" width="${f1(sz)}" height="${f1(sz)}" fill="rgba(110,110,110,.3)" stroke="none" opacity="${Math.min(1, vis * 2.2).toFixed(3)}"/>`;
+      h += `<g opacity="${vis.toFixed(3)}">`;
+      h += `<rect x="${f1(x - sz / 2)}" y="${f1(y - sz / 2)}" width="${f1(sz)}" height="${f1(sz)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>`;
       if (blanc > 0.01) h += `<rect x="${f1(x - sz / 2)}" y="${f1(y + sz / 2 - sz * blanc)}" width="${f1(sz)}" height="${f1(sz * blanc)}" fill="#f4f5f9"/>`;
-      h += `<g transform="translate(${f1(x - 11)} ${f1(y - 11)}) scale(${(22 / 24).toFixed(4)})" fill="${blanc > 0.5 ? "#000" : (r.c ?? "#f4f5f9")}" shape-rendering="crispEdges">${r.px.map((d) => `<path d="${d}"/>`).join("")}</g>`;
-      h += `</g>`;
+      h += `<g transform="translate(${Math.round(x - 12)} ${Math.round(y - 12)})" fill="${blanc > 0.5 ? "#000" : (r.c ?? "#f4f5f9")}" shape-rendering="crispEdges">${r.px.map((d) => `<path d="${d}"/>`).join("")}</g>`;
+      h += `</g></g>`;
       const [px, py] = pol(D, R, a);
       h += `<rect x="${f1(px - 2)}" y="${f1(py - 2)}" width="4" height="4" fill="#fff" opacity="${(vis * (0.5 + 0.5 * prox)).toFixed(2)}"/>`;
       // le nom suit la courbe : plus grand et plus serré au centre, plus espacé en s'éloignant
