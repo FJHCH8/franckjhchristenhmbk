@@ -31,3 +31,10 @@
   .ecran-crt-voile, .ecran-danger .panneau-danger { animation: none; }
   .panneau-danger .pd-trait { animation: none; stroke-dashoffset: 0; }
 }
+
+/* Pas d'écran : ni cadre ni fond, l'effet cathodique se fond dans le décor tout autour du panneau */
+.ecran-danger { background: none; border: 0; border-radius: 0; overflow: visible; }
+.ecran-danger .ecran-crt-voile { inset: -18%; border-radius: 0; box-shadow: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%); mask-image: radial-gradient(closest-side, #000 45%, transparent 100%); }
+.ecran-danger .ecran-crt-voile::before { background: radial-gradient(closest-side, rgba(255,70,90,.10), transparent 85%); }
+.ecran-danger .ecran-crt-voile::after { display: none; }
