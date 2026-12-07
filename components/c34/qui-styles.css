@@ -82,12 +82,12 @@
 /* l'entrée d'un bloc : carré, nom tapé, filet tracé, puis le titre tapé et le texte, ligne après ligne */
 .q-b5:not(.vu) > * { opacity: 0; }
 .q-b5.vu .q-entete b { animation: p-carre .35s var(--doux) both; }
-.q-b5.vu .q-entete span { animation: p-tape-l .4s steps(14) .25s both; }
+.q-b5.vu .q-entete span { animation: p-tape-l .4s steps(14, jump-none) .25s both; }
 .q-b5.vu .q-entete::after { animation: c-trait .5s var(--doux) .5s both; transform-origin: left; }
-.q-b5.vu .q-h { animation: p-tape-l .6s steps(24) .7s both; }
+.q-b5.vu .q-h { animation: p-tape-l .6s steps(24, jump-none) .7s both; }
 .q-b5.vu .q-p { animation: x-fondu .5s ease calc(1.2s + var(--i, 0) * 160ms) both; }
-.q-b5.vu .q-trame { animation: q-developpe .8s steps(16) .6s both; }
-.q-b5.vu .q-champs > div { animation: p-tape-l .35s steps(12) calc(.8s + var(--i, 0) * 140ms) both; }
+.q-b5.vu .q-trame { animation: q-developpe .8s steps(16, jump-none) .6s both; }
+.q-b5.vu .q-champs > div { animation: p-tape-l .35s steps(12, jump-none) calc(.8s + var(--i, 0) * 140ms) both; }
 @media (prefers-reduced-motion: reduce) { .q-b5 > *, .q-b5 * { opacity: 1 !important; animation: none !important; } }
 @keyframes q-developpe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 .q-photo { display: block; aspect-ratio: 900 / 1146; object-fit: cover; image-rendering: auto; }

@@ -392,8 +392,9 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         setVue(v);
         setRubrique(r);
         window.scrollTo({ top: 0 });
+        entree();
       };
-      // passage d'une page à l'autre : l'ancienne s'enfonce et s'efface, la nouvelle monte (l'en-tête ne bouge pas)
+      // passage d'une page à l'autre : l'ancienne s'éteint jusqu'au noir, la nouvelle en sort et ses blocs apparaissent à la suite (l'en-tête ne bouge pas)
       const doc = document as Document & { startViewTransition?: (f: () => void) => unknown };
       const passer = () => {
         if (doc.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(() => flushSync(change));
@@ -628,6 +629,20 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       <LoisSite />
       </RadioRacine>
     </div>
+  );
+}
+
+/** Une page qui arrive : ses blocs restent dans le noir, puis apparaissent l'un après l'autre (c34.css, .voile / .vient). */
+function entree() {
+  const m = document.querySelector(".c-main");
+  if (!m || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  m.classList.remove("vient");
+  m.classList.add("voile");
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      m.classList.replace("voile", "vient");
+      window.setTimeout(() => m.classList.remove("vient"), 1400);
+    }),
   );
 }
 
@@ -1914,7 +1929,7 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
               ))}
             </div>
             <div className="c-proj-pilule" data-pas="5">
-              <i style={{ width: `${Math.max(2, avance * 100)}%` }} />
+              <i style={{ "--a": Math.max(0.02, avance) } as CSSProperties} />
               <span className="long">
                 {jour(actif.debut)} → {jour(actif.fin)}
               </span>

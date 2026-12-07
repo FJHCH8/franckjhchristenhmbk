@@ -242,6 +242,10 @@
 .c-et.k1 em { top: -14px; left: auto; right: 22px; translate: 0 0; }
 .c-et.k2 em { top: -6px; left: 26px; translate: 0 0; }
 .c-et.k3 em { top: 18px; left: -44px; translate: 0 0; }
+/* les nouvelles pages : Outils (en bas, au milieu) et Boutique (la dernière étoile, en bas à droite) */
+.c-et.k6, .c-et.k8 { width: 30px; height: 30px; z-index: 3; }
+.c-et.k6 em { top: 4px; left: 28px; right: auto; translate: 0 0; }
+.c-et.k8 em { top: 26px; left: auto; right: 0; translate: 0 0; }
 .c-et.ici em { color: #fff; }
 .c-indice { position: absolute; left: 50%; bottom: 34px; translate: -50% 0; padding: 6px 12px; border: 1px solid var(--ligne-forte); border-radius: 2px; background: #000; font: 400 11px var(--c-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--mut); white-space: nowrap; animation: x-pulse 3s ease-in-out infinite; }
 .c-legende { margin-top: 16px !important; font-size: 15px; color: var(--mut); }
@@ -819,7 +823,7 @@ html.c34-actif, html.c34-actif body { overscroll-behavior-y: none; background: #
 .c-proj-glisse { grid-area: 2 / 1; min-height: 0; display: flex; flex-direction: column; padding-top: 14px; will-change: transform;
   transform: translateY(calc((1 - var(--e)) * (var(--h, 120px) + 6px))); }
 .c-proj-pilule { position: relative; flex: none; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(157,188,255,.28); overflow: hidden; background: rgba(10,14,24,.75); font: 600 10px var(--c-sans); letter-spacing: .12em; text-transform: uppercase; color: #c9d6f5; font-variant-numeric: tabular-nums; }
-.c-proj-pilule > i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(111,155,255,.38), rgba(111,155,255,.1)); border-right: 1px solid #6f9bff; }
+.c-proj-pilule > i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--a, 0) * 100%); background: linear-gradient(90deg, rgba(111,155,255,.38), rgba(111,155,255,.1)); border-right: 1px solid #6f9bff; }
 .c-proj-pilule > i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent); animation: c-reflet 2.8s ease-in-out infinite; }
 @keyframes c-reflet { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .c-proj-pilule span, .c-proj-pilule b { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .3s ease; }
@@ -1481,7 +1485,7 @@ html.c34-actif .c34 .c-ciel-carte.pas-on .c-ciel-traits path { stroke-dasharray:
 @keyframes p-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 html.c34-actif .c34 .c-ciel-carte.pas-on .c-et { animation: p-etoile .35s var(--doux) calc(.35s + var(--k, 0) * 90ms) both !important; }
 @keyframes p-etoile { from { opacity: 0; scale: .2; } }
-html.c34-actif .c34 .c-ciel-carte.pas-on :is(.c-fig, .c-coord) { animation: p-tape-l .5s steps(14) .2s both; }
+html.c34-actif .c34 .c-ciel-carte.pas-on :is(.c-fig, .c-coord) { animation: p-tape-l .5s steps(14, jump-none) .2s both; }
 /* la légende arrive en dernier */
 html.c34-actif .c34 .c-legende.pas-on { animation: c-leve .45s var(--doux) both !important; }
 
@@ -1533,9 +1537,9 @@ html.c34-actif .c34 .c-scene[data-vu] .c-pt { animation: p-tuile .5s var(--doux)
 @keyframes p-tuile { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 html.c34-actif .c34 .c-scene[data-vu] .c-pt::before { animation: p-tuile-fond .9s var(--doux) calc(var(--k, 0) * 160ms) both; }
 @keyframes p-tuile-fond { from { opacity: 0; transform: scale(1.12); } }
-html.c34-actif .c34 .c-scene[data-vu] .c-pt :is(small) { animation: p-tape-l .4s steps(12) calc(.3s + var(--k, 0) * 160ms) both; }
+html.c34-actif .c34 .c-scene[data-vu] .c-pt :is(small) { animation: p-tape-l .4s steps(12, jump-none) calc(.3s + var(--k, 0) * 160ms) both; }
 html.c34-actif .c34 .c-scene[data-vu] .c-pt .c-pt-n { animation: p-plaque .45s var(--doux) calc(.45s + var(--k, 0) * 160ms) both; transform-origin: 50% 50%; }
-html.c34-actif .c34 .c-scene[data-vu] .c-pt :is(b, em) { animation: p-tape-l .45s steps(14) calc(.6s + var(--k, 0) * 160ms) both; }
+html.c34-actif .c34 .c-scene[data-vu] .c-pt :is(b, em) { animation: p-tape-l .45s steps(14, jump-none) calc(.6s + var(--k, 0) * 160ms) both; }
 
 /* ============ Dossier ouvert : barre, surtitre, titre tapé, lignes une à une, détail ============ */
 html.c34-actif .c34 .c-dos .c-dos-corps { animation: none !important; }
@@ -1580,7 +1584,7 @@ html.c34-actif .c34 .c-proj-ecran .c-pt b { font-size: clamp(16px, 2.6svh, 24px)
 html.c34-actif .c34 .c-pts[data-pas].pas-on { animation: none !important; }
 html.c34-actif .c34 .c-pts.pas-on .c-pt { animation: p-tuile .5s var(--doux) calc(var(--k, 0) * 160ms) both !important; }
 html.c34-actif .c34 .c-pts.pas-on .c-pt::before { animation: p-tuile-fond .9s var(--doux) calc(var(--k, 0) * 160ms) both; }
-html.c34-actif .c34 .c-pts.pas-on .c-pt small { animation: p-tape-l .4s steps(12) calc(.3s + var(--k, 0) * 160ms) both; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt small { animation: p-tape-l .4s steps(12, jump-none) calc(.3s + var(--k, 0) * 160ms) both; }
 html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-n { animation: p-plaque .45s var(--doux) calc(.45s + var(--k, 0) * 160ms) both; transform-origin: 50% 50%; }
 html.c34-actif .c34 .c-pts.pas-on .c-pt :is(b, em) { animation: x-fondu .4s ease calc(.6s + var(--k, 0) * 160ms) both; }
 html.c34-actif .c34 .c-proj-ecran .c-pt-ligne b { flex: none; }
@@ -1618,7 +1622,7 @@ html.c34-actif .c34 .c-ciel-carte.pas-on .c-et.deco i { animation: c-respire 3.6
 @keyframes c-respire { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 /* les noms se tapent après le tracé */
 html.c34-actif .c34 .c-et em { transition: background-color .25s var(--doux), color .25s var(--doux); padding: 2px 4px; }
-html.c34-actif .c34 .c-ciel-carte.pas-on .c-et em { animation: p-tape-l .4s steps(12) calc(2.2s + var(--k) * 110ms) both; }
+html.c34-actif .c34 .c-ciel-carte.pas-on .c-et em { animation: p-tape-l .4s steps(12, jump-none) calc(2.2s + var(--k) * 110ms) both; }
 html.c34-actif .c34 .c-ciel-carte.pas-on .c-indice { animation: p-cadre .4s var(--doux) 2.7s both !important; }
 
 /* ============ Constellation : toucher une étoile ============
@@ -1651,12 +1655,12 @@ html.c34-actif .c34 .c-accueil.sortie .c-ap { animation: c-ap-replie .3s var(--d
 @keyframes c-ap-replie { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(100% 0 0 0); } }
 html.c34-actif .c34 .c-ap > * { animation: none !important; }
 html.c34-actif .c34 .c-ap-num { border-radius: 0; border: 0; background: #f4f5f9; color: #000; font-family: var(--c34-titre); animation: p-carre .35s var(--doux) .62s both !important; }
-html.c34-actif .c34 .c-ap-h small { animation: p-tape-l .3s steps(10) .75s both; }
+html.c34-actif .c34 .c-ap-h small { animation: p-tape-l .3s steps(10, jump-none) .75s both; }
 html.c34-actif .c34 .c-ap .tape > span { animation-delay: .85s !important; }
 html.c34-actif .c34 .c-ap .tape::after { animation-delay: 0s, calc(.85s + var(--n) * 62ms) !important; }
 html.c34-actif .c34 .c-ap .c-x { animation: x-fondu .3s ease .7s both !important; }
 html.c34-actif .c34 .c-ap > .c-q { animation: x-fondu .4s ease 1.15s both !important; }
-html.c34-actif .c34 .c-ap > .c-lab { animation: p-tape-l .35s steps(14) 1.3s both !important; }
+html.c34-actif .c34 .c-ap > .c-lab { animation: p-tape-l .35s steps(14, jump-none) 1.3s both !important; }
 html.c34-actif .c34 .c-ap .c-sl p { animation: p-ligne .35s var(--doux) calc(1.45s + var(--k, 0) * 110ms) both; }
 html.c34-actif .c34 .c-ap > .c-bt { animation: p-cadre .4s var(--doux) 1.85s both !important; }
 @media (prefers-reduced-motion: reduce) {
@@ -1718,7 +1722,7 @@ html.c34-actif .c34 .x-hero-fond[data-pas]:not(.pas-on) { animation: none !impor
 .c34 .c-radio-poste { border: 1.5px solid rgba(255,255,255,.5); background: rgba(110,110,110,.18); padding: 16px; }
 .c34 .c-radio-haut { display: flex; align-items: center; gap: 14px; }
 .c34 .c-radio-n { display: grid; place-items: center; flex: none; width: 44px; height: 44px; background: #f4f5f9; color: #000; font: 400 28px/1 var(--c34-titre); }
-.c34 .c-radio-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; animation: p-tape-l .45s steps(16) both; }
+.c34 .c-radio-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; animation: p-tape-l .45s steps(16, jump-none) both; }
 .c34 .c-radio-t b { font: 400 26px/1.05 var(--c34-titre), var(--c34-texte); font-family: var(--c34-titre), var(--c34-texte), system-ui, sans-serif; color: #f4f5f9; overflow-wrap: anywhere; }
 .c34 .c-radio-t small { font: 500 10px var(--c34-sous); letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .c34 .c-radio-haut > .c-niveaux { color: #9dbcff; height: 22px; gap: 3px; }
@@ -1952,9 +1956,9 @@ html.c34-actif .c34 .c-proj-ecran .c-pt-btn:is(:hover, :focus-visible, :active) 
 /* l'arrivée : le carré, puis le nom tapé, le filet, le grand nom, la flèche */
 html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-sur .c-pt-n { animation: p-carre .35s var(--doux) calc(.3s + var(--k, 0) * 160ms) both !important; }
 html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-sur { animation: none !important; }
-html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-sur > span:last-child { animation: p-tape-l .4s steps(12) calc(.42s + var(--k, 0) * 160ms) both; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-sur > span:last-child { animation: p-tape-l .4s steps(12, jump-none) calc(.42s + var(--k, 0) * 160ms) both; }
 html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-sur::after { animation: c-trait .5s var(--doux) calc(.55s + var(--k, 0) * 160ms) both; transform-origin: left; }
-html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-bas b { animation: p-tape-l .45s steps(10) calc(.62s + var(--k, 0) * 160ms) both !important; }
+html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-bas b { animation: p-tape-l .45s steps(10, jump-none) calc(.62s + var(--k, 0) * 160ms) both !important; }
 html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-bas em { animation: x-fondu .4s ease calc(.8s + var(--k, 0) * 160ms) both !important; }
 html.c34-actif .c34 .c-pts.pas-on .c-pt .c-pt-fl { animation: c-arrive .4s var(--doux) calc(.75s + var(--k, 0) * 160ms) both; }
 html.c34-actif .c34 .c-proj-ecran .c-pt-face .c-pt-bas b { font-size: clamp(22px, min(4.2svh, 6.4vw), 38px) !important; overflow: hidden; text-overflow: clip; white-space: nowrap; min-width: 0; }
@@ -1965,14 +1969,29 @@ html.c34-actif .c34 .c-proj-ecran .c-pt-face .c-pt-fl { width: 30px; height: 30p
 /* Passages : un fondu. Entre les pages, à l'ouverture du menu et des      */
 /* Paramètres : tout apparaît et disparaît en fondu, rien d'autre.          */
 /* ====================================================================== */
-::view-transition-old(root) { animation: vt-fondu-part .22s ease both !important; }
-::view-transition-new(root) { animation: vt-fondu-arrive .32s ease .08s both !important; }
+/* entre deux pages : l'ancienne s'éteint jusqu'au noir, puis la nouvelle sort du noir et tout y apparaît à la suite */
+::view-transition { background: #000; }
+::view-transition-old(root) { animation: vt-fondu-part .28s cubic-bezier(.4, 0, 1, 1) both !important; }
+::view-transition-new(root) { animation: vt-fondu-arrive .4s cubic-bezier(0, 0, .2, 1) .28s both !important; }
 @keyframes vt-fondu-part { to { opacity: 0; } }
 @keyframes vt-fondu-arrive { from { opacity: 0; } }
 html.c34-actif .c34 .c-menu { background: #000 !important; animation: x-fondu .3s ease both !important; }
 html.c34-actif .c34 .c-menu.ferme { animation: x-fondu-out .24s ease forwards !important; }
 html.c34-actif .c34 .c-menu::after { display: none !important; }
 html.c34-actif .c34 .c-menu :not(.c-niveaux i, .lc-pixels i), html.c34-actif .c34 .c-menu .c-menu-liste > *, html.c34-actif .c34 .c-menu.ferme > *, html.c34-actif .c34 .c-menu.ferme .c-menu-liste > * { animation: none !important; }
+/* le menu : le noir d'abord, puis tout apparaît à la suite, de haut en bas, en trois crans (sans bouger) */
+@keyframes c-suite { 0%, 32% { opacity: 0; } 33%, 65% { opacity: .45; } 66%, 100% { opacity: 1; } }
+html.c34-actif .c34 .c-menu:not(.ferme) .c-menu-liste > * { animation: c-suite .27s steps(1) both !important; animation-delay: calc(.14s + var(--n, 0) * 65ms) !important; }
+html.c34-actif .c34 .c-menu:not(.ferme) .x-avenir > .x-h { animation: c-suite .27s steps(1) .6s both !important; }
+html.c34-actif .c34 .c-menu:not(.ferme) .x-avenir > .x-ev { animation: c-suite .27s steps(1) both !important; animation-delay: calc(.68s + var(--k, 0) * 65ms) !important; }
+html.c34-actif .c34 .c-menu:not(.ferme) > .c-radio { animation: c-suite .27s steps(1) .86s both !important; }
+/* une page qui arrive : ses blocs sortent du noir l'un après l'autre (voir entree() dans Site34.tsx) */
+html.c34-actif .c34 .c-main.voile > :not(.c-pied) > *, html.c34-actif .c34 .c-main.voile > .c-pied { opacity: 0 !important; transition: none !important; }
+html.c34-actif .c34 .c-main.vient > :not(.c-pied) > *, html.c34-actif .c34 .c-main.vient > .c-pied { transition: opacity .3s steps(3, jump-none) calc(.3s + var(--q, 0) * 90ms) !important; }
+html.c34-actif .c34 .c-main.vient > * > :nth-child(2) { --q: 1; } html.c34-actif .c34 .c-main.vient > * > :nth-child(3) { --q: 2; }
+html.c34-actif .c34 .c-main.vient > * > :nth-child(4) { --q: 3; } html.c34-actif .c34 .c-main.vient > * > :nth-child(5) { --q: 4; }
+html.c34-actif .c34 .c-main.vient > * > :nth-child(n+6), html.c34-actif .c34 .c-main.vient > .c-pied { --q: 5; }
+@media (prefers-reduced-motion: reduce) { html.c34-actif .c34 .c-menu * { animation: none !important; } html.c34-actif .c34 .c-main.voile > * > * { opacity: 1 !important; } }
 /* la page derrière ne bouge plus : le panneau la couvre en fondu */
 html.c34-actif .c34.menu-on .c-main,
 html.c34-actif.param-ouvert:not(.param-ferme) .c34 .c-main { filter: none; opacity: 1; scale: none; }
@@ -2076,7 +2095,7 @@ html.c34-actif .c34 .c-defile.dm .c-defile-pouce b small { display: none; max-wi
 html.c34-actif .c34 .c-defile.dm.tient .c-defile-pouce b small:not(:empty) { display: block; }
 html.c34-actif .c34 .c-defile.dm.tient:has(.c-defile-rep) .c-defile-pouce b { opacity: 0 !important; }
 /* tout en haut ou tout en bas : le curseur s'allume */
-.c-defile.dm.bord .c-defile-pouce:not(.c-defile-ombre) { animation: c-def-bord .6s steps(4) both; }
+.c-defile.dm.bord .c-defile-pouce:not(.c-defile-ombre) { animation: c-def-bord .6s steps(4, jump-none) both; }
 @keyframes c-def-bord { 0%, 50% { background: #9dbcff; box-shadow: 0 0 10px rgba(157,188,255,.8); } }
 @media (prefers-reduced-motion: reduce) {
   .c-defile :is(.c-defile-pouce, .c-defile-bloc, .c-defile-trait, .c-defile-rep, .c-defile-rep em) { transition: none !important; }
@@ -2106,6 +2125,10 @@ html.c34-actif .c34 .c-rech-fond { --rf: 1; opacity: 1;
   backdrop-filter: blur(calc(var(--rf) * 14px)) saturate(calc(1 - var(--rf) * .7)) brightness(calc(1 - var(--rf) * .25));
   animation: c-rech-vient .7s cubic-bezier(.22, 1, .36, 1) both !important; }
 html.c34-actif .c34 .c-rech-fond.ferme { animation: c-rech-part .45s cubic-bezier(.55, 0, .45, 1) .12s both !important; }
+/* le noir (et son flou) part de la barre et descend sur la page ; à la fermeture, il remonte s'y ranger */
+html.c34-actif .c34 .c-rech-fond { -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--rf) * 140% - 40%), transparent calc(var(--rf) * 140%)); mask-image: linear-gradient(180deg, #000 calc(var(--rf) * 140% - 40%), transparent calc(var(--rf) * 140%)); }
+/* derrière les cases des résultats, la page reste floutée (elles sont en verre fumé, pas en noir plein) */
+html.c34-actif .c34 .c-rech-res { background: rgba(13, 14, 17, .72); -webkit-backdrop-filter: blur(16px) saturate(.6); backdrop-filter: blur(16px) saturate(.6); }
 @keyframes c-rech-vient { from { --rf: 0; } to { --rf: 1; } }
 @keyframes c-rech-part { from { --rf: 1; } to { --rf: 0; } }
 @media (prefers-reduced-motion: reduce) { html.c34-actif .c34 .c-rech-fond, html.c34-actif .c34 .c-rech-fond.ferme { animation-duration: .01s !important; } }
@@ -2151,7 +2174,7 @@ html.c34-actif .c34 .c-tr-p.ici span { color: rgba(255,255,255,.4); }
 /* le mini chrono : une barre qui se vide en 5 s, et le nombre de secondes */
 html.c34-actif .c34 .c-tr-retour { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; color: #9dbcff; cursor: pointer; }
 html.c34-actif .c34 .c-tr-retour i { position: relative; flex: 1; height: 6px; background: rgba(157,188,255,.18); }
-html.c34-actif .c34 .c-tr-retour i::after { content: ""; position: absolute; inset: 0; background: #9dbcff; transform-origin: left; animation: c-tr-chrono 5s steps(20) both; }
+html.c34-actif .c34 .c-tr-retour i::after { content: ""; position: absolute; inset: 0; background: #9dbcff; transform-origin: left; animation: c-tr-chrono 5s steps(20, jump-none) both; }
 @keyframes c-tr-chrono { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 html.c34-actif .c34 .c-tr-retour b { flex: none; display: grid; place-items: center; min-width: 22px; height: 20px; background: #9dbcff; color: #000; font: 400 17px/1 var(--c34-titre, monospace); }
 html.c34-actif .c34 .c-transcription.libre { border-color: rgba(157,188,255,.7); }
@@ -2285,3 +2308,25 @@ html.c34-actif .c34 .x-hero .x-sur > span { background-image: linear-gradient(90
 /* le symbole de Franck dans la roue « Je suis » : à la hauteur des capitales d'à côté (écrasé en hauteur), posé sur la ligne, sans animation à lui */
 .c-js-roue .c-js-sym { display: block; height: .74em; width: 1.45em; margin-top: .16em; }
 .c-js-roue .c-js-sym path { stroke-width: .07em; stroke-linecap: square; stroke-linejoin: miter; }
+
+/* ====================================================================== */
+/* Projets : la progression façon Windows 98, minimaliste — un sillon     */
+/* creusé (biseau sombre en haut à gauche, clair en bas à droite), des    */
+/* blocs pleins qui s'ajoutent un par un, et le pourcentage à côté.       */
+/* ====================================================================== */
+html.c34-actif .c34 .c-proj-ecran .c-proj-pilule { --w98: #9dbcff; height: 22px !important; padding: 0 !important; gap: 0; justify-content: flex-end; border: 0 !important; background: none !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-pilule::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; right: 60px; background: #000;
+  border: 1.5px solid; border-color: #55575e #f4f5f9 #f4f5f9 #55575e; box-shadow: inset 1.5px 1.5px 0 #000; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-pilule > i { top: 4px; bottom: 4px; left: 4px; border: 0; z-index: 1;
+  width: calc((100% - 68px) * var(--a, 0) + 3px); width: round(down, calc((100% - 68px) * var(--a, 0) + 3px), 12px); min-width: 9px;
+  background: repeating-linear-gradient(90deg, var(--w98) 0 9px, transparent 9px 12px); }
+html.c34-actif .c34 .c-proj-ecran .c-proj-pilule > i::after { display: none; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-pilule .long { display: none; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-pilule b { margin: 0; width: 52px; text-align: right; font: 400 22px/1 var(--c34-titre, monospace) !important; letter-spacing: 0 !important; color: #f4f5f9; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-pilule:is(:hover, :active) { background: none !important; color: inherit; }
+/* les blocs arrivent un par un (pas de glissé) */
+html.c34-actif .c34 .c-proj-ecran .c-proj-pilule.pas-on { animation: none !important; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-pilule.pas-on > i { transform: none; animation: c-w98 1.1s steps(14, jump-none) .2s both; }
+@keyframes c-w98 { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@media (prefers-reduced-motion: reduce) { html.c34-actif .c34 .c-proj-ecran .c-proj-pilule.pas-on > i { animation: none; } }

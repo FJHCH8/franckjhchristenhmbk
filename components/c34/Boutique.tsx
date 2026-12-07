@@ -3,7 +3,7 @@
 /**
  * La page Boutique : Pulpys Shop. Pulpy, le poulpe rouge qui tient son panier, présente les services de Franck.
  *  - la boutique : le titre, puis seulement le disque des articles (comme celui des paramètres), dont le dos noir
- *    se fond dans un fond animé, et le panier flottant ;
+ *    est une petite planète couverte d'une ville, qui tourne avec le ciel étoilé, et le panier flottant ;
  *  - la fiche d'un article : grande image, description, durée (audio, vidéo), Partager, Ajouter au panier, Commander ;
  *  - la commande : un ticket de caisse rétro qui sort de l'imprimante de Pulpy. Le visiteur y choisit le paiement
  *    (en 1 à 5 fois), écrit son nom et sa demande, accepte les conditions : l'adresse e-mail, masquée jusque-là,
@@ -79,10 +79,7 @@ export const LOIS: [string, string][] = [
  */
 type Fond = "grille" | "damier" | "rayons" | "barres" | "code" | "aurore" | "ocean" | "tunnel" | "ville" | "radar" | "enseigne" | "poulpes" | "plasma" | "planete";
 const FOND: Fond = "ocean";
-/** Les fonds animés derrière le disque de la boutique (data-fond sur .pu-disque, voir boutique.css). */
-const FONDS_DISQUE = ["etoiles", "grille", "pluie", "aurore", "ondes"] as const;
-type FondDisque = (typeof FONDS_DISQUE)[number];
-const FOND_DISQUE: FondDisque = "etoiles";
+
 
 const DUREES = [10, 20, 30, 40, 50, 60];
 const euros = (n: number) => `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n)} €`;
@@ -461,6 +458,72 @@ function Dessus({ children }: { children: ReactNode }) {
   return ou ? createPortal(children, ou) : null;
 }
 
+/* ---------------- la ville de la planète (le dos du disque) ---------------- */
+
+/** Un hasard qui donne toujours la même ville (le rendu serveur et le navigateur doivent dessiner pareil). */
+function hasard(graine: number) {
+  let a = graine;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** La ville, tout autour de la planète (rayon 480 dans une boîte de 1120) : des immeubles en pixels,
+ *  leurs fenêtres allumées, et quelques antennes qui clignotent en rouge. */
+const VILLE = (() => {
+  const h = hasard(34);
+  const R = 480;
+  const p = (x: number, y: number, a: number) => {
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    return `${(x * c - y * s).toFixed(1)} ${(x * s + y * c).toFixed(1)}`;
+  };
+  // un rectangle posé sur la planète, tourné de l'angle a (x : écart le long du sol, y : hauteur)
+  const bloc = (a: number, x: number, y: number, w: number, ht: number) =>
+    `M${p(x, -(R + y), a)}L${p(x + w, -(R + y), a)}L${p(x + w, -(R + y + ht), a)}L${p(x, -(R + y + ht), a)}Z`;
+  let murs = "";
+  let toits = "";
+  const fen: Record<string, string> = { j: "", b: "", v: "" };
+  let antennes = "";
+  let ang = 0;
+  while (ang < Math.PI * 2 - 0.03) {
+    const w = 8 + Math.floor(h() * 10) * 2;
+    const ht = h() < 0.15 ? 30 + Math.floor(h() * 8) * 2 : 8 + Math.floor(h() * 10) * 2;
+    const a = ang + w / 2 / R;
+    murs += bloc(a, -w / 2, -6, w, ht + 6);
+    toits += bloc(a, -w / 2, ht - 2, w, 2);
+    for (let y = 4; y < ht - 4; y += 5)
+      for (let x = -w / 2 + 3; x < w / 2 - 3; x += 4) {
+        const r = h();
+        if (r < 0.32) fen[r < 0.2 ? "j" : r < 0.28 ? "b" : "v"] += bloc(a, x, y, 2, 2);
+      }
+    if (ht > 26 && h() < 0.7) {
+      murs += bloc(a, -1, ht, 2, 8);
+      antennes += bloc(a, -1, ht + 8, 2, 2);
+    }
+    ang += (w + (h() < 0.3 ? 4 + Math.floor(h() * 4) * 2 : 2)) / R;
+  }
+  return { murs, toits, fen, antennes };
+})();
+
+function Ville() {
+  return (
+    <svg className="pu-ville" viewBox="-560 -560 1120 1120" shapeRendering="crispEdges" aria-hidden="true">
+      <circle r="480" fill="#000" />
+      <path d={VILLE.murs} fill="#0b0f1c" />
+      <path d={VILLE.toits} fill="#2a3352" />
+      <path d={VILLE.fen.j} fill="#ffd27a" />
+      <path d={VILLE.fen.b} fill="#9dbcff" />
+      <path className="pu-ville-v" d={VILLE.fen.v} fill="#8dffc0" />
+      <path className="pu-ville-a" d={VILLE.antennes} fill="#e2463b" />
+      <circle r="481" fill="none" stroke="rgba(157,188,255,.28)" strokeWidth="2" />
+    </svg>
+  );
+}
+
 /* ---------------- le panier ---------------- */
 
 type Ligne = { id: string; min?: number };
@@ -529,12 +592,6 @@ export function Boutique() {
   const nb = panier.length;
   // le disque des articles (comme celui des paramètres) : on le fait tourner, l'article du centre s'ouvre
   const [survol, setSurvol] = useState(0);
-  // le fond derrière le disque : FOND_DISQUE, ou un autre pour l'essayer (/pulpys?fond=grille)
-  const [fond, setFond] = useState<FondDisque>(FOND_DISQUE);
-  useEffect(() => {
-    const f = new URLSearchParams(window.location.search).get("fond");
-    if (f && (FONDS_DISQUE as readonly string[]).includes(f)) setFond(f as FondDisque);
-  }, []);
   const rubriques = useMemo(() => ARTICLES.map((a) => ({ id: a.id, nom: t(a.nom), aide: `${t(a.prix)} · ${t(a.pay)}`, px: cheminsDisque(a), c: a.c })), [t]);
 
   return (
@@ -556,13 +613,15 @@ export function Boutique() {
           </span>
         </h1>
       </div>
-      {/* le disque des articles, seul : derrière lui, son dos noir se fond dans un fond animé */}
-      <div className="pu-disque" data-fond={fond}>
+      {/* le disque des articles, seul : son dos est une petite planète noire, couverte d'une ville,
+          qui tourne lentement avec le ciel étoilé autour d'elle */}
+      <div className="pu-disque">
         <div className="pu-fond" aria-hidden="true">
           <i />
           <i />
         </div>
         <div className="pu-dos" aria-hidden="true" />
+        <Ville />
         <ParametresDisque
           rubriques={rubriques}
           survol={survol}

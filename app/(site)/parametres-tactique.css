@@ -13,7 +13,7 @@
 .ptac .tavissiv { text-transform: none !important; letter-spacing: 0 !important; }
 .ptac .ambre { color: var(--ambre); }
 .ptac::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px); }
-.ptac-glitch { position: absolute; inset: 0; pointer-events: none; z-index: 6; animation: ptac-glitch .32s steps(4) .05s both; }
+.ptac-glitch { position: absolute; inset: 0; pointer-events: none; z-index: 6; animation: ptac-glitch .32s steps(4, jump-none) .05s both; }
 @keyframes ptac-glitch {
   0% { background: linear-gradient(transparent 30%, rgba(143, 208, 255, .3) 30% 33%, transparent 33% 62%, rgba(0, 255, 255, .2) 62% 64%, transparent 64%); transform: translateX(-6px); }
   50% { background: linear-gradient(transparent 12%, rgba(255, 255, 255, .2) 12% 13%, transparent 13% 78%, rgba(143, 208, 255, .28) 78% 81%, transparent 81%); transform: translateX(5px); }
@@ -67,7 +67,7 @@
 .ptac .matrice-ligne { display: flex; gap: 6px; }
 .ptac .matrice-lettre { display: grid; gap: 2px; }
 .ptac .matrice-lettre i { width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 255, 255, .07); }
-.ptac .matrice-lettre i.on { background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, .6); animation: mat-allume .25s steps(2) both; animation-delay: calc(var(--d) * 9ms + .4s); }
+.ptac .matrice-lettre i.on { background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, .6); animation: mat-allume .25s steps(2, jump-none) both; animation-delay: calc(var(--d) * 9ms + .4s); }
 @keyframes mat-allume { from { background: rgba(255, 255, 255, .07); box-shadow: none; } }
 /* panneau de droite, en verre dépoli */
 .ptac .p2-panneau { position: relative; padding: 22px 24px; background: rgba(8, 8, 8, .45); border: 1px solid rgba(255, 255, 255, .16); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); box-shadow: 0 20px 60px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .08); animation: p2-ouvre .45s var(--metro) both; }
@@ -192,8 +192,8 @@
 
 /* barre : cœurs 8 bits */
 .coeurs { display: flex; gap: 4px; margin-top: 12px; flex-wrap: nowrap; }
-.coeurs svg { width: 18px; height: 16px; flex: none; animation: coeur-pop .35s steps(3) both; }
-.coeurs svg.plein { animation: coeur-pop .35s steps(3) both, coeur-bat 1.6s steps(2) .8s infinite; }
+.coeurs svg { width: 18px; height: 16px; flex: none; animation: coeur-pop .35s steps(3, jump-none) both; }
+.coeurs svg.plein { animation: coeur-pop .35s steps(3, jump-none) both, coeur-bat 1.6s steps(2) .8s infinite; }
 @keyframes coeur-pop { 0%, 49% { opacity: 0; } 50%, 74% { opacity: 1; filter: invert(1); } 75%, 100% { opacity: 1; } }
 @keyframes coeur-bat { 50% { transform: scale(1.12); } }
 @media (max-width: 860px) { .coeurs svg { width: 15px; height: 13px; } }

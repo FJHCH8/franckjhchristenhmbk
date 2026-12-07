@@ -19,10 +19,10 @@
 
 /* ---------- Le sablier ---------- */
 .lc-18 { display: flex; align-items: center; gap: 12px; padding: 12px; }
-.lc-18 .sb-socle { flex: none; display: grid; place-items: center; width: 46px; }
-.lc-18 .sb-verre { width: 46px; height: 68px; overflow: visible; transition: filter .3s steps(2); }
+.lc-18 .sb-socle { flex: none; display: grid; place-items: center; width: 34px; }
+.lc-18 .sb-verre { width: 34px; height: 50px; overflow: visible; transition: filter .3s steps(2); }
 /* le retournement : un demi-tour en six crans, comme une animation pixel */
-.lc-18 .sb-verre.retourne { animation: sb-retourne .66s steps(6) both; }
+.lc-18 .sb-verre.retourne { animation: sb-retourne .66s steps(6, jump-none) both; }
 @keyframes sb-retourne { from { transform: rotate(-180deg); } to { transform: rotate(0); } }
 .lc-18 .sb-cadre { fill: rgba(255,255,255,.55); transition: fill .3s; }
 .lc-18.joue .sb-cadre { fill: rgba(255,255,255,.78); }

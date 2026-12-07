@@ -114,7 +114,7 @@ html, body { margin: 0; background: #000; color: #fff; }
 }
 .ban-pharma.vu { visibility: visible; }
 /* le cadre se trace en 4 marches, puis la croix se construit ligne par ligne */
-.ban-pharma.vu { animation: ban-cadre .32s steps(4) 1.9s both; }
+.ban-pharma.vu { animation: ban-cadre .32s steps(4, jump-none) 1.9s both; }
 @keyframes ban-cadre { from { clip-path: inset(0 100% 100% 0); } 50% { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 .ban-pharma.vu .ban-croix rect { animation: ban-px .09s steps(1) both; animation-delay: calc(2.25s + var(--y) * .045s); }
 .ban-pharma .ban-croix { width: 22px; height: 22px; filter: drop-shadow(0 0 4px rgba(47, 210, 122, .55)); }
@@ -126,7 +126,7 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-ph {
   position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px 16px max(24px, env(safe-area-inset-bottom));
   background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  animation: ban-voile .28s steps(4) both; overscroll-behavior: none; touch-action: none;
+  animation: ban-voile .28s steps(4, jump-none) both; overscroll-behavior: none; touch-action: none;
 }
 @keyframes ban-voile { from { opacity: 0; } }
 .ban-ph-boite {
@@ -226,7 +226,7 @@ html, body { margin: 0; background: #000; color: #fff; }
   0% { clip-path: inset(0); } 35% { clip-path: inset(calc(50% - 1px) 0 calc(50% - 1px) 0); }
   70% { clip-path: inset(calc(50% - 1px) 40% calc(50% - 1px) 40%); } 100% { clip-path: inset(50% 50% 50% 50%); }
 }
-.ban-ph-sortie { animation: ban-noir .2s steps(2) .44s reverse both; }
+.ban-ph-sortie { animation: ban-noir .2s steps(2, jump-none) .44s reverse both; }
 
 @media (prefers-reduced-motion: reduce) {
   .ban-croix-neon, .ban-ph, .ban-ph-boite, .ban-ph-croix rect, .ban-pharma, .ban-pharma .ban-croix rect, .ban-tape > span, .ban-ph-case, .ban-ph-case b, .ban-ph-pave > button,

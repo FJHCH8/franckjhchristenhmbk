@@ -8,9 +8,9 @@
   padding: 12px 14px 14px 10px; border: 1.5px solid var(--lb); background: #050505; color: var(--lb);
   box-shadow: 5px 5px 0 rgba(244, 245, 249, .22);
   font: 400 12.5px/1.55 var(--c34-sous, ui-monospace, monospace);
-  animation: lois-vient .5s steps(6) both;
+  animation: lois-vient .5s steps(6, jump-none) both;
 }
-.lois-part { animation: lois-part .45s steps(6) both; }
+.lois-part { animation: lois-part .45s steps(6, jump-none) both; }
 @keyframes lois-vient { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes lois-part { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(100% 0 0 0); } }
 
@@ -22,7 +22,7 @@
 .lois-tete { margin: 0; font: 400 15px/1 var(--c34-titre, "VT323", monospace); letter-spacing: .08em; color: #4be3a1; }
 .lois-tete::after { content: "_"; animation: lois-curseur 1s steps(1) infinite; }
 @keyframes lois-curseur { 50% { opacity: 0; } }
-.lois-msg { margin: 0; color: rgba(255, 255, 255, .88); animation: lois-ecrit .9s steps(12) .35s both; }
+.lois-msg { margin: 0; color: rgba(255, 255, 255, .88); animation: lois-ecrit .9s steps(12, jump-none) .35s both; }
 @keyframes lois-ecrit { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
 .lois .lois-voir { justify-self: start; padding: 2px 0; border: 0; background: none; color: #8db4ff; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -46,7 +46,7 @@
 /* le refus : alerte rouge, à la façon d'un écran EAS, puis la page de ban */
 .lois-refus { border-color: var(--lr); box-shadow: 5px 5px 0 rgba(255, 59, 59, .35); animation: lois-alerte .6s steps(1) both; }
 .lois-refus .lois-tete { color: var(--lr); }
-.lois-refus .lois-msg { color: #fff; animation: lois-ecrit .6s steps(10) both; }
+.lois-refus .lois-msg { color: #fff; animation: lois-ecrit .6s steps(10, jump-none) both; }
 @keyframes lois-alerte { 0%, 16% { filter: invert(1); } 17%, 33% { filter: none; } 34%, 50% { filter: invert(1); } 51%, 100% { filter: none; } }
 
 @media (prefers-reduced-motion: reduce) {

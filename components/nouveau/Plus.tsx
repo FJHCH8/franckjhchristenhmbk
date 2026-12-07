@@ -51,8 +51,24 @@ export const PAGES_PLUS: { id: VuePlus; nom: string; couleur: string; rgb: strin
     accroche: "« Ce qui se construit. »",
     contenu: ["Endurreisen, L’Aube et le cadran", "Les citations", "Les projets", "Les événements"],
   },
-  { id: "outils", nom: "Outils", couleur: "#f4f5f9", rgb: "200, 205, 220", etoile: -1, accroche: "« Bientôt disponible. »", contenu: [] },
-  { id: "boutique", nom: "Boutique", couleur: "#ff7a6e", rgb: "226, 70, 59", etoile: -1, accroche: "« Pulpys Shop. »", contenu: [] },
+  {
+    id: "outils",
+    nom: "Outils",
+    couleur: "#f4f5f9",
+    rgb: "200, 205, 220",
+    etoile: 6,
+    accroche: "« Faire, apprendre, comprendre. »",
+    contenu: ["Des outils pour faire, apprendre et comprendre", "Bientôt disponible"],
+  },
+  {
+    id: "boutique",
+    nom: "Boutique",
+    couleur: "#ff7a6e",
+    rgb: "226, 70, 59",
+    etoile: 8,
+    accroche: "« Pulpys Shop. »",
+    contenu: ["Le disque des services", "La fiche de chaque article", "La commande sur ticket, réponse sous 12 h"],
+  },
 ];
 
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
