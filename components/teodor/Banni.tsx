@@ -114,6 +114,15 @@ const PIXELS = Array.from({ length: 10 * 20 }, (_, i) => {
   return { d: +(h - Math.floor(h)).toFixed(3), v: (i * 7 + (i >> 3)) % 3 };
 });
 
+/** La touche « effacer », en pixels : une flèche vers la gauche. */
+function FlecheEfface() {
+  return (
+    <svg className="ban-ph-efface" viewBox="0 0 9 7" shapeRendering="crispEdges" aria-hidden="true">
+      <path d="M2 3h7v1H2zM3 2h1v3H3zM1 3h1v1H1zM3 1h1v1H3zM3 5h1v1H3zM2 2h1v1H2zM2 4h1v1H2z" fill="currentColor" />
+    </svg>
+  );
+}
+
 type Etat = "ferme" | "ouvert" | "verif" | "erreur" | "gueri" | "sortie";
 const CHIFFRES = 6;
 /** Le temps que les lignes s'effacent, l'une après l'autre, quand on ferme (ms). */
@@ -125,7 +134,6 @@ function Pharmacie({ visible }: { visible: boolean }) {
   const [etat, setEtat] = useState<Etat>("ferme");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
-  const champ = useRef<HTMLInputElement>(null);
   const ouvert = etat !== "ferme";
   const fermer = useCallback(() => {
     setEtat((e) => (e === "verif" || e === "gueri" || e === "ferme" ? e : "sortie"));
@@ -141,12 +149,24 @@ function Pharmacie({ visible }: { visible: boolean }) {
   }, [etat]);
   useEffect(() => {
     if (!ouvert) return;
-    const id = window.setTimeout(() => champ.current?.focus(), 260);
-    const touche = (e: KeyboardEvent) => e.key === "Escape" && fermer();
+    const touche = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return fermer();
+      // le clavier de l'ordinateur marche aussi (chiffres, effacer, coller)
+      if (/^[0-9]$/.test(e.key)) appui.current(e.key);
+      else if (e.key === "Backspace") {
+        e.preventDefault();
+        appui.current("⌫");
+      }
+    };
+    const colle = (e: ClipboardEvent) => {
+      const v = e.clipboardData?.getData("text").replace(/\D/g, "") ?? "";
+      if (v) appui.current(v);
+    };
     window.addEventListener("keydown", touche);
+    window.addEventListener("paste", colle);
     return () => {
-      window.clearTimeout(id);
       window.removeEventListener("keydown", touche);
+      window.removeEventListener("paste", colle);
     };
   }, [ouvert, fermer]);
   const envoyer = (valeur: string) => {
@@ -172,18 +192,22 @@ function Pharmacie({ visible }: { visible: boolean }) {
           window.setTimeout(() => {
             setCode("");
             setEtat((e) => (e === "erreur" ? "ouvert" : e));
-            champ.current?.focus();
           }, 720);
         }, Math.max(0, 900 - (Date.now() - depart)));
       });
   };
-  const taper = (v: string) => {
+  /** Une touche du clavier du site (ou de l'ordinateur) : un chiffre, plusieurs (collés), ou effacer. */
+  const taper = (k: string) => {
     if (etat !== "ouvert" && etat !== "erreur") return;
-    const chiffres = v.replace(/\D/g, "").slice(0, CHIFFRES);
+    const base = etat === "erreur" ? "" : code;
+    const chiffres = (k === "⌫" ? base.slice(0, -1) : base + k.replace(/\D/g, "")).slice(0, CHIFFRES);
     setCode(chiffres);
     if (etat === "erreur") setEtat("ouvert");
     if (chiffres.length === CHIFFRES) envoyer(chiffres);
   };
+  const appui = useRef(taper);
+  appui.current = taper;
+  const [presse, setPresse] = useState("");
   const ligne = (l: number) => ({ "--l": l }) as CSSProperties;
   const sous = etat === "gueri" ? t("Ban levé. Bon retour.") : t("Code Google Authenticator");
   const msg = etat === "verif" ? t("Vérification…") : message;
@@ -214,20 +238,7 @@ function Pharmacie({ visible }: { visible: boolean }) {
             <p className="ban-ph-sous ban-ph-l" style={ligne(2)}>
               <Tape key={sous} texte={sous} debut={etat === "gueri" ? 0 : 1.42} pas={0.022} />
             </p>
-            <label className="ban-ph-cases ban-ph-l" style={ligne(3)} onClick={() => champ.current?.focus()}>
-              <input
-                ref={champ}
-                className="ban-ph-champ"
-                value={code}
-                onChange={(e) => taper(e.target.value)}
-                inputMode="numeric"
-                pattern="[0-9]*"
-                autoComplete="one-time-code"
-                maxLength={CHIFFRES}
-                aria-label={t("Code Google Authenticator")}
-                disabled={etat === "verif" || etat === "gueri" || etat === "sortie"}
-                spellCheck={false}
-              />
+            <div className="ban-ph-cases ban-ph-l" style={ligne(3)} aria-label={`${code.length} / ${CHIFFRES}`}>
               {Array.from({ length: CHIFFRES }, (_, i) => (
                 <span
                   key={i}
@@ -238,8 +249,31 @@ function Pharmacie({ visible }: { visible: boolean }) {
                   {code[i] ? <b key={code[i] + i}>{code[i]}</b> : null}
                 </span>
               ))}
-            </label>
-            <p className="ban-ph-msg ban-ph-l" style={ligne(4)} role="status" aria-live="polite">
+            </div>
+            {/* le clavier du site : pas besoin du clavier du téléphone */}
+            <div className="ban-ph-pave ban-ph-l" style={ligne(4)}>
+              {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((k, i) =>
+                k ? (
+                  <button
+                    type="button"
+                    key={k}
+                    className={presse === k ? "presse" : undefined}
+                    style={{ "--i": i } as CSSProperties}
+                    aria-label={k === "⌫" ? t("Effacer") : k}
+                    disabled={etat === "verif" || etat === "gueri" || etat === "sortie"}
+                    onPointerDown={() => setPresse(k)}
+                    onPointerUp={() => setPresse("")}
+                    onPointerLeave={() => setPresse("")}
+                    onClick={() => taper(k)}
+                  >
+                    {k === "⌫" ? <FlecheEfface /> : k}
+                  </button>
+                ) : (
+                  <span key={i} aria-hidden="true" />
+                ),
+              )}
+            </div>
+            <p className="ban-ph-msg ban-ph-l" style={ligne(5)} role="status" aria-live="polite">
               {msg ? <Tape key={msg} texte={msg} pas={0.02} /> : null}
             </p>
           </div>

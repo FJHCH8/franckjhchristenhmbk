@@ -26,12 +26,16 @@
 .c34 .pu-im-1 { animation-delay: -.7s; }
 .c34 .pu-carte .pu-px-grand { width: 92px !important; }
 .c34 .pu-image .pu-px-grand { width: min(56%, 220px); }
-/* les icônes hautes (la carte DLC, le pouce) un peu moins larges, pour garder la même hauteur que les autres */
-.c34 .pu-carte .pu-px-etiquette { width: 64px !important; }
-.c34 .pu-carte .pu-px-plume { width: 78px !important; }
-.c34 .pu-carte .pu-px-langue { width: 74px !important; }
-.c34 .pu-carte .pu-px-lettre { width: 76px !important; }
-.c34 .pu-image .pu-px-etiquette { width: min(40%, 160px); }
+/* chaque icône à sa taille : même hauteur à peu près pour toutes, et jamais sur le numéro de la carte */
+.c34 .pu-carte:not(.l) .pu-px { max-width: calc(100% - 26px); }
+.c34 .pu-carte .pu-px-etiquette { width: 58px !important; }
+.c34 .pu-carte .pu-px-plume { width: 74px !important; }
+.c34 .pu-carte .pu-px-langue { width: 84px !important; }
+.c34 .pu-carte .pu-px-lettre { width: 80px !important; }
+.c34 .pu-carte .pu-px-video { width: 78px !important; }
+.c34 .pu-carte .pu-px-montage { width: 82px !important; }
+.c34 .pu-carte .pu-px-audio { width: 72px !important; }
+.c34 .pu-image .pu-px-etiquette { width: min(36%, 150px); }
 .c34 .pu-image .pu-px-plume { width: min(46%, 180px); }
 .c34 .pu-px-o { animation: pu-clignote 1.2s steps(1) infinite; }
 @keyframes pu-clignote { 0%, 59.9% { opacity: 1; } 60%, 100% { opacity: .15; } }

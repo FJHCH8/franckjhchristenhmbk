@@ -159,12 +159,8 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-tape > span { animation: ban-lettre .1s steps(1) both; animation-delay: var(--t); }
 @keyframes ban-lettre { 0% { opacity: 0; } 1%, 59% { opacity: 1; color: transparent; background: var(--bloc, #8dffc0); box-shadow: 0 0 8px var(--bloc, rgba(141, 255, 192, .7)); } 60%, 100% { opacity: 1; color: inherit; background: transparent; box-shadow: none; } }
 
-/* les six cases du code : le vrai champ est posé dessus, invisible (clavier, collage, remplissage automatique) */
-.ban-ph-cases { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; width: 100%; margin-top: 8px; cursor: text; }
-.ban-ph-champ {
-  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0;
-  font-size: 16px; color: transparent; caret-color: transparent; background: none; -webkit-appearance: none; appearance: none;
-}
+/* les six cases du code */
+.ban-ph-cases { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; width: 100%; margin-top: 8px; }
 .ban-ph-case {
   position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; border: 1.5px solid rgba(47, 210, 122, .3);
   background: rgba(47, 210, 122, .05); color: #f4f5f9; font: 400 34px/1 "VT323", monospace;
@@ -180,9 +176,22 @@ html, body { margin: 0; background: #000; color: #fff; }
 /* le curseur 8 bits dans la case à remplir */
 .ban-ph-case.ici { border-color: #2fd27a; }
 .ban-ph-case.ici::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 18%; height: 3px; background: #8dffc0; animation: ban-curseur 1s steps(1) infinite; }
-.ban-ph-champ:not(:focus) ~ .ban-ph-case.ici::after { animation: none; opacity: .4; }
 @keyframes ban-curseur { 50% { opacity: 0; } }
 .ban-ph-msg { min-height: 1.5em; margin: 2px 0 0; font: 500 10.5px/1.5 var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; text-align: center; color: rgba(141, 255, 192, .7); }
+
+/* le clavier du site : 12 touches carrées en 8 bits, avec leur ombre dure ; une touche appuyée s'enfonce */
+.ban-ph-pave { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; margin-top: 4px; touch-action: manipulation; }
+.ban-ph-pave > button {
+  display: grid; place-items: center; height: 44px; padding: 0; margin: 0; border: 1.5px solid rgba(47, 210, 122, .45); border-radius: 0;
+  background: rgba(47, 210, 122, .08); color: #8dffc0; font: 400 28px/1 "VT323", monospace; cursor: pointer;
+  box-shadow: 3px 3px 0 #000, 3px 3px 0 1.5px rgba(47, 210, 122, .25); -webkit-tap-highlight-color: transparent; user-select: none;
+  animation: ban-case .12s steps(1) both; animation-delay: calc(2.45s + var(--i) * .035s);
+}
+.ban-ph-pave > button:hover, .ban-ph-pave > button:focus-visible { background: rgba(47, 210, 122, .18); border-color: #2fd27a; outline: none; }
+.ban-ph-pave > button.presse, .ban-ph-pave > button:active { transform: translate(3px, 3px); box-shadow: none; background: #2fd27a; color: #04210f; }
+.ban-ph-pave > button:disabled { cursor: default; opacity: .45; }
+.ban-ph-efface { width: 22px; height: auto; }
+.ban-ph-erreur .ban-ph-pave > button { border-color: rgba(255, 75, 92, .5); color: #ff8a95; }
 
 /* vérification : une lumière balaie les cases, l'une après l'autre */
 /* (sur une couche à part : l'animation d'arrivée des cases ne doit pas recommencer) */
@@ -216,7 +225,7 @@ html, body { margin: 0; background: #000; color: #fff; }
 
 /* on ferme : les lignes s'effacent l'une après l'autre en partant du bas, puis la boîte se replie en un trait */
 @keyframes ban-efface { to { opacity: 0; } }
-.ban-ph-sortie .ban-ph-l { animation: ban-efface .01s steps(1) both; animation-delay: calc((4 - var(--l)) * .07s); }
+.ban-ph-sortie .ban-ph-l { animation: ban-efface .01s steps(1) both; animation-delay: calc((5 - var(--l)) * .06s); }
 .ban-ph-sortie .ban-ph-boite { animation: ban-replie .26s steps(1) .36s both; }
 @keyframes ban-replie {
   0% { clip-path: inset(0); } 35% { clip-path: inset(calc(50% - 1px) 0 calc(50% - 1px) 0); }
@@ -225,7 +234,7 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-ph-sortie { animation: ban-noir .2s steps(2) .44s reverse both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ban-croix-neon, .ban-ph, .ban-ph-boite, .ban-ph-croix rect, .ban-pharma, .ban-pharma .ban-croix rect, .ban-tape > span, .ban-ph-case, .ban-ph-case b,
+  .ban-croix-neon, .ban-ph, .ban-ph-boite, .ban-ph-croix rect, .ban-pharma, .ban-pharma .ban-croix rect, .ban-tape > span, .ban-ph-case, .ban-ph-case b, .ban-ph-pave > button,
   .ban-pharma:hover .ban-croix, .ban-ph-verif .ban-ph-case::before, .ban-ph-erreur .ban-ph-boite, .ban-ph-pixels { animation: none !important; }
   .ban-ph-gueri .ban-ph-case { animation-duration: 0s !important; animation-delay: 0s !important; }
 }
