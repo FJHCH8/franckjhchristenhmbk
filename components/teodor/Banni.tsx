@@ -7,7 +7,7 @@
  *  2. il s'efface en fondu, et réapparaît en fondu dans la marge du bas ;
  *  3. alors seulement, le colis en 8 bits se démonte tout seul… et un doigt d'honneur en sort ;
  *  4. le verdict arrive en fiche : n° de dossier (écrit en Tavissiv), cause, durée, date, tentatives, recours.
- * Pas de bouton retour : il n'y a nulle part où aller… sauf la pharmacie, en bas à droite : avec le code de
+ * Pas de bouton retour : il n'y a nulle part où aller… sauf la pharmacie (Pharmakeía), en bas à droite : avec le code de
  * Google Authenticator, Franck lève le ban (/api/bannis/lever, lib/levee.ts).
  */
 import { PiedLogo } from "@/components/LogoFjhc";
@@ -81,9 +81,12 @@ const CROIX = Array.from({ length: 12 }, (_, y) =>
   }).join(""),
 );
 
+/** Chaque pixel connaît sa ligne (--y) : la croix se construit ligne par ligne, de haut en bas. */
 function Croix({ className }: { className?: string }) {
   const cases = (c: string) =>
-    CROIX.flatMap((ligne, y) => [...ligne].map((v, x) => (v === c ? <rect key={`${x}.${y}`} x={x} y={y} width={1.02} height={1.02} /> : null)));
+    CROIX.flatMap((ligne, y) =>
+      [...ligne].map((v, x) => (v === c ? <rect key={`${x}.${y}`} x={x} y={y} width={1.02} height={1.02} style={{ "--y": y } as CSSProperties} /> : null)),
+    );
   return (
     <svg className={`ban-croix${className ? ` ${className}` : ""}`} viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
       <g className="ban-croix-tube">{cases("#")}</g>
@@ -92,10 +95,31 @@ function Croix({ className }: { className?: string }) {
   );
 }
 
-type Etat = "ferme" | "ouvert" | "verif" | "erreur" | "gueri";
-const CHIFFRES = 6;
+/** Un texte tapé caractère par caractère : chaque lettre arrive en bloc plein, puis devient la lettre. */
+function Tape({ texte, debut = 0, pas = 0.032 }: { texte: string; debut?: number; pas?: number }) {
+  return (
+    <span className="ban-tape" aria-label={texte}>
+      {[...texte].map((c, i) => (
+        <span key={i} aria-hidden="true" style={{ "--t": `${(debut + i * pas).toFixed(3)}s` } as CSSProperties}>
+          {c}
+        </span>
+      ))}
+    </span>
+  );
+}
 
-/** La pharmacie : le code de Google Authenticator lève le ban. */
+/** Le grand écran vert de la guérison : des pixels qui s'allument dans le désordre (toujours le même). */
+const PIXELS = Array.from({ length: 10 * 20 }, (_, i) => {
+  const h = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+  return { d: +(h - Math.floor(h)).toFixed(3), v: (i * 7 + (i >> 3)) % 3 };
+});
+
+type Etat = "ferme" | "ouvert" | "verif" | "erreur" | "gueri" | "sortie";
+const CHIFFRES = 6;
+/** Le temps que les lignes s'effacent, l'une après l'autre, quand on ferme (ms). */
+const SORTIE = 640;
+
+/** La pharmacie (Pharmakeía) : le code de Google Authenticator lève le ban. */
 function Pharmacie({ visible }: { visible: boolean }) {
   const t = useTraduire();
   const [etat, setEtat] = useState<Etat>("ferme");
@@ -104,10 +128,17 @@ function Pharmacie({ visible }: { visible: boolean }) {
   const champ = useRef<HTMLInputElement>(null);
   const ouvert = etat !== "ferme";
   const fermer = useCallback(() => {
-    setEtat((e) => (e === "verif" || e === "gueri" ? e : "ferme"));
-    setCode("");
-    setMessage("");
+    setEtat((e) => (e === "verif" || e === "gueri" || e === "ferme" ? e : "sortie"));
   }, []);
+  useEffect(() => {
+    if (etat !== "sortie") return;
+    const id = window.setTimeout(() => {
+      setEtat("ferme");
+      setCode("");
+      setMessage("");
+    }, SORTIE);
+    return () => window.clearTimeout(id);
+  }, [etat]);
   useEffect(() => {
     if (!ouvert) return;
     const id = window.setTimeout(() => champ.current?.focus(), 260);
@@ -133,7 +164,7 @@ function Pharmacie({ visible }: { visible: boolean }) {
               localStorage.removeItem("fjhc-ban");
             } catch {}
             setEtat("gueri");
-            window.setTimeout(() => location.replace("/"), 2600);
+            window.setTimeout(() => location.replace("/"), 3300);
             return;
           }
           setEtat("erreur");
@@ -153,12 +184,15 @@ function Pharmacie({ visible }: { visible: boolean }) {
     if (etat === "erreur") setEtat("ouvert");
     if (chiffres.length === CHIFFRES) envoyer(chiffres);
   };
+  const ligne = (l: number) => ({ "--l": l }) as CSSProperties;
+  const sous = etat === "gueri" ? t("Ban levé. Bon retour.") : t("Code Google Authenticator");
+  const msg = etat === "verif" ? t("Vérification…") : message;
   return (
     <>
       <button
         type="button"
         className={`ban-pharma${visible ? " vu" : ""}${ouvert ? " actif" : ""}`}
-        aria-label={t("Pharmacie")}
+        aria-label="Pharmakeía"
         aria-haspopup="dialog"
         tabIndex={visible ? 0 : -1}
         onClick={() => setEtat("ouvert")}
@@ -166,15 +200,21 @@ function Pharmacie({ visible }: { visible: boolean }) {
         <Croix />
       </button>
       {ouvert ? (
-        <div className={`ban-ph ban-ph-${etat}`} role="dialog" aria-modal="true" aria-label={t("Pharmacie")} onPointerDown={(e) => e.target === e.currentTarget && fermer()}>
+        <div className={`ban-ph ban-ph-${etat}`} role="dialog" aria-modal="true" aria-label="Pharmakeía" onPointerDown={(e) => e.target === e.currentTarget && fermer()}>
           <div className="ban-ph-boite">
-            <button type="button" className="ban-ph-x" aria-label={t("Fermer")} onClick={fermer}>
+            <button type="button" className="ban-ph-x ban-ph-l" style={ligne(0)} aria-label={t("Fermer")} onClick={fermer}>
               <span aria-hidden="true">×</span>
             </button>
-            <Croix className="ban-ph-croix" />
-            <h2>{t("Pharmacie")}</h2>
-            <p className="ban-ph-sous">{etat === "gueri" ? t("Ban levé. Bon retour.") : t("Code Google Authenticator")}</p>
-            <label className="ban-ph-cases" onClick={() => champ.current?.focus()}>
+            <div className="ban-ph-l" style={ligne(0)}>
+              <Croix className="ban-ph-croix" />
+            </div>
+            <h2 className="ban-ph-l" style={ligne(1)} translate="no">
+              <Tape texte="Pharmakeía" debut={0.86} pas={0.05} />
+            </h2>
+            <p className="ban-ph-sous ban-ph-l" style={ligne(2)}>
+              <Tape key={sous} texte={sous} debut={etat === "gueri" ? 0 : 1.42} pas={0.022} />
+            </p>
+            <label className="ban-ph-cases ban-ph-l" style={ligne(3)} onClick={() => champ.current?.focus()}>
               <input
                 ref={champ}
                 className="ban-ph-champ"
@@ -185,7 +225,7 @@ function Pharmacie({ visible }: { visible: boolean }) {
                 autoComplete="one-time-code"
                 maxLength={CHIFFRES}
                 aria-label={t("Code Google Authenticator")}
-                disabled={etat === "verif" || etat === "gueri"}
+                disabled={etat === "verif" || etat === "gueri" || etat === "sortie"}
                 spellCheck={false}
               />
               {Array.from({ length: CHIFFRES }, (_, i) => (
@@ -199,11 +239,17 @@ function Pharmacie({ visible }: { visible: boolean }) {
                 </span>
               ))}
             </label>
-            <p className="ban-ph-msg" role="status" aria-live="polite">
-              {etat === "verif" ? t("Vérification…") : message}
+            <p className="ban-ph-msg ban-ph-l" style={ligne(4)} role="status" aria-live="polite">
+              {msg ? <Tape key={msg} texte={msg} pas={0.02} /> : null}
             </p>
           </div>
-          {etat === "gueri" ? <Croix className="ban-ph-onde" /> : null}
+          {etat === "gueri" ? (
+            <div className="ban-ph-pixels" aria-hidden="true">
+              {PIXELS.map((p, i) => (
+                <i key={i} className={`v${p.v}`} style={{ "--d": p.d } as CSSProperties} />
+              ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </>

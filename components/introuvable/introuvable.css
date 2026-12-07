@@ -92,7 +92,8 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-num svg.chiffre { display: inline-block; width: auto !important; height: 15.5px; margin-bottom: -1px; stroke-width: 1.9 !important; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .ban-texte { position: relative; z-index: 1; }
 
-/* --- la pharmacie : en bas à droite de la page de ban, le code de Google Authenticator lève le ban --- */
+/* --- la pharmacie (Pharmakeía) : en bas à droite de la page de ban, le code de Google Authenticator lève le
+   ban. Tout en 8 bits : marches (steps), pixels qui s'allument ligne par ligne, textes tapés lettre par lettre --- */
 .ban-croix { display: block; overflow: visible; }
 .ban-croix-tube { fill: #138a4c; }
 .ban-croix-neon { fill: #8dffc0; animation: ban-neon 3.2s steps(1, end) infinite; }
@@ -101,21 +102,27 @@ html, body { margin: 0; background: #000; color: #fff; }
   0%, 7% { opacity: 1; } 8% { opacity: .18; } 10% { opacity: 1; } 12% { opacity: .18; } 14%, 61% { opacity: 1; }
   62% { opacity: .45; } 64%, 100% { opacity: 1; }
 }
+/* un pixel qui s'allume : éteint, puis blanc d'un coup, puis sa couleur */
+@keyframes ban-px { 0% { opacity: 0; } 1%, 59% { opacity: 1; fill: #fff; } 60%, 100% { opacity: 1; } }
+
 .ban-pharma {
   position: absolute; z-index: 3; right: max(16px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
   display: grid; place-items: center; width: 40px; height: 40px; padding: 0; margin: 0; border: 1.5px solid rgba(47, 210, 122, .35);
   border-radius: 0; background: rgba(47, 210, 122, .06); cursor: pointer; -webkit-tap-highlight-color: transparent;
-  opacity: 0; visibility: hidden; transform: translateY(8px);
-  transition: opacity .3s steps(3), transform .3s steps(3), visibility 0s .3s, border-color .2s steps(2), background-color .2s steps(2);
+  visibility: hidden; transition: visibility 0s 1.9s, border-color .2s steps(2), background-color .2s steps(2);
 }
-.ban-pharma.vu { opacity: 1; visibility: visible; transform: none; transition-delay: 1.9s, 1.9s, 0s, 0s, 0s; }
+.ban-pharma.vu { visibility: visible; }
+/* le cadre se trace en 4 marches, puis la croix se construit ligne par ligne */
+.ban-pharma.vu { animation: ban-cadre .32s steps(4) 1.9s both; }
+@keyframes ban-cadre { from { clip-path: inset(0 100% 100% 0); } 50% { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.ban-pharma.vu .ban-croix rect { animation: ban-px .09s steps(1) both; animation-delay: calc(2.25s + var(--y) * .045s); }
 .ban-pharma .ban-croix { width: 22px; height: 22px; filter: drop-shadow(0 0 4px rgba(47, 210, 122, .55)); }
 .ban-pharma:hover, .ban-pharma:focus-visible, .ban-pharma.actif { border-color: #2fd27a; background: rgba(47, 210, 122, .14); outline: none; }
-.ban-pharma:hover .ban-croix { animation: ban-tic .5s steps(2) infinite; }
-.ban-pharma:active .ban-croix { transform: scale(.86); }
+.ban-pharma:hover .ban-croix { animation: ban-tic .5s steps(1) infinite; }
+.ban-pharma:active .ban-croix { transform: translate(1px, 1px); }
 @keyframes ban-tic { 50% { transform: translateY(-2px); } }
 
-/* le comptoir : le fond se voile, la boîte arrive en se dépliant par marches */
+/* le comptoir : le fond se voile par marches, la boîte s'ouvre comme un vieil écran (une ligne, puis tout) */
 .ban-ph {
   position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px 16px max(24px, env(safe-area-inset-bottom));
   background: rgba(0, 0, 0, .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
@@ -127,18 +134,30 @@ html, body { margin: 0; background: #000; color: #fff; }
   padding: 26px 20px 18px; background: #06110b; border: 1.5px solid rgba(47, 210, 122, .45);
   box-shadow: 0 0 0 4px #000, 0 0 0 5.5px rgba(47, 210, 122, .16), 0 0 48px rgba(47, 210, 122, .14);
   background-image: repeating-linear-gradient(0deg, rgba(141, 255, 192, .035) 0 1px, transparent 1px 3px);
-  animation: ban-deplie .42s steps(7) both;
+  animation: ban-deplie .5s steps(1) both;
 }
-@keyframes ban-deplie { from { clip-path: inset(50% 0 50% 0); } 40% { clip-path: inset(46% 0 46% 0); } to { clip-path: inset(0); } }
+/* comme un tube cathodique : un trait au milieu, il s'élargit, puis l'image entière */
+@keyframes ban-deplie {
+  0% { clip-path: inset(50% 50% 50% 50%); } 15% { clip-path: inset(calc(50% - 1px) 30% calc(50% - 1px) 30%); }
+  30% { clip-path: inset(calc(50% - 1px) 0 calc(50% - 1px) 0); } 50% { clip-path: inset(38% 0 38% 0); }
+  70% { clip-path: inset(18% 0 18% 0); } 85%, 100% { clip-path: inset(0); }
+}
 .ban-ph-x {
   position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 0; background: none;
-  color: #6f8f7d; font: 400 26px/1 "VT323", monospace; cursor: pointer;
+  color: #6f8f7d; font: 400 26px/1 "VT323", monospace; cursor: pointer; animation: ban-lig .01s steps(1) .5s both;
 }
+@keyframes ban-lig { from { opacity: 0; } }
 .ban-ph-x:hover, .ban-ph-x:focus-visible { color: #8dffc0; outline: none; }
-.ban-ph-croix { width: 64px; height: 64px; filter: drop-shadow(0 0 10px rgba(47, 210, 122, .6)); animation: ban-pop .5s steps(5) .2s both; }
-@keyframes ban-pop { from { transform: scale(0); } 60% { transform: scale(1.18); } to { transform: scale(1); } }
-.ban-ph h2 { margin: 2px 0 0; font: 400 34px/1 "VT323", "FJHC Unifont", var(--ecritures), monospace; letter-spacing: .06em; text-transform: uppercase; color: #8dffc0; text-shadow: 0 0 12px rgba(47, 210, 122, .5); animation: ban-apparait .3s steps(3) .32s both; }
-.ban-ph-sous { margin: 0; font: 500 10.5px/1.5 var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .16em; text-transform: uppercase; color: rgba(141, 255, 192, .6); text-align: center; animation: ban-apparait .3s steps(3) .42s both; }
+.ban-ph-croix { width: 64px; height: 64px; filter: drop-shadow(0 0 10px rgba(47, 210, 122, .6)); }
+/* la grande croix se construit ligne par ligne, de haut en bas */
+.ban-ph-croix rect { animation: ban-px .09s steps(1) both; animation-delay: calc(.36s + var(--y) * .04s); }
+.ban-ph h2 { margin: 2px 0 0; font: 400 34px/1 "VT323", "FJHC Unifont", var(--ecritures), monospace; letter-spacing: .06em; text-transform: uppercase; color: #8dffc0; text-shadow: 0 0 12px rgba(47, 210, 122, .5); }
+.ban-ph-sous { margin: 0; min-height: 1.5em; font: 500 10.5px/1.5 var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .16em; text-transform: uppercase; color: rgba(141, 255, 192, .6); text-align: center; }
+
+/* le texte tapé : chaque caractère arrive en bloc plein (le curseur), puis devient la lettre */
+.ban-tape { white-space: pre-wrap; }
+.ban-tape > span { animation: ban-lettre .1s steps(1) both; animation-delay: var(--t); }
+@keyframes ban-lettre { 0% { opacity: 0; } 1%, 59% { opacity: 1; color: transparent; background: var(--bloc, #8dffc0); box-shadow: 0 0 8px var(--bloc, rgba(141, 255, 192, .7)); } 60%, 100% { opacity: 1; color: inherit; background: transparent; box-shadow: none; } }
 
 /* les six cases du code : le vrai champ est posé dessus, invisible (clavier, collage, remplissage automatique) */
 .ban-ph-cases { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; width: 100%; margin-top: 8px; cursor: text; }
@@ -149,13 +168,15 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-ph-case {
   position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; border: 1.5px solid rgba(47, 210, 122, .3);
   background: rgba(47, 210, 122, .05); color: #f4f5f9; font: 400 34px/1 "VT323", monospace;
-  animation: ban-case .3s steps(3) both; animation-delay: calc(.48s + var(--i) * .05s);
-  transition: border-color .15s steps(2), background-color .15s steps(2), color .15s steps(2);
+  animation: ban-case .12s steps(1) both; animation-delay: calc(2s + var(--i) * .07s);
+  transition: border-color .15s steps(1), background-color .15s steps(1), color .15s steps(1);
 }
-@keyframes ban-case { from { opacity: 0; transform: translateY(6px); } }
+/* chaque case s'allume d'un bloc, puis devient une case vide */
+@keyframes ban-case { 0% { opacity: 0; } 1%, 59% { opacity: 1; background: #8dffc0; } 60%, 100% { opacity: 1; } }
 .ban-ph-case.plein { border-color: rgba(141, 255, 192, .75); }
-.ban-ph-case b { font: inherit; animation: ban-chiffre .18s steps(3) both; }
-@keyframes ban-chiffre { from { transform: scale(1.6); opacity: 0; } }
+.ban-ph-case b { font: inherit; animation: ban-chiffre .12s steps(1) both; }
+@keyframes ban-chiffre { 0%, 59% { color: transparent; background: #8dffc0; } 60%, 100% { color: inherit; background: transparent; } }
+.ban-ph-case b { padding: 0 3px; }
 /* le curseur 8 bits dans la case à remplir */
 .ban-ph-case.ici { border-color: #2fd27a; }
 .ban-ph-case.ici::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 18%; height: 3px; background: #8dffc0; animation: ban-curseur 1s steps(1) infinite; }
@@ -164,35 +185,47 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-ph-msg { min-height: 1.5em; margin: 2px 0 0; font: 500 10.5px/1.5 var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; text-align: center; color: rgba(141, 255, 192, .7); }
 
 /* vérification : une lumière balaie les cases, l'une après l'autre */
-.ban-ph-verif .ban-ph-case { animation: ban-balaie .9s steps(1) infinite; animation-delay: calc(var(--i) * .12s); }
-@keyframes ban-balaie { 0%, 100% { background: rgba(47, 210, 122, .05); } 14% { background: rgba(141, 255, 192, .38); } 28% { background: rgba(47, 210, 122, .14); } }
-.ban-ph-verif .ban-ph-msg { animation: ban-curseur .6s steps(1) infinite; }
+/* (sur une couche à part : l'animation d'arrivée des cases ne doit pas recommencer) */
+.ban-ph-verif .ban-ph-case::before { content: ""; position: absolute; inset: 0; animation: ban-balaie .9s steps(1) infinite; animation-delay: calc(var(--i) * .12s); }
+@keyframes ban-balaie { 0%, 100% { background: transparent; } 14% { background: rgba(141, 255, 192, .38); } 28% { background: rgba(47, 210, 122, .14); } }
 
-/* code refusé : les cases rougissent et la boîte secoue la tête (non, non) */
+/* code refusé : les cases rougissent, la croix clignote en rouge et la boîte secoue la tête (non, non) */
 .ban-ph-erreur .ban-ph-boite { animation: ban-non .42s steps(1) both; border-color: rgba(255, 75, 92, .6); }
-@keyframes ban-non { 0% { transform: translateX(0); } 14% { transform: translateX(-8px); } 28% { transform: translateX(8px); } 42% { transform: translateX(-6px); } 57% { transform: translateX(6px); } 71% { transform: translateX(-3px); } 85%, 100% { transform: translateX(0); } }
-.ban-ph-erreur .ban-ph-case { border-color: #ff4b5c; background: rgba(255, 75, 92, .1); color: #ff4b5c; animation: none; }
+@keyframes ban-non { 0% { transform: translateX(0); } 14% { transform: translateX(-8px); } 28% { transform: translateX(8px); } 42% { transform: translateX(-6px); } 57% { transform: translateX(6px); } 71% { transform: translateX(-4px); } 85%, 100% { transform: translateX(0); } }
+.ban-ph-erreur .ban-ph-case { border-color: #ff4b5c; background: rgba(255, 75, 92, .1); color: #ff4b5c; }
 .ban-ph-erreur .ban-ph-msg { color: #ff4b5c; }
-.ban-ph-erreur .ban-ph-croix .ban-croix-neon { fill: #ff8a95; animation: none; }
+.ban-ph-erreur .ban-tape > span { --bloc: #ff8a95; }
+.ban-ph-erreur .ban-ph-croix .ban-croix-neon { fill: #ff8a95; animation: ban-alerte .2s steps(1) 3; }
 .ban-ph-erreur .ban-ph-croix .ban-croix-tube { fill: #8a1f2a; }
+@keyframes ban-alerte { 50% { opacity: 0; } }
 
-/* ban levé : les cases s'allument en vert une à une, la croix grandit jusqu'à remplir l'écran, puis l'accueil */
-.ban-ph-gueri .ban-ph-case { animation: ban-gueri .3s steps(2) both; animation-delay: calc(var(--i) * .08s); }
-@keyframes ban-gueri { to { background: #2fd27a; border-color: #8dffc0; color: #04210f; } }
-.ban-ph-gueri .ban-ph-sous { color: #8dffc0; animation: ban-curseur .5s steps(1) 3; }
-.ban-ph-gueri .ban-ph-croix { animation: ban-tourne .7s steps(8) .3s both; }
-@keyframes ban-tourne { to { transform: rotate(180deg) scale(1.1); } }
-.ban-ph-gueri .ban-ph-croix .ban-croix-neon { animation: none; }
-.ban-ph-onde { position: fixed; z-index: 2; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; pointer-events: none; animation: ban-onde 1.1s steps(11) 1s both; }
-.ban-ph-onde .ban-croix-tube { fill: #2fd27a; }
-.ban-ph-onde .ban-croix-neon { fill: #8dffc0; animation: none; }
-@keyframes ban-onde { from { transform: scale(0); } to { transform: scale(60); } }
-.ban-ph-gueri::after { content: ""; position: fixed; inset: 0; z-index: 3; background: #000; pointer-events: none; animation: ban-noir .4s steps(4) 2.1s both; }
+/* ban levé : les cases s'allument en vert une à une, la croix clignote, les lignes s'effacent,
+   puis l'écran se remplit de pixels verts dans le désordre, passe au noir, et l'accueil */
+.ban-ph-gueri .ban-ph-case { animation: ban-gueri .24s steps(1) both; animation-delay: calc(var(--i) * .08s); }
+@keyframes ban-gueri { 0% { background: #fff; } 50%, 100% { background: #2fd27a; border-color: #8dffc0; color: #04210f; } }
+.ban-ph-gueri .ban-ph-sous { color: #8dffc0; }
+.ban-ph-gueri .ban-ph-croix .ban-croix-neon { animation: ban-alerte .16s steps(1) 6; fill: #fff; }
+.ban-ph-gueri .ban-ph-l { animation: ban-efface .01s steps(1) both; animation-delay: calc(1.25s + var(--l) * .09s); }
+.ban-ph-gueri .ban-ph-boite { animation: ban-replie .4s steps(1) 1.75s both; }
+.ban-ph-pixels { position: fixed; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(20, 1fr); pointer-events: none; }
+.ban-ph-pixels > i { opacity: 0; animation: ban-px-plein .01s steps(1) both; animation-delay: calc(2.05s + var(--d) * .75s); }
+.ban-ph-pixels > i.v0 { background: #2fd27a; } .ban-ph-pixels > i.v1 { background: #8dffc0; } .ban-ph-pixels > i.v2 { background: #138a4c; }
+@keyframes ban-px-plein { to { opacity: 1; } }
+.ban-ph-gueri::after { content: ""; position: fixed; inset: 0; z-index: 3; background: #000; pointer-events: none; animation: ban-noir .36s steps(3) 2.9s both; }
 @keyframes ban-noir { from { opacity: 0; } to { opacity: 1; } }
 
+/* on ferme : les lignes s'effacent l'une après l'autre en partant du bas, puis la boîte se replie en un trait */
+@keyframes ban-efface { to { opacity: 0; } }
+.ban-ph-sortie .ban-ph-l { animation: ban-efface .01s steps(1) both; animation-delay: calc((4 - var(--l)) * .07s); }
+.ban-ph-sortie .ban-ph-boite { animation: ban-replie .26s steps(1) .36s both; }
+@keyframes ban-replie {
+  0% { clip-path: inset(0); } 35% { clip-path: inset(calc(50% - 1px) 0 calc(50% - 1px) 0); }
+  70% { clip-path: inset(calc(50% - 1px) 40% calc(50% - 1px) 40%); } 100% { clip-path: inset(50% 50% 50% 50%); }
+}
+.ban-ph-sortie { animation: ban-noir .2s steps(2) .44s reverse both; }
+
 @media (prefers-reduced-motion: reduce) {
-  .ban-croix-neon, .ban-ph, .ban-ph-boite, .ban-ph-croix, .ban-ph h2, .ban-ph-sous, .ban-ph-case, .ban-ph-case b, .ban-pharma:hover .ban-croix,
-  .ban-ph-verif .ban-ph-case, .ban-ph-erreur .ban-ph-boite, .ban-ph-gueri .ban-ph-croix, .ban-ph-onde { animation: none !important; }
+  .ban-croix-neon, .ban-ph, .ban-ph-boite, .ban-ph-croix rect, .ban-pharma, .ban-pharma .ban-croix rect, .ban-tape > span, .ban-ph-case, .ban-ph-case b,
+  .ban-pharma:hover .ban-croix, .ban-ph-verif .ban-ph-case::before, .ban-ph-erreur .ban-ph-boite, .ban-ph-pixels { animation: none !important; }
   .ban-ph-gueri .ban-ph-case { animation-duration: 0s !important; animation-delay: 0s !important; }
-  .ban-ph-onde { display: none; }
 }
