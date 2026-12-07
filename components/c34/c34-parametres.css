@@ -394,4 +394,3 @@ html.c34-actif .ptac .pd-panneau .p2-ver .p2-ver-logo svg { width: auto; height:
 html .ptac .p2-ver .logo-profil path { animation: none !important; stroke-dashoffset: 0 !important; stroke-dasharray: none !important; fill-opacity: 1 !important; }
 html .ptac .p2-ver .logo-profil g { stroke-width: 3 !important; }
 html.c34-actif .ptac .pd-panneau .p2-ver { gap: 10px; }
-html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.chiffre { height: 1.15em; vertical-align: -.2em; stroke-width: 2.3; margin: 0 .15em; }

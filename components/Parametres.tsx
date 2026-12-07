@@ -11,7 +11,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSeul } from "@/lib/seul";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Chiffre } from "@/components/Chiffres";
 import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
 import { Icone, cheminsPixel, type NomIcone, type NomPh } from "@/components/Icone";
 import { ParametresDisque } from "@/components/c34/ParametresDisque";
@@ -449,7 +448,7 @@ function PanneauSysteme() {
         <LogoOdyssee />
         <LogoFjhc className="p2-sys-fjhc" />
         <span className="p2-trace">
-          TRACÉ <Chiffre n={trace} />/<Chiffre n={TRAITS_CHEVAL} />
+          TRACÉ {deux(trace)}/{TRAITS_CHEVAL}
         </span>
         <Romains />
       </div>
@@ -702,7 +701,7 @@ export function Parametres() {
   const [disque, setDisque] = useState(false);
   const { locale, setLocale } = useLocale();
   const traduire = useTraduire();
-  const [heure, setHeure] = useState<number[] | null>(null);
+  const [heure, setHeure] = useState("");
   const pathname = usePathname();
   const router = useRouter();
   const params = useSearchParams();
@@ -754,7 +753,7 @@ export function Parametres() {
     document.documentElement.classList.add("param-ouvert");
     const maj = () => {
       const d = new Date();
-      setHeure([d.getHours(), d.getMinutes(), d.getSeconds()]);
+      setHeure(`${deux(d.getHours())}:${deux(d.getMinutes())}:${deux(d.getSeconds())}`);
     };
     maj();
     const horloge = window.setInterval(maj, 1000);
@@ -900,14 +899,7 @@ export function Parametres() {
                 </span>
                 <span className="cache-mobile">{SYSTEME.nom.toUpperCase()} {SYSTEME.versions[0]!.numero}</span>
                 <span className="cache-mobile">CONNEXION ÉTABLIE</span>
-                <span className="ambre chiffres" role="timer">
-                  {heure?.map((v, k) => (
-                    <span key={k}>
-                      {k ? <i aria-hidden="true">:</i> : null}
-                      <Chiffre n={v} />
-                    </span>
-                  ))}
-                </span>
+                <span className="ambre">{heure}</span>
                 <span className="droite cache-mobile">FJHC // H.M.B.K.</span>
               </header>
 

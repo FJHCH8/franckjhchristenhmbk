@@ -21,7 +21,7 @@ import { EVENEMENTS } from "@/lib/paris";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { accelere, useSequence } from "@/components/c34/sequence";
 import { Defile } from "@/components/c34/Defile";
-import { Chiffre, Duree, chiffreSvg } from "@/components/Chiffres";
+import { Volet } from "@/components/c34/Volet";
 import { Lecteur, LecteurFichier } from "@/components/c34/Lecteur";
 import { Outils } from "@/components/c34/Outils";
 import { RadioPanneau, RadioRacine, RadioTemoin } from "@/components/c34/Radio";
@@ -1351,11 +1351,7 @@ function Cadran({ vu, partie, pousse, q, setQ, nb, aller }: { vu: boolean; parti
         l.style.opacity = String(Math.min(1, (ta <= a ? 0.85 : maj ? 0.5 : 0.24) + loupe * 0.6));
         l.classList.toggle("on", ta <= a && !vide);
       });
-      const pc = Math.round(x * 100);
-      if (pourcent.current && pourcent.current.dataset.n !== String(pc)) {
-        pourcent.current.dataset.n = String(pc);
-        pourcent.current.innerHTML = chiffreSvg(pc);
-      }
+      if (pourcent.current) pourcent.current.textContent = String(Math.round(x * 100));
     };
     const boucle = (tm: number) => {
       const dt = Math.min(1 / 30, e.t ? (tm - e.t) / 1000 : 1 / 60);
@@ -1498,7 +1494,7 @@ function Cadran({ vu, partie, pousse, q, setQ, nb, aller }: { vu: boolean; parti
       </svg>
       <div className="c-cad-lec" aria-live="off">
         <span className="c-cad-pc">
-          <b ref={pourcent} />
+          <b ref={pourcent}>0</b>
           <i>%</i>
         </span>
         <span className="c-cad-ou" key={partie}>
@@ -1734,7 +1730,7 @@ function Album() {
           <button type="button" className="c-son-bt" onClick={() => setMuet((x) => !x)} aria-label={muet ? t("Activer le son") : t("Couper le son")}>
             <Icone nom={muet ? "volume_off" : "volume_up"} />
           </button>
-          <span className="c-dur">{duree ? <Duree s={duree} /> : "--:--"}</span>
+          <span className="c-dur">{duree ? `00:${deux(duree)}` : "--:--"}</span>
         </>
       ) : null}
     </div>
@@ -1785,7 +1781,9 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
                   {k ? <i aria-hidden="true">:</i> : null}
                   <span>
                     <b>
-                      {maintenant ? <Chiffre n={v} /> : "--"}
+                      {[...(maintenant ? deux(v) : "--")].map((ch, j) => (
+                        <Volet key={j} c={ch} />
+                      ))}
                     </b>
                     <small>{t(noms[k]!)}</small>
                   </span>
@@ -1797,9 +1795,7 @@ function Projets({ citations, projets, charge, rubrique, setRubrique }: { citati
               <span className="long">
                 {jour(actif.debut)} → {jour(actif.fin)}
               </span>
-              <b>
-                <Chiffre n={Math.round(avance * 100)} /> %
-              </b>
+              <b>{Math.round(avance * 100)} %</b>
             </div>
           </div>
         ) : null}

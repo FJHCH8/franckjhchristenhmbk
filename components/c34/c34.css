@@ -2231,15 +2231,3 @@ html.c34-actif .c34 .c-pt.glisse-droite { --gx: 102%; --gy: 0; }
 @keyframes pt-glisse { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--gx), var(--gy), 0); } }
 /* le dossier s'ouvre sur du noir : son image de fond n'arrive qu'ensuite, en fondu */
 @keyframes c-dos-fond { from { transform: scale(1.06); opacity: 0; } to { transform: scale(1); } }
-
-/* — Les chiffres de Franck (système additif, principe romain) — */
-svg.chiffre { display: inline-block; height: 1em; vertical-align: -.14em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.chiffres { display: inline-flex; align-items: center; gap: .18em; white-space: nowrap; }
-.chiffres > i, .chiffres > span > i { font-style: normal; opacity: .7; margin: 0 .2em; }
-.chiffres > span { display: inline-flex; align-items: center; }
-.c-proj-chif b { min-width: 1.6em; justify-content: center; align-items: center; height: 1.05em; }
-.c-proj-chif b svg.chiffre { height: .82em; stroke-width: 1.9; vertical-align: 0; }
-.c-cad-pc b { display: inline-flex; align-items: center; height: 1em; }
-.c-cad-pc b svg.chiffre { height: .8em; stroke-width: 1.7; }
-.c-proj-pilule b svg.chiffre { height: .95em; }
-.c-dur svg.chiffre, .sb-temps svg.chiffre { height: .9em; }
