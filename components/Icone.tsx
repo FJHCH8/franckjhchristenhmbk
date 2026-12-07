@@ -43,10 +43,12 @@ const ICONES = {
   arrow_forward: ["M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"],
   expand_less: ["M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"],
   check: ["M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"],
+  panier: ["M2 8.5h20v3h-1.2l-1.7 8.7c-.1.5-.5.8-1 .8H5.9c-.5 0-.9-.3-1-.8L3.2 11.5H2zM7.4 8.5l3-5 1.7 1-2.4 4zm9.2 0-3-5-1.7 1 2.4 4z"],
 } as const;
 
 /** Les mêmes icônes, dessinées au trait (style de l"interface Odyssée 0.7). Chaque pièce animable porte un nom. */
 const TRAITS: Record<keyof typeof ICONES, [string, string][]> = {
+  panier: [["M3 9.5h18M5 9.5l1.6 9.5h10.8L19 9.5M8.5 9.5 11 4.5M15.5 9.5 13 4.5M9.5 13v3M14.5 13v3", ""]],
   build: [["M14.5 9.5l7 7-2.5 2.5-7-7c-2 .8-4.4.3-6-1.3S3.7 6.6 4.3 4.7l3.2 3.2 2.4-2.4-3.2-3.2c1.9-.6 4.1-.1 5.6 1.4s2.1 3.8 1.3 5.8z", ""]],
   home: [["M4 10.5 12 4l8 6.5V20h-5.2v-5.8H9.2V20H4z", ""]],
   person: [["M12 4.4a3.6 3.6 0 1 1 0 7.2a3.6 3.6 0 1 1 0 -7.2z", "tete"], ["M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4", ""]],
@@ -105,6 +107,7 @@ export type NomPh = keyof typeof PHOSPHOR;
 
 /** Icônes pixel (Pixelarticons, MIT, github.com/halfmage/pixelarticons) ; le cerveau est dessiné à la main dans la même grille. */
 const PIXEL: Partial<Record<string, string[]>> = {
+  panier: ["M9 2h2v2H9zM13 2h2v2h-2zM7 4h2v4H7zM15 4h2v4h-2zM1 8h22v3H1zM3 11h2v8H3zM19 11h2v8h-2zM5 19h14v2H5zM8 13h2v4H8zM11 13h2v4h-2zM14 13h2v4h-2z"],
   build: ["M2 3h21v2H2zM7 1h2v2H7zM6 5h3v15H6zM2 5h3v3H2zM19 5h1v7h-1zM17 12h5v2h-5zM17 14h1v2h-1zM21 14h1v2h-1zM3 20h10v2H3zM2 22h12v1H2zM10 7h2v1h-2zM12 9h2v1h-2zM14 7h2v1h-2z"],
   home: ["M4 20h16v2H4zm16-10h2v10h-2zM2 10h2v10H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h4v2h-4zm4 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zM8 14h2v6H8zm2-2h4v2h-4zm4 2h2v6h-2z"],
   person: ["M9 2h6v2H9zm0 8h6v2H9zm6-6h2v6h-2zM7 4h2v6H7zM4 18h2v4H4zm14 0h2v4h-2zM8 14h8v2H8zm-2 2h2v2H6zm10 0h2v2h-2z"],

@@ -3,7 +3,7 @@ import { enMaintenance } from "@/lib/maintenance";
 import { COOKIE_BAN, COOKIE_CAUSE, FORMAT_NUMERO, nouveauNumero } from "@/lib/bannis";
 
 /** Les pages fermées pendant la maintenance (elles renvoient vers l'accueil, où est Teodor). */
-const FERMEES = ["/projets", "/qui-suis-je", "/etoiles", "/bienvenue", "/edition", "/outils"];
+const FERMEES = ["/projets", "/qui-suis-je", "/etoiles", "/bienvenue", "/edition", "/outils", "/boutique"];
 
 /** Un téléphone ou une tablette Android ? (le navigateur le dit dans son « user-agent » et ses indices) */
 function android(request: NextRequest) {
