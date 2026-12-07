@@ -2236,3 +2236,11 @@ html.c34-actif .c34 .c-burger:not(.ouvert) .c-burger-plus, html.c34-actif .c34 .
 html.c34-actif .c34 .c-burger.ouvert .c-burger-plus, html.c34-actif .c34 .c-burger.ouvert:hover .c-burger-plus { rotate: 135deg; }
 html.c34-actif .c34 .c-burger:active .c-burger-plus { scale: .86; }
 @media (prefers-reduced-motion: reduce) { html.c34-actif .c34 .c-burger .c-burger-plus { transition: none !important; } }
+
+/* Derrière chaque bouton, le décor est flou (les boutons des Paramètres et des lecteurs ne l'avaient pas). */
+html.c34-actif :is(.ptac-quitter, .p2-fermer, .lc-bt) { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+/* Les textes posés sur une image, et les titres : couleurs inversées (blanc en différence : clair sur le sombre, sombre sur le clair). */
+html.c34-actif .c34 :is(h1, h2, .c-bv-titre, .c-pt-bas b, .c-pt-sur > span:not(.c-pt-n), .x-ev small, .c-pt small:not(.c-pt-sur)) { color: #fff; mix-blend-mode: difference; }
+/* les tuiles ne se retournent plus : sans couche 3D, leurs textes peuvent s'inverser sur l'image */
+html.c34-actif .c34 .c-pt-int { transform-style: flat; }
