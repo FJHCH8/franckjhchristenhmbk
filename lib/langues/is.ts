@@ -212,4 +212,13 @@ export const IS: string[] = [
   "Gouloù-deiz · kerfi síðunnar og uppfærslur þess.",
   // la nouvelle 404 (décembre 2026)
   "Hvað ertu eiginlega að reyna að gera?",
+  // la 404 en alerte d’urgence (décembre 2026)
+  "Neyðarviðvörunarkerfi",
+  "Net Franck J.H. Christen",
+  "hefur gefið út",
+  "Tilkynning: heimilisfang finnst ekki",
+  "Umbeðið heimilisfang:",
+  "Þetta heimilisfang er ekki til á netinu.",
+  "Haldið ró ykkar. Notið Til baka-hnappinn til að snúa aftur þangað sem þið voruð.",
+  "Skilaboðum lýkur.",
 ];

@@ -593,6 +593,15 @@ const LIGNES: [string, string, string, string][] = [
   ["Gouloù-deiz · le système du site et ses mises à jour.", "Gouloù-deiz · das System der Seite und seine Updates.", "Gouloù-deiz · webbplatsens system och dess uppdateringar.", "Gouloù-deiz · reizhiad al lec’hienn hag he hizivadurioù."],
   // la nouvelle 404 (décembre 2026)
   ["vous essayez de faire quoi là ?", "Was versuchen Sie da eigentlich?", "Vad försöker du göra där?", "Petra emaoc’h o klask ober aze ?"],
+  // la 404 en alerte d’urgence (décembre 2026)
+  ["système d’alerte d’urgence", "Notfallwarnsystem", "Nödvarningssystem", "Reizhiad galv-diwall"],
+  ["le réseau de Franck J.H. Christen", "Das Netzwerk von Franck J.H. Christen", "Franck J.H. Christens nätverk", "Rouedad Franck J.H. Christen"],
+  ["a émis un", "hat herausgegeben:", "har utfärdat ett", "en deus embannet ur"],
+  ["avis d’adresse introuvable", "Hinweis: Adresse nicht gefunden", "Meddelande om okänd adress", "Kemenn chomlec’h dianav"],
+  ["adresse demandée :", "Angeforderte Adresse:", "Begärd adress:", "Chomlec’h goulennet :"],
+  ["cette adresse n’existe pas sur le réseau.", "Diese Adresse existiert im Netzwerk nicht.", "Den här adressen finns inte i nätverket.", "N’eus ket eus ar chomlec’h-mañ er rouedad."],
+  ["restez calme. utilisez le bouton retour pour revenir là où vous étiez.", "Bleiben Sie ruhig. Nutzen Sie die Zurück-Taste, um dorthin zurückzukehren, wo Sie waren.", "Behåll lugnet. Använd knappen Tillbaka för att återvända dit du var.", "Chomit sioul. Implijit ar bouton Distro evit distreiñ el lec’h ma oac’h."],
+  ["fin du message.", "Ende der Nachricht.", "Slut på meddelandet.", "Fin ar gemennadenn."],
 ];
 
 

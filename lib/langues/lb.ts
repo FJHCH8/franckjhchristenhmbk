@@ -212,4 +212,13 @@ export const LB: string[] = [
   "Gouloù-deiz · de System vum Site a seng Updates.",
   // la nouvelle 404 (décembre 2026)
   "Wat probéiert Dir do eigentlech?",
+  // la 404 en alerte d’urgence (décembre 2026)
+  "Noutwarnsystem",
+  "D’Netzwierk vum Franck J.H. Christen",
+  "huet erausginn:",
+  "Avis: Adress net fonnt",
+  "Ugefrote Adress:",
+  "Dës Adress gëtt et am Netzwierk net.",
+  "Bleift roueg. Benotzt de Knäppchen Zréck, fir dohinner zréckzegoen, wou Dir wiert.",
+  "Enn vum Message.",
 ];

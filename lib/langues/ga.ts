@@ -212,4 +212,13 @@ export const GA: string[] = [
   "Gouloù-deiz · córas an tsuímh agus a nuashonruithe.",
   // la nouvelle 404 (décembre 2026)
   "Cad atá tú ag iarraidh a dhéanamh ansin?",
+  // la 404 en alerte d’urgence (décembre 2026)
+  "Córas Foláirimh Éigeandála",
+  "Líonra Franck J.H. Christen",
+  "tar éis a eisiúint:",
+  "Fógra Seoladh Gan Aimsiú",
+  "Seoladh iarrtha:",
+  "Níl an seoladh seo ar an líonra.",
+  "Fan socair. Úsáid an cnaipe Siar chun filleadh ar an áit a raibh tú.",
+  "Deireadh na teachtaireachta.",
 ];

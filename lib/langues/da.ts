@@ -212,4 +212,13 @@ export const DA: string[] = [
   "Gouloù-deiz · sidens system og dets opdateringer.",
   // la nouvelle 404 (décembre 2026)
   "Hvad prøver du egentlig at gøre der?",
+  // la 404 en alerte d’urgence (décembre 2026)
+  "Nødvarslingssystem",
+  "Franck J.H. Christens netværk",
+  "har udsendt en",
+  "Meddelelse om ukendt adresse",
+  "Anmodet adresse:",
+  "Denne adresse findes ikke på netværket.",
+  "Bevar roen. Brug knappen Tilbage for at vende tilbage, hvor du var.",
+  "Slut på meddelelsen.",
 ];

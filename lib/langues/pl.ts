@@ -212,4 +212,13 @@ export const PL: string[] = [
   "Gouloù-deiz · system strony i jego aktualizacje.",
   // la nouvelle 404 (décembre 2026)
   "Co właściwie próbujesz tu zrobić?",
+  // la 404 en alerte d’urgence (décembre 2026)
+  "System Ostrzegania Kryzysowego",
+  "Sieć Francka J.H. Christena",
+  "wydała",
+  "Komunikat o nieznalezionym adresie",
+  "Żądany adres:",
+  "Ten adres nie istnieje w sieci.",
+  "Zachowaj spokój. Użyj przycisku Wstecz, aby wrócić tam, gdzie byłeś.",
+  "Koniec komunikatu.",
 ];

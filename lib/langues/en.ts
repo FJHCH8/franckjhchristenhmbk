@@ -212,4 +212,13 @@ export const EN: string[] = [
   "Gouloù-deiz · the site’s system and its updates.",
   // la nouvelle 404 (décembre 2026)
   "What exactly are you trying to do here?",
+  // la 404 en alerte d’urgence (décembre 2026)
+  "Emergency Alert System",
+  "Franck J.H. Christen’s network",
+  "has issued an",
+  "Address Not Found Notice",
+  "Requested address:",
+  "This address does not exist on the network.",
+  "Stay calm. Use the Back button to return to where you were.",
+  "End of message.",
 ];
