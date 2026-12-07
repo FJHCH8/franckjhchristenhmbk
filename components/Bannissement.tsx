@@ -7,7 +7,7 @@
 import { useEffect } from "react";
 
 const CLE = "fjhc-ban";
-const FORMAT = /^FJ-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
+const FORMAT = /^FJ-[A-HJ-NP-Z]{4}-[1-9][0-9]{0,2}$/;
 
 export function Bannissement() {
   useEffect(() => {

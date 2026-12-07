@@ -1,5 +1,5 @@
 /**
- * Le registre des bannis. Chaque visiteur banni reçoit un numéro de dossier (FJ-XXXX-XXXX), gardé :
+ * Le registre des bannis. Chaque visiteur banni reçoit un numéro de dossier (FJ-LLLL-N), gardé :
  *  — dans un cookie (fjhc-ban), posé par proxy.ts : tant qu'il existe, le visiteur reste banni, même s'il
  *    change de navigateur déguisé (mode ordinateur, autre user-agent) ;
  *  — dans le stockage du navigateur (localStorage) : s'il efface seulement ses cookies, le site remet le
@@ -16,14 +16,17 @@ export const COOKIE_BAN = "fjhc-ban";
 export const COOKIE_TENTATIVES = "fjhc-ban-n";
 export const CLE_BAN = "fjhc-ban";
 
-/** Le format d'un numéro de dossier : FJ-XXXX-XXXX (sans 0, O, 1, I pour qu'il se lise bien). */
-export const FORMAT_NUMERO = /^FJ-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/;
-const LETTRES = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+/**
+ * Le format d'un numéro de dossier : FJ-LLLL-N, quatre lettres (sans I ni O) puis un nombre de 1 à 999.
+ * La page l'écrit en Tavissiv : les lettres dans l'écriture Tavissiv, le nombre avec les chiffres de Franck.
+ */
+export const FORMAT_NUMERO = /^FJ-[A-HJ-NP-Z]{4}-[1-9][0-9]{0,2}$/;
+const LETTRES = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 
 export function nouveauNumero() {
-  const o = crypto.getRandomValues(new Uint8Array(8));
-  const s = Array.from(o, (x) => LETTRES[x % LETTRES.length]).join("");
-  return `FJ-${s.slice(0, 4)}-${s.slice(4)}`;
+  const o = crypto.getRandomValues(new Uint16Array(5));
+  const l = Array.from(o.slice(0, 4), (x) => LETTRES[x % LETTRES.length]).join("");
+  return `FJ-${l}-${(o[4]! % 999) + 1}`;
 }
 
 export type Dossier = { premier: number; dernier: number; tentatives: number; deguise: boolean };

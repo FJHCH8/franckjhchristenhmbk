@@ -58,11 +58,15 @@ html, body { margin: 0; background: #000; color: #fff; }
 .e4-ban .e4-texte { max-width: 560px; padding: 0 8px; }
 .e4-ban .e4-ban-sous { margin: 0; max-width: 34ch; font: 500 12px/1.6 var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
 
-/* --- la page de ban : Teodor et le colis côte à côte, puis le verdict en fiche --- */
-.ban { justify-content: center; gap: clamp(14px, 3svh, 30px); }
-.ban-scene { display: flex; align-items: flex-end; justify-content: center; gap: clamp(6px, 3vw, 24px); width: min(100%, 520px); }
-.ban .ban-teodor { width: min(40vw, 24svh, 220px); flex: none; }
-.ban-colis { width: min(46vw, 26svh, 250px); flex: none; margin-bottom: 4px; }
+/* --- la page de ban : Teodor joue son ouverture au milieu, puis descend dans la marge du bas ; le colis
+   arrive ensuite en haut, puis le verdict en fiche --- */
+.ban { justify-content: flex-start; gap: clamp(10px, 2.2svh, 24px); padding-top: max(28px, calc(env(safe-area-inset-top) + 14px)); }
+.ban-teodor-place { position: absolute; z-index: 0; left: 50%; top: 50%; translate: -50% -50%; pointer-events: none;
+  transition: top .9s cubic-bezier(.65, 0, .35, 1), translate .9s cubic-bezier(.65, 0, .35, 1), scale .9s cubic-bezier(.65, 0, .35, 1); }
+.ban .ban-teodor { width: min(70vw, 40svh, 360px); }
+.ban.descendu .ban-teodor-place { top: calc(100% - max(48px, env(safe-area-inset-bottom) + 34px)); translate: -50% -100%; scale: .36; }
+.ban-colis-place { position: relative; z-index: 1; flex: none; width: min(56vw, 24svh, 260px); aspect-ratio: 48 / 36; }
+.ban-colis { width: 100%; }
 .ban-texte { display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(100%, 420px); }
 .ban-texte > * { opacity: 0; transition: opacity .35s ease-out; }
 .ban-texte.vu > * { opacity: 1; }
@@ -72,3 +76,10 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-texte.vu .ban-fiche > div { opacity: 1; transition-delay: calc(.35s + var(--i) * .22s); }
 .ban-fiche dt { font: 500 11px var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; color: #ff4b5c; }
 .ban-fiche dd { margin: 0; font: 400 20px/1.1 "VT323", "FJHC Unifont", var(--ecritures), monospace; text-transform: uppercase; color: #f4f5f9; }
+
+/* le n° de dossier en Tavissiv : lettres dans l'écriture Tavissiv, nombre avec les chiffres de Franck */
+.ban-num { display: inline-flex; align-items: center; gap: .3em; color: #9dbcff; }
+.ban-num > i { width: .5em; height: 1.5px; background: currentColor; opacity: .6; }
+.ban-tav { font: 400 22px/1 Tavissiv, var(--ecritures), serif; text-transform: none; letter-spacing: .04em; }
+.ban-num svg.chiffre { display: inline-block; height: .78em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.ban-texte { position: relative; z-index: 1; }
