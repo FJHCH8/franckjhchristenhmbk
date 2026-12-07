@@ -26,6 +26,13 @@
 .c34 .pu-im-1 { animation-delay: -.7s; }
 .c34 .pu-carte .pu-px-grand { width: 92px !important; }
 .c34 .pu-image .pu-px-grand { width: min(56%, 220px); }
+/* les icônes hautes (la carte DLC, le pouce) un peu moins larges, pour garder la même hauteur que les autres */
+.c34 .pu-carte .pu-px-etiquette { width: 64px !important; }
+.c34 .pu-carte .pu-px-plume { width: 78px !important; }
+.c34 .pu-carte .pu-px-langue { width: 74px !important; }
+.c34 .pu-carte .pu-px-lettre { width: 76px !important; }
+.c34 .pu-image .pu-px-etiquette { width: min(40%, 160px); }
+.c34 .pu-image .pu-px-plume { width: min(46%, 180px); }
 .c34 .pu-px-o { animation: pu-clignote 1.2s steps(1) infinite; }
 @keyframes pu-clignote { 0%, 59.9% { opacity: 1; } 60%, 100% { opacity: .15; } }
 .c34 .pu-a-saute { animation: pu-saute .8s steps(1) infinite; }

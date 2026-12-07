@@ -111,6 +111,7 @@ const LION_GAUCHE = [
 const LION = LION_GAUCHE.map((l) => l + [...l].reverse().join(""));
 const PALETTE_ORDI: Record<string, string> = {
   s: "#0b1c3a", S: "#10264c", K: "#cfd8e6",
+  W: "#f4f5f9", F: "#f0c6ad", B: "#8a4a3c",
   k: "#2a1608", M: "#6b3f1a", m: "#a8652a", h: "#d39a52", P: "#e9b0a0", f: "#e9c38a", c: "#f8ead0", e: "#1a0e05", y: "#e8a21a", p: "#e0707a", w: "#ffffff",
 };
 /** le lion seul, posé dans l'écran à partir de la ligne 2 + dy, coupé par le bas de l'écran (ligne 11) */
@@ -123,6 +124,108 @@ const lionImage = (dy: number) =>
 const ORDI_FOND = ORDI_CADRE;
 const ORDI = ORDI_CADRE;
 const ORDI_IMAGES = [lionImage(0), lionImage(1)];
+
+
+/* Les icônes dessinées par Franck, en grand (une case = un pixel). Lettres : # couleur de l'article, o pixels qui
+   clignotent (deuxième couleur), l trait de la constellation, W monogramme, B F contour et peau du pouce. */
+/** DLC : la carte microSD, « DLC », le logo de Franck (la constellation) au milieu, le monogramme FJHC en bas. */
+const DLC_CARTE = [
+  "...#################.....",
+  "..#.................#....",
+  "..#.................#....",
+  "..#.###..#.....###..#....",
+  "..#.#..#.#....#.....#....",
+  ".##.#..#.#....#.....#....",
+  ".##.#..#.#....#.....#....",
+  "..#.#..#.#....#.....#....",
+  ".##.#..#.#....#.....#....",
+  ".##.#..#.#....#.....#....",
+  "..#.###..####..###...#...",
+  ".##...................#..",
+  ".##....................#.",
+  "..#...........o........#.",
+  "..#...........l........#.",
+  "..#..........l.......##..",
+  "..#.....oll..o.......#...",
+  "..#.....o..llo........#..",
+  "..#......ll............#.",
+  "..#........o...........#.",
+  "..#.........l..........#.",
+  "..#..........olo.......#.",
+  "..#.WWWWWWW.W.WWW......#.",
+  "..#.W.WWWWW.W.WW.......#.",
+  "..#.W.W.W.W.W.W........#.",
+  "..#.W.WWWWWWWWW........#.",
+  "..#.WWWWWWWWW.W........#.",
+  "..#.W.WWW.W.W..W.......#.",
+  "..#.W.WWW.WWW..W.......#.",
+  "..#.W.W.W.WWW...W......#.",
+  "..#.WWW.W.W.W...W......#.",
+  "..#....................#.",
+  "...####################..",
+];
+/** Conlang : le jeu de mot [N=7NG (le C, le petit N et le =, le 7, le N et le G qui se partagent leurs traits). */
+const CONLANG = [
+  "#####..#########.....######.",
+  "#..............#.....#......",
+  "#..............##....#......",
+  "#.....o..o.....##....#......",
+  "#.....oo.o.ooo.#.#...#......",
+  "#.....oo.o.....#.#...#......",
+  "#.....o.oo.....#..#..#......",
+  "#.....o.oo.ooo.#..#..#......",
+  "#.....o..o.....#..#..#.####.",
+  "#..............#...#.#....#.",
+  "#..............#...#.#....#.",
+  "#..............#....##....#.",
+  "#..............#....##....#.",
+  "#..............#.....#....#.",
+  "#####..........#.....######.",
+  "...............#............",
+];
+/** Autographe : le pouce levé, à la couleur de peau de Franck. */
+const POUCE = [
+  ".......BB...........",
+  "......BFFB....o.....",
+  "......BFFB...o.o....",
+  "......BFFB....o.....",
+  ".....BFFFB.......o..",
+  ".....BFFFB..........",
+  "....BFFFFB..........",
+  "...BFFFFFBBBBBBBB...",
+  "...BFFFFBFFFFFFFFB..",
+  "..BFFFFFBFFFFFFFFB..",
+  "..BFFFFFFBBBBBBBBB..",
+  ".BFFFFFFBFFFFFFFFFB.",
+  ".BFFFFFFBFFFFFFFFFB.",
+  ".BFFFFFFFBBBBBBBBBB.",
+  ".BFFFFFFBFFFFFFFFB..",
+  ".BFFFFFFBFFFFFFFFB..",
+  "BFFFFFFFFBBBBBBBBB..",
+  "BFFFFFFFBFFFFFFFB...",
+  "BFFFFFFFFBFFFFFFB...",
+  ".BBBBBBBBBBBBBBB....",
+];
+/** Lettre : l'enveloppe fermée par un cœur. */
+const ENVELOPPE = [
+  "#########################",
+  "##.....................##",
+  "#.##.................##.#",
+  "#...#...............#...#",
+  "#....##...........##....#",
+  "#......##.oo.oo.##......#",
+  "#........ooooooo........#",
+  "#........ooooooo........#",
+  "#.........ooooo.........#",
+  "#..........ooo..........#",
+  "#...........o...........#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#.......................#",
+  "#########################",
+];
+const GRANDS: Partial<Record<keyof typeof PX, string[]>> = { etiquette: DLC_CARTE, langue: CONLANG, plume: POUCE, lettre: ENVELOPPE };
 
 const chemin = (lignes: string[], c = "#") => lignes.flatMap((r, y) => [...r].map((ch, x) => (ch === c ? `M${x} ${y}h1v1h-1z` : ""))).join("");
 
@@ -150,6 +253,22 @@ function Pixel({ a, className }: { a: Article; className?: string }) {
         ))}
         <path d={chemin(ORDI)} fill="var(--c)" />
         <path className="pu-px-o" d={chemin(ORDI, "o")} fill="var(--c2)" />
+      </svg>
+    );
+  const grand = GRANDS[a.ic];
+  if (grand)
+    return (
+      <svg
+        className={["pu-px", "pu-px-grand", `pu-px-${a.ic}`, `pu-a-${a.anim}`, className].filter(Boolean).join(" ")}
+        viewBox={`0 0 ${grand[0]!.length} ${grand.length}`}
+        shapeRendering="crispEdges"
+        aria-hidden="true"
+        style={style}
+      >
+        <Couleurs lignes={grand} />
+        <path d={chemin(grand)} fill="var(--c)" />
+        <path d={chemin(grand, "l")} fill="var(--c2)" opacity={0.55} />
+        <path className="pu-px-o" d={chemin(grand, "o")} fill="var(--c2)" />
       </svg>
     );
   return (
