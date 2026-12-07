@@ -412,3 +412,74 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-fiche > :nth-child(5) { animation-delay: .86s; } .c34 .pu-fiche > :nth-child(6) { animation-delay: .94s; }
 .c34 .pu-fiche > :nth-child(7) { animation-delay: 1.02s; } .c34 .pu-fiche > :nth-child(8) { animation-delay: 1.1s; }
 .c34 .pu-fiche > :nth-child(n+9) { animation-delay: 1.18s; }
+
+/* ---------------- le trafic autour de la planète (PulpysTrafic.tsx) ---------------- */
+/* les fenêtres de la ville s'allument à l'arrivée, par paliers */
+.c34 .pu-ville-fen { animation: pu-tourne 300s linear infinite, pu-allume-ville 1.2s steps(1) .7s both; }
+@keyframes pu-allume-ville { 0%, 24% { opacity: 0; } 25%, 49% { opacity: .3; } 50%, 74% { opacity: .7; } 75%, 100% { opacity: 1; } }
+/* les voitures font le tour de la planète deux fois plus vite que la ville ; le train, en sens inverse */
+.c34 .pu-ville-route { animation: pu-tourne 150s linear infinite, pu-allume-ville 1.2s steps(1) 1.1s both; }
+.c34 .pu-ville-train { animation: pu-tourne-inverse 95s linear infinite, pu-allume-ville 1.2s steps(1) 1.3s both; }
+@keyframes pu-tourne-inverse { from { transform: rotate(0deg) translateZ(0); } to { transform: rotate(-360deg) translateZ(0); } }
+
+/* le ciel : chaque engin traverse à son rythme, puis attend hors de l'écran */
+.c34 .pu-trafic { position: absolute; inset: 0; overflow: hidden; pointer-events: none; animation: pu-allume-ville 1s steps(1) 1.4s both;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 7%); mask-image: linear-gradient(180deg, transparent, #000 7%); }
+.c34 .pu-engin { position: absolute; left: 0; will-change: transform; transform: translateX(-30cqw); }
+.c34 .pu-engin svg { display: block; overflow: visible; }
+.c34 .pu-feu { animation: pu-clin 1.1s steps(1) infinite; }
+.c34 .pu-feu.b { animation-delay: -.55s; }
+@keyframes pu-clin { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .1; } }
+@keyframes pu-vol-d { 0% { transform: translateX(-30cqw); } 45%, 100% { transform: translateX(125cqw); } }
+@keyframes pu-vol-g { 0% { transform: translateX(125cqw) scaleX(-1); } 55%, 100% { transform: translateX(-30cqw) scaleX(-1); } }
+
+/* les avions : feux rouge et vert, hublots allumés, une traînée derrière */
+.c34 .pu-avion.a1 { top: 35cqh; animation: pu-vol-d 26s linear -1.5s infinite; }
+.c34 .pu-avion.a2 { top: 4cqh; opacity: .75; animation: pu-vol-g 41s linear 7s infinite; }
+.c34 .pu-trainee { position: absolute; right: calc(100% - 4px); top: 42%; width: 110px; height: 2px; background: linear-gradient(90deg, transparent, rgba(244, 245, 249, .32)); }
+.c34 .a2 .pu-trainee { width: 70px; }
+
+/* l'hélicoptère : le rotor en deux images, le projecteur qui balaie les toits */
+.c34 .pu-helico { top: 41cqh; animation: pu-vol-d 38s linear 3s infinite; }
+.c34 .pu-helico .h2 { position: absolute; left: 0; top: 0; }
+.c34 .pu-helico .h1 { animation: pu-clin .14s steps(1) infinite; }
+.c34 .pu-helico .h2 { animation: pu-clin .14s steps(1) -.07s infinite; }
+.c34 .pu-projecteur { position: absolute; left: 6px; top: 20px; width: 70px; height: 15cqh; transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgba(255, 242, 176, .22), rgba(255, 242, 176, 0)); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  animation: pu-balaie 3.2s ease-in-out infinite alternate; }
+@keyframes pu-balaie { from { transform: rotate(-18deg); } to { transform: rotate(14deg); } }
+.c34 .pu-feu-helico { position: absolute; left: 0; top: 12px; width: 3px; height: 3px; background: #ff3b3b; animation: pu-clin .9s steps(1) infinite; }
+
+/* la soucoupe : elle arrive, s'arrête au-dessus de la ville, l'éclaire, puis file */
+.c34 .pu-soucoupe { top: 33cqh; animation: pu-ovni 47s 11s infinite; }
+@keyframes pu-ovni {
+  0% { transform: translateX(-20cqw); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  6%, 25% { transform: translateX(calc(50cqw - 20px)); animation-timing-function: cubic-bezier(.7, 0, .9, .4); }
+  28%, 100% { transform: translateX(130cqw); }
+}
+.c34 .pu-rayon { position: absolute; left: 50%; top: 100%; width: 48px; height: 17cqh; translate: -50% 0; opacity: 0;
+  background: repeating-linear-gradient(180deg, rgba(141, 255, 192, .38) 0 3px, rgba(141, 255, 192, .2) 3px 6px); clip-path: polygon(32% 0, 68% 0, 100% 100%, 0 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); animation: pu-rayon 47s steps(1) 11s infinite; }
+@keyframes pu-rayon { 0%, 7.9% { opacity: 0; } 8%, 8.9% { opacity: .5; } 9%, 22.9% { opacity: 1; } 23%, 23.9% { opacity: .4; } 24%, 100% { opacity: 0; } }
+
+/* le satellite, tout en haut, très lent */
+.c34 .pu-satellite { top: 1.5cqh; opacity: .8; animation: pu-vol-d 70s linear 15s infinite; }
+
+/* les étoiles filantes */
+.c34 .pu-filante { position: absolute; width: 90px; height: 2px; opacity: 0; transform-origin: 100% 50%; background: linear-gradient(90deg, transparent, #f4f5f9); }
+.c34 .pu-filante.f1 { left: 6cqw; top: 6cqh; animation: pu-filante 11s linear 2.5s infinite; }
+.c34 .pu-filante.f2 { left: 46cqw; top: 2cqh; animation: pu-filante 17s linear 9s infinite; }
+@keyframes pu-filante {
+  0% { opacity: 0; transform: translate(0, 0) rotate(24deg); }
+  1% { opacity: 1; }
+  6% { opacity: 0; transform: translate(52cqw, 23cqw) rotate(24deg); }
+  100% { opacity: 0; transform: translate(52cqw, 23cqw) rotate(24deg); }
+}
+
+/* la souris fait bouger le ciel en profondeur (les étoiles proches plus que les lointaines) */
+.c34 .pu-fond i, .c34 .pu-trafic { transition: translate 1s cubic-bezier(.2, .8, .2, 1); }
+.c34 .pu-fond i:nth-child(1) { translate: calc(var(--px, 0) * -8px) calc(var(--py, 0) * -8px); }
+.c34 .pu-fond i:nth-child(2) { translate: calc(var(--px, 0) * -20px) calc(var(--py, 0) * -20px); }
+.c34 .pu-trafic { translate: calc(var(--px, 0) * -12px) calc(var(--py, 0) * -12px); }
+
+@media (prefers-reduced-motion: reduce) { .c34 .pu-trafic { display: none; } .c34 :is(.pu-ville-route, .pu-ville-train, .pu-ville-fen) { animation: none !important; } }

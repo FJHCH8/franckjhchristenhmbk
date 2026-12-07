@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { createPortal } from "react-dom";
 import { Icone } from "@/components/Icone";
 import { ParametresDisque } from "./ParametresDisque";
+import { Trafic } from "./PulpysTrafic";
 import { useTraduire } from "@/components/Locale";
 import "./boutique.css";
 
@@ -566,9 +567,15 @@ function Ville() {
           <circle r="480" fill="#000" />
           <path d={VILLE.murs} fill="#0b0f1c" />
           <path d={VILLE.toits} fill="#2a3352" />
+          <circle r="481" fill="none" stroke="rgba(157,188,255,.28)" strokeWidth="2" />
+        </>,
+      )}
+      {/* les fenêtres s'allument à l'arrivée sur la page, puis restent allumées */}
+      {calque(
+        "pu-ville-fen",
+        <>
           <path d={VILLE.fen.j} fill="#ffd27a" />
           <path d={VILLE.fen.b} fill="#9dbcff" />
-          <circle r="481" fill="none" stroke="rgba(157,188,255,.28)" strokeWidth="2" />
         </>,
       )}
       {calque("pu-ville-v", <path d={VILLE.fen.v} fill="#8dffc0" />)}
@@ -676,13 +683,22 @@ export function Boutique() {
       </div>
       {/* le disque des articles, seul : son dos est une petite planète noire, couverte d'une ville,
           qui tourne lentement avec le ciel étoilé autour d'elle */}
-      <div className="pu-disque">
+      <div
+        className="pu-disque"
+        onPointerMove={(e) => {
+          if (e.pointerType !== "mouse") return;
+          const r = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+          e.currentTarget.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+        }}
+      >
         <div className="pu-fond" aria-hidden="true">
           <i />
           <i />
         </div>
         <div className="pu-dos" aria-hidden="true" />
         <Ville />
+        <Trafic />
         <ParametresDisque
           rubriques={rubriques}
           survol={survol}
