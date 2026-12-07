@@ -1,24 +1,6 @@
 /* La page Outils (components/c34/Outils.tsx) : « Bientôt disponible ». */
 .c-outils-page { --b: #f4f5f9; --e: cubic-bezier(.22, 1, .36, 1); min-height: calc(100svh - 120px); display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 28px; padding: calc(var(--haut, 64px) + 24px) var(--gout, 16px) 48px; text-align: left; }
-.c-ou-scene { display: grid; place-items: center; width: 168px; height: 168px; border: 1.5px solid rgba(255,255,255,.5); background: rgba(110,110,110,.42);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: c-ou-vient .6s var(--e) both; }
-.c-ou-scene { width: min(300px, 86vw); height: auto; aspect-ratio: 48 / 30; padding: 10px; }
-.c-ou-grue { display: block; width: 100%; height: 100%; overflow: visible; }
-.c-ou-sol { fill: rgba(255,255,255,.55); }
-.c-ou-sol2 { fill: rgba(255,255,255,.22); }
-.c-ou-place { fill: rgba(157,188,255,.45); }
-.c-ou-acier { fill: var(--b); }
-.c-ou-trou { fill: #2c2d31; }
-.c-ou-poids { fill: rgba(255,255,255,.55); }
-.c-ou-cabine { fill: #9dbcff; }
-.c-ou-vitre { fill: #0b0c10; }
-.c-ou-cable { fill: rgba(255,255,255,.7); }
-.c-ou-crochet { fill: var(--b); }
-.c-ou-crochet.prise { fill: #9dbcff; }
-.c-ou-roue { fill: rgba(255,255,255,.8); }
-.c-ou-brique { fill: #ff5a1f; }
-.c-ou-joint { fill: #9a3510; }
 @keyframes c-ou-vient { from { opacity: 0; transform: translateY(12px); } }
 .c-ou-texte { width: min(34rem, 100%); }
 .c-ou-texte > * { animation: c-ou-vient .6s var(--e) both; }
@@ -36,22 +18,4 @@
 @keyframes c-ou-charge { 0%, 40% { background: var(--b); } 41%, 100% { background: rgba(255,255,255,.14); } }
 @media (prefers-reduced-motion: reduce) { .c-outils-page * { animation: none !important; } }
 
-/* Écran cathodique par-dessus la grue */
-.c-ou-scene { position: relative; overflow: hidden; isolation: isolate; border-radius: 14px / 11px; }
-.c-ou-scene .c-ou-grue { filter: drop-shadow(.6px 0 0 rgba(255, 60, 60, .55)) drop-shadow(-.6px 0 0 rgba(60, 170, 255, .55)) drop-shadow(0 0 3px rgba(190, 220, 255, .45)); }
-.c-ou-crt { position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
-  /* lignes de balayage + trame de luminophores rouge, vert, bleu */
-  background:
-    repeating-linear-gradient(180deg, rgba(0,0,0,.38) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(255,40,40,.07) 0 1px, rgba(40,255,90,.07) 1px 2px, rgba(60,110,255,.07) 2px 3px);
-  /* verre bombé : bords assombris, centre plus lumineux */
-  box-shadow: inset 0 0 26px 6px rgba(0,0,0,.75), inset 0 0 70px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08);
-  animation: crt-scintille 3.2s steps(1) infinite; }
-.c-ou-crt::before { content: ""; position: absolute; inset: 0; border-radius: inherit;
-  background: radial-gradient(120% 95% at 50% 45%, rgba(170,210,255,.10), transparent 55%, rgba(0,0,0,.35) 100%); }
-/* reflet de la vitre */
-.c-ou-crt::after { content: ""; position: absolute; left: 6%; top: 5%; width: 46%; height: 30%; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255,255,255,.10), transparent); transform: rotate(-8deg); }
-/* la bande lumineuse qui descend lentement l'écran */
-@keyframes crt-scintille { 0%, 100% { opacity: 1; } 47% { opacity: .9; } 48% { opacity: 1; } 83% { opacity: .94; } 84% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .c-ou-crt { animation: none; } }
+.c-ou-ecran { animation: c-ou-vient .6s var(--e) both; }

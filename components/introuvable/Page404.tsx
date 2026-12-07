@@ -2,39 +2,29 @@
 
 /**
  * La page 404, avec l'allure du nouveau site (titres en pixels VT323, textes en Cascadia Mono, carrés, filets).
- * Teodor en lave y est toujours (il n'apparaît que sur la maintenance, la 404 et les erreurs).
- * « Pas de signal » : de la neige d'écran en pixels, qui se calme quand Teodor arrive.
+ * Le panneau d'avertissement FJHC y est, dans un écran cathodique (comme sur toutes les pages d'erreur).
+ * « Pas de signal » : de la neige d'écran en pixels, qui se calme quand le panneau s'allume.
  * Les textes suivent la langue du visiteur (l'allemand par défaut).
  */
 import { PiedLogo } from "@/components/LogoFjhc";
 import Link from "next/link";
-import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTraduire } from "@/components/Locale";
-import { Teodor } from "@/components/teodor/Teodor";
+import { EcranDanger } from "@/components/PanneauDanger";
 import "@/components/teodor/teodor.css";
 import "./introuvable.css";
 
-/** Teodor en lave orange et rouge sur la page d'erreur */
-const LAVE = [255, 90, 31];
-
-/** quand on vise un bouton, Teodor le regarde et reprend espoir */
-const espoir = (ev: SyntheticEvent<HTMLElement> | null) => {
-  const r = ev?.currentTarget.getBoundingClientRect();
-  window.dispatchEvent(new CustomEvent("teodor-espoir", { detail: r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null }));
-};
-
 function Boutons() {
   const t = useTraduire();
-  const vise = { onPointerEnter: espoir, onFocus: espoir, onPointerLeave: () => espoir(null), onBlur: () => espoir(null) };
   return (
     <div className="e4-boutons">
-      <Link className="e4-bt e4-pri" href="/" {...vise}>
+      <Link className="e4-bt e4-pri" href="/">
         <span>{t("Retour à l’accueil")}</span>
         <svg viewBox="0 0 24 24" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
           <path d="M4 11h12v2H4zm10-4h2v2h-2zm2 2h2v2h-2zm0 4h2v2h-2zm-2 2h2v2h-2zm4-4h2v2h-2z" />
         </svg>
       </Link>
-      <Link className="e4-bt" href="/etoiles" {...vise}>
+      <Link className="e4-bt" href="/etoiles">
         <span>{t("Voir la constellation")}</span>
       </Link>
     </div>
@@ -108,7 +98,7 @@ function V3({ pret }: { pret: boolean }) {
         <span>CH 404</span>
         <span className="e4-rec">● {t("Pas de signal")}</span>
       </p>
-      <Teodor humeur="curieux" teinte={LAVE} lave onPret={() => undefined} />
+      <EcranDanger className="e4-panneau" />
       <div className={`e4-texte${pret ? " vu" : ""}`}>
         <Sur n="404" texte={t("Pas de signal")} />
         <h1>{t("Cette page n’existe pas.")}</h1>
@@ -125,10 +115,10 @@ function V3({ pret }: { pret: boolean }) {
 export function Page404() {
   const [pret, setPret] = useState(false);
   useEffect(() => {
-    // Teodor a sa propre ouverture : on retire celle du site, qui jouait en double en dessous
+    // la page a sa propre ouverture : on retire celle du site, qui jouait en double en dessous
     document.documentElement.classList.remove("intro-joue");
     document.querySelector(".intro")?.remove();
-    // Teodor se dessine en un peu plus d'une seconde : la page démarre ensuite
+    // le panneau s'allume et son signe se trace : la page démarre ensuite
     const id = window.setTimeout(() => setPret(true), 1300);
     return () => window.clearTimeout(id);
   }, []);

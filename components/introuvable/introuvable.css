@@ -43,3 +43,4 @@ html, body { margin: 0; background: #000; color: #fff; }
 
 @media (prefers-reduced-motion: reduce) { .e4-rec { animation: none !important; } }
 @keyframes e4-cligne { 50% { opacity: 0; } }
+.e4-v3 > .e4-panneau { position: relative; z-index: 1; flex: none; width: min(260px, 70vw); }

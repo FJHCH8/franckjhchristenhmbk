@@ -1,0 +1,33 @@
+/* — Le panneau d'avertissement FJHC et son écran cathodique — */
+.ecran-crt { position: relative; overflow: hidden; isolation: isolate; border-radius: 14px / 11px; }
+.ecran-crt-voile { position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+  /* lignes de balayage + trame de luminophores rouge, vert, bleu */
+  background:
+    repeating-linear-gradient(180deg, rgba(0,0,0,.38) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255,40,40,.07) 0 1px, rgba(40,255,90,.07) 1px 2px, rgba(60,110,255,.07) 2px 3px);
+  /* verre bombé : bords assombris, centre plus lumineux */
+  box-shadow: inset 0 0 26px 6px rgba(0,0,0,.75), inset 0 0 70px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08);
+  animation: crt-scintille 3.2s steps(1) infinite; }
+.ecran-crt-voile::before { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(120% 95% at 50% 45%, rgba(170,210,255,.10), transparent 55%, rgba(0,0,0,.35) 100%); }
+/* reflet de la vitre */
+.ecran-crt-voile::after { content: ""; position: absolute; left: 6%; top: 5%; width: 46%; height: 30%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,255,255,.10), transparent); transform: rotate(-8deg); }
+@keyframes crt-scintille { 0%, 100% { opacity: 1; } 47% { opacity: .9; } 48% { opacity: 1; } 83% { opacity: .94; } 84% { opacity: 1; } }
+
+/* l'écran du panneau : noir, le triangle au centre, légère aberration de couleurs */
+.ecran-danger { display: grid; place-items: center; width: min(280px, 74vw); aspect-ratio: 4 / 3; background: #050506; border: 1.5px solid rgba(255,255,255,.35); }
+.panneau-danger { display: block; width: 66%; height: auto; overflow: visible; }
+.ecran-danger .panneau-danger { filter: drop-shadow(.8px 0 0 rgba(255,60,60,.6)) drop-shadow(-.8px 0 0 rgba(60,170,255,.55)) drop-shadow(0 0 6px rgba(255,80,90,.35));
+  animation: pd-allume .9s steps(6) both; }
+/* le signe se trace, trait par trait, une fois l'écran allumé */
+.panneau-danger .pd-trait { stroke-dasharray: 1; stroke-dashoffset: 1; animation: pd-trace .45s cubic-bezier(.45,.05,.35,1) forwards; }
+.panneau-danger .pd-trait:nth-child(1) { animation-delay: .7s; }
+.panneau-danger .pd-trait:nth-child(2) { animation-delay: 1.1s; }
+.panneau-danger .pd-trait:nth-child(3) { animation-delay: 1.5s; }
+@keyframes pd-trace { to { stroke-dashoffset: 0; } }
+@keyframes pd-allume { 0% { opacity: 0; transform: scaleY(.02); } 40% { opacity: 1; transform: scaleY(.06); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ecran-crt-voile, .ecran-danger .panneau-danger { animation: none; }
+  .panneau-danger .pd-trait { animation: none; stroke-dashoffset: 0; }
+}
