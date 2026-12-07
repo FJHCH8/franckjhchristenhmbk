@@ -68,6 +68,10 @@ export const ARTICLES: Article[] = [
   { id: "montage", nom: "Montage vidéo", prix: "Sur devis", detail: "Le montage de vos images, selon votre projet.", pay: "Selon le projet", ic: "montage", c: "#3df0ff", c2: "#ff7eb0", anim: "flotte" },
 ];
 
+/** La promo de Noël : −10 % dès 100 € d'achat, devis compris (du 1er décembre à l'Épiphanie, heure de Paris). */
+export const NOEL = { debut: Date.parse("2026-12-01T00:00:00+01:00"), fin: Date.parse("2027-01-07T00:00:00+01:00"), seuil: 100, remise: 0.1 };
+export const noelEnCours = (t = Date.now()) => t >= NOEL.debut && t < NOEL.fin;
+
 /** Paiement en plusieurs fois : le prix × 1,2, plus des frais selon le nombre de paiements. */
 const MAJORATION = 1.2;
 const FRAIS: Record<number, number> = { 1: 0, 2: 20, 3: 30, 4: 40, 5: 50 };
@@ -530,6 +534,7 @@ const VILLE = (() => {
   let toits = "";
   const fen: Record<string, string> = { j: "", b: "", v: "" };
   let antennes = "";
+  const guir: Record<string, string> = { r: "", v: "", j: "" };
   let ang = 0;
   while (ang < Math.PI * 2 - 0.03) {
     const w = 8 + Math.floor(h() * 10) * 2;
@@ -542,16 +547,51 @@ const VILLE = (() => {
         const r = h();
         if (r < 0.32) fen[r < 0.2 ? "j" : r < 0.28 ? "b" : "v"] += bloc(a, x, y, 2, 2);
       }
+    // Noël : une guirlande de lampes sur le toit, trois couleurs en alternance
+    for (let x = -w / 2 + 1, i = 0; x < w / 2 - 1; x += 4, i++) guir["rvj"[i % 3]!] += bloc(a, x, ht, 2, 2);
     if (ht > 26 && h() < 0.7) {
       murs += bloc(a, -1, ht, 2, 8);
       antennes += bloc(a, -1, ht + 8, 2, 2);
     }
     ang += (w + (h() < 0.3 ? 4 + Math.floor(h() * 4) * 2 : 2)) / R;
   }
-  return { murs, toits, fen, antennes };
+  return { murs, toits, fen, antennes, guir };
 })();
 
-function Ville() {
+/** Un bip 8 bits (onde carrée, 70 ms), joué seulement si le visiteur a activé le son. */
+let audio: AudioContext | null = null;
+function bip(freq: number) {
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === "suspended") void audio.resume();
+    const o = audio.createOscillator();
+    const g = audio.createGain();
+    o.type = "square";
+    o.frequency.value = freq;
+    const t0 = audio.currentTime;
+    g.gain.setValueAtTime(0.045, t0);
+    g.gain.setValueAtTime(0, t0 + 0.07);
+    o.connect(g).connect(audio.destination);
+    o.start(t0);
+    o.stop(t0 + 0.08);
+  } catch {}
+}
+
+/** L'enseigne lumineuse : un bandeau de LED qui fait défiler l'article du centre (et la promo de Noël). */
+function Enseigne({ a, noel }: { a: Article; noel: boolean }) {
+  const t = useTraduire();
+  const texte = [`${t(a.nom)} · ${t(a.prix)}`, noel ? t("Noël : −10 % dès 100 € d’achat, devis compris") : t("Commande sans compte · réponse rapide")].join("   ★   ");
+  return (
+    <div className="pu-enseigne" aria-live="polite" style={{ "--c": a.c } as CSSProperties}>
+      <div key={a.id} className="pu-enseigne-defile">
+        <span>{texte}   ★   </span>
+        <span aria-hidden="true">{texte}   ★   </span>
+      </div>
+    </div>
+  );
+}
+
+function Ville({ noel }: { noel: boolean }) {
   // trois calques qui tournent ensemble : la ville, puis ses lumières qui clignotent à part
   // (seule l'opacité d'un calque change : la ville n'est jamais redessinée, le mouvement reste fluide)
   const calque = (cls: string, contenu: ReactNode) => (
@@ -580,7 +620,43 @@ function Ville() {
       )}
       {calque("pu-ville-v", <path d={VILLE.fen.v} fill="#8dffc0" />)}
       {calque("pu-ville-a", <path d={VILLE.antennes} fill="#e2463b" />)}
+      {noel ? (
+        <>
+          {calque("pu-ville-noel g1", <path d={VILLE.guir.r} fill="#ff3b3b" />)}
+          {calque("pu-ville-noel g2", <path d={VILLE.guir.v} fill="#4be3a1" />)}
+          {calque("pu-ville-noel g3", <path d={VILLE.guir.j} fill="#ffd23f" />)}
+        </>
+      ) : null}
     </>
+  );
+}
+
+/* ---------------- le feu d'artifice (ajout au panier) ---------------- */
+
+/** Trois gerbes de pixels, l'une après l'autre, aux couleurs de l'article : elles s'ouvrent, retombent et s'éteignent. */
+function FeuArtifice({ couleurs }: { couleurs: string[] }) {
+  const gerbes = [
+    { x: 30, y: 34, d: 0 },
+    { x: 70, y: 26, d: 0.22 },
+    { x: 52, y: 52, d: 0.44 },
+  ];
+  return (
+    <div className="pu-feux" aria-hidden="true">
+      {gerbes.map((g, k) => (
+        <span key={k} className="pu-gerbe" style={{ left: `${g.x}%`, top: `${g.y}%`, "--d": `${g.d}s` } as CSSProperties}>
+          {Array.from({ length: 16 }, (_, i) => {
+            const an = (i / 16) * Math.PI * 2;
+            const r = i % 2 ? 78 : 56;
+            return (
+              <i
+                key={i}
+                style={{ "--dx": `${Math.round(Math.cos(an) * r)}px`, "--dy": `${Math.round(Math.sin(an) * r)}px`, background: couleurs[(i + k) % couleurs.length] } as CSSProperties}
+              />
+            );
+          })}
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -659,7 +735,36 @@ export function Boutique() {
 
   const nb = panier.length;
   // le disque des articles (comme celui des paramètres) : on le fait tourner, l'article du centre s'ouvre
-  const [survol, setSurvol] = useState(0);
+  const [survol, setSurvolBrut] = useState<number>(0);
+  // Noël (décidé dans le navigateur : la page est d'abord rendue sur le serveur)
+  const [noel, setNoel] = useState(false);
+  useEffect(() => setNoel(noelEnCours()), []);
+  // le son du disque : un petit bip 8 bits à chaque article, coupé par défaut (le choix est retenu)
+  const [son, setSon] = useState(false);
+  useEffect(() => {
+    try {
+      setSon(localStorage.getItem("pulpys-son") === "1");
+    } catch {}
+  }, []);
+  const basculerSon = () =>
+    setSon((v) => {
+      try {
+        localStorage.setItem("pulpys-son", v ? "0" : "1");
+      } catch {}
+      if (!v) bip(660);
+      return !v;
+    });
+  const sonRef = useRef(son);
+  sonRef.current = son;
+  const setSurvol = setSurvolBrut;
+  const premier = useRef(true);
+  useEffect(() => {
+    if (premier.current) {
+      premier.current = false;
+      return;
+    }
+    if (sonRef.current) bip(440 + ((survol * 7) % 12) * 40);
+  }, [survol]);
   const rubriques = useMemo(() => ARTICLES.map((a) => ({ id: a.id, nom: t(a.nom), aide: `${t(a.prix)} · ${t(a.pay)}`, px: cheminsDisque(a), c: a.c })), [t]);
 
   return (
@@ -680,6 +785,12 @@ export function Boutique() {
             ))}
           </span>
         </h1>
+        <button type="button" className={`pu-son${son ? " on" : ""}`} aria-pressed={son} aria-label={son ? t("Couper le son") : t("Activer le son")} title={son ? t("Couper le son") : t("Activer le son")} onClick={basculerSon}>
+          <svg viewBox="0 0 12 10" width={24} height={20} shapeRendering="crispEdges" aria-hidden="true">
+            <path d="M0 3h3v4H0zM3 2h1v6H3zM4 1h1v8H4zM5 0h1v10H5z" fill="currentColor" />
+            {son ? <path d="M8 3h1v4H8zM10 1h1v8h-1z" fill="currentColor" /> : <path d="M7 3h1v1H7zM8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM10 3h1v1h-1zM9 4h1v1H9zM8 5h1v1H8zM7 6h1v1H7z" fill="currentColor" />}
+          </svg>
+        </button>
       </div>
       {/* le disque des articles, seul : son dos est une petite planète noire, couverte d'une ville,
           qui tourne lentement avec le ciel étoilé autour d'elle */}
@@ -697,8 +808,8 @@ export function Boutique() {
           <i />
         </div>
         <div className="pu-dos" aria-hidden="true" />
-        <Ville />
-        <Trafic />
+        <Ville noel={noel} />
+        <Trafic noel={noel} />
         <ParametresDisque
           rubriques={rubriques}
           survol={survol}
@@ -711,6 +822,7 @@ export function Boutique() {
           libelleTourner={t("glisse pour tourner")}
           ouvert={false}
         />
+        <Enseigne a={ARTICLES[survol] ?? ARTICLES[0]!} noel={noel} />
       </div>
 
       <Dessus>
@@ -802,6 +914,8 @@ function Fiche({ a, nb, fermer, voirPanier, ajouter, commander }: { a: Article; 
         <i className="pu-etoiles" aria-hidden="true" />
         <Pixel a={a} className="pu-grand-ic" />
         <Pulpy className="pu-image-pulpy" />
+        {/* ajouté au panier : un feu d'artifice en pixels éclate dans l'écran */}
+        {ajoute ? <FeuArtifice key={ajoute} couleurs={[a.c, a.c2, "#f4f5f9"]} /> : null}
       </div>
       <div className="pu-titre">
         <span className="pu-mini">
@@ -864,6 +978,12 @@ function Fiche({ a, nb, fermer, voirPanier, ajouter, commander }: { a: Article; 
           <dt>{t("Réponse")}</dt>
           <dd>{t("Sous 12 h, par e-mail")}</dd>
         </div>
+        {noelEnCours() ? (
+          <div className="pu-noel-info">
+            <dt>{t("Noël")}</dt>
+            <dd>{t("−10 % dès 100 € d’achat, devis compris")}</dd>
+          </div>
+        ) : null}
       </dl>
       <div className="pu-actions">
         <button type="button" className="pu-bt pu-bt-carre" onClick={partager} aria-label={t("Partager")} title={t("Partager")}>
@@ -997,7 +1117,11 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
   const base = prixConnus.reduce<number>((s, p) => s + (p ?? 0), 0);
   const devis = prixConnus.some((p) => p === null);
   const frais = FRAIS[fois] ?? 0;
-  const total = fois > 1 ? base * MAJORATION + frais : base;
+  // Noël : −10 % dès 100 € (les devis aussi profitent de la remise)
+  const [noel] = useState(() => noelEnCours());
+  const remise = noel && base >= NOEL.seuil ? base * NOEL.remise : 0;
+  const net = base - remise;
+  const total = fois > 1 ? net * MAJORATION + frais : net;
   const echeance = total / fois;
   const pret = panier.length > 0 && nom.trim() && demande.trim() && accord;
   const date = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(ticket.date);
@@ -1015,6 +1139,7 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
       ...panier.map((l) => `- ${libelle(l)}`),
       "",
       `Sous-total : ${euros(base)}${devis ? " + sur devis" : ""}`,
+      ...(remise ? [`Promo de Noël −10 % dès 100 € : −${euros(remise)}${devis ? " (et −10 % sur le devis)" : ""}`] : noel && devis ? ["Promo de Noël : −10 % si le total, devis compris, atteint 100 €"] : []),
       fois > 1 ? `Paiement en ${fois} fois : sous-total × 1,2 + ${frais} € de frais` : "Paiement en 1 fois",
       `Total : ${euros(total)}${devis ? " + sur devis" : ""}${fois > 1 ? `, soit ${fois} × ${euros(echeance)}` : ""}`,
       "",
@@ -1085,13 +1210,25 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
             {devis ? ` + ${t("devis")}` : ""}
           </b>
         </div>
+        {remise ? (
+          <div className="pu-tk-ligne pu-tk-noel">
+            <span>{t("Noël −10 %")}</span>
+            <b key={remise}>−{euros(remise)}</b>
+          </div>
+        ) : null}
+        {noel && devis ? <p className="pu-tk-note">{t("Les devis profitent aussi de −10 % si le total atteint 100 €.")}</p> : null}
+        {noel && !remise && !devis && base > 0 ? (
+          <p className="pu-tk-note">
+            {t("Plus que")} {euros(NOEL.seuil - base)} {t("pour −10 % (Noël)")}
+          </p>
+        ) : null}
         {fois > 1 ? (
           <div className="pu-tk-ligne pu-tk-petit">
             <span>
               {t("Majoration")} ×1,2 + {t("frais")}
             </span>
             <b>
-              {euros(base * (MAJORATION - 1))} + {euros(frais)}
+              {euros(net * (MAJORATION - 1))} + {euros(frais)}
             </b>
           </div>
         ) : null}

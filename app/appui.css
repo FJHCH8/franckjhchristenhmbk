@@ -11,3 +11,8 @@ html body :is(button, a[href], [role="button"], [role="tab"], [role="radio"], [r
 html, html body { overflow-x: clip; overscroll-behavior-x: none; }
 /* la barre de défilement du site : ses blocs cachés attendent hors de l'écran, à droite ; on les coupe à droite seulement */
 .c-defile { clip-path: inset(-100vh 0 -100vh -100vw); }
+
+/* Les panneaux qui défilent (fiche du shop, menu, recherche, dossiers, paramètres…) : sur iPhone, ils ne
+   « flottent » plus quand on les tire (plus d'élastique vers le bas ni de glissé sur les côtés). */
+.c34 :is(.pu-panneau, .c-menu, .c-rech-fond, .c-rech-res, .c-dos, .c-pt-dedans, .c-transcription, .c-tr-texte, .lois-liste),
+:is(.ptac-defile, .nf-defile, .n-feuille-texte, .n-rech, .n-cherche-res) { overflow-x: hidden !important; overscroll-behavior: none !important; }

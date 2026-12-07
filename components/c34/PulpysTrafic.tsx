@@ -118,9 +118,21 @@ function Engin({ classe, lignes, couleurs, classes, k = 3, style, avant, apres }
   );
 }
 
-function Ciel() {
+function Ciel({ noel }: { noel: boolean }) {
   return (
     <div className="pu-trafic" aria-hidden="true">
+      {noel ? (
+        <>
+          {/* Noël : un petit avion tire la banderole de la promo */}
+          <div className="pu-engin pu-banniere">
+            <span>NOËL −10 % DÈS 100 €</span>
+            <i className="pu-corde" />
+            <svg viewBox="0 0 16 7" width={32} height={14} shapeRendering="crispEdges">
+              <Sprite lignes={AVION.map((l) => [...l].reverse().join(""))} couleurs={{ "#": "#ff3b3b", w: "#ffd27a", r: "#f4f5f9", g: "#4be3a1" }} />
+            </svg>
+          </div>
+        </>
+      ) : null}
       {/* étoiles filantes */}
       <i className="pu-filante f1" />
       <i className="pu-filante f2" />
@@ -166,13 +178,25 @@ function Ciel() {
   );
 }
 
+/** La neige de Noël : trois couches de flocons carrés qui tombent à des vitesses différentes. */
+function Neige() {
+  return (
+    <div className="pu-neige" aria-hidden="true">
+      <i />
+      <i />
+      <i />
+    </div>
+  );
+}
+
 /** Tout le trafic : ce qui roule sur la planète (tourne avec elle) et ce qui vole dans le ciel. */
-export function Trafic() {
+export function Trafic({ noel = false }: { noel?: boolean }) {
   return (
     <>
       <Route />
       <Train />
-      <Ciel />
+      <Ciel noel={noel} />
+      {noel ? <Neige /> : null}
     </>
   );
 }
