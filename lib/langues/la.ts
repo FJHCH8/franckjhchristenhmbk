@@ -218,4 +218,12 @@ export const LA: string[] = [
   "ADHD",
   "Dextrae partis",
   "Et multo plura…",
+  // la page de ban (décembre 2026)
+  "Exclusus es.",
+  "Causa",
+  "Spatium",
+  "Provocatio",
+  "Telephonum Android",
+  "Dum Android habebis",
+  "Redi cum iPhone aut computatro",
 ];

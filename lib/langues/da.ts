@@ -218,4 +218,12 @@ export const DA: string[] = [
   "ADHD",
   "Højreorienteret",
   "Og så meget mere…",
+  // la page de ban (décembre 2026)
+  "Du er blevet udelukket.",
+  "Årsag",
+  "Varighed",
+  "Klage",
+  "Android-telefon",
+  "Så længe du har en Android",
+  "Kom tilbage med en iPhone eller en computer",
 ];

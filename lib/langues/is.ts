@@ -218,4 +218,12 @@ export const IS: string[] = [
   "ADHD",
   "Hægrisinnaður",
   "Og svo margt fleira…",
+  // la page de ban (décembre 2026)
+  "Þú hefur verið bannaður.",
+  "Ástæða",
+  "Tímalengd",
+  "Áfrýjun",
+  "Android-sími",
+  "Svo lengi sem þú ert með Android",
+  "Komdu aftur með iPhone eða tölvu",
 ];

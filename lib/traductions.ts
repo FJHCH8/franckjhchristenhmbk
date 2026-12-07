@@ -599,6 +599,14 @@ const LIGNES: [string, string, string, string][] = [
   ["tdah", "ADHS", "ADHD", "TDAH"],
   ["de droite", "Rechts", "Höger", "A-zehou"],
   ["et tellement plus…", "Und so viel mehr…", "Och så mycket mer…", "Ha kement all…"],
+  // la page de ban (décembre 2026)
+  ["vous avez été banni.", "Sie wurden gesperrt.", "Du har blivit avstängd.", "Forbannet oc'h bet."],
+  ["cause", "Grund", "Orsak", "Abeg"],
+  ["durée", "Dauer", "Varaktighet", "Padelezh"],
+  ["recours", "Einspruch", "Överklagande", "Galv"],
+  ["téléphone android", "Android-Telefon", "Android-telefon", "Pellgomz Android"],
+  ["tant que vous aurez un android", "Solange Sie ein Android haben", "Så länge du har en Android", "E-keit ma vo ganeoc'h un Android"],
+  ["revenir avec un iphone ou un ordinateur", "Mit einem iPhone oder Computer wiederkommen", "Kom tillbaka med en iPhone eller en dator", "Distreiñ gant un iPhone pe un urzhiataer"],
 ];
 
 

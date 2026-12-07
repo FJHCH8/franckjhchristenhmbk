@@ -218,4 +218,12 @@ export const LB: string[] = [
   "ADHS",
   "Riets",
   "An esou vill méi…",
+  // la page de ban (décembre 2026)
+  "Dir gouft gespaart.",
+  "Grond",
+  "Dauer",
+  "Recours",
+  "Android-Telefon",
+  "Soulaang Dir en Android hutt",
+  "Mat engem iPhone oder engem Computer zeréckkommen",
 ];

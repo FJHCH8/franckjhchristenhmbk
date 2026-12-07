@@ -218,4 +218,12 @@ export const PL: string[] = [
   "ADHD",
   "Prawicowy",
   "I wiele więcej…",
+  // la page de ban (décembre 2026)
+  "Zostałeś zbanowany.",
+  "Powód",
+  "Czas trwania",
+  "Odwołanie",
+  "Telefon z Androidem",
+  "Dopóki masz Androida",
+  "Wróć z iPhone’em lub komputerem",
 ];

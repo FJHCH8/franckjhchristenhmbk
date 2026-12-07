@@ -218,4 +218,12 @@ export const FI: string[] = [
   "ADHD",
   "Oikeistolainen",
   "Ja paljon muuta…",
+  // la page de ban (décembre 2026)
+  "Sinut on estetty.",
+  "Syy",
+  "Kesto",
+  "Muutoksenhaku",
+  "Android-puhelin",
+  "Niin kauan kuin sinulla on Android",
+  "Palaa iPhonen tai tietokoneen kanssa",
 ];

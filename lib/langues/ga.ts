@@ -218,4 +218,12 @@ export const GA: string[] = [
   "ADHD",
   "Den eite dheis",
   "Agus i bhfad níos mó…",
+  // la page de ban (décembre 2026)
+  "Cuireadh cosc ort.",
+  "Cúis",
+  "Fad",
+  "Achomharc",
+  "Fón Android",
+  "Fad is atá Android agat",
+  "Fill ar ais le iPhone nó ríomhaire",
 ];

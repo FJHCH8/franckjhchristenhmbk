@@ -218,4 +218,12 @@ export const EN: string[] = [
   "ADHD",
   "Right-wing",
   "And so much more…",
+  // la page de ban (décembre 2026)
+  "You have been banned.",
+  "Cause",
+  "Duration",
+  "Appeal",
+  "Android phone",
+  "As long as you have an Android",
+  "Come back with an iPhone or a computer",
 ];
