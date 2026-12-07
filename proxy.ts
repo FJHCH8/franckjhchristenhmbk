@@ -21,12 +21,35 @@ function android(request: NextRequest) {
  * 2. Pendant la maintenance, les pages du site renvoient vers l'accueil (Teodor).
  * Les adresses qui n'existent pas gardent leur page d'erreur.
  */
+/**
+ * Essai (décembre 2026) : pour que Franck voie la page de ban sur son iPhone, chaque iPhone est banni pendant
+ * 3 minutes à sa première visite, puis le site s'ouvre normalement. Un cookie note la fin de l'essai : l'iPhone
+ * n'est banni qu'une fois. L'essai s'arrête de lui-même à FIN_ESSAI.
+ */
+const FIN_ESSAI = Date.parse("2026-12-08T15:00:00Z");
+const DUREE_ESSAI = 3 * 60 * 1000;
+const COOKIE_ESSAI = "fjhc-ban-essai";
+
 export function proxy(request: NextRequest) {
   const chemin = request.nextUrl.pathname;
   // un banni le reste : même s'il revient déguisé (mode ordinateur, autre navigateur), son numéro de dossier le suit
   const dossier = request.cookies.get(COOKIE_BAN)?.value ?? "";
   const deja = FORMAT_NUMERO.test(dossier);
-  if (android(request) || deja) {
+  const maintenant = Date.now();
+  const iphone = maintenant < FIN_ESSAI && /iPhone/.test(request.headers.get("user-agent") ?? "") && !android(request);
+  if (iphone) {
+    const fin = Number(request.cookies.get(COOKIE_ESSAI)?.value);
+    if (!fin || maintenant < fin) {
+      const res = chemin === "/banni" ? NextResponse.next() : NextResponse.rewrite(new URL("/banni", request.url));
+      const secure = request.nextUrl.protocol === "https:";
+      const finEssai = fin || maintenant + DUREE_ESSAI;
+      // le n° de dossier de l'essai disparaît avec l'essai ; la fin de l'essai, elle, est gardée (un seul essai par iPhone)
+      res.cookies.set(COOKIE_BAN, deja ? dossier : nouveauNumero(), { path: "/", expires: new Date(finEssai), sameSite: "lax", secure });
+      if (!fin) res.cookies.set(COOKIE_ESSAI, String(finEssai), { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax", secure });
+      return res;
+    }
+  }
+  if (android(request) || (deja && !iphone)) {
     const res = chemin === "/banni" ? NextResponse.next() : NextResponse.rewrite(new URL("/banni", request.url));
     // le cookie est lu par la page (numéro affiché sur la fiche), il n'est donc pas httpOnly ; 400 jours (le plus long permis)
     res.cookies.set(COOKIE_BAN, deja ? dossier : nouveauNumero(), { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax", secure: request.nextUrl.protocol === "https:" });

@@ -78,8 +78,10 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-fiche dd { margin: 0; font: 400 20px/1.1 "VT323", "FJHC Unifont", var(--ecritures), monospace; text-transform: uppercase; color: #f4f5f9; }
 
 /* le n° de dossier en Tavissiv : lettres dans l'écriture Tavissiv, nombre avec les chiffres de Franck */
-.ban-num { display: inline-flex; align-items: center; gap: .3em; color: #9dbcff; }
-.ban-num > i { width: .5em; height: 1.5px; background: currentColor; opacity: .6; }
-.ban-tav { font: 400 22px/1 Tavissiv, var(--ecritures), serif; text-transform: none; letter-spacing: .04em; }
-.ban-num svg.chiffre { display: inline-block; height: .78em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+/* même taille pour tout : les lettres Tavissiv ont un œil de .45 em, les chiffres sont tracés sur 20 unités de 23
+   (marges du dessin comprises) ; à 30 px, les lettres font 13,5 px, et les chiffres aussi à 15,5 px de haut */
+.ban-num { display: inline-flex; align-items: baseline; gap: 6px; color: #9dbcff; }
+.ban-num > i { transform: translateY(-6px); width: 10px; height: 1.5px; background: currentColor; opacity: .6; }
+.ban-tav { font: 400 30px/1 Tavissiv, var(--ecritures), serif; text-transform: none; letter-spacing: .04em; }
+.ban-num svg.chiffre { display: inline-block; width: auto !important; height: 15.5px; margin-bottom: -1px; stroke-width: 1.9 !important; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .ban-texte { position: relative; z-index: 1; }

@@ -28,10 +28,14 @@ const TEXTE = 3200;
 
 const FORMAT = /^FJ-([A-HJ-NP-Z]{4})-([1-9][0-9]{0,2})$/;
 
+const essai = () => document.cookie.split("; ").some((x) => x.startsWith("fjhc-ban-essai="));
+
 /** Le numéro de dossier posé par proxy.ts (cookie), gardé aussi dans le stockage du navigateur. */
 function lireNumero() {
   const c = document.cookie.split("; ").find((x) => x.startsWith("fjhc-ban="))?.slice(9) ?? "";
   if (!FORMAT.test(c)) return "";
+  // essai sur iPhone (proxy.ts) : le ban s'efface au bout de 3 minutes, on ne le garde pas dans le navigateur
+  if (essai()) return c;
   try {
     localStorage.setItem("fjhc-ban", c);
   } catch {}
@@ -70,7 +74,7 @@ function Contenu() {
     setDossier({ numero });
     // la visite est notée dans le registre des bannis (lib/bannis.ts), qui rend la date de la première visite
     // et le nombre de tentatives
-    if (numero)
+    if (numero && !essai())
       fetch("/api/bannis", { method: "POST", credentials: "same-origin" })
         .then((r) => (r.ok ? r.json() : null))
         .then((d: Dossier | null) => d && setDossier(d))
