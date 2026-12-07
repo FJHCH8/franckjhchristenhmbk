@@ -61,10 +61,13 @@ html, body { margin: 0; background: #000; color: #fff; }
 /* --- la page de ban : Teodor joue son ouverture au milieu, puis descend dans la marge du bas ; le colis
    arrive ensuite en haut, puis le verdict en fiche --- */
 .ban { justify-content: flex-start; gap: clamp(10px, 2.2svh, 24px); padding-top: max(28px, calc(env(safe-area-inset-top) + 14px)); }
-.ban-teodor-place { position: absolute; z-index: 0; left: 50%; top: 50%; translate: -50% -50%; pointer-events: none;
-  transition: top .9s cubic-bezier(.65, 0, .35, 1), translate .9s cubic-bezier(.65, 0, .35, 1), scale .9s cubic-bezier(.65, 0, .35, 1); }
+.ban-teodor-place { position: absolute; z-index: 0; left: 50%; top: 50%; translate: -50% -50%; pointer-events: none; will-change: transform;
+  transition: transform 1s cubic-bezier(.65, 0, .35, 1); }
 .ban .ban-teodor { width: min(70vw, 40svh, 360px); }
-.ban.descendu .ban-teodor-place { top: calc(100% - max(48px, env(safe-area-inset-bottom) + 34px)); translate: -50% -100%; scale: .36; }
+/* Teodor descendu : centré dans la place libre sous la fiche (--dy, --s mesurés par la page) */
+.ban.descendu .ban-teodor-place { transform: translateY(var(--dy, 30svh)) scale(var(--s, .3)); }
+/* la place libre où Teodor se pose, au-dessus du nom en bas */
+.ban-sol { flex: 1 1 0; min-height: 70px; width: 100%; margin-bottom: 26px; }
 .ban-colis-place { position: relative; z-index: 1; flex: none; width: min(56vw, 24svh, 260px); aspect-ratio: 48 / 36; }
 .ban-colis { width: 100%; }
 .ban-texte { display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(100%, 420px); }

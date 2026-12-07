@@ -9,7 +9,7 @@
  * Pas de bouton retour : il n'y a nulle part où aller.
  */
 import { PiedLogo } from "@/components/LogoFjhc";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
 import { Colis } from "@/components/Colis";
 import { Chiffre } from "@/components/Chiffres";
@@ -66,6 +66,10 @@ function Contenu() {
   const [colis, setColis] = useState(false);
   const [pret, setPret] = useState(false);
   const [dossier, setDossier] = useState<Dossier>({ numero: "" });
+  // où Teodor se pose : la place libre sous la fiche (mesurée, pour qu'il ne tombe jamais dans le texte)
+  const place = useRef<HTMLDivElement>(null);
+  const sol = useRef<HTMLDivElement>(null);
+  const [pose, setPose] = useState<CSSProperties>({});
   useEffect(() => {
     // la page a sa propre ouverture : on retire celle du site
     document.documentElement.classList.remove("intro-joue");
@@ -82,6 +86,25 @@ function Contenu() {
     const id = window.setTimeout(() => setDescendu(true), SECOURS);
     return () => window.clearTimeout(id);
   }, []);
+  // Teodor descend : du milieu de l'écran jusqu'au centre de la place libre, à la taille qui y tient
+  useEffect(() => {
+    if (!descendu) return;
+    const mesurer = () => {
+      const p = place.current;
+      const z = sol.current;
+      if (!p || !z) return;
+      // sans la transformation en cours : la place de départ, au milieu de l'écran
+      const cote = p.offsetHeight;
+      const depart = window.innerHeight / 2;
+      const b = z.getBoundingClientRect();
+      // la forme de Teodor occupe environ les trois quarts de sa boîte
+      const taille = Math.max(0.16, Math.min(0.42, (b.height * 0.92) / (cote * 0.78), (b.width * 0.9) / (cote * 0.78)));
+      setPose({ "--dy": `${Math.round(b.top + b.height / 2 - depart)}px`, "--s": taille.toFixed(3) } as CSSProperties);
+    };
+    mesurer();
+    window.addEventListener("resize", mesurer);
+    return () => window.removeEventListener("resize", mesurer);
+  }, [descendu]);
   // Teodor descendu : le colis arrive, puis le verdict
   useEffect(() => {
     if (!descendu) return;
@@ -111,7 +134,7 @@ function Contenu() {
   ];
   return (
     <main className={`teo-page e404 e4-eas ban est-pret${descendu ? " descendu" : ""}`}>
-      <div className="ban-teodor-place">
+      <div className="ban-teodor-place" ref={place} style={pose}>
         <Teodor humeur="non" teinte={ROUGE} reflet={false} className="ban-teodor" onPret={() => setDescendu(true)} />
       </div>
       <div className="ban-colis-place">{colis ? <Colis className="ban-colis" /> : null}</div>
@@ -126,6 +149,7 @@ function Contenu() {
           ))}
         </dl>
       </div>
+      <div className="ban-sol" ref={sol} aria-hidden="true" />
       <PiedLogo />
     </main>
   );

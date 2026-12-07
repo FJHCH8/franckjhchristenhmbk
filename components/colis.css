@@ -1,6 +1,4 @@
-/* Le colis en 8 bits (components/Colis.tsx). Tout se joue en pas francs (steps), une seule fois :
-   arrivée 0–.5 s · tremble .7–1.5 s · le scotch saute 1.5 s · les rabats s'envolent 1.6–2 s ·
-   les parois tombent 2–2.4 s · la main monte 2.4–3 s, puis le doigt bat la mesure. */
+/* Le colis en 8 bits (components/Colis.tsx) : les couleurs. Le mouvement est calculé image par image. */
 .colis { display: block; width: 100%; height: auto; overflow: visible; }
 .colis-sol { fill: rgba(255,255,255,.4); }
 .colis-carton { fill: #c98a4b; }
@@ -15,32 +13,3 @@
 .colis-contour { fill: #6b3e1f; }
 .colis-peau { fill: #f1c27d; }
 .colis-manche { fill: #9dbcff; }
-
-.colis-tout { animation: colis-arrive .5s steps(5) both, colis-tremble .8s steps(8) .7s both; }
-.colis-scotch { animation: colis-saute .1s steps(1) 1.5s both; }
-.colis-rabat { transform-box: fill-box; animation: colis-envole-g .4s steps(4) 1.6s both; }
-.colis-rabat.g { transform-origin: 0 100%; }
-.colis-rabat.d { transform-origin: 100% 100%; animation-name: colis-envole-d; }
-.colis-face, .colis-fond { transform-box: fill-box; transform-origin: 50% 100%; animation: colis-tombe .4s steps(4) 2s both; }
-.colis-fond { animation-delay: 2.1s; }
-.colis-cote { transform-box: fill-box; animation: colis-cote-g .4s steps(4) 2s both; }
-.colis-cote.g { transform-origin: 0 100%; }
-.colis-cote.d { transform-origin: 100% 100%; animation-name: colis-cote-d; }
-.colis-main { animation: colis-sort .6s steps(6) 2.4s both, colis-bat 1.2s steps(2) 3.4s infinite; }
-
-@keyframes colis-arrive { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-@keyframes colis-tremble { 0%, 100% { transform: none; } 12% { transform: translateX(-1px); } 25% { transform: translateX(1px); } 37% { transform: translate(-1px, -1px); } 50% { transform: translateX(1px); } 62% { transform: translate(-1px, 0); } 75% { transform: translate(1px, -1px); } 87% { transform: translateX(-1px); } }
-@keyframes colis-saute { to { opacity: 0; } }
-@keyframes colis-envole-g { to { transform: translate(-10px, -12px) rotate(-60deg); opacity: 0; } }
-@keyframes colis-envole-d { to { transform: translate(10px, -12px) rotate(60deg); opacity: 0; } }
-/* la face et le fond tombent à plat : il n'en reste qu'une planche au sol */
-@keyframes colis-tombe { to { transform: scaleY(.12); } }
-@keyframes colis-cote-g { to { transform: rotate(-90deg); } }
-@keyframes colis-cote-d { to { transform: rotate(90deg); } }
-/* la main part de sous le sol (cachée par le colis) et se dresse */
-@keyframes colis-sort { from { transform: translate(17px, 32px); } to { transform: translate(17px, 12px); } }
-@keyframes colis-bat { 0%, 100% { transform: translate(17px, 12px); } 50% { transform: translate(17px, 11px); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .colis-tout, .colis-scotch, .colis-rabat, .colis-face, .colis-fond, .colis-cote, .colis-main { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
-}

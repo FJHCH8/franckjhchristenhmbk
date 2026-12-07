@@ -17,7 +17,8 @@ export const COOKIE_TENTATIVES = "fjhc-ban-n";
 export const CLE_BAN = "fjhc-ban";
 
 /**
- * Le format d'un numéro de dossier : FJ-LLLL-N, quatre lettres (sans I ni O) puis un nombre de 1 à 999.
+ * Le format d'un numéro de dossier : FJ-LLLL-N, quatre lettres (sans I ni O) puis un nombre de 1 à 99
+ * (les anciens numéros, jusqu'à 999, restent valables).
  * La page l'écrit en Tavissiv : les lettres dans l'écriture Tavissiv, le nombre avec les chiffres de Franck.
  */
 export const FORMAT_NUMERO = /^FJ-[A-HJ-NP-Z]{4}-[1-9][0-9]{0,2}$/;
@@ -26,7 +27,8 @@ const LETTRES = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 export function nouveauNumero() {
   const o = crypto.getRandomValues(new Uint16Array(5));
   const l = Array.from(o.slice(0, 4), (x) => LETTRES[x % LETTRES.length]).join("");
-  return `FJ-${l}-${(o[4]! % 999) + 1}`;
+  // de 1 à 99 : au plus deux signes avec les chiffres de Franck (au-delà, les centaines s'alignent et débordent)
+  return `FJ-${l}-${(o[4]! % 99) + 1}`;
 }
 
 export type Dossier = { premier: number; dernier: number; tentatives: number; deguise: boolean };
