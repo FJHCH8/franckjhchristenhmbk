@@ -2,8 +2,8 @@
 
 /**
  * La page Boutique : Pulpys Shop. Pulpy, le poulpe rouge qui tient son panier, présente les services de Franck.
- *  - la boutique : le logo de Franck, la recherche, la grille de cartes (larges et étroites en alternance),
- *    chacune avec son icône 8 bits en couleur et animée, et le panier flottant ;
+ *  - la boutique : le titre, puis seulement le disque des articles (comme celui des paramètres), dont le dos noir
+ *    se fond dans un fond animé, et le panier flottant ;
  *  - la fiche d'un article : grande image, description, durée (audio, vidéo), Partager, Ajouter au panier, Commander ;
  *  - la commande : un ticket de caisse rétro qui sort de l'imprimante de Pulpy. Le visiteur y choisit le paiement
  *    (en 1 à 5 fois), écrit son nom et sa demande, accepte les conditions : l'adresse e-mail, masquée jusque-là,
@@ -14,7 +14,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icone } from "@/components/Icone";
-import { Logo } from "@/components/Logo";
 import { ParametresDisque } from "./ParametresDisque";
 import { useTraduire } from "@/components/Locale";
 import "./boutique.css";
@@ -80,6 +79,10 @@ export const LOIS: [string, string][] = [
  */
 type Fond = "grille" | "damier" | "rayons" | "barres" | "code" | "aurore" | "ocean" | "tunnel" | "ville" | "radar" | "enseigne" | "poulpes" | "plasma" | "planete";
 const FOND: Fond = "ocean";
+/** Les fonds animés derrière le disque de la boutique (data-fond sur .pu-disque, voir boutique.css). */
+const FONDS_DISQUE = ["etoiles", "grille", "pluie", "aurore", "ondes"] as const;
+type FondDisque = (typeof FONDS_DISQUE)[number];
+const FOND_DISQUE: FondDisque = "etoiles";
 
 const DUREES = [10, 20, 30, 40, 50, 60];
 const euros = (n: number) => `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n)} €`;
@@ -450,7 +453,6 @@ function Panier({ className }: { className?: string }) {
   );
 }
 const PARTAGE = ["......##....", ".....####...", "....######..", "......##....", "......##....", "..#...##..#.", "..#...##..#.", "..#........#", "..#........#", "..##########", "............", "............"];
-const LOUPE = "M3 0h4v1H3zM2 1h1v1H2zM7 1h1v1H7zM1 2h1v4H1zM8 2h1v4H8zM2 6h1v1H2zM7 6h1v1H7zM3 7h4v1H3zM8 7h1v1H8zM9 8h1v1H9zM10 9h1v1h-1zM11 10h1v1h-1z";
 
 /** Les panneaux et le panier flottant passent au-dessus des bords flous du site : ils sont posés à la racine .c34. */
 function Dessus({ children }: { children: ReactNode }) {
@@ -485,7 +487,6 @@ const prixLigne = (l: Ligne) => {
 
 export function Boutique() {
   const t = useTraduire();
-  const [q, setQ] = useState("");
   const [fiche, setFiche] = useState<string | null>(null);
   const [commande, setCommande] = useState(false);
   const [panier, setPanierBrut] = useState<Ligne[]>([]);
@@ -525,15 +526,15 @@ export function Boutique() {
     return () => h.classList.remove("pulpys-ouvert");
   }, [fiche, commande]);
 
-  const n = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const liste = useMemo(() => {
-    const m = n(q.trim());
-    return ARTICLES.filter((a) => !m || n(`${a.nom} ${a.detail} ${t(a.nom)} ${t(a.detail)}`).includes(m));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q]);
   const nb = panier.length;
   // le disque des articles (comme celui des paramètres) : on le fait tourner, l'article du centre s'ouvre
   const [survol, setSurvol] = useState(0);
+  // le fond derrière le disque : FOND_DISQUE, ou un autre pour l'essayer (/pulpys?fond=grille)
+  const [fond, setFond] = useState<FondDisque>(FOND_DISQUE);
+  useEffect(() => {
+    const f = new URLSearchParams(window.location.search).get("fond");
+    if (f && (FONDS_DISQUE as readonly string[]).includes(f)) setFond(f as FondDisque);
+  }, []);
   const rubriques = useMemo(() => ARTICLES.map((a) => ({ id: a.id, nom: t(a.nom), aide: `${t(a.prix)} · ${t(a.pay)}`, px: cheminsDisque(a), c: a.c })), [t]);
 
   return (
@@ -555,47 +556,26 @@ export function Boutique() {
           </span>
         </h1>
       </div>
-      <div className="pu-rech">
-        <span className="pu-carre pu-logo">
-          <Logo anime titre="Franck J.H. Christen" />
-        </span>
-        <label className="pu-champ">
-          <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-            <path d={LOUPE} fill="currentColor" />
-          </svg>
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Rechercher…")} aria-label={t("Rechercher")} />
-        </label>
-      </div>
-      {q.trim() ? null : (
-        <div className="pu-disque">
-          <ParametresDisque
-            rubriques={rubriques}
-            survol={survol}
-            setSurvol={setSurvol}
-            ouvrir={(id) => ouvrirFiche(id)}
-            choix={{}}
-            choixActif={{}}
-            choisirOption={() => {}}
-            libelleOuvrir={t("voir")}
-            libelleTourner={t("glisse pour tourner")}
-            ouvert={false}
-          />
+      {/* le disque des articles, seul : derrière lui, son dos noir se fond dans un fond animé */}
+      <div className="pu-disque" data-fond={fond}>
+        <div className="pu-fond" aria-hidden="true">
+          <i />
+          <i />
         </div>
-      )}
-      <div className="pu-grille">
-        {liste.map((a, i) => (
-          <button key={a.id} type="button" className={`pu-carte${[1, 0, 0, 1][i % 4] ? " l" : ""}`} style={{ "--i": i, "--c": a.c } as CSSProperties} onClick={() => ouvrirFiche(a.id)}>
-            <span className="pu-num">{String(ARTICLES.indexOf(a) + 1).padStart(2, "0")}</span>
-            <Pixel a={a} className="pu-ic" />
-            <span>
-              <b>{t(a.nom)}</b>
-              <small>{t(a.prix)}</small>
-            </span>
-          </button>
-        ))}
-        {liste.length === 0 ? <p className="pu-vide">{t("Aucun résultat.")}</p> : null}
+        <div className="pu-dos" aria-hidden="true" />
+        <ParametresDisque
+          rubriques={rubriques}
+          survol={survol}
+          setSurvol={setSurvol}
+          ouvrir={(id) => ouvrirFiche(id)}
+          choix={{}}
+          choixActif={{}}
+          choisirOption={() => {}}
+          libelleOuvrir={t("voir")}
+          libelleTourner={t("glisse pour tourner")}
+          ouvert={false}
+        />
       </div>
-      <p className="pu-pied">{t("Commandes par e-mail · réponse sous 12 h")}</p>
 
       <Dessus>
         <button type="button" className={`pu-flottant${nb ? " plein" : ""}`} aria-label={`${t("Panier")} (${nb})`} onClick={() => setCommande(true)}>
