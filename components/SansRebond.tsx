@@ -3,7 +3,8 @@
 /**
  * Aucun rebond, même sur les navigateurs qui ignorent « overscroll-behavior » (Safari d'avant iOS 16) :
  * quand le doigt tire une zone déjà au bout de son défilement, on retient le geste au lieu de laisser
- * la page s'étirer. Les navigateurs récents sont déjà tenus par le CSS (app/ecritures.css) : rien n'est posé.
+ * la page s'étirer. Le CSS (app/ecritures.css) le fait déjà sur les navigateurs récents, mais Safari laisse encore
+ * rebondir certaines zones qui défilent (les panneaux de Pulpys Shop) : la garde reste posée partout.
  */
 import { useEffect } from "react";
 
@@ -14,7 +15,6 @@ const defile = (e: Element) => {
 
 export function SansRebond() {
   useEffect(() => {
-    if (typeof CSS !== "undefined" && CSS.supports("overscroll-behavior", "none")) return;
     let y0 = 0;
     let x0 = 0;
     const debut = (e: TouchEvent) => {

@@ -85,7 +85,8 @@
 html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-panneau { position: fixed; z-index: 47; color: var(--b); inset: var(--haut, 64px) 0 0; overflow-y: auto; overscroll-behavior: contain; background: #000; padding: 0 max(var(--gout, 16px), calc(50% - 23rem)); animation: pu-monte .45s var(--e) both; }
 @keyframes pu-monte { from { opacity: 0; transform: translateY(24px); } }
-.c34 .pu-barre { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; padding: 10px 0; background: #000; }
+.c34 .pu-barre { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; padding: 10px 0; pointer-events: none; }
+.c34 .pu-barre > * { pointer-events: auto; }
 @keyframes pu-pop { 0% { transform: scale(1.9); } 50% { transform: scale(.8); } 100% { transform: none; } }
 .c34 .pu-image { position: relative; height: min(86vw, 40svh, 420px); width: 100%; display: grid; place-items: center; overflow: hidden; border: 1.5px solid var(--c); background: #040713;
   animation: pu-ecran .5s steps(5) .1s both; }
@@ -196,3 +197,16 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-note .pu-email.cache { color: rgba(255,255,255,.45); letter-spacing: .1em; }
 .c34 .pu-note .pu-email.defile { color: #ffd23f; }
 .c34 .pu-note a.pu-email { text-decoration: none !important; animation: pu-pop .35s steps(3); }
+
+/* dans les panneaux : ce qui défile se floute en passant sous la barre du haut et sous les boutons du bas */
+.c34 .pu-barre::before, .c34 .pu-actions::before { content: ""; position: absolute; z-index: -1; left: calc(-1 * var(--gout, 16px)); right: calc(-1 * var(--gout, 16px)); pointer-events: none;
+  -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
+.c34 .pu-barre::before { top: 0; height: calc(100% + 34px); background: linear-gradient(rgba(0,0,0,.85), rgba(0,0,0,.35) 60%, transparent);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.c34 .pu-actions { background: none; }
+.c34 .pu-actions::before { bottom: 0; top: -20px; background: linear-gradient(transparent, rgba(0,0,0,.4) 40%, rgba(0,0,0,.85));
+  -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
+/* sur le ticket, les dessins sont imprimés : immobiles, entiers, en noir et blanc */
+.c34 .pu-ticket :is(.pulpy, .pu-px), .c34 .pu-ticket :is(.pulpy, .pu-px) * { animation: none !important; }
+.c34 .pu-ticket :is(.pulpy-bras.b1, .pu-im-1) { opacity: 0; }
+.c34 .pu-ticket :is(.pulpy, .pu-px) { filter: grayscale(1) brightness(.78) contrast(1.45) !important; mix-blend-mode: multiply; }

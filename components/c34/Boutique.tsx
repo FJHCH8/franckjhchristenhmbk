@@ -613,7 +613,7 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
     <div className="pu-panneau pu-commande" role="dialog" aria-modal="true" aria-label={t("Commande")}>
       <Barre fermer={fermer} nb={panier.length} />
       <div className="pu-imprimante" aria-hidden="true">
-        <span>PULPY-MATIC</span>
+        <span>SHARKO BANK</span>
         <i />
       </div>
       <div className="pu-tk-sortie">
