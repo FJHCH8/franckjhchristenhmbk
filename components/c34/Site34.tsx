@@ -233,8 +233,8 @@ function JeSuis() {
         {JE_SUIS.map((m, k) => (
           <span key={m} className={k === n ? "ici" : k === avant ? "parti" : ""} aria-hidden={k !== n}>
             {m === "◇symbole" ? (
-              <svg className="c-js-sym" viewBox="-20 -20 780 600" role="img" aria-label="Franck">
-                <path d={SYMBOLE} pathLength={1} fill="none" stroke="currentColor" strokeWidth={36} strokeLinecap="round" strokeLinejoin="round" />
+              <svg className="c-js-sym" viewBox="-20 -20 780 600" preserveAspectRatio="none" role="img" aria-label="Franck">
+                <path d={SYMBOLE} fill="none" stroke="currentColor" strokeWidth={3} vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             ) : (
               t(m)
