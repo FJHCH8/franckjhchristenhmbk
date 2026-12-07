@@ -391,3 +391,10 @@ html.c34-actif .ptac .pd-panneau .p2-ver .p2-ver-logo svg { width: auto; height:
 html .ptac .p2-ver .logo-profil path { animation: none !important; stroke-dashoffset: 0 !important; stroke-dasharray: none !important; fill-opacity: 1 !important; }
 html .ptac .p2-ver .logo-profil g { stroke-width: 3 !important; }
 html.c34-actif .ptac .pd-panneau .p2-ver { gap: 10px; }
+
+/* Fermer le menu + : tout se « ravale », comme l'ouverture jouée à l'envers. La rubrique ouverte se replie,
+   le haut et le bas s'éteignent, le disque se défait (ParametresDisque, prop ferme), puis le noir s'efface. */
+html.c34-actif .ptac.ptac.disque.ferme { animation: x-fondu-out .22s ease .54s forwards !important; }
+html.c34-actif .ptac.ptac.disque.ferme .pd { animation: none !important; }
+html.c34-actif .ptac.ptac.disque.ferme .pd-panneau { animation: pd-replie .26s cubic-bezier(.5, 0, .75, 0) forwards !important; }
+html.c34-actif .ptac.ptac.disque.ferme :is(.ptac-haut, .ptac-bas, .ptac-titre, .ptac-quitter) { animation: x-fondu-out .2s steps(2, jump-none) .3s forwards !important; }

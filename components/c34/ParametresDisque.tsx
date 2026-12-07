@@ -12,7 +12,7 @@
  * Les deux disques suivent le doigt, à la vitesse qu'on veut : lâché, le disque file sur son élan,
  * ralentit et se pose sans rebond sur la rubrique la plus proche.
  */
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useId, useRef } from "react";
 
 /** px : l'icône en chemins sur 24 × 24 ; c : sa couleur (blanc si absente) */
 export type RubriqueDisque = { id: string; nom: string; aide: string; px: string[]; c?: string };
@@ -81,6 +81,18 @@ const mot = (texte: string, ap: number) => {
 };
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
+/** La couleur d'une icône : sur la carte blanche du centre, elle garde sa couleur (noire si elle n'en a pas ;
+ *  un peu assombrie seulement si elle est presque blanche, sinon on ne la verrait plus). */
+function surBlanc(c: string | undefined, blanc: boolean) {
+  if (!c) return blanc ? "#000" : "#f4f5f9";
+  if (!blanc) return c;
+  const m = /^#([0-9a-f]{6})$/i.exec(c);
+  if (!m) return c;
+  const n = parseInt(m[1]!, 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 225 ? "#3a3f4d" : c;
+}
+
 export function ParametresDisque({
   rubriques,
   survol,
@@ -92,6 +104,7 @@ export function ParametresDisque({
   libelleOuvrir,
   libelleTourner,
   ouvert,
+  ferme = false,
 }: {
   rubriques: RubriqueDisque[];
   survol: number;
@@ -105,12 +118,19 @@ export function ParametresDisque({
   libelleTourner: string;
   /** la rubrique dépliée au-dessus du disque (son contenu est rendu par le parent) */
   ouvert: boolean;
+  /** la fenêtre se ferme : le disque se « ravale », son ouverture jouée à l'envers */
+  ferme?: boolean;
 }) {
   const boite = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
+  // des noms propres à ce disque : deux disques à l'écran (la boutique et le menu +) ne doivent pas partager
+  // leurs courbes (Safari prenait celle de l'autre disque, et le nom flottait au milieu de la page)
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   // tout ce qui bouge vit ici, hors de React
   const st = useRef({
     t0: 0,
+    /** le moment où la fermeture a commencé */
+    tf: 0,
     bas: roue(survol),
     /** la roue a été lancée au doigt : à l'arrêt, elle choisit la rubrique */
     lance: false,
@@ -131,9 +151,9 @@ export function ParametresDisque({
     apex: 0,
     apexHaut: 0,
   });
-  const props = useRef({ rubriques, choix, choixActif, libelleOuvrir, libelleTourner, ouvert, setSurvol, choisirOption });
+  const props = useRef({ rubriques, choix, choixActif, libelleOuvrir, libelleTourner, ouvert, ferme, setSurvol, choisirOption });
   useEffect(() => {
-    props.current = { rubriques, choix, choixActif, libelleOuvrir, libelleTourner, ouvert, setSurvol, choisirOption };
+    props.current = { rubriques, choix, choixActif, libelleOuvrir, libelleTourner, ouvert, ferme, setSurvol, choisirOption };
     // les textes ont pu changer (langue choisie sur le disque) : on redessine tout de suite
     relance();
   });
@@ -173,7 +193,14 @@ export function ParametresDisque({
     const t = (now - s.t0) / 1000;
     const mod = (k: number) => ((Math.round(k) % N) + N) % N;
     // ouverture : le disque se pose pendant le fondu de la fenêtre
-    const ouv = cl((t - 0.05) / 1.0) * 1.5;
+    let ouv = cl((t - 0.05) / 1.0) * 1.5;
+    // fermeture : la même ouverture, jouée à l'envers (les choix s'effacent d'abord, puis les cartes repartent
+    // une à une, le nom se défait, la ligne se rétracte vers le centre)
+    if (P.ferme) {
+      if (!s.tf) s.tf = now;
+      ouv = Math.min(ouv, 1.5 * (1 - cl((now - s.tf) / 1000 / 0.55)));
+      s.lum = Math.max(0, s.lum - dt / 0.12);
+    } else s.tf = 0;
     // ---- le grand disque ----
     if (avance(s.bas, dt) && s.lance) {
       // lancé au doigt : il s'est posé, c'est la nouvelle rubrique
@@ -230,7 +257,7 @@ export function ParametresDisque({
     const SX = W / 2;
     const lum = s.lum * (1 - efface);
     // ---- la scène ----
-    let h = `<defs><path id="pd-lb" d="${arc(D, R - 36, -175, -5)}"/><path id="pd-lh" d="${arc(U, U.R + 22, -175, -5)}"/></defs>`;
+    let h = `<defs><path id="pd-lb${uid}" d="${arc(D, R - 36, -175, -5)}"/><path id="pd-lh${uid}" d="${arc(U, U.R + 22, -175, -5)}"/></defs>`;
     // disque du haut : sa ligne se trace depuis le centre, puis les choix arrivent un à un, lettre par lettre
     const ua = io(seg(lum, 0.1, 0.55)) * 34;
     if (ua > 0) {
@@ -260,7 +287,7 @@ export function ParametresDisque({
           h += `<rect data-act="opt:${o.id}" x="${f1(x - 54)}" y="${f1(y - 70)}" width="108" height="84" fill="rgba(0,0,0,0)" transform="rotate(${f1(a + 90)} ${f1(x)} ${f1(y)})" style="cursor:pointer"/>`;
           // taille et espacement fixes : seule la clarté change, le mot ne bouge pas sur l'arc
           const op = (0.3 + 0.7 * pj) * vu * doux(ap * 1.4) * Math.max(0, 1 - Math.max(0, Math.abs(q) - 1.4) / 0.6);
-          h += `<text class="t-titre" pointer-events="none" dy="-10" font-size="${Math.min(25, Math.round(250 / Math.max(10, Array.from(o.nom).length)))}" font-weight="400" letter-spacing=".01em" fill="rgba(255,255,255,${op.toFixed(3)})"><textPath href="#pd-lh" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(o.nom, ap)}</textPath></text>`;
+          h += `<text class="t-titre" pointer-events="none" dy="-10" font-size="${Math.min(25, Math.round(250 / Math.max(10, Array.from(o.nom).length)))}" font-weight="400" letter-spacing=".01em" fill="rgba(255,255,255,${op.toFixed(3)})"><textPath href="#pd-lh${uid}" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(o.nom, ap)}</textPath></text>`;
         });
       } else {
         // une rubrique sans choix : son aide, posée sur l'arc, et un bloc « ouvrir » sur le disque
@@ -323,14 +350,14 @@ export function ParametresDisque({
       h += `<g opacity="${vis.toFixed(3)}">`;
       h += `<rect x="${f1(x - sz / 2)}" y="${f1(y - sz / 2)}" width="${f1(sz)}" height="${f1(sz)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>`;
       if (blanc > 0.01) h += `<rect x="${f1(x - sz / 2)}" y="${f1(y + sz / 2 - sz * blanc)}" width="${f1(sz)}" height="${f1(sz * blanc)}" fill="#f4f5f9"/>`;
-      h += `<g transform="translate(${Math.round(x - 12)} ${Math.round(y - 12)})" fill="${blanc > 0.5 ? "#000" : (r.c ?? "#f4f5f9")}" shape-rendering="crispEdges">${r.px.map((d) => `<path d="${d}"/>`).join("")}</g>`;
+      h += `<g transform="translate(${Math.round(x - 12)} ${Math.round(y - 12)})" fill="${surBlanc(r.c, blanc > 0.5)}" shape-rendering="crispEdges">${r.px.map((d) => `<path d="${d}"/>`).join("")}</g>`;
       h += `</g></g>`;
       const [px, py] = pol(D, R, a);
       h += `<rect x="${f1(px - 2)}" y="${f1(py - 2)}" width="4" height="4" fill="#fff" opacity="${(vis * (0.5 + 0.5 * prox)).toFixed(2)}"/>`;
       // le nom suit la courbe : plus grand et plus serré au centre, plus espacé en s'éloignant
       // seul le nom du centre se lit : il se fond avec son voisin pendant qu'on tourne, sans jamais le toucher
       const voisin = seg(prox, 0.35, 1);
-      h += `<text class="t-sous" font-size="10" font-weight="600" letter-spacing=".12em" fill="rgba(255,255,255,${(vis * voisin).toFixed(3)})"><textPath href="#pd-lb" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(r.nom.toUpperCase(), arr)}</textPath></text>`;
+      h += `<text class="t-sous" font-size="10" font-weight="600" letter-spacing=".12em" fill="rgba(255,255,255,${(vis * voisin).toFixed(3)})"><textPath href="#pd-lb${uid}" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(r.nom.toUpperCase(), arr)}</textPath></text>`;
     });
     h += `</g>`;
     // sous le disque : l'aide de la rubrique, puis le geste
@@ -342,7 +369,7 @@ export function ParametresDisque({
       svg.current.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.current.innerHTML = h;
     }
-    const calme = ouv >= 1.5 && !s.tient && !veut && !s.bas.anim && !s.haut.anim && s.lum >= 1 && (s.pan === 0 || s.pan === 1);
+    const calme = (P.ferme ? ouv <= 0 : ouv >= 1.5) && !s.tient && !veut && !s.bas.anim && !s.haut.anim && s.lum >= 1 && (s.pan === 0 || s.pan === 1);
     s.raf = calme ? 0 : requestAnimationFrame((n) => boucle.current(n));
   }, []);
 
@@ -352,7 +379,7 @@ export function ParametresDisque({
   }, [dessine]);
   useEffect(() => {
     relance();
-  }, [survol, choixActif, ouvert, dessine]);
+  }, [survol, choixActif, ouvert, ferme, dessine]);
   useEffect(() => () => cancelAnimationFrame(st.current.raf), []);
 
   // toucher et glisser : on lit la cible au moment où le doigt se pose (la scène est redessinée à chaque image)

@@ -722,11 +722,12 @@ export function Parametres() {
       return;
     }
     setFermant(true);
+    // avec le disque, on attend qu'il se soit « ravalé » (son ouverture à l'envers), puis la fenêtre s'efface
     window.setTimeout(() => {
       setFermant(false);
       setOuvertFenetre(false);
       setChoix(null);
-    }, 280);
+    }, disque ? 760 : 280);
   };
   // une seule chose ouverte à la fois : si un menu, un audio ou une vidéo s'ouvre, la fenêtre se ferme
   useSeul("parametres", ouvertFenetre && !fermant, fermer);
@@ -874,6 +875,7 @@ export function Parametres() {
                   libelleOuvrir={traduire("ouvrir")}
                   libelleTourner={traduire("glisse pour tourner")}
                   ouvert={!!choix}
+                  ferme={fermant}
                 />
               ) : null}
               {disque && choix ? (

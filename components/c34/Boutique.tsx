@@ -710,6 +710,16 @@ export function Boutique() {
   const t = useTraduire();
   const [fiche, setFiche] = useState<string | null>(null);
   const [commande, setCommande] = useState(false);
+  // fermer un panneau : son entrée jouée à l'envers (le contenu s'éteint, puis le noir s'efface), puis il part
+  const [part, setPart] = useState<"fiche" | "commande" | null>(null);
+  const partir = (quoi: "fiche" | "commande", fin: () => void) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return fin();
+    setPart(quoi);
+    window.setTimeout(() => {
+      fin();
+      setPart(null);
+    }, 340);
+  };
   const [panier, setPanierBrut] = useState<Ligne[]>([]);
   useEffect(() => {
     setPanierBrut(lirePanier());
@@ -726,20 +736,15 @@ export function Boutique() {
       return n;
     });
   }, []);
-  const [porte, setPorte] = useState<{ id: string; x: number; y: number; c: string } | null>(null);
-  const ouvrirFiche = (id: string | null, depuisDisque = false) => {
-    if (id && depuisDisque) {
-      const d = document.querySelector(".pu-disque")?.getBoundingClientRect();
-      if (d) setPorte({ id, x: d.left + d.width / 2, y: d.top + d.height * 0.56 - 36, c: article(id).c });
-    }
+  const ouvrirFiche = (id: string | null) => {
     setFiche(id);
     window.history.replaceState(null, "", id ? `#${id}` : window.location.pathname);
   };
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (commande) setCommande(false);
-      else if (fiche) ouvrirFiche(null);
+      if (commande) partir("commande", () => setCommande(false));
+      else if (fiche) partir("fiche", () => ouvrirFiche(null));
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
@@ -803,7 +808,7 @@ export function Boutique() {
           rubriques={rubriques}
           survol={survol}
           setSurvol={setSurvol}
-          ouvrir={(id) => ouvrirFiche(id, true)}
+          ouvrir={(id) => ouvrirFiche(id)}
           choix={{}}
           choixActif={{}}
           choisirOption={() => {}}
@@ -823,7 +828,8 @@ export function Boutique() {
             a={article(fiche)}
             nb={nb}
             couleurs={couleurs}
-            fermer={() => ouvrirFiche(null)}
+            part={part === "fiche"}
+            fermer={() => partir("fiche", () => ouvrirFiche(null))}
             voirPanier={() => setCommande(true)}
             ajouter={(l) => setPanier((p) => [...p, l])}
             commander={(l) => {
@@ -832,16 +838,7 @@ export function Boutique() {
             }}
           />
         ) : null}
-        {porte ? (
-          <div
-            key={porte.id + porte.x}
-            className="pu-porte"
-            aria-hidden="true"
-            style={{ "--x": `${Math.round(porte.x)}px`, "--y": `${Math.round(porte.y)}px`, "--c": porte.c } as CSSProperties}
-            onAnimationEnd={(e) => e.target === e.currentTarget && e.animationName === "pu-porte-part" && setPorte(null)}
-          />
-        ) : null}
-        {commande ? <Commande panier={panier} retirer={(k) => setPanier((p) => p.filter((_, j) => j !== k))} vider={() => setPanier(() => [])} fermer={() => setCommande(false)} /> : null}
+        {commande ? <Commande panier={panier} retirer={(k) => setPanier((p) => p.filter((_, j) => j !== k))} vider={() => setPanier(() => [])} part={part === "commande"} fermer={() => partir("commande", () => setCommande(false))} /> : null}
       </Dessus>
     </section>
   );
@@ -878,7 +875,7 @@ function Barre({ fermer, nb, voirPanier, couleurs }: { fermer: () => void; nb: n
   );
 }
 
-function Fiche({ a, nb, couleurs, fermer, voirPanier, ajouter, commander }: { a: Article; nb: number; couleurs: string[]; fermer: () => void; voirPanier: () => void; ajouter: (l: Ligne) => void; commander: (l: Ligne) => void }) {
+function Fiche({ a, nb, couleurs, part, fermer, voirPanier, ajouter, commander }: { a: Article; nb: number; couleurs: string[]; part?: boolean; fermer: () => void; voirPanier: () => void; ajouter: (l: Ligne) => void; commander: (l: Ligne) => void }) {
   const t = useTraduire();
   const [min, setMin] = useState(10);
   const [fid, setFid] = useState(a.formules?.[0]?.id ?? "");
@@ -905,7 +902,7 @@ function Fiche({ a, nb, couleurs, fermer, voirPanier, ajouter, commander }: { a:
     return () => window.clearTimeout(id);
   }, [ajoute]);
   return (
-    <div className="pu-panneau pu-fiche" role="dialog" aria-modal="true" aria-label={t(a.nom)} style={{ "--c": a.c, "--c2": a.c2 } as CSSProperties}>
+    <div className={`pu-panneau pu-fiche${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t(a.nom)} style={{ "--c": a.c, "--c2": a.c2 } as CSSProperties}>
       <Barre fermer={fermer} nb={nb} voirPanier={voirPanier} couleurs={couleurs} />
       <div className="pu-image" data-fond={FOND}>
         <i className="pu-aurore" aria-hidden="true" />
@@ -1099,23 +1096,12 @@ function TapeTexte({ texte, debut = 0, pas = 0.022 }: { texte: string; debut?: n
   );
 }
 
-/**
- * La signature du ticket, d'après celle de Franck, redressée et rendue symétrique : la moitié gauche
- * (un carré, puis des lettres en angles droits et diagonales) est reflétée autour de l'axe central.
- * Elle se trace d'un coup de plume, en quelques pas.
- */
-const SIGNATURE_G = "M4 30h10v14H4zM22 54V12l12 34V8M42 54V8h14L42 28l18 26M66 10v44M66 32h14M80 10v44M88 10h24L88 52h26M8 62l112-10";
+/** La signature du ticket : celle de Franck, telle qu'il l'a dessinée (à l'encre noire). Elle s'écrit de gauche à droite. */
 function Signature() {
-  return (
-    <svg className="pu-signature" viewBox="0 0 240 66" aria-label="Signature" role="img">
-      <path d={SIGNATURE_G} pathLength={1} />
-      <path d={SIGNATURE_G} pathLength={1} transform="translate(240 0) scale(-1 1)" />
-      <path d="M120 2v58" pathLength={1} />
-    </svg>
-  );
+  return <img className="pu-signature" src="/media/signature.png" alt="Signature" width={781} height={284} draggable={false} />;
 }
 
-function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer: (k: number) => void; vider: () => void; fermer: () => void }) {
+function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; retirer: (k: number) => void; vider: () => void; fermer: () => void; part?: boolean }) {
   const t = useTraduire();
   const [nom, setNom] = useState("");
   const [demande, setDemande] = useState("");
@@ -1175,7 +1161,7 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
     window.setTimeout(() => setEtape("pret"), 1500);
   };
   return (
-    <div ref={panneau} className={`pu-panneau pu-commande pu-etape-${etape}`} role="dialog" aria-modal="true" aria-label={t("Commande")}>
+    <div ref={panneau} className={`pu-panneau pu-commande pu-etape-${etape}${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t("Commande")}>
       <Barre fermer={fermer} nb={panier.length} />
       {etape === "pret" ? null : (
         <div className="pu-imprimante" aria-hidden="true">

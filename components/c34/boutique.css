@@ -529,19 +529,31 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-mois .pu-carre:disabled { opacity: .3; }
 .c34 .pu-mois output { text-align: center; font: 400 22px/1 var(--ti); letter-spacing: .04em; color: var(--b); }
 
-/* la signature du ticket : elle se trace à l'encre, en quelques pas, quand le ticket arrive */
-.c34 .pu-signature { display: block; width: 62%; margin: 6px auto 2px; overflow: visible; }
-.c34 .pu-signature path { fill: none; stroke: #d9481f; stroke-width: 2.6; stroke-linecap: square; stroke-linejoin: miter; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: pu-signe 1.2s steps(12, jump-none) .9s forwards; }
-.c34 .pu-signature path:last-child { animation-duration: .4s; animation-delay: 2.1s; animation-timing-function: steps(4, jump-none); }
-@keyframes pu-signe { to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .c34 .pu-signature path { animation: none; stroke-dashoffset: 0; } }
+/* la signature du ticket : elle s'écrit de gauche à droite, en quelques pas, quand le ticket arrive */
+.c34 .pu-signature { display: block; width: 58%; height: auto; margin: 8px auto 2px; clip-path: inset(0 100% 0 0); animation: pu-signe 1.1s steps(10, jump-none) .9s forwards; -webkit-user-drag: none; user-select: none; }
+@keyframes pu-signe { to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .c34 .pu-signature { animation: none; clip-path: none; } }
 
-/* entrer dans une rubrique : le carré du centre du disque s'ouvre, par paliers, jusqu'à couvrir l'écran
-   (rayé à la couleur de l'article), puis s'efface sur la fiche */
-.c34 .pu-porte { position: fixed; inset: 0; z-index: 60; pointer-events: none;
-  background: repeating-linear-gradient(180deg, var(--c) 0 2px, color-mix(in srgb, var(--c) 55%, #000) 2px 4px);
-  clip-path: inset(calc(var(--y) - 22px) calc(100vw - var(--x) - 22px) calc(100vh - var(--y) - 22px) calc(var(--x) - 22px));
-  animation: pu-porte-ouvre .36s steps(6, jump-none) forwards, pu-porte-part .3s steps(3, jump-none) .42s forwards; }
-@keyframes pu-porte-ouvre { to { clip-path: inset(0 0 0 0); } }
-@keyframes pu-porte-part { 0% { opacity: 1; } 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .c34 .pu-porte { display: none; } }
+/* Entrer dans une rubrique : l'écran passe au noir, puis l'image se dessine petit à petit — le fond d'abord,
+   ligne après ligne, puis l'icône, puis Pulpy — et enfin le reste apparaît. (Transitions + @starting-style :
+   elles s'ajoutent aux animations propres à chaque fond sans les remplacer.) */
+.c34 .pu-fiche > .pu-image { animation: none; transition: border-color .2s steps(2, jump-none) .3s; }
+@starting-style { .c34 .pu-fiche > .pu-image { border-color: transparent; } }
+.c34 .pu-fiche .pu-image > :is(.pu-aurore, .pu-etoiles) { clip-path: inset(0 0 0 0); transition: clip-path .4s steps(8, jump-none) .32s; }
+@starting-style { .c34 .pu-fiche .pu-image > :is(.pu-aurore, .pu-etoiles) { clip-path: inset(0 0 100% 0); } }
+.c34 .pu-fiche .pu-image > .pu-grand-ic { clip-path: inset(0 0 0 0); transition: clip-path .42s steps(10, jump-none) .74s; }
+@starting-style { .c34 .pu-fiche .pu-image > .pu-grand-ic { clip-path: inset(0 0 100% 0); } }
+.c34 .pu-fiche .pu-image .pu-image-pulpy { animation-delay: 1.1s, 2s; }
+.c34 .pu-fiche > .pu-titre .pu-mini { animation-delay: 1.2s; }
+.c34 .pu-fiche > .pu-titre h2 { animation-delay: 1.24s; }
+.c34 .pu-fiche > :nth-child(n+4) { animation-delay: 1.42s; }
+.c34 .pu-fiche > :nth-child(5) { animation-delay: 1.5s; } .c34 .pu-fiche > :nth-child(6) { animation-delay: 1.58s; }
+.c34 .pu-fiche > :nth-child(7) { animation-delay: 1.66s; } .c34 .pu-fiche > :nth-child(8) { animation-delay: 1.74s; }
+.c34 .pu-fiche > :nth-child(n+9) { animation-delay: 1.82s; }
+@media (prefers-reduced-motion: reduce) { .c34 .pu-fiche .pu-image > * { transition: none !important; } }
+
+/* Fermer une fiche ou la commande : l'entrée à l'envers. Le contenu s'éteint en trois crans, puis le noir s'efface
+   sur la boutique (rien ne glisse). */
+.c34 .pu-panneau.part { pointer-events: none; animation: pu-part .3s steps(3, jump-none) .1s both !important; }
+.c34 .pu-panneau.part > * { animation: pu-part .12s steps(2, jump-none) both !important; transition: none !important; }
+@keyframes pu-part { from { opacity: 1; } to { opacity: 0; } }

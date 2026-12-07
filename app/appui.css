@@ -1,10 +1,14 @@
 /* Au clic, rien ne rebondit sur le site (ni agrandi, ni rétréci, ni sauté) : ce qu'on touche s'inverse d'un coup,
    comme un écran d'alerte (EAS) en 8 bits, et revient quand on lâche. Un seul inversé à la fois : le plus profond
    (sinon un bouton dans un bouton se ré-inverserait). */
-html body :is(button, a[href], [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="menuitem"], summary):active:not(:disabled):not([aria-disabled="true"]):not(:has(:is(button, a[href], [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="menuitem"], summary):active)) {
+html body :is(button, a[href], [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="menuitem"], summary):active:not(:disabled):not([aria-disabled="true"]):not([data-appui="texte"]):not(:has(:is(button, a[href], [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="menuitem"], summary):active)) {
   filter: invert(1) !important;
   transition: none !important;
 }
+
+/* Un texte seul (lien, mot cliquable, sans fond ni cadre) ne s'inverse pas (il deviendrait noir) : il s'assombrit
+   un peu, dans sa propre couleur. Le repérage se fait au toucher (SansRebond.tsx pose data-appui="texte"). */
+html body [data-appui="texte"]:active { filter: brightness(.68) !important; transition: none !important; }
 
 /* Pas de glissement sur les côtés : rien ne déborde à droite ou à gauche de l'écran (iPhone compris).
    « clip » coupe sans créer de zone de défilement (contrairement à « hidden », que Safari laisse glisser). */
