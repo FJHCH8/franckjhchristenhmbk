@@ -7,7 +7,7 @@ export const MONOGRAMME =
 export function LogoFjhc({ className, trait = 33 }: { className?: string; trait?: number }) {
   return (
     <svg className={className} viewBox="66 66 848 648" role="img" aria-label="FJHC">
-      <path d={MONOGRAMME} fill="none" stroke="currentColor" strokeWidth={trait} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={MONOGRAMME} pathLength={1} fill="none" stroke="currentColor" strokeWidth={trait} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

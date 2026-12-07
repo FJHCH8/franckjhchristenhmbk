@@ -125,16 +125,33 @@ function Tq({ i, children, className = "" }: { i: number; children: ReactNode; c
   );
 }
 
-function Romains({ p }: { p: number }) {
-  // La date de la version en chiffres romains, à la place des cœurs : chaque chiffre s'allume avec le tracé.
-  const texte = "IIIXIIMMXXVI";
-  const v = Math.max(0, Math.min(1, p)) * texte.length;
+// La date de la version en chiffres romains, tracée trait par trait comme le logo, une fois le visage dessiné.
+const ROMAINS = "IIIXIIMMXXVI";
+const LETTRES: Record<string, { l: number; t: string[] }> = {
+  I: { l: 0, t: ["M0 0V20"] },
+  V: { l: 11, t: ["M0 0L5.5 20L11 0"] },
+  X: { l: 11, t: ["M0 0L11 20", "M11 0L0 20"] },
+  M: { l: 13, t: ["M0 20V0L6.5 12L13 0V20"] },
+};
+function Romains() {
+  const lettres: { c: string; x: number; k: number }[] = [];
+  let x = 2;
+  let k = 0;
+  for (const c of ROMAINS) {
+    lettres.push({ c, x, k });
+    k += LETTRES[c]!.t.length;
+    x += LETTRES[c]!.l + 6;
+  }
   return (
-    <div className="romains" translate="no" role="progressbar" aria-label={texte} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)}>
-      {[...texte].map((c, k) => (
-        <span key={k} className={k < v ? "plein" : ""}>{c}</span>
+    <svg className="romains" viewBox={`0 -2 ${x - 2} 24`} role="img" aria-label={ROMAINS}>
+      {lettres.map((g, i) => (
+        <g key={i} transform={`translate(${g.x} 0)`}>
+          {LETTRES[g.c]!.t.map((d, j) => (
+            <path key={j} d={d} pathLength={1} style={{ "--k": g.k + j } as CSSProperties} />
+          ))}
+        </g>
       ))}
-    </div>
+    </svg>
   );
 }
 
@@ -431,7 +448,7 @@ function PanneauSysteme() {
         <span className="p2-trace">
           TRACÉ {deux(trace)}/{TRAITS_CHEVAL}
         </span>
-        <Romains p={trace / TRAITS_CHEVAL} />
+        <Romains />
       </div>
       <div className="p2-sys-nom">
         <Decode texte={SYSTEME.nom.toUpperCase()} delai={200} duree={700} />
