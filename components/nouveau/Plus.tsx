@@ -57,8 +57,8 @@ export const PAGES_PLUS: { id: VuePlus; nom: string; couleur: string; rgb: strin
     couleur: "#f4f5f9",
     rgb: "200, 205, 220",
     etoile: 6,
-    accroche: "« Faire, apprendre, comprendre. »",
-    contenu: ["Des outils pour faire, apprendre et comprendre", "Bientôt disponible"],
+    accroche: "« Apprendre, décider, tout. »",
+    contenu: ["Des outils pour apprendre et décider", "Des mini-jeux", "Bientôt disponible"],
   },
   {
     id: "boutique",
@@ -67,7 +67,7 @@ export const PAGES_PLUS: { id: VuePlus; nom: string; couleur: string; rgb: strin
     rgb: "226, 70, 59",
     etoile: 8,
     accroche: "« Pulpys Shop. »",
-    contenu: ["Le disque des services", "La fiche de chaque article", "La commande sur ticket, réponse sous 12 h"],
+    contenu: ["Le disque des services", "La discussion : e-mail, téléphone, visio", "La commande sur ticket, réponse sous 12 h"],
   },
 ];
 

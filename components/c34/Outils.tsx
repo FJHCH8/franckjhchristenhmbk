@@ -24,7 +24,7 @@ export function Outils({ base }: { base: string }) {
           <PanneauDanger className="c-ou-signe" />
         </p>
         <h1>{t("Bientôt disponible")}</h1>
-        <p className="c-ou-p">{t("Des outils pour faire, apprendre et comprendre arrivent ici.")}</p>
+        <p className="c-ou-p">{t("Des outils pour vous aider à apprendre, à décider, à tout. Et même des mini-jeux.")}</p>
         <p className="c-ou-barre" aria-hidden="true">
           {Array.from({ length: 12 }, (_, i) => (
             <i key={i} style={{ animationDelay: `${i * 90}ms` }} />

@@ -34,10 +34,29 @@ type Article = {
   anim: Anim;
   /** pour l'audio et la vidéo : le prix (en euros) selon la durée (en minutes) */
   duree?: (min: number) => number;
+  /** plusieurs formules (la discussion : e-mail, téléphone, visio), chacune avec ses quantités et son prix */
+  formules?: Formule[];
 };
+type Formule = { id: string; nom: string; unite: string; pas: number[]; prix: (n: number) => number };
 
 export const ARTICLES: Article[] = [
   { id: "site", nom: "Création de site internet", prix: "Sur devis", detail: "Création sur mesure de votre site : nous faisons tout à votre place — hébergement, nom de domaine, certificat SSL, mise en page, liens…", pay: "En une ou plusieurs fois", ic: "site", c: "#5ab8ff", c2: "#4be3a1", anim: "tape" },
+  {
+    id: "discussion",
+    nom: "Discussion",
+    prix: "Dès 10 €",
+    detail: "Une discussion sur la polymathie, un débat, vos pensées, tout ce dont vous voulez parler : pour vous soulager, vous aider ou autre chose. Par e-mail : 10 € les 10 réponses. Par téléphone : 10 € les 9 min. Par visio : 15 € les 10 min.",
+    pay: "En une fois",
+    ic: "discussion",
+    c: "#8dffc0",
+    c2: "#9dbcff",
+    anim: "tape",
+    formules: [
+      { id: "mail", nom: "Par e-mail", unite: "réponses", pas: [10, 20, 30, 40, 50, 60], prix: (n) => n },
+      { id: "tel", nom: "Par téléphone", unite: "min", pas: [9, 18, 27, 36, 45, 54], prix: (n) => (n / 9) * 10 },
+      { id: "visio", nom: "Par visio", unite: "min", pas: [10, 20, 30, 40, 50, 60], prix: (n) => (n / 10) * 15 },
+    ],
+  },
   { id: "dlc", nom: "DLC étiquette discrète", prix: "30 € / mois", detail: "Notre nom n’apparaît plus partout sur votre site : seulement dans les mentions légales et le système.", pay: "Mensuel", ic: "etiquette", c: "#ffd23f", c2: "#ff5a4e", anim: "flotte" },
   { id: "conlang", nom: "Conlang complète", prix: "10 €", detail: "Une langue construite complète, sur mesure, selon ce que vous voulez.", pay: "En une fois", ic: "langue", c: "#b48cff", c2: "#7dffb0", anim: "tape" },
   { id: "document", nom: "Document explicatif", prix: "5 €", detail: "Un document explicatif sur mesure, sur le sujet de votre choix.", pay: "En une fois", ic: "doc", c: "#f4f5f9", c2: "#5ab8ff", anim: "flotte" },
@@ -96,6 +115,7 @@ const PX = {
   lettre: ["############", "##........##", "#.#......#.#", "#..#....#..#", "#...#..#...#", "#....##....#", "#...o.o....#", "#...ooo....#", "#....o.....#", "############", "............", "............"],
   audio: ["o..........#", "........####", ".....####..#", "....#......#", "..o.#......#", "....#......#", "....#....###", "....#...####", "..###....##.", ".####.....o.", "..##........", "............"],
   video: ["############", "#..........#", "#...o......#", "#...oo.....#", "#...ooo....#", "#...oooo...#", "#...ooo....#", "#...oo.....#", "#...o......#", "#..........#", "############", "............"],
+  discussion: ["............", ".##########.", "#..........#", "#.oo.oo.oo.#", "#..........#", ".##.#######.", "..#.#.......", "..##........", "..#.........", "............", "............", "............"],
   montage: ["##........##", "##.#....#.##", "...#....#...", "....#..#....", ".....##.....", ".....##.....", "....#..#....", "..ooo..ooo..", ".o...oo...o.", ".o...oo...o.", "..ooo..ooo..", "............"],
 };
 
@@ -323,7 +343,28 @@ const MICRO = [
   "......############......",
   "........................",
 ];
-const GRANDS: Partial<Record<keyof typeof PX, string[]>> = { etiquette: DLC_CARTE, langue: CONLANG, plume: POUCE, lettre: ENVELOPPE, video: CAMERA, montage: OEIL, audio: MICRO };
+/** La discussion : une grande bulle (ses trois points clignotent) et, derrière, la bulle de la réponse. */
+const BULLES = [
+  "....############........",
+  "..##............##......",
+  ".#................#.....",
+  "#..................#....",
+  "#...oo...oo...oo...#....",
+  "#...oo...oo...oo...#....",
+  "#..................#....",
+  ".#................#.....",
+  "..##............##......",
+  "....#..#########........",
+  "....#.#.....llllllllll..",
+  "....##.....l..........l.",
+  "....#......l...l..l...l.",
+  "...........l..........l.",
+  "............llllll..ll..",
+  "...................ll...",
+  "....................l...",
+  "........................",
+];
+const GRANDS: Partial<Record<keyof typeof PX, string[]>> = { discussion: BULLES, etiquette: DLC_CARTE, langue: CONLANG, plume: POUCE, lettre: ENVELOPPE, video: CAMERA, montage: OEIL, audio: MICRO };
 
 /** L'icône d'un article pour le disque : sa grille, d'une seule couleur, centrée sur 24 × 24 (les traits fins « l » restent dehors). */
 function cheminsDisque(a: Article): string[] {
@@ -510,23 +551,35 @@ const VILLE = (() => {
 })();
 
 function Ville() {
-  return (
-    <svg className="pu-ville" viewBox="-560 -560 1120 1120" shapeRendering="crispEdges" aria-hidden="true">
-      <circle r="480" fill="#000" />
-      <path d={VILLE.murs} fill="#0b0f1c" />
-      <path d={VILLE.toits} fill="#2a3352" />
-      <path d={VILLE.fen.j} fill="#ffd27a" />
-      <path d={VILLE.fen.b} fill="#9dbcff" />
-      <path className="pu-ville-v" d={VILLE.fen.v} fill="#8dffc0" />
-      <path className="pu-ville-a" d={VILLE.antennes} fill="#e2463b" />
-      <circle r="481" fill="none" stroke="rgba(157,188,255,.28)" strokeWidth="2" />
+  // trois calques qui tournent ensemble : la ville, puis ses lumières qui clignotent à part
+  // (seule l'opacité d'un calque change : la ville n'est jamais redessinée, le mouvement reste fluide)
+  const calque = (cls: string, contenu: ReactNode) => (
+    <svg className={`pu-ville ${cls}`} viewBox="-560 -560 1120 1120" shapeRendering="crispEdges" aria-hidden="true">
+      {contenu}
     </svg>
+  );
+  return (
+    <>
+      {calque(
+        "pu-ville-sol",
+        <>
+          <circle r="480" fill="#000" />
+          <path d={VILLE.murs} fill="#0b0f1c" />
+          <path d={VILLE.toits} fill="#2a3352" />
+          <path d={VILLE.fen.j} fill="#ffd27a" />
+          <path d={VILLE.fen.b} fill="#9dbcff" />
+          <circle r="481" fill="none" stroke="rgba(157,188,255,.28)" strokeWidth="2" />
+        </>,
+      )}
+      {calque("pu-ville-v", <path d={VILLE.fen.v} fill="#8dffc0" />)}
+      {calque("pu-ville-a", <path d={VILLE.antennes} fill="#e2463b" />)}
+    </>
   );
 }
 
 /* ---------------- le panier ---------------- */
 
-type Ligne = { id: string; min?: number };
+type Ligne = { id: string; min?: number; f?: string; n?: number };
 const CLE = "pulpys-panier";
 
 function lirePanier(): Ligne[] {
@@ -539,9 +592,17 @@ function lirePanier(): Ligne[] {
 }
 
 const article = (id: string) => ARTICLES.find((a) => a.id === id)!;
+/** Ce qu'on a choisi pour une ligne du panier : « 20 min », ou « Par téléphone · 18 min » (traduit par t). */
+const choixLigne = (l: Ligne, t: (s: string) => string = (s) => s) => {
+  if (l.min) return ` · ${l.min} min`;
+  const f = article(l.id).formules?.find((x) => x.id === l.f);
+  return f && l.n ? ` · ${t(f.nom)} · ${l.n} ${t(f.unite)}` : "";
+};
 const prixLigne = (l: Ligne) => {
   const a = article(l.id);
   if (a.duree && l.min) return a.duree(l.min);
+  const f = a.formules?.find((x) => x.id === l.f);
+  if (f && l.n) return f.prix(l.n);
   const m = /^(\d+) €$/.exec(a.prix);
   return m ? Number(m[1]) : null;
 };
@@ -694,10 +755,13 @@ function Barre({ fermer, nb, voirPanier }: { fermer: () => void; nb: number; voi
 function Fiche({ a, nb, fermer, voirPanier, ajouter, commander }: { a: Article; nb: number; fermer: () => void; voirPanier: () => void; ajouter: (l: Ligne) => void; commander: (l: Ligne) => void }) {
   const t = useTraduire();
   const [min, setMin] = useState(10);
+  const [fid, setFid] = useState(a.formules?.[0]?.id ?? "");
+  const F = a.formules?.find((x) => x.id === fid);
+  const [n, setN] = useState(a.formules?.[0]?.pas[0] ?? 0);
   const [partage, setPartage] = useState(false);
   const [ajoute, setAjoute] = useState(0);
-  const prix = a.duree ? euros(a.duree(min)) : t(a.prix);
-  const ligne = (): Ligne => (a.duree ? { id: a.id, min } : { id: a.id });
+  const prix = a.duree ? euros(a.duree(min)) : F ? euros(F.prix(n)) : t(a.prix);
+  const ligne = (): Ligne => (a.duree ? { id: a.id, min } : F ? { id: a.id, f: F.id, n } : { id: a.id });
   const partager = async () => {
     const url = `${window.location.origin}/pulpys#${a.id}`;
     try {
@@ -715,7 +779,7 @@ function Fiche({ a, nb, fermer, voirPanier, ajouter, commander }: { a: Article; 
     return () => window.clearTimeout(id);
   }, [ajoute]);
   return (
-    <div className="pu-panneau" role="dialog" aria-modal="true" aria-label={t(a.nom)} style={{ "--c": a.c, "--c2": a.c2 } as CSSProperties}>
+    <div className="pu-panneau pu-fiche" role="dialog" aria-modal="true" aria-label={t(a.nom)} style={{ "--c": a.c, "--c2": a.c2 } as CSSProperties}>
       <Barre fermer={fermer} nb={nb} voirPanier={voirPanier} />
       <div className="pu-image" data-fond={FOND}>
         <i className="pu-aurore" aria-hidden="true" />
@@ -737,6 +801,33 @@ function Fiche({ a, nb, fermer, voirPanier, ajouter, commander }: { a: Article; 
             {DUREES.map((m) => (
               <button key={m} type="button" role="radio" aria-checked={m === min} className={m === min ? "on" : ""} onClick={() => setMin(m)}>
                 {m} min
+              </button>
+            ))}
+          </div>
+        </>
+      ) : null}
+      {a.formules && F ? (
+        <>
+          <p className="pu-lab">{t("Formule")}</p>
+          <div className="pu-durees pu-formules" role="radiogroup" aria-label={t("Formule")}>
+            {a.formules.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                role="radio"
+                aria-checked={f.id === fid}
+                className={f.id === fid ? "on" : ""}
+                onClick={() => (setFid(f.id), setN(f.pas[0]!))}
+              >
+                {t(f.nom)}
+              </button>
+            ))}
+          </div>
+          <p className="pu-lab">{t(F.unite === "min" ? "Durée" : "Réponses")}</p>
+          <div className="pu-durees" role="radiogroup" aria-label={t(F.unite === "min" ? "Durée" : "Réponses")}>
+            {F.pas.map((m) => (
+              <button key={m} type="button" role="radio" aria-checked={m === n} className={m === n ? "on" : ""} onClick={() => setN(m)}>
+                {m} {F.unite === "min" ? "min" : t("rép.")}
               </button>
             ))}
           </div>
@@ -897,7 +988,7 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
   const libelle = (l: Ligne) => {
     const a = article(l.id);
     const p = prixLigne(l);
-    return `${a.nom}${l.min ? ` · ${l.min} min` : ""} · ${p === null ? a.prix : euros(p)}`;
+    return `${a.nom}${choixLigne(l)} · ${p === null ? a.prix : euros(p)}`;
   };
   const lienMail = () => {
     // la commande s'écrit en français : c'est la langue dans laquelle Franck la lit
@@ -958,7 +1049,7 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
                 <Pixel a={a} />
                 <span>
                   {t(a.nom)}
-                  {l.min ? ` · ${l.min} min` : ""}
+                  {choixLigne(l, t)}
                 </span>
                 <b>{p === null ? t(a.prix) : euros(p)}</b>
                 {etape !== "form" ? null : (
