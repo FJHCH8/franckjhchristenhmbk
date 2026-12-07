@@ -7,6 +7,7 @@ import { LocaleProvider } from "@/components/Locale";
 import { Page404 } from "@/components/introuvable/Page404";
 import { Protection } from "@/components/Protection";
 import { FiltreVhs } from "@/components/FiltreVhs";
+import { SansRebond } from "@/components/SansRebond";
 
 // La page 404 de tout le site (le site a plusieurs mises en page racines).
 const chakra = Chakra_Petch({ subsets: ["latin", "latin-ext"], weight: ["500", "700"], variable: "--p2" });
@@ -30,6 +31,7 @@ export default function GlobalNotFound() {
         <Surligneur />
         <Protection />
         <FiltreVhs />
+        <SansRebond />
         <LocaleProvider>
           <Page404 />
         </LocaleProvider>

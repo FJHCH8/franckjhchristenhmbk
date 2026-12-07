@@ -13,3 +13,7 @@ a[href^="mailto:"], html.c34-actif a[href^="mailto:"] { color: #2fd27a !importan
 /* Pas de barre de défilement du système, nulle part : seule celle du site (components/c34/Defile.tsx) s'affiche. */
 html, body, * { scrollbar-width: none; -ms-overflow-style: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; background: transparent; }
+
+/* Aucun rebond, nulle part : ni la page, ni les zones qui défilent (dossiers, listes, panneaux), quel que soit
+   le navigateur. « none » coupe aussi l'élastique de Safari sur iPhone et iPad, et le « tirer pour actualiser ». */
+html, body, * { overscroll-behavior: none !important; }
