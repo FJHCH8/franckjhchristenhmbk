@@ -14,7 +14,7 @@ import { createPortal } from "react-dom";
 import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
 import { Icone, cheminsPixel, type NomIcone, type NomPh } from "@/components/Icone";
 import { ParametresDisque } from "@/components/c34/ParametresDisque";
-import { DUREE_PROFIL, LogoOdyssee, TRAITS_PROFIL } from "@/components/LogoOdyssee";
+import { DEBUTS_PROFIL, DUREE_PROFIL, LogoOdyssee, TRAITS_PROFIL } from "@/components/LogoOdyssee";
 import { LogoFjhc } from "@/components/LogoFjhc";
 import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
@@ -432,7 +432,8 @@ function PanneauSysteme() {
     const debut = performance.now();
     let raf = 0;
     const pas = (n: number) => {
-      const v = Math.min(TRAITS_CHEVAL, Math.ceil(((n - debut) / DUREE_PROFIL) * TRAITS_CHEVAL));
+      // une forme compte dès qu'elle commence à se tracer
+      const v = DEBUTS_PROFIL.filter((d) => n - debut >= d).length;
       setTrace(v);
       if (v < TRAITS_CHEVAL) raf = requestAnimationFrame(pas);
     };
@@ -442,7 +443,7 @@ function PanneauSysteme() {
   const actuelle = SYSTEME.versions[0]!;
   return (
     <div className="p2-sys">
-      <div className="p2-sys-logo">
+      <div className="p2-sys-logo" style={{ "--fin-visage": `${DUREE_PROFIL}ms` } as CSSProperties}>
         <LogoOdyssee />
         <LogoFjhc className="p2-sys-fjhc" />
         <span className="p2-trace">

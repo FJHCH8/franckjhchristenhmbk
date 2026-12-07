@@ -374,11 +374,16 @@ html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.p2-sys-fjhc { width: auto; hei
 html .ptac .pd-panneau .p2-sys-logo svg.logo-profil { width: auto !important; height: clamp(84px, 100svh - 500px, 200px) !important; }
 @media (max-height: 640px) { html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.p2-sys-fjhc { height: 24px; } html.c34-actif .ptac .pd-panneau .p2-sys-logo:has(.logo-profil) { gap: 6px; margin: 0 0 10px; } }
 
-/* Le logo de Franck puis les chiffres romains se tracent trait par trait, une fois le visage dessiné */
+/* Tout se trace l'un après l'autre : les formes du visage, puis le logo de Franck, puis chaque trait des chiffres romains */
 html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.p2-sys-fjhc { opacity: 1; animation: none; }
-html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.p2-sys-fjhc path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: romain-trace 1.1s cubic-bezier(.45, .05, .35, 1) 3.5s forwards; }
+html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.p2-sys-fjhc path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: romain-trace 1s cubic-bezier(.45, .05, .35, 1) calc(var(--fin-visage, 5.4s) + .15s) forwards; }
 html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.romains { display: block; height: 22px; width: auto; margin: 2px auto 0; overflow: visible; }
-html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.romains path { fill: none; stroke: #8fd0ff; stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 2px 0 #4f9fdc); animation: romain-trace .26s cubic-bezier(.45, .05, .35, 1) calc(4.5s + var(--k) * 90ms) forwards; }
+html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.romains path { fill: none; stroke: #8fd0ff; stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 2px 0 #4f9fdc); animation: romain-trace .16s ease-in-out calc(var(--fin-visage, 5.4s) + 1.25s + var(--k) * .17s) forwards; }
 @keyframes romain-trace { to { stroke-dashoffset: 0; } }
 @media (max-height: 640px) { html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.romains { height: 17px; } }
 @media (prefers-reduced-motion: reduce) { html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.p2-sys-fjhc path, .ptac svg.romains path { animation: none; stroke-dashoffset: 0; } }
+/* le visage : chaque contour se trace seul, l'un après l'autre, puis l'encre remplit la forme une fois son dernier contour fini */
+html .ptac .p2-sys-logo .logo-profil path.contour { fill-opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; animation: odyssee-trait var(--duree) cubic-bezier(.45, .05, .4, 1) var(--debut) forwards !important; }
+html .ptac .p2-sys-logo .logo-profil path.encre { stroke-dasharray: none; stroke-dashoffset: 0; fill-opacity: 0; animation: profil-encre .4s ease-out calc(var(--debut) + var(--duree)) forwards !important; }
+html .ptac-logo .logo-profil path.encre { fill-opacity: 1 !important; }
+@media (prefers-reduced-motion: reduce) { html .ptac .p2-sys-logo .logo-profil path.contour, html .ptac .p2-sys-logo .logo-profil path.encre { animation: none !important; stroke-dashoffset: 0; fill-opacity: 1; } }
