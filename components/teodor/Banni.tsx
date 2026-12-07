@@ -4,7 +4,7 @@
  * La page des visiteurs bannis : téléphones Android, adresses IP bannies, comportement suspect, trop de
  * double-clics (voir lib/bannis.ts). La fiche dit la cause, la durée et le recours de chacun.
  *  1. Teodor, rouge, joue son ouverture (le logo qui se forme) au milieu de l'écran ;
- *  2. il descend dans la marge du bas ;
+ *  2. il s'efface en fondu, et réapparaît en fondu dans la marge du bas ;
  *  3. alors seulement, le colis en 8 bits se démonte tout seul… et un doigt d'honneur en sort ;
  *  4. le verdict arrive en fiche : n° de dossier (écrit en Tavissiv), cause, durée, date, tentatives, recours.
  * Pas de bouton retour : il n'y a nulle part où aller.
@@ -22,8 +22,9 @@ const ROUGE = [235, 52, 64];
 
 /** Si l'ouverture de Teodor ne prévient pas (ms). */
 const SECOURS = 5000;
-/** Le temps que Teodor descende dans la marge (ms), avant que le colis n'arrive. */
-const DESCENTE = 900;
+/** Teodor s'efface au milieu en FONDU ms, puis réapparaît en bas en FONDU ms ; le colis arrive ensuite. */
+const FONDU = 520;
+const DESCENTE = FONDU + 900;
 /** Le verdict arrive une fois le doigt levé, compté depuis l'arrivée du colis (ms). */
 const TEXTE = 3200;
 
@@ -75,6 +76,8 @@ function Contenu() {
   const t = useTraduire();
   const { locale } = useLocale();
   const [descendu, setDescendu] = useState(false);
+  // Teodor ne glisse pas : il s'efface au milieu, puis réapparaît en fondu à sa place en bas
+  const [pose, setPoseFaite] = useState(false);
   const [colis, setColis] = useState(false);
   const [pret, setPret] = useState(false);
   const [dossier, setDossier] = useState<Dossier>({ numero: "" });
@@ -82,7 +85,7 @@ function Contenu() {
   // où Teodor se pose : la place libre sous la fiche (mesurée, pour qu'il ne tombe jamais dans le texte)
   const place = useRef<HTMLDivElement>(null);
   const sol = useRef<HTMLDivElement>(null);
-  const [pose, setPose] = useState<CSSProperties>({});
+  const [place2, setPose] = useState<CSSProperties>({});
   useEffect(() => {
     // la page a sa propre ouverture : on retire celle du site
     document.documentElement.classList.remove("intro-joue");
@@ -100,7 +103,7 @@ function Contenu() {
     const id = window.setTimeout(() => setDescendu(true), SECOURS);
     return () => window.clearTimeout(id);
   }, []);
-  // Teodor descend : du milieu de l'écran jusqu'au centre de la place libre, à la taille qui y tient
+  // où Teodor se pose : au centre de la place libre sous la fiche, à la taille qui y tient
   useEffect(() => {
     if (!descendu) return;
     const mesurer = () => {
@@ -119,12 +122,14 @@ function Contenu() {
     window.addEventListener("resize", mesurer);
     return () => window.removeEventListener("resize", mesurer);
   }, [descendu]);
-  // Teodor descendu : le colis arrive, puis le verdict
+  // Teodor descendu : il s'efface (FONDU), se pose en bas sans être vu, réapparaît ; puis le colis, puis le verdict
   useEffect(() => {
     if (!descendu) return;
+    const p = window.setTimeout(() => setPoseFaite(true), FONDU);
     const a = window.setTimeout(() => setColis(true), DESCENTE);
     const b = window.setTimeout(() => setPret(true), DESCENTE + TEXTE);
     return () => {
+      window.clearTimeout(p);
       window.clearTimeout(a);
       window.clearTimeout(b);
     };
@@ -158,8 +163,8 @@ function Contenu() {
     [t("Recours"), recours],
   ];
   return (
-    <main className={`teo-page e404 e4-eas ban est-pret${descendu ? " descendu" : ""}`}>
-      <div className="ban-teodor-place" ref={place} style={pose}>
+    <main className={`teo-page e404 e4-eas ban est-pret${descendu ? " part" : ""}${pose ? " descendu" : ""}`}>
+      <div className="ban-teodor-place" ref={place} style={place2}>
         <Teodor humeur="non" teinte={ROUGE} reflet={false} className="ban-teodor" onPret={() => setDescendu(true)} />
       </div>
       <div className="ban-colis-place">{colis ? <Colis className="ban-colis" /> : null}</div>
