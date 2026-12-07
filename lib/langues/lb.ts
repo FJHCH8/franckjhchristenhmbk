@@ -226,4 +226,8 @@ export const LB: string[] = [
   "Android-Telefon",
   "Soulaang Dir en Android hutt",
   "Mat engem iPhone oder engem Computer zeréckkommen",
+  "Dossiersnummer",
+  "Versich",
+  "Récidive",
+  "Verkleedte Retour",
 ];

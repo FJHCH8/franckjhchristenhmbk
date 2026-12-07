@@ -226,4 +226,8 @@ export const EN: string[] = [
   "Android phone",
   "As long as you have an Android",
   "Come back with an iPhone or a computer",
+  "Case no.",
+  "Attempts",
+  "Repeat offence",
+  "Disguised return",
 ];

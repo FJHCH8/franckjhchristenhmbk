@@ -226,4 +226,8 @@ export const IS: string[] = [
   "Android-sími",
   "Svo lengi sem þú ert með Android",
   "Komdu aftur með iPhone eða tölvu",
+  "Málsnúmer",
+  "Tilraunir",
+  "Ítrekun",
+  "Dulbúin endurkoma",
 ];

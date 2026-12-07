@@ -226,4 +226,8 @@ export const PL: string[] = [
   "Telefon z Androidem",
   "Dopóki masz Androida",
   "Wróć z iPhone’em lub komputerem",
+  "Nr sprawy",
+  "Próby",
+  "Recydywa",
+  "Powrót w przebraniu",
 ];

@@ -226,4 +226,8 @@ export const FI: string[] = [
   "Android-puhelin",
   "Niin kauan kuin sinulla on Android",
   "Palaa iPhonen tai tietokoneen kanssa",
+  "Asianumero",
+  "Yritykset",
+  "Uusinta",
+  "Naamioitu paluu",
 ];

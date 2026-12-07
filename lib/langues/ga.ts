@@ -226,4 +226,8 @@ export const GA: string[] = [
   "Fón Android",
   "Fad is atá Android agat",
   "Fill ar ais le iPhone nó ríomhaire",
+  "Uimhir chomhaid",
+  "Iarrachtaí",
+  "Athchiontú",
+  "Filleadh faoi cheilt",
 ];

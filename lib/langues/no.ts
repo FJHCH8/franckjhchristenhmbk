@@ -226,4 +226,8 @@ export const NO: string[] = [
   "Android-telefon",
   "Så lenge du har en Android",
   "Kom tilbake med en iPhone eller en datamaskin",
+  "Saksnummer",
+  "Forsøk",
+  "Gjentakelse",
+  "Forkledd retur",
 ];

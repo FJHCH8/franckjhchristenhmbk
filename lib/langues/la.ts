@@ -226,4 +226,8 @@ export const LA: string[] = [
   "Telephonum Android",
   "Dum Android habebis",
   "Redi cum iPhone aut computatro",
+  "Numerus actorum",
+  "Conatus",
+  "Iteratio",
+  "Reditus fucatus",
 ];

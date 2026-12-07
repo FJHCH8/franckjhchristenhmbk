@@ -18,28 +18,56 @@ const ROUGE = [235, 52, 64];
 /** Le verdict arrive une fois le doigt levé (ms). */
 const TEXTE = 3300;
 
+/** Le numéro de dossier posé par proxy.ts (cookie), gardé aussi dans le stockage du navigateur. */
+function lireNumero() {
+  const c = document.cookie.split("; ").find((x) => x.startsWith("fjhc-ban="))?.slice(9) ?? "";
+  if (/^FJ-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(c)) {
+    try {
+      localStorage.setItem("fjhc-ban", c);
+    } catch {}
+    return c;
+  }
+  return "";
+}
+
+type Dossier = { numero: string; premier?: number; tentatives?: number; deguise?: boolean };
+
 function Contenu() {
   const t = useTraduire();
   const { locale } = useLocale();
   const [pret, setPret] = useState(false);
-  const [jour, setJour] = useState("");
+  const [dossier, setDossier] = useState<Dossier>({ numero: "" });
   useEffect(() => {
     // la page a sa propre ouverture : on retire celle du site
     document.documentElement.classList.remove("intro-joue");
     document.querySelector(".intro")?.remove();
-    const date = (l: string) => new Intl.DateTimeFormat(l, { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date());
-    try {
-      setJour(date(locale));
-    } catch {
-      setJour(date("fr")); // le tavissiv n'a pas de format de date à lui
-    }
+    const numero = lireNumero();
+    setDossier({ numero });
+    // la visite est notée dans le registre des bannis (lib/bannis.ts), qui rend la date de la première visite
+    // et le nombre de tentatives
+    if (numero)
+      fetch("/api/bannis", { method: "POST", credentials: "same-origin" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: Dossier | null) => d && setDossier(d))
+        .catch(() => undefined);
     const id = window.setTimeout(() => setPret(true), TEXTE);
     return () => window.clearTimeout(id);
-  }, [locale]);
+  }, []);
+  const date = (ms: number) => {
+    const f = (l: string) => new Intl.DateTimeFormat(l, { day: "2-digit", month: "2-digit", year: "numeric" }).format(ms);
+    try {
+      return f(locale);
+    } catch {
+      return f("fr"); // le tavissiv n'a pas de format de date à lui
+    }
+  };
+  const n = dossier.tentatives ?? 1;
   const fiche: [string, string][] = [
-    [t("Cause"), t("Téléphone Android")],
+    [t("N° de dossier"), dossier.numero || "—"],
+    [t("Cause"), dossier.deguise ? `${t("Téléphone Android")} · ${t("Retour déguisé")}` : t("Téléphone Android")],
     [t("Durée"), t("Tant que vous aurez un Android")],
-    [t("Date"), jour],
+    [t("Date"), date(dossier.premier ?? Date.now())],
+    [t("Tentatives"), n > 1 ? `${n} · ${t("Récidive")}` : String(n)],
     [t("Recours"), t("Revenir avec un iPhone ou un ordinateur")],
   ];
   return (

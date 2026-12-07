@@ -68,7 +68,7 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-texte.vu > * { opacity: 1; }
 .ban-texte h1 { margin: 0; font: 400 clamp(34px, 10vw, 56px)/1 "VT323", "FJHC Unifont", var(--ecritures), monospace; text-transform: uppercase; text-align: center; color: #f4f5f9; }
 .ban-fiche { width: 100%; margin: 0; border-top: 1.5px solid rgba(255,255,255,.16); }
-.ban-fiche > div { display: grid; grid-template-columns: 9.5ch 1fr; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1.5px solid rgba(255,255,255,.16); opacity: 0; transition: opacity .3s steps(2); }
+.ban-fiche > div { display: grid; grid-template-columns: 12.5ch 1fr; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1.5px solid rgba(255,255,255,.16); opacity: 0; transition: opacity .3s steps(2); }
 .ban-texte.vu .ban-fiche > div { opacity: 1; transition-delay: calc(.35s + var(--i) * .22s); }
 .ban-fiche dt { font: 500 11px var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; color: #ff4b5c; }
 .ban-fiche dd { margin: 0; font: 400 20px/1.1 "VT323", "FJHC Unifont", var(--ecritures), monospace; text-transform: uppercase; color: #f4f5f9; }

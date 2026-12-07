@@ -48,6 +48,7 @@ import "./parametres-tactique.css";
 import { Protection } from "@/components/Protection";
 import { FiltreVhs } from "@/components/FiltreVhs";
 import { SansRebond } from "@/components/SansRebond";
+import { Bannissement } from "@/components/Bannissement";
 
 /*
  * Famille Noto : dessinée pour couvrir toutes les écritures du monde.
@@ -203,6 +204,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <Protection />
         <FiltreVhs />
         <SansRebond />
+        <Bannissement />
         <Script id="theme-init" strategy="beforeInteractive">
           {themeInitScript}
         </Script>

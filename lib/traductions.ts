@@ -607,6 +607,10 @@ const LIGNES: [string, string, string, string][] = [
   ["téléphone android", "Android-Telefon", "Android-telefon", "Pellgomz Android"],
   ["tant que vous aurez un android", "Solange Sie ein Android haben", "Så länge du har en Android", "E-keit ma vo ganeoc'h un Android"],
   ["revenir avec un iphone ou un ordinateur", "Mit einem iPhone oder Computer wiederkommen", "Kom tillbaka med en iPhone eller en dator", "Distreiñ gant un iPhone pe un urzhiataer"],
+  ["n° de dossier", "Aktenzeichen", "Ärendenummer", "Niv. an teuliad"],
+  ["tentatives", "Versuche", "Försök", "Klaskoù"],
+  ["récidive", "Rückfall", "Återfall", "Adkouezh"],
+  ["retour déguisé", "Getarnte Rückkehr", "Förklädd återkomst", "Distro dindan diguz"],
 ];
 
 

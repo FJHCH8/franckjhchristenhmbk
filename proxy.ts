@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { enMaintenance } from "@/lib/maintenance";
+import { COOKIE_BAN, FORMAT_NUMERO, nouveauNumero } from "@/lib/bannis";
 
 /** Les pages fermées pendant la maintenance (elles renvoient vers l'accueil, où est Teodor). */
 const FERMEES = ["/projets", "/qui-suis-je", "/etoiles", "/bienvenue", "/edition", "/outils"];
@@ -15,15 +16,21 @@ function android(request: NextRequest) {
 }
 
 /**
- * 1. Les visiteurs sur Android sont bannis : quelle que soit l'adresse, ils voient la page « Dommage. ».
+ * 1. Les visiteurs sur Android sont bannis : quelle que soit l'adresse, ils voient la page de ban. Ils reçoivent un
+ *    numéro de dossier (cookie) qui les garde bannis même s'ils reviennent déguisés (voir lib/bannis.ts).
  * 2. Pendant la maintenance, les pages du site renvoient vers l'accueil (Teodor).
  * Les adresses qui n'existent pas gardent leur page d'erreur.
  */
 export function proxy(request: NextRequest) {
   const chemin = request.nextUrl.pathname;
-  if (android(request)) {
-    if (chemin === "/banni") return NextResponse.next();
-    return NextResponse.rewrite(new URL("/banni", request.url));
+  // un banni le reste : même s'il revient déguisé (mode ordinateur, autre navigateur), son numéro de dossier le suit
+  const dossier = request.cookies.get(COOKIE_BAN)?.value ?? "";
+  const deja = FORMAT_NUMERO.test(dossier);
+  if (android(request) || deja) {
+    const res = chemin === "/banni" ? NextResponse.next() : NextResponse.rewrite(new URL("/banni", request.url));
+    // le cookie est lu par la page (numéro affiché sur la fiche), il n'est donc pas httpOnly ; 400 jours (le plus long permis)
+    res.cookies.set(COOKIE_BAN, deja ? dossier : nouveauNumero(), { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax", secure: request.nextUrl.protocol === "https:" });
+    return res;
   }
   if (chemin === "/banni" || chemin.startsWith("/banni/")) return NextResponse.redirect(new URL("/", request.url), 307);
   if (enMaintenance() && FERMEES.some((f) => chemin === f || chemin.startsWith(`${f}/`))) return NextResponse.redirect(new URL("/", request.url), 307);
