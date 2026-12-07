@@ -508,34 +508,18 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-haut .pu-son.on { color: #8dffc0; border-color: #8dffc0; box-shadow: 0 0 12px rgba(141, 255, 192, .25); }
 .c34 .pu-haut .pu-son:focus-visible { outline: 2px solid #8dffc0; outline-offset: 2px; }
 
-/* ---------------- l'enseigne lumineuse : une matrice de LED qui fait défiler l'article du centre ---------------- */
-.c34 .pu-enseigne { position: absolute; z-index: 3; left: 50%; bottom: 104px; width: min(560px, calc(100% - 48px)); transform: translateX(-50%); height: 34px; overflow: hidden; pointer-events: none;
-  background: #050608; border: 2px solid #1c2130; box-shadow: inset 0 0 0 1px #000, 0 0 18px rgba(0, 0, 0, .8); animation: pu-allume-ville 1s steps(1) 1.6s both;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-/* la grille des LED éteintes, par-dessus le texte : chaque lettre devient une suite de points */
-.c34 .pu-enseigne::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, transparent 1.25px, rgba(5, 6, 8, .9) 1.45px) 0 0 / 3px 3px; pointer-events: none; }
-.c34 .pu-enseigne-defile { position: absolute; top: 0; left: 0; display: flex; width: max-content; white-space: pre; animation: pu-enseigne 22s linear infinite; }
-.c34 .pu-enseigne-defile span { font: 400 30px/34px var(--ti); color: color-mix(in srgb, var(--c, #ffd23f) 70%, #fff); text-shadow: 0 0 4px var(--c, #ffd23f), 0 0 12px var(--c, #ffd23f); text-transform: uppercase; letter-spacing: .06em; }
-@keyframes pu-enseigne { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .c34 .pu-enseigne-defile { animation: none; } }
-
-/* ---------------- Noël : guirlandes sur les toits, neige, banderole ---------------- */
+/* ---------------- Noël : guirlandes sur les toits, banderole ---------------- */
 .c34 .pu-ville-noel { filter: drop-shadow(0 0 3px currentColor); }
 .c34 .pu-ville-noel.g1 { color: #ff3b3b; animation: pu-tourne 300s linear infinite, pu-guirlande 1.5s steps(1) infinite; }
 .c34 .pu-ville-noel.g2 { color: #4be3a1; animation: pu-tourne 300s linear infinite, pu-guirlande 1.5s steps(1) -.5s infinite; }
 .c34 .pu-ville-noel.g3 { color: #ffd23f; animation: pu-tourne 300s linear infinite, pu-guirlande 1.5s steps(1) -1s infinite; }
 @keyframes pu-guirlande { 0%, 33% { opacity: 1; } 34%, 100% { opacity: .2; } }
-/* la neige : des flocons carrés (pixel), trois couches qui tombent en continu */
-.c34 .pu-neige { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
-.c34 .pu-neige i { position: absolute; left: 0; right: 0; top: -240px; height: calc(100% + 240px); image-rendering: pixelated; will-change: transform; }
-.c34 .pu-neige i:nth-child(1) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120' shape-rendering='crispEdges' fill='%23f4f5f9'%3E%3Crect x='12' y='8' width='2' height='2'/%3E%3Crect x='70' y='40' width='2' height='2'/%3E%3Crect x='130' y='18' width='2' height='2'/%3E%3Crect x='40' y='86' width='2' height='2'/%3E%3Crect x='104' y='100' width='2' height='2'/%3E%3C/svg%3E") 0 0 / 160px 120px; opacity: .45; animation: pu-neige-1 14s linear infinite; }
-.c34 .pu-neige i:nth-child(2) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='160' shape-rendering='crispEdges' fill='%23f4f5f9'%3E%3Crect x='30' y='20' width='3' height='3'/%3E%3Crect x='150' y='60' width='3' height='3'/%3E%3Crect x='90' y='130' width='3' height='3'/%3E%3C/svg%3E") 0 0 / 200px 160px; opacity: .65; animation: pu-neige-2 9s linear infinite; }
-.c34 .pu-neige i:nth-child(3) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' shape-rendering='crispEdges' fill='%23f4f5f9'%3E%3Crect x='60' y='30' width='4' height='4'/%3E%3Crect x='190' y='150' width='4' height='4'/%3E%3C/svg%3E") 0 0 / 240px 240px; opacity: .85; animation: pu-neige-3 6s linear infinite; }
-@keyframes pu-neige-1 { from { transform: translate(0, 0); } to { transform: translate(-40px, 120px); } }
-@keyframes pu-neige-2 { from { transform: translate(0, 0); } to { transform: translate(30px, 160px); } }
-@keyframes pu-neige-3 { from { transform: translate(0, 0); } to { transform: translate(-20px, 240px); } }
 /* la banderole tirée par un avion rouge */
 .c34 .pu-banniere { top: 9cqh; display: flex; align-items: center; animation: pu-vol-d 34s linear 2s infinite; }
 .c34 .pu-banniere span { padding: 2px 8px; background: #f4f5f9; color: #e2463b; font: 400 18px/1 var(--ti); letter-spacing: .06em; border: 2px solid #e2463b; white-space: nowrap; }
 .c34 .pu-corde { width: 26px; height: 1px; background: rgba(244, 245, 249, .5); }
-@media (prefers-reduced-motion: reduce) { .c34 .pu-neige { display: none; } .c34 .pu-ville-noel { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .c34 .pu-ville-noel { animation: none !important; } }
+
+/* le panier se remplit : la rangée du dernier article tombe dans la corbeille, en trois pas, sans rebond */
+.c34 .pu-tombe { animation: pu-tombe .42s steps(3, jump-none) both; }
+@keyframes pu-tombe { 0% { transform: translateY(-7px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }

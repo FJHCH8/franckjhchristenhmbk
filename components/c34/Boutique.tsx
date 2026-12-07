@@ -488,9 +488,32 @@ export function Pulpy({ className }: { className?: string }) {
 }
 
 const PANIER = ["....####....", "...#....#...", "..#......#..", "############", "#.##.##.##.#", "#.##.##.##.#", ".#.##.##.##.", ".#.##.##.##.", "..########.."];
-function Panier({ className }: { className?: string }) {
+/** Les trous de la corbeille (rangées 4 à 7), du fond vers le haut : chaque article ajouté remplit une rangée de sa couleur. */
+const TROUS = [7, 6, 5, 4].map((y) => {
+  const l = PANIER[y]!;
+  const xs: number[] = [];
+  for (let x = l.indexOf("#") + 1; x < l.lastIndexOf("#"); x++) if (l[x] === ".") xs.push(x);
+  return { y, xs };
+});
+function Panier({ className, couleurs = [] }: { className?: string; couleurs?: string[] }) {
+  const rangs = TROUS.slice(0, Math.min(couleurs.length, TROUS.length));
+  const dernier = couleurs.length - 1;
   return (
     <svg className={className} viewBox="0 -1.5 12 12" shapeRendering="crispEdges" aria-hidden="true">
+      {rangs.map((r, k) => {
+        // la rangée du dernier article ajouté tombe dans la corbeille ; les autres sont déjà posées
+        const neuf = k === rangs.length - 1 && dernier < TROUS.length;
+        return (
+          <path
+            key={neuf ? `n${dernier}` : k}
+            className={neuf ? "pu-tombe" : undefined}
+            d={r.xs.map((x) => `M${x} ${r.y}h1v1h-1z`).join("")}
+            fill={couleurs[k]}
+          />
+        );
+      })}
+      {/* au-delà de 4 articles, la corbeille déborde : un petit tas au-dessus */}
+      {couleurs.length > TROUS.length ? <path key={`t${dernier}`} className="pu-tombe" d="M4 2h1v1H4zM6 1h1v2H6zM8 2h1v1H8z" fill={couleurs[dernier]} /> : null}
       <path d={chemin(PANIER)} fill="currentColor" />
     </svg>
   );
@@ -575,20 +598,6 @@ function bip(freq: number) {
     o.start(t0);
     o.stop(t0 + 0.08);
   } catch {}
-}
-
-/** L'enseigne lumineuse : un bandeau de LED qui fait défiler l'article du centre (et la promo de Noël). */
-function Enseigne({ a, noel }: { a: Article; noel: boolean }) {
-  const t = useTraduire();
-  const texte = [`${t(a.nom)} · ${t(a.prix)}`, noel ? t("Noël : −10 % dès 100 € d’achat, devis compris") : t("Commande sans compte · réponse rapide")].join("   ★   ");
-  return (
-    <div className="pu-enseigne" aria-live="polite" style={{ "--c": a.c } as CSSProperties}>
-      <div key={a.id} className="pu-enseigne-defile">
-        <span>{texte}   ★   </span>
-        <span aria-hidden="true">{texte}   ★   </span>
-      </div>
-    </div>
-  );
 }
 
 function Ville({ noel }: { noel: boolean }) {
@@ -734,6 +743,7 @@ export function Boutique() {
   }, [fiche, commande]);
 
   const nb = panier.length;
+  const couleurs = panier.map((l) => article(l.id).c);
   // le disque des articles (comme celui des paramètres) : on le fait tourner, l'article du centre s'ouvre
   const [survol, setSurvolBrut] = useState<number>(0);
   // Noël (décidé dans le navigateur : la page est d'abord rendue sur le serveur)
@@ -822,18 +832,18 @@ export function Boutique() {
           libelleTourner={t("glisse pour tourner")}
           ouvert={false}
         />
-        <Enseigne a={ARTICLES[survol] ?? ARTICLES[0]!} noel={noel} />
       </div>
 
       <Dessus>
         <button type="button" className={`pu-flottant${nb ? " plein" : ""}`} aria-label={`${t("Panier")} (${nb})`} onClick={() => setCommande(true)}>
-          <Panier />
+          <Panier couleurs={couleurs} />
           {nb ? <i key={nb}>{nb}</i> : null}
         </button>
         {fiche ? (
           <Fiche
             a={article(fiche)}
             nb={nb}
+            couleurs={couleurs}
             fermer={() => ouvrirFiche(null)}
             voirPanier={() => setCommande(true)}
             ajouter={(l) => setPanier((p) => [...p, l])}
@@ -863,7 +873,7 @@ function Conditions({ className = "pu-lois" }: { className?: string }) {
   );
 }
 
-function Barre({ fermer, nb, voirPanier }: { fermer: () => void; nb: number; voirPanier?: () => void }) {
+function Barre({ fermer, nb, voirPanier, couleurs }: { fermer: () => void; nb: number; voirPanier?: () => void; couleurs?: string[] }) {
   const t = useTraduire();
   return (
     <div className="pu-barre">
@@ -872,7 +882,7 @@ function Barre({ fermer, nb, voirPanier }: { fermer: () => void; nb: number; voi
       </button>
       {voirPanier ? (
         <button type="button" className="pu-carre pu-mini-panier" onClick={voirPanier} aria-label={`${t("Panier")} (${nb})`}>
-          <Panier />
+          <Panier couleurs={couleurs} />
           {nb ? <i key={nb}>{nb}</i> : null}
         </button>
       ) : null}
@@ -880,7 +890,7 @@ function Barre({ fermer, nb, voirPanier }: { fermer: () => void; nb: number; voi
   );
 }
 
-function Fiche({ a, nb, fermer, voirPanier, ajouter, commander }: { a: Article; nb: number; fermer: () => void; voirPanier: () => void; ajouter: (l: Ligne) => void; commander: (l: Ligne) => void }) {
+function Fiche({ a, nb, couleurs, fermer, voirPanier, ajouter, commander }: { a: Article; nb: number; couleurs: string[]; fermer: () => void; voirPanier: () => void; ajouter: (l: Ligne) => void; commander: (l: Ligne) => void }) {
   const t = useTraduire();
   const [min, setMin] = useState(10);
   const [fid, setFid] = useState(a.formules?.[0]?.id ?? "");
@@ -908,7 +918,7 @@ function Fiche({ a, nb, fermer, voirPanier, ajouter, commander }: { a: Article; 
   }, [ajoute]);
   return (
     <div className="pu-panneau pu-fiche" role="dialog" aria-modal="true" aria-label={t(a.nom)} style={{ "--c": a.c, "--c2": a.c2 } as CSSProperties}>
-      <Barre fermer={fermer} nb={nb} voirPanier={voirPanier} />
+      <Barre fermer={fermer} nb={nb} voirPanier={voirPanier} couleurs={couleurs} />
       <div className="pu-image" data-fond={FOND}>
         <i className="pu-aurore" aria-hidden="true" />
         <i className="pu-etoiles" aria-hidden="true" />

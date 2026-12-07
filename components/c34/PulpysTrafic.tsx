@@ -178,17 +178,6 @@ function Ciel({ noel }: { noel: boolean }) {
   );
 }
 
-/** La neige de Noël : trois couches de flocons carrés qui tombent à des vitesses différentes. */
-function Neige() {
-  return (
-    <div className="pu-neige" aria-hidden="true">
-      <i />
-      <i />
-      <i />
-    </div>
-  );
-}
-
 /** Tout le trafic : ce qui roule sur la planète (tourne avec elle) et ce qui vole dans le ciel. */
 export function Trafic({ noel = false }: { noel?: boolean }) {
   return (
@@ -196,7 +185,6 @@ export function Trafic({ noel = false }: { noel?: boolean }) {
       <Route />
       <Train />
       <Ciel noel={noel} />
-      {noel ? <Neige /> : null}
     </>
   );
 }
