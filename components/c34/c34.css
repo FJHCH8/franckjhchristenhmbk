@@ -1511,11 +1511,6 @@ html.c34-actif a:focus-visible { outline: 1.5px solid var(--lien-clair); outline
 /* ============ La barre de défilement ============ */
 html.c34-actif, html.c34-actif body { scrollbar-width: none; }
 html.c34-actif::-webkit-scrollbar, html.c34-actif body::-webkit-scrollbar { display: none; }
-/* les zones qui défilent dedans (dossier, menu, recherche, paramètres) : un trait fin, un curseur carré */
-html.c34-actif :is(.c-dos, .c-menu, .c-rech-fond, .c-rech-res, .c-pt-dedans, .c-transcription) { scrollbar-width: thin; scrollbar-color: #f4f5f9 transparent; }
-html.c34-actif :is(.c-dos, .c-menu, .c-rech-fond, .c-rech-res, .c-pt-dedans, .c-transcription)::-webkit-scrollbar { width: 4px; }
-html.c34-actif :is(.c-dos, .c-menu, .c-rech-fond, .c-rech-res, .c-pt-dedans, .c-transcription)::-webkit-scrollbar-thumb { background: #f4f5f9; border-radius: 0; }
-html.c34-actif :is(.c-dos, .c-menu, .c-rech-fond, .c-rech-res, .c-pt-dedans, .c-transcription)::-webkit-scrollbar-track { background: transparent; }
 
 .c-defile { position: fixed; z-index: 44; right: 0; top: calc(var(--haut, 64px) + 10px); bottom: calc(env(safe-area-inset-bottom) + 14px); width: 22px; touch-action: none; cursor: grab;
   opacity: 0; transition: opacity .45s var(--doux, ease); }
