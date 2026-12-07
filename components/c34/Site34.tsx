@@ -206,7 +206,13 @@ function Tape({ texte }: { texte: string }) {
 
 
 /** Les mots qui tournent après « Je suis » (le dernier reste un peu plus longtemps). */
-const JE_SUIS = ["TTHPI", "TDAH", "Autoromantique", "De droite", "Polymathe", "Et tellement plus…"];
+const JE_SUIS = ["TTHPI", "TDAH", "Autoromantique", "De droite", "Polymathe", "◇symbole", "Et tellement plus…"];
+
+/**
+ * Le symbole de Franck (d'après son croquis, redressé) : un cadre et sa colonne, la crête de trois pointes,
+ * la diagonale à 45° et la flèche qui s'y pose. Pentes égales, angles droits, tout sur une grille de 20.
+ */
+const SYMBOLE = "M0 240V0H300V560H200V60H80V560H0V320M0 240H300M420 240H560M300 240L420 0V560M300 240L420 480M300 240L560 0V560M560 560H740L420 240M560 240L680 0V500M640 460L680 500L720 460";
 
 /**
  * « Je suis » et un mot qui tourne : le mot monte et laisse sa place au suivant. Tous les mots sont empilés
@@ -216,7 +222,7 @@ function JeSuis() {
   const t = useTraduire();
   const [n, setN] = useState(0);
   useEffect(() => {
-    const id = window.setTimeout(() => setN((k) => (k + 1) % JE_SUIS.length), n === JE_SUIS.length - 1 ? 3400 : 2000);
+    const id = window.setTimeout(() => setN((k) => (k + 1) % JE_SUIS.length), n === JE_SUIS.length - 1 ? 3400 : JE_SUIS[n] === "◇symbole" ? 2800 : 2000);
     return () => window.clearTimeout(id);
   }, [n]);
   const avant = (n + JE_SUIS.length - 1) % JE_SUIS.length;
@@ -226,7 +232,13 @@ function JeSuis() {
       <span className="c-js-roue" aria-live="off">
         {JE_SUIS.map((m, k) => (
           <span key={m} className={k === n ? "ici" : k === avant ? "parti" : ""} aria-hidden={k !== n}>
-            {t(m)}
+            {m === "◇symbole" ? (
+              <svg className="c-js-sym" viewBox="-20 -20 780 600" role="img" aria-label="Franck">
+                <path d={SYMBOLE} pathLength={1} fill="none" stroke="currentColor" strokeWidth={36} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : (
+              t(m)
+            )}
           </span>
         ))}
       </span>
