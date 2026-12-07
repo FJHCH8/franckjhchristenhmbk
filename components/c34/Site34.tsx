@@ -1948,25 +1948,23 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
     lenis?.stop();
     const avant = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
-    // ouverture : la tuile grandit d'un seul geste jusqu'au plein écran (départ vif, arrivée douce),
-    // le fond du dossier apparaît sous elle, puis elle s'efface en fondu ; le contenu se construit à ce moment-là
-    const c = calme() ? null : copie();
+    // ouverture : l'image de la tuile glisse hors de son cadre (Événements vers le bas, Citations vers la gauche,
+    // Projets vers la droite) et laisse du noir ; le dossier apparaît alors sur ce noir et joue son entrée
+    const s = calme() ? null : document.querySelector<HTMLElement>(`.c-pt[data-r="${r}"]`);
+    const sens = r === "evenements" ? "bas" : r === "citations" ? "gauche" : "droite";
     let attente = 0;
-    if (c) {
-      c.s.style.visibility = "hidden";
-      c.tuile.animate([c.ici, c.plein], { duration: 520, easing: "cubic-bezier(.32, .72, 0, 1)", fill: "forwards" });
-      el.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 300, easing: "ease-out", fill: "backwards" });
-      const f = c.tuile.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 500, easing: "ease-out", fill: "forwards" });
-      f.onfinish = () => {
-        c.retirer();
-        c.s.style.visibility = "";
-      };
-      attente = window.setTimeout(() => setPret(true), 420);
+    let retour = 0;
+    if (s) {
+      s.classList.add(`glisse-${sens}`);
+      el.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 380, easing: "ease-out", fill: "backwards" });
+      attente = window.setTimeout(() => setPret(true), 520);
+      // la tuile reprend sa place sous le dossier (prête pour la fermeture)
+      retour = window.setTimeout(() => s.classList.remove(`glisse-${sens}`), 760);
     } else setPret(true);
     return () => {
       window.clearTimeout(attente);
-      c?.retirer();
-      if (c) c.s.style.visibility = "";
+      window.clearTimeout(retour);
+      s?.classList.remove(`glisse-${sens}`);
       document.documentElement.style.overflow = avant;
       lenis?.start();
     };

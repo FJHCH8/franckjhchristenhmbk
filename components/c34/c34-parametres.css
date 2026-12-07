@@ -387,3 +387,10 @@ html .ptac .p2-sys-logo .logo-profil path.contour { fill-opacity: 0; stroke-dash
 html .ptac .p2-sys-logo .logo-profil path.encre { stroke-dasharray: none; stroke-dashoffset: 0; fill-opacity: 0; animation: profil-encre .4s ease-out calc(var(--debut) + var(--duree)) forwards !important; }
 html .ptac-logo .logo-profil path.encre { fill-opacity: 1 !important; }
 @media (prefers-reduced-motion: reduce) { html .ptac .p2-sys-logo .logo-profil path.contour, html .ptac .p2-sys-logo .logo-profil path.encre { animation: none !important; stroke-dashoffset: 0; fill-opacity: 1; } }
+/* historique : chaque version porte le logo et le nom de son système (Odyssée : le cheval ; Gouloù-deiz : le profil) */
+html.c34-actif .ptac .pd-panneau .p2-ver .p2-ver-logo { flex: none; display: grid; place-items: center; width: 30px; height: 34px; color: #fff; }
+html.c34-actif .ptac .pd-panneau .p2-ver:not(.act) .p2-ver-logo { color: rgba(255,255,255,.6); }
+html.c34-actif .ptac .pd-panneau .p2-ver .p2-ver-logo svg { width: auto; height: 100%; max-width: 30px; overflow: visible; }
+html .ptac .p2-ver .logo-profil path { animation: none !important; stroke-dashoffset: 0 !important; stroke-dasharray: none !important; fill-opacity: 1 !important; }
+html .ptac .p2-ver .logo-profil g { stroke-width: 3 !important; }
+html.c34-actif .ptac .pd-panneau .p2-ver { gap: 10px; }

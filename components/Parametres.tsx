@@ -15,6 +15,7 @@ import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale"
 import { Icone, cheminsPixel, type NomIcone, type NomPh } from "@/components/Icone";
 import { ParametresDisque } from "@/components/c34/ParametresDisque";
 import { DEBUTS_PROFIL, DUREE_PROFIL, LogoOdyssee, TRAITS_PROFIL } from "@/components/LogoOdyssee";
+import { LogoCheval } from "@/components/LogoCheval";
 import { LogoFjhc } from "@/components/LogoFjhc";
 import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
@@ -59,10 +60,10 @@ const LANGUES_DISQUE: { id: LocaleName; nom: string }[] = [
 const SYSTEME = {
   nom: "Gouloù-deiz",
   versions: [
-    { numero: "0.3.1226", nom: "Gouloù-deiz", date: "6 décembre 2026" },
-    { numero: "0.2", date: "24 novembre 2026" },
-    { numero: "0.1", date: "23 novembre 2026" },
-    { numero: "0.0", date: "9 novembre 2026" },
+    { numero: "0.3.1226", nom: "Gouloù-deiz", logo: "profil", date: "6 décembre 2026" },
+    { numero: "0.2", nom: "Odyssée", logo: "cheval", date: "24 novembre 2026" },
+    { numero: "0.1", nom: "Odyssée", logo: "cheval", date: "23 novembre 2026" },
+    { numero: "0.0", nom: "Odyssée", logo: "cheval", date: "9 novembre 2026" },
   ],
 };
 const TRAITS_CHEVAL = TRAITS_PROFIL;
@@ -465,6 +466,8 @@ function PanneauSysteme() {
       {SYSTEME.versions.map((v, k) => (
         <Tq key={v.numero} i={k + 2}>
           <div className={`p2-ver${k === 0 ? " act" : ""}`}>
+            {/* le logo et le nom du système de cette version */}
+            <i className="p2-ver-logo" aria-hidden="true">{v.logo === "cheval" ? <LogoCheval /> : <LogoOdyssee />}</i>
             <b>{v.numero}</b>
             <span>{"nom" in v ? `${v.nom} · ` : ""}{v.date}</span>
             <em>{k === 0 ? <T>actuelle</T> : null}</em>
