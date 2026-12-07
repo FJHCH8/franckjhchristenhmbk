@@ -21,14 +21,15 @@ export const COOKIE_CAUSE = "fjhc-ban-cause";
  *  — android : le téléphone est un Android (proxy.ts) ;
  *  — ip      : l'adresse IP est dans la liste BAN_IPS (variable d'environnement sur Vercel, séparée par des virgules) ;
  *  — suspect : trop d'actions interdites coup sur coup (clic droit, copie, enregistrer, code source, outils de développement…) ;
- *  — clics   : trop de double-clics (ou double-tapes) coup sur coup.
+ *  — clics   : trop de double-clics (ou double-tapes) coup sur coup ;
+ *  — regles  : « connerie humaine » : le visiteur a refusé les lois du site (message de Teodor à l'entrée).
  * Les deux dernières sont repérées dans le navigateur (components/Bannissement.tsx) et posées par /api/bannis/signaler.
  */
-export const CAUSES = { android: null, ip: null, suspect: 24 * 3600 * 1000, clics: 3600 * 1000 } as const;
+export const CAUSES = { android: null, ip: null, suspect: 24 * 3600 * 1000, clics: 3600 * 1000, regles: 3600 * 1000 } as const;
 export type Cause = keyof typeof CAUSES;
 export const estCause = (c: unknown): c is Cause => typeof c === "string" && c in CAUSES;
 /** Les causes que le navigateur peut signaler lui-même. */
-export const CAUSES_SIGNALEES: Cause[] = ["suspect", "clics"];
+export const CAUSES_SIGNALEES: Cause[] = ["suspect", "clics", "regles"];
 export const COOKIE_TENTATIVES = "fjhc-ban-n";
 export const CLE_BAN = "fjhc-ban";
 

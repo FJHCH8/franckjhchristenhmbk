@@ -1,0 +1,55 @@
+/* Les lois du site : le message de Teodor à l'entrée (components/c34/LoisSite.tsx).
+   Terminal carré, filet clair, ombre dure ; tout bouge par crans (steps), sans rebond. */
+.lois {
+  --lb: #f4f5f9; --lr: #ff3b3b;
+  position: fixed; z-index: 2147483000; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom));
+  width: min(440px, calc(100vw - 24px)); translate: -50% 0;
+  display: grid; grid-template-columns: 62px 1fr; gap: 12px; align-items: start;
+  padding: 12px 14px 14px 10px; border: 1.5px solid var(--lb); background: #050505; color: var(--lb);
+  box-shadow: 5px 5px 0 rgba(244, 245, 249, .22);
+  font: 400 12.5px/1.55 var(--c34-sous, ui-monospace, monospace);
+  animation: lois-vient .5s steps(6) both;
+}
+.lois-part { animation: lois-part .45s steps(6) both; }
+@keyframes lois-vient { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes lois-part { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(100% 0 0 0); } }
+
+.lois-teo { width: 62px; height: 62px; display: grid; place-items: center; overflow: visible; }
+.lois-teo .teodor { width: 56px; }
+.lois-teo .teodor-halo { display: none; }
+
+.lois-corps { min-width: 0; display: grid; gap: 6px; }
+.lois-tete { margin: 0; font: 400 15px/1 var(--c34-titre, "VT323", monospace); letter-spacing: .08em; color: #4be3a1; }
+.lois-tete::after { content: "_"; animation: lois-curseur 1s steps(1) infinite; }
+@keyframes lois-curseur { 50% { opacity: 0; } }
+.lois-msg { margin: 0; color: rgba(255, 255, 255, .88); animation: lois-ecrit .9s steps(12) .35s both; }
+@keyframes lois-ecrit { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+.lois .lois-voir { justify-self: start; padding: 2px 0; border: 0; background: none; color: #8db4ff; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* le tiroir : le message s'étire, cran par cran */
+.lois-tiroir { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .42s steps(7); }
+.lois-tiroir > div { min-height: 0; overflow: hidden; }
+.lois-ouvert .lois-tiroir { grid-template-rows: 1fr; }
+.lois-liste { margin: 4px 0 2px; padding: 0; list-style: none; max-height: min(56svh, 440px); overflow-y: auto; border-top: 1.5px solid rgba(255, 255, 255, .18); }
+.lois-liste li { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1.5px solid rgba(255, 255, 255, .18); }
+.lois-liste b { font: 400 16px/1.1 var(--c34-titre, "VT323", monospace); letter-spacing: .06em; text-transform: uppercase; color: #ffd23f; }
+.lois-liste span { color: rgba(255, 255, 255, .78); }
+.lois-ouvert .lois-liste li { animation: lois-ligne .3s steps(1) calc(.4s + var(--i) * .12s) both; }
+@keyframes lois-ligne { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+.lois-bts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+.lois .lois-bt { flex: none; width: auto; min-width: 0; min-height: 40px; padding: 0 16px; white-space: nowrap; border: 1.5px solid var(--lb); background: none; color: var(--lb); font: 500 11px var(--c34-sous, ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.lois .lois-bt.plein { background: var(--lb); color: #000; }
+.lois-ouvert .lois-bts { animation: lois-ligne .3s steps(1) calc(.4s + 5 * .12s) both; }
+
+/* le refus : alerte rouge, à la façon d'un écran EAS, puis la page de ban */
+.lois-refus { border-color: var(--lr); box-shadow: 5px 5px 0 rgba(255, 59, 59, .35); animation: lois-alerte .6s steps(1) both; }
+.lois-refus .lois-tete { color: var(--lr); }
+.lois-refus .lois-msg { color: #fff; animation: lois-ecrit .6s steps(10) both; }
+@keyframes lois-alerte { 0%, 16% { filter: invert(1); } 17%, 33% { filter: none; } 34%, 50% { filter: invert(1); } 51%, 100% { filter: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lois, .lois-part, .lois-msg, .lois-tete::after, .lois-ouvert .lois-liste li, .lois-ouvert .lois-bts, .lois-refus { animation: none; }
+  .lois-tiroir { transition: none; }
+}

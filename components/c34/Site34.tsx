@@ -14,6 +14,7 @@ import { LocaleProvider, estEtrangere, useLocale, useTraduire } from "@/componen
 import { LIGNE, RONDS } from "@/components/Logo";
 import { LogoFjhc, MONOGRAMME } from "@/components/LogoFjhc";
 import "@/components/teodor/teodor.css";
+import { LoisSite } from "./LoisSite";
 import { Parametres } from "@/components/Parametres";
 import { useSeul, useLecteursNatifs } from "@/lib/seul";
 import { PAGES_PLUS, type Resultat, type RubriquePlus, type VuePlus } from "@/components/nouveau/Plus";
@@ -611,6 +612,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
           <span translate="no">Gouloù-deiz 0.3.1226</span>
         </footer>
       </main>
+      <LoisSite />
       </RadioRacine>
     </div>
   );

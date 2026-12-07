@@ -2,7 +2,7 @@
 
 /**
  * La page Boutique : Pulpys Shop. Pulpy, le poulpe rouge qui tient son panier, présente les services de Franck.
- *  - la boutique : le bouton « i » (les conditions), la recherche, la grille de cartes (larges et étroites en alternance),
+ *  - la boutique : le logo de Franck, la recherche, la grille de cartes (larges et étroites en alternance),
  *    chacune avec son icône 8 bits en couleur et animée, et le panier flottant ;
  *  - la fiche d'un article : grande image, description, durée (audio, vidéo), Partager, Ajouter au panier, Commander ;
  *  - la commande : un ticket de caisse rétro qui sort de l'imprimante de Pulpy. Le visiteur y choisit le paiement
@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icone } from "@/components/Icone";
+import { Logo } from "@/components/Logo";
 import { useTraduire } from "@/components/Locale";
 import "./boutique.css";
 
@@ -458,7 +459,6 @@ const prixLigne = (l: Ligne) => {
 export function Boutique() {
   const t = useTraduire();
   const [q, setQ] = useState("");
-  const [infos, setInfos] = useState(false);
   const [fiche, setFiche] = useState<string | null>(null);
   const [commande, setCommande] = useState(false);
   const [panier, setPanierBrut] = useState<Ligne[]>([]);
@@ -526,9 +526,9 @@ export function Boutique() {
         </h1>
       </div>
       <div className="pu-rech">
-        <button type="button" className={`pu-carre${infos ? " on" : ""}`} aria-expanded={infos} aria-label={t("Conditions")} onClick={() => setInfos((v) => !v)}>
-          i
-        </button>
+        <span className="pu-carre pu-logo">
+          <Logo anime titre="Franck J.H. Christen" />
+        </span>
         <label className="pu-champ">
           <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
             <path d={LOUPE} fill="currentColor" />
@@ -536,7 +536,6 @@ export function Boutique() {
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Rechercher…")} aria-label={t("Rechercher")} />
         </label>
       </div>
-      {infos ? <Conditions /> : null}
       <div className="pu-grille">
         {liste.map((a, i) => (
           <button key={a.id} type="button" className={`pu-carte${[1, 0, 0, 1][i % 4] ? " l" : ""}`} style={{ "--i": i, "--c": a.c } as CSSProperties} onClick={() => ouvrirFiche(a.id)}>
@@ -674,8 +673,6 @@ function Fiche({ a, nb, fermer, voirPanier, ajouter, commander }: { a: Article; 
           <dd>{t("Sous 12 h, par e-mail")}</dd>
         </div>
       </dl>
-      <p className="pu-lab">{t("Conditions")}</p>
-      <Conditions />
       <div className="pu-actions">
         <button type="button" className="pu-bt pu-bt-carre" onClick={partager} aria-label={t("Partager")} title={t("Partager")}>
           {partage ? (
@@ -946,6 +943,8 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
             {t("Votre demande")}
             <textarea value={demande} onChange={(e) => setDemande(e.target.value)} rows={5} placeholder={t("Ce que vous voulez, le ton, la date…")} />
           </label>
+          <p className="pu-lab">{t("Conditions")}</p>
+          <Conditions />
           <label className="pu-coche">
             <input type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} />
             <span>{t("J’ai lu et j’accepte les conditions. Je demande que le travail commence dès réception de mon paiement et je renonce à mon droit de rétractation.")}</span>
@@ -955,7 +954,6 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
             <EmailDefile revele={accord} />
             <p>{t("Votre application e-mail s’ouvre avec la commande déjà écrite. Réponse sous 12 h avec les coordonnées du virement. Pas de réponse ? Renvoyez votre e-mail.")}</p>
           </div>
-          <Conditions />
         </div>
       )}
       {etape === "pret" ? (

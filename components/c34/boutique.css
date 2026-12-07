@@ -391,3 +391,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
   animation: pu-flotte 3.2s steps(1) infinite; }
 .c34 .pu-image[data-fond="planete"] .pu-aurore::after { content: ""; position: absolute; right: -1%; top: 10%; width: 52%; aspect-ratio: 52 / 34; transform: rotate(-14deg); animation: pu-flotte 3.2s steps(1) infinite;
   background: radial-gradient(ellipse 50% 16% at 50% 50%, transparent 78%, color-mix(in srgb, var(--c2) 80%, #fff) 80% 96%, transparent 98%); }
+
+/* le logo de Franck à côté de la recherche (à la place du « i » : les conditions ne sont plus que dans le panier) */
+.c34 .pu-logo { pointer-events: none; }
+.c34 .pu-logo .logo { width: 34px; height: 34px; color: var(--b); }

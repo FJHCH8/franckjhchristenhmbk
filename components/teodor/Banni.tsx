@@ -34,8 +34,8 @@ const FORMAT = /^FJ-([A-HJ-NP-Z]{4})-([1-9][0-9]{0,2})$/;
 const essai = () => document.cookie.split("; ").some((x) => x.startsWith("fjhc-ban-essai="));
 const cookie = (nom: string) => document.cookie.split("; ").find((x) => x.startsWith(`${nom}=`))?.slice(nom.length + 1) ?? "";
 
-type Cause = "android" | "ip" | "suspect" | "clics";
-const CAUSES: Cause[] = ["android", "ip", "suspect", "clics"];
+type Cause = "android" | "ip" | "suspect" | "clics" | "regles";
+const CAUSES: Cause[] = ["android", "ip", "suspect", "clics", "regles"];
 
 /** La cause du ban (posée par proxy.ts ou /api/bannis/signaler) et, pour un ban à durée, sa fin. */
 function lireCause(): { cause: Cause; fin: number } {
@@ -371,9 +371,10 @@ function Contenu() {
     ip: t("Adresse IP bannie"),
     suspect: t("Comportement suspect"),
     clics: t("Trop de double-clics"),
+    regles: t("Connerie humaine"),
   }[cause];
   const duree = cause === "android" ? t("Tant que vous aurez un Android") : cause === "ip" ? t("Définitive") : `${t("Jusqu’au")} ${fin ? date(fin, true) : "—"}`;
-  const recours = cause === "android" ? t("Revenir avec un iPhone ou un ordinateur") : cause === "ip" ? t("Aucun") : t("Attendre la fin du bannissement");
+  const recours = cause === "android" ? t("Revenir avec un iPhone ou un ordinateur") : cause === "ip" ? t("Aucun") : cause === "regles" ? t("La prochaine fois, faudra respecter les règles.") : t("Attendre la fin du bannissement");
   const fiche: [string, ReactNode][] = [
     [t("N° de dossier"), <NumeroTavissiv key="n" numero={dossier.numero} />],
     [t("Cause"), texteCause],
