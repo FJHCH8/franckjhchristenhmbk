@@ -18,4 +18,5 @@
 @keyframes c-ou-charge { 0%, 40% { background: var(--b); } 41%, 100% { background: rgba(255,255,255,.14); } }
 @media (prefers-reduced-motion: reduce) { .c-outils-page * { animation: none !important; } }
 
-.c-ou-ecran { animation: c-ou-vient .6s var(--e) both; }
+.c-ou-ecran { border-radius: 14px / 11px; animation: c-ou-vient .6s var(--e) both; }
+.c-ou-panneau { width: min(190px, 52vw); animation: c-ou-vient .6s var(--e) .5s both; }

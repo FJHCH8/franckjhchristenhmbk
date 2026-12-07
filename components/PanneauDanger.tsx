@@ -2,6 +2,7 @@
  * Le panneau d'avertissement FJHC : triangle équilatéral (façon ISO 7010), fond rouge, bande et signe blancs.
  * Posé sur toutes les pages d'erreur (404, bug, page en construction), derrière un écran cathodique.
  */
+import "./ecran-crt.css";
 import "./panneau-danger.css";
 
 const ROUGE = "#c8102e";

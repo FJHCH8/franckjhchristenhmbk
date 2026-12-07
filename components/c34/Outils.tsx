@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * La page Outils. Pour l'instant : « Bientôt disponible », avec le panneau d'avertissement FJHC
- * dans un écran cathodique. La version de /test (base = "/test") est celle qu'on personnalisera
+ * La page Outils. Pour l'instant : la grue en 8 bits dans son écran cathodique, « Bientôt disponible »,
+ * et le panneau d'avertissement FJHC en dessous. La version de /test (base = "/test") est celle qu'on personnalisera
  * en premier ; elle montre la même chose tant qu'elle n'a pas son contenu.
  */
+import { EcranGrue } from "@/components/Grue";
 import { EcranDanger } from "@/components/PanneauDanger";
 import { useTraduire } from "@/components/Locale";
 import "./outils.css";
@@ -13,8 +14,8 @@ export function Outils({ base }: { base: string }) {
   const t = useTraduire();
   return (
     <section className={`c-page c-outils-page${base === "/test" ? " essai" : ""}`}>
-      {/* le panneau d'avertissement FJHC, derrière un écran cathodique */}
-      <EcranDanger className="c-ou-ecran" />
+      {/* la grue en 8 bits, dans son écran cathodique */}
+      <EcranGrue className="c-ou-ecran" />
       <div className="c-ou-texte">
         <p className="c-ou-sur">
           <b>05</b>
@@ -28,6 +29,8 @@ export function Outils({ base }: { base: string }) {
           ))}
         </p>
       </div>
+      {/* le panneau d'avertissement FJHC, sous « Bientôt disponible » */}
+      <EcranDanger className="c-ou-panneau" />
     </section>
   );
 }
