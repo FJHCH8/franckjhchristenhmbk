@@ -106,7 +106,8 @@ html, body { margin: 0; background: #000; color: #fff; }
 @keyframes ban-px { 0% { opacity: 0; } 1%, 59% { opacity: 1; fill: #fff; } 60%, 100% { opacity: 1; } }
 
 .ban-pharma {
-  position: absolute; z-index: 3; right: max(16px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
+  position: absolute; z-index: 3; right: max(16px, env(safe-area-inset-right)); top: max(16px, calc(env(safe-area-inset-top) + 10px));
+  /* en haut à droite : en bas, il gênait la signature */
   display: grid; place-items: center; width: 40px; height: 40px; padding: 0; margin: 0; border: 1.5px solid rgba(47, 210, 122, .35);
   border-radius: 0; background: rgba(47, 210, 122, .06); cursor: pointer; -webkit-tap-highlight-color: transparent;
   visibility: hidden; transition: visibility 0s 1.9s, border-color .2s steps(2), background-color .2s steps(2);

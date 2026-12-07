@@ -7,7 +7,11 @@
  *  2. Il repère les comportements à bannir et les signale au site (/api/bannis/signaler) :
  *     — « suspect » : SUSPECT_MAX actions interdites en moins d'une minute (clic droit, copie, glisser une image,
  *       enregistrer, imprimer, code source, outils de développement…) ;
- *     — « clics » : CLICS_MAX double-clics (ou double-tapes) en moins de 30 secondes.
+ *     — « clics » : CLICS_MAX double-clics (ou double-tapes) en moins de 30 secondes, hors des boutons et des liens
+ *       (taper vite sur un clavier, un disque ou un bouton n'est pas un abus) ;
+ *     — « copie » : COPIE_MAX tentatives de copier du texte (hors des champs du visiteur) en moins de 10 minutes ;
+ *     — « capture » : une capture d'écran repérée (touche Impr. écran, raccourcis de capture de Mac et de Windows).
+ *       Les captures faites avec les boutons d'un téléphone ne sont visibles par aucun site : elles ne peuvent pas être repérées.
  *  L'espace d'édition n'est pas surveillé.
  */
 import { useEffect } from "react";
@@ -18,8 +22,11 @@ const SUSPECT_MAX = 12;
 const SUSPECT_FENETRE = 60_000;
 const CLICS_MAX = 15;
 const CLICS_FENETRE = 30_000;
+const COPIE_MAX = 5;
+const COPIE_FENETRE = 10 * 60_000;
 
 type Garde = { n: string; c: string; f: number };
+type Signal = "suspect" | "clics" | "copie" | "capture";
 const unAn = 400 * 24 * 3600;
 
 function lire(): Garde | null {
@@ -59,7 +66,7 @@ export function Bannissement() {
     if (location.pathname.startsWith("/edition") || location.pathname.startsWith("/banni")) return;
     // 2. les comportements à bannir
     let parti = false;
-    const signaler = (cause: "suspect" | "clics") => {
+    const signaler = (cause: Signal) => {
       if (parti) return;
       parti = true;
       fetch("/api/bannis/signaler", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ cause }) })
@@ -74,7 +81,7 @@ export function Bannissement() {
         })
         .catch(() => (parti = false));
     };
-    const compteur = (max: number, fenetre: number, cause: "suspect" | "clics") => {
+    const compteur = (max: number, fenetre: number, cause: Signal) => {
       const fois: number[] = [];
       return () => {
         const n = Date.now();
@@ -85,30 +92,57 @@ export function Bannissement() {
     };
     const suspect = compteur(SUSPECT_MAX, SUSPECT_FENETRE, "suspect");
     const clic = compteur(CLICS_MAX, CLICS_FENETRE, "clics");
+    const copie = compteur(COPIE_MAX, COPIE_FENETRE, "copie");
+    // une même copie peut donner un raccourci puis un événement « copy » : on ne la compte qu'une fois
+    let derniereCopie = 0;
+    const copier = (e: Event) => {
+      if (champ(e.target ?? document.activeElement)) return;
+      const n = Date.now();
+      if (n - derniereCopie < 400) return;
+      derniereCopie = n;
+      copie();
+    };
     const champ = (t: EventTarget | null) => t instanceof HTMLElement && !!t.closest("input, textarea, select, [contenteditable]");
     const interdit = (e: Event) => {
       if (!champ(e.target)) suspect();
     };
+    // les boutons, liens, claviers et disques : on peut y taper vite sans être un abus
+    const actif = (t: EventTarget | null) => t instanceof Element && !!t.closest("button, a, input, textarea, select, label, [role], [data-act], .pd, [contenteditable]");
     const touches = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
       const cmd = e.ctrlKey || e.metaKey;
+      // capture d'écran : Impr. écran ; Mac : Cmd+Maj+3/4/5/6 ; Windows : Win+Maj+S
+      if (e.key === "PrintScreen" || (e.metaKey && e.shiftKey && ["3", "4", "5", "6", "#", "'", "(", "§"].includes(k)) || (e.metaKey && e.shiftKey && k === "s" && !/Mac|iPhone|iPad/.test(navigator.platform)) || (e.metaKey && e.shiftKey && /^Digit[3-6]$/.test(e.code))) return signaler("capture");
+      if (cmd && !e.shiftKey && !e.altKey && (k === "c" || k === "x")) return copier(e);
       if (e.key === "F12" || (cmd && e.shiftKey && ["i", "j", "c"].includes(k)) || (cmd && e.altKey && ["i", "j", "c", "u"].includes(k)) || (cmd && ["s", "u", "p"].includes(k))) suspect();
     };
     let derniere = 0;
     const tape = (e: TouchEvent) => {
       const n = Date.now();
-      if (n - derniere < 320 && !champ(e.target)) clic();
+      if (n - derniere < 320 && !actif(e.target)) clic();
       derniere = n;
     };
-    const evts = ["contextmenu", "copy", "cut", "dragstart"] as const;
+    const double = (e: Event) => {
+      if (!actif(e.target)) clic();
+    };
+    const impr = (e: KeyboardEvent) => {
+      if (e.key === "PrintScreen") signaler("capture");
+    };
+    const evts = ["contextmenu", "dragstart"] as const;
     evts.forEach((n) => document.addEventListener(n, interdit));
+    document.addEventListener("copy", copier);
+    document.addEventListener("cut", copier);
     document.addEventListener("keydown", touches);
-    document.addEventListener("dblclick", clic);
+    document.addEventListener("keyup", impr);
+    document.addEventListener("dblclick", double);
     document.addEventListener("touchend", tape, { passive: true });
     return () => {
       evts.forEach((n) => document.removeEventListener(n, interdit));
+      document.removeEventListener("copy", copier);
+      document.removeEventListener("cut", copier);
       document.removeEventListener("keydown", touches);
-      document.removeEventListener("dblclick", clic);
+      document.removeEventListener("keyup", impr);
+      document.removeEventListener("dblclick", double);
       document.removeEventListener("touchend", tape);
     };
   }, []);

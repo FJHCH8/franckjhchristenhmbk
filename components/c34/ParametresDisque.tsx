@@ -14,7 +14,8 @@
  */
 import { useCallback, useEffect, useRef } from "react";
 
-export type RubriqueDisque = { id: string; nom: string; aide: string; px: string[] };
+/** px : l'icône en chemins sur 24 × 24 ; c : sa couleur (blanc si absente) */
+export type RubriqueDisque = { id: string; nom: string; aide: string; px: string[]; c?: string };
 export type ChoixDisque = { id: string; nom: string };
 
 const cl = (x: number) => Math.min(1, Math.max(0, x));
@@ -319,7 +320,7 @@ export function ParametresDisque({
       h += `<g opacity="${vis.toFixed(3)}" transform="rotate(${f1(a + 90)} ${f1(x)} ${f1(y)})" data-act="rub:${i}" style="cursor:pointer">`;
       h += `<rect x="${f1(x - sz / 2)}" y="${f1(y - sz / 2)}" width="${f1(sz)}" height="${f1(sz)}" fill="rgba(110,110,110,.3)" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>`;
       if (blanc > 0.01) h += `<rect x="${f1(x - sz / 2)}" y="${f1(y + sz / 2 - sz * blanc)}" width="${f1(sz)}" height="${f1(sz * blanc)}" fill="#f4f5f9"/>`;
-      h += `<g transform="translate(${f1(x - 11)} ${f1(y - 11)}) scale(${(22 / 24).toFixed(4)})" fill="${blanc > 0.5 ? "#000" : "#f4f5f9"}" shape-rendering="crispEdges">${r.px.map((d) => `<path d="${d}"/>`).join("")}</g>`;
+      h += `<g transform="translate(${f1(x - 11)} ${f1(y - 11)}) scale(${(22 / 24).toFixed(4)})" fill="${blanc > 0.5 ? "#000" : (r.c ?? "#f4f5f9")}" shape-rendering="crispEdges">${r.px.map((d) => `<path d="${d}"/>`).join("")}</g>`;
       h += `</g>`;
       const [px, py] = pol(D, R, a);
       h += `<rect x="${f1(px - 2)}" y="${f1(py - 2)}" width="4" height="4" fill="#fff" opacity="${(vis * (0.5 + 0.5 * prox)).toFixed(2)}"/>`;

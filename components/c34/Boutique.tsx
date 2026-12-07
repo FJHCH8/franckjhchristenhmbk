@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { createPortal } from "react-dom";
 import { Icone } from "@/components/Icone";
 import { Logo } from "@/components/Logo";
+import { ParametresDisque } from "./ParametresDisque";
 import { useTraduire } from "@/components/Locale";
 import "./boutique.css";
 
@@ -324,6 +325,32 @@ const MICRO = [
 ];
 const GRANDS: Partial<Record<keyof typeof PX, string[]>> = { etiquette: DLC_CARTE, langue: CONLANG, plume: POUCE, lettre: ENVELOPPE, video: CAMERA, montage: OEIL, audio: MICRO };
 
+/** L'icône d'un article pour le disque : sa grille, d'une seule couleur, centrée sur 24 × 24 (les traits fins « l » restent dehors). */
+function cheminsDisque(a: Article): string[] {
+  const g = a.ic === "site" ? ORDI : (GRANDS[a.ic] ?? PX[a.ic]);
+  const w = Math.max(...g.map((l) => l.length));
+  const h = g.length;
+  const k = 24 / Math.max(w, h);
+  const ox = (24 - w * k) / 2;
+  const oy = (24 - h * k) / 2;
+  const n = (v: number) => +v.toFixed(3);
+  let d = "";
+  g.forEach((l, y) => {
+    let x = 0;
+    while (x < l.length) {
+      if (l[x] === "." || l[x] === "l" || l[x] === " ") {
+        x++;
+        continue;
+      }
+      let f = x;
+      while (f < l.length && l[f] !== "." && l[f] !== "l" && l[f] !== " ") f++;
+      d += `M${n(ox + x * k)} ${n(oy + y * k)}h${n((f - x) * k)}v${n(k)}h${n(-(f - x) * k)}z`;
+      x = f;
+    }
+  });
+  return [d];
+}
+
 const chemin = (lignes: string[], c = "#") => lignes.flatMap((r, y) => [...r].map((ch, x) => (ch === c ? `M${x} ${y}h1v1h-1z` : ""))).join("");
 
 function Couleurs({ lignes }: { lignes: string[] }) {
@@ -505,6 +532,9 @@ export function Boutique() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
   const nb = panier.length;
+  // le disque des articles (comme celui des paramètres) : on le fait tourner, l'article du centre s'ouvre
+  const [survol, setSurvol] = useState(0);
+  const rubriques = useMemo(() => ARTICLES.map((a) => ({ id: a.id, nom: t(a.nom), aide: `${t(a.prix)} · ${t(a.pay)}`, px: cheminsDisque(a), c: a.c })), [t]);
 
   return (
     <section className="c-page pulpys">
@@ -536,6 +566,22 @@ export function Boutique() {
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Rechercher…")} aria-label={t("Rechercher")} />
         </label>
       </div>
+      {q.trim() ? null : (
+        <div className="pu-disque">
+          <ParametresDisque
+            rubriques={rubriques}
+            survol={survol}
+            setSurvol={setSurvol}
+            ouvrir={(id) => ouvrirFiche(id)}
+            choix={{}}
+            choixActif={{}}
+            choisirOption={() => {}}
+            libelleOuvrir={t("voir")}
+            libelleTourner={t("glisse pour tourner")}
+            ouvert={false}
+          />
+        </div>
+      )}
       <div className="pu-grille">
         {liste.map((a, i) => (
           <button key={a.id} type="button" className={`pu-carte${[1, 0, 0, 1][i % 4] ? " l" : ""}`} style={{ "--i": i, "--c": a.c } as CSSProperties} onClick={() => ouvrirFiche(a.id)}>
