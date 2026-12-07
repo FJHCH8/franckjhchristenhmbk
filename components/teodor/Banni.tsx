@@ -7,10 +7,11 @@
  *  2. il s'efface en fondu, et réapparaît en fondu dans la marge du bas ;
  *  3. alors seulement, le colis en 8 bits se démonte tout seul… et un doigt d'honneur en sort ;
  *  4. le verdict arrive en fiche : n° de dossier (écrit en Tavissiv), cause, durée, date, tentatives, recours.
- * Pas de bouton retour : il n'y a nulle part où aller.
+ * Pas de bouton retour : il n'y a nulle part où aller… sauf la pharmacie, en bas à droite : avec le code de
+ * Google Authenticator, Franck lève le ban (/api/bannis/lever, lib/levee.ts).
  */
 import { PiedLogo } from "@/components/LogoFjhc";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
 import { Colis } from "@/components/Colis";
 import { Chiffre } from "@/components/Chiffres";
@@ -67,6 +68,145 @@ function NumeroTavissiv({ numero }: { numero: string }): ReactNode {
       <i aria-hidden="true" />
       <Chiffre n={Number(m[2])} className="ban-chif" />
     </span>
+  );
+}
+
+/** La croix de pharmacie en 8 bits : le néon (o) clignote dans son tube (#), comme une vraie enseigne. */
+const CROIX = Array.from({ length: 12 }, (_, y) =>
+  Array.from({ length: 12 }, (_, x) => {
+    const bras = (x >= 4 && x <= 7) || (y >= 4 && y <= 7);
+    if (!bras) return ".";
+    const neon = ((x === 5 || x === 6) && y >= 1 && y <= 10) || ((y === 5 || y === 6) && x >= 1 && x <= 10);
+    return neon ? "o" : "#";
+  }).join(""),
+);
+
+function Croix({ className }: { className?: string }) {
+  const cases = (c: string) =>
+    CROIX.flatMap((ligne, y) => [...ligne].map((v, x) => (v === c ? <rect key={`${x}.${y}`} x={x} y={y} width={1.02} height={1.02} /> : null)));
+  return (
+    <svg className={`ban-croix${className ? ` ${className}` : ""}`} viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
+      <g className="ban-croix-tube">{cases("#")}</g>
+      <g className="ban-croix-neon">{cases("o")}</g>
+    </svg>
+  );
+}
+
+type Etat = "ferme" | "ouvert" | "verif" | "erreur" | "gueri";
+const CHIFFRES = 6;
+
+/** La pharmacie : le code de Google Authenticator lève le ban. */
+function Pharmacie({ visible }: { visible: boolean }) {
+  const t = useTraduire();
+  const [etat, setEtat] = useState<Etat>("ferme");
+  const [code, setCode] = useState("");
+  const [message, setMessage] = useState("");
+  const champ = useRef<HTMLInputElement>(null);
+  const ouvert = etat !== "ferme";
+  const fermer = useCallback(() => {
+    setEtat((e) => (e === "verif" || e === "gueri" ? e : "ferme"));
+    setCode("");
+    setMessage("");
+  }, []);
+  useEffect(() => {
+    if (!ouvert) return;
+    const id = window.setTimeout(() => champ.current?.focus(), 260);
+    const touche = (e: KeyboardEvent) => e.key === "Escape" && fermer();
+    window.addEventListener("keydown", touche);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("keydown", touche);
+    };
+  }, [ouvert, fermer]);
+  const envoyer = (valeur: string) => {
+    setEtat("verif");
+    setMessage("");
+    const depart = Date.now();
+    fetch("/api/bannis/lever", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: valeur }) })
+      .then(async (r) => ({ ok: r.ok, d: (await r.json().catch(() => ({}))) as { erreur?: string } }))
+      .catch(() => ({ ok: false, d: { erreur: "Pas de réseau." } }))
+      .then(({ ok, d }) => {
+        // la vérification se voit au moins un instant (le balayage des cases)
+        window.setTimeout(() => {
+          if (ok) {
+            try {
+              localStorage.removeItem("fjhc-ban");
+            } catch {}
+            setEtat("gueri");
+            window.setTimeout(() => location.replace("/"), 2600);
+            return;
+          }
+          setEtat("erreur");
+          setMessage(t(d.erreur ?? "Ce code n’est pas accepté."));
+          window.setTimeout(() => {
+            setCode("");
+            setEtat((e) => (e === "erreur" ? "ouvert" : e));
+            champ.current?.focus();
+          }, 720);
+        }, Math.max(0, 900 - (Date.now() - depart)));
+      });
+  };
+  const taper = (v: string) => {
+    if (etat !== "ouvert" && etat !== "erreur") return;
+    const chiffres = v.replace(/\D/g, "").slice(0, CHIFFRES);
+    setCode(chiffres);
+    if (etat === "erreur") setEtat("ouvert");
+    if (chiffres.length === CHIFFRES) envoyer(chiffres);
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className={`ban-pharma${visible ? " vu" : ""}${ouvert ? " actif" : ""}`}
+        aria-label={t("Pharmacie")}
+        aria-haspopup="dialog"
+        tabIndex={visible ? 0 : -1}
+        onClick={() => setEtat("ouvert")}
+      >
+        <Croix />
+      </button>
+      {ouvert ? (
+        <div className={`ban-ph ban-ph-${etat}`} role="dialog" aria-modal="true" aria-label={t("Pharmacie")} onPointerDown={(e) => e.target === e.currentTarget && fermer()}>
+          <div className="ban-ph-boite">
+            <button type="button" className="ban-ph-x" aria-label={t("Fermer")} onClick={fermer}>
+              <span aria-hidden="true">×</span>
+            </button>
+            <Croix className="ban-ph-croix" />
+            <h2>{t("Pharmacie")}</h2>
+            <p className="ban-ph-sous">{etat === "gueri" ? t("Ban levé. Bon retour.") : t("Code Google Authenticator")}</p>
+            <label className="ban-ph-cases" onClick={() => champ.current?.focus()}>
+              <input
+                ref={champ}
+                className="ban-ph-champ"
+                value={code}
+                onChange={(e) => taper(e.target.value)}
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="one-time-code"
+                maxLength={CHIFFRES}
+                aria-label={t("Code Google Authenticator")}
+                disabled={etat === "verif" || etat === "gueri"}
+                spellCheck={false}
+              />
+              {Array.from({ length: CHIFFRES }, (_, i) => (
+                <span
+                  key={i}
+                  className={`ban-ph-case${code[i] ? " plein" : ""}${i === code.length && (etat === "ouvert" || etat === "erreur") ? " ici" : ""}`}
+                  style={{ "--i": i } as CSSProperties}
+                  aria-hidden="true"
+                >
+                  {code[i] ? <b key={code[i] + i}>{code[i]}</b> : null}
+                </span>
+              ))}
+            </label>
+            <p className="ban-ph-msg" role="status" aria-live="polite">
+              {etat === "verif" ? t("Vérification…") : message}
+            </p>
+          </div>
+          {etat === "gueri" ? <Croix className="ban-ph-onde" /> : null}
+        </div>
+      ) : null}
+    </>
   );
 }
 
@@ -181,6 +321,7 @@ function Contenu() {
       </div>
       <div className="ban-sol" ref={sol} aria-hidden="true" />
       <PiedLogo />
+      <Pharmacie visible={pret} />
     </main>
   );
 }

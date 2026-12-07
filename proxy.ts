@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { enMaintenance } from "@/lib/maintenance";
 import { COOKIE_BAN, COOKIE_CAUSE, FORMAT_NUMERO, nouveauNumero } from "@/lib/bannis";
+import { COOKIE_LEVE, leveeValide } from "@/lib/levee";
 
 /** Les pages fermées pendant la maintenance (elles renvoient vers l'accueil, où est Teodor). */
 const FERMEES = ["/projets", "/qui-suis-je", "/etoiles", "/bienvenue", "/edition", "/outils", "/pulpys"];
@@ -42,13 +43,15 @@ function ipBannie(request: NextRequest) {
   return !!ip && liste.includes(ip);
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const chemin = request.nextUrl.pathname;
   // un banni le reste : même s'il revient déguisé (mode ordinateur, autre navigateur), son numéro de dossier le suit
   const dossier = request.cookies.get(COOKIE_BAN)?.value ?? "";
   const deja = FORMAT_NUMERO.test(dossier);
   const maintenant = Date.now();
-  const iphone = maintenant < FIN_ESSAI && /iPhone/.test(request.headers.get("user-agent") ?? "") && !android(request);
+  // ban levé par Franck (bouton pharmacie, code Google Authenticator) : plus de ban Android, IP ni d'essai iPhone
+  const leve = await leveeValide(request.cookies.get(COOKIE_LEVE)?.value, process.env.EDIT_SESSION_SECRET?.trim());
+  const iphone = !leve && maintenant < FIN_ESSAI && /iPhone/.test(request.headers.get("user-agent") ?? "") && !android(request);
   if (iphone) {
     const fin = Number(request.cookies.get(COOKIE_ESSAI)?.value);
     if (!fin || maintenant < fin) {
@@ -63,7 +66,7 @@ export function proxy(request: NextRequest) {
     }
   }
   // les causes qui durent tant qu'elles sont là : l'adresse IP, l'Android (le cookie est rafraîchi à chaque visite)
-  const cause = ipBannie(request) ? "ip" : android(request) ? "android" : null;
+  const cause = leve ? null : ipBannie(request) ? "ip" : android(request) ? "android" : null;
   if (cause || deja) {
     const res = chemin === "/banni" ? NextResponse.next() : NextResponse.rewrite(new URL("/banni", request.url));
     if (cause) {
