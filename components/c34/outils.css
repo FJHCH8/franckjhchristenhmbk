@@ -53,8 +53,5 @@
 .c-ou-crt::after { content: ""; position: absolute; left: 6%; top: 5%; width: 46%; height: 30%; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255,255,255,.10), transparent); transform: rotate(-8deg); }
 /* la bande lumineuse qui descend lentement l'écran */
-.c-ou-crt > i { position: absolute; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(180deg, transparent, rgba(200,225,255,.07) 45%, rgba(200,225,255,.11) 50%, transparent);
-  transform: translate3d(0, -100%, 0); animation: crt-bande 6s linear infinite; will-change: transform; }
-@keyframes crt-bande { to { transform: translate3d(0, 560%, 0); } }
 @keyframes crt-scintille { 0%, 100% { opacity: 1; } 47% { opacity: .9; } 48% { opacity: 1; } 83% { opacity: .94; } 84% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .c-ou-crt, .c-ou-crt > i { animation: none; } .c-ou-crt > i { display: none; } }
+@media (prefers-reduced-motion: reduce) { .c-ou-crt { animation: none; } }

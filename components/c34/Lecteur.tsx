@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icone } from "@/components/Icone";
 import { useTraduire } from "@/components/Locale";
 import { useSeul } from "@/lib/seul";
+import { Duree } from "@/components/Chiffres";
 import "./lecteur.css";
 
 
@@ -210,7 +211,9 @@ function Sablier(p: ProprietesLecteur) {
           <b lang="und">{p.titre}</b>
           {p.sous ? <small className="lc-sous">{p.sous}</small> : null}
         </span>
-        <span className="sb-temps">−{mmss(Math.max(0, p.duree - p.t))}</span>
+        <span className="sb-temps">
+          −<Duree s={Math.max(0, p.duree - p.t)} />
+        </span>
         <div
           className="sb-piste"
           {...piste}

@@ -110,9 +110,7 @@ export function Outils({ base }: { base: string }) {
       <div className="c-ou-scene">
         <Grue />
         {/* le filtre « écran cathodique » posé par-dessus la grue : balayage, luminophores, courbure, reflet */}
-        <span className="c-ou-crt" aria-hidden="true">
-          <i />
-        </span>
+        <span className="c-ou-crt" aria-hidden="true" />
       </div>
       <div className="c-ou-texte">
         <p className="c-ou-sur">
