@@ -77,7 +77,7 @@ export const LOIS: [string, string][] = [
  *  planete — une planète à anneau devant les étoiles.
  */
 type Fond = "grille" | "damier" | "rayons" | "barres" | "code" | "aurore" | "ocean" | "tunnel" | "ville" | "radar" | "enseigne" | "poulpes" | "plasma" | "planete";
-const FOND: Fond = "grille";
+const FOND: Fond = "ocean";
 
 const DUREES = [10, 20, 30, 40, 50, 60];
 const euros = (n: number) => `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n)} €`;

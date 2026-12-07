@@ -297,19 +297,34 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 
 /* --- deuxième série de fonds du cadran (data-fond) --- */
 .c34 .pu-image[data-fond] .pu-aurore::before { content: none; }
-/* ocean : sous la mer de Pulpy — deux rangs de vagues en escalier qui ondulent, des bulles qui montent */
-.c34 .pu-image[data-fond="ocean"] .pu-aurore { background: linear-gradient(180deg, #021426, #03294a 55%, #053a63); }
-.c34 .pu-image[data-fond="ocean"] .pu-aurore::after { content: ""; position: absolute; inset: 0;
+/* ocean : sous la mer de Pulpy — la surface ondule, la lumière tombe, les bulles montent, les algues se balancent */
+.c34 .pu-image[data-fond="ocean"] .pu-aurore { background:
+    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 6%27 shape-rendering=%27crispEdges%27%3E%3Cpath fill=%27%23bff0ff%27 d=%27M0 0h2v2h-2zM2 0h2v2h-2zM4 0h2v2h-2zM6 2h2v2h-2zM8 2h2v2h-2zM10 4h2v2h-2zM12 4h2v2h-2zM14 4h2v2h-2zM16 4h2v2h-2zM18 4h2v2h-2zM20 2h2v2h-2zM22 2h2v2h-2zM24 0h2v2h-2zM26 0h2v2h-2zM28 0h2v2h-2zM30 0h2v2h-2z%27/%3E%3Cpath fill=%27rgba%28120%2C210%2C255%2C.5%29%27 d=%27M10 6h2v2h-2zM12 6h2v2h-2zM14 6h2v2h-2zM16 6h2v2h-2zM18 6h2v2h-2z%27/%3E%3C/svg%3E") 0 6px / 64px 12px repeat-x,
+    linear-gradient(180deg, #0d78ad 0 6px, #0a6496 6px, #07517f 24%, #053d68 55%, #032645 100%);
+  animation: pu-surface 1.6s steps(8) infinite; }
+@keyframes pu-surface { to { background-position: 64px 6px, 0 0; } }
+/* le fond : le sable, des cailloux, et des algues (deux poses côte à côte, qui s'échangent d'un cran) */
+.c34 .pu-image[data-fond="ocean"] .pu-aurore::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%;
   background:
-    radial-gradient(circle at 50% 0, transparent 8px, color-mix(in srgb, var(--c) 22%, #053a63) 9px) 0 100% / 24px 44% repeat-x,
-    radial-gradient(circle at 50% 0, transparent 8px, color-mix(in srgb, var(--c) 38%, #032c4c) 9px) 12px 100% / 24px 24% repeat-x;
-  animation: pu-vagues 1.6s steps(4) infinite; image-rendering: pixelated; }
-@keyframes pu-vagues { to { background-position: 24px 100%, -12px 100%; } }
-.c34 .pu-image[data-fond="ocean"] .pu-aurore::before { content: ""; position: absolute; inset: 0 0 -120px;
-  background: radial-gradient(circle, transparent 2.5px, rgba(190,235,255,.55) 3px 4px, transparent 4.5px) 10px 30px / 70px 120px,
-              radial-gradient(circle, rgba(190,235,255,.45) 2px, transparent 2.5px) 44px 90px / 70px 120px;
-  animation: pu-bulles 3s steps(15) infinite; }
-@keyframes pu-bulles { to { transform: translateY(-120px); } }
+    radial-gradient(circle, #6e5430 1px, transparent 1.5px) 3px calc(100% - 3px) / 11px 7px repeat-x,
+    linear-gradient(#d0a868 0 2px, #c29a5e 2px, #8f6c3c) 0 100% / 100% 12px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 150 8%27 shape-rendering=%27crispEdges%27%3E%3Cpath fill=%27%233d4a5c%27 d=%27M10 2h12v6h-12zM12 0h8v2h-8zM96 4h8v4h-8zM98 2h4v2h-4z%27/%3E%3Cpath fill=%27%235b6b80%27 d=%27M12 2h4v2h-4zM98 4h2v2h-2z%27/%3E%3C/svg%3E") 0 calc(100% - 10px) / 300px 16px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 160 40%27 shape-rendering=%27crispEdges%27%3E%3Cpath fill=%27%230f5a4a%27 d=%27M22 38h2v2h-2zM22 36h2v2h-2zM20 34h2v2h-2zM20 32h2v2h-2zM22 30h2v2h-2zM22 28h2v2h-2zM60 38h2v2h-2zM60 36h2v2h-2zM62 34h2v2h-2zM62 32h2v2h-2zM60 30h2v2h-2zM60 28h2v2h-2zM58 26h2v2h-2zM56 24h2v2h-2zM58 24h2v2h-2zM60 22h2v2h-2zM102 38h2v2h-2zM102 36h2v2h-2zM104 34h2v2h-2zM104 32h2v2h-2zM102 30h2v2h-2zM102 28h2v2h-2zM140 38h2v2h-2zM140 36h2v2h-2zM138 34h2v2h-2zM138 32h2v2h-2zM140 30h2v2h-2zM140 28h2v2h-2zM142 26h2v2h-2zM144 24h2v2h-2zM142 24h2v2h-2zM140 22h2v2h-2z%27/%3E%3Cpath fill=%27%231e8a57%27 d=%27M10 38h4v2h-4zM10 36h4v2h-4zM14 34h4v2h-4zM14 32h4v2h-4zM10 30h4v2h-4zM10 28h4v2h-4zM6 26h4v2h-4zM2 24h4v2h-4zM6 24h4v2h-4zM10 22h4v2h-4zM10 20h4v2h-4zM14 18h4v2h-4zM18 16h4v2h-4zM14 16h4v2h-4zM10 14h4v2h-4zM10 12h4v2h-4zM6 10h4v2h-4zM2 8h4v2h-4zM52 38h4v2h-4zM52 36h4v2h-4zM56 34h4v2h-4zM56 32h4v2h-4zM52 30h4v2h-4zM52 28h4v2h-4zM48 26h4v2h-4zM44 24h4v2h-4zM48 24h4v2h-4zM52 22h4v2h-4zM52 20h4v2h-4zM56 18h4v2h-4zM60 16h4v2h-4zM90 38h4v2h-4zM90 36h4v2h-4zM86 34h4v2h-4zM86 32h4v2h-4zM90 30h4v2h-4zM90 28h4v2h-4zM94 26h4v2h-4zM98 24h4v2h-4zM94 24h4v2h-4zM90 22h4v2h-4zM90 20h4v2h-4zM86 18h4v2h-4zM82 16h4v2h-4zM86 16h4v2h-4zM90 14h4v2h-4zM90 12h4v2h-4zM94 10h4v2h-4zM98 8h4v2h-4zM132 38h4v2h-4zM132 36h4v2h-4zM128 34h4v2h-4zM128 32h4v2h-4zM132 30h4v2h-4zM132 28h4v2h-4zM136 26h4v2h-4zM140 24h4v2h-4zM136 24h4v2h-4zM132 22h4v2h-4zM132 20h4v2h-4zM128 18h4v2h-4zM124 16h4v2h-4z%27/%3E%3Cpath fill=%27%2335c486%27 d=%27M32 38h2v2h-2zM32 36h2v2h-2zM30 34h2v2h-2zM30 32h2v2h-2zM32 30h2v2h-2zM32 28h2v2h-2zM34 26h2v2h-2zM36 24h2v2h-2zM34 24h2v2h-2zM68 38h2v2h-2zM68 36h2v2h-2zM70 34h2v2h-2zM70 32h2v2h-2zM68 30h2v2h-2zM68 28h2v2h-2zM112 38h2v2h-2zM112 36h2v2h-2zM114 34h2v2h-2zM114 32h2v2h-2zM112 30h2v2h-2zM112 28h2v2h-2zM110 26h2v2h-2zM108 24h2v2h-2zM110 24h2v2h-2zM148 38h2v2h-2zM148 36h2v2h-2zM146 34h2v2h-2zM146 32h2v2h-2zM148 30h2v2h-2zM148 28h2v2h-2z%27/%3E%3C/svg%3E") 0 calc(100% - 10px) / 320px 80px repeat-x;
+  animation: pu-algues 1.4s steps(1) infinite; image-rendering: pixelated; }
+@keyframes pu-algues { 0%, 49% { background-position: 3px calc(100% - 3px), 0 100%, 0 calc(100% - 10px), 0 calc(100% - 10px); }
+  50%, 100% { background-position: 3px calc(100% - 3px), 0 100%, 0 calc(100% - 10px), 160px calc(100% - 10px); } }
+/* les bulles qui montent, par paliers de 2 px (deux nappes à des vitesses différentes) */
+.c34 .pu-image[data-fond="ocean"] .pu-aurore::before { content: ""; position: absolute; inset: 12px 0 0; overflow: hidden;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 160%27 shape-rendering=%27crispEdges%27%3E%3Cpath fill=%27rgba%28210%2C245%2C255%2C.75%29%27 d=%27M15 22h3v1h-3zM15 26h3v1h-3zM14 23h1v3h-1zM18 23h1v3h-1zM83 58h3v1h-3zM83 62h3v1h-3zM82 59h1v3h-1zM86 59h1v3h-1zM41 104h3v1h-3zM41 108h3v1h-3zM40 105h1v3h-1zM44 105h1v3h-1zM101 138h3v1h-3zM101 142h3v1h-3zM100 139h1v3h-1zM104 139h1v3h-1zM9 146h3v1h-3zM9 150h3v1h-3zM8 147h1v3h-1zM12 147h1v3h-1z%27/%3E%3Cpath fill=%27rgba%28210%2C245%2C255%2C.55%29%27 d=%27M30 8h2v2h-2zM64 30h2v2h-2zM108 92h2v2h-2zM22 76h2v2h-2zM70 128h2v2h-2zM52 152h2v2h-2z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M15 23h1v1h-1zM83 59h1v1h-1zM41 105h1v1h-1zM101 139h1v1h-1zM9 147h1v1h-1z%27/%3E%3C/svg%3E") 0 0 / 240px 320px, url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 160%27 shape-rendering=%27crispEdges%27%3E%3Cpath fill=%27rgba%28210%2C245%2C255%2C.75%29%27 d=%27M15 22h3v1h-3zM15 26h3v1h-3zM14 23h1v3h-1zM18 23h1v3h-1zM83 58h3v1h-3zM83 62h3v1h-3zM82 59h1v3h-1zM86 59h1v3h-1zM41 104h3v1h-3zM41 108h3v1h-3zM40 105h1v3h-1zM44 105h1v3h-1zM101 138h3v1h-3zM101 142h3v1h-3zM100 139h1v3h-1zM104 139h1v3h-1zM9 146h3v1h-3zM9 150h3v1h-3zM8 147h1v3h-1zM12 147h1v3h-1z%27/%3E%3Cpath fill=%27rgba%28210%2C245%2C255%2C.55%29%27 d=%27M30 8h2v2h-2zM64 30h2v2h-2zM108 92h2v2h-2zM22 76h2v2h-2zM70 128h2v2h-2zM52 152h2v2h-2z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M15 23h1v1h-1zM83 59h1v1h-1zM41 105h1v1h-1zM101 139h1v1h-1zM9 147h1v1h-1z%27/%3E%3C/svg%3E") 130px 70px / 120px 160px;
+  -webkit-mask: linear-gradient(transparent, #000 14%, #000 70%, transparent 82%); mask: linear-gradient(transparent, #000 14%, #000 70%, transparent 82%);
+  animation: pu-bulles 8s steps(80) infinite; image-rendering: pixelated; }
+@keyframes pu-bulles { to { background-position: 0 -320px, 130px -250px; } }
+/* les rayons de lumière qui descendent de la surface et glissent lentement */
+.c34 .pu-image[data-fond="ocean"]::after { content: ""; position: absolute; inset: 0 -30%; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(105deg, transparent 0 34px, color-mix(in srgb, var(--c) 10%, rgba(200, 240, 255, .09)) 34px 50px, transparent 50px 72px, rgba(200, 240, 255, .05) 72px 78px, transparent 78px 110px);
+  -webkit-mask: linear-gradient(#000, transparent 66%); mask: linear-gradient(#000, transparent 66%); animation: pu-rayons-mer 7s steps(14) infinite alternate; }
+@keyframes pu-rayons-mer { to { transform: translateX(56px); } }
+@media (prefers-reduced-motion: reduce) { .c34 .pu-image[data-fond="ocean"] .pu-aurore, .c34 .pu-image[data-fond="ocean"] .pu-aurore::before, .c34 .pu-image[data-fond="ocean"] .pu-aurore::after, .c34 .pu-image[data-fond="ocean"]::after { animation: none; } }
 
 /* tunnel : des carrés qui s'enfoncent, comme un saut dans l'hyperespace */
 .c34 .pu-image[data-fond="tunnel"] .pu-aurore { background: #05040b; }
