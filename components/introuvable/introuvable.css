@@ -53,3 +53,7 @@ html, body { margin: 0; background: #000; color: #fff; }
 .e4-eas .e4-texte > * { translate: 0 0 !important; transition: opacity .35s ease-out !important; }
 .e4-eas .e4-texte h1 { font-family: var(--eas); text-transform: uppercase; }
 .e4-eas .e4-texte.vu > :nth-child(2) { transition-delay: .9s !important; }
+
+/* --- la page de ban, au style de la 404 --- */
+.e4-ban .e4-texte { max-width: 560px; padding: 0 8px; }
+.e4-ban .e4-ban-sous { margin: 0; max-width: 34ch; font: 500 12px/1.6 var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
