@@ -6,6 +6,7 @@ import { Cascadia_Mono, Chakra_Petch, Share_Tech_Mono, VT323 } from "next/font/g
 import { LocaleProvider } from "@/components/Locale";
 import { Page404 } from "@/components/introuvable/Page404";
 import { Protection } from "@/components/Protection";
+import { FiltreVhs } from "@/components/FiltreVhs";
 
 // La page 404 de tout le site (le site a plusieurs mises en page racines).
 const chakra = Chakra_Petch({ subsets: ["latin", "latin-ext"], weight: ["500", "700"], variable: "--p2" });
@@ -28,6 +29,7 @@ export default function GlobalNotFound() {
         <Ecritures />
         <Surligneur />
         <Protection />
+        <FiltreVhs />
         <LocaleProvider>
           <Page404 />
         </LocaleProvider>

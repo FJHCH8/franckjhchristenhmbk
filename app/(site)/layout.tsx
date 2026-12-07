@@ -46,6 +46,7 @@ import "./metro-plus.css";
 import "./animations.css";
 import "./parametres-tactique.css";
 import { Protection } from "@/components/Protection";
+import { FiltreVhs } from "@/components/FiltreVhs";
 
 /*
  * Famille Noto : dessinée pour couvrir toutes les écritures du monde.
@@ -199,6 +200,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <Ecritures />
         <Surligneur />
         <Protection />
+        <FiltreVhs />
         <Script id="theme-init" strategy="beforeInteractive">
           {themeInitScript}
         </Script>

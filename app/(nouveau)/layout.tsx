@@ -13,6 +13,7 @@ import "./intro.css";
 import "./panorama.css";
 import "./nouveau.css";
 import { Protection } from "@/components/Protection";
+import { FiltreVhs } from "@/components/FiltreVhs";
 
 /* Le site Odyssée : interface « tactique » × Metro, fond noir, police Chakra Petch. */
 const titre = Chakra_Petch({ subsets: ["latin", "latin-ext"], weight: ["500", "600", "700"], variable: "--p2" });
@@ -57,6 +58,7 @@ export default function DispositionOdyssee({ children }: { children: ReactNode }
         <Ecritures />
         <Surligneur />
         <Protection />
+        <FiltreVhs />
         <Script id="intro-init" strategy="beforeInteractive">
           {introScript}
         </Script>

@@ -129,7 +129,6 @@ export function Page404() {
         <Retour />
       </div>
       <PiedLogo />
-      <span className="e4-vhs" aria-hidden="true" />
     </main>
   );
 }

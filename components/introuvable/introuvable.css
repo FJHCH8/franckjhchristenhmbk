@@ -53,8 +53,3 @@ html, body { margin: 0; background: #000; color: #fff; }
 .e4-eas .e4-texte > * { translate: 0 0 !important; transition: opacity .35s ease-out !important; }
 .e4-eas .e4-texte h1 { font-family: var(--eas); text-transform: uppercase; }
 .e4-eas .e4-texte.vu > :nth-child(2) { transition-delay: .9s !important; }
-/* la transmission analogique : lignes de balayage, bords à peine assombris */
-.e4-vhs { position: absolute; inset: 0; z-index: 4; pointer-events: none; width: auto !important;
-  background: repeating-linear-gradient(180deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px), radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(0,0,0,.5));
-  animation: crt-scintille 3.2s steps(1) infinite; }
-@media (prefers-reduced-motion: reduce) { .e4-vhs { animation: none; } }
