@@ -62,7 +62,6 @@
 .ptac .p2-nom { flex: 1; }
 .ptac .p2-ligne em { font-style: normal; font-family: var(--f-mono); font-size: 12px; color: #888; letter-spacing: 1px; }
 .ptac .p2-chev { display: grid; } .p2-chev svg { width: 20px; height: 20px; fill: currentColor; opacity: .6; }
-.ptac .p2-ligne:active { transform: translateX(4px); }
 /* matrice de points */
 .ptac .matrice { margin-top: 22px; display: grid; gap: 10px; }
 .ptac .matrice-ligne { display: flex; gap: 6px; }
@@ -120,7 +119,7 @@
 .ptac .p2-code { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .ptac .p2-code i { height: 52px; border: 1px solid rgba(255, 255, 255, .22); display: grid; place-items: center; font-style: normal; font-size: 26px; color: #000; transition: background .12s, border-color .12s; }
 .ptac .p2-code i.plein { background: var(--ambre); border-color: var(--ambre); animation: p2-pop .18s var(--metro); }
-@keyframes p2-pop { from { transform: scale(.7); } }
+@keyframes p2-pop { 0%, 32% { filter: invert(1); } 33%, 65% { filter: none; } 66%, 99% { filter: invert(1); } 100% { filter: none; } }
 .ptac .p2-code.erreur { animation: p2-secoue .45s; } .p2-code.erreur i.plein { background: #ff4d3d; border-color: #ff4d3d; }
 .ptac .p2-code.ok i.plein { background: #7dff9a; border-color: #7dff9a; }
 @keyframes p2-secoue { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
@@ -150,7 +149,6 @@
 .ptac .p2-radio span, .ptac .p2-radio em, .ptac .p2-canal small { text-transform: uppercase; }
 .ptac .p2-action { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 16px; padding: 14px 16px !important; background: linear-gradient(100deg, #6fbdf5 0%, #b9e3ff 30%, #f4fbff 46%, #b9e3ff 62%, #6fbdf5 100%) 0 0 / 240% 100% !important; color: #000; font-weight: 700; font-size: 18px; letter-spacing: 2px; text-transform: uppercase; transition: transform .12s; }
 .ptac .p2-action svg { width: 22px; height: 22px; fill: currentColor; }
-.ptac .p2-action:active { transform: scale(.98); }
 .ptac .p2-fermer { text-transform: uppercase; }
 .ptac .cache-mobile {}
 @media (max-width: 860px) {
@@ -196,7 +194,7 @@
 .coeurs { display: flex; gap: 4px; margin-top: 12px; flex-wrap: nowrap; }
 .coeurs svg { width: 18px; height: 16px; flex: none; animation: coeur-pop .35s steps(3) both; }
 .coeurs svg.plein { animation: coeur-pop .35s steps(3) both, coeur-bat 1.6s steps(2) .8s infinite; }
-@keyframes coeur-pop { from { transform: scale(0); } }
+@keyframes coeur-pop { 0%, 49% { opacity: 0; } 50%, 74% { opacity: 1; filter: invert(1); } 75%, 100% { opacity: 1; } }
 @keyframes coeur-bat { 50% { transform: scale(1.12); } }
 @media (max-width: 860px) { .coeurs svg { width: 15px; height: 13px; } }
 

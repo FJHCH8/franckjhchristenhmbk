@@ -1,0 +1,7 @@
+/* Au clic, rien ne rebondit sur le site (ni agrandi, ni rétréci, ni sauté) : ce qu'on touche s'inverse d'un coup,
+   comme un écran d'alerte (EAS) en 8 bits, et revient quand on lâche. Un seul inversé à la fois : le plus profond
+   (sinon un bouton dans un bouton se ré-inverserait). */
+html body :is(button, a[href], [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="menuitem"], summary):active:not(:disabled):not([aria-disabled="true"]):not(:has(:is(button, a[href], [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="menuitem"], summary):active)) {
+  filter: invert(1) !important;
+  transition: none !important;
+}

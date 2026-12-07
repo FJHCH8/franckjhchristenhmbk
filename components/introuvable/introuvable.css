@@ -119,7 +119,6 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-pharma .ban-croix { width: 22px; height: 22px; filter: drop-shadow(0 0 4px rgba(47, 210, 122, .55)); }
 .ban-pharma:hover, .ban-pharma:focus-visible, .ban-pharma.actif { border-color: #2fd27a; background: rgba(47, 210, 122, .14); outline: none; }
 .ban-pharma:hover .ban-croix { animation: ban-tic .5s steps(1) infinite; }
-.ban-pharma:active .ban-croix { transform: translate(1px, 1px); }
 @keyframes ban-tic { 50% { transform: translateY(-2px); } }
 
 /* le comptoir : le fond se voile par marches, la boîte s'ouvre comme un vieil écran (une ligne, puis tout) */
@@ -188,7 +187,7 @@ html, body { margin: 0; background: #000; color: #fff; }
   animation: ban-case .12s steps(1) both; animation-delay: calc(2.45s + var(--i) * .035s);
 }
 .ban-ph-pave > button:hover, .ban-ph-pave > button:focus-visible { background: rgba(47, 210, 122, .18); border-color: #2fd27a; outline: none; }
-.ban-ph-pave > button.presse, .ban-ph-pave > button:active { transform: translate(3px, 3px); box-shadow: none; background: #2fd27a; color: #04210f; }
+.ban-ph-pave > button.presse, .ban-ph-pave > button:active { box-shadow: none; background: #2fd27a; color: #04210f; }
 .ban-ph-pave > button:disabled { cursor: default; opacity: .45; }
 .ban-ph-efface { width: 22px; height: auto; }
 .ban-ph-erreur .ban-ph-pave > button { border-color: rgba(255, 75, 92, .5); color: #ff8a95; }

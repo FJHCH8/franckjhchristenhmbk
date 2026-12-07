@@ -495,8 +495,8 @@ video,
   background: transparent;
   pointer-events: none;
   transition:
-    transform 0.52s cubic-bezier(0.34, 1.28, 0.5, 1),
-    width 0.52s cubic-bezier(0.34, 1.28, 0.5, 1);
+    transform 0.52s cubic-bezier(0.34, 1, 0.5, 1),
+    width 0.52s cubic-bezier(0.34, 1, 0.5, 1);
 }
 
 .nav-pill-face,
@@ -653,7 +653,7 @@ html[data-theme="sombre"] .toggle-thumb {
   border-radius: 999px;
   background: transparent;
   pointer-events: none;
-  transition: transform 0.52s cubic-bezier(0.34, 1.28, 0.5, 1);
+  transition: transform 0.52s cubic-bezier(0.34, 1, 0.5, 1);
 }
 
 html[data-locale="tavissiv"] .lang-thumb {
@@ -1456,7 +1456,7 @@ html[data-sky="cloud"] body {
 .lang button,
 .brand {
   transition:
-    transform 0.48s cubic-bezier(0.22, 1.5, 0.36, 1),
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
     color 0.6s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -2291,7 +2291,7 @@ html.title-settled .scroll-reveal {
   transform-origin: 50% 0;
   transition:
     opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.58s cubic-bezier(0.22, 1.45, 0.36, 1);
+    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .info-bubble::before {
@@ -3474,7 +3474,7 @@ html.nav-vt::view-transition-new(nav-l4) {
     transform: translate3d(0, 16px, 0);
     transition:
       opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.82s cubic-bezier(0.22, 1.35, 0.36, 1);
+      transform 0.82s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .descend-only.is-visible {
@@ -5035,7 +5035,7 @@ html.kt-on [data-kt-lit] .kt-w {
 .chap-lien svg {
   width: 1.1rem;
   height: 1.1rem;
-  transition: transform 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .chap-lien:hover,
@@ -6168,7 +6168,7 @@ html.kt-on.intro-joue .kt.kt-x[data-kt="chars"] .kt-c {
   scale: 0.6;
   transition:
     opacity 0.5s ease,
-    scale 0.7s cubic-bezier(0.22, 1.3, 0.36, 1),
+    scale 0.7s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.3s ease,
     box-shadow 0.3s ease;
   transition-delay: var(--d), var(--d), 0s, 0s;
@@ -6281,7 +6281,7 @@ html.kt-on.intro-joue .kt.kt-x[data-kt="chars"] .kt-c {
   transition:
     transform 0.58s cubic-bezier(0.2, 0.9, 0.25, 1),
     opacity 0.6s ease calc(var(--d) + 0.45s),
-    translate 0.9s cubic-bezier(0.22, 1.4, 0.36, 1) calc(var(--d) + 0.45s);
+    translate 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--d) + 0.45s);
 }
 
 .piece-forme,
@@ -6488,7 +6488,7 @@ html.kt-on.intro-joue .kt.kt-x[data-kt="chars"] .kt-c {
   -webkit-mask: var(--src) center / contain no-repeat;
   mask: var(--src) center / contain no-repeat;
   background: linear-gradient(to bottom, #d0102a, #f4f7ff 70%);
-  animation: tas-arrive 0.7s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  animation: tas-arrive 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tas-piece.is-noire {
@@ -7057,7 +7057,7 @@ html.nav-lent .chargement {
   width: 1.3rem;
   height: 1.3rem;
   margin-left: 0.4rem;
-  transition: transform 0.45s cubic-bezier(0.22, 1.4, 0.36, 1);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .echecs-lancer:hover svg {
@@ -7293,7 +7293,7 @@ html.nav-lent .chargement {
   -webkit-mask: var(--src) center / contain no-repeat;
   mask: var(--src) center / contain no-repeat;
   background: linear-gradient(to bottom, #c8102a, #f4f7ff 75%);
-  animation: tas-arrive 0.6s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  animation: tas-arrive 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .jeu-mini.is-noire {
@@ -7341,7 +7341,7 @@ html.nav-lent .chargement {
   cursor: pointer;
   opacity: 0;
   scale: 0.5;
-  animation: case-arrive 0.6s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
+  animation: case-arrive 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   animation-delay: var(--d);
   transition: background-color 0.25s ease, box-shadow 0.25s ease;
   -webkit-tap-highlight-color: transparent;
@@ -7430,7 +7430,7 @@ html.nav-lent .chargement {
   transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
   transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
   opacity: 0;
-  animation: piece-arrive 0.7s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+  animation: piece-arrive 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   animation-delay: calc(var(--d) + 0.45s);
 }
 
@@ -7553,7 +7553,7 @@ html.nav-lent .chargement {
   font-size: clamp(2.6rem, 9vw, 5.4rem);
   font-weight: 650;
   letter-spacing: -0.06em;
-  animation: fin-titre 1s cubic-bezier(0.22, 1.3, 0.36, 1) both;
+  animation: fin-titre 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes fin-titre {

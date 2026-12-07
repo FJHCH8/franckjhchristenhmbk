@@ -479,7 +479,7 @@ html body .seal.seal-logo {
 
 .logo-anime .logo-ronds circle {
   transform: scale(0);
-  animation: logo-rond 0.45s cubic-bezier(0.22, 1.5, 0.36, 1) forwards;
+  animation: logo-rond 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   animation-delay: calc(0.2s + var(--t) * 1.6s);
 }
 
@@ -1895,10 +1895,6 @@ html body .pano-mot.tavissiv {
   transition: transform 0.6s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 
-.param-ouvrir:active .param-icone {
-  transform: rotate(60deg);
-}
-
 .param-icone {
   width: 1.6rem;
   height: 1.6rem;
@@ -2088,7 +2084,7 @@ html body .pano-mot.tavissiv {
   inset: 0.28rem;
   border-radius: 50%;
   background: #fff;
-  animation: param-coche 0.25s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  animation: param-coche 0.25s cubic-bezier(0.2, 1, 0.4, 1) both;
 }
 
 @keyframes param-coche {
@@ -2531,7 +2527,6 @@ html body .param-ligne-texte {
 /* Appui : la tuile s'enfonce légèrement, comme sur Windows Phone. */
 html body .param-ligne:active .param-tuile,
 html body .param-lien:active .param-tuile {
-  transform: scale(0.92);
   filter: brightness(1.15);
 }
 
@@ -3012,16 +3007,12 @@ html body .pcase.is-grand .pcase-tete span {
   margin-left: auto;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.25);
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.4s cubic-bezier(0.34, 1, 0.64, 1);
 }
 
 .pcase-fermer svg {
   width: 0.85rem;
   height: 0.85rem;
-}
-
-.pcase-tete:active .pcase-fermer {
-  transform: rotate(90deg) scale(0.9);
 }
 
 html body .pcase-corps {
@@ -3125,7 +3116,7 @@ html body .param-liste li + li {
 
 html body .param-liste .param-ligne {
   padding: 0.55rem 0.8rem !important;
-  transition: background-color 0.2s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: background-color 0.2s ease, transform 0.4s cubic-bezier(0.34, 1, 0.64, 1);
 }
 
 html body .param-liste .param-ligne:active {
@@ -3158,10 +3149,6 @@ html body .param-ligne-texte {
   height: 1rem;
   color: #4d4d4d;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.param-ligne:active .param-chevron {
-  transform: translateX(3px);
 }
 
 /* Le titre de la rubrique ouverte et son contenu, dans le même esprit. */
@@ -4687,7 +4674,6 @@ html body .param-lancer {
 }
 html body .param-lancer svg { width: 1.4rem; height: 1.4rem; fill: currentColor; }
 html body .param-lancer:hover { background: #e8e8e8; }
-html body .param-lancer:active { transform: scale(0.98); }
 
 /* le logo : l'œil de Franck. Il se trace trait après trait (règle .logo-odyssee path), puis la pupille se pose. */
 .logo-profil { overflow: visible; }

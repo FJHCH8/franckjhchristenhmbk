@@ -291,7 +291,7 @@ html.intro-joue .header{
 }
 .logo-anime .logo-ronds circle{
   transform: scale(0);
-  animation: logo-rond 0.45s cubic-bezier(0.22, 1.5, 0.36, 1) forwards;
+  animation: logo-rond 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   animation-delay: calc(0.2s + var(--t) * 1.6s);
 }
 .intro.is-fin .intro-logo{

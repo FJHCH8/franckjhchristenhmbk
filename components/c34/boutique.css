@@ -69,7 +69,6 @@
   box-shadow: inset 0 3px 0 var(--c); animation: pu-carte .55s steps(5) both; animation-delay: calc(var(--i) * 70ms + .2s); transition: background .25s, border-color .25s, transform .15s steps(2); }
 @keyframes pu-carte { from { opacity: 0; transform: translateY(16px); clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 .c34 .pu-carte::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.14) 50%, transparent 60%) -200% 0 / 200% 100% no-repeat; pointer-events: none; }
-.c34 .pu-carte:active { transform: scale(.97); }
 .c34 .pu-carte.l { grid-column: span 2; }
 .c34 .pu-carte .pu-ic { width: 46px; filter: drop-shadow(3px 3px 0 rgba(0,0,0,.6)); }
 .c34 .pu-carte.l .pu-ic { width: 62px; }
@@ -98,7 +97,8 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 @keyframes pu-monte { from { opacity: 0; transform: translateY(24px); } }
 .c34 .pu-barre { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; padding: 10px 0; pointer-events: none; }
 .c34 .pu-barre > * { pointer-events: auto; }
-@keyframes pu-pop { 0% { transform: scale(1.9); } 50% { transform: scale(.8); } 100% { transform: none; } }
+/* un appui : pas de rebond, l'élément s'inverse deux fois, comme un écran d'alerte */
+@keyframes pu-pop { 0%, 32% { filter: invert(1); } 33%, 65% { filter: none; } 66%, 99% { filter: invert(1); } 100% { filter: none; } }
 .c34 .pu-image { position: relative; height: min(86vw, 40svh, 420px); width: 100%; display: grid; place-items: center; overflow: hidden; border: 1.5px solid var(--c); background: #040713;
   animation: pu-ecran .5s steps(5) .1s both; }
 @keyframes pu-ecran { from { clip-path: inset(49% 0 49% 0); filter: brightness(3); } 60% { clip-path: inset(0); filter: brightness(1.6); } }
@@ -119,6 +119,44 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
     radial-gradient(#fff 1px, transparent 1.6px) 93% 74% / 100% 100% no-repeat, radial-gradient(#7dffb0 1.3px, transparent 1.8px) 14% 88% / 100% 100% no-repeat,
     radial-gradient(#fff 1px, transparent 1.6px) 34% 42% / 100% 100% no-repeat, radial-gradient(#ffb0d0 1.3px, transparent 1.8px) 79% 61% / 100% 100% no-repeat; }
 .c34 .pu-etoiles + .pu-px, .c34 .pu-image .pu-image-pulpy { z-index: 2; }
+/* --- les autres fonds du cadran (data-fond, voir FOND dans Boutique.tsx) : tous par paliers, en 8 bits --- */
+.c34 .pu-image:not([data-fond="aurore"]) .pu-etoiles { display: none; }
+.c34 .pu-image:not([data-fond="aurore"]) .pu-aurore { animation: none; inset: 0; }
+/* grille : un ciel sombre, un horizon à la couleur de l'article, et la grille du sol qui avance vers nous */
+.c34 .pu-image[data-fond="grille"] .pu-aurore { background:
+    repeating-linear-gradient(0deg, transparent 0 6px, color-mix(in srgb, var(--c) 30%, transparent) 6px 7px) 0 0 / 100% 58%  no-repeat,
+    linear-gradient(180deg, #05030d 0%, #120a26 34%, color-mix(in srgb, var(--c) 55%, #120a26) 57.5%, #05030d 58%, #05030d); }
+.c34 .pu-image[data-fond="grille"] .pu-aurore::after { content: ""; position: absolute; left: -60%; right: -60%; top: 58%; height: 70%; transform-origin: 50% 0; transform: perspective(160px) rotateX(58deg);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 85%, #fff) 0 2px, transparent 2px) 0 0 / 28px 28px, linear-gradient(0deg, color-mix(in srgb, var(--c) 85%, #fff) 0 2px, transparent 2px) 0 0 / 28px 28px;
+  animation: pu-sol 1.2s steps(4) infinite; }
+@keyframes pu-sol { to { background-position: 0 28px, 0 28px; } }
+/* damier : deux tons sombres et la couleur de l'article, qui glissent d'une case en diagonale */
+.c34 .pu-image[data-fond="damier"] .pu-aurore { inset: -48px 0 0 -48px; background: repeating-conic-gradient(color-mix(in srgb, var(--c) 22%, #06070c) 0 25%, #06070c 0 50%) 0 0 / 48px 48px; animation: pu-damier 2.4s steps(8) infinite; }
+.c34 .pu-image[data-fond="damier"] .pu-aurore::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 50%, transparent, rgba(0,0,0,.75)); }
+@keyframes pu-damier { to { transform: translate(48px, 48px); } }
+/* rayons : un soleil de rayons à la couleur de l'article, qui tourne par crans */
+.c34 .pu-image[data-fond="rayons"] .pu-aurore { inset: -60%; background: repeating-conic-gradient(color-mix(in srgb, var(--c) 30%, #07060d) 0 7.5deg, #07060d 7.5deg 15deg); animation: pu-rayons 6s steps(12) infinite; }
+.c34 .pu-image[data-fond="rayons"] .pu-aurore::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 35%, transparent) 0 8%, transparent 9% 20%, rgba(0,0,0,.7) 34%); }
+@keyframes pu-rayons { to { transform: rotate(30deg); } }
+/* barres : les barres de couleur d'un écran d'alerte, assombries pour que l'icône se détache ; une bande claire descend */
+.c34 .pu-image[data-fond="barres"] .pu-aurore { background:
+    linear-gradient(90deg, #bfbfbf 0 14.28%, #bfbf00 0 28.57%, #00bfbf 0 42.85%, #00bf00 0 57.14%, #bf00bf 0 71.42%, #bf0000 0 85.71%, #0000bf 0) 0 0 / 100% 72% no-repeat,
+    linear-gradient(90deg, #0000bf 0 14.28%, #131313 0 28.57%, #bf00bf 0 42.85%, #131313 0 57.14%, #00bfbf 0 71.42%, #131313 0 85.71%, #bfbfbf 0) 0 100% / 100% 28% no-repeat;
+  filter: brightness(.34) saturate(.8); }
+.c34 .pu-image[data-fond="barres"] .pu-aurore::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14%; background: rgba(255,255,255,.35); animation: pu-bande 3.2s steps(16) infinite; }
+@keyframes pu-bande { from { transform: translateY(-100%); } to { transform: translateY(720%); } }
+/* code : un terminal, des colonnes de traits qui tombent */
+.c34 .pu-image[data-fond="code"] .pu-aurore { background:
+    repeating-linear-gradient(90deg, transparent 0 9px, #05080a 9px 14px),
+    repeating-linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, transparent) 0 6px, transparent 6px 10px, color-mix(in srgb, var(--c) 35%, transparent) 10px 13px, transparent 13px 31px, color-mix(in srgb, var(--c) 55%, transparent) 31px 34px, transparent 34px 52px),
+    #05080a;
+  background-size: 100% 100%, 100% 52px, auto; animation: pu-code 1.6s steps(8) infinite; }
+.c34 .pu-image[data-fond="code"] .pu-aurore::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,8,10,.9), transparent 30%, transparent 70%, rgba(5,8,10,.9)); }
+@keyframes pu-code { to { background-position: 0 0, 0 52px, 0 0; } }
+
+/* sur l'accueil de la boutique, les icônes sont posées, immobiles : elles ne bougent que dans le cadran */
+.c34 .pu-carte .pu-px, .c34 .pu-carte .pu-px * { animation: none !important; }
+.c34 .pu-carte :is(.pu-im-1, .pulpy-bras.b1) { opacity: 0; }
 .c34 .pu-image .pu-grand-ic { position: relative; width: min(40%, 150px); height: auto; filter: drop-shadow(6px 6px 0 rgba(0,0,0,.45)); }
 .c34 .pu-image .pu-image-pulpy { position: absolute; left: 12px; bottom: 10px; width: 72px; animation: pu-arrive .9s steps(6) .3s both, pu-flotte 1.6s steps(1) 1.2s infinite; }
 @keyframes pu-arrive { from { transform: translateX(-140%); } }
@@ -138,13 +176,12 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-infos dt { font: 500 10.5px var(--tx); letter-spacing: .14em; text-transform: uppercase; color: var(--bl); }
 .c34 .pu-infos dd { margin: 0; text-align: right; font: 400 13px var(--tx); color: rgba(255,255,255,.82); }
 .c34 .pu-infos dd.pu-prix { font: 400 24px/1 var(--ti); color: var(--c, var(--b)); animation: pu-flash .5s steps(4); }
-@keyframes pu-flash { from { color: var(--c2, #fff); transform: scale(1.25); } }
+@keyframes pu-flash { from { color: var(--c2, #fff); } }
 .c34 .pu-actions { position: sticky; bottom: 0; z-index: 3; display: flex; gap: 8px; margin: 0 calc(-1 * var(--gout, 16px)); padding: 26px var(--gout, 16px) calc(env(safe-area-inset-bottom) + 18px); background: linear-gradient(rgba(0,0,0,0), #000 34%); }
 .c34 .pu-bt { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 10px; text-align: center; line-height: 1.3; border: 1.5px solid var(--t); background: var(--v); color: var(--b); font: 500 11px var(--tx) !important; letter-spacing: .2em; text-transform: uppercase; }
 .c34 .pu-bt-carre { flex: none; width: 50px; padding: 0; }
 .c34 .pu-bt-carre svg { width: 22px; height: 22px; }
 .c34 .pu-bt.fait { background: var(--c, var(--b)); border-color: var(--c, var(--b)); color: #000 !important; animation: pu-pop .32s steps(3); }
-.c34 .pu-bt:active:not(:disabled) { transform: translateY(2px); }
 .c34 .pu-bt.plein { flex: 1.3; background: var(--b); color: #000 !important; border-color: var(--b); }
 .c34 .pu-bt em { font: 400 22px/1 var(--ti); letter-spacing: 0; font-style: normal; }
 .c34 .pu-bt:disabled { opacity: .35; cursor: default; }
@@ -177,7 +214,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-tk-petit { font-size: 16px; opacity: .8; }
 .c34 .pu-tk-total { margin: 8px 0 4px; padding: 6px 0; border-top: 3px double var(--encre); border-bottom: 3px double var(--encre); font-size: 28px; }
 .c34 .pu-tk-total b { animation: pu-flash-encre .45s steps(3); }
-@keyframes pu-flash-encre { from { color: var(--rouge-encre); transform: scale(1.15); } }
+@keyframes pu-flash-encre { from { color: var(--rouge-encre); } }
 .c34 .pu-barres { display: block; width: 100%; height: 48px; fill: var(--encre); }
 .c34 .pu-tk-merci { margin: 6px 0 0; text-align: center; letter-spacing: .08em; }
 .c34 .pu-tampon { position: absolute; right: 14px; top: 132px; padding: 2px 10px; border: 3px solid var(--rouge-encre); color: var(--rouge-encre); font: 400 30px/1 var(--ti); letter-spacing: .1em; text-transform: uppercase; opacity: .82; transform: rotate(-14deg); mix-blend-mode: multiply; pointer-events: none; animation: pu-tampon .32s steps(3) both; }
@@ -221,3 +258,39 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-ticket :is(.pulpy, .pu-px), .c34 .pu-ticket :is(.pulpy, .pu-px) * { animation: none !important; }
 .c34 .pu-ticket :is(.pulpy-bras.b1, .pu-im-1) { opacity: 0; }
 .c34 .pu-ticket :is(.pulpy, .pu-px) { filter: grayscale(1) brightness(.78) contrast(1.45) !important; mix-blend-mode: multiply; }
+
+/* --- la fin de la commande : tout ce qui n'est pas le ticket s'évapore (monte et se défait en pixels, par paliers),
+   le ticket est coupé et se détache de la Sharko Bank, puis la machine s'en va ; l'écran d'envoi s'écrit en bas --- */
+.c34 .pu-etape-detache .pu-evapore { pointer-events: none; animation: pu-evapore .6s steps(6) both; }
+@keyframes pu-evapore {
+  0% { opacity: 1; transform: none; filter: none; }
+  50% { opacity: .6; transform: translateY(-10px); filter: blur(1px) contrast(2); clip-path: polygon(0 0, 100% 0, 100% 70%, 85% 70%, 85% 82%, 60% 82%, 60% 74%, 30% 74%, 30% 88%, 0 88%); }
+  100% { opacity: 0; transform: translateY(-22px); filter: blur(3px) contrast(3); clip-path: polygon(0 0, 100% 0, 100% 20%, 70% 20%, 70% 34%, 40% 34%, 40% 12%, 10% 12%, 10% 26%, 0 26%); }
+}
+/* la coupe : un trait clignote sous la machine, puis le ticket descend d'un coup, cran par cran, légèrement penché */
+.c34 .pu-etape-detache .pu-imprimante::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -9px; height: 2px; background: #ffd23f; box-shadow: 0 0 8px #ffd23f; animation: pu-coupe-ligne .5s steps(1) both; }
+@keyframes pu-coupe-ligne { 0%, 24% { opacity: 1; } 25%, 49% { opacity: 0; } 50%, 74% { opacity: 1; } 75%, 100% { opacity: 0; } }
+.c34 .pu-etape-detache .pu-imprimante { animation: pu-evapore .5s steps(5) .95s both; }
+.c34 :is(.pu-etape-detache, .pu-etape-pret) .pu-tk-sortie { overflow: visible; }
+.c34 .pu-etape-detache .pu-ticket { animation: pu-detache .5s steps(5) .5s both; }
+.c34 .pu-etape-pret .pu-ticket { transform: translateY(18px) rotate(-1.5deg); animation: none; }
+@keyframes pu-detache { from { transform: none; } to { transform: translateY(18px) rotate(-1.5deg); } }
+/* le haut du ticket, coupé : une dentelure, comme le bas */
+.c34 :is(.pu-etape-detache, .pu-etape-pret) .pu-ticket::before { content: ""; position: absolute; left: 0; right: 0; top: -9px; height: 10px; transform: scaleY(-1); animation: pu-lig .01s steps(1) .5s both;
+  background: linear-gradient(135deg, #e7dabd 50%, transparent 50%) 0 0 / 14px 10px repeat-x, linear-gradient(-135deg, #e7dabd 50%, transparent 50%) 0 0 / 14px 10px repeat-x; }
+@keyframes pu-lig { from { opacity: 0; } }
+.c34 .pu-etape-pret .pu-tk-sortie { padding-bottom: 210px; }
+
+/* l'écran d'envoi : un terminal en bas, le texte tapé lettre par lettre, le bouton de l'e-mail */
+.c34 .pu-final { flex-direction: column; align-items: stretch; gap: 12px; animation: pu-final .42s steps(6) both; }
+@keyframes pu-final { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+.c34 .pu-final-txt { margin: 0; padding: 12px 14px; border: 1.5px solid #2fd27a; background: rgba(4, 18, 10, .92); font: 500 12px/1.6 var(--tx); letter-spacing: .06em; color: #8dffc0; }
+.c34 .pu-final-tete { display: block; margin-bottom: 4px; font: 400 18px/1 var(--ti); letter-spacing: .12em; color: #2fd27a; }
+.c34 .pu-final-bts { display: flex; gap: 8px; }
+.c34 .pu-final a.pu-bt { text-decoration: none !important; animation: pu-pop .36s steps(3) 1.6s both; }
+.c34 .pu-tape { white-space: pre-wrap; }
+.c34 .pu-tape > span { animation: pu-lettre-t .1s steps(1) both; animation-delay: var(--t); }
+@keyframes pu-lettre-t { 0% { opacity: 0; } 1%, 59% { opacity: 1; color: transparent; background: #8dffc0; } 60%, 100% { opacity: 1; color: inherit; background: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .c34 :is(.pu-evapore, .pu-imprimante, .pu-ticket, .pu-final, .pu-tape > span, .pu-final a.pu-bt) { animation-duration: 0s !important; animation-delay: 0s !important; }
+}

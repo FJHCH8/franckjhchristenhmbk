@@ -11,7 +11,7 @@
  *    déjà écrit) ; la réponse arrive sous 12 h avec les coordonnées du virement.
  * Le panier reste dans le navigateur du visiteur (localStorage), le temps qu'il commande.
  */
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icone } from "@/components/Icone";
 import { useTraduire } from "@/components/Locale";
@@ -58,6 +58,18 @@ export const LOIS: [string, string][] = [
   ["Paiement", "Par virement bancaire, avec les coordonnées envoyées par e-mail."],
   ["Après la commande", "Toutes les demandes se font par e-mail. Réponse sous 12 h ; sans réponse, renvoyez votre e-mail."],
 ];
+
+/**
+ * Le fond du cadran (l'écran de la page d'un article), au choix de Franck :
+ *  grille  — un horizon néon et sa grille qui défile, à la couleur de l'article ;
+ *  damier  — un damier de jeu vidéo qui glisse en diagonale ;
+ *  rayons  — des rayons qui tournent par crans, comme un écran de victoire ;
+ *  barres  — les barres de couleur d'un écran d'alerte (EAS), assombries, et une bande qui descend ;
+ *  code    — un terminal : des colonnes de traits qui tombent, à la couleur de l'article ;
+ *  aurore  — l'aurore d'avant.
+ */
+type Fond = "grille" | "damier" | "rayons" | "barres" | "code" | "aurore";
+const FOND: Fond = "grille";
 
 const DUREES = [10, 20, 30, 40, 50, 60];
 const euros = (n: number) => `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n)} €`;
@@ -172,23 +184,24 @@ const DLC_CARTE = [
   "#..........................#",
   ".##########################.",
 ];
-/** Conlang : le jeu de mot [N=7NG (le C, le petit N et le =, le 7, le N et le G qui se partagent leurs traits). */
+/** Conlang : le jeu de mot [N:N] du croquis de Franck — le crochet, un N, deux traits sous le toit, un N, le crochet G. */
 const CONLANG = [
-  "####..#############....#####",
-  "#................##....#....",
-  "#................##....#....",
-  "#................#.#...#....",
-  "#................#.#...#....",
-  "#.....o...o......#.#...#....",
-  "#.....oo..o.ooo..#..#..#....",
-  "#.....o.o.o......#..#..#.###",
-  "#.....o..oo.ooo..#..#..#...#",
-  "#.....o...o......#...#.#...#",
-  "#................#...#.#...#",
-  "#................#...#.#...#",
-  "#................#....##...#",
-  "#................#....##...#",
-  "####.............#.....#####",
+  "#####...######.....#######",
+  "#.......#....#.....#......",
+  "#.#.....#.oo.#.....#.####.",
+  "#.#.....#....##....#....#.",
+  "#.##....#....##....#....#.",
+  "#.##....#....#.#...#....#.",
+  "#.#.#...#....#.#...#....#.",
+  "#.#.#...#....#.#...#....#.",
+  "#.#..#..#....#..#..#....#.",
+  "#.#..#..#....#..#..#....#.",
+  "#.#...#.#....#...#.#....#.",
+  "#.#...#.#....#...#.#....#.",
+  "#.#....##....#...#.#....#.",
+  "#.#....##.oo.#....##....#.",
+  "#.#.....#....#....##....#.",
+  "#####........#.....######.",
 ];
 /** Autographe : le pouce levé, à la couleur de peau de Franck. */
 const POUCE = [
@@ -612,7 +625,7 @@ function Fiche({ a, nb, fermer, voirPanier, ajouter, commander }: { a: Article; 
   return (
     <div className="pu-panneau" role="dialog" aria-modal="true" aria-label={t(a.nom)} style={{ "--c": a.c, "--c2": a.c2 } as CSSProperties}>
       <Barre fermer={fermer} nb={nb} voirPanier={voirPanier} />
-      <div className="pu-image">
+      <div className="pu-image" data-fond={FOND}>
         <i className="pu-aurore" aria-hidden="true" />
         <i className="pu-etoiles" aria-hidden="true" />
         <Pixel a={a} className="pu-grand-ic" />
@@ -758,6 +771,19 @@ function CodeBarres({ graine }: { graine: number }) {
   );
 }
 
+/** Un texte tapé caractère par caractère, comme sur un terminal. */
+function TapeTexte({ texte, debut = 0, pas = 0.022 }: { texte: string; debut?: number; pas?: number }) {
+  return (
+    <span className="pu-tape" aria-label={texte}>
+      {[...texte].map((c, i) => (
+        <span key={i} aria-hidden="true" style={{ "--t": `${(debut + i * pas).toFixed(3)}s` } as CSSProperties}>
+          {c}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer: (k: number) => void; vider: () => void; fermer: () => void }) {
   const t = useTraduire();
   const [nom, setNom] = useState("");
@@ -765,6 +791,10 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
   const [fois, setFois] = useState(1);
   const [accord, setAccord] = useState(false);
   const [envoye, setEnvoye] = useState(false);
+  // la fin de la commande : « form » (on remplit), « detache » (le reste s'évapore, le ticket se détache de la
+  // Sharko Bank), « pret » (l'écran qui dit d'envoyer l'e-mail)
+  const [etape, setEtape] = useState<"form" | "detache" | "pret">("form");
+  const panneau = useRef<HTMLDivElement>(null);
   const [ticket] = useState(() => ({ n: 1000 + Math.floor(Math.random() * 9000), date: new Date() }));
   const prixConnus = panier.map(prixLigne);
   const base = prixConnus.reduce<number>((s, p) => s + (p ?? 0), 0);
@@ -779,8 +809,7 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
     const p = prixLigne(l);
     return `${a.nom}${l.min ? ` · ${l.min} min` : ""} · ${p === null ? a.prix : euros(p)}`;
   };
-  const envoyer = () => {
-    if (!pret) return;
+  const lienMail = () => {
     // la commande s'écrit en français : c'est la langue dans laquelle Franck la lit
     const corps = [
       "Bonjour,",
@@ -800,16 +829,24 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
       "J’ai lu et j’accepte les conditions de Pulpys Shop. Je demande que le travail commence dès réception de mon paiement et je renonce à mon droit de rétractation.",
     ].join("\n");
     const sujet = `Commande Pulpys Shop n° ${ticket.n} · ${nom.trim()}`;
-    window.location.href = `mailto:${EMAIL_BOUTIQUE}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
-    setEnvoye(true);
+    return `mailto:${EMAIL_BOUTIQUE}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+  };
+  /** « Commander » : tout ce qui n'est pas le ticket s'évapore, le ticket se détache, puis l'écran d'envoi. */
+  const commander = () => {
+    if (!pret || etape !== "form") return;
+    panneau.current?.scrollTo({ top: 0 });
+    setEtape("detache");
+    window.setTimeout(() => setEtape("pret"), 1500);
   };
   return (
-    <div className="pu-panneau pu-commande" role="dialog" aria-modal="true" aria-label={t("Commande")}>
+    <div ref={panneau} className={`pu-panneau pu-commande pu-etape-${etape}`} role="dialog" aria-modal="true" aria-label={t("Commande")}>
       <Barre fermer={fermer} nb={panier.length} />
-      <div className="pu-imprimante" aria-hidden="true">
-        <span>SHARKO BANK</span>
-        <i />
-      </div>
+      {etape === "pret" ? null : (
+        <div className="pu-imprimante" aria-hidden="true">
+          <span>SHARKO BANK</span>
+          <i />
+        </div>
+      )}
       <div className="pu-tk-sortie">
       <div className={`pu-ticket${envoye ? " envoye" : ""}`}>
         <div className="pu-tk-tete">
@@ -834,7 +871,7 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
                   {l.min ? ` · ${l.min} min` : ""}
                 </span>
                 <b>{p === null ? t(a.prix) : euros(p)}</b>
-                {envoye ? null : (
+                {etape !== "form" ? null : (
                   <button type="button" aria-label={t("Retirer")} onClick={() => retirer(k)}>
                     ×
                   </button>
@@ -882,8 +919,8 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
         {accord ? <span className={`pu-tampon${envoye ? " envoye" : ""}`}>{envoye ? t("Envoyé") : t("Approuvé")}</span> : null}
       </div>
       </div>
-      {envoye ? null : (
-        <div className="pu-form">
+      {etape === "pret" ? null : (
+        <div className="pu-form pu-evapore">
           <p className="pu-lab">{t("Paiement")}</p>
           <div className="pu-durees pu-fois" role="radiogroup" aria-label={t("Paiement")}>
             {[1, 2, 3, 4, 5].map((f) => (
@@ -913,26 +950,34 @@ function Commande({ panier, retirer, vider, fermer }: { panier: Ligne[]; retirer
           <Conditions />
         </div>
       )}
-      {envoye ? (
-        <div className="pu-envoye">
-          <p>
-            <b>{t("Votre e-mail est prêt.")}</b> {t("Envoyez-le depuis votre application e-mail. Nous vous répondons sous 12 h avec les coordonnées du virement.")}
+      {etape === "pret" ? (
+        <div className="pu-actions pu-final" role="status">
+          <p className="pu-final-txt">
+            <span className="pu-final-tete">{envoye ? "> MAIL.EXE · OK" : "> SHARKO BANK · COMMANDE"}</span>
+            <TapeTexte key={envoye ? "e" : "p"} texte={envoye ? t("E-mail ouvert. Envoyez-le : réponse sous 12 h avec les coordonnées du virement.") : t("Votre commande est écrite. Envoyez juste votre e-mail avec ce bouton.")} />
           </p>
-          <button
-            type="button"
-            className="pu-bt"
-            onClick={() => {
-              vider();
-              fermer();
-            }}
-          >
-            {t("Vider le panier")}
-          </button>
+          <div className="pu-final-bts">
+            <a className="pu-bt plein" href={lienMail()} onClick={() => setEnvoye(true)}>
+              {envoye ? t("Rouvrir l’e-mail") : t("Envoyer l’e-mail")}
+            </a>
+            {envoye ? (
+              <button
+                type="button"
+                className="pu-bt"
+                onClick={() => {
+                  vider();
+                  fermer();
+                }}
+              >
+                {t("Vider le panier")}
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : (
-        <div className="pu-actions">
-          <button type="button" className="pu-bt plein" disabled={!pret} onClick={envoyer}>
-            {t("Envoyer par e-mail")}
+        <div className="pu-actions pu-evapore">
+          <button type="button" className="pu-bt plein" disabled={!pret} onClick={commander}>
+            {t("Commander")}
           </button>
         </div>
       )}

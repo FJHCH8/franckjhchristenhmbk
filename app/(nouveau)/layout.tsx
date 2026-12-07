@@ -1,4 +1,5 @@
 import "@/app/ecritures.css";
+import "@/app/appui.css";
 import { Ecritures } from "@/components/Ecritures";
 import { Surligneur } from "@/components/Surligneur";
 import type { Metadata, Viewport } from "next";

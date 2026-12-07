@@ -1,7 +1,7 @@
 /* Les Paramètres, dans la même grammaire que les pages /test (seulement quand l'interface c34 est affichée) :
    noir pur, capitales espacées, filets d'un pixel, angles de 4 px, boutons fantômes, mono pour les repères. */
 html.c34-actif .ptac {
-  --ambre: #fff; --gris: #8a8a8a; --metro: cubic-bezier(.16, 1, .3, 1); --ressort: cubic-bezier(.34, 1.36, .5, 1); --sortie: cubic-bezier(.7, 0, .84, 0);
+  --ambre: #fff; --gris: #8a8a8a; --metro: cubic-bezier(.16, 1, .3, 1); --ressort: cubic-bezier(.34, 1, .5, 1); --sortie: cubic-bezier(.7, 0, .84, 0);
   font-family: var(--c-sans), system-ui, sans-serif; letter-spacing: .005em;
   background: #000; -webkit-backdrop-filter: none; backdrop-filter: none;
   animation: c34p-fondu .35s ease both;
@@ -18,7 +18,6 @@ html.c34-actif .ptac-quitter { position: relative; overflow: hidden; isolation: 
 html.c34-actif .ptac-quitter::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff; transform: translateY(101%); transition: transform .5s var(--metro); }
 html.c34-actif .ptac-quitter:hover { color: #000; background: transparent; }
 html.c34-actif .ptac-quitter:hover::before { transform: none; }
-html.c34-actif .ptac-quitter:active { transform: scale(.95); }
 
 /* titre */
 html.c34-actif .ptac-contenu { perspective: none; max-width: 980px; padding: 34px 24px 60px; }
@@ -32,7 +31,6 @@ html.c34-actif .ptac .p2-ligne { position: relative; height: 64px; padding: 0; g
 html.c34-actif .ptac .p2-ligne::before { content: ""; position: absolute; inset: auto 0 -1px 0; height: 1px; background: #fff !important; border-radius: 0; transform: scaleX(0); transform-origin: left; transition: transform .7s var(--metro); animation: none !important; z-index: 1; }
 html.c34-actif .ptac .p2-ligne.sel { color: #fff; }
 html.c34-actif .ptac .p2-ligne.sel::before { transform: none; }
-html.c34-actif .ptac .p2-ligne:active { transform: scale(.98); }
 html.c34-actif .ptac .p2-num { width: 22px; font: 400 11px var(--c-mono); letter-spacing: 0; color: #6f6f6f; }
 html.c34-actif .ptac .p2-ligne.sel .p2-num { color: #fff; }
 html.c34-actif .ptac .p2-tuile { width: 22px; height: 22px; border-radius: 0; background: none !important; color: #9a9a9a; transform: none !important; transition: color .3s; }
@@ -71,7 +69,6 @@ html.c34-actif .ptac .p2-fermer:hover { color: #000; filter: none; }
 html.c34-actif .ptac .p2-fermer:hover::before { transform: none; }
 html.c34-actif .ptac .p2-fermer svg { transition: transform .5s var(--metro); }
 html.c34-actif .ptac .p2-fermer:hover svg { transform: translateX(-4px); }
-html.c34-actif .ptac .p2-fermer:active { transform: scale(.96); }
 html.c34-actif .ptac .p2-sys-nom { font: 700 30px var(--c-sans); letter-spacing: .3em; }
 html.c34-actif .ptac .p2-sys-v, html.c34-actif .ptac .p2-trace { font-family: var(--c-mono); letter-spacing: .03em; text-transform: uppercase; }
 html.c34-actif .ptac .p2-ver { border-top-color: #262626; font-family: var(--c-mono); letter-spacing: 0; }
@@ -101,7 +98,7 @@ html.c34-actif .ptac .p2-pave button:nth-child(2) { animation-delay: .04s; } htm
 html.c34-actif .ptac .p2-pave button::after { font: 400 9px var(--c-mono); letter-spacing: .2em; color: rgba(255,255,255,.65); margin-top: 4px; transition: color .25s; }
 html.c34-actif .ptac .p2-pave button:nth-child(2)::after { content: "ABC"; } html.c34-actif .ptac .p2-pave button:nth-child(3)::after { content: "DEF"; } html.c34-actif .ptac .p2-pave button:nth-child(4)::after { content: "GHI"; } html.c34-actif .ptac .p2-pave button:nth-child(5)::after { content: "JKL"; } html.c34-actif .ptac .p2-pave button:nth-child(6)::after { content: "MNO"; } html.c34-actif .ptac .p2-pave button:nth-child(7)::after { content: "PQRS"; } html.c34-actif .ptac .p2-pave button:nth-child(8)::after { content: "TUV"; } html.c34-actif .ptac .p2-pave button:nth-child(9)::after { content: "WXYZ"; }
 html.c34-actif .ptac .p2-pave button:hover { border-color: #fff !important; }
-html.c34-actif .ptac .p2-pave button:active { color: #000; transform: scale(.94); }
+html.c34-actif .ptac .p2-pave button:active { color: #000; }
 html.c34-actif .ptac .p2-pave button:active::before { transform: scale(1); transition-duration: .12s; }
 html.c34-actif .ptac .p2-pave button:active::after { color: #000; }
 html.c34-actif .ptac .p2-pave button:last-child { border-color: transparent !important; }
@@ -113,7 +110,7 @@ html.c34-actif .ptac .p2-decode.erreur { color: #ff6b78; } html.c34-actif .ptac 
 @keyframes c34p-fondu-out { to { opacity: 0; } }
 @keyframes c34p-monte { from { opacity: 0; transform: translateY(18px); } }
 @keyframes c34p-feuille { from { opacity: 0; transform: translateY(20px); } }
-@keyframes c34p-pop { from { transform: scale(.5); } }
+@keyframes c34p-pop { 0%, 32% { filter: invert(1); } 33%, 65% { filter: none; } 66%, 99% { filter: invert(1); } 100% { filter: none; } }
 @keyframes c34p-point { 0% { transform: scale(.4); } 60% { transform: scale(1.35); } 100% { transform: none; } }
 @keyframes c34p-vague { 50% { transform: translateY(-6px); } }
 @keyframes c34p-secoue { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(5px); } 30%, 50%, 70% { transform: translateX(-10px); } 40%, 60% { transform: translateX(10px); } }

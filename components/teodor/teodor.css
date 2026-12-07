@@ -38,7 +38,6 @@
 @keyframes teo-clignote { 50% { opacity: 0; } }
 .teo-btn { position: relative; display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 14px 24px; border-radius: 26px; color: #fff; text-decoration: none; font: 600 14px system-ui, sans-serif; transition: transform .25s cubic-bezier(.1, .9, .2, 1), box-shadow .3s ease; }
 .teo-btn:hover { box-shadow: 0 0 0 1px rgba(125, 147, 255, .45), 0 14px 40px rgba(53, 80, 255, .35), inset 0 1px 0 rgba(255, 255, 255, .08); }
-.teo-btn:active { transform: scale(.97); }
 
 @media (prefers-reduced-motion: reduce) {
   .teo-texte > * { transition: none; }
@@ -95,7 +94,7 @@
 .nv { position: fixed; inset: 0; z-index: 2147483100; background: #000; color: #fff; font-family: "Inter Display", Inter, "Helvetica Neue", Helvetica, system-ui, sans-serif; overflow: hidden; visibility: hidden; clip-path: circle(0px at var(--ox) var(--oy)); transition: clip-path .75s cubic-bezier(.7, 0, .2, 1), visibility 0s linear .75s; }
 .nv.est-ouvert { visibility: visible; clip-path: circle(150vmax at var(--ox) var(--oy)); transition: clip-path .9s cubic-bezier(.7, 0, .2, 1), visibility 0s; }
 /* l'intérieur arrive par étapes, une fois le cercle ouvert */
-.nv-numero, .nv-trait, .nv-teodor, .nv-carte.on > *, .nv-bas, .nv-langues, .nv-fermer { transition: opacity .5s ease, translate .9s cubic-bezier(.1, .9, .2, 1), scale .9s cubic-bezier(.34, 1.45, .64, 1); }
+.nv-numero, .nv-trait, .nv-teodor, .nv-carte.on > *, .nv-bas, .nv-langues, .nv-fermer { transition: opacity .5s ease, translate .9s cubic-bezier(.1, .9, .2, 1), scale .9s cubic-bezier(.34, 1, .64, 1); }
 .nv:not(.est-ouvert) .nv-numero { opacity: 0; translate: -30px 0; }
 .nv:not(.est-ouvert) .nv-trait { opacity: 0; scale: 0 1; }
 .nv:not(.est-ouvert) .nv-teodor { opacity: 0; scale: .6; }
@@ -186,7 +185,7 @@
 .nf-ouverture p { margin: 10px 0 0; font: 500 11px var(--f-mono), "JetBrains Mono", monospace; letter-spacing: .3em; color: #8a8f99; animation: teo-fleche 2.2s cubic-bezier(.45, 0, .25, 1) infinite; }
 
 .nf-chap { position: relative; z-index: 1; min-height: 108svh; padding: 0 28px; display: flex; flex-direction: column; justify-content: center; }
-.nf-etoile { position: absolute; top: 16%; width: 10px; height: 10px; border-radius: 50%; background: #1b1d26; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); translate: -50% -50%; transition: background .5s ease, box-shadow .8s ease, scale .8s cubic-bezier(.34, 1.56, .64, 1); }
+.nf-etoile { position: absolute; top: 16%; width: 10px; height: 10px; border-radius: 50%; background: #1b1d26; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); translate: -50% -50%; transition: background .5s ease, box-shadow .8s ease, scale .8s cubic-bezier(.34, 1, .64, 1); }
 .nf-chap.d .nf-etoile { left: 80%; }
 .nf-chap.g .nf-etoile { left: 20%; }
 .nf-chap.on .nf-etoile { background: #fff; scale: 1.5; box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 25%, transparent), 0 0 26px 8px color-mix(in srgb, var(--c) 70%, transparent); }
