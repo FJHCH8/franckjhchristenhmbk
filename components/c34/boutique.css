@@ -12,8 +12,9 @@
 .c34 .pu-haut h1 { margin: 0; font: 400 clamp(36px, 10vw, 52px)/1 var(--ti) !important; color: var(--b); }
 .c34 .pu-haut h1 span { color: var(--rouge); }
 .c34 .pu-haut h1 i { display: inline-block; font-style: normal; animation: pu-lettre .5s steps(3) both, pu-vague 4.8s steps(2) infinite; animation-delay: calc(var(--k) * 55ms + .1s), calc(var(--k) * 90ms + 1.4s); }
-@keyframes pu-lettre { from { opacity: 0; transform: translateY(-.5em); } }
-@keyframes pu-vague { 0%, 6% { transform: translateY(-.12em); } 7%, 100% { transform: none; } }
+/* les lettres s'impriment comme au terminal : un bloc plein, puis la lettre ; ensuite une vague de couleur passe, sans saut */
+@keyframes pu-lettre { 0% { opacity: 0; } 1%, 59% { opacity: 1; color: transparent; background: #8dffc0; } 60%, 100% { opacity: 1; } }
+@keyframes pu-vague { 0%, 6% { color: #8dffc0; text-shadow: 0 0 10px rgba(141, 255, 192, .55); } 7%, 100% { color: inherit; text-shadow: none; } }
 /* Pulpy : les tentacules ondulent (deux images), il flotte un peu */
 .c34 .pulpy { animation: pu-flotte 1.6s steps(1) infinite; }
 .c34 .pulpy-bras { animation: pu-image .7s steps(1) infinite; }

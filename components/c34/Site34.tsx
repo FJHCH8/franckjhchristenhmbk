@@ -324,6 +324,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   const [etoiles, setEtoiles] = useState<Etoile[] | null>(null);
   const racine = useRef<HTMLDivElement>(null);
   useSequence(racine, vue);
+  useSerre(racine, vue);
   const [cherche, setCherche] = useState(false);
   const [menu, setMenuBrut] = useState(false);
   const [menuFerme, setMenuFerme] = useState(false);
@@ -616,6 +617,44 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       </RadioRacine>
     </div>
   );
+}
+
+/* ============================== PAGES SERRÉES ============================== */
+
+/**
+ * Une page qui dépasse à peine l'écran se resserre pour tenir entière : on retire ses grands espaces
+ * (marge du pied de page, vide du bas…) au lieu de la faire défiler pour quelques lignes. Une page
+ * vraiment longue garde ses espaces et défile. La mesure se fait sans le resserrage, dans la même image
+ * (rien ne clignote), à l'ouverture de la page, quand l'écran change de taille et quand le contenu bouge.
+ */
+function useSerre(racine: React.RefObject<HTMLDivElement | null>, vue: string) {
+  useEffect(() => {
+    const r = racine.current;
+    const main = r?.querySelector(".c-main");
+    if (!r || !main) return;
+    const mesure = () => {
+      r.classList.remove("serre");
+      const depasse = document.documentElement.scrollHeight - window.innerHeight;
+      // ce que le resserrage peut gagner : environ 180 px (pied de page, vides)
+      r.classList.toggle("serre", depasse > 0 && depasse <= 200);
+    };
+    let id = 0;
+    const plusTard = () => {
+      window.cancelAnimationFrame(id);
+      id = window.requestAnimationFrame(mesure);
+    };
+    const ro = new ResizeObserver(plusTard);
+    ro.observe(main);
+    window.addEventListener("resize", plusTard);
+    const t = window.setTimeout(plusTard, 900);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", plusTard);
+      window.clearTimeout(t);
+      window.cancelAnimationFrame(id);
+      r.classList.remove("serre");
+    };
+  }, [racine, vue]);
 }
 
 /* ============================== RECHERCHE QUI S'ÉTIRE ============================== */
