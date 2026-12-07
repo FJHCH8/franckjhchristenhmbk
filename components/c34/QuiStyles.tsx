@@ -605,7 +605,9 @@ function Simple({ t, rapport, parties, album, info }: Props) {
           <span>{t("Identité")}</span>
         </p>
         <div className="q-ident-corps">
-          <Trame src="/media/franck.jpg" cols={72} rangs={90} />
+          {/* la vraie photo (plus de trame) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="q-trame q-photo" src="/media/franck-miroir.webp" alt="Franck" width={900} height={1146} loading="lazy" decoding="async" />
           <dl className="q-champs">
             {champs.map(([k, v], i) => (
               <div key={k} style={{ "--i": i } as CSSProperties}>

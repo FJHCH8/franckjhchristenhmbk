@@ -2265,3 +2265,11 @@ html.c34-actif .c34:not(.dos-la) .c-sh:not(.cherche):not(.menu-ouvert) { mix-ble
 .c-js-roue > span.parti { transform: translateY(-110%); opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .c-js-roue > span { transition: opacity .3s ease; transform: none !important; } }
 html.c34-actif .c34 .c-bv-hero-t .c-js { font: 400 clamp(26px, 7.4vw, 44px)/1 var(--c34-titre) !important; letter-spacing: .04em !important; text-transform: uppercase !important; color: #fff !important; }
+
+/* --- le système bleu partout : les en-têtes numérotés (Identité, parties, tuiles, dossiers) passent en bleu
+   quand on arrive dessus (classe .bleu posée par BleuIci), comme les parties de Bienvenue --- */
+html.c34-actif .c34 :is(.x-sur b, .q-entete b, .c-proj-ecran .c-pt-sur .c-pt-n) { background: linear-gradient(90deg, #10287a, #8db4ff 50%, #f4f5f9 50%) 100% 0 / 200% 100% no-repeat; transition: background-position .7s cubic-bezier(.32, .72, 0, 1), color .4s ease; }
+html.c34-actif .c34 :is(.x-sur.bleu b, .q-entete.bleu b, .c-proj-ecran .c-pt-sur.bleu .c-pt-n) { background-position: 0 0; color: #fff; }
+html.c34-actif .c34 :is(.x-sur > span, .q-entete > span, .c-pt-sur > span:not(.c-pt-n)) { background: linear-gradient(90deg, #1b3fb8, #9cc0ff 50%, rgba(255,255,255,.78) 50%) 100% 0 / 200% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; mix-blend-mode: normal !important; transition: background-position .7s cubic-bezier(.32, .72, 0, 1) .08s; }
+html.c34-actif .c34 :is(.x-sur.bleu > span, .q-entete.bleu > span, .c-pt-sur.bleu > span:not(.c-pt-n)) { background-position: 0 0; }

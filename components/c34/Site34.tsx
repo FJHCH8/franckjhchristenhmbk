@@ -231,6 +231,40 @@ function JeSuis() {
   );
 }
 
+/** Les en-têtes numérotés (numéro dans un carré, nom, filet) de tout le site. */
+const ENTETES = ".x-sur, .q-entete, .c-pt-sur";
+
+/**
+ * Le système bleu, partout : quand on arrive sur une partie, son numéro et son nom passent en bleu (foncé à
+ * gauche, clair à droite), comme les parties de Bienvenue. Une partie est « là » quand son en-tête est dans
+ * le haut de l'écran ; les en-têtes ajoutés plus tard (dossier ouvert, changement de page) sont suivis aussi.
+ */
+function BleuIci() {
+  useEffect(() => {
+    const vus = new WeakSet<HTMLElement>();
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("bleu", e.isIntersecting)), { rootMargin: "0px 0px -30% 0px", threshold: 1 });
+    const suivre = () =>
+      document.querySelectorAll<HTMLElement>(ENTETES).forEach((e) => {
+        if (vus.has(e)) return;
+        vus.add(e);
+        io.observe(e);
+      });
+    suivre();
+    let attente = 0;
+    const mo = new MutationObserver(() => {
+      cancelAnimationFrame(attente);
+      attente = requestAnimationFrame(suivre);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      cancelAnimationFrame(attente);
+      mo.disconnect();
+      io.disconnect();
+    };
+  }, []);
+  return null;
+}
+
 function Hero({ img, video, date, titre, bouton, onBouton, haut = false, children }: { img: string; video?: string; date: string; titre: ReactNode; bouton?: string; onBouton?: () => void; haut?: boolean; children?: ReactNode }) {
   return (
     <section className={`x-hero${haut ? " x-hero-haut" : ""}`}>
@@ -496,6 +530,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
     <div ref={racine} className={`c34 st-moderne vue-${vue}${menu ? " menu-on" : ""} ${geist.variable} ${geistMono.variable} ${sansModerne.variable} ${policeTitre.variable} ${policeTexte.variable} ${policeSous.variable}`}>
       <RadioRacine>
       <Defile cle={vue} />
+      <BleuIci />
       {/* les bords de l'écran : ce qui défile s'amincit et se floute en haut et en bas */}
       <div className="c-bord haut" aria-hidden="true"><i /><i /><i /><i /></div>
       <div className="c-bord bas" aria-hidden="true"><i /><i /><i /><i /></div>

@@ -90,3 +90,4 @@
 .q-b5.vu .q-champs > div { animation: p-tape-l .35s steps(12) calc(.8s + var(--i, 0) * 140ms) both; }
 @media (prefers-reduced-motion: reduce) { .q-b5 > *, .q-b5 * { opacity: 1 !important; animation: none !important; } }
 @keyframes q-developpe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.q-photo { display: block; aspect-ratio: 900 / 1146; object-fit: cover; image-rendering: auto; }
