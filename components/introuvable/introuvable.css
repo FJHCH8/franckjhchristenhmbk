@@ -214,13 +214,8 @@ html, body { margin: 0; background: #000; color: #fff; }
 @keyframes ban-gueri { 0% { background: #fff; } 50%, 100% { background: #2fd27a; border-color: #8dffc0; color: #04210f; } }
 .ban-ph-gueri .ban-ph-sous { color: #8dffc0; }
 .ban-ph-gueri .ban-ph-croix .ban-croix-neon { animation: ban-alerte .16s steps(1) 6; fill: #fff; }
-.ban-ph-gueri .ban-ph-l { animation: ban-efface .01s steps(1) both; animation-delay: calc(1.25s + var(--l) * .09s); }
-.ban-ph-gueri .ban-ph-boite { animation: ban-replie .4s steps(1) 1.75s both; }
-.ban-ph-pixels { position: fixed; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(20, 1fr); pointer-events: none; }
-.ban-ph-pixels > i { opacity: 0; animation: ban-px-plein .01s steps(1) both; animation-delay: calc(2.05s + var(--d) * .75s); }
-.ban-ph-pixels > i.v0 { background: #2fd27a; } .ban-ph-pixels > i.v1 { background: #8dffc0; } .ban-ph-pixels > i.v2 { background: #138a4c; }
-@keyframes ban-px-plein { to { opacity: 1; } }
-.ban-ph-gueri::after { content: ""; position: fixed; inset: 0; z-index: 3; background: #000; pointer-events: none; animation: ban-noir .36s steps(3) 2.9s both; }
+/* guéri : un instant de vert, puis tout l'écran passe en fondu au noir ; le site reprend ensuite (location.replace à 3 s) */
+.ban-ph-gueri::after { content: ""; position: fixed; inset: 0; z-index: 3; background: #000; pointer-events: none; animation: ban-noir 1.4s cubic-bezier(.4, 0, .6, 1) 1.4s both; }
 @keyframes ban-noir { from { opacity: 0; } to { opacity: 1; } }
 
 /* on ferme : les lignes s'effacent l'une après l'autre en partant du bas, puis la boîte se replie en un trait */
@@ -235,6 +230,6 @@ html, body { margin: 0; background: #000; color: #fff; }
 
 @media (prefers-reduced-motion: reduce) {
   .ban-croix-neon, .ban-ph, .ban-ph-boite, .ban-ph-croix rect, .ban-pharma, .ban-pharma .ban-croix rect, .ban-tape > span, .ban-ph-case, .ban-ph-case b, .ban-ph-pave > button,
-  .ban-pharma:hover .ban-croix, .ban-ph-verif .ban-ph-case::before, .ban-ph-erreur .ban-ph-boite, .ban-ph-pixels { animation: none !important; }
+  .ban-pharma:hover .ban-croix, .ban-ph-verif .ban-ph-case::before, .ban-ph-erreur .ban-ph-boite { animation: none !important; }
   .ban-ph-gueri .ban-ph-case { animation-duration: 0s !important; animation-delay: 0s !important; }
 }

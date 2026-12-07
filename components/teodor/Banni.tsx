@@ -108,12 +108,6 @@ function Tape({ texte, debut = 0, pas = 0.032 }: { texte: string; debut?: number
   );
 }
 
-/** Le grand écran vert de la guérison : des pixels qui s'allument dans le désordre (toujours le même). */
-const PIXELS = Array.from({ length: 10 * 20 }, (_, i) => {
-  const h = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
-  return { d: +(h - Math.floor(h)).toFixed(3), v: (i * 7 + (i >> 3)) % 3 };
-});
-
 /** La touche « effacer », en pixels : une flèche vers la gauche. */
 function FlecheEfface() {
   return (
@@ -184,7 +178,8 @@ function Pharmacie({ visible }: { visible: boolean }) {
               localStorage.removeItem("fjhc-ban");
             } catch {}
             setEtat("gueri");
-            window.setTimeout(() => location.replace("/"), 3300);
+            // tout s'efface en fondu au noir, puis le site reprend son cours (son ouverture repart du noir)
+            window.setTimeout(() => location.replace("/"), 3000);
             return;
           }
           setEtat("erreur");
@@ -277,13 +272,6 @@ function Pharmacie({ visible }: { visible: boolean }) {
               {msg ? <Tape key={msg} texte={msg} pas={0.02} /> : null}
             </p>
           </div>
-          {etat === "gueri" ? (
-            <div className="ban-ph-pixels" aria-hidden="true">
-              {PIXELS.map((p, i) => (
-                <i key={i} className={`v${p.v}`} style={{ "--d": p.d } as CSSProperties} />
-              ))}
-            </div>
-          ) : null}
         </div>
       ) : null}
     </>
