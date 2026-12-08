@@ -215,8 +215,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-note a.pu-email { text-decoration: none !important; animation: pu-pop .35s cubic-bezier(.1, .9, .2, 1); }
 
 /* dans les panneaux : ce qui défile se floute en passant sous la barre du haut et sous les boutons du bas */
-.c34 .pu-barre::before, .c34 .pu-actions::before { content: ""; position: absolute; z-index: -1; left: calc(-1 * var(--gout, 16px)); right: calc(-1 * var(--gout, 16px)); pointer-events: none;
-  -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
+.c34 .pu-barre::before, .c34 .pu-actions::before { content: ""; position: absolute; z-index: -1; left: calc(-1 * var(--gout, 16px)); right: calc(-1 * var(--gout, 16px)); pointer-events: none; }
 .c34 .pu-barre::before { top: 0; height: calc(100% + 34px); background: linear-gradient(rgba(0,0,0,.85), rgba(0,0,0,.35) 60%, transparent);
   -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 .c34 .pu-actions { background: none; }
@@ -559,8 +558,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 @keyframes pu-part { from { opacity: 1; } to { opacity: 0; } }
 
 /* ---------------- les avis clients ---------------- */
-.c34 .pu-haut .pu-avis-bt { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1.5px solid rgba(255, 210, 63, .55); background: rgba(255, 210, 63, .08); color: #ffd23f; font: 500 11px var(--tx); letter-spacing: .16em; text-transform: uppercase; border-radius: 0; cursor: pointer;
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.c34 .pu-haut .pu-avis-bt { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1.5px solid rgba(255, 210, 63, .55); background: rgba(255, 210, 63, .08); color: #ffd23f; font: 500 11px var(--tx); letter-spacing: .16em; text-transform: uppercase; border-radius: 0; cursor: pointer; }
 .c34 .pu-avis-titre { margin: 6px 0 18px; }
 .c34 .pu-avis-titre h2 { margin: 0 0 6px; font: 400 clamp(30px, 8vw, 40px)/1 var(--ti); color: var(--b); }
 .c34 .pu-avis-titre p { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 13px var(--tx); color: rgba(255, 255, 255, .7); }
@@ -569,7 +567,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-etoiles-note svg { color: rgba(255, 255, 255, .18); }
 .c34 .pu-etoiles-note svg.on { color: #ffd23f; }
 .c34 .pu-avis-liste { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; }
-.c34 .pu-avis-carte { padding: 14px 16px; border: 1px solid rgba(255, 255, 255, .14); background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+.c34 .pu-avis-carte { padding: 14px 16px; border: 1px solid rgba(255, 255, 255, .14); background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02));
   animation: pu-avis-vient .5s cubic-bezier(.1, .9, .2, 1) both; }
 .c34 .pu-avis-carte:nth-child(2) { animation-delay: .05s; } .c34 .pu-avis-carte:nth-child(3) { animation-delay: .1s; } .c34 .pu-avis-carte:nth-child(n+4) { animation-delay: .15s; }
 @keyframes pu-avis-vient { from { opacity: 0; transform: translateY(14px); } }
@@ -590,22 +588,22 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-dispo-info dd { color: #8dffc0 !important; }
 
 /* ---------------- verre : Metro × Raycast × terminal ---------------- */
-.c34 :is(.pulpys, .pu-panneau, .pu-flottant) { --verre: rgba(22, 24, 32, .5); --verre-bord: rgba(255, 255, 255, .2); --verre-flou: blur(16px) saturate(160%); --verre-lueur: inset 0 1px 0 rgba(255, 255, 255, .12), 0 8px 24px rgba(0, 0, 0, .3); }
-.c34 :is(.pu-bt, .pu-carre):not(.plein, .on, .fait) { background: var(--verre); border: 1px solid var(--verre-bord); box-shadow: var(--verre-lueur); -webkit-backdrop-filter: var(--verre-flou); backdrop-filter: var(--verre-flou); transition: background-color .3s cubic-bezier(.1, .9, .2, 1), border-color .3s; }
+.c34 :is(.pulpys, .pu-panneau, .pu-flottant) { --verre: rgba(28, 31, 42, .82); --verre-bord: rgba(255, 255, 255, .2); --verre-flou: blur(16px) saturate(160%); --verre-lueur: inset 0 1px 0 rgba(255, 255, 255, .12), 0 8px 24px rgba(0, 0, 0, .3); }
+.c34 :is(.pu-bt, .pu-carre):not(.plein, .on, .fait) { background: var(--verre); border: 1px solid var(--verre-bord); box-shadow: var(--verre-lueur); transition: background-color .3s cubic-bezier(.1, .9, .2, 1), border-color .3s; }
 @media (hover: hover) { .c34 :is(.pu-bt, .pu-carre):not(.plein, .on, .fait, :disabled):hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .38); } }
 .c34 :is(.pu-bt.plein, .pu-carre.on) { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 8px 26px rgba(255, 255, 255, .12); }
 /* les panneaux (fiche, commande, avis) : un voile de verre fumé sur la ville */
 /* le panneau lui-même est opaque (fondu au noir) : rien du shop ne transparaît derrière ; le verre est sur ses éléments */
 .c34 .pu-panneau { background: radial-gradient(120% 60% at 50% 0%, #0b0e18, #000 70%) #000; }
-.c34 .pu-panneau :is(input, textarea, select) { background: rgba(255, 255, 255, .05) !important; border: 1px solid var(--verre-bord) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: border-color .3s cubic-bezier(.1, .9, .2, 1), background-color .3s; }
+.c34 .pu-panneau :is(input, textarea, select) { background: rgba(255, 255, 255, .05) !important; border: 1px solid var(--verre-bord) !important; transition: border-color .3s cubic-bezier(.1, .9, .2, 1), background-color .3s; }
 .c34 .pu-panneau :is(input, textarea):focus { border-color: rgba(157, 188, 255, .8) !important; background: rgba(157, 188, 255, .06) !important; outline: none; }
-.c34 .pu-flottant { -webkit-backdrop-filter: var(--verre-flou); backdrop-filter: var(--verre-flou); }
+.c34 .pu-flottant { }
 .c34 .pu-infos > div { transition: background-color .3s; }
-.c34 .pu-avis-note button { border-width: 1px; background: var(--verre); -webkit-backdrop-filter: var(--verre-flou); backdrop-filter: var(--verre-flou); }
+.c34 .pu-avis-note button { border-width: 1px; background: var(--verre); }
 
 /* ---------------- les animations calmes : plus rien ne saute, ne grossit ni ne tremble ---------------- */
 /* une icône vivante : elle ne bouge pas, son signal s'allume et s'éteint doucement (comme un voyant) */
-@keyframes pu-signal { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35) drop-shadow(0 0 6px color-mix(in srgb, var(--c, #fff) 55%, transparent)); } }
+@keyframes pu-signal { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
 /* Pulpy flotte, d'un seul mouvement doux */
 @keyframes pu-flotte { from { transform: translateY(0); } to { transform: translateY(-3%); } }
 /* le panier plein appelle : une onde d'alerte part du bouton (elle ne l'inverse plus) */

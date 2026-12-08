@@ -6,8 +6,7 @@
  * repères en petites capitales espacées (Inter), filets d'or, boutons fantômes. Teodor n'apparaît pas ici :
  * il est réservé à la maintenance, à la page 404 et aux pages d'erreur.
  */
-import { createPortal, flushSync } from "react-dom";
-import { terminalChargement } from "./TerminalChargement";
+import { createPortal } from "react-dom";
 import { Cascadia_Mono, Cormorant_Garamond, DM_Sans, Inter, VT323 } from "next/font/google";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
@@ -389,26 +388,18 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         return;
       }
       if (window.location.pathname !== CHEMIN[v]) window.history.pushState(null, "", CHEMIN[v]);
+      // la page change d'un coup : pas de transition
       const change = () => {
         setVue(v);
         setRubrique(r);
         window.scrollTo({ top: 0 });
-        entree();
+        if (ancre) window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
       };
-      // passage d'une page à l'autre : l'ancienne s'éteint jusqu'au noir, la nouvelle en sort et ses blocs apparaissent à la suite (l'en-tête ne bouge pas)
-      const doc = document as Document & { startViewTransition?: (f: () => void) => unknown };
-      const passer = () => {
-        if (doc.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(() => flushSync(change));
-        else change();
-        if (ancre) window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 900);
-      };
-      // le terminal de chargement s'ouvre, tape la commande et remplit sa barre ; la page change derrière lui
-      const lancer = () => terminalChargement(`ouvrir ${CHEMIN[v].replace(/^\//, "") || "accueil"}`, t(NOMS[v]), passer, { redirection: t("redirection vers") });
-      // depuis le menu : il se replie d'abord, le terminal vient ensuite
-      if (menu) window.setTimeout(lancer, 260);
-      else lancer();
+      // depuis le menu : il se replie d'abord, la page change ensuite
+      if (menu) window.setTimeout(change, 260);
+      else change();
     },
-    [CHEMIN, vue, setMenu, menu, t],
+    [CHEMIN, vue, setMenu, menu],
   );
 
   // une seule chose ouverte à la fois : menu, recherche, paramètres, audio, vidéo
@@ -632,20 +623,6 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       <LoisSite />
       </RadioRacine>
     </div>
-  );
-}
-
-/** Une page qui arrive : ses blocs restent dans le noir, puis apparaissent l'un après l'autre (c34.css, .voile / .vient). */
-function entree() {
-  const m = document.querySelector(".c-main");
-  if (!m || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  m.classList.remove("vient");
-  m.classList.add("voile");
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      m.classList.replace("voile", "vient");
-      window.setTimeout(() => m.classList.remove("vient"), 1400);
-    }),
   );
 }
 
