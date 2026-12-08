@@ -595,8 +595,8 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 /* les panneaux (fiche, commande, avis) : un voile de verre fumé sur la ville */
 /* le panneau lui-même est opaque (fondu au noir) : rien du shop ne transparaît derrière ; le verre est sur ses éléments */
 .c34 .pu-panneau { background: radial-gradient(120% 60% at 50% 0%, #0b0e18, #000 70%) #000; }
-.c34 .pu-panneau :is(input, textarea, select) { background: rgba(255, 255, 255, .05) !important; border: 1px solid var(--verre-bord) !important; transition: border-color .3s cubic-bezier(.1, .9, .2, 1), background-color .3s; }
-.c34 .pu-panneau :is(input, textarea):focus { border-color: rgba(157, 188, 255, .8) !important; background: rgba(157, 188, 255, .06) !important; outline: none; }
+.c34 .pu-panneau :is(input:not([type=checkbox]), textarea, select) { background: rgba(255, 255, 255, .05) !important; border: 1px solid var(--verre-bord) !important; transition: border-color .3s cubic-bezier(.1, .9, .2, 1), background-color .3s; }
+.c34 .pu-panneau :is(input:not([type=checkbox]), textarea):focus { border-color: rgba(157, 188, 255, .8) !important; background: rgba(157, 188, 255, .06) !important; outline: none; }
 .c34 .pu-flottant { }
 .c34 .pu-infos > div { transition: background-color .3s; }
 .c34 .pu-avis-note button { border-width: 1px; background: var(--verre); }
@@ -623,3 +623,8 @@ html.c34-actif .c34.vue-boutique .c-main > .c-pied { display: none !important; }
 
 /* le dos du disque : un seul canvas (Planete.tsx) remplace les calques géants qui tournaient */
 .c34 .pu-planete { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; }
+
+/* la case d'accord : vide, puis une coche en pixels quand on l'a cochée (jamais écrasée par le verre des champs) */
+.c34 .pu-coche input[type=checkbox] { width: 22px; height: 22px; border: 1.5px solid #f4f5f9 !important; background: rgba(0, 0, 0, .6) !important; cursor: pointer; }
+.c34 .pu-coche input[type=checkbox]:checked { box-shadow: none; background: #f4f5f9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 9' shape-rendering='crispEdges'%3E%3Cpath d='M9 1h1v1H9zM8 2h1v1H8zM7 3h1v1H7zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM3 5h1v1H3zM2 4h1v1H2zM1 3h1v1H1zM9 2h1v1H9zM8 3h1v1H8zM7 4h1v1H7zM6 5h1v1H6zM5 6h1v1H5zM4 7h1v1H4zM3 6h1v1H3zM2 5h1v1H2z' fill='%23000'/%3E%3C/svg%3E") center / 16px 13px no-repeat !important; }
+.c34 .pu-coche input[type=checkbox]:focus-visible { outline: 2px solid rgba(157, 188, 255, .8); outline-offset: 2px; }

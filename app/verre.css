@@ -15,3 +15,4 @@ html body .teo-fenetre i { border-radius: 0; }
 /* la boutique : les boutons et cartes retrouvent leur verre, carrés */
 html body .c34 :is(.pu-bt, .pu-carre):not(.plein, .on, .fait), html body .c34 .pu-avis-note button, html body .c34 .pu-avis-carte {
   background: var(--vn-fond); border-radius: 0; -webkit-backdrop-filter: var(--vn-flou); backdrop-filter: var(--vn-flou); }
+@media (hover: hover) { html body .c34 :is(.pu-bt, .pu-carre):not(.plein, .on, .fait, :disabled):hover { background: rgba(255, 255, 255, .1); } }
