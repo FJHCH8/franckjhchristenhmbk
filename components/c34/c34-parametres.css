@@ -98,9 +98,6 @@ html.c34-actif .ptac .p2-pave button:nth-child(2) { animation-delay: .04s; } htm
 html.c34-actif .ptac .p2-pave button::after { font: 400 9px var(--c-mono); letter-spacing: .2em; color: rgba(255,255,255,.65); margin-top: 4px; transition: color .25s; }
 html.c34-actif .ptac .p2-pave button:nth-child(2)::after { content: "ABC"; } html.c34-actif .ptac .p2-pave button:nth-child(3)::after { content: "DEF"; } html.c34-actif .ptac .p2-pave button:nth-child(4)::after { content: "GHI"; } html.c34-actif .ptac .p2-pave button:nth-child(5)::after { content: "JKL"; } html.c34-actif .ptac .p2-pave button:nth-child(6)::after { content: "MNO"; } html.c34-actif .ptac .p2-pave button:nth-child(7)::after { content: "PQRS"; } html.c34-actif .ptac .p2-pave button:nth-child(8)::after { content: "TUV"; } html.c34-actif .ptac .p2-pave button:nth-child(9)::after { content: "WXYZ"; }
 html.c34-actif .ptac .p2-pave button:hover { border-color: #fff !important; }
-html.c34-actif .ptac .p2-pave button:active { color: #000; }
-html.c34-actif .ptac .p2-pave button:active::before { transform: scale(1); transition-duration: .12s; }
-html.c34-actif .ptac .p2-pave button:active::after { color: #000; }
 html.c34-actif .ptac .p2-pave button:last-child { border-color: transparent !important; }
 html.c34-actif .ptac .p2-pave button:last-child svg { width: 26px; height: 26px; }
 html.c34-actif .ptac .p2-decode.centre { text-align: center; font-size: 11px; color: #a8a8a8; }
@@ -256,8 +253,8 @@ html.c34-actif .ptac .pd-panneau .p2-texte.petit { font-size: 14px; }
 html.c34-actif .ptac .pd-panneau :is(.p2-def, .p2-aaka) small, html.c34-actif .ptac .pd-panneau .p2-h { display: block; margin: 0 0 6px; font: 600 9px var(--c-sans); letter-spacing: .24em; text-transform: uppercase; color: rgba(255,255,255,.5); }
 html.c34-actif .ptac .pd-panneau .p2-def { margin-bottom: 14px; }
 html.c34-actif .ptac .pd-panneau .p2-canal { display: flex; align-items: center; gap: 14px; margin: 0 0 10px; padding: 0 14px 0 0; height: 64px; border: 1.5px solid rgba(255,255,255,.5) !important; background: rgba(110,110,110,.42); color: #f4f5f9; text-decoration: none; transition: background .3s var(--doux), color .3s var(--doux); }
-html.c34-actif .ptac .pd-panneau .p2-canal:is(:hover, :active) { padding-left: 0; background: #f4f5f9; color: #000; }
-html.c34-actif .ptac .pd-panneau .p2-canal:is(:hover, :active) :is(small, b) { color: #000; }
+html.c34-actif .ptac .pd-panneau .p2-canal:hover { padding-left: 0; background: #f4f5f9; color: #000; }
+html.c34-actif .ptac .pd-panneau .p2-canal:hover :is(small, b) { color: #000; }
 html.c34-actif .ptac .pd-panneau .p2-canal .p2-tuile { width: 61px; height: 61px; border: 0 !important; border-right: 1.5px solid rgba(255,255,255,.5) !important; display: grid; place-items: center; color: inherit; }
 html.c34-actif .ptac .pd-panneau .p2-canal > span:nth-child(2) { flex: 1; min-width: 0; }
 html.c34-actif .ptac .pd-panneau .p2-canal small { display: block; font: 600 9px var(--c-sans); letter-spacing: .24em; color: rgba(255,255,255,.55); }
@@ -285,7 +282,6 @@ html.c34-actif .ptac .pd-panneau .p2-pave { grid-template-columns: repeat(3, 72p
 html.c34-actif .ptac .pd-panneau .p2-pave > * { width: 72px; height: 62px; }
 html.c34-actif .ptac .pd-panneau .p2-pave button { border: 1.5px solid rgba(255,255,255,.5) !important; border-radius: 0 !important; background: rgba(110,110,110,.42); font: 500 24px/1 var(--c-sans) !important; }
 html.c34-actif .ptac .pd-panneau .p2-pave button::before { border-radius: 0; background: #f4f5f9; transform: scaleY(0); transform-origin: bottom; }
-html.c34-actif .ptac .pd-panneau .p2-pave button:active::before { transform: scaleY(1); }
 html.c34-actif .ptac .pd-panneau .p2-pave button::after { font: 600 8px var(--c-sans); letter-spacing: .2em; margin-top: 3px; }
 html.c34-actif .ptac .pd-panneau .p2-pave button:last-child { background: none; border-color: transparent !important; }
 html.c34-actif .ptac .pd-panneau .p2-decode { font: 600 9px/1.6 var(--c-sans); letter-spacing: .24em; text-align: center; }
@@ -397,4 +393,4 @@ html.c34-actif .ptac .pd-panneau .p2-ver { gap: 10px; }
 html.c34-actif .ptac.ptac.disque.ferme { animation: x-fondu-out .22s ease .54s forwards !important; }
 html.c34-actif .ptac.ptac.disque.ferme .pd { animation: none !important; }
 html.c34-actif .ptac.ptac.disque.ferme .pd-panneau { animation: pd-replie .26s cubic-bezier(.5, 0, .75, 0) forwards !important; }
-html.c34-actif .ptac.ptac.disque.ferme :is(.ptac-haut, .ptac-bas, .ptac-titre, .ptac-quitter) { animation: x-fondu-out .2s steps(2, jump-none) .3s forwards !important; }
+html.c34-actif .ptac.ptac.disque.ferme :is(.ptac-haut, .ptac-bas, .ptac-titre, .ptac-quitter) { animation: x-fondu-out .2s cubic-bezier(.1, .9, .2, 1) .3s forwards !important; }

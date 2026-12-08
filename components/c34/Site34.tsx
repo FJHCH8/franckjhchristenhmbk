@@ -346,7 +346,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       const suivant = typeof v === "function" ? v(m) : v;
       if (m && !suivant) {
         setMenuFerme(true);
-        window.setTimeout(() => setMenuFerme(false), 260);
+        window.setTimeout(() => setMenuFerme(false), 440);
       }
       return suivant;
     });

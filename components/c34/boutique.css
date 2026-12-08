@@ -12,7 +12,7 @@
 .c34 .pu-haut .pulpy { width: 64px; flex: none; }
 .c34 .pu-haut h1 { margin: 0; font: 400 clamp(36px, 10vw, 52px)/1 var(--ti) !important; color: var(--b); }
 .c34 .pu-haut h1 span { color: var(--rouge); }
-.c34 .pu-haut h1 i { display: inline-block; font-style: normal; animation: pu-lettre .5s steps(3, jump-none) both, pu-vague 4.8s steps(2) infinite; animation-delay: calc(var(--k) * 55ms + .1s), calc(var(--k) * 90ms + 1.4s); }
+.c34 .pu-haut h1 i { display: inline-block; font-style: normal; animation: pu-lettre .5s steps(3, jump-none) both, pu-vague 4.8s linear infinite; animation-delay: calc(var(--k) * 55ms + .1s), calc(var(--k) * 90ms + 1.4s); }
 /* les lettres s'impriment comme au terminal : un bloc plein, puis la lettre ; ensuite une vague de couleur passe, sans saut */
 @keyframes pu-lettre { 0% { opacity: 0; } 1%, 59% { opacity: 1; color: transparent; background-color: #8dffc0; } 60%, 100% { opacity: 1; color: inherit; background-color: transparent; } }
 @keyframes pu-vague { 0%, 6% { color: #8dffc0; text-shadow: 0 0 10px rgba(141, 255, 192, .55); } 7%, 100% { color: inherit; text-shadow: none; } }
@@ -59,7 +59,7 @@
 @keyframes pu-appel { 0%, 3% { filter: invert(1); } 4%, 7% { filter: none; } 8%, 11% { filter: invert(1); } 12%, 100% { filter: none; } }
 .c34 .pu-flottant svg { width: 34px; }
 .c34 .pu-flottant.plein { animation: pu-allume .5s steps(1) .4s both, pu-appel 4s steps(1) 1.4s infinite; }
-.c34 .pu-flottant i, .c34 .pu-mini-panier i { animation: pu-pop .36s steps(3, jump-none) both; position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; background: var(--rouge); color: #fff; font: 400 18px/1 var(--ti); font-style: normal; }
+.c34 .pu-flottant i, .c34 .pu-mini-panier i { animation: pu-pop .36s cubic-bezier(.1, .9, .2, 1) both; position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; background: var(--rouge); color: #fff; font: 400 18px/1 var(--ti); font-style: normal; }
 
 /* la fiche et la commande : un panneau sous l'en-tête du site */
 html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
@@ -68,9 +68,9 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-barre { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; padding: 10px 0; pointer-events: none; }
 .c34 .pu-barre > * { pointer-events: auto; }
 /* un appui : pas de rebond, l'élément s'inverse deux fois, comme un écran d'alerte */
-@keyframes pu-pop { 0%, 32% { filter: invert(1); } 33%, 65% { filter: none; } 66%, 99% { filter: invert(1); } 100% { filter: none; } }
+@keyframes pu-pop { from { filter: brightness(1.9) saturate(1.3); transform: translateY(2px); } }
 .c34 .pu-image { position: relative; height: min(86vw, 40svh, 420px); width: 100%; display: grid; place-items: center; overflow: hidden; border: 1.5px solid var(--c); background: #040713;
-  animation: pu-ecran .5s steps(5, jump-none) .1s both; }
+  animation: pu-ecran .5s cubic-bezier(.1, .9, .2, 1) .1s both; }
 @keyframes pu-ecran { from { clip-path: inset(49% 0 49% 0); filter: brightness(3); } 60% { clip-path: inset(0); filter: brightness(1.6); } }
 /* le fond de l'écran : une aurore (comme le ciel bleu de Teodor, en vert, violet et rose) qui ondule par paliers */
 .c34 .pu-aurore { position: absolute; inset: -30% -40%; background:
@@ -79,7 +79,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
     radial-gradient(ellipse 34% 24% at 74% 46%, rgba(180,110,255,.62), transparent 70%),
     radial-gradient(ellipse 44% 20% at 44% 68%, rgba(255,110,170,.42), transparent 70%),
     linear-gradient(175deg, #040713, #071b2e 48%, #0b2f46);
-  animation: pu-aurore 9s steps(9) infinite alternate; }
+  animation: pu-aurore 9s ease-in-out infinite alternate; }
 @keyframes pu-aurore { 0% { transform: translate(0, 0) scaleY(1); } 50% { transform: translate(-9%, 4%) scaleY(1.12); } 100% { transform: translate(7%, -3%) scaleY(.94); } }
 .c34 .pu-image::before { content: ""; position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 2px, transparent 2px 4px); pointer-events: none; }
 .c34 .pu-etoiles { position: absolute; inset: 0; opacity: .85; animation: pu-clignote 1.6s steps(1) infinite; background:
@@ -98,14 +98,14 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
     linear-gradient(180deg, #05030d 0%, #120a26 34%, color-mix(in srgb, var(--c) 55%, #120a26) 57.5%, #05030d 58%, #05030d); }
 .c34 .pu-image[data-fond="grille"] .pu-aurore::after { content: ""; position: absolute; left: -60%; right: -60%; top: 58%; height: 70%; transform-origin: 50% 0; transform: perspective(160px) rotateX(58deg);
   background: linear-gradient(90deg, color-mix(in srgb, var(--c) 85%, #fff) 0 2px, transparent 2px) 0 0 / 28px 28px, linear-gradient(0deg, color-mix(in srgb, var(--c) 85%, #fff) 0 2px, transparent 2px) 0 0 / 28px 28px;
-  animation: pu-sol 1.2s steps(4) infinite; }
+  animation: pu-sol 1.2s linear infinite; }
 @keyframes pu-sol { to { background-position: 0 28px, 0 28px; } }
 /* damier : deux tons sombres et la couleur de l'article, qui glissent d'une case en diagonale */
-.c34 .pu-image[data-fond="damier"] .pu-aurore { inset: -48px 0 0 -48px; background: repeating-conic-gradient(color-mix(in srgb, var(--c) 22%, #06070c) 0 25%, #06070c 0 50%) 0 0 / 48px 48px; animation: pu-damier 2.4s steps(8) infinite; }
+.c34 .pu-image[data-fond="damier"] .pu-aurore { inset: -48px 0 0 -48px; background: repeating-conic-gradient(color-mix(in srgb, var(--c) 22%, #06070c) 0 25%, #06070c 0 50%) 0 0 / 48px 48px; animation: pu-damier 2.4s linear infinite; }
 .c34 .pu-image[data-fond="damier"] .pu-aurore::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 50%, transparent, rgba(0,0,0,.75)); }
 @keyframes pu-damier { to { transform: translate(48px, 48px); } }
 /* rayons : un soleil de rayons à la couleur de l'article, qui tourne par crans */
-.c34 .pu-image[data-fond="rayons"] .pu-aurore { inset: -60%; background: repeating-conic-gradient(color-mix(in srgb, var(--c) 30%, #07060d) 0 7.5deg, #07060d 7.5deg 15deg); animation: pu-rayons 6s steps(12) infinite; }
+.c34 .pu-image[data-fond="rayons"] .pu-aurore { inset: -60%; background: repeating-conic-gradient(color-mix(in srgb, var(--c) 30%, #07060d) 0 7.5deg, #07060d 7.5deg 15deg); animation: pu-rayons 6s linear infinite; }
 .c34 .pu-image[data-fond="rayons"] .pu-aurore::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 35%, transparent) 0 8%, transparent 9% 20%, rgba(0,0,0,.7) 34%); }
 @keyframes pu-rayons { to { transform: rotate(30deg); } }
 /* barres : les barres de couleur d'un écran d'alerte, assombries pour que l'icône se détache ; une bande claire descend */
@@ -113,19 +113,19 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
     linear-gradient(90deg, #bfbfbf 0 14.28%, #bfbf00 0 28.57%, #00bfbf 0 42.85%, #00bf00 0 57.14%, #bf00bf 0 71.42%, #bf0000 0 85.71%, #0000bf 0) 0 0 / 100% 72% no-repeat,
     linear-gradient(90deg, #0000bf 0 14.28%, #131313 0 28.57%, #bf00bf 0 42.85%, #131313 0 57.14%, #00bfbf 0 71.42%, #131313 0 85.71%, #bfbfbf 0) 0 100% / 100% 28% no-repeat;
   filter: brightness(.34) saturate(.8); }
-.c34 .pu-image[data-fond="barres"] .pu-aurore::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14%; background: rgba(255,255,255,.35); animation: pu-bande 3.2s steps(16) infinite; }
+.c34 .pu-image[data-fond="barres"] .pu-aurore::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14%; background: rgba(255,255,255,.35); animation: pu-bande 3.2s linear infinite; }
 @keyframes pu-bande { from { transform: translateY(-100%); } to { transform: translateY(720%); } }
 /* code : un terminal, des colonnes de traits qui tombent */
 .c34 .pu-image[data-fond="code"] .pu-aurore { background:
     repeating-linear-gradient(90deg, transparent 0 9px, #05080a 9px 14px),
     repeating-linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, transparent) 0 6px, transparent 6px 10px, color-mix(in srgb, var(--c) 35%, transparent) 10px 13px, transparent 13px 31px, color-mix(in srgb, var(--c) 55%, transparent) 31px 34px, transparent 34px 52px),
     #05080a;
-  background-size: 100% 100%, 100% 52px, auto; animation: pu-code 1.6s steps(8) infinite; }
+  background-size: 100% 100%, 100% 52px, auto; animation: pu-code 1.6s linear infinite; }
 .c34 .pu-image[data-fond="code"] .pu-aurore::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,8,10,.9), transparent 30%, transparent 70%, rgba(5,8,10,.9)); }
 @keyframes pu-code { to { background-position: 0 0, 0 52px, 0 0; } }
 
 .c34 .pu-image .pu-grand-ic { position: relative; width: min(40%, 150px); height: auto; filter: drop-shadow(6px 6px 0 rgba(0,0,0,.45)); }
-.c34 .pu-image .pu-image-pulpy { position: absolute; left: 12px; bottom: 10px; width: 72px; animation: pu-arrive .9s steps(6, jump-none) .3s both, pu-flotte 1.6s steps(1) 1.2s infinite; }
+.c34 .pu-image .pu-image-pulpy { position: absolute; left: 12px; bottom: 10px; width: 72px; animation: pu-arrive .9s cubic-bezier(.1, .9, .2, 1) .3s both, pu-flotte 1.6s steps(1) 1.2s infinite; }
 @keyframes pu-arrive { from { transform: translateX(-140%); } }
 .c34 .pu-titre { display: flex; align-items: center; gap: 12px; margin: 18px 0 6px; }
 .c34 .pu-mini { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid var(--c, var(--f)); }
@@ -136,19 +136,19 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-lab { margin: 0 0 8px; font: 500 10.5px var(--tx); letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.55); }
 .c34 .pu-durees { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0 0 18px; }
 .c34 .pu-durees button { height: 44px; padding: 0; text-align: center; border: 1.5px solid var(--f); background: none; font: 400 19px var(--ti) !important; white-space: nowrap; }
-.c34 .pu-durees button.on { background: var(--c, var(--b)); color: #000; border-color: var(--c, var(--b)); animation: pu-pop .3s steps(3); }
+.c34 .pu-durees button.on { background: var(--c, var(--b)); color: #000; border-color: var(--c, var(--b)); animation: pu-pop .3s cubic-bezier(.1, .9, .2, 1); }
 @media (max-width: 420px) { .c34 .pu-durees { grid-template-columns: repeat(3, 1fr); } }
 .c34 .pu-infos { margin: 0 0 22px; border-top: 1.5px solid var(--f); }
 .c34 .pu-infos div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1.5px solid var(--f); }
 .c34 .pu-infos dt { font: 500 10.5px var(--tx); letter-spacing: .14em; text-transform: uppercase; color: var(--bl); }
 .c34 .pu-infos dd { margin: 0; text-align: right; font: 400 13px var(--tx); color: rgba(255,255,255,.82); }
-.c34 .pu-infos dd.pu-prix { font: 400 24px/1 var(--ti); color: var(--c, var(--b)); animation: pu-flash .5s steps(4); }
+.c34 .pu-infos dd.pu-prix { font: 400 24px/1 var(--ti); color: var(--c, var(--b)); animation: pu-flash .5s cubic-bezier(.1, .9, .2, 1); }
 @keyframes pu-flash { from { color: var(--c2, #fff); } }
 .c34 .pu-actions { position: sticky; bottom: 0; z-index: 3; display: flex; gap: 8px; margin: 0 calc(-1 * var(--gout, 16px)); padding: 26px var(--gout, 16px) calc(env(safe-area-inset-bottom) + 18px); background: linear-gradient(rgba(0,0,0,0), #000 34%); }
 .c34 .pu-bt { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 10px; text-align: center; line-height: 1.3; border: 1.5px solid var(--t); background: var(--v); color: var(--b); font: 500 11px var(--tx) !important; letter-spacing: .2em; text-transform: uppercase; }
 .c34 .pu-bt-carre { flex: none; width: 50px; padding: 0; }
 .c34 .pu-bt-carre svg { width: 22px; height: 22px; }
-.c34 .pu-bt.fait { background: var(--c, var(--b)); border-color: var(--c, var(--b)); color: #000 !important; animation: pu-pop .32s steps(3); }
+.c34 .pu-bt.fait { background: var(--c, var(--b)); border-color: var(--c, var(--b)); color: #000 !important; animation: pu-pop .32s cubic-bezier(.1, .9, .2, 1); }
 .c34 .pu-bt.plein { flex: 1.3; background: var(--b); color: #000 !important; border-color: var(--b); }
 .c34 .pu-bt em { font: 400 22px/1 var(--ti); letter-spacing: 0; font-style: normal; }
 .c34 .pu-bt:disabled { opacity: .35; cursor: default; }
@@ -180,11 +180,11 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-tk-ligne b { font-weight: 400; text-align: right; }
 .c34 .pu-tk-petit { font-size: 16px; opacity: .8; }
 .c34 .pu-tk-total { margin: 8px 0 4px; padding: 6px 0; border-top: 3px double var(--encre); border-bottom: 3px double var(--encre); font-size: 28px; }
-.c34 .pu-tk-total b { animation: pu-flash-encre .45s steps(3); }
+.c34 .pu-tk-total b { animation: pu-flash-encre .45s cubic-bezier(.1, .9, .2, 1); }
 @keyframes pu-flash-encre { from { color: var(--rouge-encre); } }
 .c34 .pu-barres { display: block; width: 100%; height: 48px; fill: var(--encre); }
 .c34 .pu-tk-merci { margin: 6px 0 0; text-align: center; letter-spacing: .08em; }
-.c34 .pu-tampon { position: absolute; right: 14px; top: 132px; padding: 2px 10px; border: 3px solid var(--rouge-encre); color: var(--rouge-encre); font: 400 30px/1 var(--ti); letter-spacing: .1em; text-transform: uppercase; opacity: .82; transform: rotate(-14deg); mix-blend-mode: multiply; pointer-events: none; animation: pu-tampon .32s steps(3, jump-none) both; }
+.c34 .pu-tampon { position: absolute; right: 14px; top: 132px; padding: 2px 10px; border: 3px solid var(--rouge-encre); color: var(--rouge-encre); font: 400 30px/1 var(--ti); letter-spacing: .1em; text-transform: uppercase; opacity: .82; transform: rotate(-14deg); mix-blend-mode: multiply; pointer-events: none; animation: pu-tampon .32s cubic-bezier(.1, .9, .2, 1) both; }
 .c34 .pu-tampon.envoye { color: #1d5fb8; border-color: #1d5fb8; }
 @keyframes pu-tampon { from { transform: rotate(-14deg) scale(2.4); opacity: 0; } }
 .c34 .pu-envoye { display: grid; justify-items: start; gap: 16px; padding: 18px 0 40px; font: 400 13.5px/1.6 var(--tx); color: rgba(255,255,255,.78); }
@@ -205,14 +205,14 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-form textarea::placeholder { color: rgba(255,255,255,.38); }
 .c34 .pu-coche { display: flex; gap: 10px; align-items: flex-start; font: 400 12.5px/1.55 var(--tx); color: rgba(255,255,255,.78); cursor: pointer; }
 .c34 .pu-coche input { flex: none; appearance: none; -webkit-appearance: none; width: 20px; height: 20px; margin: 1px 0 0; border: 1.5px solid var(--b); border-radius: 0; background: none; }
-.c34 .pu-coche input:checked { background: var(--b); box-shadow: inset 0 0 0 3px #000; animation: pu-pop .3s steps(3); }
+.c34 .pu-coche input:checked { background: var(--b); box-shadow: inset 0 0 0 3px #000; animation: pu-pop .3s cubic-bezier(.1, .9, .2, 1); }
 .c34 .pu-note { display: grid; gap: 4px; padding: 12px 14px; border-left: 3px solid #8db4ff; background: rgba(141,180,255,.08); font: 400 12.5px/1.6 var(--tx); color: rgba(255,255,255,.72); }
 .c34 .pu-note > span { font: 500 10.5px var(--tx); letter-spacing: .16em; text-transform: uppercase; color: var(--bl); }
 .c34 .pu-note p { margin: 0; }
 .c34 .pu-note .pu-email { font: 400 24px/1.1 var(--ti); letter-spacing: .03em; overflow-wrap: anywhere; }
 .c34 .pu-note .pu-email.cache { color: rgba(255,255,255,.45); letter-spacing: .1em; }
 .c34 .pu-note .pu-email.defile { color: #ffd23f; }
-.c34 .pu-note a.pu-email { text-decoration: none !important; animation: pu-pop .35s steps(3); }
+.c34 .pu-note a.pu-email { text-decoration: none !important; animation: pu-pop .35s cubic-bezier(.1, .9, .2, 1); }
 
 /* dans les panneaux : ce qui défile se floute en passant sous la barre du haut et sous les boutons du bas */
 .c34 .pu-barre::before, .c34 .pu-actions::before { content: ""; position: absolute; z-index: -1; left: calc(-1 * var(--gout, 16px)); right: calc(-1 * var(--gout, 16px)); pointer-events: none;
@@ -229,7 +229,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 
 /* --- la fin de la commande : tout ce qui n'est pas le ticket s'évapore (monte et se défait en pixels, par paliers),
    le ticket est coupé et se détache de la Sharko Bank, puis la machine s'en va ; l'écran d'envoi s'écrit en bas --- */
-.c34 .pu-etape-detache .pu-evapore { pointer-events: none; animation: pu-evapore .6s steps(6, jump-none) both; }
+.c34 .pu-etape-detache .pu-evapore { pointer-events: none; animation: pu-evapore .6s cubic-bezier(.1, .9, .2, 1) both; }
 @keyframes pu-evapore {
   0% { opacity: 1; transform: none; filter: none; }
   50% { opacity: .6; transform: translateY(-10px); filter: blur(1px) contrast(2); clip-path: polygon(0 0, 100% 0, 100% 70%, 85% 70%, 85% 82%, 60% 82%, 60% 74%, 30% 74%, 30% 88%, 0 88%); }
@@ -238,9 +238,9 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 /* la coupe : un trait clignote sous la machine, puis le ticket descend d'un coup, cran par cran, légèrement penché */
 .c34 .pu-etape-detache .pu-imprimante::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -9px; height: 2px; background: #ffd23f; box-shadow: 0 0 8px #ffd23f; animation: pu-coupe-ligne .5s steps(1) both; }
 @keyframes pu-coupe-ligne { 0%, 24% { opacity: 1; } 25%, 49% { opacity: 0; } 50%, 74% { opacity: 1; } 75%, 100% { opacity: 0; } }
-.c34 .pu-etape-detache .pu-imprimante { animation: pu-evapore .5s steps(5, jump-none) .95s both; }
+.c34 .pu-etape-detache .pu-imprimante { animation: pu-evapore .5s cubic-bezier(.1, .9, .2, 1) .95s both; }
 .c34 :is(.pu-etape-detache, .pu-etape-pret) .pu-tk-sortie { overflow: visible; }
-.c34 .pu-etape-detache .pu-ticket { animation: pu-detache .5s steps(5, jump-none) .5s both; }
+.c34 .pu-etape-detache .pu-ticket { animation: pu-detache .5s cubic-bezier(.1, .9, .2, 1) .5s both; }
 .c34 .pu-etape-pret .pu-ticket { transform: translateY(18px) rotate(-1.5deg); animation: none; }
 @keyframes pu-detache { from { transform: none; } to { transform: translateY(18px) rotate(-1.5deg); } }
 /* le haut du ticket, coupé : une dentelure, comme le bas */
@@ -250,12 +250,12 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-etape-pret .pu-tk-sortie { padding-bottom: 210px; }
 
 /* l'écran d'envoi : un terminal en bas, le texte tapé lettre par lettre, le bouton de l'e-mail */
-.c34 .pu-final { flex-direction: column; align-items: stretch; gap: 12px; animation: pu-final .42s steps(6, jump-none) both; }
+.c34 .pu-final { flex-direction: column; align-items: stretch; gap: 12px; animation: pu-final .42s cubic-bezier(.1, .9, .2, 1) both; }
 @keyframes pu-final { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
 .c34 .pu-final-txt { margin: 0; padding: 12px 14px; border: 1.5px solid #2fd27a; background: rgba(4, 18, 10, .92); font: 500 12px/1.6 var(--tx); letter-spacing: .06em; color: #8dffc0; }
 .c34 .pu-final-tete { display: block; margin-bottom: 4px; font: 400 18px/1 var(--ti); letter-spacing: .12em; color: #2fd27a; }
 .c34 .pu-final-bts { display: flex; gap: 8px; }
-.c34 .pu-final a.pu-bt { text-decoration: none !important; animation: pu-pop .36s steps(3, jump-none) 1.6s both; }
+.c34 .pu-final a.pu-bt { text-decoration: none !important; animation: pu-pop .36s cubic-bezier(.1, .9, .2, 1) 1.6s both; }
 .c34 .pu-tape { white-space: pre-wrap; }
 .c34 .pu-tape > span { animation: pu-lettre-t .1s steps(1) both; animation-delay: var(--t); }
 @keyframes pu-lettre-t { 0% { opacity: 0; } 1%, 59% { opacity: 1; color: transparent; background: #8dffc0; } 60%, 100% { opacity: 1; color: inherit; background: transparent; } }
@@ -269,7 +269,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-image[data-fond="ocean"] .pu-aurore { background:
     url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 6%27 shape-rendering=%27crispEdges%27%3E%3Cpath fill=%27%23bff0ff%27 d=%27M0 0h2v2h-2zM2 0h2v2h-2zM4 0h2v2h-2zM6 2h2v2h-2zM8 2h2v2h-2zM10 4h2v2h-2zM12 4h2v2h-2zM14 4h2v2h-2zM16 4h2v2h-2zM18 4h2v2h-2zM20 2h2v2h-2zM22 2h2v2h-2zM24 0h2v2h-2zM26 0h2v2h-2zM28 0h2v2h-2zM30 0h2v2h-2z%27/%3E%3Cpath fill=%27rgba%28120%2C210%2C255%2C.5%29%27 d=%27M10 6h2v2h-2zM12 6h2v2h-2zM14 6h2v2h-2zM16 6h2v2h-2zM18 6h2v2h-2z%27/%3E%3C/svg%3E") 0 6px / 64px 12px repeat-x,
     linear-gradient(180deg, #0d78ad 0 6px, #0a6496 6px, #07517f 24%, #053d68 55%, #032645 100%);
-  animation: pu-surface 1.6s steps(8) infinite; }
+  animation: pu-surface 1.6s linear infinite; }
 @keyframes pu-surface { to { background-position: 64px 6px, 0 0; } }
 /* le fond : le sable, des cailloux, et des algues (deux poses côte à côte, qui s'échangent d'un cran) */
 .c34 .pu-image[data-fond="ocean"] .pu-aurore::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%;
@@ -290,7 +290,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 /* les rayons de lumière qui descendent de la surface et glissent lentement */
 .c34 .pu-image[data-fond="ocean"]::after { content: ""; position: absolute; inset: 0 -30%; z-index: 1; pointer-events: none;
   background: repeating-linear-gradient(105deg, transparent 0 34px, color-mix(in srgb, var(--c) 10%, rgba(200, 240, 255, .09)) 34px 50px, transparent 50px 72px, rgba(200, 240, 255, .05) 72px 78px, transparent 78px 110px);
-  -webkit-mask: linear-gradient(#000, transparent 66%); mask: linear-gradient(#000, transparent 66%); animation: pu-rayons-mer 7s steps(14) infinite alternate; }
+  -webkit-mask: linear-gradient(#000, transparent 66%); mask: linear-gradient(#000, transparent 66%); animation: pu-rayons-mer 7s ease-in-out infinite alternate; }
 @keyframes pu-rayons-mer { to { transform: translateX(56px); } }
 @media (prefers-reduced-motion: reduce) { .c34 .pu-image[data-fond="ocean"] .pu-aurore, .c34 .pu-image[data-fond="ocean"] .pu-aurore::before, .c34 .pu-image[data-fond="ocean"] .pu-aurore::after, .c34 .pu-image[data-fond="ocean"]::after { animation: none; } }
 
@@ -301,7 +301,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
   box-shadow: 0 0 0 2px var(--l), 0 0 0 6px #05040b, 0 0 0 8px var(--l), 0 0 0 13px #05040b, 0 0 0 15px var(--l), 0 0 0 23px #05040b, 0 0 0 25px var(--l),
     0 0 0 37px #05040b, 0 0 0 39px var(--l), 0 0 0 57px #05040b, 0 0 0 59px var(--l), 0 0 0 86px #05040b, 0 0 0 88px var(--l), 0 0 0 128px #05040b, 0 0 0 130px var(--l),
     0 0 0 188px #05040b, 0 0 0 190px var(--l), 0 0 0 275px #05040b, 0 0 0 277px var(--l);
-  animation: pu-tunnel .9s steps(6) infinite; }
+  animation: pu-tunnel .9s linear infinite; }
 @keyframes pu-tunnel { to { transform: scale(1.46); } }
 .c34 .pu-image[data-fond="tunnel"] .pu-aurore::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle, rgba(5,4,11,.9) 0 6%, transparent 18%, transparent 55%, rgba(5,4,11,.6)); }
 
@@ -322,7 +322,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-image[data-fond="radar"] .pu-aurore { --r: color-mix(in srgb, var(--c) 55%, transparent);
   background: linear-gradient(var(--r) 0 0) 50% 0 / 1.5px 100% no-repeat, linear-gradient(var(--r) 0 0) 0 50% / 100% 1.5px no-repeat,
     repeating-radial-gradient(circle at 50% 50%, transparent 0 34px, var(--r) 34px 35.5px), #020a06; }
-.c34 .pu-image[data-fond="radar"] .pu-aurore::after { content: ""; position: absolute; inset: -40%; background: conic-gradient(from 0deg, color-mix(in srgb, var(--c) 60%, transparent), transparent 22%); animation: pu-rayons-radar 3s steps(24) infinite; }
+.c34 .pu-image[data-fond="radar"] .pu-aurore::after { content: ""; position: absolute; inset: -40%; background: conic-gradient(from 0deg, color-mix(in srgb, var(--c) 60%, transparent), transparent 22%); animation: pu-rayons-radar 3s linear infinite; }
 @keyframes pu-rayons-radar { to { transform: rotate(360deg); } }
 .c34 .pu-image[data-fond="radar"] .pu-aurore::before { content: ""; position: absolute; inset: 0;
   background: radial-gradient(circle, var(--c) 0 3px, transparent 4px) 22% 30% / 100% 100% no-repeat, radial-gradient(circle, var(--c) 0 3px, transparent 4px) 74% 66% / 100% 100% no-repeat, radial-gradient(circle, var(--c) 0 2px, transparent 3px) 64% 22% / 100% 100% no-repeat;
@@ -340,13 +340,13 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-image[data-fond="poulpes"] .pu-aurore { inset: -48px 0 0 -48px; background-color: #07060c;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cg fill='%23ffffff' fill-opacity='.11'%3E%3Cpath d='M4 2h4v1h1v4H3V3h1zM3 7h1v2H3zM5 7h1v3H5zM7 7h1v2H7zM16 14h4v1h1v4h-6v-4h1zM15 19h1v2h-1zM17 19h1v3h-1zM19 19h1v2h-1z'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cpath d='M4 4h1v1H4zM7 4h1v1H7zM16 16h1v1h-1zM19 16h1v1h-1z'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(135deg, color-mix(in srgb, var(--c) 16%, transparent), transparent);
-  background-size: 48px 48px, 100% 100%; animation: pu-damier 3.2s steps(8) infinite; }
+  background-size: 48px 48px, 100% 100%; animation: pu-damier 3.2s linear infinite; }
 
 /* plasma : un plasma de démo rétro, en gros pixels, qui change de couleur par paliers */
 .c34 .pu-image[data-fond="plasma"] .pu-aurore { inset: -20%; background:
     radial-gradient(circle at 30% 30%, var(--c), transparent 38%), radial-gradient(circle at 70% 40%, var(--c2), transparent 40%),
     radial-gradient(circle at 45% 75%, color-mix(in srgb, var(--c) 50%, #5a2cff), transparent 42%), #0a0614;
-  filter: saturate(1.4) brightness(.55); animation: pu-plasma 6s steps(12) infinite; }
+  filter: saturate(1.4) brightness(.55); animation: pu-plasma 6s linear infinite; }
 @keyframes pu-plasma { 0% { filter: saturate(1.4) brightness(.55) hue-rotate(0deg); transform: rotate(0deg); } 100% { filter: saturate(1.4) brightness(.55) hue-rotate(360deg); transform: rotate(360deg); } }
 .c34 .pu-image[data-fond="plasma"]::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 1px, transparent 1px 8px), repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 8px); }
@@ -405,7 +405,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-panneau { animation: pu-du-noir .32s cubic-bezier(0, 0, .2, 1) both; }
 @keyframes pu-du-noir { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pu-suite { 0%, 32% { opacity: 0; } 33%, 65% { opacity: .45; } 66%, 100% { opacity: 1; } }
-.c34 .pu-fiche > .pu-image { animation: pu-ecran .5s steps(5, jump-none) .16s both; }
+.c34 .pu-fiche > .pu-image { animation: pu-ecran .5s cubic-bezier(.1, .9, .2, 1) .16s both; }
 .c34 .pu-fiche > .pu-titre .pu-mini { animation: pu-suite .24s steps(1) .5s both; }
 .c34 .pu-fiche > .pu-titre h2 { animation: pu-tape .45s steps(14, jump-none) .56s both; }
 @keyframes pu-tape { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
@@ -487,7 +487,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 
 /* ---------------- Noël : la promo dans le ticket et la fiche ---------------- */
 .c34 .pu-tk-noel { color: #e2463b; }
-.c34 .pu-tk-noel b { animation: pu-flash .5s steps(4); }
+.c34 .pu-tk-noel b { animation: pu-flash .5s cubic-bezier(.1, .9, .2, 1); }
 .c34 .pu-tk-note { margin: 4px 0 0; font: 400 11px/1.45 var(--tx); opacity: .75; }
 .c34 .pu-noel-info dt { color: #ff6b5e !important; }
 .c34 .pu-noel-info dd { color: #f4f5f9; }
@@ -517,7 +517,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .c34 .pu-ville-noel { animation: none !important; } }
 
 /* le panier se remplit : la rangée du dernier article tombe dans la corbeille, en trois pas, sans rebond */
-.c34 .pu-tombe { animation: pu-tombe .42s steps(3, jump-none) both; }
+.c34 .pu-tombe { animation: pu-tombe .42s cubic-bezier(.1, .9, .2, 1) both; }
 @keyframes pu-tombe { 0% { transform: translateY(-7px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
 
 /* les cartes du disque : un fond noir plein (la ville ne se voit plus à travers), le contour net */
@@ -530,18 +530,18 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-mois output { text-align: center; font: 400 22px/1 var(--ti); letter-spacing: .04em; color: var(--b); }
 
 /* la signature du ticket : elle s'écrit de gauche à droite, en quelques pas, quand le ticket arrive */
-.c34 .pu-signature { display: block; width: 58%; height: auto; margin: 8px auto 2px; clip-path: inset(0 100% 0 0); animation: pu-signe 1.1s steps(10, jump-none) .9s forwards; -webkit-user-drag: none; user-select: none; }
+.c34 .pu-signature { display: block; width: 58%; height: auto; margin: 8px auto 2px; clip-path: inset(0 100% 0 0); animation: pu-signe 1.1s cubic-bezier(.1, .9, .2, 1) .9s forwards; -webkit-user-drag: none; user-select: none; }
 @keyframes pu-signe { to { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .c34 .pu-signature { animation: none; clip-path: none; } }
 
 /* Entrer dans une rubrique : l'écran passe au noir, puis l'image se dessine petit à petit — le fond d'abord,
    ligne après ligne, puis l'icône, puis Pulpy — et enfin le reste apparaît. (Transitions + @starting-style :
    elles s'ajoutent aux animations propres à chaque fond sans les remplacer.) */
-.c34 .pu-fiche > .pu-image { animation: none; transition: border-color .2s steps(2, jump-none) .3s; }
+.c34 .pu-fiche > .pu-image { animation: none; transition: border-color .2s cubic-bezier(.1, .9, .2, 1) .3s; }
 @starting-style { .c34 .pu-fiche > .pu-image { border-color: transparent; } }
-.c34 .pu-fiche .pu-image > :is(.pu-aurore, .pu-etoiles) { clip-path: inset(0 0 0 0); transition: clip-path .4s steps(8, jump-none) .32s; }
+.c34 .pu-fiche .pu-image > :is(.pu-aurore, .pu-etoiles) { clip-path: inset(0 0 0 0); transition: clip-path .4s cubic-bezier(.1, .9, .2, 1) .32s; }
 @starting-style { .c34 .pu-fiche .pu-image > :is(.pu-aurore, .pu-etoiles) { clip-path: inset(0 0 100% 0); } }
-.c34 .pu-fiche .pu-image > .pu-grand-ic { clip-path: inset(0 0 0 0); transition: clip-path .42s steps(10, jump-none) .74s; }
+.c34 .pu-fiche .pu-image > .pu-grand-ic { clip-path: inset(0 0 0 0); transition: clip-path .42s cubic-bezier(.1, .9, .2, 1) .74s; }
 @starting-style { .c34 .pu-fiche .pu-image > .pu-grand-ic { clip-path: inset(0 0 100% 0); } }
 .c34 .pu-fiche .pu-image .pu-image-pulpy { animation-delay: 1.1s, 2s; }
 .c34 .pu-fiche > .pu-titre .pu-mini { animation-delay: 1.2s; }
@@ -554,8 +554,8 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 
 /* Fermer une fiche ou la commande : l'entrée à l'envers. Le contenu s'éteint en trois crans, puis le noir s'efface
    sur la boutique (rien ne glisse). */
-.c34 .pu-panneau.part { pointer-events: none; animation: pu-part .3s steps(3, jump-none) .1s both !important; }
-.c34 .pu-panneau.part > * { animation: pu-part .12s steps(2, jump-none) both !important; transition: none !important; }
+.c34 .pu-panneau.part { pointer-events: none; animation: pu-part .3s cubic-bezier(.1, .9, .2, 1) .1s both !important; }
+.c34 .pu-panneau.part > * { animation: pu-part .12s cubic-bezier(.1, .9, .2, 1) both !important; transition: none !important; }
 @keyframes pu-part { from { opacity: 1; } to { opacity: 0; } }
 
 /* ---------------- les avis clients ---------------- */
@@ -588,3 +588,16 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-avis-msg.ok { color: #8dffc0; }
 .c34 .pu-avis-form { padding-bottom: calc(env(safe-area-inset-bottom) + 28px); }
 .c34 .pu-dispo-info dd { color: #8dffc0 !important; }
+
+/* ---------------- verre : Metro × Raycast × terminal ---------------- */
+.c34 :is(.pulpys, .pu-panneau, .pu-flottant) { --verre: rgba(22, 24, 32, .5); --verre-bord: rgba(255, 255, 255, .2); --verre-flou: blur(16px) saturate(160%); --verre-lueur: inset 0 1px 0 rgba(255, 255, 255, .12), 0 8px 24px rgba(0, 0, 0, .3); }
+.c34 :is(.pu-bt, .pu-carre):not(.plein, .on, .fait) { background: var(--verre); border: 1px solid var(--verre-bord); box-shadow: var(--verre-lueur); -webkit-backdrop-filter: var(--verre-flou); backdrop-filter: var(--verre-flou); transition: background-color .3s cubic-bezier(.1, .9, .2, 1), border-color .3s; }
+@media (hover: hover) { .c34 :is(.pu-bt, .pu-carre):not(.plein, .on, .fait, :disabled):hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .38); } }
+.c34 :is(.pu-bt.plein, .pu-carre.on) { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 8px 26px rgba(255, 255, 255, .12); }
+/* les panneaux (fiche, commande, avis) : un voile de verre fumé sur la ville */
+.c34 .pu-panneau { background: rgba(3, 4, 9, .8); -webkit-backdrop-filter: blur(28px) saturate(140%); backdrop-filter: blur(28px) saturate(140%); }
+.c34 .pu-panneau :is(input, textarea, select) { background: rgba(255, 255, 255, .05) !important; border: 1px solid var(--verre-bord) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: border-color .3s cubic-bezier(.1, .9, .2, 1), background-color .3s; }
+.c34 .pu-panneau :is(input, textarea):focus { border-color: rgba(157, 188, 255, .8) !important; background: rgba(157, 188, 255, .06) !important; outline: none; }
+.c34 .pu-flottant { -webkit-backdrop-filter: var(--verre-flou); backdrop-filter: var(--verre-flou); }
+.c34 .pu-infos > div { transition: background-color .3s; }
+.c34 .pu-avis-note button { border-width: 1px; background: var(--verre); -webkit-backdrop-filter: var(--verre-flou); backdrop-filter: var(--verre-flou); }

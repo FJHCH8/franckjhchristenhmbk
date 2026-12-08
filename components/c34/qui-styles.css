@@ -86,7 +86,7 @@
 .q-b5.vu .q-entete::after { animation: c-trait .5s var(--doux) .5s both; transform-origin: left; }
 .q-b5.vu .q-h { animation: p-tape-l .6s steps(24, jump-none) .7s both; }
 .q-b5.vu .q-p { animation: x-fondu .5s ease calc(1.2s + var(--i, 0) * 160ms) both; }
-.q-b5.vu .q-trame { animation: q-developpe .8s steps(16, jump-none) .6s both; }
+.q-b5.vu .q-trame { animation: q-developpe .8s cubic-bezier(.1, .9, .2, 1) .6s both; }
 .q-b5.vu .q-champs > div { animation: p-tape-l .35s steps(12, jump-none) calc(.8s + var(--i, 0) * 140ms) both; }
 @media (prefers-reduced-motion: reduce) { .q-b5 > *, .q-b5 * { opacity: 1 !important; animation: none !important; } }
 @keyframes q-developpe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }

@@ -1,6 +1,6 @@
 /* Le filtre de transmission analogique, posé par-dessus tout le site. */
 .filtre-vhs { position: fixed; inset: 0; z-index: 2147483600; pointer-events: none; contain: strict;
-  background: repeating-linear-gradient(180deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px), radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(0,0,0,.5));
+  background: repeating-linear-gradient(180deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px), radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(0,0,0,.5));
   animation: filtre-vhs-scintille 3.2s steps(1) infinite; will-change: opacity; }
 @keyframes filtre-vhs-scintille { 0%, 100% { opacity: 1; } 47% { opacity: .9; } 48% { opacity: 1; } 83% { opacity: .94; } 84% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .filtre-vhs { animation: none; } }

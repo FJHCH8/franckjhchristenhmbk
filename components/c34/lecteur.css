@@ -13,21 +13,21 @@
 .lc .lc-bt:first-child { margin-left: 0; }
 .lc .lc-bt svg { width: 20px; height: 20px; flex: none; }
 .lc .lc-bt span { font: 600 10px var(--c34-sous, monospace); letter-spacing: .2em; text-transform: uppercase; }
-.lc .lc-bt:active, .lc .lc-jouer.on { background: var(--lb); border-color: var(--lb); color: #000; }
+.lc .lc-jouer.on { background: var(--lb); border-color: var(--lb); color: #000; }
 @media (hover: hover) { .lc .lc-bt:hover { background: var(--lb); border-color: var(--lb); color: #000; } }
 .lc :focus-visible { outline: 2px solid var(--lbleu); outline-offset: 2px; }
 
 /* ---------- Le sablier ---------- */
 .lc-18 { display: flex; align-items: center; gap: 12px; padding: 12px; }
 .lc-18 .sb-socle { flex: none; display: grid; place-items: center; width: 34px; }
-.lc-18 .sb-verre { width: 34px; height: 50px; overflow: visible; transition: filter .3s steps(2); }
+.lc-18 .sb-verre { width: 34px; height: 50px; overflow: visible; transition: filter .3s cubic-bezier(.1, .9, .2, 1); }
 /* le retournement : un demi-tour en six crans, comme une animation pixel */
-.lc-18 .sb-verre.retourne { animation: sb-retourne .66s steps(6, jump-none) both; }
+.lc-18 .sb-verre.retourne { animation: sb-retourne .66s cubic-bezier(.1, .9, .2, 1) both; }
 @keyframes sb-retourne { from { transform: rotate(-180deg); } to { transform: rotate(0); } }
 .lc-18 .sb-cadre { fill: rgba(255,255,255,.55); transition: fill .3s; }
 .lc-18.joue .sb-cadre { fill: rgba(255,255,255,.78); }
 .lc-18 .sb-reflet { fill: rgba(255,255,255,.9); opacity: .35; }
-.lc-18.joue .sb-reflet { animation: sb-luit 2.4s steps(3) infinite; }
+.lc-18.joue .sb-reflet { animation: sb-luit 2.4s linear infinite; }
 @keyframes sb-luit { 50% { opacity: .85; } }
 .lc-18 .sb-sable { fill: var(--lb); }
 .lc-18 .sb-grain { fill: var(--lbleu); }
@@ -41,7 +41,7 @@
 .lc-18:not(.joue) .sb-pose { fill: var(--lb); }
 @keyframes sb-clin { 50% { opacity: .2; } }
 /* fini : le tas brille une fois */
-.lc-18.fini .sb-verre { animation: sb-fin 1.2s steps(4) 1; }
+.lc-18.fini .sb-verre { animation: sb-fin 1.2s cubic-bezier(.1, .9, .2, 1) 1; }
 @keyframes sb-fin { 30% { filter: drop-shadow(0 0 6px rgba(157,188,255,.7)); } }
 .lc-18 .sb-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .lc-18 .sb-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

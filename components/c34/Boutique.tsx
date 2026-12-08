@@ -385,7 +385,58 @@ const BULLES = [
   "....................l...",
   "........................",
 ];
-const GRANDS: Partial<Record<keyof typeof PX, string[]>> = { discussion: BULLES, etiquette: DLC_CARTE, langue: CONLANG, plume: POUCE, lettre: ENVELOPPE, video: CAMERA, montage: OEIL, audio: MICRO };
+/** Coaching : une grande étoile au trait, une étincelle au cœur (symétrique). */
+const ETOILE = [
+  "...........##...........",
+  "..........#..#..........",
+  "..........#..#..........",
+  ".........#....#.........",
+  ".........#....#.........",
+  "........#......#........",
+  "........#......#........",
+  "#########......#########",
+  ".#....................#.",
+  "..#..................#..",
+  "...#.......oo.......#...",
+  "....#.....oooo.....#....",
+  ".....#...oooooo...#.....",
+  "......#...oooo...#......",
+  "......#....oo....#......",
+  ".....#............#.....",
+  ".....#.....##.....#.....",
+  "....#.....#..#.....#....",
+  "....#....#....#....#....",
+  "...#...##......##...#...",
+  "...#.##..........##.#...",
+  "...##..............##...",
+];
+/** Document : la page cornée, ses lignes de texte et le petit tampon en bas. */
+const DOCUMENT = [
+  "...############.........",
+  "...#..........##........",
+  "...#..........#.#.......",
+  "...#..oooooo..#..#......",
+  "...#..........#...#.....",
+  "...#..........#....#....",
+  "...#..........#######...",
+  "...#................#...",
+  "...#................#...",
+  "...#..oooooooooooo..#...",
+  "...#................#...",
+  "...#................#...",
+  "...#..oooooooooooo..#...",
+  "...#................#...",
+  "...#................#...",
+  "...#..oooooooo......#...",
+  "...#................#...",
+  "...#................#...",
+  "...#................#...",
+  "...#..........oooo..#...",
+  "...#................#...",
+  "...#................#...",
+  "...##################...",
+];
+const GRANDS: Partial<Record<keyof typeof PX, string[]>> = { etoile: ETOILE, doc: DOCUMENT, discussion: BULLES, etiquette: DLC_CARTE, langue: CONLANG, plume: POUCE, lettre: ENVELOPPE, video: CAMERA, montage: OEIL, audio: MICRO };
 
 /** L'icône d'un article pour le disque : sa grille, d'une seule couleur, centrée sur 24 × 24 (les traits fins « l » restent dehors). */
 function cheminsDisque(a: Article): string[] {

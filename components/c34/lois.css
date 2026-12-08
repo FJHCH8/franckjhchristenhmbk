@@ -8,9 +8,9 @@
   padding: 12px 14px 14px 10px; border: 1.5px solid var(--lb); background: #050505; color: var(--lb);
   box-shadow: 5px 5px 0 rgba(244, 245, 249, .22);
   font: 400 12.5px/1.55 var(--c34-sous, ui-monospace, monospace);
-  animation: lois-vient .5s steps(6, jump-none) both;
+  animation: lois-vient .5s cubic-bezier(.1, .9, .2, 1) both;
 }
-.lois-part { animation: lois-part .45s steps(6, jump-none) both; }
+.lois-part { animation: lois-part .45s cubic-bezier(.1, .9, .2, 1) both; }
 @keyframes lois-vient { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes lois-part { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(100% 0 0 0); } }
 
@@ -28,7 +28,7 @@
 .lois .lois-voir { justify-self: start; padding: 2px 0; border: 0; background: none; color: #8db4ff; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* le tiroir : le message s'étire, cran par cran */
-.lois-tiroir { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .42s steps(7); }
+.lois-tiroir { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .42s cubic-bezier(.1, .9, .2, 1); }
 .lois-tiroir > div { min-height: 0; overflow: hidden; }
 .lois-ouvert .lois-tiroir { grid-template-rows: 1fr; }
 .lois-liste { margin: 4px 0 2px; padding: 0; list-style: none; max-height: min(56svh, 440px); overflow-y: auto; border-top: 1.5px solid rgba(255, 255, 255, .18); }
