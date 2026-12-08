@@ -5,7 +5,8 @@
  *  « Des lois existent sur le site, merci de les respecter sinon vous serez banni. » + (voir les lois)
  *  — (voir les lois) : le message s'étire, cran par cran, et les lois s'écrivent ligne par ligne ;
  *  — J'accepte : le message se replie et ne revient plus (gardé dans le navigateur) ;
- *  — Je refuse : ban immédiat, cause « connerie humaine » (lib/bannis.ts), pour une heure.
+ *  — Je refuse : ban immédiat et définitif, cause « connerie humaine » (lib/bannis.ts).
+ * La tête de mort de l'en-tête (Site34) les rouvre à tout moment (événement « fjhc-lois »).
  * Le message attend la fin du chargement PS2 ; il ne s'affiche ni dans l'édition ni sur la page de ban.
  */
 import { useEffect, useState, type CSSProperties } from "react";
@@ -21,7 +22,9 @@ export const LOIS_SITE: [string, string][] = [
   ["Pas de copie", "Clic droit, copier, glisser une image, enregistrer, code source, outils de développement : interdits."],
   ["Pas de spam", "Pas de double-clics à la chaîne."],
   ["Pulpys Shop", "Les commandes suivent les conditions écrites dans le panier."],
+  ["Pas d’espionnage", "Trois pages introuvables en 24 heures : banni pour espionnage."],
   ["Ces lois", "Les refuser, c’est être banni."],
+  ["Les bans", "Tous les bans sont définitifs."],
 ];
 
 type Etat = "cache" | "vient" | "court" | "long" | "part" | "refus";
@@ -46,6 +49,16 @@ export function LoisSite() {
     };
     attendre();
     return () => window.clearTimeout(id);
+  }, []);
+
+  // la tête de mort de l'en-tête : les lois, dépliées, à tout moment
+  useEffect(() => {
+    const ouvrir = () => {
+      setDeplie(true);
+      setEtat((e) => (e === "refus" ? e : "long"));
+    };
+    window.addEventListener("fjhc-lois", ouvrir);
+    return () => window.removeEventListener("fjhc-lois", ouvrir);
   }, []);
 
   useEffect(() => {
@@ -93,7 +106,7 @@ export function LoisSite() {
       <div className="lois-corps">
         <p className="lois-tete">{etat === "refus" ? "> BAN.EXE" : "> TEODOR.MSG"}</p>
         <p className="lois-msg">
-          {etat === "refus" ? t("Connerie humaine. La prochaine fois, faudra respecter les règles.") : t("Des lois existent sur le site, merci de les respecter sinon vous serez banni.")}
+          {etat === "refus" ? t("Connerie humaine. Ban définitif.") : t("Des lois existent sur le site, merci de les respecter sinon vous serez banni.")}
         </p>
         {long ? null : (
           <button type="button" className="lois-voir" onClick={() => (setDeplie(true), setEtat("long"))} aria-expanded={false}>

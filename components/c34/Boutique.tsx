@@ -16,6 +16,7 @@ import { createPortal } from "react-dom";
 import { Icone } from "@/components/Icone";
 import { ParametresDisque } from "./ParametresDisque";
 import { Trafic } from "./PulpysTrafic";
+import { Planete } from "./Planete";
 import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
 import { useTraduire } from "@/components/Locale";
@@ -671,46 +672,6 @@ const VILLE = (() => {
   return { murs, toits, fen, antennes, guir };
 })();
 
-function Ville({ noel }: { noel: boolean }) {
-  // trois calques qui tournent ensemble : la ville, puis ses lumières qui clignotent à part
-  // (seule l'opacité d'un calque change : la ville n'est jamais redessinée, le mouvement reste fluide)
-  const calque = (cls: string, contenu: ReactNode) => (
-    <svg className={`pu-ville ${cls}`} viewBox="-560 -560 1120 1120" shapeRendering="crispEdges" aria-hidden="true">
-      {contenu}
-    </svg>
-  );
-  return (
-    <>
-      {calque(
-        "pu-ville-sol",
-        <>
-          <circle r="480" fill="#000" />
-          <path d={VILLE.murs} fill="#0b0f1c" />
-          <path d={VILLE.toits} fill="#2a3352" />
-          <circle r="481" fill="none" stroke="rgba(157,188,255,.28)" strokeWidth="2" />
-        </>,
-      )}
-      {/* les fenêtres s'allument à l'arrivée sur la page, puis restent allumées */}
-      {calque(
-        "pu-ville-fen",
-        <>
-          <path d={VILLE.fen.j} fill="#ffd27a" />
-          <path d={VILLE.fen.b} fill="#9dbcff" />
-        </>,
-      )}
-      {calque("pu-ville-v", <path d={VILLE.fen.v} fill="#8dffc0" />)}
-      {calque("pu-ville-a", <path d={VILLE.antennes} fill="#e2463b" />)}
-      {noel ? (
-        <>
-          {calque("pu-ville-noel g1", <path d={VILLE.guir.r} fill="#ff3b3b" />)}
-          {calque("pu-ville-noel g2", <path d={VILLE.guir.v} fill="#4be3a1" />)}
-          {calque("pu-ville-noel g3", <path d={VILLE.guir.j} fill="#ffd23f" />)}
-        </>
-      ) : null}
-    </>
-  );
-}
-
 /* ---------------- le feu d'artifice (ajout au panier) ---------------- */
 
 /** Trois gerbes de pixels, l'une après l'autre, aux couleurs de l'article : elles s'ouvrent, retombent et s'éteignent. */
@@ -871,13 +832,8 @@ export function Boutique() {
           e.currentTarget.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
         }}
       >
-        <div className="pu-fond" aria-hidden="true">
-          <i />
-          <i />
-        </div>
-        <div className="pu-dos" aria-hidden="true" />
-        <Ville noel={noel} />
-        <Trafic noel={noel} />
+        <Planete ville={VILLE} noel={noel} pause={!!fiche || commande || avisOuvert} />
+        <Trafic />
         <ParametresDisque
           rubriques={rubriques}
           survol={survol}

@@ -51,7 +51,13 @@ export async function proxy(request: NextRequest) {
       res.cookies.set(COOKIE_BAN, deja ? dossier : nouveauNumero(), options);
       res.cookies.set(COOKIE_CAUSE, cause, options);
     }
-    // un ban à durée (comportement suspect, double-clics) garde ses cookies tels quels : ils s'effacent à la fin du ban
+    // tous les bans sont définitifs : les cookies d'un dossier sont rafraîchis à chaque visite (400 jours de plus)
+    else {
+      const options = { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax" as const, secure: request.nextUrl.protocol === "https:" };
+      res.cookies.set(COOKIE_BAN, dossier, options);
+      const avant = request.cookies.get(COOKIE_CAUSE)?.value;
+      if (avant) res.cookies.set(COOKIE_CAUSE, avant.split(".")[0]!, options);
+    }
     return res;
   }
   if (chemin === "/banni" || chemin.startsWith("/banni/")) return NextResponse.redirect(new URL("/", request.url), 307);

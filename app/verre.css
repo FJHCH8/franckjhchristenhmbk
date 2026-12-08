@@ -1,0 +1,17 @@
+/* Le verre dépoli des messages du site : carré, fond noir teinté, la page floutée derrière.
+   Alertes (« Ajouté au panier »…), message de Teodor, terminal Teodor, boutons de la boutique.
+   Seulement sur des éléments petits et posés (rien de géant qui tourne en dessous : voir Planete.tsx). */
+:root { --vn-fond: rgba(0, 0, 0, .58); --vn-bord: rgba(255, 255, 255, .22); --vn-flou: blur(20px) saturate(160%);
+  --vn-lueur: inset 0 1px 0 rgba(255, 255, 255, .1), 0 16px 40px rgba(0, 0, 0, .55); }
+
+html body .c-alerte, html body .lois, html body .teo-terminal, html body .teo-btn {
+  border-radius: 0 !important; background: var(--vn-fond) !important; border: 1px solid var(--vn-bord) !important;
+  -webkit-backdrop-filter: var(--vn-flou) !important; backdrop-filter: var(--vn-flou) !important; box-shadow: var(--vn-lueur) !important; }
+html body .lois { border-width: 1.5px !important; box-shadow: 5px 5px 0 rgba(244, 245, 249, .18), var(--vn-lueur) !important; }
+html body .c-alerte > i { border-radius: 0; }
+html body :is(.teo-terminal, .teo-btn)::after { display: none; }
+html body .teo-fenetre i { border-radius: 0; }
+
+/* la boutique : les boutons et cartes retrouvent leur verre, carrés */
+html body .c34 :is(.pu-bt, .pu-carre):not(.plein, .on, .fait), html body .c34 .pu-avis-note button, html body .c34 .pu-avis-carte {
+  background: var(--vn-fond); border-radius: 0; -webkit-backdrop-filter: var(--vn-flou); backdrop-filter: var(--vn-flou); }

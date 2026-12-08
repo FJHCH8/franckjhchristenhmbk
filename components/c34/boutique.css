@@ -209,7 +209,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-note { display: grid; gap: 4px; padding: 12px 14px; border-left: 3px solid #8db4ff; background: rgba(141,180,255,.08); font: 400 12.5px/1.6 var(--tx); color: rgba(255,255,255,.72); }
 .c34 .pu-note > span { font: 500 10.5px var(--tx); letter-spacing: .16em; text-transform: uppercase; color: var(--bl); }
 .c34 .pu-note p { margin: 0; }
-.c34 .pu-note .pu-email { font: 400 24px/1.1 var(--ti); letter-spacing: .03em; overflow-wrap: anywhere; }
+.c34 .pu-note .pu-email { font: 400 24px/1.1 var(--ti); letter-spacing: .03em; overflow-wrap: anywhere; text-transform: none !important; font-variant: normal; }
 .c34 .pu-note .pu-email.cache { color: rgba(255,255,255,.45); letter-spacing: .1em; }
 .c34 .pu-note .pu-email.defile { color: #ffd23f; }
 .c34 .pu-note a.pu-email { text-decoration: none !important; animation: pu-pop .35s cubic-bezier(.1, .9, .2, 1); }
@@ -620,3 +620,6 @@ html.c34-actif .c34.vue-boutique .c-main > .c-pied { display: none !important; }
 .c34.vue-boutique .pulpys { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding-bottom: 0; overflow: hidden; }
 .c34.vue-boutique .pu-haut { flex: none; }
 .c34.vue-boutique .pu-disque { flex-grow: 1; flex-basis: 0; height: auto; min-height: 0; align-self: stretch; width: calc(100% + 2 * var(--gout, 16px)); flex-shrink: 0; }
+
+/* le dos du disque : un seul canvas (Planete.tsx) remplace les calques géants qui tournaient */
+.c34 .pu-planete { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; }

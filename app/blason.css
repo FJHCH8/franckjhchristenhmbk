@@ -1,0 +1,15 @@
+/* Le blason des Christen (components/Blason.tsx) : il s'allume en dernier, par trois crans, sans glisser. */
+.blason-christen { display: block; height: auto; opacity: 0; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.blason-christen.vu { animation: blason-vient .6s steps(1) var(--bd, .5s) both; }
+@keyframes blason-vient { 0%, 32% { opacity: 0; } 33%, 65% { opacity: .35; } 66%, 99% { opacity: .7; } 100% { opacity: var(--bo, .92); } }
+@media (prefers-reduced-motion: reduce) { .blason-christen.vu { animation: none; opacity: var(--bo, .92); } }
+
+/* au pied des pages Teodor (ban, 404, maintenance, erreur) */
+.teo-marque.teo-blason { gap: 0; }
+.teo-marque.teo-blason .blason-christen { width: auto; height: clamp(54px, 9svh, 84px); }
+/* au pied du site (remplace la signature) */
+.c-pied.c-pied-blason { display: flex !important; justify-content: center !important; border-top: 0 !important; padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important; }
+.c-pied.c-pied-blason .blason-christen { width: auto; height: 92px; --bd: 1.1s; }
+/* à la fin des pages Système et À propos */
+.blason-fin { display: flex; justify-content: center; padding: 34px 0 10px; }
+.blason-fin .blason-christen { width: auto; height: 96px; --bd: .9s; }

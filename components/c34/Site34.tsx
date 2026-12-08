@@ -12,7 +12,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, estEtrangere, useLocale, useTraduire } from "@/components/Locale";
 import { LIGNE, RONDS } from "@/components/Logo";
-import { LogoFjhc, MONOGRAMME } from "@/components/LogoFjhc";
+import { MONOGRAMME } from "@/components/LogoFjhc";
+import { Blason } from "@/components/Blason";
 import "@/components/teodor/teodor.css";
 import { LoisSite } from "./LoisSite";
 import { Parametres } from "@/components/Parametres";
@@ -408,6 +409,17 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   useSeul("recherche", cherche && !rechFerme, () => fermerRecherche());
   useLecteursNatifs();
 
+  // « Retourner au menu » (page 404) : le site s'ouvre directement sur son menu
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("fjhc-ouvrir-menu")) {
+        sessionStorage.removeItem("fjhc-ouvrir-menu");
+        const id = window.setTimeout(() => setMenu(true), 400);
+        return () => window.clearTimeout(id);
+      }
+    } catch {}
+  }, [setMenu]);
+
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -555,6 +567,9 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         </button>
         <RadioTemoin />
         <Recherche ouvert={cherche} fermant={rechFerme} ouvrir={() => (setMenu(false), setCherche(true))} fermer={() => fermerRecherche()} index={index} choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))} />
+        <button type="button" className="c-sh-ic c-sh-lois" aria-label={t("Les lois du site")} onClick={() => (setMenu(false), window.dispatchEvent(new Event("fjhc-lois")))}>
+          <TeteDeMort />
+        </button>
         <span className="c-sh-param">
           <Parametres />
         </span>
@@ -615,15 +630,25 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         {vue === "outils" ? <Outils base={base} /> : null}
         {vue === "boutique" ? <Boutique /> : null}
         {vue === "projets" ? <Projets citations={citations} projets={projets} charge={etoiles === null} rubrique={rubrique} setRubrique={setRubrique} /> : null}
-        <footer className="c-pied">
-          <LogoFjhc className="c-pied-logo" />
-          <span>Franck J.H. Christen © 2026</span>
-          <span translate="no">Gouloù-deiz 0.3.1226</span>
+        {/* le pied du site : le blason des Christen, qui s'allume en dernier */}
+        <footer className="c-pied c-pied-blason" key={vue}>
+          <Blason />
         </footer>
       </main>
       <LoisSite />
       </RadioRacine>
     </div>
+  );
+}
+
+/** La tête de mort en pixels (les lois du site) : crâne, orbites, nez, dents. */
+const CRANE = ["...######...", "..########..", ".##########.", ".##########.", ".#..####..#.", ".#..####..#.", ".##########.", "..###..###..", "...######...", "...#.##.#...", "...######..."];
+const CRANE_D = CRANE.flatMap((l, y) => [...l].map((c, x) => (c === "#" ? `M${x} ${y}h1v1h-1z` : ""))).join("");
+function TeteDeMort() {
+  return (
+    <svg viewBox="-1 -1 14 13" shapeRendering="crispEdges" aria-hidden="true">
+      <path d={CRANE_D} fill="currentColor" />
+    </svg>
   );
 }
 

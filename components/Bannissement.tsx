@@ -42,9 +42,8 @@ function lire(): Garde | null {
   }
 }
 
-function poser(nom: string, valeur: string, fin: number) {
-  const age = fin ? Math.max(0, Math.round((fin - Date.now()) / 1000)) : unAn;
-  document.cookie = `${nom}=${valeur}; path=/; max-age=${age}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
+function poser(nom: string, valeur: string) {
+  document.cookie = `${nom}=${valeur}; path=/; max-age=${unAn}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
 }
 
 export function Bannissement() {
@@ -52,13 +51,10 @@ export function Bannissement() {
     // 1. le ban gardé dans le navigateur
     const g = lire();
     if (g) {
-      if (g.f && Date.now() > g.f) {
-        try {
-          localStorage.removeItem(CLE);
-        } catch {}
-      } else if (!document.cookie.split("; ").some((c) => c === `${CLE}=${g.n}`)) {
-        poser(CLE, g.n, g.f);
-        poser("fjhc-ban-cause", g.f ? `${g.c}.${g.f}` : g.c, g.f);
+      // tous les bans sont définitifs : même un ancien ban « à durée » ne s'efface plus
+      if (!document.cookie.split("; ").some((c) => c === `${CLE}=${g.n}`)) {
+        poser(CLE, g.n);
+        poser("fjhc-ban-cause", g.c);
         location.replace("/banni");
         return;
       }

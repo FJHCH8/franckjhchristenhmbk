@@ -5,8 +5,10 @@
  * double-clics (voir lib/bannis.ts). La fiche dit la cause, la durée et le recours de chacun.
  *  1. Teodor, rouge, joue son ouverture (le logo qui se forme) au milieu de l'écran ;
  *  2. il s'efface en fondu, et réapparaît en fondu dans la marge du bas ;
- *  3. alors seulement, le colis en 8 bits se démonte tout seul… et un doigt d'honneur en sort ;
- *  4. le verdict arrive en fiche : n° de dossier (écrit en Tavissiv), cause, durée, date, tentatives, recours.
+ *  3. alors seulement, le colis en 8 bits se démonte tout seul, au milieu de l'écran… et un doigt d'honneur en sort ;
+ *  4. le doigt monte à sa place, en haut, pour laisser la place au verdict ;
+ *  5. le verdict arrive en fiche : n° de dossier (écrit en Tavissiv), cause, durée (toujours définitive), date, tentatives ;
+ *  6. le blason des Christen s'allume en dernier, en bas.
  * Pas de bouton retour : il n'y a nulle part où aller… sauf la pharmacie (Pharmakeía), en bas à droite : avec le code de
  * Google Authenticator, Franck lève le ban (/api/bannis/lever, lib/levee.ts).
  */
@@ -26,15 +28,17 @@ const SECOURS = 5000;
 /** Teodor s'efface au milieu en FONDU ms, puis réapparaît en bas en FONDU ms ; le colis arrive ensuite. */
 const FONDU = 520;
 const DESCENTE = FONDU + 900;
-/** Le verdict arrive une fois le doigt levé, compté depuis l'arrivée du colis (ms). */
+/** Le doigt monte à sa place une fois levé, compté depuis l'arrivée du colis (ms) ; puis le verdict, puis le blason. */
 const TEXTE = 3200;
+const MONTEE = 820;
+const BLASON = 2100;
 
 const FORMAT = /^FJ-([A-HJ-NP-Z]{4})-([1-9][0-9]{0,2})$/;
 
 const cookie = (nom: string) => document.cookie.split("; ").find((x) => x.startsWith(`${nom}=`))?.slice(nom.length + 1) ?? "";
 
-type Cause = "android" | "ip" | "suspect" | "clics" | "regles" | "copie" | "capture" | "avis";
-const CAUSES: Cause[] = ["android", "ip", "suspect", "clics", "regles", "copie", "capture", "avis"];
+type Cause = "android" | "ip" | "suspect" | "clics" | "regles" | "copie" | "capture" | "avis" | "espion";
+const CAUSES: Cause[] = ["android", "ip", "suspect", "clics", "regles", "copie", "capture", "avis", "espion"];
 
 /** La cause du ban (posée par proxy.ts ou /api/bannis/signaler) et, pour un ban à durée, sa fin. */
 function lireCause(): { cause: Cause; fin: number } {
@@ -285,6 +289,23 @@ function Contenu() {
   const [pose, setPoseFaite] = useState(false);
   const [colis, setColis] = useState(false);
   const [pret, setPret] = useState(false);
+  const [monte, setMonte] = useState(false);
+  const [fini, setFini] = useState(false);
+  // le colis s'ouvre au milieu de l'écran : l'écart entre sa place (en haut) et le milieu
+  const colisPlace = useRef<HTMLDivElement>(null);
+  const [centre, setCentre] = useState<CSSProperties>({});
+  useEffect(() => {
+    const mesurer = () => {
+      const el = colisPlace.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const ty = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0;
+      setCentre({ "--cdy": `${Math.round(window.innerHeight / 2 - (r.top - ty + r.height / 2))}px` } as CSSProperties);
+    };
+    mesurer();
+    window.addEventListener("resize", mesurer);
+    return () => window.removeEventListener("resize", mesurer);
+  }, []);
   const [dossier, setDossier] = useState<Dossier>({ numero: "" });
   const [motif, setMotif] = useState<{ cause: Cause; fin: number }>({ cause: "android", fin: 0 });
   // où Teodor se pose : la place libre sous la fiche (mesurée, pour qu'il ne tombe jamais dans le texte)
@@ -332,11 +353,11 @@ function Contenu() {
     if (!descendu) return;
     const p = window.setTimeout(() => setPoseFaite(true), FONDU);
     const a = window.setTimeout(() => setColis(true), DESCENTE);
-    const b = window.setTimeout(() => setPret(true), DESCENTE + TEXTE);
+    const m = window.setTimeout(() => setMonte(true), DESCENTE + TEXTE);
+    const b = window.setTimeout(() => setPret(true), DESCENTE + TEXTE + MONTEE);
+    const f = window.setTimeout(() => setFini(true), DESCENTE + TEXTE + MONTEE + BLASON);
     return () => {
-      window.clearTimeout(p);
-      window.clearTimeout(a);
-      window.clearTimeout(b);
+      for (const x of [p, a, m, b, f]) window.clearTimeout(x);
     };
   }, [descendu]);
   const date = (ms: number, heure = false) => {
@@ -360,9 +381,12 @@ function Contenu() {
     copie: t("Tentative de copier du texte (5 fois)"),
     capture: t("Capture d’écran (photo ou vidéo)"),
     avis: t("Avis client abusif"),
+    espion: t("Espionnage"),
   }[cause];
-  const duree = cause === "android" ? t("Tant que vous aurez un Android") : cause === "ip" ? t("Définitive") : `${t("Jusqu’au")} ${fin ? date(fin, true) : "—"}`;
-  const recours = cause === "android" ? t("Revenir avec un iPhone ou un ordinateur") : cause === "ip" ? t("Aucun") : cause === "regles" ? t("La prochaine fois, faudra respecter les règles.") : t("Attendre la fin du bannissement");
+  // tous les bans sont définitifs
+  void fin;
+  const duree = t("Définitive");
+  const recours = t("Aucun");
   const fiche: [string, ReactNode][] = [
     [t("N° de dossier"), <NumeroTavissiv key="n" numero={dossier.numero} />],
     [t("Cause"), texteCause],
@@ -376,7 +400,9 @@ function Contenu() {
       <div className="ban-teodor-place" ref={place} style={place2}>
         <Teodor humeur="non" teinte={ROUGE} reflet={false} className="ban-teodor" onPret={() => setDescendu(true)} />
       </div>
-      <div className="ban-colis-place">{colis ? <Colis className="ban-colis" /> : null}</div>
+      <div className={`ban-colis-place${monte ? " monte" : ""}`} ref={colisPlace} style={centre}>
+        {colis ? <Colis className="ban-colis" /> : null}
+      </div>
       <div className={`ban-texte${pret ? " vu" : ""}`}>
         <h1>{t("Vous avez été banni.")}</h1>
         <dl className="ban-fiche">
@@ -389,7 +415,7 @@ function Contenu() {
         </dl>
       </div>
       <div className="ban-sol" ref={sol} aria-hidden="true" />
-      <PiedLogo />
+      <PiedLogo vu={fini} />
       <Pharmacie visible={pret} />
     </main>
   );

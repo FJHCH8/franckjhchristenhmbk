@@ -233,3 +233,10 @@ html, body { margin: 0; background: #000; color: #fff; }
   .ban-pharma:hover .ban-croix, .ban-ph-verif .ban-ph-case::before, .ban-ph-erreur .ban-ph-boite { animation: none !important; }
   .ban-ph-gueri .ban-ph-case { animation-duration: 0s !important; animation-delay: 0s !important; }
 }
+
+/* le colis s'ouvre au milieu de l'écran, puis le doigt monte à sa place (en haut) pour laisser la place au verdict */
+.ban .ban-colis-place { transform: translateY(var(--cdy, 0px)) scale(1.2); }
+.ban .ban-colis-place.monte { transform: none; transition: transform .8s cubic-bezier(.1, .9, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .ban .ban-colis-place.monte { transition: none; } }
+/* le blason en bas : de la place sous Teodor */
+.ban .ban-sol { margin-bottom: calc(clamp(54px, 9svh, 84px) + 26px); }

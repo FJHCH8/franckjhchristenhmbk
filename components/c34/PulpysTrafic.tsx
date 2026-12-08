@@ -45,55 +45,29 @@ const LOCO = ["....########..", "...#ww#######.", "..###########.", ".##########
 const WAGON = ["############", "#ww.ww.ww.w#", "############", "############", ".o.o....o.o."];
 const COULEURS_VOITURES = ["#e2463b", "#5ab8ff", "#ffd23f", "#8dffc0", "#f4f5f9", "#ff7eb0", "#b48cff"];
 
-/** Un objet posé sur la planète à l'angle a (en degrés), à r du centre, grossi k fois. */
-const pose = (a: number, r: number, w: number, h: number, k: number, enfant: ReactNode, cle: string | number) => (
-  <g key={cle} transform={`rotate(${a.toFixed(2)}) translate(${(-w * k) / 2} ${-r - h * k}) scale(${k})`}>
-    {enfant}
-  </g>
-);
+/* ---------------- pour le canvas de la planète (Planete.tsx) : les mêmes voitures et le même train ---------------- */
 
-/** La route sous la ville (juste sous le sol) : des voitures, phares allumés, qui roulent vers la droite. */
-function Route() {
-  return (
-    <svg className="pu-ville pu-ville-route" viewBox="-560 -560 1120 1120" shapeRendering="crispEdges" aria-hidden="true">
-      <circle r="463" fill="none" stroke="rgba(157,188,255,.12)" strokeWidth="1" strokeDasharray="6 8" />
-      {[0, 38, 95, 140, 200, 248, 290, 331].map((a, i) =>
-        pose(
-          a,
-          464,
-          9,
-          5,
-          2,
-          <>
-            {/* le faisceau des phares, devant la voiture */}
-            <path d="M9 2l7 -1.5v4z" fill="rgba(255,226,140,.22)" />
-            <Sprite lignes={VOITURE} couleurs={{ "#": COULEURS_VOITURES[i % COULEURS_VOITURES.length]!, w: "#0b0f1c", h: "#ffe28c", r: "#ff3b3b", o: "#05060a" }} />
-          </>,
-          i,
-        ),
-      )}
-    </svg>
-  );
-}
+export type Morceau = { a: number; r: number; w: number; h: number; k: number; calques: { d: string; fill: string }[]; faisceau?: string };
+const calques = (lignes: string[], couleurs: Record<string, string>) => Object.entries(couleurs).map(([c, fill]) => ({ d: px(lignes, c), fill }));
 
-/** Le train, sur le rail du bord de la planète : une locomotive et quatre wagons éclairés, vers la gauche. */
-function Train() {
+/** Les voitures de la route (sens horaire) et le train du bord (sens inverse), en unités de la boîte de 1120. */
+export const PLANETE_TRAFIC = (() => {
+  const route: Morceau[] = [0, 38, 95, 140, 200, 248, 290, 331].map((a, i) => ({
+    a,
+    r: 464,
+    w: 9,
+    h: 5,
+    k: 2,
+    faisceau: "M9 2l7 -1.5v4z",
+    calques: calques(VOITURE, { "#": COULEURS_VOITURES[i % COULEURS_VOITURES.length]!, w: "#0b0f1c", h: "#ffe28c", r: "#ff3b3b", o: "#05060a" }),
+  }));
   const k = 2;
   const r = 481;
-  // chaque voiture du train à son propre angle : il épouse la courbe de la planète
   const deg = (u: number) => ((u * k) / r) * (180 / Math.PI);
-  const morceaux: ReactNode[] = [];
-  morceaux.push(pose(0, r, 14, 7, k, <Sprite lignes={LOCO} couleurs={{ "#": "#9dbcff", w: "#ffd27a", h: "#fff2b0", o: "#05060a" }} />, "loco"));
-  for (let i = 0; i < 4; i++)
-    morceaux.push(pose(deg(7 + 2 + 6 + i * 14), r, 12, 5, k, <Sprite lignes={WAGON} couleurs={{ "#": i % 2 ? "#c8ccd8" : "#9dbcff", w: "#ffd27a", o: "#05060a" }} />, i));
-  return (
-    <svg className="pu-ville pu-ville-train" viewBox="-560 -560 1120 1120" shapeRendering="crispEdges" aria-hidden="true">
-      {/* le phare de la locomotive éclaire le rail devant elle */}
-      <path d={`M-14 ${-r - 7}l-26 -3v9z`} fill="rgba(255,242,176,.25)" />
-      {morceaux}
-    </svg>
-  );
-}
+  const train: Morceau[] = [{ a: 0, r, w: 14, h: 7, k, calques: calques(LOCO, { "#": "#9dbcff", w: "#ffd27a", h: "#fff2b0", o: "#05060a" }) }];
+  for (let i = 0; i < 4; i++) train.push({ a: deg(7 + 2 + 6 + i * 14), r, w: 12, h: 5, k, calques: calques(WAGON, { "#": i % 2 ? "#c8ccd8" : "#9dbcff", w: "#ffd27a", o: "#05060a" }) });
+  return { route, train, phare: `M-14 ${-r - 7}l-26 -3v9z` };
+})();
 
 /* ---------------- dans le ciel ---------------- */
 
@@ -118,21 +92,9 @@ function Engin({ classe, lignes, couleurs, classes, k = 3, style, avant, apres }
   );
 }
 
-function Ciel({ noel }: { noel: boolean }) {
+function Ciel() {
   return (
     <div className="pu-trafic" aria-hidden="true">
-      {noel ? (
-        <>
-          {/* Noël : un petit avion tire la banderole de la promo */}
-          <div className="pu-engin pu-banniere">
-            <span>NOËL −10 % DÈS 100 €</span>
-            <i className="pu-corde" />
-            <svg viewBox="0 0 16 7" width={32} height={14} shapeRendering="crispEdges">
-              <Sprite lignes={AVION} couleurs={{ "#": "#ff3b3b", w: "#ffd27a", r: "#f4f5f9", g: "#4be3a1" }} />
-            </svg>
-          </div>
-        </>
-      ) : null}
       {/* étoiles filantes */}
       <i className="pu-filante f1" />
       <i className="pu-filante f2" />
@@ -179,12 +141,6 @@ function Ciel({ noel }: { noel: boolean }) {
 }
 
 /** Tout le trafic : ce qui roule sur la planète (tourne avec elle) et ce qui vole dans le ciel. */
-export function Trafic({ noel = false }: { noel?: boolean }) {
-  return (
-    <>
-      <Route />
-      <Train />
-      <Ciel noel={noel} />
-    </>
-  );
+export function Trafic() {
+  return <Ciel />;
 }

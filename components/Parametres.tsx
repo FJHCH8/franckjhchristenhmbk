@@ -17,6 +17,9 @@ import { ParametresDisque } from "@/components/c34/ParametresDisque";
 import { DEBUTS_PROFIL, DUREE_PROFIL, LogoOdyssee, TRAITS_PROFIL } from "@/components/LogoOdyssee";
 import { LogoCheval } from "@/components/LogoCheval";
 import { LogoFjhc } from "@/components/LogoFjhc";
+import { Logo as Constellation } from "@/components/Logo";
+import { Blason } from "@/components/Blason";
+import { Pulpy } from "@/components/c34/Boutique";
 import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
 import { clic } from "@/lib/sons";
@@ -423,6 +426,33 @@ function PanneauAPropos() {
           <T>Le site évolue, et des posts paraissent régulièrement, avec des mises à jour environ tous les 7 jours.</T>
         </p>
       </Tq>
+      <small className="p2-h">
+        {"// "}
+        <T>les logos de franck</T>
+      </small>
+      {/* tout ce qui le représente : chaque logo dans sa case de verre, avec son nom */}
+      <div className="p2-logos">
+        {(
+          [
+            ["Monogramme FJHC", <LogoFjhc key="m" className="p2-logo-fjhc" />],
+            ["Constellation de Franck", <Constellation key="c" className="p2-logo-const" />],
+            ["Gouloù-deiz", <LogoOdyssee key="g" />],
+            ["Odyssée", <LogoCheval key="o" />],
+            ["Teodor", <Teodor key="t" humeur="joie" ouverture={false} reflet={false} />],
+            ["Pulpys Shop", <Pulpy key="p" className="p2-logo-pulpy" />],
+          ] as [string, ReactNode][]
+        ).map(([nom, logo], i) => (
+          <Tq key={nom} i={4 + Math.floor(i / 2)} className="p2-logo">
+            <i aria-hidden="true">{logo}</i>
+            <span translate={nom === "Gouloù-deiz" || nom === "Teodor" ? "no" : undefined}>
+              <T>{nom}</T>
+            </span>
+          </Tq>
+        ))}
+      </div>
+      <div className="blason-fin">
+        <Blason />
+      </div>
     </>
   );
 }
@@ -474,6 +504,9 @@ function PanneauSysteme() {
           </div>
         </Tq>
       ))}
+      <div className="blason-fin">
+        <Blason />
+      </div>
     </div>
   );
 }

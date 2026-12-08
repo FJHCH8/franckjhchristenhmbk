@@ -95,16 +95,18 @@ function Signes404() {
 function Retour() {
   const t = useTraduire();
   const revenir = () => {
-    // on revient d'où l'on vient ; sans page d'avant (lien ouvert directement), on va à l'accueil
-    if (window.history.length > 1 && document.referrer.startsWith(window.location.origin)) window.history.back();
-    else window.location.assign("/");
+    // on retourne au menu du site : l'accueil, menu ouvert
+    try {
+      sessionStorage.setItem("fjhc-ouvrir-menu", "1");
+    } catch {}
+    window.location.assign("/");
   };
   return (
     <button type="button" className="e4-bt e4-pri" onClick={revenir}>
       <svg viewBox="0 0 24 24" fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
         <path d="M8 11h12v2H8zm0-4h2v2H8zM6 9h2v2H6zm0 4h2v2H6zm2 2h2v2H8zM4 11h2v2H4z" />
       </svg>
-      <span>{t("Retour")}</span>
+      <span>{t("Retourner au menu")}</span>
     </button>
   );
 }
@@ -118,6 +120,27 @@ export function Page404() {
     document.documentElement.classList.remove("intro-joue");
     document.querySelector(".intro")?.remove();
     const id = window.setTimeout(() => setPret(true), TEXTE);
+    // trois pages introuvables en 24 h : on fouille le site → banni pour espionnage
+    try {
+      const maintenant = Date.now();
+      const fois = (JSON.parse(localStorage.getItem("fjhc-404") ?? "[]") as number[]).filter((x) => maintenant - x < 24 * 3600 * 1000);
+      fois.push(maintenant);
+      localStorage.setItem("fjhc-404", JSON.stringify(fois));
+      if (fois.length >= 3)
+        window.setTimeout(() => {
+          fetch("/api/bannis/signaler", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ cause: "espion" }) })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d: { numero?: string } | null) => {
+              if (d?.numero)
+                try {
+                  localStorage.setItem("fjhc-ban", JSON.stringify({ n: d.numero, c: "espion", f: 0 }));
+                  localStorage.removeItem("fjhc-404");
+                } catch {}
+              location.replace("/banni");
+            })
+            .catch(() => undefined);
+        }, TEXTE + 1800);
+    } catch {}
     return () => window.clearTimeout(id);
   }, []);
   return (
@@ -128,7 +151,7 @@ export function Page404() {
         <h1>{t("Vous essayez de faire quoi là ?")}</h1>
         <Retour />
       </div>
-      <PiedLogo />
+      <PiedLogo vu={pret} />
     </main>
   );
 }

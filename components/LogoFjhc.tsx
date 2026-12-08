@@ -1,4 +1,4 @@
-import { PERSON_NAME } from "@/lib/site";
+import { Blason } from "@/components/Blason";
 
 /** Le monogramme du site, tracé au trait (couleur : currentColor). C'est aussi l'icône du site. */
 export const MONOGRAMME =
@@ -12,12 +12,11 @@ export function LogoFjhc({ className, trait = 33 }: { className?: string; trait?
   );
 }
 
-/** La signature en bas de l'écran, au centre (pages Teodor : 404, erreur, maintenance, banni) : le monogramme et le nom. */
-export function PiedLogo() {
+/** Le pied des pages à part (ban, 404, maintenance, erreur) : le blason des Christen, qui apparaît en dernier. */
+export function PiedLogo({ vu = true }: { vu?: boolean }) {
   return (
-    <p className="teo-marque" translate="no">
-      <LogoFjhc className="logo-fjhc" trait={40} />
-      <span>{PERSON_NAME.toUpperCase()}</span>
+    <p className="teo-marque teo-blason" translate="no">
+      <Blason vu={vu} />
     </p>
   );
 }

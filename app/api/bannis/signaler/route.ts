@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { CAUSES, CAUSES_SIGNALEES, COOKIE_BAN, COOKIE_CAUSE, FORMAT_NUMERO, estCause, nouveauNumero, noterVisite } from "@/lib/bannis";
+import { CAUSES_SIGNALEES, COOKIE_BAN, COOKIE_CAUSE, FORMAT_NUMERO, estCause, nouveauNumero, noterVisite } from "@/lib/bannis";
 
 export const dynamic = "force-dynamic";
 
@@ -21,14 +21,15 @@ export async function POST(req: Request) {
   const ancien = jar.get(COOKIE_BAN)?.value ?? "";
   // déjà banni pour une cause qui dure (Android, IP) : on ne la remplace pas
   const avant = jar.get(COOKIE_CAUSE)?.value?.split(".")[0];
-  if (FORMAT_NUMERO.test(ancien) && (avant === "android" || avant === "ip")) return NextResponse.json({ numero: ancien });
+  if (FORMAT_NUMERO.test(ancien) && avant && avant !== cause) return NextResponse.json({ numero: ancien });
   const numero = FORMAT_NUMERO.test(ancien) ? ancien : nouveauNumero();
-  const fin = Date.now() + (CAUSES[cause] ?? 0);
+  // tous les bans sont définitifs : le cookie dure le plus longtemps permis (400 jours), et revient à chaque visite
+  const fin = 0;
   await noterVisite(numero, false, cause, false).catch(() => null);
   const res = NextResponse.json({ numero, cause, fin });
-  const options = { path: "/", expires: new Date(fin), sameSite: "lax" as const, secure: new URL(req.url).protocol === "https:" };
+  const options = { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax" as const, secure: new URL(req.url).protocol === "https:" };
   res.cookies.set(COOKIE_BAN, numero, options);
-  res.cookies.set(COOKIE_CAUSE, `${cause}.${fin}`, options);
+  res.cookies.set(COOKIE_CAUSE, cause, options);
   res.headers.set("cache-control", "no-store");
   return res;
 }

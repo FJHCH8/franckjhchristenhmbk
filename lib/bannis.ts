@@ -25,14 +25,16 @@ export const COOKIE_CAUSE = "fjhc-ban-cause";
  *  — avis    : un avis client abusif (sanctionné par Franck en mode édition) : 7 jours ;
  *  — regles  : « connerie humaine » : le visiteur a refusé les lois du site (message de Teodor à l'entrée) ;
  *  — copie   : 5 tentatives de copier du texte ;
- *  — capture : une capture d'écran (photo ou vidéo) repérée par le navigateur (touche Impr. écran, raccourcis de capture).
+ *  — capture : une capture d'écran (photo ou vidéo) repérée par le navigateur (touche Impr. écran, raccourcis de capture) ;
+ *  — espion  : trois pages introuvables (404) en 24 h : le visiteur fouille le site.
+ * Tous les bans sont définitifs (seul Franck les lève, avec la pharmacie de la page de ban).
  * Les deux dernières sont repérées dans le navigateur (components/Bannissement.tsx) et posées par /api/bannis/signaler.
  */
-export const CAUSES = { android: null, ip: null, suspect: 24 * 3600 * 1000, clics: 3600 * 1000, regles: 3600 * 1000, copie: 24 * 3600 * 1000, capture: 24 * 3600 * 1000, avis: 7 * 24 * 3600 * 1000 } as const;
+export const CAUSES = { android: null, ip: null, suspect: null, clics: null, regles: null, copie: null, capture: null, avis: null, espion: null } as const;
 export type Cause = keyof typeof CAUSES;
 export const estCause = (c: unknown): c is Cause => typeof c === "string" && c in CAUSES;
 /** Les causes que le navigateur peut signaler lui-même. */
-export const CAUSES_SIGNALEES: Cause[] = ["suspect", "clics", "regles", "copie", "capture", "avis"];
+export const CAUSES_SIGNALEES: Cause[] = ["suspect", "clics", "regles", "copie", "capture", "avis", "espion"];
 export const COOKIE_TENTATIVES = "fjhc-ban-n";
 export const CLE_BAN = "fjhc-ban";
 
