@@ -16,6 +16,7 @@ import { createPortal } from "react-dom";
 import { Icone } from "@/components/Icone";
 import { ParametresDisque } from "./ParametresDisque";
 import { Trafic } from "./PulpysTrafic";
+import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
 import { useTraduire } from "@/components/Locale";
 import "./boutique.css";
@@ -904,7 +905,10 @@ export function Boutique() {
             part={part === "fiche"}
             fermer={() => partir("fiche", () => ouvrirFiche(null))}
             voirPanier={() => setCommande(true)}
-            ajouter={(l) => setPanier((p) => [...p, l])}
+            ajouter={(l) => {
+              setPanier((p) => [...p, l]);
+              alerteEas(t("Ajouté au panier"), t(article(fiche).nom), "PLP-PAN");
+            }}
             commander={(l) => {
               setPanier((p) => [...p, l]);
               setCommande(true);
@@ -1009,6 +1013,7 @@ function AvisClients({ fermer, part }: { fermer: () => void; part?: boolean }) {
       const d = (await r.json().catch(() => ({}))) as { erreur?: string };
       if (r.ok) {
         setMsg({ ok: true, texte: t("Merci ! Votre avis sera publié après validation.") });
+        alerteEas(t("Avis envoyé"), t("En attente de validation"), "PLP-AVI");
         setEnAttente(true);
         setTexte("");
       } else setMsg({ ok: false, texte: t(d.erreur ?? "Requête refusée.") });
@@ -1425,6 +1430,7 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
         try {
           await navigator.share({ files: [f], title: "Commande" });
           setBonEtat("fait");
+          alerteEas(t("Bon de commande enregistré"), `N° ${b.numero}`, "PLP-CMD");
           return;
         } catch (e) {
           if ((e as Error).name === "AbortError") return;
@@ -1439,6 +1445,7 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
       lien.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
       setBonEtat("fait");
+      alerteEas(t("Bon de commande enregistré"), `N° ${b.numero}`, "PLP-CMD");
     } catch {
       setBonEtat("erreur");
     }

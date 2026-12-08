@@ -85,7 +85,7 @@ html.c34-actif .ptac .p2-radio span:not(.tavissiv) { text-transform: capitalize 
 html.c34-actif .ptac .p2-code { display: flex; justify-content: center; gap: 18px; margin: 22px 0 8px; }
 html.c34-actif .ptac .p2-code i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,.85); background: transparent; font-size: 0; color: transparent; transition: background .25s, border-color .25s, box-shadow .4s; }
 html.c34-actif .ptac .p2-code i.plein { background: #fff; border-color: #fff; box-shadow: 0 0 10px rgba(255,255,255,.6); animation: c34p-point .45s var(--ressort); }
-html.c34-actif .ptac .p2-code.verif i { animation: c34p-vague 1s steps(1) infinite; animation-delay: calc(var(--i, 0) * 120ms); }
+html.c34-actif .ptac .p2-code.verif i { animation: c34p-vague 1.4s cubic-bezier(.1, .9, .2, 1) infinite; animation-delay: calc(var(--i, 0) * 120ms); }
 html.c34-actif .ptac .p2-code.verif i:nth-child(2) { animation-delay: .1s; } html.c34-actif .ptac .p2-code.verif i:nth-child(3) { animation-delay: .2s; } html.c34-actif .ptac .p2-code.verif i:nth-child(4) { animation-delay: .3s; } html.c34-actif .ptac .p2-code.verif i:nth-child(5) { animation-delay: .4s; } html.c34-actif .ptac .p2-code.verif i:nth-child(6) { animation-delay: .5s; }
 html.c34-actif .ptac .p2-code.erreur { animation: c34p-secoue .5s cubic-bezier(.36, .07, .19, .97); }
 html.c34-actif .ptac .p2-code.erreur i.plein { background: #ff4d5e; border-color: #ff4d5e; box-shadow: 0 0 10px rgba(255,77,94,.6); }
@@ -109,7 +109,7 @@ html.c34-actif .ptac .p2-decode.erreur { color: #ff6b78; } html.c34-actif .ptac 
 @keyframes c34p-feuille { from { opacity: 0; transform: translateY(20px); } }
 @keyframes c34p-pop { 0%, 32% { filter: invert(1); } 33%, 65% { filter: none; } 66%, 99% { filter: invert(1); } 100% { filter: none; } }
 @keyframes c34p-point { 0% { transform: scale(.4); } 60% { transform: scale(1.35); } 100% { transform: none; } }
-@keyframes c34p-vague { 0%, 24% { filter: invert(1); } 25%, 100% { filter: none; } }
+@keyframes c34p-vague { 0% { filter: brightness(1.8); } 100% { filter: none; } }
 @keyframes c34p-secoue { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(5px); } 30%, 50%, 70% { transform: translateX(-10px); } 40%, 60% { transform: translateX(10px); } }
 @keyframes c34p-touche { from { opacity: 0; transform: scale(.6); } }
 @media (prefers-reduced-motion: reduce) { html.c34-actif .ptac, html.c34-actif .ptac * { animation: none !important; transition: none !important; } }
@@ -394,3 +394,9 @@ html.c34-actif .ptac.ptac.disque.ferme { animation: x-fondu-out .22s ease .54s f
 html.c34-actif .ptac.ptac.disque.ferme .pd { animation: none !important; }
 html.c34-actif .ptac.ptac.disque.ferme .pd-panneau { animation: pd-replie .26s cubic-bezier(.5, 0, .75, 0) forwards !important; }
 html.c34-actif .ptac.ptac.disque.ferme :is(.ptac-haut, .ptac-bas, .ptac-titre, .ptac-quitter) { animation: x-fondu-out .2s cubic-bezier(.1, .9, .2, 1) .3s forwards !important; }
+/* les paramètres : plus de grossissement, d'inversion ni de secousse */
+@keyframes c34p-pop { from { filter: brightness(1.9); } }
+@keyframes c34p-point { from { opacity: 0; } }
+@keyframes c34p-touche { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
+/* un code faux : l'alerte rouge s'allume deux fois (au lieu de secouer) */
+@keyframes c34p-secoue { 0%, 40%, 100% { filter: none; } 15%, 60% { filter: drop-shadow(0 0 10px rgba(255, 45, 63, .9)) brightness(1.2); } }

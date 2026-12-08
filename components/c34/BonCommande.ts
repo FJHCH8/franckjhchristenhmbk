@@ -7,6 +7,8 @@
  * est longue.
  */
 
+import { MONOGRAMME } from "../LogoFjhc";
+
 export type LigneBon = { nom: string; detail: string; prix: string; grille: string[]; c: string; c2: string };
 export type Bon = {
   numero: number;
@@ -116,7 +118,7 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { titre: strin
   ctx.font = T(16, 600);
   ctx.fillStyle = "#fff";
   ctx.textBaseline = "alphabetic";
-  ctx.fillText("PULPYS SHOP  ·  SYSTÈME DE COMMANDE", M + 30, 32);
+  ctx.fillText("FRANCK J.H. CHRISTEN  ·  PULPYS SHOP  ·  COMMANDE", M + 30, 32);
   ctx.textAlign = "right";
   ctx.fillStyle = "#9dbcff";
   ctx.fillText(`BON N° ${b.numero}  ·  ${b.date}`, L - M, 32);
@@ -128,15 +130,34 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { titre: strin
   ctx.fillRect(L / 2, 52, L / 2, 4);
   let y = M + 40;
 
-  // ---- l'en-tête : Pulpy, « Pulpys Shop », le n° du bon
-  pixels(ctx, PULPY, M, y, 6, (ch) => PALETTE[ch] ?? null);
+  // ---- l'en-tête : le logo de Franck (le monogramme), son nom, et la section du site : Pulpys Shop
+  const kLogo = 96 / 580; // le monogramme fait 780 × 580 (de 100 à 880, de 100 à 680) : 96 px de haut
+  ctx.save();
+  ctx.translate(M - 100 * kLogo, y + 4 - 100 * kLogo);
+  ctx.scale(kLogo, kLogo);
+  ctx.strokeStyle = NOIR;
+  ctx.lineWidth = 34;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke(new Path2D(MONOGRAMME));
+  ctx.restore();
+  const xNom = M + 780 * kLogo + 34;
   ctx.textBaseline = "alphabetic";
-  ctx.font = V(104);
+  ctx.font = V(58);
   ctx.fillStyle = NOIR;
-  ctx.fillText("Pulpys", M + 168, y + 80);
-  const wP = ctx.measureText("Pulpys ").width;
+  ctx.fillText("Franck J.H. Christen", xNom, y + 50);
+  // la section : Pulpy et « Pulpys Shop » (Shop en rouge), plus petits, sous le nom
+  pixels(ctx, PULPY, xNom, y + 70, 2.4, (ch) => PALETTE[ch] ?? null);
+  ctx.font = T(15, 700);
+  ctx.fillStyle = GRIS;
+  ctx.fillText("SECTION", xNom + 66, y + 92);
+  const wSec = ctx.measureText("SECTION  ").width;
+  ctx.font = V(34);
+  ctx.fillStyle = NOIR;
+  ctx.fillText("Pulpys", xNom + 66 + wSec, y + 96);
+  const wPu = ctx.measureText("Pulpys ").width;
   ctx.fillStyle = ROUGE;
-  ctx.fillText("Shop", M + 168 + wP, y + 80);
+  ctx.fillText("Shop", xNom + 66 + wSec + wPu, y + 96);
   ctx.textAlign = "right";
   ctx.font = T(17, 600);
   ctx.fillStyle = GRIS;

@@ -17,7 +17,7 @@
 @keyframes pu-lettre { 0% { opacity: 0; } 1%, 59% { opacity: 1; color: transparent; background-color: #8dffc0; } 60%, 100% { opacity: 1; color: inherit; background-color: transparent; } }
 @keyframes pu-vague { 0%, 6% { color: #8dffc0; text-shadow: 0 0 10px rgba(141, 255, 192, .55); } 7%, 100% { color: inherit; text-shadow: none; } }
 /* Pulpy : les tentacules ondulent (deux images), il flotte un peu */
-.c34 .pulpy { animation: pu-flotte 1.6s steps(1) infinite; }
+.c34 .pulpy { animation: pu-flotte 1.6s ease-in-out alternate infinite; }
 .c34 .pulpy-bras { animation: pu-image .7s steps(1) infinite; }
 .c34 .pulpy-bras.b1 { animation-delay: -.35s; }
 @keyframes pu-image { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
@@ -31,11 +31,11 @@
 .c34 .pu-image .pu-px-plume { width: min(46%, 180px); }
 .c34 .pu-px-o { animation: pu-clignote 1.2s steps(1) infinite; }
 @keyframes pu-clignote { 0%, 59.9% { opacity: 1; } 60%, 100% { opacity: .15; } }
-.c34 .pu-a-saute { animation: pu-saute .8s steps(1) infinite; }
-.c34 .pu-a-pulse { animation: pu-pulse 1s steps(1) infinite; }
-.c34 .pu-a-ecrit { animation: pu-ecrit .9s steps(1) infinite; }
-.c34 .pu-a-flotte { animation: pu-flotte 1.8s steps(1) infinite; }
-.c34 .pu-a-coupe { animation: pu-coupe .7s steps(1) infinite; }
+.c34 .pu-a-saute { animation: pu-signal 3.2s ease-in-out infinite; }
+.c34 .pu-a-pulse { animation: pu-signal 3.2s ease-in-out infinite; }
+.c34 .pu-a-ecrit { animation: pu-signal 3.2s ease-in-out infinite; }
+.c34 .pu-a-flotte { animation: pu-flotte 1.8s ease-in-out alternate infinite; }
+.c34 .pu-a-coupe { animation: pu-signal 3.2s ease-in-out infinite; }
 @keyframes pu-saute { 0%, 49.9% { transform: none; } 50%, 74.9% { transform: translateY(-9%); } 75%, 100% { transform: translateY(-3%); } }
 @keyframes pu-pulse { 0%, 49.9% { transform: none; } 50%, 100% { transform: scale(1.09); } }
 @keyframes pu-ecrit { 0%, 32.9% { transform: rotate(-5deg); } 33%, 65.9% { transform: translate(4%, 2%) rotate(3deg); } 66%, 100% { transform: translate(8%, 0) rotate(-2deg); } }
@@ -58,7 +58,7 @@
 @keyframes pu-allume { 0%, 19% { opacity: 0; } 20%, 39% { opacity: 1; filter: invert(1); } 40%, 59% { opacity: .4; filter: none; } 60%, 100% { opacity: 1; filter: none; } }
 @keyframes pu-appel { 0%, 3% { filter: invert(1); } 4%, 7% { filter: none; } 8%, 11% { filter: invert(1); } 12%, 100% { filter: none; } }
 .c34 .pu-flottant svg { width: 34px; }
-.c34 .pu-flottant.plein { animation: pu-allume .5s steps(1) .4s both, pu-appel 4s steps(1) 1.4s infinite; }
+.c34 .pu-flottant.plein { animation: pu-allume .5s steps(1) .4s both, pu-appel 3.6s cubic-bezier(.1, .9, .2, 1) 1.4s infinite; }
 .c34 .pu-flottant i, .c34 .pu-mini-panier i { animation: pu-pop .36s cubic-bezier(.1, .9, .2, 1) both; position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; background: var(--rouge); color: #fff; font: 400 18px/1 var(--ti); font-style: normal; }
 
 /* la fiche et la commande : un panneau sous l'en-tête du site */
@@ -125,7 +125,7 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 @keyframes pu-code { to { background-position: 0 0, 0 52px, 0 0; } }
 
 .c34 .pu-image .pu-grand-ic { position: relative; width: min(40%, 150px); height: auto; filter: drop-shadow(6px 6px 0 rgba(0,0,0,.45)); }
-.c34 .pu-image .pu-image-pulpy { position: absolute; left: 12px; bottom: 10px; width: 72px; animation: pu-arrive .9s cubic-bezier(.1, .9, .2, 1) .3s both, pu-flotte 1.6s steps(1) 1.2s infinite; }
+.c34 .pu-image .pu-image-pulpy { position: absolute; left: 12px; bottom: 10px; width: 72px; animation: pu-arrive .9s cubic-bezier(.1, .9, .2, 1) .3s both, pu-flotte 1.6s ease-in-out alternate 1.2s infinite; }
 @keyframes pu-arrive { from { transform: translateX(-140%); } }
 .c34 .pu-titre { display: flex; align-items: center; gap: 12px; margin: 18px 0 6px; }
 .c34 .pu-mini { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid var(--c, var(--f)); }
@@ -356,8 +356,8 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
     radial-gradient(#fff 1px, transparent 1.5px) 0 0 / 43px 37px, radial-gradient(#a9cdff 1px, transparent 1.5px) 19px 13px / 61px 53px, #04030a; }
 .c34 .pu-image[data-fond="planete"] .pu-aurore::before { content: ""; position: absolute; right: 8%; top: 10%; width: 34%; aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 70%, #fff) 0 18%, color-mix(in srgb, var(--c) 70%, #000) 19% 55%, color-mix(in srgb, var(--c) 35%, #000) 56%);
-  animation: pu-flotte 3.2s steps(1) infinite; }
-.c34 .pu-image[data-fond="planete"] .pu-aurore::after { content: ""; position: absolute; right: -1%; top: 10%; width: 52%; aspect-ratio: 52 / 34; transform: rotate(-14deg); animation: pu-flotte 3.2s steps(1) infinite;
+  animation: pu-flotte 3.2s ease-in-out alternate infinite; }
+.c34 .pu-image[data-fond="planete"] .pu-aurore::after { content: ""; position: absolute; right: -1%; top: 10%; width: 52%; aspect-ratio: 52 / 34; transform: rotate(-14deg); animation: pu-flotte 3.2s ease-in-out alternate infinite;
   background: radial-gradient(ellipse 50% 16% at 50% 50%, transparent 78%, color-mix(in srgb, var(--c2) 80%, #fff) 80% 96%, transparent 98%); }
 
 
@@ -602,3 +602,13 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-flottant { -webkit-backdrop-filter: var(--verre-flou); backdrop-filter: var(--verre-flou); }
 .c34 .pu-infos > div { transition: background-color .3s; }
 .c34 .pu-avis-note button { border-width: 1px; background: var(--verre); -webkit-backdrop-filter: var(--verre-flou); backdrop-filter: var(--verre-flou); }
+
+/* ---------------- les animations calmes : plus rien ne saute, ne grossit ni ne tremble ---------------- */
+/* une icône vivante : elle ne bouge pas, son signal s'allume et s'éteint doucement (comme un voyant) */
+@keyframes pu-signal { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35) drop-shadow(0 0 6px color-mix(in srgb, var(--c, #fff) 55%, transparent)); } }
+/* Pulpy flotte, d'un seul mouvement doux */
+@keyframes pu-flotte { from { transform: translateY(0); } to { transform: translateY(-3%); } }
+/* le panier plein appelle : une onde d'alerte part du bouton (elle ne l'inverse plus) */
+@keyframes pu-appel { 0% { box-shadow: 0 0 0 0 rgba(255, 45, 63, .55); } 35%, 100% { box-shadow: 0 0 0 14px rgba(255, 45, 63, 0); } }
+/* le tampon du ticket s'imprime d'un coup d'encre (il ne tombe plus en grossissant) */
+@keyframes pu-tampon { from { opacity: 0; filter: blur(2px); } }

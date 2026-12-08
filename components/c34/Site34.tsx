@@ -7,6 +7,7 @@
  * il est réservé à la maintenance, à la page 404 et aux pages d'erreur.
  */
 import { createPortal, flushSync } from "react-dom";
+import { terminalChargement } from "./TerminalChargement";
 import { Cascadia_Mono, Cormorant_Garamond, DM_Sans, Inter, VT323 } from "next/font/google";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
@@ -401,11 +402,13 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         else change();
         if (ancre) window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 900);
       };
-      // depuis le menu : il se replie d'abord dans son bouton, la page change ensuite
-      if (menu) window.setTimeout(passer, 260);
-      else passer();
+      // le terminal de chargement s'ouvre, tape la commande et remplit sa barre ; la page change derrière lui
+      const lancer = () => terminalChargement(`ouvrir ${CHEMIN[v].replace(/^\//, "") || "accueil"}`, t(NOMS[v]), passer, { redirection: t("redirection vers") });
+      // depuis le menu : il se replie d'abord, le terminal vient ensuite
+      if (menu) window.setTimeout(lancer, 260);
+      else lancer();
     },
-    [CHEMIN, vue, setMenu, menu],
+    [CHEMIN, vue, setMenu, menu, t],
   );
 
   // une seule chose ouverte à la fois : menu, recherche, paramètres, audio, vidéo

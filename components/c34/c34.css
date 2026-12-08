@@ -1091,7 +1091,7 @@ html.c34-actif .ptac .p2-vedette .ic-mail .rabat { transform-origin: 50% 0; anim
 html.c34-actif .ptac .p2-vedette .ic-info .point { animation: ic-tombe .8s var(--ressort-vif) .5s both; }
 @keyframes ic-tombe { from { transform: translateY(-6px); opacity: 0; } }
 /* œuf : il vacille */
-html.c34-actif .ptac .p2-vedette .ic-egg_alt .oeuf { transform-origin: 50% 90%; animation: ic-vacille 2.4s ease-in-out .6s infinite; }
+html.c34-actif .ptac .p2-vedette .ic-egg_alt .oeuf { transform-origin: 50% 90%; animation: pu-signal 3.2s ease-in-out .6s infinite; }
 @keyframes ic-vacille { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-9deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
 /* crayon : il écrit */
 html.c34-actif .ptac .p2-vedette .ic-edit .crayon { animation: ic-ecrit 1.6s ease-in-out .5s 2 both; }
@@ -2372,3 +2372,42 @@ html.c34-actif .c34 .c-menu-liste > :is(button, a) { transition: background-colo
   html.c34-actif .c34 .c-rech-touches { display: inline-flex; align-items: center; gap: 5px; margin-left: 14px; font: 500 10px var(--tx, monospace); letter-spacing: .08em; color: rgba(255, 255, 255, .45); text-transform: lowercase; }
   html.c34-actif .c34 .c-rech-touches kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .06); font: inherit; color: rgba(255, 255, 255, .8); }
 }
+
+/* ================= le terminal de chargement (TerminalChargement.ts) : entre deux pages ================= */
+.c-term-voile { position: fixed; z-index: 48; inset: var(--haut, 64px) 0 0; display: grid; place-items: center; padding: 0 12px; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); animation: c-term-voile .22s cubic-bezier(.1, .9, .2, 1) both; pointer-events: none; }
+.c-term-voile.part { animation: c-term-voile-part .3s cubic-bezier(.7, 0, .9, .1) both; }
+@keyframes c-term-voile { from { opacity: 0; } }
+@keyframes c-term-voile-part { to { opacity: 0; } }
+.c-term { width: min(560px, 100%); margin-bottom: 12vh; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; overflow: hidden; background: rgba(18, 20, 28, .72); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 24px 60px rgba(0, 0, 0, .55); animation: c-term-vient .36s cubic-bezier(.1, .9, .2, 1) both; }
+.c-term-voile.part .c-term { animation: c-term-part .26s cubic-bezier(.7, 0, .9, .1) both; }
+@keyframes c-term-vient { from { opacity: 0; transform: translate3d(0, 18px, 0); } }
+@keyframes c-term-part { to { opacity: 0; transform: translate3d(0, -12px, 0); } }
+.c-term-titre { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-bottom: 1px solid rgba(255, 255, 255, .12); font: 500 12px "Cascadia Mono", ui-monospace, monospace; color: rgba(255, 255, 255, .6); }
+.c-term-titre i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; flex: none; }
+.c-term-titre i + i { background: #febc2e; } .c-term-titre i + i + i { background: #28c840; }
+.c-term-titre span { flex: 1; text-align: center; margin-right: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-term-corps { margin: 0; padding: 14px 16px 16px; min-height: 100px; font: 400 13px/1.7 "Cascadia Mono", ui-monospace, monospace; color: #cfd6e4; white-space: pre-wrap; }
+.c-term-corps .p { color: #39ff9f; } .c-term-corps .c { color: #fff; } .c-term-corps .r { color: #ff6b78; }
+.c-term-barre { color: rgba(255, 255, 255, .45); }
+.c-term-barre b { font-weight: 400; color: #e9edf5; text-shadow: 0 0 8px rgba(255, 255, 255, .35); } .c-term-barre i { font-style: normal; color: rgba(255, 255, 255, .22); }
+.c-term-curseur { display: inline-block; width: .6em; height: 1.1em; margin-left: 2px; vertical-align: -.2em; background: #e9edf5; box-shadow: 0 0 8px rgba(255, 255, 255, .6); animation: c-term-clic 1s steps(1) infinite; }
+@keyframes c-term-clic { 50% { opacity: 0; } }
+/* plus rien ne grossit, ne pivote ni ne tremble : ces apparitions deviennent des glissés Metro ou des voyants */
+@keyframes x-apparait { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+@keyframes x-scintille { 50% { opacity: .4; } }
+@keyframes x-flotte { 50% { transform: translateY(-4px); } }
+@keyframes ic-ecrit { 0%, 100% { transform: none; } 50% { transform: translateX(1.5px); } }
+@keyframes ic-arrive { from { opacity: 0; transform: translate3d(-6px, 0, 0); } }
+@keyframes ic-vacille { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+/* ================= la notification d'alerte (AlerteEas.ts) ================= */
+.c-alerte { position: fixed; z-index: 70; top: calc(var(--haut, 64px) + 8px); left: 12px; right: 12px; margin: 0 auto; max-width: 460px; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; background: rgba(18, 20, 28, .72); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 16px 40px rgba(0, 0, 0, .5); color: #f2f4f8; pointer-events: none; animation: c-alerte-vient .5s cubic-bezier(.1, .9, .2, 1) both; }
+.c-alerte.part { animation: c-alerte-part .3s cubic-bezier(.7, 0, .9, .1) both; }
+@keyframes c-alerte-vient { from { opacity: 0; transform: translate3d(0, -14px, 0); } }
+@keyframes c-alerte-part { to { opacity: 0; transform: translate3d(0, -14px, 0); } }
+.c-alerte > i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #2bff7a; box-shadow: 0 0 10px #2bff7a; animation: c-alerte-voyant 1s steps(1) 3; }
+.c-alerte.rouge > i { background: #ff2d3f; box-shadow: 0 0 10px #ff2d3f; }
+@keyframes c-alerte-voyant { 50% { opacity: .25; } }
+.c-alerte > span { flex: 1; min-width: 0; }
+.c-alerte b { display: block; font: 500 14px/1.3 "Inter", "DM Sans", system-ui, sans-serif; }
+.c-alerte small { display: block; font: 400 11px/1.4 "Cascadia Mono", ui-monospace, monospace; color: rgba(255, 255, 255, .55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-alerte em { flex: none; font: 500 9px "Cascadia Mono", ui-monospace, monospace; font-style: normal; letter-spacing: .1em; color: rgba(255, 255, 255, .35); }
