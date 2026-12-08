@@ -1,19 +1,7 @@
-/* L'appui : un signal d'alerte qui « capte ». Tant qu'on appuie, l'élément se dédouble en rouge et cyan (comme une
-   image d'alerte EAS mal reçue) et s'éclaire ; quand on lâche, le signal se calme en douceur (courbe Metro).
-   Rien ne bouge ni ne grossit. Les classes sont posées par components/SansRebond.tsx (un seul élément à la fois). */
-@keyframes appui-fin {
-  from { filter: drop-shadow(-2px 0 rgba(255, 45, 85, .85)) drop-shadow(2px 0 rgba(0, 229, 255, .85)) brightness(1.3); box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .14); }
-  to { filter: drop-shadow(0 0 0 rgba(255, 45, 85, 0)) drop-shadow(0 0 0 rgba(0, 229, 255, 0)) brightness(1); box-shadow: inset 0 0 0 999px rgba(255, 255, 255, 0); }
-}
-@keyframes appui-fin-texte {
-  from { filter: drop-shadow(-1.5px 0 rgba(255, 45, 85, .9)) drop-shadow(1.5px 0 rgba(0, 229, 255, .9)) brightness(.82); }
-  to { filter: drop-shadow(0 0 0 rgba(255, 45, 85, 0)) drop-shadow(0 0 0 rgba(0, 229, 255, 0)) brightness(1); }
-}
-html body .appui { filter: drop-shadow(-2px 0 rgba(255, 45, 85, .85)) drop-shadow(2px 0 rgba(0, 229, 255, .85)) brightness(1.3) !important; box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .14) !important; transition: none !important; }
-html body .appui[data-appui="texte"] { filter: drop-shadow(-1.5px 0 rgba(255, 45, 85, .9)) drop-shadow(1.5px 0 rgba(0, 229, 255, .9)) brightness(.82) !important; box-shadow: none !important; }
-html body .appui-fin { animation: appui-fin .42s cubic-bezier(.1, .9, .2, 1) both !important; }
-html body .appui-fin[data-appui="texte"] { animation-name: appui-fin-texte !important; }
-@media (prefers-reduced-motion: reduce) { html body .appui-fin { animation-duration: .01s !important; } }
+/* L'appui : l'inclinaison Windows Phone. L'élément s'enfonce en perspective là où le doigt appuie et revient à plat
+   (posé en style par components/SansRebond.tsx). Un mot pris dans une phrase ne peut pas pencher : il s'assombrit. */
+html body .appui { opacity: .62 !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { html body [style*="perspective("] { transform: none !important; } }
 
 /* Pas de glissement sur les côtés : rien ne déborde à droite ou à gauche de l'écran (iPhone compris).
    « clip » coupe sans créer de zone de défilement (contrairement à « hidden », que Safari laisse glisser). */

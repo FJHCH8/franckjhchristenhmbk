@@ -381,8 +381,8 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
 
   const aller = useCallback(
     (v: Vue, r: RubriquePlus | null = null, ancre?: string) => {
-      setMenu(false);
       if (v === vue) {
+        setMenu(false);
         if (r) setRubrique(r);
         if (ancre) document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
@@ -395,9 +395,9 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         window.scrollTo({ top: 0 });
         if (ancre) window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
       };
-      // depuis le menu : il se replie d'abord, la page change ensuite
-      if (menu) window.setTimeout(change, 260);
-      else change();
+      change();
+      // depuis le menu : la nouvelle page s'affiche d'abord derrière lui, il ne se replie qu'une fois dessus
+      if (menu) requestAnimationFrame(() => requestAnimationFrame(() => window.setTimeout(() => setMenu(false), 160)));
     },
     [CHEMIN, vue, setMenu, menu],
   );
