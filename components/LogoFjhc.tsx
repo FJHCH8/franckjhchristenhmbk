@@ -1,4 +1,5 @@
 import { Blason } from "@/components/Blason";
+import { PERSON_NAME } from "@/lib/site";
 
 /** Le monogramme du site, tracé au trait (couleur : currentColor). C'est aussi l'icône du site. */
 export const MONOGRAMME =
@@ -12,8 +13,18 @@ export function LogoFjhc({ className, trait = 33 }: { className?: string; trait?
   );
 }
 
-/** Le pied des pages à part (ban, 404, maintenance, erreur) : le blason des Christen, qui apparaît en dernier. */
-export function PiedLogo({ vu = true }: { vu?: boolean }) {
+/**
+ * Le pied des pages à part : le blason des Christen (maintenance, erreur) ou, avec `signature`, le monogramme
+ * et le nom (ban, 404). Dans les deux cas il apparaît en dernier.
+ */
+export function PiedLogo({ vu = true, signature = false }: { vu?: boolean; signature?: boolean }) {
+  if (signature)
+    return (
+      <p className={`teo-marque teo-signature${vu ? " vu" : ""}`} translate="no">
+        <LogoFjhc className="logo-fjhc" trait={40} />
+        <span>{PERSON_NAME.toUpperCase()}</span>
+      </p>
+    );
   return (
     <p className="teo-marque teo-blason" translate="no">
       <Blason vu={vu} />

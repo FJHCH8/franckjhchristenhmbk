@@ -13,3 +13,7 @@
 /* à la fin des pages Système et À propos */
 .blason-fin { display: flex; justify-content: center; padding: 34px 0 10px; }
 .blason-fin .blason-christen { width: auto; height: 96px; --bd: .9s; }
+
+/* la signature (monogramme + nom) au pied des pages ban et 404 : elle aussi s'allume en dernier */
+.teo-page .teo-marque.teo-signature:not(.vu) { opacity: 0 !important; }
+.teo-page .teo-marque.teo-signature.vu { animation: blason-vient .6s steps(1) var(--bd, .5s) both; --bo: 1; }

@@ -151,7 +151,7 @@ export function Page404() {
         <h1>{t("Vous essayez de faire quoi là ?")}</h1>
         <Retour />
       </div>
-      <PiedLogo vu={pret} />
+      <PiedLogo vu={pret} signature />
     </main>
   );
 }

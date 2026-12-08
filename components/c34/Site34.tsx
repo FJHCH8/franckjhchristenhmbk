@@ -342,16 +342,23 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
   const [menu, setMenuBrut] = useState(false);
   const [menuFerme, setMenuFerme] = useState(false);
   const [rechFerme, setRechFerme] = useState(false);
+  // la barre du haut, en passant d'une page à l'autre : elle reste noire puis s'efface lentement (DUREE_BARRE)
+  const [barreFond, setBarreFond] = useState(0);
+  const fondreBarre = useCallback(() => {
+    setBarreFond((n) => n + 1);
+    window.setTimeout(() => setBarreFond((n) => Math.max(0, n - 1)), DUREE_BARRE);
+  }, []);
   const setMenu = useCallback((v: boolean | ((m: boolean) => boolean)) => {
     setMenuBrut((m) => {
       const suivant = typeof v === "function" ? v(m) : v;
       if (m && !suivant) {
         setMenuFerme(true);
         window.setTimeout(() => setMenuFerme(false), 440);
+        fondreBarre();
       }
       return suivant;
     });
-  }, []);
+  }, [fondreBarre]);
   const fermerRecherche = useCallback((ensuite?: () => void) => {
     setRechFerme(true);
     window.setTimeout(() => {
@@ -400,8 +407,9 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       // (rien de la page, ni la barre du haut, ne change avant que le menu commence à se refermer)
       change();
       if (menu) setMenu(false);
+      else fondreBarre();
     },
-    [CHEMIN, vue, setMenu, menu],
+    [CHEMIN, vue, setMenu, menu, fondreBarre],
   );
 
   // une seule chose ouverte à la fois : menu, recherche, paramètres, audio, vidéo
@@ -560,7 +568,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       {/* les bords de l'écran : ce qui défile s'amincit et se floute en haut et en bas */}
       <div className="c-bord haut" aria-hidden="true"><i /><i /><i /><i /></div>
       <div className="c-bord bas" aria-hidden="true"><i /><i /><i /><i /></div>
-      <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : menuFerme ? " menu-ferme" : ""}`}>
+      <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : menuFerme || barreFond ? " menu-ferme" : ""}`}>
         <button type="button" className="c-sh-nom" onClick={() => aller("bienvenue")} aria-label="Franck J.H. Christen">
           {/* la place des deux logos ; on les peint juste après l'en-tête (voir .x-logo-inv) */}
           <span className="x-marque x-logo-place" role="img" aria-label="FJHC" />
@@ -651,6 +659,9 @@ function TeteDeMort() {
     </svg>
   );
 }
+
+/** Le fondu de la barre du haut entre deux pages (ms), le même que c-sh-ferme dans c34.css. */
+const DUREE_BARRE = 900;
 
 /* ============================== PAGES SERRÉES ============================== */
 
@@ -1859,7 +1870,7 @@ function Album() {
         <video ref={v} src="/media/franck.mp4" poster="/media/franck-poster.jpg" autoPlay loop playsInline muted={muet} onLoadedMetadata={(e) => setDuree(e.currentTarget.duration)} onDurationChange={(e) => Number.isFinite(e.currentTarget.duration) && setDuree(e.currentTarget.duration)} />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src="/media/franck.jpg" alt="Franck J.H. Christen" />
+        <img src="/media/franck-selfie.webp" alt="Franck J.H. Christen" />
       )}
       <div className="c-vid-seg" style={{ "--i": k } as CSSProperties}>
         <button type="button" className={k === 0 ? "on" : ""} onClick={() => setK(0)}>

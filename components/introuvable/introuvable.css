@@ -239,4 +239,4 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban .ban-colis-place.monte { transform: none; transition: transform .8s cubic-bezier(.1, .9, .2, 1); }
 @media (prefers-reduced-motion: reduce) { .ban .ban-colis-place.monte { transition: none; } }
 /* le blason en bas : de la place sous Teodor */
-.ban .ban-sol { margin-bottom: calc(clamp(54px, 9svh, 84px) + 26px); }
+.ban .ban-sol { margin-bottom: 52px; }

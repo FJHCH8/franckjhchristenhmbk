@@ -2388,6 +2388,6 @@ html.c34-actif .c34 .c-menu-liste > :is(button, a) { transition: background-colo
 
 /* Le menu se referme : la barre du haut reste celle du menu (noire) et s'efface avec lui, au même rythme ;
    elle ne prend l'apparence de la nouvelle page qu'une fois le menu parti. */
-html.c34-actif .c34 .c-sh.menu-ferme { background: #000; animation: c-sh-ferme .44s cubic-bezier(.7, 0, .9, .1) both; }
+html.c34-actif .c34 .c-sh.menu-ferme { background: #000; animation: c-sh-ferme .9s cubic-bezier(.45, 0, .55, 1) both; }
 html.c34-actif .c34 .c-sh.menu-ferme::before, html.c34-actif .c34 .c-sh.menu-ferme::after { opacity: 0; }
 @keyframes c-sh-ferme { from { background-color: #000; } to { background-color: rgba(0, 0, 0, 0); } }
