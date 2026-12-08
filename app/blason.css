@@ -17,3 +17,13 @@
 /* la signature (monogramme + nom) au pied des pages ban et 404 : elle aussi s'allume en dernier */
 .teo-page .teo-marque.teo-signature:not(.vu) { opacity: 0 !important; }
 .teo-page .teo-marque.teo-signature.vu { animation: blason-vient .6s steps(1) var(--bd, .5s) both; --bo: 1; }
+
+/* la signature (components/Signature.tsx) : au pied du site et à la fin de Système et d'À propos */
+.signature { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; color: #8a8f9c; font: 600 10px var(--f-mono, ui-monospace), "Courier New", monospace; letter-spacing: .32em; opacity: 0; white-space: nowrap; }
+.signature.vu { animation: blason-vient .6s steps(1) var(--bd, .5s) both; --bo: 1; }
+.signature-logo { width: auto; height: 17px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .signature.vu { animation: none; opacity: 1; } }
+.c-pied.c-pied-signature { display: flex !important; justify-content: center !important; border-top: 0 !important; padding-bottom: calc(22px + env(safe-area-inset-bottom)) !important; }
+.c-pied.c-pied-signature .signature { --bd: 1.1s; letter-spacing: .28em; }
+.signature-fin { display: flex; justify-content: center; padding: 34px 0 12px; }
+.signature-fin .signature { --bd: .9s; font-size: 9px; letter-spacing: .24em; }

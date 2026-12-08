@@ -415,7 +415,7 @@ function Contenu() {
         </dl>
       </div>
       <div className="ban-sol" ref={sol} aria-hidden="true" />
-      <PiedLogo vu={fini} signature />
+      <PiedLogo vu={fini} />
       <Pharmacie visible={pret} />
     </main>
   );

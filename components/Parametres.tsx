@@ -19,18 +19,21 @@ import { LogoCheval } from "@/components/LogoCheval";
 import { LogoFjhc } from "@/components/LogoFjhc";
 import { Logo as Constellation } from "@/components/Logo";
 import { Blason } from "@/components/Blason";
+import { Signature } from "@/components/Signature";
 import { Pulpy } from "@/components/c34/Boutique";
+import { LOIS_SITE } from "@/components/c34/LoisSite";
 import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
 import { clic } from "@/lib/sons";
 
-type Choix = "langue" | "contact" | "apropos" | "systeme" | "edition" | "oeuf" | "mentions";
+type Choix = "langue" | "contact" | "apropos" | "systeme" | "lois" | "edition" | "oeuf" | "mentions";
 
 const RUBRIQUES: { id: Choix; nom: string; icone: NomIcone; ph?: NomPh; aide: string }[] = [
   { id: "langue", nom: "langue", icone: "language", ph: "translate", aide: "CHOISIS LA LANGUE DU SITE." },
   { id: "contact", nom: "contact", icone: "mail", ph: "scroll", aide: "DEUX CHEMINS MÈNENT JUSQU’À FRANCK." },
   { id: "apropos", nom: "à propos", icone: "info", ph: "info", aide: "CE QU’EST CE SITE, ET COMMENT IL ÉVOLUE." },
   { id: "systeme", nom: "système", icone: "phone_iphone", aide: "GOULOÙ-DEIZ · LE SYSTÈME DU SITE ET SES MISES À JOUR." },
+  { id: "lois", nom: "les lois", icone: "skull", aide: "LES LOIS DU SITE : LES RESPECTER, OU ÊTRE BANNI." },
   { id: "edition", nom: "édition", icone: "edit", aide: "RÉSERVÉ À FRANCK · CODE À 6 CHIFFRES." },
   { id: "oeuf", nom: "easter egg", icone: "egg_alt", aide: "ÉCRIS EN TAVISSIV, LIS EN AAKA." },
   { id: "mentions", nom: "mentions légales", icone: "verified", aide: "QUI ÉDITE CE SITE, QUI L’HÉBERGE, ET CE QU’IL FAIT DE TES DONNÉES." },
@@ -399,6 +402,28 @@ export function PanneauMentions() {
   );
 }
 
+/** Les lois du site (la tête de mort) : celles du message de Teodor, une par case. */
+function PanneauLois() {
+  return (
+    <>
+      <h3>
+        <Decode texte="Les lois du site" duree={400} />
+      </h3>
+      {LOIS_SITE.map(([titre, texte], i) => (
+        <Tq key={titre} i={i + 1} className="p2-def">
+          <small>
+            {String(i + 1).padStart(2, "0")} · <T>{titre}</T>
+          </small>
+          <p className="p2-texte">
+            <T>{texte}</T>
+          </p>
+        </Tq>
+      ))}
+      <FinTeodor />
+    </>
+  );
+}
+
 function PanneauAPropos() {
   return (
     <>
@@ -440,6 +465,7 @@ function PanneauAPropos() {
             ["Odyssée", <LogoCheval key="o" />],
             ["Teodor", <Teodor key="t" humeur="joie" ouverture={false} reflet={false} />],
             ["Pulpys Shop", <Pulpy key="p" className="p2-logo-pulpy" />],
+            ["Blason des Christen", <Blason key="b" className="p2-logo-blason" />],
           ] as [string, ReactNode][]
         ).map(([nom, logo], i) => (
           <Tq key={nom} i={4 + Math.floor(i / 2)} className="p2-logo">
@@ -450,8 +476,8 @@ function PanneauAPropos() {
           </Tq>
         ))}
       </div>
-      <div className="blason-fin">
-        <Blason />
+      <div className="signature-fin">
+        <Signature />
       </div>
     </>
   );
@@ -504,8 +530,8 @@ function PanneauSysteme() {
           </div>
         </Tq>
       ))}
-      <div className="blason-fin">
-        <Blason />
+      <div className="signature-fin">
+        <Signature />
       </div>
     </div>
   );
@@ -925,6 +951,7 @@ export function Parametres() {
                     {choix === "edition" ? <PanneauEdition onOk={editionOk} /> : null}
                     {choix === "oeuf" ? <PanneauAaka /> : null}
                     {choix === "mentions" ? <PanneauMentions /> : null}
+                    {choix === "lois" ? <PanneauLois /> : null}
                   </Pages>
                 </div>
               ) : null}
@@ -1014,6 +1041,7 @@ export function Parametres() {
                         {choix === "edition" ? <PanneauEdition onOk={editionOk} /> : null}
                         {choix === "oeuf" ? <PanneauAaka /> : null}
                         {choix === "mentions" ? <PanneauMentions /> : null}
+                        {choix === "lois" ? <PanneauLois /> : null}
                         <button type="button" className="p2-fermer" onClick={retour}>
                           <Icone nom="arrow_back" /> <T>retour</T>
                         </button>

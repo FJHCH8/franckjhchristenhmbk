@@ -13,7 +13,7 @@ import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, estEtrangere, useLocale, useTraduire } from "@/components/Locale";
 import { LIGNE, RONDS } from "@/components/Logo";
 import { MONOGRAMME } from "@/components/LogoFjhc";
-import { Blason } from "@/components/Blason";
+import { Signature } from "@/components/Signature";
 import "@/components/teodor/teodor.css";
 import { LoisSite } from "./LoisSite";
 import { Parametres } from "@/components/Parametres";
@@ -575,9 +575,6 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         </button>
         <RadioTemoin />
         <Recherche ouvert={cherche} fermant={rechFerme} ouvrir={() => (setMenu(false), setCherche(true))} fermer={() => fermerRecherche()} index={index} choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))} />
-        <button type="button" className="c-sh-ic c-sh-lois" aria-label={t("Les lois du site")} onClick={() => (setMenu(false), window.dispatchEvent(new Event("fjhc-lois")))}>
-          <TeteDeMort />
-        </button>
         <span className="c-sh-param">
           <Parametres />
         </span>
@@ -638,25 +635,14 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         {vue === "outils" ? <Outils base={base} /> : null}
         {vue === "boutique" ? <Boutique /> : null}
         {vue === "projets" ? <Projets citations={citations} projets={projets} charge={etoiles === null} rubrique={rubrique} setRubrique={setRubrique} /> : null}
-        {/* le pied du site : le blason des Christen, qui s'allume en dernier */}
-        <footer className="c-pied c-pied-blason" key={vue}>
-          <Blason />
+        {/* le pied du site : la signature, qui s'allume en dernier */}
+        <footer className="c-pied c-pied-signature" key={vue}>
+          <Signature />
         </footer>
       </main>
       <LoisSite />
       </RadioRacine>
     </div>
-  );
-}
-
-/** La tête de mort en pixels (les lois du site) : crâne, orbites, nez, dents. */
-const CRANE = ["...######...", "..########..", ".##########.", ".##########.", ".#..####..#.", ".#..####..#.", ".##########.", "..###..###..", "...######...", "...#.##.#...", "...######..."];
-const CRANE_D = CRANE.flatMap((l, y) => [...l].map((c, x) => (c === "#" ? `M${x} ${y}h1v1h-1z` : ""))).join("");
-function TeteDeMort() {
-  return (
-    <svg viewBox="-1 -1 14 13" shapeRendering="crispEdges" aria-hidden="true">
-      <path d={CRANE_D} fill="currentColor" />
-    </svg>
   );
 }
 
