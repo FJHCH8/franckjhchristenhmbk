@@ -31,7 +31,6 @@ const TEXTE = 3200;
 
 const FORMAT = /^FJ-([A-HJ-NP-Z]{4})-([1-9][0-9]{0,2})$/;
 
-const essai = () => document.cookie.split("; ").some((x) => x.startsWith("fjhc-ban-essai="));
 const cookie = (nom: string) => document.cookie.split("; ").find((x) => x.startsWith(`${nom}=`))?.slice(nom.length + 1) ?? "";
 
 type Cause = "android" | "ip" | "suspect" | "clics" | "regles" | "copie" | "capture" | "avis";
@@ -47,8 +46,6 @@ function lireCause(): { cause: Cause; fin: number } {
 function lireNumero() {
   const c = cookie("fjhc-ban");
   if (!FORMAT.test(c)) return "";
-  // essai sur iPhone (proxy.ts) : le ban s'efface au bout de 3 minutes, on ne le garde pas dans le navigateur
-  if (essai()) return c;
   const { cause, fin } = lireCause();
   try {
     localStorage.setItem("fjhc-ban", JSON.stringify({ n: c, c: cause, f: fin }));
@@ -303,7 +300,7 @@ function Contenu() {
     setMotif(lireCause());
     // la visite est notée dans le registre des bannis (lib/bannis.ts), qui rend la date de la première visite
     // et le nombre de tentatives
-    if (numero && !essai())
+    if (numero)
       fetch("/api/bannis", { method: "POST", credentials: "same-origin" })
         .then((r) => (r.ok ? r.json() : null))
         .then((d: Dossier | null) => d && setDossier(d))

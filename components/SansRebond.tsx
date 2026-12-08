@@ -33,17 +33,35 @@ export function SansRebond() {
       const bas = page ? window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1 : z!.scrollTop + z!.clientHeight >= z!.scrollHeight - 1;
       if ((dy > 0 && haut) || (dy < 0 && bas)) e.preventDefault();
     };
-    // au toucher : un texte sans fond ni cadre sera assombri (et non inversé) pendant l'appui (voir app/appui.css)
+    // au toucher : le signal d'appui (voir app/appui.css) ; un texte sans fond ni cadre n'a pas d'éclair, seulement le dédoublement
     const CLIQUABLE = 'button, a[href], [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="menuitem"], summary';
     const vide = (c: string) => c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c);
     const appui = (e: PointerEvent) => {
       const el = (e.target as Element | null)?.closest?.(CLIQUABLE) as HTMLElement | null;
-      if (!el || el.dataset.appui) return;
+      if (!el) return;
       const s = getComputedStyle(el);
       const cadre = ["Top", "Right", "Bottom", "Left"].some((c) => parseFloat(s.getPropertyValue(`border-${c.toLowerCase()}-width`)) > 0 && !vide(s.getPropertyValue(`border-${c.toLowerCase()}-color`)));
-      el.dataset.appui = vide(s.backgroundColor) && s.backgroundImage === "none" && !cadre ? "texte" : "bloc";
+      if (!el.dataset.appui) el.dataset.appui = vide(s.backgroundColor) && s.backgroundImage === "none" && !cadre ? "texte" : "bloc";
+      // le signal : l'élément « capte » (couleurs dédoublées, éclair) tant qu'on appuie, puis le signal se calme
+      if (el.matches(":disabled, [aria-disabled='true']")) return;
+      el.classList.remove("appui-fin");
+      el.classList.add("appui");
+      presse = el;
+    };
+    let presse: HTMLElement | null = null;
+    const lache = () => {
+      const el = presse;
+      presse = null;
+      if (!el) return;
+      el.classList.remove("appui");
+      el.classList.add("appui-fin");
+      const fin = () => el.classList.remove("appui-fin");
+      el.addEventListener("animationend", (e) => e.animationName.startsWith("appui-fin") && fin(), { once: true });
+      window.setTimeout(fin, 600);
     };
     document.addEventListener("pointerdown", appui, { capture: true, passive: true });
+    for (const t of ["pointerup", "pointercancel", "dragstart"]) document.addEventListener(t, lache, { capture: true, passive: true });
+    window.addEventListener("blur", lache);
     // garde : la page et les panneaux ne se décalent jamais sur le côté (Safari pouvait les laisser glisser à gauche)
     const PANNEAUX = ".pu-panneau, .c-menu, .c-rech-fond, .c-rech-res, .c-dos, .ptac-defile";
     const recale = (e: Event) => {
@@ -57,6 +75,8 @@ export function SansRebond() {
     document.addEventListener("touchmove", bouge, { passive: false });
     return () => {
       document.removeEventListener("pointerdown", appui, { capture: true });
+      for (const t of ["pointerup", "pointercancel", "dragstart"]) document.removeEventListener(t, lache, { capture: true });
+      window.removeEventListener("blur", lache);
       document.removeEventListener("scroll", recale, { capture: true });
       document.removeEventListener("touchstart", debut);
       document.removeEventListener("touchmove", bouge);

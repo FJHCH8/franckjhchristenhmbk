@@ -595,7 +595,8 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 @media (hover: hover) { .c34 :is(.pu-bt, .pu-carre):not(.plein, .on, .fait, :disabled):hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .38); } }
 .c34 :is(.pu-bt.plein, .pu-carre.on) { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 8px 26px rgba(255, 255, 255, .12); }
 /* les panneaux (fiche, commande, avis) : un voile de verre fumé sur la ville */
-.c34 .pu-panneau { background: rgba(3, 4, 9, .9); -webkit-backdrop-filter: blur(28px) saturate(140%); backdrop-filter: blur(28px) saturate(140%); }
+/* le panneau lui-même est opaque (fondu au noir) : rien du shop ne transparaît derrière ; le verre est sur ses éléments */
+.c34 .pu-panneau { background: radial-gradient(120% 60% at 50% 0%, #0b0e18, #000 70%) #000; }
 .c34 .pu-panneau :is(input, textarea, select) { background: rgba(255, 255, 255, .05) !important; border: 1px solid var(--verre-bord) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: border-color .3s cubic-bezier(.1, .9, .2, 1), background-color .3s; }
 .c34 .pu-panneau :is(input, textarea):focus { border-color: rgba(157, 188, 255, .8) !important; background: rgba(157, 188, 255, .06) !important; outline: none; }
 .c34 .pu-flottant { -webkit-backdrop-filter: var(--verre-flou); backdrop-filter: var(--verre-flou); }

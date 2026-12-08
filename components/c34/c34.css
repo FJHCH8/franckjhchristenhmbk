@@ -2366,3 +2366,9 @@ html.c34-actif .c34 :is(.c-detail, .c-menu .c-radio .lc, .c-ap) { background: va
 /* le menu : les lignes en tuiles de verre au survol */
 html.c34-actif .c34 .c-menu-liste > :is(button, a) { transition: background-color .35s var(--metro), translate .35s var(--metro); }
 @media (hover: hover) { html.c34-actif .c34 .c-menu-liste > :is(button, a):hover { background-color: rgba(255, 255, 255, .06); translate: 4px 0; } }
+/* la recherche, comme une palette de commandes : les touches en bas (sur ordinateur seulement) */
+.c34 .c-rech-touches { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  html.c34-actif .c34 .c-rech-touches { display: inline-flex; align-items: center; gap: 5px; margin-left: 14px; font: 500 10px var(--tx, monospace); letter-spacing: .08em; color: rgba(255, 255, 255, .45); text-transform: lowercase; }
+  html.c34-actif .c34 .c-rech-touches kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .06); font: inherit; color: rgba(255, 255, 255, .8); }
+}

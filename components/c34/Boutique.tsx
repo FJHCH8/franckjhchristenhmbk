@@ -364,27 +364,6 @@ const MICRO = [
   "......############......",
   "........................",
 ];
-/** La discussion : une grande bulle (ses trois points clignotent) et, derrière, la bulle de la réponse. */
-const BULLES = [
-  "....############........",
-  "..##............##......",
-  ".#................#.....",
-  "#..................#....",
-  "#...oo...oo...oo...#....",
-  "#...oo...oo...oo...#....",
-  "#..................#....",
-  ".#................#.....",
-  "..##............##......",
-  "....#..#########........",
-  "....#.#.....llllllllll..",
-  "....##.....l..........l.",
-  "....#......l...l..l...l.",
-  "...........l..........l.",
-  "............llllll..ll..",
-  "...................ll...",
-  "....................l...",
-  "........................",
-];
 /** Coaching : une grande étoile au trait, une étincelle au cœur (symétrique). */
 const ETOILE = [
   "...........##...........",
@@ -436,7 +415,41 @@ const DOCUMENT = [
   "...#................#...",
   "...##################...",
 ];
-const GRANDS: Partial<Record<keyof typeof PX, string[]>> = { etoile: ETOILE, doc: DOCUMENT, discussion: BULLES, etiquette: DLC_CARTE, langue: CONLANG, plume: POUCE, lettre: ENVELOPPE, video: CAMERA, montage: OEIL, audio: MICRO };
+/** Discussion : la main levée (d'après le dessin de Franck), au trait, avec ses lignes et ses articulations. */
+const MAIN = [
+  "...............###.............",
+  "..............#...#............",
+  "..............#...#............",
+  ".........###..#...#............",
+  "........#...#.#...#..###.......",
+  "........#...#.#...#.#...#......",
+  "........#...#.#...#.#...#......",
+  "........#...#.#...#.#...#......",
+  "........#...#.#...#.#...#......",
+  "...###..#...#.#oo.#.#...#......",
+  "..#...#.#...#.#...#.#...#......",
+  "..#...#.#oo.#.#...#.#oo.#......",
+  "..#...#.#...#.#...#.#...#...#..",
+  "..#...#.#...#.#...#.#...#.##.#.",
+  "..#oo.#.#...#.#...#.#...#.#...#",
+  "..#...#.#...#.#...#.#....#....#",
+  "..#....#.....#.....#.........#.",
+  "..#.........................#..",
+  "..#.....oooo................#..",
+  "..#..ooo...................#...",
+  "..#.........ooo..o.........#...",
+  "...#....oooo.....o........#....",
+  "....#.oo.........o.......#.....",
+  ".....#..........o........#.....",
+  "......#.........o.....###......",
+  ".......#.........o...#.........",
+  "........#...........#..........",
+  "........#..oooo.....#..........",
+  "........#...........#..........",
+  "........#....ooooo..#..........",
+  "........#...........#..........",
+];
+const GRANDS: Partial<Record<keyof typeof PX, string[]>> = { etoile: ETOILE, doc: DOCUMENT, discussion: MAIN, etiquette: DLC_CARTE, langue: CONLANG, plume: POUCE, lettre: ENVELOPPE, video: CAMERA, montage: OEIL, audio: MICRO };
 
 /** L'icône d'un article pour le disque : sa grille, d'une seule couleur, centrée sur 24 × 24 (les traits fins « l » restent dehors). */
 function cheminsDisque(a: Article): string[] {

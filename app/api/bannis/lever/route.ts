@@ -55,8 +55,6 @@ export async function POST(req: Request) {
   const secure = new URL(req.url).protocol === "https:" || req.headers.get("x-forwarded-proto") === "https";
   const res = json({ ok: true });
   for (const nom of [COOKIE_BAN, COOKIE_CAUSE]) res.cookies.set(nom, "", { path: "/", maxAge: 0, sameSite: "lax", secure });
-  // l'essai iPhone est noté comme fini (sinon proxy.ts en recommencerait un)
-  res.cookies.set("fjhc-ban-essai", "1", { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax", secure });
   res.cookies.set(COOKIE_LEVE, await jetonLevee(fin, session), { path: "/", expires: new Date(fin), httpOnly: true, sameSite: "lax", secure });
   return res;
 }

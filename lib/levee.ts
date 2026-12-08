@@ -1,7 +1,7 @@
 /**
  * La levée du ban (bouton « pharmacie » de la page de ban) : Franck tape le code de Google Authenticator,
  * /api/bannis/lever le vérifie et pose ce cookie signé. Tant qu'il est valable, proxy.ts ne rebannit pas
- * l'appareil pour une cause qui dure (Android, adresse IP, essai iPhone). Un nouveau ban à durée (comportement
+ * l'appareil pour une cause qui dure (Android, adresse IP). Un nouveau ban à durée (comportement
  * suspect, double-clics) s'applique quand même.
  * Signé (HMAC SHA-256) avec EDIT_SESSION_SECRET, en Web Crypto : il se lit aussi bien dans proxy.ts que dans l'API.
  */

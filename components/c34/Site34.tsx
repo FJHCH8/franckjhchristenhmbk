@@ -915,6 +915,9 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
           </div>
           <p className="c-rech-compte" onClick={(e) => e.stopPropagation()}>
             {q.trim() ? `${res.length} ${t(res.length > 1 ? "résultats" : "résultat")}` : t("Suggestions")}
+            <span className="c-rech-touches" aria-hidden="true">
+              <kbd>↑</kbd><kbd>↓</kbd> {t("naviguer")} <kbd>↵</kbd> {t("ouvrir")} <kbd>esc</kbd> {t("fermer")}
+            </span>
           </p>
         </div>
       ) : null}

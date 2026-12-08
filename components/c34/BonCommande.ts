@@ -27,6 +27,7 @@ export type Bon = {
 
 const L = 1240; // largeur du dessin (A4 à 150 dpi)
 const M = 96; // marge
+const FIN = 2; // finesse du dessin : 2 = 300 dpi
 const NOIR = "#0b0c10";
 const GRIS = "#6b6f7b";
 const FILET = "#d9dbe1";
@@ -59,7 +60,12 @@ function lisible(c: string) {
   if (!m) return c;
   const n = parseInt(m[1]!, 16);
   const lum = 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
-  return lum > 230 ? "#3a3f4d" : c;
+  if (lum > 230) return "#3a3f4d";
+  if (lum < 150) return c;
+  // une couleur claire (jaune, vert d'eau…) : assombrie juste ce qu'il faut pour bien se lire sur le blanc
+  const f = 150 / lum;
+  const v = (x: number) => Math.round(x * f).toString(16).padStart(2, "0");
+  return `#${v(n >> 16)}${v((n >> 8) & 255)}${v(n & 255)}`;
 }
 
 function pixels(ctx: CanvasRenderingContext2D, grille: string[], x: number, y: number, k: number, couleur: (ch: string) => string | null) {
@@ -102,7 +108,25 @@ function charger(src: string) {
 function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { titre: string; texte: string }, signature: HTMLImageElement | null) {
   const T = (taille: number, poids = 400) => `${poids} ${taille}px ${polices.texte}`;
   const V = (taille: number) => `400 ${taille}px ${polices.titre}`;
-  let y = M;
+  // ---- le bandeau du haut, comme l'écran d'un boîtier d'alerte (DASDEC, EAS) : noir, texte machine, voyant rouge
+  ctx.fillStyle = NOIR;
+  ctx.fillRect(0, 0, L, 52);
+  ctx.fillStyle = ROUGE;
+  ctx.fillRect(M, 18, 16, 16);
+  ctx.font = T(16, 600);
+  ctx.fillStyle = "#fff";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText("PULPYS SHOP  ·  SYSTÈME DE COMMANDE", M + 30, 32);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#9dbcff";
+  ctx.fillText(`BON N° ${b.numero}  ·  ${b.date}`, L - M, 32);
+  ctx.textAlign = "left";
+  // un fin liseré rouge et bleu sous le bandeau (le signal)
+  ctx.fillStyle = ROUGE;
+  ctx.fillRect(0, 52, L / 2, 4);
+  ctx.fillStyle = BLEU;
+  ctx.fillRect(L / 2, 52, L / 2, 4);
+  let y = M + 40;
 
   // ---- l'en-tête : Pulpy, « Pulpys Shop », le n° du bon
   pixels(ctx, PULPY, M, y, 6, (ch) => PALETTE[ch] ?? null);
@@ -127,7 +151,22 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { titre: strin
   y += 112;
   ctx.fillStyle = NOIR;
   ctx.fillRect(M, y, L - 2 * M, 4);
-  y += 44;
+  y += 30;
+  // la ligne machine (à la manière d'un en-tête d'alerte EAS) et le statut du bon
+  const chiffres = b.date.replace(/\D/g, "");
+  ctx.font = T(15, 600);
+  ctx.fillStyle = GRIS;
+  ctx.fillText(`ZCZC-PLP-CMD-${String(b.numero).padStart(6, "0")}+1200-${chiffres.slice(0, 4)}${chiffres.slice(8, 12)}-PULPYS/FR-`, M, y + 16);
+  const statut = "EN ATTENTE DE VALIDATION";
+  ctx.font = T(14, 700);
+  const ws = ctx.measureText(statut).width + 36;
+  ctx.strokeStyle = ROUGE;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(L - M - ws + 1, y - 4, ws - 2, 28);
+  ctx.fillStyle = ROUGE;
+  ctx.fillRect(L - M - ws + 12, y + 6, 8, 8);
+  ctx.fillText(statut, L - M - ws + 28, y + 15);
+  y += 58;
 
   // ---- une partie : un carré numéroté, son nom, un filet (comme les en-têtes du site)
   let n = 0;
@@ -184,7 +223,8 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { titre: strin
     ctx.strokeRect(M + 1, y + 1, 70, 70);
     const g = l.grille;
     const w = Math.max(...g.map((r) => r.length));
-    const k = Math.floor(48 / Math.max(w, g.length)) || 48 / Math.max(w, g.length);
+    const kf = 52 / Math.max(w, g.length);
+    const k = kf >= 2 ? Math.floor(kf) : kf;
     const c = lisible(l.c);
     const c2 = lisible(l.c2);
     pixels(ctx, g, M + 36 - (w * k) / 2, y + 36 - (g.length * k) / 2, k, (ch) => (ch === "." || ch === " " || ch === "l" ? null : ch === "o" ? c2 : c));
@@ -269,6 +309,12 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { titre: strin
   ctx.font = T(16);
   ctx.fillStyle = GRIS;
   ctx.fillText(`${b.email} · Réponse sous 12 h · Paiement par virement`, M, y);
+  // la fin du message, comme une alerte : NNNN
+  ctx.font = T(16, 700);
+  ctx.fillStyle = NOIR;
+  ctx.textAlign = "right";
+  ctx.fillText("NNNN", L - M, y);
+  ctx.textAlign = "left";
   return y + M;
 }
 
@@ -318,15 +364,17 @@ export async function bonDeCommande(b: Bon): Promise<File> {
   const signature = await charger("/media/signature.png");
   // une première passe pour mesurer la hauteur, puis le vrai dessin
   const essai = document.createElement("canvas").getContext("2d")!;
-  const H = Math.ceil(dessiner(essai, b, polices, signature));
+  // au moins une page A4 ; dessinée deux fois plus fin (300 dpi) pour une impression nette
+  const H = Math.max(Math.ceil(dessiner(essai, b, polices, signature)), Math.round(L * Math.SQRT2));
   const toile = document.createElement("canvas");
-  toile.width = L;
-  toile.height = H;
+  toile.width = L * FIN;
+  toile.height = H * FIN;
   const ctx = toile.getContext("2d")!;
+  ctx.scale(FIN, FIN);
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, L, H);
   dessiner(ctx, b, polices, signature);
-  const blob = await new Promise<Blob | null>((ok) => toile.toBlob(ok, "image/jpeg", 0.92));
+  const blob = await new Promise<Blob | null>((ok) => toile.toBlob(ok, "image/jpeg", 0.9));
   const jpeg = new Uint8Array(await blob!.arrayBuffer());
-  return new File([pdfDepuisJpeg(jpeg, L, H, `Pulpys Shop - Commande ${b.numero}`)], `Commande-Pulpys-${b.numero}.pdf`, { type: "application/pdf" });
+  return new File([pdfDepuisJpeg(jpeg, L * FIN, H * FIN, `Pulpys Shop - Commande ${b.numero}`)], `Commande-Pulpys-${b.numero}.pdf`, { type: "application/pdf" });
 }
