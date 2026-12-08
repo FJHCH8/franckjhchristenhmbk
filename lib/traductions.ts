@@ -18,6 +18,7 @@ import { DA } from "./langues/da";
 import { IS } from "./langues/is";
 import { NO } from "./langues/no";
 import { RU } from "./langues/ru";
+import { SUPPLEMENT } from "./langues/supplement";
 
 export type LangueEtrangere = "de" | "sv" | "br" | "en" | "pl" | "fi" | "lb" | "ga" | "la" | "el" | "da" | "is" | "no" | "ru";
 export const LANGUES_ETRANGERES: LangueEtrangere[] = ["de", "sv", "br", "en", "pl", "fi", "lb", "ga", "la", "el", "da", "is", "no", "ru"];
@@ -677,6 +678,15 @@ LIGNES.forEach(([fr, de, sv, br], i) => {
   for (const l of Object.keys(AUTRES) as Autre[]) t[l] = AUTRES[l][i] ?? de;
   poser(fr, t);
 });
+// les textes ajoutés ensuite (lib/langues/supplement.ts) : une ligne « français | de | sv | … | ru »
+for (const ligne of SUPPLEMENT.split("\n")) {
+  const c = ligne.split(" | ").map((x) => x.trim());
+  if (c.length !== LANGUES_ETRANGERES.length + 1) continue;
+  if (TABLE.has(cle(c[0]!))) continue;
+  const t = {} as Traductions;
+  LANGUES_ETRANGERES.forEach((l, k) => (t[l] = c[k + 1]!.replace(/\d+/g, "#")));
+  poser(c[0]!, t);
+}
 if (process.env.NODE_ENV !== "production") {
   for (const l of Object.keys(AUTRES) as Autre[]) if (AUTRES[l].length !== LIGNES.length) console.warn(`traductions : ${l} a ${AUTRES[l].length} lignes au lieu de ${LIGNES.length}`);
 }
@@ -760,13 +770,13 @@ export function traduire(source: string, l: LangueEtrangere): string {
   let r = special(coeur!, l) ?? chercher(coeur!, l);
   if (r === null) {
     // « // 01 · CITATIONS », « 02 · EXPLORER » : on garde le préfixe et on traduit le reste
-    const p = /^((?:\/\/\s*)?(?:\d+\s*(?:·\s*)?)?)(.+)$/.exec(coeur!);
+    const p = /^((?:\/\/\s*)?(?:\d+\s*(?:[·—–]\s*)?)?)(.+)$/.exec(coeur!);
     if (p && p[1]) {
       const reste = chercher(p[2]!, l);
       if (reste !== null) r = p[1] + reste;
     }
   }
-  if (r === null && coeur!.length > 30) {
+  if (r === null && (coeur!.length > 30 || (coeur!.endsWith("…") && coeur!.length >= 10))) {
     // texte coupé à l'affichage (avec ou sans « … ») : on traduit le texte entier puis on le recoupe
     const debut = cle(coeur!.replace(/…$/, ""));
     for (const [k, t] of TABLE) {

@@ -548,7 +548,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       {/* les bords de l'écran : ce qui défile s'amincit et se floute en haut et en bas */}
       <div className="c-bord haut" aria-hidden="true"><i /><i /><i /><i /></div>
       <div className="c-bord bas" aria-hidden="true"><i /><i /><i /><i /></div>
-      <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : ""}`}>
+      <header className={`c-sh${cherche && !rechFerme ? " cherche" : ""}${menu ? " menu-ouvert" : menuFerme ? " menu-ferme" : ""}`}>
         <button type="button" className="c-sh-nom" onClick={() => aller("bienvenue")} aria-label="Franck J.H. Christen">
           {/* la place des deux logos ; on les peint juste après l'en-tête (voir .x-logo-inv) */}
           <span className="x-marque x-logo-place" role="img" aria-label="FJHC" />
