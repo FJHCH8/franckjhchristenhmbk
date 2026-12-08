@@ -9,6 +9,19 @@ import type { Etoile, MediaKind, PublicEtoile } from "@/lib/etoiles/types";
 export type SessionRow = { exp: number; iat: number; jeton: string };
 export type MediaRow = { kind: MediaKind; type: string; nom: string };
 
+/** Un avis client de Pulpys Shop : publié seulement après validation de Franck (mode édition). */
+export type Avis = {
+  id: string;
+  nom: string;
+  note: number;
+  texte: string;
+  date: string;
+  etat: "attente" | "publie" | "sanctionne";
+  /** l'empreinte de l'appareil qui l'a écrit (pour limiter et, en cas d'abus, sanctionner) */
+  auteur: string;
+  t: number;
+};
+
 export type Etat = {
   etoiles: Etoile[];
   coeurs: Record<string, { n: number; ids: string[] }>;
@@ -17,6 +30,7 @@ export type Etat = {
   ip: Record<string, Bucket>;
   global: Bucket;
   medias: Record<string, MediaRow>;
+  avis: Avis[];
 };
 
 const FILE = path.join(process.cwd(), ".data", "etat.json");
@@ -24,7 +38,7 @@ const MEDIA = path.join(process.cwd(), ".data", "media");
 const BLOB_ETAT = "etat.json";
 
 function empty(): Etat {
-  return { etoiles: semence(), coeurs: {}, sessions: {}, totpStep: 0, ip: {}, global: freshBucket(), medias: {} };
+  return { etoiles: semence(), coeurs: {}, sessions: {}, totpStep: 0, ip: {}, global: freshBucket(), medias: {}, avis: [] };
 }
 
 function normalize(value: Etat): Etat {
@@ -49,6 +63,7 @@ function normalize(value: Etat): Etat {
     ip: value.ip ?? {},
     global: value.global ?? freshBucket(),
     medias: value.medias ?? {},
+    avis: Array.isArray(value.avis) ? value.avis : [],
   };
 }
 

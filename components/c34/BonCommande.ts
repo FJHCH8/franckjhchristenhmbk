@@ -1,0 +1,332 @@
+/**
+ * Le bon de commande de Pulpys Shop, en PDF : le style du site (titres VT323, carrés numérotés, icônes en pixels,
+ * code-barres, signature) mais sur fond blanc, pour être joint à l'e-mail « Commande ».
+ *
+ * Tout se fait dans le navigateur, sans bibliothèque : la page est dessinée sur un canvas (avec les polices déjà
+ * chargées par le site), puis enveloppée dans un PDF d'une page (une image JPEG). La page s'allonge si la demande
+ * est longue.
+ */
+
+export type LigneBon = { nom: string; detail: string; prix: string; grille: string[]; c: string; c2: string };
+export type Bon = {
+  numero: number;
+  date: string;
+  nom: string;
+  demande: string;
+  lignes: LigneBon[];
+  sousTotal: string;
+  remise?: string;
+  noteNoel?: string;
+  majoration?: string;
+  total: string;
+  mensualites?: string;
+  paiement: string;
+  conditions: [string, string][];
+  email: string;
+};
+
+const L = 1240; // largeur du dessin (A4 à 150 dpi)
+const M = 96; // marge
+const NOIR = "#0b0c10";
+const GRIS = "#6b6f7b";
+const FILET = "#d9dbe1";
+const ROUGE = "#e2463b";
+const BLEU = "#3d6dff";
+
+const PULPY = [
+  "........####............",
+  "......##rrrr##..........",
+  ".....#rllrrrrr#.........",
+  "....#rllrrrrrrr#...kk...",
+  "....#rlrrrrrrrr#..k..k..",
+  "...#rrrrrrrrrrrr#kkkkkk.",
+  "...#rrww#rrww#rr#kbcbck.",
+  "...#rrw##rrw##rr#kcbcbk.",
+  "...#rrrrryyrrrrrrkbcbck.",
+  "...#drrrrrrrrrrd#.kkkk..",
+  "....#ddrrrrrrdd#........",
+  "...#rr#rr#rr#rr#........",
+  "..#rd##rd#rd##rd#.......",
+  "..#d#.#d#.#d#.#rd#......",
+  ".#d#..#d#..#d#..#d#.....",
+  ".##....#....##...##.....",
+];
+const PALETTE: Record<string, string> = { "#": "#1a0606", r: "#e2463b", l: "#ff9a86", d: "#a3271f", w: "#ffffff", y: "#f2c53d", k: "#0b1a3a", b: "#3d8bff", c: "#a9cdff" };
+
+/** Sur fond blanc, une couleur presque blanche ne se verrait pas : on l'assombrit. */
+function lisible(c: string) {
+  const m = /^#([0-9a-f]{6})$/i.exec(c);
+  if (!m) return c;
+  const n = parseInt(m[1]!, 16);
+  const lum = 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+  return lum > 230 ? "#3a3f4d" : c;
+}
+
+function pixels(ctx: CanvasRenderingContext2D, grille: string[], x: number, y: number, k: number, couleur: (ch: string) => string | null) {
+  grille.forEach((ligne, j) =>
+    [...ligne].forEach((ch, i) => {
+      const f = couleur(ch);
+      if (!f) return;
+      ctx.fillStyle = f;
+      ctx.fillRect(Math.round(x + i * k), Math.round(y + j * k), Math.ceil(k), Math.ceil(k));
+    }),
+  );
+}
+
+function couper(ctx: CanvasRenderingContext2D, texte: string, largeur: number) {
+  const lignes: string[] = [];
+  for (const para of texte.split(/\n/)) {
+    let l = "";
+    for (const mot of para.split(/\s+/)) {
+      const essai = l ? `${l} ${mot}` : mot;
+      if (ctx.measureText(essai).width > largeur && l) {
+        lignes.push(l);
+        l = mot;
+      } else l = essai;
+    }
+    lignes.push(l);
+  }
+  return lignes;
+}
+
+function charger(src: string) {
+  return new Promise<HTMLImageElement | null>((ok) => {
+    const im = new Image();
+    im.onload = () => ok(im);
+    im.onerror = () => ok(null);
+    im.src = src;
+  });
+}
+
+/** Le dessin de la page. `h` = null : on mesure seulement la hauteur nécessaire. */
+function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { titre: string; texte: string }, signature: HTMLImageElement | null) {
+  const T = (taille: number, poids = 400) => `${poids} ${taille}px ${polices.texte}`;
+  const V = (taille: number) => `400 ${taille}px ${polices.titre}`;
+  let y = M;
+
+  // ---- l'en-tête : Pulpy, « Pulpys Shop », le n° du bon
+  pixels(ctx, PULPY, M, y, 6, (ch) => PALETTE[ch] ?? null);
+  ctx.textBaseline = "alphabetic";
+  ctx.font = V(104);
+  ctx.fillStyle = NOIR;
+  ctx.fillText("Pulpys", M + 168, y + 80);
+  const wP = ctx.measureText("Pulpys ").width;
+  ctx.fillStyle = ROUGE;
+  ctx.fillText("Shop", M + 168 + wP, y + 80);
+  ctx.textAlign = "right";
+  ctx.font = T(17, 600);
+  ctx.fillStyle = GRIS;
+  ctx.fillText("B O N   D E   C O M M A N D E", L - M, y + 18);
+  ctx.font = V(46);
+  ctx.fillStyle = NOIR;
+  ctx.fillText(`N° ${b.numero}`, L - M, y + 62);
+  ctx.font = T(17);
+  ctx.fillStyle = GRIS;
+  ctx.fillText(b.date, L - M, y + 90);
+  ctx.textAlign = "left";
+  y += 112;
+  ctx.fillStyle = NOIR;
+  ctx.fillRect(M, y, L - 2 * M, 4);
+  y += 44;
+
+  // ---- une partie : un carré numéroté, son nom, un filet (comme les en-têtes du site)
+  let n = 0;
+  const partie = (nom: string) => {
+    n += 1;
+    ctx.fillStyle = NOIR;
+    ctx.fillRect(M, y, 40, 40);
+    ctx.fillStyle = "#fff";
+    ctx.font = T(18, 700);
+    ctx.textAlign = "center";
+    ctx.fillText(String(n).padStart(2, "0"), M + 20, y + 27);
+    ctx.textAlign = "left";
+    ctx.fillStyle = NOIR;
+    ctx.font = T(16, 600);
+    const lettres = nom.toUpperCase().split("").join(" ");
+    ctx.fillText(lettres, M + 58, y + 26);
+    const w = ctx.measureText(lettres).width;
+    ctx.fillStyle = FILET;
+    ctx.fillRect(M + 74 + w, y + 20, L - 2 * M - 74 - w, 2);
+    y += 66;
+  };
+  const ligne = (gauche: string, droite: string, opts: { taille?: number; couleur?: string; police?: "v" | "t" } = {}) => {
+    const taille = opts.taille ?? 22;
+    ctx.font = opts.police === "v" ? V(taille) : T(taille);
+    ctx.fillStyle = opts.couleur ?? NOIR;
+    ctx.fillText(gauche, M, y + taille);
+    ctx.textAlign = "right";
+    ctx.fillText(droite, L - M, y + taille);
+    ctx.textAlign = "left";
+    y += taille + 18;
+  };
+
+  partie("Client");
+  ligne("Nom", b.nom);
+  y += 14;
+
+  partie("Demande");
+  ctx.font = T(21);
+  ctx.fillStyle = NOIR;
+  const texte = couper(ctx, b.demande || "—", L - 2 * M - 40);
+  ctx.fillStyle = "#f4f5f9";
+  ctx.fillRect(M, y - 6, L - 2 * M, texte.length * 34 + 32);
+  ctx.fillStyle = BLEU;
+  ctx.fillRect(M, y - 6, 4, texte.length * 34 + 32);
+  ctx.fillStyle = NOIR;
+  texte.forEach((l, k) => ctx.fillText(l, M + 24, y + 26 + k * 34));
+  y += texte.length * 34 + 62;
+
+  partie("Articles");
+  for (const l of b.lignes) {
+    // l'icône, dans un carré bordé (comme les cartes du disque)
+    ctx.strokeStyle = NOIR;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(M + 1, y + 1, 70, 70);
+    const g = l.grille;
+    const w = Math.max(...g.map((r) => r.length));
+    const k = Math.floor(48 / Math.max(w, g.length)) || 48 / Math.max(w, g.length);
+    const c = lisible(l.c);
+    const c2 = lisible(l.c2);
+    pixels(ctx, g, M + 36 - (w * k) / 2, y + 36 - (g.length * k) / 2, k, (ch) => (ch === "." || ch === " " || ch === "l" ? null : ch === "o" ? c2 : c));
+    ctx.fillStyle = NOIR;
+    ctx.font = T(23, 600);
+    ctx.fillText(l.nom, M + 96, y + 30);
+    ctx.font = T(18);
+    ctx.fillStyle = GRIS;
+    ctx.fillText(l.detail, M + 96, y + 58);
+    ctx.font = V(36);
+    ctx.fillStyle = NOIR;
+    ctx.textAlign = "right";
+    ctx.fillText(l.prix, L - M, y + 46);
+    ctx.textAlign = "left";
+    y += 90;
+    ctx.fillStyle = FILET;
+    ctx.fillRect(M, y - 10, L - 2 * M, 2);
+  }
+  y += 30;
+
+  partie("Paiement");
+  ligne("Sous-total", b.sousTotal);
+  if (b.remise) ligne("Noël −10 %", b.remise, { couleur: ROUGE });
+  if (b.noteNoel) ligne(b.noteNoel, "", { taille: 17, couleur: ROUGE });
+  if (b.majoration) ligne("Majoration ×1,2 + frais", b.majoration, { taille: 19, couleur: GRIS });
+  ligne("Mode", b.paiement, { taille: 19, couleur: GRIS });
+  y += 6;
+  ctx.fillStyle = NOIR;
+  ctx.fillRect(M, y, L - 2 * M, 84);
+  ctx.fillStyle = "#fff";
+  ctx.font = V(44);
+  ctx.fillText("Total", M + 26, y + 56);
+  ctx.textAlign = "right";
+  ctx.fillText(b.total, L - M - 26, y + 56);
+  ctx.textAlign = "left";
+  y += 84 + 18;
+  if (b.mensualites) ligne(b.mensualites, "", { taille: 19, couleur: GRIS });
+  y += 22;
+
+  partie("Conditions");
+  for (const [k, v] of b.conditions) {
+    ctx.font = T(15, 700);
+    ctx.fillStyle = NOIR;
+    ctx.fillText(k.toUpperCase(), M, y + 15);
+    y += 24;
+    ctx.font = T(16);
+    ctx.fillStyle = GRIS;
+    for (const l of couper(ctx, v, L - 2 * M)) {
+      ctx.fillText(l, M, y + 16);
+      y += 24;
+    }
+    y += 12;
+  }
+  y += 20;
+
+  // ---- le bas : le code-barres à gauche, la signature à droite, puis le contact
+  let x = b.numero || 7;
+  let pos = 0;
+  ctx.fillStyle = NOIR;
+  while (pos < 96) {
+    x = (x * 1103515245 + 12345) % 2147483648;
+    const l = 1 + (x % 3);
+    ctx.fillRect(M + pos * 4, y + 10, l * 4, 90);
+    pos += l + 1 + ((x >> 4) % 2);
+  }
+  ctx.font = T(15);
+  ctx.fillStyle = GRIS;
+  ctx.fillText(`*** ${b.numero} · Merci de votre visite ***`, M, y + 128);
+  if (signature) {
+    const sw = 360;
+    const sh = (sw * signature.height) / signature.width;
+    ctx.drawImage(signature, L - M - sw, y - 6, sw, sh);
+    ctx.font = T(15, 600);
+    ctx.textAlign = "right";
+    ctx.fillText("P O U R   P U L P Y S   S H O P", L - M, y + sh + 18);
+    ctx.textAlign = "left";
+  }
+  y += 170;
+  ctx.fillStyle = FILET;
+  ctx.fillRect(M, y, L - 2 * M, 2);
+  y += 40;
+  ctx.font = T(16);
+  ctx.fillStyle = GRIS;
+  ctx.fillText(`${b.email} · Réponse sous 12 h · Paiement par virement`, M, y);
+  return y + M;
+}
+
+/** Le PDF d'une page, qui ne contient qu'une image JPEG de la taille de la page. */
+function pdfDepuisJpeg(jpeg: Uint8Array, w: number, h: number, titre: string) {
+  const enc = new TextEncoder();
+  const pw = 595.28;
+  const ph = +((pw * h) / w).toFixed(2);
+  const parties: Uint8Array[] = [];
+  const offsets: number[] = [];
+  let taille = 0;
+  const pousse = (p: string | Uint8Array) => {
+    const b = typeof p === "string" ? enc.encode(p) : p;
+    parties.push(b);
+    taille += b.length;
+  };
+  const objet = (n: number, corps: string | (string | Uint8Array)[]) => {
+    offsets[n] = taille;
+    pousse(`${n} 0 obj\n`);
+    for (const p of Array.isArray(corps) ? corps : [corps]) pousse(p);
+    pousse("\nendobj\n");
+  };
+  const flux = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  const titrePdf = titre.replace(/[()\\]/g, "");
+  pousse("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  objet(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  objet(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  objet(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  objet(4, [`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`, jpeg, "\nendstream"]);
+  objet(5, `<< /Length ${flux.length} >>\nstream\n${flux}\nendstream`);
+  objet(6, `<< /Title (${titrePdf}) /Producer (Pulpys Shop) >>`);
+  const xref = taille;
+  pousse(`xref\n0 7\n0000000000 65535 f \n`);
+  for (let i = 1; i <= 6; i++) pousse(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+  pousse(`trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parties as BlobPart[], { type: "application/pdf" });
+}
+
+/** Fabrique le bon de commande (un fichier PDF prêt à joindre). */
+export async function bonDeCommande(b: Bon): Promise<File> {
+  await document.fonts?.ready;
+  const lire = (sel: string) => {
+    const e = document.querySelector(sel);
+    return e ? getComputedStyle(e).fontFamily : "monospace";
+  };
+  const polices = { titre: lire(".pu-haut h1, .pu-titre h2"), texte: lire(".pu-desc, .pu-panneau, body") };
+  const signature = await charger("/media/signature.png");
+  // une première passe pour mesurer la hauteur, puis le vrai dessin
+  const essai = document.createElement("canvas").getContext("2d")!;
+  const H = Math.ceil(dessiner(essai, b, polices, signature));
+  const toile = document.createElement("canvas");
+  toile.width = L;
+  toile.height = H;
+  const ctx = toile.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, L, H);
+  dessiner(ctx, b, polices, signature);
+  const blob = await new Promise<Blob | null>((ok) => toile.toBlob(ok, "image/jpeg", 0.92));
+  const jpeg = new Uint8Array(await blob!.arrayBuffer());
+  return new File([pdfDepuisJpeg(jpeg, L, H, `Pulpys Shop - Commande ${b.numero}`)], `Commande-Pulpys-${b.numero}.pdf`, { type: "application/pdf" });
+}

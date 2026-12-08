@@ -16,6 +16,7 @@ import { createPortal } from "react-dom";
 import { Icone } from "@/components/Icone";
 import { ParametresDisque } from "./ParametresDisque";
 import { Trafic } from "./PulpysTrafic";
+import { bonDeCommande, type Bon } from "./BonCommande";
 import { useTraduire } from "@/components/Locale";
 import "./boutique.css";
 
@@ -711,8 +712,9 @@ export function Boutique() {
   const [fiche, setFiche] = useState<string | null>(null);
   const [commande, setCommande] = useState(false);
   // fermer un panneau : son entrée jouée à l'envers (le contenu s'éteint, puis le noir s'efface), puis il part
-  const [part, setPart] = useState<"fiche" | "commande" | null>(null);
-  const partir = (quoi: "fiche" | "commande", fin: () => void) => {
+  const [part, setPart] = useState<"fiche" | "commande" | "avis" | null>(null);
+  const [avisOuvert, setAvisOuvert] = useState(false);
+  const partir = (quoi: "fiche" | "commande" | "avis", fin: () => void) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return fin();
     setPart(quoi);
     window.setTimeout(() => {
@@ -743,7 +745,8 @@ export function Boutique() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (commande) partir("commande", () => setCommande(false));
+      if (avisOuvert) partir("avis", () => setAvisOuvert(false));
+      else if (commande) partir("commande", () => setCommande(false));
       else if (fiche) partir("fiche", () => ouvrirFiche(null));
     };
     window.addEventListener("keydown", k);
@@ -785,6 +788,12 @@ export function Boutique() {
             ))}
           </span>
         </h1>
+        <button type="button" className="pu-avis-bt" onClick={() => setAvisOuvert(true)}>
+          <svg viewBox="0 0 12 12" width={18} height={18} shapeRendering="crispEdges" aria-hidden="true">
+            <path d={chemin(PX.etoile)} fill="currentColor" />
+          </svg>
+          {t("Avis")}
+        </button>
       </div>
       {/* le disque des articles, seul : son dos est une petite planète noire, couverte d'une ville,
           qui tourne lentement avec le ciel étoilé autour d'elle */}
@@ -838,9 +847,189 @@ export function Boutique() {
             }}
           />
         ) : null}
+        {avisOuvert ? <AvisClients part={part === "avis"} fermer={() => partir("avis", () => setAvisOuvert(false))} /> : null}
         {commande ? <Commande panier={panier} retirer={(k) => setPanier((p) => p.filter((_, j) => j !== k))} vider={() => setPanier(() => [])} part={part === "commande"} fermer={() => partir("commande", () => setCommande(false))} /> : null}
       </Dessus>
     </section>
+  );
+}
+
+/* ---------------- les avis clients ---------------- */
+
+type UnAvis = { id: string; nom: string; note: number; texte: string; date: string };
+
+/** L'identifiant (au hasard) de cet appareil : un avis par semaine, et la sanction le retrouve. */
+function appareil() {
+  try {
+    let id = localStorage.getItem("pulpys-appareil");
+    if (!id || !/^[A-Za-z0-9_-]{16,80}$/.test(id)) {
+      const b = crypto.getRandomValues(new Uint8Array(18));
+      id = btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      localStorage.setItem("pulpys-appareil", id);
+    }
+    return id;
+  } catch {
+    return "";
+  }
+}
+
+function Etoiles({ n, taille = 14 }: { n: number; taille?: number }) {
+  return (
+    <span className="pu-etoiles-note" aria-label={`${n}/5`}>
+      {[1, 2, 3, 4, 5].map((k) => (
+        <svg key={k} viewBox="0 0 12 12" width={taille} height={taille} shapeRendering="crispEdges" aria-hidden="true" className={k <= n ? "on" : ""}>
+          <path d={chemin(PX.etoile)} fill="currentColor" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Les avis clients : la liste des avis publiés (validés par Franck), puis le formulaire. Tout abus est
+ * sanctionné : un avis sanctionné en mode édition bannit son auteur 7 jours (cause « avis »).
+ * En mode édition, les avis en attente apparaissent en haut, avec Publier, Supprimer, Sanctionner.
+ */
+function AvisClients({ fermer, part }: { fermer: () => void; part?: boolean }) {
+  const t = useTraduire();
+  const [liste, setListe] = useState<UnAvis[] | null>(null);
+  const [attente, setAttente] = useState<UnAvis[]>([]);
+  const [jeton, setJeton] = useState("");
+  const [enAttente, setEnAttente] = useState(false);
+  const [nom, setNom] = useState("");
+  const [note, setNote] = useState(5);
+  const [texte, setTexte] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; texte: string } | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+  const charger = useCallback(() => {
+    fetch(`/api/avis?appareil=${encodeURIComponent(appareil())}`, { credentials: "same-origin" })
+      .then((r) => r.json())
+      .then((d: { avis?: UnAvis[]; attente?: UnAvis[]; enAttente?: boolean; sanction?: boolean; edition?: boolean }) => {
+        if (d.sanction) {
+          // tout abus est sanctionné : bannissement de 7 jours
+          fetch("/api/bannis/signaler", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ cause: "avis" }) })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((b: { numero?: string; fin?: number } | null) => {
+              try {
+                if (b?.numero) localStorage.setItem("fjhc-ban", JSON.stringify({ n: b.numero, c: "avis", f: b.fin ?? 0 }));
+              } catch {}
+              location.replace("/banni");
+            })
+            .catch(() => location.replace("/banni"));
+          return;
+        }
+        setListe(d.avis ?? []);
+        setAttente(d.attente ?? []);
+        setEnAttente(!!d.enAttente);
+        if (d.edition)
+          fetch("/api/edition/session")
+            .then((r) => r.json())
+            .then((s: { ok?: boolean; jeton?: string }) => s.ok && s.jeton && setJeton(s.jeton))
+            .catch(() => undefined);
+      })
+      .catch(() => setListe([]));
+  }, []);
+  useEffect(() => charger(), [charger]);
+  const moderer = async (id: string, action: "publier" | "supprimer" | "sanctionner") => {
+    const r = await fetch("/api/edition/avis", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", "x-edition-jeton": jeton }, body: JSON.stringify({ id, action }) });
+    const d = (await r.json().catch(() => ({}))) as { jeton?: string };
+    if (d.jeton) setJeton(d.jeton);
+    charger();
+  };
+  const envoyer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (envoi) return;
+    setEnvoi(true);
+    try {
+      const r = await fetch("/api/avis", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ nom, note, texte, appareil: appareil() }) });
+      const d = (await r.json().catch(() => ({}))) as { erreur?: string };
+      if (r.ok) {
+        setMsg({ ok: true, texte: t("Merci ! Votre avis sera publié après validation.") });
+        setEnAttente(true);
+        setTexte("");
+      } else setMsg({ ok: false, texte: t(d.erreur ?? "Requête refusée.") });
+    } catch {
+      setMsg({ ok: false, texte: t("Pas de connexion. Réessayez.") });
+    } finally {
+      setEnvoi(false);
+    }
+  };
+  const moyenne = liste?.length ? liste.reduce((s, a) => s + a.note, 0) / liste.length : 0;
+  const carte = (a: UnAvis, edition?: "attente" | "publie") => (
+    <li key={a.id} className="pu-avis-carte">
+      <div className="pu-avis-tete">
+        <b>{a.nom}</b>
+        <Etoiles n={a.note} />
+      </div>
+      <p>{a.texte}</p>
+      <small>{new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(a.date))}</small>
+      {edition && jeton ? (
+        <div className="pu-avis-mod">
+          {edition === "attente" ? (
+            <button type="button" className="pu-bt plein" onClick={() => moderer(a.id, "publier")}>
+              {t("Publier")}
+            </button>
+          ) : null}
+          <button type="button" className="pu-bt" onClick={() => moderer(a.id, "supprimer")}>
+            {t("Supprimer")}
+          </button>
+          <button type="button" className="pu-bt pu-bt-rouge" onClick={() => moderer(a.id, "sanctionner")}>
+            {t("Sanctionner")}
+          </button>
+        </div>
+      ) : null}
+    </li>
+  );
+  return (
+    <div className={`pu-panneau pu-avis${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t("Avis clients")}>
+      <Barre fermer={fermer} nb={0} />
+      <div className="pu-avis-titre">
+        <h2>{t("Avis clients")}</h2>
+        {liste?.length ? (
+          <p>
+            <Etoiles n={Math.round(moyenne)} taille={18} /> <b>{moyenne.toFixed(1).replace(".", ",")}</b> · {liste.length} {t("avis")}
+          </p>
+        ) : null}
+      </div>
+      {jeton && attente.length ? (
+        <>
+          <p className="pu-lab">{t("En attente de validation")}</p>
+          <ul className="pu-avis-liste">{attente.map((a) => carte(a, "attente"))}</ul>
+        </>
+      ) : null}
+      {liste === null ? (
+        <p className="pu-aide">{t("Chargement…")}</p>
+      ) : liste.length ? (
+        <ul className="pu-avis-liste">{liste.map((a) => carte(a, "publie"))}</ul>
+      ) : (
+        <p className="pu-aide">{t("Pas encore d’avis. Soyez le premier !")}</p>
+      )}
+      <form className="pu-form pu-avis-form" onSubmit={envoyer}>
+        <p className="pu-lab">{t("Laisser un avis")}</p>
+        <p className="pu-avis-abus">{t("Tout abus sera sanctionné.")}</p>
+        <label>
+          {t("Nom")}
+          <input value={nom} onChange={(e) => setNom(e.target.value)} maxLength={40} autoComplete="name" required />
+        </label>
+        <div className="pu-avis-note" role="radiogroup" aria-label={t("Note")}>
+          {[1, 2, 3, 4, 5].map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={k === note} aria-label={`${k}/5`} className={k <= note ? "on" : ""} onClick={() => setNote(k)}>
+              <svg viewBox="0 0 12 12" width={26} height={26} shapeRendering="crispEdges" aria-hidden="true">
+                <path d={chemin(PX.etoile)} fill="currentColor" />
+              </svg>
+            </button>
+          ))}
+        </div>
+        <label>
+          {t("Votre avis")}
+          <textarea value={texte} onChange={(e) => setTexte(e.target.value)} rows={4} maxLength={500} required />
+        </label>
+        {msg ? <p className={`pu-avis-msg${msg.ok ? " ok" : ""}`}>{msg.texte}</p> : null}
+        <button type="submit" className="pu-bt plein" disabled={envoi || enAttente || !nom.trim() || texte.trim().length < 4}>
+          {enAttente ? t("Votre avis attend sa validation") : t("Envoyer l’avis")}
+        </button>
+      </form>
+    </div>
   );
 }
 
@@ -972,6 +1161,10 @@ function Fiche({ a, nb, couleurs, part, fermer, voirPanier, ajouter, commander }
         <div>
           <dt>{t("Réponse")}</dt>
           <dd>{t("Sous 12 h, par e-mail")}</dd>
+        </div>
+        <div className="pu-dispo-info">
+          <dt>{t("Disponibilité")}</dt>
+          <dd>{t("Envoyez votre e-mail et vous saurez")}</dd>
         </div>
         {noelEnCours() ? (
           <div className="pu-noel-info">
@@ -1125,33 +1318,66 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
   const echeance = total / fois;
   const pret = panier.length > 0 && nom.trim() && demande.trim() && accord;
   const date = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(ticket.date);
-  const libelle = (l: Ligne) => {
-    const a = article(l.id);
-    const p = prixLigne(l);
-    return `${a.nom}${choixLigne(l)} · ${p === null ? a.prix : euros(p)}`;
-  };
   const lienMail = () => {
     // la commande s'écrit en français : c'est la langue dans laquelle Franck la lit
-    const corps = [
+    // l'e-mail lui-même dit juste « Commande » : c'est le bon de commande joint (PDF) qui précise tout
+    const court = [
       "Bonjour,",
       "",
-      `Je souhaite commander sur Pulpys Shop (ticket n° ${ticket.n}, ${date}) :`,
-      ...panier.map((l) => `- ${libelle(l)}`),
-      "",
-      `Sous-total : ${euros(base)}${devis ? " + sur devis" : ""}`,
-      ...(remise ? [`Promo de Noël −10 % dès 100 € : −${euros(remise)}${devis ? " (et −10 % sur le devis)" : ""}`] : noel && devis ? ["Promo de Noël : −10 % si le total, devis compris, atteint 100 €"] : []),
-      fois > 1 ? `Paiement en ${fois} mensualités (une par mois) : sous-total × 1,2 + ${frais} € de frais` : "Paiement en 1 fois",
-      `Total : ${euros(total)}${devis ? " + sur devis" : ""}${fois > 1 ? `, soit ${fois} × ${euros(echeance)} par mois` : ""}`,
-      "",
-      "Ma demande :",
-      demande.trim(),
+      `Voici ma commande : le bon de commande n° ${ticket.n} est joint à cet e-mail (PDF).`,
       "",
       `Nom : ${nom.trim()}`,
-      "",
-      "J’ai lu et j’accepte les conditions de Pulpys Shop. Je demande que le travail commence dès réception de mon paiement et je renonce à mon droit de rétractation.",
+      `Total : ${euros(total)}${devis ? " + sur devis" : ""}${fois > 1 ? `, en ${fois} mensualités` : ""}`,
     ].join("\n");
-    const sujet = `Commande Pulpys Shop n° ${ticket.n} · ${nom.trim()}`;
-    return `mailto:${EMAIL_BOUTIQUE}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+    return `mailto:${EMAIL_BOUTIQUE}?subject=${encodeURIComponent("Commande")}&body=${encodeURIComponent(court)}`;
+  };
+  /** Le bon de commande : le style du site sur fond blanc, en PDF, à joindre à l'e-mail. */
+  const [bonEtat, setBonEtat] = useState<"" | "fait" | "erreur">("");
+  const fabriquerBon = async () => {
+    const b: Bon = {
+      numero: ticket.n,
+      date,
+      nom: nom.trim(),
+      demande: demande.trim(),
+      lignes: panier.map((l) => {
+        const a = article(l.id);
+        const p = prixLigne(l);
+        return { nom: a.nom, detail: choixLigne(l).replace(/^ · /, "") || a.pay, prix: p === null ? a.prix : euros(p), grille: GRANDS[a.ic] ?? PX[a.ic], c: a.c, c2: a.c2 };
+      }),
+      sousTotal: `${euros(base)}${devis ? " + devis" : ""}`,
+      remise: remise ? `−${euros(remise)}` : undefined,
+      noteNoel: !remise && noel && devis ? "Noël : −10 % si le total, devis compris, atteint 100 €" : undefined,
+      majoration: fois > 1 ? `${euros(net * (MAJORATION - 1))} + ${euros(frais)}` : undefined,
+      total: `${euros(total)}${devis ? " + devis" : ""}`,
+      mensualites: fois > 1 ? `${fois} mensualités de ${euros(echeance)}, une par mois` : undefined,
+      paiement: fois > 1 ? `Virement, ${fois} mensualités` : "Virement, en une fois",
+      conditions: LOIS,
+      email: EMAIL_BOUTIQUE,
+    };
+    try {
+      const f = await bonDeCommande(b);
+      // sur téléphone : la feuille de partage (Mail joint le fichier) ; sinon, le fichier se télécharge
+      if (navigator.canShare?.({ files: [f] })) {
+        try {
+          await navigator.share({ files: [f], title: "Commande" });
+          setBonEtat("fait");
+          return;
+        } catch (e) {
+          if ((e as Error).name === "AbortError") return;
+        }
+      }
+      const url = URL.createObjectURL(f);
+      const lien = document.createElement("a");
+      lien.href = url;
+      lien.download = f.name;
+      document.body.appendChild(lien);
+      lien.click();
+      lien.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setBonEtat("fait");
+    } catch {
+      setBonEtat("erreur");
+    }
   };
   /** « Commander » : tout ce qui n'est pas le ticket s'évapore, le ticket se détache, puis l'écran d'envoi. */
   const commander = () => {
@@ -1300,11 +1526,14 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
         <div className="pu-actions pu-final" role="status">
           <p className="pu-final-txt">
             <span className="pu-final-tete">{envoye ? "> MAIL.EXE · OK" : "> SHARKO BANK · COMMANDE"}</span>
-            <TapeTexte key={envoye ? "e" : "p"} texte={envoye ? t("E-mail ouvert. Envoyez-le : réponse sous 12 h avec les coordonnées du virement.") : t("Votre commande est écrite. Envoyez juste votre e-mail avec ce bouton.")} />
+            <TapeTexte key={envoye ? "e" : "p"} texte={envoye ? t("E-mail ouvert. Joignez le bon de commande et envoyez : réponse sous 12 h avec les coordonnées du virement.") : t("1. Enregistrez le bon de commande (PDF). 2. Envoyez l’e-mail « Commande » avec le bon en pièce jointe.")} />
           </p>
           <div className="pu-final-bts">
-            <a className="pu-bt plein" href={lienMail()} onClick={() => setEnvoye(true)}>
-              {envoye ? t("Rouvrir l’e-mail") : t("Envoyer l’e-mail")}
+            <button type="button" className={`pu-bt${bonEtat === "fait" ? "" : " plein"}`} onClick={fabriquerBon}>
+              {bonEtat === "fait" ? t("Bon enregistré ✓") : bonEtat === "erreur" ? t("Réessayer le bon") : t("1. Bon de commande")}
+            </button>
+            <a className={`pu-bt${bonEtat === "fait" ? " plein" : ""}`} href={lienMail()} onClick={() => setEnvoye(true)}>
+              {envoye ? t("Rouvrir l’e-mail") : t("2. Envoyer l’e-mail")}
             </a>
             {envoye ? (
               <button
