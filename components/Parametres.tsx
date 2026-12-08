@@ -455,30 +455,38 @@ function PanneauAPropos() {
         {"// "}
         <T>les logos de franck</T>
       </small>
-      {/* tout ce qui le représente : chaque logo dans sa case de verre, avec son nom */}
-      <div className="p2-logos">
-        {(
-          [
-            ["Monogramme FJHC", <LogoFjhc key="m" className="p2-logo-fjhc" />],
-            ["Constellation de Franck", <Constellation key="c" className="p2-logo-const" />],
-            ["Gouloù-deiz", <LogoOdyssee key="g" />],
-            ["Odyssée", <LogoCheval key="o" />],
-            ["Teodor", <Teodor key="t" humeur="joie" ouverture={false} reflet={false} />],
-            ["Pulpys Shop", <Pulpy key="p" className="p2-logo-pulpy" />],
-            ["Blason des Christen", <Blason key="b" className="p2-logo-blason" />],
-          ] as [string, ReactNode][]
-        ).map(([nom, logo], i) => (
-          <Tq key={nom} i={4 + Math.floor(i / 2)} className="p2-logo">
-            <i aria-hidden="true">{logo}</i>
-            <span translate={nom === "Gouloù-deiz" || nom === "Teodor" ? "no" : undefined}>
-              <T>{nom}</T>
-            </span>
+      {/* tout ce qui le représente : chaque logo dans sa case de verre, avec son nom ; deux par rangée,
+          chaque rangée d'un bloc (les pages ne la coupent jamais) ; la signature termine la dernière */}
+      {(() => {
+        const logos: [string, ReactNode][] = [
+          ["Monogramme FJHC", <LogoFjhc key="m" className="p2-logo-fjhc" />],
+          ["Constellation de Franck", <Constellation key="c" className="p2-logo-const" />],
+          ["Gouloù-deiz", <LogoOdyssee key="g" />],
+          ["Odyssée", <LogoCheval key="o" />],
+          ["Teodor", <Teodor key="t" humeur="joie" ouverture={false} reflet={false} />],
+          ["Pulpys Shop", <Pulpy key="p" className="p2-logo-pulpy" />],
+          ["Blason des Christen", <Blason key="b" className="p2-logo-blason" />],
+        ];
+        const rangs: [string, ReactNode][][] = [];
+        for (let i = 0; i < logos.length; i += 2) rangs.push(logos.slice(i, i + 2));
+        return rangs.map((r, k) => (
+          <Tq key={k} i={4 + k} className={`p2-logos${r.length === 1 ? " seul" : ""}`}>
+            {r.map(([nom, logo]) => (
+              <div key={nom} className="p2-logo">
+                <i aria-hidden="true">{logo}</i>
+                <span translate={nom === "Gouloù-deiz" || nom === "Teodor" ? "no" : undefined}>
+                  <T>{nom}</T>
+                </span>
+              </div>
+            ))}
+            {k === rangs.length - 1 ? (
+              <div className="signature-fin">
+                <Signature />
+              </div>
+            ) : null}
           </Tq>
-        ))}
-      </div>
-      <div className="signature-fin">
-        <Signature />
-      </div>
+        ));
+      })()}
     </>
   );
 }
@@ -528,11 +536,13 @@ function PanneauSysteme() {
             <span>{"nom" in v ? `${v.nom} · ` : ""}{v.date}</span>
             <em>{k === 0 ? <T>actuelle</T> : null}</em>
           </div>
+          {k === SYSTEME.versions.length - 1 ? (
+            <div className="signature-fin">
+              <Signature />
+            </div>
+          ) : null}
         </Tq>
       ))}
-      <div className="signature-fin">
-        <Signature />
-      </div>
     </div>
   );
 }
