@@ -395,9 +395,10 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         window.scrollTo({ top: 0 });
         if (ancre) window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
       };
+      // depuis le menu : la nouvelle page se pose derrière lui et il se replie dans la même image, sur elle
+      // (rien de la page, ni la barre du haut, ne change avant que le menu commence à se refermer)
       change();
-      // depuis le menu : la nouvelle page s'affiche d'abord derrière lui, il ne se replie qu'une fois dessus
-      if (menu) requestAnimationFrame(() => requestAnimationFrame(() => window.setTimeout(() => setMenu(false), 160)));
+      if (menu) setMenu(false);
     },
     [CHEMIN, vue, setMenu, menu],
   );

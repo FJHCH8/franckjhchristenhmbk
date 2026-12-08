@@ -1273,7 +1273,9 @@ function Fiche({ a, nb, couleurs, part, fermer, voirPanier, ajouter, commander }
 /** L'adresse e-mail, masquée (des A) tant que les conditions ne sont pas acceptées ; ensuite chaque lettre défile
  *  dans l'alphabet (a, b, c… z, 0… 9) jusqu'à la bonne, l'une après l'autre. */
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
-const masque = (s: string) => s.replace(/[^@.]/g, "A");
+// la casse est gardée : une majuscule devient « A », tout le reste (minuscule, chiffre) « a »
+const cacheCar = (c: string) => (c !== c.toLowerCase() ? "A" : "a");
+const masque = (s: string) => s.replace(/[^@.]/g, cacheCar);
 function EmailDefile({ revele }: { revele: boolean }) {
   const [texte, setTexte] = useState(masque(EMAIL_BOUTIQUE));
   const [fini, setFini] = useState(false);
@@ -1297,14 +1299,15 @@ function EmailDefile({ revele }: { revele: boolean }) {
         .map((c, i) => {
           if (c === "@" || c === ".") return c;
           const k = Math.floor(e - i * 1.6);
-          const cible = ALPHABET.indexOf(c);
+          const maj = c !== c.toLowerCase();
+          const cible = ALPHABET.indexOf(c.toLowerCase());
           if (k < 0) {
             reste = true;
-            return "A";
+            return cacheCar(c);
           }
           if (k >= cible) return c;
           reste = true;
-          return ALPHABET[k]!;
+          return maj ? ALPHABET[k]!.toUpperCase() : ALPHABET[k]!;
         })
         .join("");
       setTexte(s);
