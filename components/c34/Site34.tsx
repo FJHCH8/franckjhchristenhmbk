@@ -56,7 +56,7 @@ const geistMono = Cormorant_Garamond({ subsets: ["latin", "latin-ext"], weight: 
 
 type Vue = VuePlus;
 type Media = { id: string; kind: "photo" | "video" | "audio" | "fichier"; nom: string };
-type Etoile = { id: string; titre: string; texte: string; auteur: string; date: string; genre?: "citation" | "projet"; medias: Media[]; coeurs?: number };
+type Etoile = { id: string; titre: string; texte: string; auteur: string; date: string; genre?: "citation" | "projet"; medias: Media[]; coeurs?: number; titreAffiche?: string };
 
 const ETOILES: [number, number][] = RONDS.map(([x, y]) => [(x - 27.2) / 140.9, (y - 17.6) / 158.9]);
 /** Où se trouve chaque étoile le long du tracé (0 = début, 1 = fin) : le trait les allume quand il passe. */
@@ -2137,7 +2137,7 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
   );
 }
 
-type Element = { id: string; titre: string; texte: string; date?: string; auteur?: string; medias?: Media[]; coeurs?: number; compte?: { cible: number; avant: string }; hanck?: boolean; dossiers?: string[]; image?: string };
+type Element = { id: string; titre: string; texte: string; titreAffiche?: string; date?: string; auteur?: string; medias?: Media[]; coeurs?: number; compte?: { cible: number; avant: string }; hanck?: boolean; dossiers?: string[]; image?: string };
 
 /** Une citation en plusieurs paragraphes garde ses sauts de ligne (une ligne vide entre deux paragraphes). */
 function Paragraphes({ texte }: { texte: string }) {
@@ -2166,7 +2166,7 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
   const [ouvert, setOuvert] = useState<number | null>(null);
   const elements: Element[] =
     rubrique === "citations"
-      ? citations.map((c) => ({ id: c.id, titre: c.texte, texte: c.texte, date: c.date, auteur: c.auteur, medias: c.medias, coeurs: c.coeurs }))
+      ? citations.map((c) => ({ id: c.id, titre: c.titreAffiche || c.texte, texte: c.texte, titreAffiche: c.titreAffiche, date: c.date, auteur: c.auteur, medias: c.medias, coeurs: c.coeurs }))
       : rubrique === "projets"
         ? projets.map((p) => ({ id: p.id, titre: p.titre || p.texte, texte: p.texte, date: p.date, medias: p.medias, coeurs: p.coeurs }))
         : [
@@ -2226,6 +2226,7 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
       {e ? (
         <div className="c-detail" data-pas="3" key={`${e.id}-${ouvert === null ? "a" : "o"}`}>
                     <small className="c-lab">{`${deux(actif + 1)} — ${tr(titre)}`}</small>
+          {rubrique === "citations" && e.titreAffiche ? <h3>{e.titreAffiche}</h3> : null}
           {rubrique === "citations" ? (
             <blockquote className="c-cit">« <Paragraphes texte={e.texte} /> »</blockquote>
           ) : (

@@ -18,6 +18,8 @@ export type Etoile = {
   seuil: number;
   genre?: GenreEtoile;
   medias: Media[];
+  /** Titre affiché dans le dossier Citations (liste et détail), seulement s'il est défini. */
+  titreAffiche?: string;
 };
 
 export type PublicEtoile = Etoile & { coeurs?: number };
