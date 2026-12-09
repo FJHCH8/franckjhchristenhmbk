@@ -8,7 +8,7 @@
  */
 import { createPortal } from "react-dom";
 import { Cascadia_Mono, Cormorant_Garamond, DM_Sans, Inter, VT323 } from "next/font/google";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, estEtrangere, useLocale, useTraduire } from "@/components/Locale";
 import { LIGNE, RONDS } from "@/components/Logo";
@@ -2139,6 +2139,27 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
 
 type Element = { id: string; titre: string; texte: string; date?: string; auteur?: string; medias?: Media[]; coeurs?: number; compte?: { cible: number; avant: string }; hanck?: boolean; dossiers?: string[]; image?: string };
 
+/** Une citation en plusieurs paragraphes garde ses sauts de ligne (une ligne vide entre deux paragraphes). */
+function Paragraphes({ texte }: { texte: string }) {
+  const paragraphes = texte.split(/\n\s*\n/);
+  if (paragraphes.length < 2) return <>{texte}</>;
+  return (
+    <>
+      {paragraphes.map((paragraphe, k) => (
+        <Fragment key={k}>
+          {k ? (
+            <>
+              <br />
+              <br />
+            </>
+          ) : null}
+          {paragraphe}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubrique: RubriquePlus; citations: Etoile[]; projets: Etoile[] }) {
   const tr = useTraduire();
   const [sel, setSel] = useState(0);
@@ -2206,7 +2227,7 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
         <div className="c-detail" data-pas="3" key={`${e.id}-${ouvert === null ? "a" : "o"}`}>
                     <small className="c-lab">{`${deux(actif + 1)} — ${tr(titre)}`}</small>
           {rubrique === "citations" ? (
-            <blockquote className="c-cit">« {e.texte} »</blockquote>
+            <blockquote className="c-cit">« <Paragraphes texte={e.texte} /> »</blockquote>
           ) : (
             <h3>
               {tr(e.titre)}

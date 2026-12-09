@@ -3,7 +3,7 @@ import path from "node:path";
 import { get, put } from "@vercel/blob";
 import type { Bucket } from "@/lib/edit/securite";
 import { freshBucket } from "@/lib/edit/securite";
-import { semence, SIGNATURE } from "@/lib/etoiles/semence";
+import { semence, SIGNATURE, CITATIONS_AJOUTEES } from "@/lib/etoiles/semence";
 import type { Etoile, MediaKind, PublicEtoile } from "@/lib/etoiles/types";
 
 export type SessionRow = { exp: number; iat: number; jeton: string };
@@ -52,7 +52,11 @@ function normalize(value: Etat): Etat {
       })
     : semence();
   const projet = semence().find((etoile) => etoile.id === "creation-langue-davissiv");
-  const etoiles = projet && !mapped.some((etoile) => etoile.id === projet.id) ? [...mapped, projet] : mapped;
+  const avecProjet = projet && !mapped.some((etoile) => etoile.id === projet.id) ? [...mapped, projet] : mapped;
+  // Les citations ajoutées se placent devant la première citation existante (la plus récente en tête).
+  const ajoutees = CITATIONS_AJOUTEES.filter((c) => !avecProjet.some((etoile) => etoile.id === c.id));
+  const premiere = avecProjet.findIndex((etoile) => etoile.genre === "citation");
+  const etoiles = ajoutees.length ? [...avecProjet.slice(0, Math.max(premiere, 0)), ...ajoutees, ...avecProjet.slice(Math.max(premiere, 0))] : avecProjet;
   const coeurs = { ...(value.coeurs ?? {}) };
   delete coeurs.endurreisen;
   return {
