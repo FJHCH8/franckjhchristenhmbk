@@ -1,11 +1,8 @@
 /* =====================================================================
-   Les génériques des années 80 sur tout le site (voir ident80.ts et Passage80.tsx) :
+   Les génériques des années 80 sur tout le site (voir ident80.ts) :
    ce qui arrive est chauffé à blanc puis refroidit ; les blocs entrent en tranches alternées ;
-   entre deux pages, des bandes noires s'écartent en brûlant.
+   rien ne se joue entre deux pages : la nouvelle est là d'un coup.
    ===================================================================== */
-
-/* le passage entre les pages : sous la barre du haut (50) et le menu (49) */
-.c-passage80 { position: fixed; inset: 0; z-index: 48; width: 100%; height: 100%; pointer-events: none; display: none; }
 
 /* l'image du haut : plus de zoom ; elle attend cachée, puis entre en tranches (ident80.ts) */
 html.c34-actif .c34 .x-hero-fond[data-pas]:not(.pas-on) { opacity: 0 !important; transform: none !important; filter: none !important; }
@@ -43,7 +40,6 @@ html.c34-actif .c34 .x-bouton.pas-on { animation: p-cadre .42s var(--doux) both,
 html.c34-actif .c34 .c-titre-sec.vu { animation: t80-braise .9s ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .c-passage80 { display: none !important; }
   html.c34-actif .c34 .x-hero-fond[data-pas] { opacity: 1 !important; }
   html.c34-actif .c34 :is(.tape > span, .x-sur span, .x-sur b, .x-bouton, .c-titre-sec) { text-shadow: none !important; filter: none !important; box-shadow: none !important; }
 }

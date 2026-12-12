@@ -22,7 +22,6 @@ import { EVENEMENTS } from "@/lib/paris";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { accelere, useSequence } from "@/components/c34/sequence";
 import { entree80 } from "@/components/c34/ident80";
-import { Passage80 } from "@/components/c34/Passage80";
 import "./ident80.css";
 import { Defile } from "@/components/c34/Defile";
 import { Parallaxe } from "@/components/c34/Parallaxe";
@@ -648,7 +647,6 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         </div>
       ) : null}
 
-      <Passage80 cle={vue} />
       <main className="c-main">
         {vue === "accueil" ? <Accueil aller={aller} chercher={() => setCherche(true)} /> : null}
         {vue === "bienvenue" ? <Bienvenue /> : null}

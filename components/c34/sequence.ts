@@ -66,7 +66,7 @@ export function useSequence(racine: RefObject<HTMLElement | null>, cle: unknown)
       // l'intro du site joue d'abord : la page attend qu'elle soit finie
       while (document.documentElement.classList.contains("intro-joue") && !fini) await attendre(80);
       // la page précédente sort d'abord (transition de page)
-      await attendre(300);
+      await attendre(240);
       for (const g of pas) {
         if (fini) return;
         g.forEach((e) => e.classList.add("pas-on"));
