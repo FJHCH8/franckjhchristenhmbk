@@ -50,6 +50,7 @@ import "./parametres-tactique.css";
 import { Protection } from "@/components/Protection";
 import { FiltreVhs } from "@/components/FiltreVhs";
 import { SansRebond } from "@/components/SansRebond";
+import { LimiteDefile } from "@/components/LimiteDefile";
 import { Bannissement } from "@/components/Bannissement";
 
 /*
@@ -206,6 +207,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <Protection />
         <FiltreVhs />
         <SansRebond />
+        <LimiteDefile />
         <Bannissement />
         <Script id="theme-init" strategy="beforeInteractive">
           {themeInitScript}

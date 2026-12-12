@@ -173,7 +173,8 @@ export function Experience() {
     const lenis = new Lenis({
       autoRaf: false,
       lerp: 0.085,
-      smoothWheel: true,
+      // la molette passe par la limite de vitesse du site (components/LimiteDefile.tsx), déjà lissée
+      smoothWheel: false,
       wheelMultiplier: 1,
       prevent: (node: HTMLElement) =>
         scrollable(node, 1) || scrollable(node, -1) || document.documentElement.classList.contains("nav-vt"),

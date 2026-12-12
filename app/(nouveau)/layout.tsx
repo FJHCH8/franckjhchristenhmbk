@@ -17,6 +17,7 @@ import "./nouveau.css";
 import { Protection } from "@/components/Protection";
 import { FiltreVhs } from "@/components/FiltreVhs";
 import { SansRebond } from "@/components/SansRebond";
+import { LimiteDefile } from "@/components/LimiteDefile";
 import { Bannissement } from "@/components/Bannissement";
 import { EnregistreSW } from "@/components/EnregistreSW";
 
@@ -65,6 +66,7 @@ export default function DispositionOdyssee({ children }: { children: ReactNode }
         <Protection />
         <FiltreVhs />
         <SansRebond />
+        <LimiteDefile />
         <Bannissement />
         <EnregistreSW />
         <Script id="intro-init" strategy="beforeInteractive">
