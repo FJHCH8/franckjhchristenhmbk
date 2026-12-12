@@ -230,17 +230,24 @@ export function Planete({ ville, noel, pause, epure = false }: { ville: DessinVi
       id = requestAnimationFrame(boucle);
       // ~30 images par seconde suffisent (la ville avance de moins d'un pixel par image) ;
       // rien n'est dessiné quand une fiche ou un panneau couvre le disque, ou que l'onglet est caché
-      if (pauseRef.current || document.hidden || n - dernier < 33) return;
+      if (pauseRef.current || document.hidden || !vu || n - dernier < 33) return;
       dernier = n;
       dessiner(n);
     };
     const ro = new ResizeObserver(taille);
     ro.observe(disque);
+    // hors de l'écran (la vitrine défile), la planète ne se dessine plus
+    let vu = true;
+    const io = new IntersectionObserver(([e]) => {
+      vu = !!e?.isIntersecting;
+    });
+    io.observe(disque);
     taille();
     if (!calme) id = requestAnimationFrame(boucle);
     return () => {
       cancelAnimationFrame(id);
       ro.disconnect();
+      io.disconnect();
     };
   }, [ville, noel, epure]);
 

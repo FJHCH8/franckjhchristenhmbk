@@ -611,15 +611,9 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 /* le tampon du ticket s'imprime d'un coup d'encre (il ne tombe plus en grossissant) */
 @keyframes pu-tampon { from { opacity: 0; filter: blur(2px); } }
 
-/* L'accueil du shop tient sur un seul écran, sans défiler : l'en-tête, puis le disque prend toute la hauteur qui reste
-   (100dvh suit la barre de Safari qui grandit ou rétrécit). Le pied de page est retiré ici. Les fiches, le panier et
-   les avis restent des panneaux par-dessus, qui défilent eux-mêmes. */
-html:has(.c34.vue-boutique) { overflow: hidden; height: 100%; overscroll-behavior: none; }
-html:has(.c34.vue-boutique) body { overflow: hidden; height: 100%; }
+/* L'accueil du shop est la vitrine (vitrine.css) : une longue page qui défile, avec son propre pied.
+   Le pied de page du site est retiré ici. Les fiches, le panier et les avis restent des panneaux par-dessus. */
 html.c34-actif .c34.vue-boutique .c-main > .c-pied { display: none !important; }
-.c34.vue-boutique .pulpys { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding-bottom: 0; overflow: hidden; }
-.c34.vue-boutique .pu-haut { flex: none; }
-.c34.vue-boutique .pu-disque { flex-grow: 1; flex-basis: 0; height: auto; min-height: 0; align-self: stretch; width: calc(100% + 2 * var(--gout, 16px)); flex-shrink: 0; }
 
 /* le dos du disque : un seul canvas (Planete.tsx) remplace les calques géants qui tournaient */
 .c34 .pu-planete { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; }

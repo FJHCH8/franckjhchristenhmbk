@@ -18,14 +18,15 @@ import { ParametresDisque } from "./ParametresDisque";
 import { Planete } from "./Planete";
 import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
+import { Vitrine, type Forme } from "./Vitrine";
 import { useTraduire } from "@/components/Locale";
 import { ajouterSuivi, demanderSuivis, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, FORMAT_MDP, lireSuivis, normaliserCode, normaliserMdp, type SuiviPublic } from "@/lib/commandes";
 import "./boutique.css";
 
 export const EMAIL_BOUTIQUE = "franckjhchristen@gmail.com";
 
-type Anim = "saute" | "pulse" | "ecrit" | "flotte" | "coupe" | "tape";
-type Article = {
+export type Anim = "saute" | "pulse" | "ecrit" | "flotte" | "coupe" | "tape";
+export type Article = {
   id: string;
   nom: string;
   prix: string;
@@ -579,6 +580,31 @@ export function Pulpy({ className }: { className?: string }) {
   );
 }
 
+/* ---------------- les icônes en voxels (le héros de la vitrine) ---------------- */
+
+/** Une grille de pixels → des voxels : chaque pixel plein devient un cube, à la couleur de son dessin. */
+function voxels(id: string, lignes: string[], couleur: (ch: string) => string | undefined, c: string): Forme {
+  const vox: Forme["vox"] = [];
+  lignes.forEach((l, y) => [...l].forEach((ch, x) => {
+    const col = ch === "." || ch === " " ? undefined : couleur(ch);
+    if (col) vox.push({ x, y, c: col, o: ch === "o" });
+  }));
+  return { id, w: Math.max(...lignes.map((l) => l.length)), h: lignes.length, c, vox };
+}
+/** Pulpy (la tête et une image des tentacules), son contour un peu éclairci pour qu'on le voie sur le noir */
+const FORME_PULPY = voxels("pulpy", [...PULPY, ...TENTACULES[0]!], (ch) => (ch === "#" ? "#4a1712" : COULEURS[ch]), "#e2463b");
+function formeDe(a: Article): Forme {
+  const couleur = (ch: string) => (ch === "#" ? a.c : ch === "o" || ch === "l" ? a.c2 : PALETTE_ORDI[ch]);
+  if (a.ic === "site") {
+    const lion = ORDI_IMAGES[0]!;
+    return voxels(a.id, ORDI_CADRE.map((l, y) => [...l].map((ch, x) => (lion[y]![x] !== "." ? lion[y]![x] : ch)).join("")), couleur, a.c);
+  }
+  return voxels(a.id, GRANDS[a.ic] ?? PX[a.ic], couleur, a.c);
+}
+/** les chapitres du héros : Pulpy, puis la lettre, l'audio, la vidéo et le site */
+const CHAPITRES = [null, ...["lettre", "audio", "video", "site"].map((id) => ARTICLES.find((a) => a.id === id)!)];
+const FORMES = CHAPITRES.map((a) => (a ? formeDe(a) : FORME_PULPY));
+
 const PANIER = ["....####....", "...#....#...", "..#......#..", "############", "#.##.##.##.#", "#.##.##.##.#", ".#.##.##.##.", ".#.##.##.##.", "..########.."];
 /** Les trous de la corbeille (rangées 4 à 7), du fond vers le haut : chaque article ajouté remplit une rangée de sa couleur. */
 const TROUS = [7, 6, 5, 4].map((y) => {
@@ -704,7 +730,7 @@ function FeuArtifice({ couleurs }: { couleurs: string[] }) {
 
 /* ---------------- le panier ---------------- */
 
-type Ligne = { id: string; min?: number; f?: string; n?: number };
+export type Ligne = { id: string; min?: number; f?: string; n?: number };
 const CLE = "pulpys-panier";
 
 function lirePanier(): Ligne[] {
@@ -751,8 +777,14 @@ export function Boutique() {
     }, 340);
   };
   const [panier, setPanierBrut] = useState<Ligne[]>([]);
+  // le dernier article ouvert (la collection le rappelle : « Parce que vous avez regardé… »)
+  const [vu, setVu] = useState<string | null>(null);
   useEffect(() => {
     setPanierBrut(lirePanier());
+    try {
+      const v = localStorage.getItem("pulpys-vu");
+      if (v && ARTICLES.some((a) => a.id === v)) setVu(v);
+    } catch {}
     // un lien partagé (/pulpys#audio) ouvre directement la fiche
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (ARTICLES.some((a) => a.id === id)) setFiche(id);
@@ -779,6 +811,12 @@ export function Boutique() {
   }, []);
   const ouvrirFiche = (id: string | null) => {
     setFiche(id);
+    if (id) {
+      setVu(id);
+      try {
+        localStorage.setItem("pulpys-vu", id);
+      } catch {}
+    }
     window.history.replaceState(null, "", id ? `#${id}` : window.location.pathname);
   };
   useEffect(() => {
@@ -815,59 +853,55 @@ export function Boutique() {
   const [formule, setFormule] = useState<Record<string, string>>({});
 
   return (
-    <section className="c-page pulpys">
-      <div className="pu-haut">
-        <Pulpy />
-        <h1>
-          {[..."Pulpys"].map((l, i) => (
-            <i key={i} style={{ "--k": i } as CSSProperties}>
-              {l}
-            </i>
-          ))}{" "}
-          <span>
-            {[..."Shop"].map((l, i) => (
-              <i key={i} style={{ "--k": i + 7 } as CSSProperties}>
-                {l}
-              </i>
-            ))}
-          </span>
-        </h1>
-        <button type="button" className="pu-avis-bt" onClick={() => setAvisOuvert(true)}>
-          <svg viewBox="0 0 12 12" width={18} height={18} shapeRendering="crispEdges" aria-hidden="true">
-            <path d={chemin(PX.etoile)} fill="currentColor" />
-          </svg>
-          {t("Avis")}
-        </button>
-      </div>
-      {/* le disque des articles, seul : son dos est une petite planète noire, couverte d'une ville,
-          qui tourne lentement avec le ciel étoilé autour d'elle */}
-      <div
-        className="pu-disque"
-        onPointerMove={(e) => {
-          if (e.pointerType !== "mouse") return;
-          const r = e.currentTarget.getBoundingClientRect();
-          e.currentTarget.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-          e.currentTarget.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+    <section className="c-page pulpys pu-vitrine">
+      <Vitrine
+        articles={ARTICLES}
+        chapitres={CHAPITRES}
+        formes={FORMES}
+        icone={(a) => <Pixel a={a} />}
+        panier={panier}
+        prixLigne={prixLigne}
+        choixLigne={(l) => choixLigne(l, t)}
+        ouvrir={(id) => ouvrirFiche(id)}
+        ajouter={(l) => {
+          setPanier((p) => [...p, l]);
+          alerteEas(t("Ajouté au panier"), t(article(l.id).nom), "PLP-PAN");
         }}
-      >
-        <Planete ville={VILLE} noel={noel} epure pause={!!fiche || commande || avisOuvert || suiviOuvert} />
-        <ParametresDisque
-          rubriques={rubriques}
-          survol={survol}
-          setSurvol={setSurvol}
-          ouvrir={(id) => ouvrirFiche(id)}
-          choix={choixDisque}
-          choixActif={formule}
-          choisirOption={(id, o) => {
-            setFormule((f) => ({ ...f, [id]: o }));
-            ouvrirFiche(id);
-          }}
-          libelleOuvrir={t("voir")}
-          libelleTourner={t("glisse pour tourner")}
-          ouvert={false}
-        />
-      </div>
-
+        voirPanier={() => setCommande(true)}
+        voirSuivi={() => setSuiviOuvert(true)}
+        voirAvis={() => setAvisOuvert(true)}
+        pause={!!fiche || commande || avisOuvert || suiviOuvert}
+        vu={vu}
+        conditions={<Conditions />}
+        disque={
+            <div
+              className="pu-disque"
+              onPointerMove={(e) => {
+                if (e.pointerType !== "mouse") return;
+                const r = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+                e.currentTarget.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+              }}
+            >
+              <Planete ville={VILLE} noel={noel} epure pause={!!fiche || commande || avisOuvert || suiviOuvert} />
+              <ParametresDisque
+                rubriques={rubriques}
+                survol={survol}
+                setSurvol={setSurvol}
+                ouvrir={(id) => ouvrirFiche(id)}
+                choix={choixDisque}
+                choixActif={formule}
+                choisirOption={(id, o) => {
+                  setFormule((f) => ({ ...f, [id]: o }));
+                  ouvrirFiche(id);
+                }}
+                libelleOuvrir={t("voir")}
+                libelleTourner={t("glisse pour tourner")}
+                ouvert={false}
+              />
+            </div>
+        }
+      />
       <Dessus>
         <button type="button" className="pu-flottant pu-suivi-bt" aria-label={t("Suivi de commande")} onClick={() => setSuiviOuvert(true)}>
           <svg viewBox="0 0 12 12" width={24} height={24} shapeRendering="crispEdges" aria-hidden="true">
