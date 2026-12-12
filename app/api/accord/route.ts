@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { origineOk } from "@/lib/edit/http";
 import { COOKIE_ACCORD, DUREE_ACCORD, jetonAccord } from "@/lib/accord";
+import { estAndroid } from "@/lib/android";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ erreur: "Requête refusée." }, { status: 400 });
   }
   if (choix !== "accepte" && choix !== "retire") return NextResponse.json({ erreur: "Requête refusée." }, { status: 400 });
+  // le site est fermé aux Android : leur accord ne leur ouvre rien
+  if (choix === "accepte" && estAndroid(req.headers)) return NextResponse.json({ erreur: "Requête refusée." }, { status: 403 });
   const res = NextResponse.json({ ok: true });
   res.headers.set("cache-control", "no-store");
   const secure = new URL(req.url).protocol === "https:" || req.headers.get("x-forwarded-proto") === "https";

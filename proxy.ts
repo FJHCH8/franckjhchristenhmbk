@@ -3,20 +3,11 @@ import { enMaintenance } from "@/lib/maintenance";
 import { COOKIE_BAN, COOKIE_CAUSE, FORMAT_NUMERO, estCause, nouveauNumero } from "@/lib/bannis";
 import { COOKIE_ACCORD, accordValide } from "@/lib/accord";
 import { moteurVerifie } from "@/lib/moteurs";
+import { estAndroid } from "@/lib/android";
 import { COOKIE_SCEAU, PIEGE, SCANNER, connexionDe, estRobot, marquerBan, marquerOmbre, sceau, statut } from "@/lib/sanctions";
 
 /** Les pages fermées pendant la maintenance (elles renvoient vers l'accueil, où est Teodor). */
 const FERMEES = ["/projets", "/qui-suis-je", "/etoiles", "/bienvenue", "/edition", "/outils", "/pulpys"];
-
-/** Un téléphone ou une tablette Android ? (le navigateur le dit dans son « user-agent » et ses indices) */
-function android(request: NextRequest) {
-  const ua = request.headers.get("user-agent") ?? "";
-  const plateforme = request.headers.get("sec-ch-ua-platform") ?? "";
-  // les robots des moteurs de recherche se font passer pour un Android : on les laisse passer,
-  // sinon Google indexerait la page « Dommage. » à la place du site
-  if (/bot|crawler|spider|google|bing|yandex|duckduck|facebookexternalhit|embedly|preview/i.test(ua)) return false;
-  return /android/i.test(ua) || /android/i.test(plateforme);
-}
 
 /** Les adresses IP bannies : variable d'environnement BAN_IPS sur Vercel, séparées par des virgules. */
 function ipBannie(ip: string) {
@@ -65,7 +56,7 @@ export async function proxy(request: NextRequest) {
   const lu = request.cookies.get(COOKIE_BAN)?.value ?? "";
   const causeLue = request.cookies.get(COOKIE_CAUSE)?.value?.split(".")[0];
   // les causes qui durent tant qu'elles sont là : l'adresse IP, l'Android
-  const imposee = s.leve ? null : ipBannie(c.ip) ? "ip" : android(request) ? "android" : null;
+  const imposee = s.leve ? null : ipBannie(c.ip) ? "ip" : estAndroid(request.headers) ? "android" : null;
   // le dossier : d'abord celui du sceau (signé), puis le cookie, puis la marque du registre
   const dossier = s.ban?.n ?? (FORMAT_NUMERO.test(lu) ? lu : "");
   if (!imposee && !dossier) {
@@ -76,6 +67,13 @@ export async function proxy(request: NextRequest) {
     if (!accord && !(await moteurVerifie(c.ip, c.ua))) return sansCache(NextResponse.rewrite(new URL("/entree", request.url)));
     if (enMaintenance() && FERMEES.some((f) => chemin === f || chemin.startsWith(`${f}/`))) return NextResponse.redirect(new URL("/", request.url), 307);
     return NextResponse.next();
+  }
+
+  // un Android sans dossier (nouveau) n'est pas banni d'office : il voit d'abord l'écran d'entrée et ses lois,
+  // dont « Pas d'Android » ; quel que soit son choix, il est banni ensuite (components/teodor/Entree.tsx)
+  if (imposee === "android" && !dossier && chemin !== "/banni" && !chemin.startsWith("/banni/")) {
+    if (chemin === "/entree" || chemin.startsWith("/entree/")) return sansCache(NextResponse.next());
+    return sansCache(NextResponse.rewrite(new URL("/entree", request.url)));
   }
 
   const numero = dossier || nouveauNumero();

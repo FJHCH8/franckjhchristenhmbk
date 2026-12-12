@@ -2,24 +2,27 @@
 
 /**
  * L'écran d'entrée. Tant que le visiteur n'a pas accepté les lois et les cookies, le site ne s'ouvre pas :
- * proxy.ts sert cet écran à la place de n'importe quelle page (lib/accord.ts).
- *  1. La constellation se dessine, la barre de chargement se remplit.
- *  2. Peu à peu, le logo devient celui des marges du site : le monogramme se trace à côté de la constellation.
- *  3. Une ligne arrive du côté gauche…
- *  4. …et se déploie vers le bas en tableau : le panneau d'avertissement, les lois une par ligne, puis les deux choix.
- *     Les choix restent gris tant que le visiteur n'a pas lu toutes les lois, jusqu'en bas.
- *  — J'accepte : le site pose l'accord (cookie signé, 6 mois) ; le tableau se replie en ligne, la ligne repart sur
- *    le côté, et la page demandée s'ouvre (sans rejouer le chargement).
- *  — Je refuse : alerte rouge, puis ban définitif (cause « connerie humaine »).
+ * proxy.ts sert cet écran à la place de n'importe quelle page (lib/accord.ts). Chaque étape naît de la précédente :
+ *  1. Le chargement PS2 du site : la constellation se dessine au-dessus de l'anneau de ronds blancs.
+ *  2. Chargé : le logo devient peu à peu celui des marges (le monogramme se trace à côté) ; les ronds quittent
+ *     l'anneau et se posent en ligne, d'autres points s'allument entre eux (useAnneau.ts)…
+ *  3. …les points se lient et s'épaississent : c'est le trait du haut du tableau, qui se déploie vers le bas.
+ *  4. Les lois arrivent une par une : le carré prend la taille de chaque loi, le numéro se trace (Chiffres.tsx),
+ *     le titre se découpe, le texte s'écrit. Les deux choix restent gris tant que toutes ne sont pas lues.
+ *  5. Un choix se confirme : son bouton s'étend et recouvre l'autre (une croix pour revenir).
+ *  — J'accepte : accord posé (cookie signé, 6 mois) ; tout se rejoue à l'envers jusqu'à l'anneau, puis la page s'ouvre.
+ *  — Je refuse : alerte rouge, puis ban définitif. Un Android nouveau voit lui aussi l'écran, puis il est banni.
  * Tout bouge par crans ou en glissant, sans rebond ; les fermetures rejouent les ouvertures à l'envers.
  */
 import { Cascadia_Mono, VT323 } from "next/font/google";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { LIGNE, RONDS } from "@/components/Logo";
 import { MONOGRAMME } from "@/components/LogoFjhc";
 import { EcranDanger } from "@/components/PanneauDanger";
 import { LocaleProvider, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
 import { LOIS_SITE } from "@/lib/lois";
+import { Chiffres } from "./Chiffres";
+import { useAnneau } from "./useAnneau";
 import "./entree.css";
 
 const pixel = VT323({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--en-pixel" });
@@ -42,6 +45,7 @@ const LANGUES: [LocaleName, string][] = [
   ["el", "Ελληνικά"],
   ["ru", "Русский"],
 ];
+const NB = LOIS_SITE.length;
 
 /**
  * Le menu des langues : le reste s'efface, le bouton vient au milieu, ses traits s'étirent et la liste se déroule
@@ -54,23 +58,17 @@ const LG_EFFACE = 240;
 const LG_VA = 480;
 const LG_ROULE = 420;
 
-/** charge → logo → ligne → tableau ; puis replie (accord) ou refus */
-type Phase = "charge" | "logo" | "ligne" | "tableau" | "replie" | "refus";
+/** charge → points (l'anneau devient le trait) → tableau ; puis replie → delie (accord) ou refus */
+type Phase = "charge" | "points" | "tableau" | "replie" | "delie" | "refus";
+/** le chargement dure au moins ce temps (le logo a le temps de se dessiner) */
 const CHARGE_MS = 2300;
-/** le temps que la constellation devienne le logo des marges */
-const LOGO_MS = 1500;
-/** le temps que toutes les lignes du tableau s'écrivent */
-const ECRIT_MS = 620 + LOIS_SITE.length * 110 + 350;
-
-/** Le journal de démarrage, ligne par ligne pendant le chargement (noms de fichiers : pas de traduction). */
-const JOURNAL: [number, string][] = [
-  [0, "fjhc.sys"],
-  [20, "constellation.svg"],
-  [40, "monogramme.svg"],
-  [60, "lois.txt"],
-  [80, "cookies.dat"],
-  [100, "accord.exe"],
-];
+/** une loi : l'ancienne s'efface, le carré prend la taille de la nouvelle, puis elle s'écrit */
+type EtatLoi = "cache" | "efface" | "taille" | "ecrit";
+const LOI_EFFACE = 150;
+const LOI_TAILLE = 400;
+/** la confirmation d'un choix : le bouton s'étend sur l'autre */
+type Confirmation = { choix: "accepte" | "refuse"; etat: "ouvre" | "ouvert" | "ferme" };
+const CONF_MS = 420;
 
 /** Le logo des marges du site : le monogramme à gauche, la constellation à droite (même dessin que Site34). */
 function LogoMarges() {
@@ -91,25 +89,95 @@ function LogoMarges() {
   );
 }
 
-function Ecran() {
+/** De petits bips carrés, façon console : chaque geste répond. Créés au premier geste (jamais avant). */
+function useBip() {
+  const ctx = useRef<AudioContext | null>(null);
+  return useCallback((notes: number[], duree = 0.05, volume = 0.03) => {
+    try {
+      const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!C) return;
+      const a = (ctx.current ??= new C());
+      if (a.state === "suspended") void a.resume();
+      notes.forEach((f, i) => {
+        const o = a.createOscillator();
+        const g = a.createGain();
+        const t0 = a.currentTime + i * (duree + 0.015);
+        o.type = "square";
+        o.frequency.value = f;
+        g.gain.setValueAtTime(volume, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + duree);
+        o.connect(g).connect(a.destination);
+        o.start(t0);
+        o.stop(t0 + duree + 0.02);
+      });
+    } catch {}
+  }, []);
+}
+
+/** Le contenu d'une loi : numéro dans son carré rouge, titre dans sa bande rouge, texte (écrit jusqu'à `tape`). */
+function ContenuLoi({ i, tape, mesure = false, android = false }: { i: number; tape: number; mesure?: boolean; android?: boolean }) {
+  const t = useTraduire();
+  const [titre, texte] = LOIS_SITE[i]!;
+  const tr = t(texte);
+  const nb = Math.round(tr.length * tape);
+  return (
+    <div className={`en-loi-in${mesure ? " mesure" : ""}`} aria-hidden={mesure || undefined}>
+      <div className="en-loi-tete">
+        <span className="en-num">
+          <Chiffres valeur={i + 1} trace={!mesure} />
+        </span>
+        <b className={`en-loi-titre${android && i === 0 ? " vous" : ""}`}>{t(titre)}</b>
+      </div>
+      <p className="en-loi-texte">
+        {mesure ? (
+          tr
+        ) : (
+          <>
+            <span className="en-cache">{tr}</span>
+            <span aria-hidden="true">
+              {tr.slice(0, nb)}
+              {tape < 1 ? <i className="en-curs" /> : null}
+              <span className="en-reste">{tr.slice(nb)}</span>
+            </span>
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
+function Ecran({ android }: { android: boolean }) {
   const t = useTraduire();
   const { locale, setLocale } = useLocale();
+  const bip = useBip();
   const [phase, setPhase] = useState<Phase>("charge");
-  const [pc, setPc] = useState(0);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState("");
-  // la lecture : les choix s'ouvrent une fois toutes les lois écrites et lues jusqu'en bas
-  const [lecture, setLecture] = useState(0);
+  const racine = useRef<HTMLElement>(null);
+  // la toile de l'anneau, sa place, et le cadre dont le trait du haut est l'arrivée des points
+  const { toile, place: placeAnneau, ligne: cadre, lancer } = useAnneau();
+
+  // les lois, une par une
+  const [n, setN] = useState(0);
+  const [vu, setVu] = useState(0);
+  const [affiche, setAffiche] = useState(0);
+  const [mesure, setMesure] = useState(0);
+  const [etatLoi, setEtatLoi] = useState<EtatLoi>("cache");
+  const [tape, setTape] = useState(0);
+  const [taille, setTaille] = useState<{ w: number; h: number } | null>(null);
   const [lu, setLu] = useState(false);
-  const ecrit = useRef(false);
-  const defile = useRef<HTMLDivElement>(null);
-  const accepter = useRef<HTMLButtonElement>(null);
+  const mesureur = useRef<HTMLDivElement>(null);
+  const minuteurs = useRef<number[]>([]);
+  const plusTard = (ms: number, f: () => void) => minuteurs.current.push(window.setTimeout(f, ms));
+  useEffect(() => () => minuteurs.current.forEach((id) => window.clearTimeout(id)), []);
+
+  // la confirmation d'un choix
+  const [conf, setConf] = useState<Confirmation | null>(null);
+
+  // le menu des langues
   const [lg, setLg] = useState<MenuLangue | null>(null);
   const lgBt = useRef<HTMLButtonElement>(null);
   const lgListe = useRef<HTMLUListElement>(null);
-  const lgMinuteurs = useRef<number[]>([]);
-  const plusTard = (ms: number, f: () => void) => lgMinuteurs.current.push(window.setTimeout(f, ms));
-  useEffect(() => () => lgMinuteurs.current.forEach((id) => window.clearTimeout(id)), []);
   const lgEtat = (etat: EtatLangue, bouton = false) =>
     setLg((v) => {
       if (!v) return v;
@@ -118,9 +186,230 @@ function Ecran() {
     });
   const langueActive = locale === "tavissiv" ? "fr" : locale;
 
+  // l'ouverture du site (anneau PS2) n'a pas lieu ici : cet écran joue la sienne
+  useEffect(() => {
+    document.documentElement.classList.remove("intro-joue");
+    document.documentElement.classList.add("intro-vue");
+    document.querySelector(".intro")?.remove();
+  }, []);
+
+  // 1. le chargement : l'anneau tourne au moins CHARGE_MS, et jusqu'à la fin du chargement de la page (8 s au plus)
+  useEffect(() => {
+    let pret = document.readyState === "complete";
+    const charge = () => (pret = true);
+    if (!pret) window.addEventListener("load", charge, { once: true });
+    const t0 = performance.now();
+    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const id = window.setInterval(() => {
+      const ecoule = performance.now() - t0;
+      if ((ecoule < CHARGE_MS && !calme) || (!pret && ecoule < 8000)) return;
+      window.clearInterval(id);
+      // 2. les ronds deviennent des points, 3. les points deviennent le trait : le tableau s'ouvre
+      setPhase("points");
+      lancer("points", () => setPhase("tableau"));
+    }, 100);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener("load", charge);
+    };
+  }, [lancer]);
+
+  // le carré de la loi suit la taille de la loi mesurée (même mise en page, hors de vue)
+  useLayoutEffect(() => {
+    const m = mesureur.current;
+    if (!m) return;
+    // arrondi au-dessus, plus un pixel : une fraction en moins suffit à renvoyer le dernier mot à la ligne
+    const lire = () => {
+      const r = m.getBoundingClientRect();
+      setTaille({ w: Math.ceil(r.width) + 1, h: Math.ceil(r.height) });
+    };
+    lire();
+    const ro = new ResizeObserver(lire);
+    ro.observe(m);
+    return () => ro.disconnect();
+  }, [mesure, locale]);
+
+  // 4. le tableau ouvert : la première loi naît du trait, sous l'en-tête
+  const premiere = useRef(false);
+  useEffect(() => {
+    if (phase !== "tableau" || premiere.current) return;
+    premiere.current = true;
+    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const a = window.setTimeout(() => setEtatLoi("taille"), calme ? 0 : 900);
+    const b = window.setTimeout(() => setEtatLoi("ecrit"), calme ? 0 : 900 + LOI_TAILLE);
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+    };
+  }, [phase]);
+
+  // le texte s'écrit (vite : moins d'une seconde, quelle que soit sa longueur)
+  useEffect(() => {
+    if (etatLoi !== "ecrit") return;
+    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duree = calme ? 0 : Math.min(900, 250 + t(LOIS_SITE[affiche]![1]).length * 4);
+    const t0 = performance.now();
+    let raf = 0;
+    const pas = (now: number) => {
+      const k = duree ? Math.min(1, (now - t0) / duree) : 1;
+      setTape(k);
+      if (k < 1) raf = requestAnimationFrame(pas);
+    };
+    raf = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(raf);
+    // la langue change le texte, pas la loi : on ne réécrit pas
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etatLoi, affiche]);
+
+  // la dernière loi écrite : tout est lu, les choix s'allument
+  useEffect(() => {
+    if (lu || etatLoi !== "ecrit" || tape < 1 || affiche !== NB - 1) return;
+    const id = window.setTimeout(() => {
+      setLu(true);
+      bip([523, 659, 784, 1047], 0.06);
+    }, 200);
+    return () => window.clearTimeout(id);
+  }, [lu, etatLoi, tape, affiche, bip]);
+
+  const aller = useCallback(
+    (k: number) => {
+      if (k < 0 || k >= NB || k === n || etatLoi !== "ecrit" || conf || lg) return;
+      bip([k > n ? 660 : 440], 0.04);
+      setN(k);
+      setVu((v) => Math.max(v, k));
+      const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (calme) {
+        setMesure(k);
+        setAffiche(k);
+        setTape(1);
+        return;
+      }
+      setEtatLoi("efface");
+      plusTard(LOI_EFFACE, () => {
+        setMesure(k);
+        setEtatLoi("taille");
+      });
+      plusTard(LOI_EFFACE + LOI_TAILLE, () => {
+        setAffiche(k);
+        setTape(0);
+        setEtatLoi("ecrit");
+      });
+    },
+    [n, etatLoi, conf, lg, bip],
+  );
+
+  // le doigt : glisser vers la gauche, loi suivante ; vers la droite, loi précédente
+  const glisse = useRef<{ x: number; y: number } | null>(null);
+  const toucheLoi = (e: PointerEvent) => (glisse.current = { x: e.clientX, y: e.clientY });
+  const lacheLoi = (e: PointerEvent) => {
+    const g = glisse.current;
+    glisse.current = null;
+    if (!g) return;
+    const dx = e.clientX - g.x;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - g.y)) aller(dx < 0 ? n + 1 : n - 1);
+  };
+
+  // la lumière suit le pointeur sur la grille du fond
+  const lumiere = useRef(0);
+  const bouge = (e: PointerEvent) => {
+    const x = e.clientX;
+    const y = e.clientY;
+    cancelAnimationFrame(lumiere.current);
+    lumiere.current = requestAnimationFrame(() => {
+      racine.current?.style.setProperty("--mx", `${x}px`);
+      racine.current?.style.setProperty("--my", `${y}px`);
+    });
+  };
+
+  // 5. la confirmation : le bouton s'étend sur l'autre ; la croix le ramène
+  const ouvrirConf = (choix: Confirmation["choix"]) => {
+    if (!lu || envoi || conf || phase !== "tableau") return;
+    bip(choix === "accepte" ? [587, 880] : [330, 220], 0.05);
+    setConf({ choix, etat: "ouvre" });
+    requestAnimationFrame(() => requestAnimationFrame(() => setConf((c) => c && { ...c, etat: "ouvert" })));
+  };
+  const fermerConf = () => {
+    if (conf?.etat !== "ouvert" || envoi) return;
+    bip([440, 330], 0.04);
+    setConf((c) => c && { ...c, etat: "ferme" });
+    plusTard(CONF_MS, () => setConf(null));
+  };
+
+  // le clavier : ← → pour les lois, Échap pour revenir d'une confirmation
+  useEffect(() => {
+    if (phase !== "tableau") return;
+    const touche = (e: globalThis.KeyboardEvent) => {
+      if (lg) return;
+      if (e.key === "ArrowRight") aller(n + 1);
+      else if (e.key === "ArrowLeft") aller(n - 1);
+      else if (e.key === "Escape" && conf?.etat === "ouvert") fermerConf();
+    };
+    window.addEventListener("keydown", touche);
+    return () => window.removeEventListener("keydown", touche);
+  });
+
+  const bannir = (cause: "regles" | "android") => {
+    setEnvoi(true);
+    setPhase("refus");
+    bip([220, 165, 110], 0.12, 0.04);
+    const partir = () => location.replace("/banni");
+    fetch("/api/bannis/signaler", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ cause }) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { numero?: string } | null) => {
+        if (d?.numero) {
+          try {
+            localStorage.setItem("fjhc-ban", JSON.stringify({ n: d.numero, c: cause, f: 0 }));
+          } catch {}
+        }
+        window.setTimeout(partir, 1300);
+      })
+      .catch(partir);
+  };
+
+  const oui = async () => {
+    if (envoi || !lu) return;
+    // le site est fermé aux Android : leur accord ne leur ouvre que le ban
+    if (android) return bannir("android");
+    setEnvoi(true);
+    setErreur("");
+    try {
+      const r = await fetch("/api/accord", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ choix: "accepte" }) });
+      if (!r.ok) throw new Error();
+      if (!navigator.cookieEnabled) {
+        setErreur(t("Les cookies sont bloqués par votre navigateur : le site ne peut pas s’ouvrir."));
+        setEnvoi(false);
+        return;
+      }
+    } catch {
+      setErreur(t("Requête refusée."));
+      setEnvoi(false);
+      return;
+    }
+    bip([784, 1047, 1568], 0.07);
+    try {
+      sessionStorage.setItem("fjhc-sans-intro", "1");
+    } catch {}
+    // tout se rejoue à l'envers : le tableau se replie en trait, le trait se défait en points, les points
+    // redeviennent l'anneau… et la page demandée s'ouvre
+    setPhase("replie");
+    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calme) return location.reload();
+    plusTard(950, () => {
+      setPhase("delie");
+      lancer("delie", () => plusTard(380, () => location.reload()));
+    });
+  };
+
+  const non = () => {
+    if (envoi || !lu) return;
+    bannir("regles");
+  };
+
+  // le menu des langues
   const ouvrirLangue = () => {
     const r = lgBt.current?.getBoundingClientRect();
-    if (lg || phase !== "tableau" || !r) return;
+    if (lg || conf || phase !== "tableau" || !r) return;
+    bip([523], 0.04);
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setLg({ etat: calme ? "ouvert" : "part", x: r.left, y: r.top, w: r.width, h: r.height });
     if (calme) return;
@@ -129,6 +418,7 @@ function Ecran() {
   };
   const fermerLangue = (id?: LocaleName) => {
     if (lg?.etat !== "ouvert") return;
+    bip(id ? [659, 880] : [440], 0.04);
     if (id && id !== langueActive) setLocale(id);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setLg(null);
@@ -144,7 +434,6 @@ function Ecran() {
       lgBt.current?.focus({ preventScroll: true });
     });
   };
-  // le ruban déroulé : le clavier va sur la langue choisie
   useEffect(() => {
     if (lg?.etat !== "ouvert") return;
     const id = window.setTimeout(() => lgListe.current?.querySelector<HTMLButtonElement>("[aria-selected='true']")?.focus({ preventScroll: true }), 120);
@@ -163,209 +452,135 @@ function Ecran() {
     bts[(k + (e.key === "ArrowDown" ? 1 : bts.length - 1)) % bts.length]?.focus();
   };
 
-  const mesurer = useCallback(() => {
-    const d = defile.current;
-    if (!d || !ecrit.current) return;
-    const reste = d.scrollHeight - d.clientHeight;
-    const k = reste <= 4 ? 1 : Math.min(1, d.scrollTop / (reste - 4));
-    setLecture((v) => Math.max(v, Math.round(k * 100)));
-    if (k >= 1) setLu(true);
-  }, []);
-
-  // l'ouverture du site (anneau PS2) n'a pas lieu ici : cet écran a la sienne
-  useEffect(() => {
-    document.documentElement.classList.remove("intro-joue");
-    document.documentElement.classList.add("intro-vue");
-    document.querySelector(".intro")?.remove();
-  }, []);
-
-  // 1. le chargement : le logo se dessine, la barre se remplit (et attend la fin du chargement de la page)
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const id = window.setTimeout(() => {
-        setPc(100);
-        setPhase("tableau");
-      }, 0);
-      return () => window.clearTimeout(id);
-    }
-    let pret = document.readyState === "complete";
-    const charge = () => (pret = true);
-    if (!pret) window.addEventListener("load", charge, { once: true });
-    const t0 = performance.now();
-    let raf = 0;
-    let suite = 0;
-    const pas = (now: number) => {
-      const k = Math.min(1, (now - t0) / CHARGE_MS);
-      // par crans de 5 %, et jamais 100 % avant que la page soit chargée (8 s au plus)
-      const v = Math.floor(k * 20) * 5;
-      setPc(k >= 1 && !pret && now - t0 < 8000 ? 95 : v);
-      if (k < 1 || (!pret && now - t0 < 8000)) {
-        raf = requestAnimationFrame(pas);
-        return;
-      }
-      setPc(100);
-      suite = window.setTimeout(() => setPhase("logo"), 260);
-    };
-    raf = requestAnimationFrame(pas);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(suite);
-      window.removeEventListener("load", charge);
-    };
-  }, []);
-
-  // 2. le logo devient celui des marges, 3. la ligne arrive, 4. puis s'ouvre en tableau
-  useEffect(() => {
-    if (phase !== "logo" && phase !== "ligne") return;
-    const id = window.setTimeout(() => setPhase(phase === "logo" ? "ligne" : "tableau"), phase === "logo" ? LOGO_MS : 620);
-    return () => window.clearTimeout(id);
-  }, [phase]);
-
-  // le tableau ouvert : une fois les lignes écrites, le clavier va sur la liste (flèches pour la lire)
-  useEffect(() => {
-    if (phase !== "tableau" || ecrit.current) return;
-    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setTimeout(() => {
-      ecrit.current = true;
-      defile.current?.focus({ preventScroll: true });
-      mesurer();
-    }, calme ? 0 : ECRIT_MS);
-    return () => window.clearTimeout(id);
-  }, [phase, mesurer]);
-
-  // une autre langue ou une autre taille d'écran change la longueur du texte : on remesure
-  useEffect(() => {
-    const id = requestAnimationFrame(mesurer);
-    window.addEventListener("resize", mesurer);
-    return () => {
-      cancelAnimationFrame(id);
-      window.removeEventListener("resize", mesurer);
-    };
-  }, [locale, mesurer]);
-
-  const oui = async () => {
-    if (envoi || !lu) return;
-    setEnvoi(true);
-    setErreur("");
-    try {
-      const r = await fetch("/api/accord", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ choix: "accepte" }) });
-      if (!r.ok) throw new Error();
-      if (!navigator.cookieEnabled) {
-        setErreur(t("Les cookies sont bloqués par votre navigateur : le site ne peut pas s’ouvrir."));
-        setEnvoi(false);
-        return;
-      }
-    } catch {
-      setErreur(t("Requête refusée."));
-      setEnvoi(false);
-      return;
-    }
-    // la fermeture rejoue l'ouverture à l'envers ; puis la page demandée s'ouvre, sans rejouer le chargement
-    setPhase("replie");
-    try {
-      sessionStorage.setItem("fjhc-sans-intro", "1");
-    } catch {}
-    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => location.reload(), calme ? 0 : 1250);
-  };
-
-  const non = () => {
-    if (envoi || !lu) return;
-    setEnvoi(true);
-    setPhase("refus");
-    const partir = () => location.replace("/banni");
-    fetch("/api/bannis/signaler", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ cause: "regles" }) })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { numero?: string; fin?: number } | null) => {
-        if (d?.numero) {
-          try {
-            localStorage.setItem("fjhc-ban", JSON.stringify({ n: d.numero, c: "regles", f: d.fin ?? 0 }));
-          } catch {}
-        }
-        window.setTimeout(partir, 1100);
-      })
-      .catch(partir);
-  };
-
   const ouvert = phase === "tableau" || phase === "refus";
+  const nomLangue = LANGUES.find(([id]) => id === langueActive)?.[1];
+  const refusTitre = android ? t("Le site est fermé aux téléphones et tablettes Android.") : t("Connerie humaine. Ban définitif.");
+  const styleLoi = taille && etatLoi !== "cache" ? ({ width: taille.w, height: taille.h } as CSSProperties) : taille ? ({ width: taille.w, height: 0 } as CSSProperties) : undefined;
   return (
-    <main className={`en p-${phase}${lg && lg.etat !== "fin" ? " lg" : ""} ${pixel.variable} ${mono.variable}`}>
+    <main
+      ref={racine}
+      className={`en p-${phase}${lg && lg.etat !== "fin" ? " lg" : ""}${lu ? " tout-lu" : ""} ${pixel.variable} ${mono.variable}`}
+      onPointerMove={bouge}
+    >
+      <div className="en-fond" aria-hidden="true" />
+      <canvas ref={toile} className="en-toile" aria-hidden="true" />
+
       <div className="en-haut">
         <LogoMarges />
-        <div className="en-barre" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pc} aria-label={t("Chargement…")}>
-          <i style={{ "--p": pc / 100 } as CSSProperties} />
-        </div>
-        <p className="en-pc" aria-hidden="true">
-          {t("Chargement…").replace(/…$/, "")} <b>{String(pc).padStart(3, " ")} %</b>
+        <div className="en-anneau" ref={placeAnneau} aria-hidden="true" />
+        <p className="en-cache" role="status">
+          {phase === "charge" ? t("Chargement…") : ""}
         </p>
-        <ol className="en-journal" aria-hidden="true" translate="no">
-          {JOURNAL.map(([seuil, nom]) => (
-            <li key={nom} className={pc >= seuil ? "vu" : ""}>
-              <b>{pc >= seuil + 15 || pc === 100 ? "[ OK ]" : "[ .. ]"}</b> {nom}
-            </li>
-          ))}
-        </ol>
       </div>
 
-      <section className="en-cadre" role="dialog" aria-modal="true" aria-labelledby="en-titre" aria-hidden={!ouvert && phase !== "replie"}>
+      <section ref={cadre} className="en-cadre" role="dialog" aria-modal="true" aria-labelledby="en-titre" aria-hidden={!ouvert && phase !== "replie"}>
         <div className="en-dedans">
-        <header className="en-tete">
-          <div className="en-pan" aria-hidden="true">
-            {ouvert || phase === "replie" ? <EcranDanger /> : null}
+          <header className="en-tete" style={{ "--o": 0 } as CSSProperties}>
+            <div className="en-pan" aria-hidden="true">
+              {ouvert || phase === "replie" ? <EcranDanger /> : null}
+            </div>
+            <div className="en-titres">
+              <p className="en-prompt">{phase === "refus" ? "> BAN.EXE" : "> LOIS.TXT"}</p>
+              <h1 id="en-titre">{phase === "refus" ? refusTitre : t("Les lois du site")}</h1>
+            </div>
+            <button
+              ref={lgBt}
+              type="button"
+              className="en-lg-bt"
+              onClick={ouvrirLangue}
+              disabled={phase !== "tableau"}
+              aria-haspopup="listbox"
+              aria-expanded={!!lg}
+              aria-label={`Langue · Language : ${nomLangue ?? ""}`}
+              translate="no"
+              lang={langueActive}
+            >
+              {nomLangue}
+            </button>
+          </header>
+          <p className="en-intro" style={{ "--o": 1 } as CSSProperties}>
+            {t("Le site s’ouvre quand vous acceptez ses lois. Les accepter, c’est aussi accepter ses cookies.")}
+          </p>
+
+          {/* la progression : un carré par loi, et le compte */}
+          <div className="en-nav" style={{ "--o": 2 } as CSSProperties}>
+            <div className="en-pas">
+              {LOIS_SITE.map(([titre], i) => (
+                <button
+                  key={titre}
+                  type="button"
+                  className={i === n ? "ici" : i <= vu ? "vu" : ""}
+                  style={{ "--i": i } as CSSProperties}
+                  onClick={() => aller(i)}
+                  disabled={i > vu || phase !== "tableau"}
+                  aria-label={`${i + 1} / ${NB} — ${t(titre)}`}
+                  aria-current={i === n ? "step" : undefined}
+                />
+              ))}
+            </div>
+            <div className="en-fleches">
+              <button type="button" className="en-fl" onClick={() => aller(n - 1)} disabled={n === 0 || phase !== "tableau"} aria-label={t("Précédent")}>
+                <svg viewBox="0 0 10 16" aria-hidden="true">
+                  <path d="M8 1L2 8l6 7" />
+                </svg>
+              </button>
+              <span className="en-compte" aria-hidden="true">
+                <Chiffres valeur={n + 1} />
+                <i>/</i>
+                <Chiffres valeur={NB} />
+              </span>
+              <button type="button" className={`en-fl en-suiv${n < NB - 1 && etatLoi === "ecrit" && tape >= 1 ? " appel" : ""}`} onClick={() => aller(n + 1)} disabled={n === NB - 1 || phase !== "tableau"}>
+                <span>{t("Suivant")}</span>
+                <svg viewBox="0 0 10 16" aria-hidden="true">
+                  <path d="M2 1l6 7-6 7" />
+                </svg>
+              </button>
+            </div>
           </div>
-          <div className="en-titres">
-            <p className="en-prompt">{phase === "refus" ? "> BAN.EXE" : "> LOIS.TXT"}</p>
-            <h1 id="en-titre">{phase === "refus" ? t("Connerie humaine. Ban définitif.") : t("Les lois du site")}</h1>
+
+          {/* la loi : le carré prend sa taille, puis elle s'écrit */}
+          <div className="en-loi-zone" style={{ "--o": 3 } as CSSProperties} onPointerDown={toucheLoi} onPointerUp={lacheLoi} onPointerCancel={() => (glisse.current = null)}>
+            <div ref={mesureur} className="en-loi-mesureur" aria-hidden="true">
+              <ContenuLoi i={mesure} tape={1} mesure android={android} />
+            </div>
+            <div className={`en-loi l-${etatLoi}`} style={styleLoi} aria-live="polite">
+              {etatLoi === "ecrit" || etatLoi === "efface" ? <ContenuLoi key={`${affiche}`} i={affiche} tape={etatLoi === "efface" ? 1 : tape} android={android} /> : null}
+            </div>
           </div>
-          <button
-            ref={lgBt}
-            type="button"
-            className="en-lg-bt"
-            onClick={ouvrirLangue}
-            disabled={phase !== "tableau"}
-            aria-haspopup="listbox"
-            aria-expanded={!!lg}
-            aria-label={`Langue · Language : ${LANGUES.find(([id]) => id === langueActive)?.[1] ?? ""}`}
-            translate="no"
-            lang={langueActive}
-          >
-            {LANGUES.find(([id]) => id === langueActive)?.[1]}
-          </button>
-        </header>
-        <p className="en-intro">{t("Le site s’ouvre quand vous acceptez ses lois. Les accepter, c’est aussi accepter ses cookies.")}</p>
-        <div className="en-defile" ref={defile} tabIndex={0} onScroll={mesurer} aria-label={t("Les lois du site")}>
-        <table className="en-lois">
-          <tbody>
-            {LOIS_SITE.map(([titre, texte], i) => (
-              <tr key={titre} style={{ "--i": i } as CSSProperties}>
-                <th scope="row">
-                  <i>{i + 1}</i>
-                </th>
-                <td>
-                  <b>{t(titre)}</b>
-                  <span>{t(texte)}</span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </div>
-        {erreur ? <p className="en-erreur">{erreur}</p> : null}
-        <p className={`en-lecture${lu ? " lu" : ""}`} style={{ "--i": LOIS_SITE.length, "--l": lecture / 100 } as CSSProperties} aria-live="polite">
-          <span>{lu ? t("Tout est lu : à vous de choisir.") : t("Lisez toutes les lois, jusqu’en bas, pour pouvoir choisir.")}</span>
-          <b translate="no">
-            [{"█".repeat(Math.round(lecture / 10))}
-            {"░".repeat(10 - Math.round(lecture / 10))}] {String(lecture).padStart(3, "\u2007")} %
-          </b>
-        </p>
-        <div className={`en-choix${lu ? "" : " verrou"}`} style={{ "--i": LOIS_SITE.length } as CSSProperties}>
-          <button type="button" className="en-bt" onClick={non} disabled={phase !== "tableau" || envoi || !lu}>
-            {t("Je refuse")}
-          </button>
-          <button ref={accepter} type="button" className="en-bt plein" onClick={() => void oui()} disabled={phase !== "tableau" || envoi || !lu}>
-            {t("J’accepte")}
-          </button>
-        </div>
+
+          {erreur ? <p className="en-erreur">{erreur}</p> : null}
+          <p className={`en-lecture${lu ? " lu" : ""}`} style={{ "--o": 4 } as CSSProperties} aria-live="polite">
+            {lu ? t("Tout est lu : à vous de choisir.") : t("Lisez les lois une par une pour pouvoir choisir.")}
+          </p>
+          <div className={`en-choix${lu ? "" : " verrou"}`} style={{ "--o": 5 } as CSSProperties}>
+            <button type="button" className="en-bt" onClick={() => ouvrirConf("refuse")} disabled={phase !== "tableau" || envoi || !lu || !!conf}>
+              {t("Je refuse")}
+            </button>
+            <button type="button" className="en-bt plein" onClick={() => ouvrirConf("accepte")} disabled={phase !== "tableau" || envoi || !lu || !!conf}>
+              {t("J’accepte")}
+            </button>
+            {conf ? (
+              <div className={`en-conf c-${conf.choix} e-${conf.etat}`}>
+                <button type="button" className="en-conf-x" onClick={fermerConf} aria-label={t("Retour")} disabled={conf.etat !== "ouvert" || envoi}>
+                  <svg viewBox="0 0 10 10" aria-hidden="true">
+                    <path d="M1 1l8 8M9 1L1 9" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  className="en-conf-ok"
+                  onClick={() => (conf.choix === "accepte" ? void oui() : non())}
+                  disabled={conf.etat !== "ouvert" || envoi}
+                  ref={(b) => {
+                    if (b && conf.etat === "ouvert") b.focus({ preventScroll: true });
+                  }}
+                >
+                  <small>{t("Confirmer")}</small>
+                  <span>{conf.choix === "accepte" ? t("J’accepte") : t("Je refuse")}</span>
+                </button>
+              </div>
+            ) : null}
+          </div>
         </div>
       </section>
 
@@ -373,7 +588,7 @@ function Ecran() {
         <div className={`en-lg e-${lg.etat}`} onClick={() => fermerLangue()} onKeyDown={clavierLangue}>
           <div className="en-lg-boite" style={{ "--x": `${lg.x}px`, "--y": `${lg.y}px`, "--w": `${lg.w}px`, "--h": `${lg.h}px` } as CSSProperties} onClick={(e) => e.stopPropagation()} translate="no">
             <button type="button" className="en-lg-tete" onClick={() => fermerLangue()} aria-label="Langue · Language" tabIndex={-1} lang={langueActive}>
-              {LANGUES.find(([id]) => id === langueActive)?.[1]}
+              {nomLangue}
             </button>
             <div className="en-lg-liste">
               <div>
@@ -397,10 +612,10 @@ function Ecran() {
   );
 }
 
-export function Entree() {
+export function Entree({ android = false }: { android?: boolean }) {
   return (
     <LocaleProvider>
-      <Ecran />
+      <Ecran android={android} />
     </LocaleProvider>
   );
 }

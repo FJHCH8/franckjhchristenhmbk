@@ -34,7 +34,7 @@ export const CAUSES = { android: null, ip: null, suspect: null, clics: null, reg
 export type Cause = keyof typeof CAUSES;
 export const estCause = (c: unknown): c is Cause => typeof c === "string" && c in CAUSES;
 /** Les causes que le navigateur peut signaler lui-même. */
-export const CAUSES_SIGNALEES: Cause[] = ["suspect", "clics", "regles", "copie", "capture", "avis", "espion"];
+export const CAUSES_SIGNALEES: Cause[] = ["android", "suspect", "clics", "regles", "copie", "capture", "avis", "espion"];
 export const COOKIE_TENTATIVES = "fjhc-ban-n";
 export const CLE_BAN = "fjhc-ban";
 
