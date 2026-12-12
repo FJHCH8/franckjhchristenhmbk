@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { enMaintenance } from "@/lib/maintenance";
 import { COOKIE_BAN, COOKIE_CAUSE, FORMAT_NUMERO, estCause, nouveauNumero } from "@/lib/bannis";
+import { COOKIE_ACCORD, accordValide } from "@/lib/accord";
+import { moteurVerifie } from "@/lib/moteurs";
 import { COOKIE_SCEAU, PIEGE, SCANNER, connexionDe, estRobot, marquerBan, marquerOmbre, sceau, statut } from "@/lib/sanctions";
 
 /** Les pages fermées pendant la maintenance (elles renvoient vers l'accueil, où est Teodor). */
@@ -22,6 +24,12 @@ function ipBannie(ip: string) {
   return !!ip && liste.includes(ip);
 }
 
+/** l'écran d'entrée ne doit jamais rester en cache à la place d'une page */
+const sansCache = (res: NextResponse) => {
+  res.headers.set("cache-control", "private, no-store");
+  return res;
+};
+
 const introuvable = () => new NextResponse("Not Found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex" } });
 
 /**
@@ -32,7 +40,10 @@ const introuvable = () => new NextResponse("Not Found", { status: 404, headers: 
  *    peut ni lire ni effacer), ou la marque de son appareil dans le registre (s'il a tout effacé). Les cookies sont
  *    alors reposés pour 400 jours. Android et les adresses de BAN_IPS sont bannis d'office.
  *    Seule la pharmacie de la page de ban (code Google Authenticator de Franck) lève un ban.
- * 3. Pendant la maintenance, les pages du site renvoient vers l'accueil (Teodor).
+ * 3. L'entrée : tant que le visiteur n'a pas accepté les lois et les cookies (cookie signé, lib/accord.ts), toute
+ *    page est remplacée par l'écran d'entrée (/entree) — l'adresse ne change pas, la page demandée s'ouvre une fois
+ *    l'accord donné. Seuls les moteurs de recherche vérifiés (lib/moteurs.ts) passent sans accord.
+ * 4. Pendant la maintenance, les pages du site renvoient vers l'accueil (Teodor).
  */
 export async function proxy(request: NextRequest) {
   const chemin = request.nextUrl.pathname;
@@ -59,6 +70,10 @@ export async function proxy(request: NextRequest) {
   const dossier = s.ban?.n ?? (FORMAT_NUMERO.test(lu) ? lu : "");
   if (!imposee && !dossier) {
     if (chemin === "/banni" || chemin.startsWith("/banni/")) return NextResponse.redirect(new URL("/", request.url), 307);
+    // l'entrée : pas d'accord, pas de site
+    const accord = accordValide(request.cookies.get(COOKIE_ACCORD)?.value);
+    if (chemin === "/entree" || chemin.startsWith("/entree/")) return accord ? NextResponse.redirect(new URL("/", request.url), 307) : sansCache(NextResponse.next());
+    if (!accord && !(await moteurVerifie(c.ip, c.ua))) return sansCache(NextResponse.rewrite(new URL("/entree", request.url)));
     if (enMaintenance() && FERMEES.some((f) => chemin === f || chemin.startsWith(`${f}/`))) return NextResponse.redirect(new URL("/", request.url), 307);
     return NextResponse.next();
   }

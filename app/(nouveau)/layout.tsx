@@ -55,7 +55,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: "#000000" };
 
 // Le chargement PS2 se joue à chaque ouverture (sauf mouvements réduits).
-const introScript = `(function(){var d=document.documentElement;d.classList.add("js");try{var calme=matchMedia("(prefers-reduced-motion: reduce)").matches;d.classList.add(calme?"intro-vue":"intro-joue");if(!calme)setTimeout(function(){d.classList.remove("intro-joue");},9000);}catch(e){d.classList.add("intro-vue");}})();`;
+// Juste après l'écran d'entrée (accord donné), il ne se rejoue pas : l'écran avait déjà son logo et son chargement.
+const introScript = `(function(){var d=document.documentElement;d.classList.add("js");try{var sans=false;try{sans=sessionStorage.getItem("fjhc-sans-intro")==="1";sessionStorage.removeItem("fjhc-sans-intro");}catch(e){}var calme=sans||matchMedia("(prefers-reduced-motion: reduce)").matches;d.classList.add(calme?"intro-vue":"intro-joue");if(!calme)setTimeout(function(){d.classList.remove("intro-joue");},9000);}catch(e){d.classList.add("intro-vue");}})();`;
 
 export default function DispositionOdyssee({ children }: { children: ReactNode }) {
   return (

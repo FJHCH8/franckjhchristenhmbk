@@ -1,3 +1,4 @@
+import { accordDans } from "@/lib/accord";
 import { deviceHash, freshBucket, noteFail, blocked } from "@/lib/edit/securite";
 import { origineOk, reponse, clientIp } from "@/lib/edit/http";
 import { readEtat, updateEtat } from "@/lib/etoiles/etat";
@@ -20,6 +21,8 @@ export async function POST(req: Request) {
   }
   const s = await statutRequete(req);
   if (s.ban) return reponse({ erreur: "Requête refusée." }, 403);
+  // sans l'accord d'entrée (lois et cookies), rien ne s'envoie : on ne passe pas par-dessus l'écran d'entrée
+  if (!accordDans(req)) return reponse({ erreur: "Requête refusée." }, 403);
   // dans l'ombre : le cœur semble compté, mais n'est pas gardé
   if (s.ombre) {
     const n = (await readEtat()).coeurs[id]?.n ?? 0;

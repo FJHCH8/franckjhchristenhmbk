@@ -15,7 +15,6 @@ import { LIGNE, RONDS } from "@/components/Logo";
 import { MONOGRAMME } from "@/components/LogoFjhc";
 import { Signature } from "@/components/Signature";
 import "@/components/teodor/teodor.css";
-import { LoisSite } from "./LoisSite";
 import { Parametres } from "@/components/Parametres";
 import { useSeul, useLecteursNatifs } from "@/lib/seul";
 import { PAGES_PLUS, type Resultat, type RubriquePlus, type VuePlus } from "@/components/nouveau/Plus";
@@ -657,7 +656,6 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
           <Signature />
         </footer>
       </main>
-      <LoisSite />
       </RadioRacine>
     </div>
   );

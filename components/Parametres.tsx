@@ -21,7 +21,7 @@ import { Logo as Constellation } from "@/components/Logo";
 import { Blason } from "@/components/Blason";
 import { Signature } from "@/components/Signature";
 import { Pulpy } from "@/components/c34/Boutique";
-import { LOIS_SITE } from "@/components/c34/LoisSite";
+import { LOIS_SITE } from "@/lib/lois";
 import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
 import { clic } from "@/lib/sons";
@@ -371,6 +371,8 @@ export function PanneauMentions() {
       [
         "Le site ne demande aucun compte et n’affiche aucune publicité. Aucun traceur publicitaire n’est utilisé.",
         "Sur ton appareil seulement : la langue choisie et le réglage des sons.",
+        "Les cookies : ton accord aux lois du site (6 mois) et, en cas de ban, ton numéro de dossier et son sceau. Aucun cookie de publicité ni de mesure d’audience.",
+        "En cas de ban ou d’abus : une empreinte chiffrée de la connexion (adresse IP et navigateur, illisibles) est gardée 30 jours, pour que le ban tienne.",
         "Les cœurs : un identifiant anonyme de ton appareil, enregistré sous forme chiffrée (empreinte), pour qu’on ne compte qu’un cœur par appareil. Ton adresse IP sert un court moment à limiter les abus.",
         "L’espace d’édition utilise un cookie de session, réservé à Franck.",
         "L’hébergeur peut conserver des journaux techniques (adresse IP, date, page demandée) pour faire fonctionner et sécuriser le site.",
@@ -378,7 +380,7 @@ export function PanneauMentions() {
       ],
     ],
     ["accès", ["Le site peut être fermé pour maintenance. Il n’est actuellement pas accessible depuis un appareil Android."]],
-    ["droit applicable", ["Ces mentions sont régies par le droit français.", "Dernière mise à jour : 28 novembre 2026."]],
+    ["droit applicable", ["Ces mentions sont régies par le droit français.", "Dernière mise à jour : 12 décembre 2026."]],
   ];
   return (
     <>
@@ -402,8 +404,15 @@ export function PanneauMentions() {
   );
 }
 
-/** Les lois du site (la tête de mort) : celles du message de Teodor, une par case. */
+/** Les lois du site (la tête de mort) : celles de l'écran d'entrée, une par case ; et le retrait de l'accord. */
 function PanneauLois() {
+  const t = useTraduire();
+  // retirer son accord doit être aussi simple que le donner : le cookie part, l'écran d'entrée revient
+  const retirer = () => {
+    fetch("/api/accord", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ choix: "retire" }) })
+      .then(() => location.reload())
+      .catch(() => location.reload());
+  };
   return (
     <>
       <h3>
@@ -419,6 +428,14 @@ function PanneauLois() {
           </p>
         </Tq>
       ))}
+      <Tq i={LOIS_SITE.length + 1} className="p2-def">
+        <p className="p2-texte">
+          <T>Votre accord vaut six mois. Vous pouvez le retirer : l’écran d’entrée reviendra.</T>
+        </p>
+        <button type="button" className="p2-ed-sortir" onClick={retirer}>
+          {t("Retirer mon accord")}
+        </button>
+      </Tq>
       <FinTeodor />
     </>
   );

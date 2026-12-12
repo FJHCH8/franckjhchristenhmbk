@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 const refus = () => NextResponse.json({ erreur: "Requête refusée." }, { status: 400, headers: { "cache-control": "no-store" } });
 
 /**
- * Le navigateur signale un comportement à bannir (components/Bannissement.tsx, Page404, LoisSite, avis sanctionné).
+ * Le navigateur signale un comportement à bannir (components/Bannissement.tsx, Page404, écran d’entrée, avis sanctionné).
  * Le site donne alors un n° de dossier (ou garde le sien), pose le ban (cookies + sceau signé), le note dans le
  * registre et marque l'appareil (lib/sanctions.ts). Les signalements venus d'un autre site sont refusés : personne
  * ne peut faire bannir un visiteur à sa place.

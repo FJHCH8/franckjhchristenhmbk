@@ -1,3 +1,4 @@
+import { accordDans } from "@/lib/accord";
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { blocked, deviceHash, freshBucket, noteFail, plainText } from "@/lib/edit/securite";
 import { clientIp, origineOk, reponse, sessionValide } from "@/lib/edit/http";
@@ -93,6 +94,8 @@ export async function POST(req: Request) {
   }
   const s = await statutRequete(req);
   if (s.ban) return reponse({ erreur: "Requête refusée." }, 403);
+  // sans l'accord d'entrée (lois et cookies), rien ne s'envoie : on ne passe pas par-dessus l'écran d'entrée
+  if (!accordDans(req)) return reponse({ erreur: "Requête refusée." }, 403);
   if (body.action === "suivre") return suivre(req, body, !!s.ombre);
   const numero = Math.round(Number(body.numero));
   const appareil = typeof body.appareil === "string" ? body.appareil : "";

@@ -1,3 +1,4 @@
+import { accordDans } from "@/lib/accord";
 import { blocked, deviceHash, freshBucket, noteFail, plainText, randomId } from "@/lib/edit/securite";
 import { clientIp, origineOk, reponse, sessionValide } from "@/lib/edit/http";
 import { readEtat, updateEtat, type Avis } from "@/lib/etoiles/etat";
@@ -43,6 +44,8 @@ export async function POST(req: Request) {
   if (!APPAREIL.test(appareil) || !nom || texte.length < 4 || !(note >= 1 && note <= 5)) return reponse({ erreur: "Avis incomplet." }, 400);
   const s = await statutRequete(req);
   if (s.ban) return reponse({ erreur: "Requête refusée." }, 403);
+  // sans l'accord d'entrée (lois et cookies), rien ne s'envoie : on ne passe pas par-dessus l'écran d'entrée
+  if (!accordDans(req)) return reponse({ erreur: "Requête refusée." }, 403);
   // pot de miel : un champ invisible qu'aucun humain ne remplit ; et un avis écrit en moins de 2,5 s n'est pas humain
   const duree = Number(body.duree);
   const robot = (typeof body.site === "string" && body.site.trim() !== "") || !(duree >= 2500);

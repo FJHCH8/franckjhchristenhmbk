@@ -1,0 +1,131 @@
+/* L'écran d'entrée (components/teodor/Entree.tsx) : logo + chargement, puis une ligne qui vient du côté
+   et se déploie en tableau des lois. Terminal sur noir, verre dépoli carré, sans rebond. */
+body:has(.en) .intro { display: none !important; }
+
+.en {
+  --eb: #f4f5f9; --ej: #ffd23f; --ev: #4be3a1; --er: #ff3b3b;
+  --ease: cubic-bezier(.1, .9, .2, 1);
+  position: fixed; inset: 0; z-index: 2147482000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: #000; color: var(--eb);
+  font: 400 13px/1.5 var(--en-mono, ui-monospace, monospace);
+  overflow: hidden;
+}
+
+/* ---------- 1. le logo et le chargement ---------- */
+.en-haut { display: grid; justify-items: center; gap: 12px; transition: opacity .3s ease, gap .6s var(--ease); }
+.en .en-logo { display: block; width: 120px; height: 120px; color: var(--eb); transition: width .7s var(--ease), height .7s var(--ease); filter: drop-shadow(0 0 14px rgba(150, 190, 255, .35)); }
+.en-barre { position: relative; width: 190px; height: 10px; border: 1.5px solid var(--eb); padding: 1.5px; transition: height .5s var(--ease), opacity .3s ease, border-width .5s var(--ease), padding .5s var(--ease); }
+.en-barre i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--eb); }
+.en-pc { margin: 0; font: 400 18px/1 var(--en-pixel, monospace); letter-spacing: .12em; text-transform: uppercase; color: rgba(244, 245, 249, .7); transition: opacity .3s ease, max-height .5s var(--ease); max-height: 24px; overflow: hidden; }
+.en-pc b { font-weight: 400; color: var(--eb); font-variant-numeric: tabular-nums; }
+
+/* une fois chargé : le logo rapetisse, la barre s'efface */
+.en:not(.p-charge) .en-barre { height: 0; padding: 0; border-width: 0; opacity: 0; }
+.en:not(.p-charge) .en-pc { max-height: 0; opacity: 0; }
+.en:not(.p-charge) .en-haut { gap: 0; }
+.en:not(.p-charge):not(.p-ligne) .en-logo { width: 54px; height: 54px; }
+
+/* ---------- 2. la ligne, 3. le tableau ---------- */
+.en .en-cadre {
+  position: relative; width: min(680px, 100%);
+  display: grid; grid-template-rows: auto 0fr; /* rien qu'un trait, tant qu'il n'est pas déplié */
+  transition: grid-template-rows .8s var(--ease);
+}
+/* le trait : il arrive du côté gauche, puis devient le haut du tableau */
+.en .en-cadre::before {
+  content: ""; position: relative; z-index: 2; display: block; height: 2px; background: var(--eb);
+  box-shadow: 0 0 12px rgba(244, 245, 249, .55);
+  transform: scaleX(0); transform-origin: left center; transition: transform .55s var(--ease);
+}
+.en.p-ligne .en-cadre::before, .en.p-tableau .en-cadre::before, .en.p-refus .en-cadre::before { transform: scaleX(1); }
+.en.p-tableau .en-cadre, .en.p-refus .en-cadre { grid-template-rows: auto 1fr; }
+
+.en-dedans {
+  min-height: 0; overflow: hidden;
+  max-height: min(76svh, 760px);
+  display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px;
+  border: 1.5px solid rgba(244, 245, 249, .55); border-top: 0;
+  background: rgba(10, 12, 18, .62); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 6px 6px 0 rgba(244, 245, 249, .16);
+  transition: padding .8s var(--ease), border-color .3s ease, box-shadow .3s ease, background-color .3s ease;
+}
+/* replié (chargement, trait, départ) : rien que le trait, ni bord ni marge qui dépasse */
+.en:not(.p-tableau):not(.p-refus) .en-dedans { padding-top: 0; padding-bottom: 0; border-bottom-width: 0; border-color: transparent; box-shadow: none; background-color: transparent; }
+.en.p-replie .en-dedans { transition-delay: .22s; }
+.en-dedans > * { flex: none; }
+/* seule la liste des lois défile : le titre et les deux choix restent toujours visibles */
+.en .en-defile { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(244, 245, 249, .4) transparent; }
+.en-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.en-teo { flex: none; width: 54px; height: 54px; display: grid; place-items: center; }
+.en-teo .teodor { width: 50px; }
+.en-teo .teodor-halo { display: none; }
+.en-titres { flex: 1 1 180px; min-width: 0; }
+.en-prompt { margin: 0; font: 400 16px/1 var(--en-pixel, monospace); letter-spacing: .08em; color: var(--ev); }
+.en-prompt::after { content: "_"; animation: en-curseur 1s steps(1) infinite; }
+@keyframes en-curseur { 50% { opacity: 0; } }
+.en h1 { margin: 4px 0 0; font: 400 30px/1 var(--en-pixel, monospace); letter-spacing: .06em; text-transform: uppercase; color: var(--eb); }
+
+.en-langue { flex: none; }
+.en-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.en .en-langue select {
+  appearance: none; -webkit-appearance: none; height: 36px; padding: 0 30px 0 10px; border: 1.5px solid rgba(244, 245, 249, .55); border-radius: 0;
+  background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23f4f5f9'/%3E%3C/svg%3E") no-repeat right 10px center / 10px 6px;
+  color: var(--eb); font: 400 18px/1 var(--en-pixel, monospace); letter-spacing: .04em; cursor: pointer;
+}
+.en .en-langue select:focus-visible { outline: 2px solid var(--ej); outline-offset: 2px; }
+
+.en-intro { margin: 0; color: rgba(255, 255, 255, .82); }
+
+.en-lois { width: 100%; border-collapse: collapse; border-top: 1.5px solid rgba(255, 255, 255, .2); }
+.en-lois tr { position: relative; }
+.en-lois th, .en-lois td { padding: 9px 0; vertical-align: top; text-align: left; border-bottom: 1.5px solid rgba(255, 255, 255, .16); }
+.en-lois th { width: 42px; font: 400 20px/1 var(--en-pixel, monospace); color: rgba(244, 245, 249, .5); font-variant-numeric: tabular-nums; }
+.en-lois td { display: grid; gap: 2px; }
+.en-lois b { font: 400 19px/1.1 var(--en-pixel, monospace); letter-spacing: .06em; text-transform: uppercase; color: var(--ej); font-weight: 400; }
+.en-lois span { color: rgba(255, 255, 255, .78); }
+
+.en-erreur { margin: 0; padding: 8px 10px; border: 1.5px solid var(--er); color: #fff; }
+
+.en-choix { display: flex; gap: 8px; justify-content: flex-end; }
+.en .en-bt {
+  min-height: 46px; padding: 0 20px; border: 1.5px solid var(--eb); border-radius: 0; background: #000; color: var(--eb);
+  font: 400 20px/1 var(--en-pixel, monospace); letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+  transition: background-color .2s ease, color .2s ease;
+}
+.en .en-bt.plein { background: var(--eb); color: #000; }
+.en .en-bt:disabled { cursor: default; }
+.en .en-bt:focus-visible { outline: 2px solid var(--ej); outline-offset: 2px; }
+.en .en-bt:active:not(:disabled) { background: var(--ej); color: #000; border-color: var(--ej); }
+@media (hover: hover) { .en .en-bt:hover:not(:disabled):not(.plein) { background: rgba(244, 245, 249, .12); } }
+@media (max-width: 420px) { .en-choix .en-bt { flex: 1; padding: 0 10px; } .en h1 { font-size: 26px; } }
+
+/* les lignes s'écrivent l'une après l'autre, chacune avec son trait */
+.en-dedans > *, .en-lois tr { opacity: 0; }
+.en.p-tableau .en-dedans > *, .en.p-refus .en-dedans > * { animation: en-ligne .3s steps(1) .5s both; }
+.en.p-tableau .en-lois tr { animation: en-ligne .3s steps(1) calc(.62s + var(--i) * .11s) both; }
+.en.p-tableau .en-choix { animation-delay: calc(.62s + var(--i) * .11s); }
+.en.p-refus .en-lois tr { opacity: 1; }
+@keyframes en-ligne { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.en-lois td::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1.5px; height: 1.5px; background: var(--eb); transform: scaleX(0); transform-origin: left; }
+.en.p-tableau .en-lois td::after { animation: en-trait .5s var(--ease) calc(.62s + var(--i) * .11s) both; }
+@keyframes en-trait { 0% { transform: scaleX(0); opacity: 1; } 70% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+
+/* ---------- l'accord : tout se replie à l'envers ---------- */
+.en.p-replie .en-dedans > *, .en.p-replie .en-lois tr { opacity: 1; animation: en-efface .25s steps(1) calc((7 - var(--i, 0)) * .03s) both; }
+@keyframes en-efface { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.en.p-replie .en-cadre { grid-template-rows: auto 0fr; transition-delay: .22s; }
+.en.p-replie .en-cadre::before { transform: scaleX(0); transition-delay: .8s; }
+.en.p-replie .en-haut { opacity: 0; transition: opacity .3s ease .95s; }
+
+/* ---------- le refus : alerte rouge, façon écran EAS ---------- */
+.en.p-refus .en-cadre::before { background: var(--er); box-shadow: 0 0 14px rgba(255, 59, 59, .7); }
+.en.p-refus .en-dedans { border-color: var(--er); box-shadow: 6px 6px 0 rgba(255, 59, 59, .3); animation: en-alerte .6s steps(1) both; }
+.en.p-refus .en-prompt, .en.p-refus h1 { color: var(--er); }
+@keyframes en-alerte { 0%, 16% { filter: invert(1); } 17%, 33% { filter: none; } 34%, 50% { filter: invert(1); } 51%, 100% { filter: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .en *, .en *::before, .en *::after, .en .en-cadre, .en .en-cadre::before { animation: none !important; transition: none !important; }
+  .en.p-tableau .en-dedans > *, .en.p-tableau .en-lois tr, .en.p-refus .en-dedans > * { opacity: 1; }
+}
