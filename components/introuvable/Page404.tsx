@@ -6,6 +6,7 @@
  * et sans apparaître dans les commandes de lecture du téléphone (il passe par Web Audio, pas par un lecteur).
  * Les textes suivent la langue du visiteur (l'allemand par défaut).
  */
+import { avertir, premiereFois } from "@/components/Vigie";
 import { PiedLogo } from "@/components/LogoFjhc";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useTraduire } from "@/components/Locale";
@@ -126,6 +127,8 @@ export function Page404() {
       const fois = (JSON.parse(localStorage.getItem("fjhc-404") ?? "[]") as number[]).filter((x) => maintenant - x < 24 * 3600 * 1000);
       fois.push(maintenant);
       localStorage.setItem("fjhc-404", JSON.stringify(fois));
+      // il reste des chances : l'œil prévient, une fois la page lue
+      if (fois.length < 3 && premiereFois("espion", 3 - fois.length)) window.setTimeout(() => avertir("espion", 3 - fois.length), TEXTE + 1400);
       if (fois.length >= 3)
         window.setTimeout(() => {
           fetch("/api/bannis/signaler", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ cause: "espion" }) })

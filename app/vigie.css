@@ -1,0 +1,36 @@
+/* L'œil qui avertit (components/Vigie.tsx) : une plaque de verre noir, carrée, et un œil rouge. */
+.vg-voile { position: fixed; inset: 0; z-index: 2147482990; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(255, 24, 24, .16) 100%);
+  animation: vg-voile .5s ease-out both; }
+.vg-voile.part { animation: vg-voile-part .32s ease-in both; }
+@keyframes vg-voile { from { opacity: 0; } }
+@keyframes vg-voile-part { to { opacity: 0; } }
+
+.vg { position: fixed; z-index: 2147483000; left: 50%; top: 50%; width: min(calc(100vw - 32px), 340px); box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 20px 14px; text-align: center;
+  background: rgba(8, 8, 10, .74); -webkit-backdrop-filter: blur(26px) saturate(150%); backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid rgba(255, 60, 60, .3); border-radius: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 1px rgba(0, 0, 0, .5), 0 24px 60px rgba(0, 0, 0, .6), 0 0 40px rgba(255, 0, 0, .12);
+  color: #f2f4f8; cursor: pointer; -webkit-user-select: none; user-select: none;
+  transform: translate3d(-50%, -50%, 0); animation: vg-vient .48s cubic-bezier(.1, .9, .2, 1) both; }
+.vg.part { animation: vg-part .34s cubic-bezier(.7, 0, .9, .1) both; }
+@keyframes vg-vient { from { opacity: 0; transform: translate3d(-50%, calc(-50% + 14px), 0); } }
+@keyframes vg-part { to { opacity: 0; transform: translate3d(-50%, calc(-50% + 14px), 0); } }
+
+.vg-oeil { width: 132px; height: 66px; overflow: visible; margin-bottom: 4px; filter: drop-shadow(0 0 6px rgba(255, 30, 30, .55)); }
+.vg-oeil :is(.vg-haut, .vg-bas, .vg-trait) { fill: none; stroke: #ff2b2b; stroke-width: 2.6; stroke-linecap: round; }
+.vg-oeil .vg-iris { fill: none; stroke: #ff2b2b; stroke-width: 2; }
+.vg-oeil .vg-point { fill: #ff2b2b; }
+.vg-oeil .vg-reflet { fill: #fff; opacity: .85; }
+
+.vg-titre { font-size: 13px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: #ff4a4a; }
+.vg-motif { margin: 2px 0 0; font-size: 16px; line-height: 1.3; font-weight: 600; }
+.vg-suite { margin: 0; font-size: 13.5px; line-height: 1.35; color: rgba(242, 244, 248, .72); }
+.vg-code { margin-top: 8px; font-style: normal; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px; letter-spacing: .14em; color: rgba(255, 90, 90, .6); }
+.vg.derniere { border-color: rgba(255, 60, 60, .6); }
+.vg.derniere .vg-titre { animation: vg-clignote 1s steps(1) 3; }
+@keyframes vg-clignote { 50% { opacity: .25; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .vg, .vg.part, .vg-voile, .vg-voile.part, .vg.derniere .vg-titre { animation-duration: .01s; }
+}

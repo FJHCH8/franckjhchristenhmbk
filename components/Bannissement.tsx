@@ -12,9 +12,11 @@
  *     — « copie » : COPIE_MAX tentatives de copier du texte (hors des champs du visiteur) en moins de 10 minutes ;
  *     — « capture » : une capture d'écran repérée (touche Impr. écran, raccourcis de capture de Mac et de Windows).
  *       Les captures faites avec les boutons d'un téléphone ne sont visibles par aucun site : elles ne peuvent pas être repérées.
+ *  Tant qu'il reste des chances, l'œil (Vigie.tsx) prévient : à la première faute, puis à la dernière chance.
  *  L'espace d'édition n'est pas surveillé.
  */
 import { useEffect } from "react";
+import { avertir, premiereFois, Vigie } from "@/components/Vigie";
 
 const CLE = "fjhc-ban";
 const FORMAT = /^FJ-[A-HJ-NP-Z]{4}-[1-9][0-9]{0,2}$/;
@@ -77,13 +79,16 @@ export function Bannissement() {
         })
         .catch(() => (parti = false));
     };
-    const compteur = (max: number, fenetre: number, cause: Signal) => {
+    const compteur = (max: number, fenetre: number, cause: Exclude<Signal, "capture">) => {
       const fois: number[] = [];
       return () => {
         const n = Date.now();
         fois.push(n);
         while (fois.length && n - fois[0]! > fenetre) fois.shift();
-        if (fois.length >= max) signaler(cause);
+        if (fois.length >= max) return signaler(cause);
+        // il reste des chances : l'œil prévient (à la première faute, puis à la dernière chance)
+        const reste = max - fois.length;
+        if ((fois.length === 1 || reste === 1) && premiereFois(cause, reste)) avertir(cause, reste);
       };
     };
     const suspect = compteur(SUSPECT_MAX, SUSPECT_FENETRE, "suspect");
@@ -142,5 +147,5 @@ export function Bannissement() {
       document.removeEventListener("touchend", tape);
     };
   }, []);
-  return null;
+  return <Vigie />;
 }

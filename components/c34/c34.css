@@ -1337,7 +1337,7 @@ html.c34-actif .c-burger.ouvert:hover .c-burger-plus { rotate: 90deg; }
 html.c34-actif .c-loupe { shape-rendering: crispEdges; }
 html.c34-actif .c-loupe-verre, html.c34-actif .c-loupe-manche { stroke-width: 2; }
 /* la loupe peinte en pixels */
-.c34 canvas.c-loupe { image-rendering: pixelated; image-rendering: crisp-edges; }
+.c34 canvas.c-loupe { image-rendering: auto; }
 
 /* =====================================================================
    Passages entre les pages, enchaînés : l'ancienne part (0,3 s), puis seulement la nouvelle arrive ;
@@ -2417,23 +2417,32 @@ html.c34-actif .c34 .c-sh.menu-ferme::before, html.c34-actif .c34 .c-sh.menu-fer
 .c34 .c-pensee:not(.ouvert) .c-pensee-in { top: auto; bottom: 0; height: 78px; }
 
 /* ============ Les photos de fond restent en place : la page monte par-dessus ============ */
-/* (Parallaxe.tsx) la photo recule exactement de ce que la page avance, et une ombre la gagne à mesure qu'elle
-   est recouverte. Lié au défilement par le navigateur lui-même : aucune saccade, même au doigt. */
+/* La photo est vraiment fixe (position: fixed), découpée par son cadre (clip-path coupe aussi ce qui est fixe) :
+   c'est le moteur d'affichage qui la tient, pas un calcul au défilement. Aucune saccade, aucun décalage quand
+   la barre d'adresse de l'iPhone apparaît ou disparaît, ni quand on remonte. Parallaxe.tsx donne seulement sa
+   place (--fx-x/y/w/h, mesurée une fois) et, pour les vieux navigateurs, l'ombre qui la gagne (--couvert). */
+html.c34-actif .c34 :is(.x-hero, .c-bv-hero) { overflow: clip; }
+html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img) { clip-path: inset(0); }
+html.c34-actif .c34 .c-proj-ecran .c-proj-img { left: calc(50% - 50vw); translate: none; }
+html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img) > :is(img, video) {
+  position: fixed; top: var(--fx-y, 0px); left: var(--fx-x, 0px); width: var(--fx-w, 100vw); height: var(--fx-h, 100svh);
+  transform: none !important; animation: none !important; }
+/* l'entrée du fond ne garde rien une fois jouée (« backwards ») : un cadre resté transformé, même d'un zoom de 1,
+   détacherait la photo de l'écran */
+html.c34-actif .c34 .x-hero-fond.pas-on { animation: p-fond-pose 1.1s var(--doux) backwards !important; transform: none; }
+html.c34-actif .c34 .c-proj-ecran .c-proj-img.pas-on { animation: p-fond-ouvre .7s var(--doux) backwards !important; }
+@keyframes p-fond-pose { from { transform: scale(1.07); opacity: .45; } to { transform: none; opacity: 1; } }
+@keyframes p-fond-ouvre { from { clip-path: inset(0 0 100% 0); opacity: .2; } 65% { opacity: .85; } to { clip-path: inset(0); opacity: 1; } }
 html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img)::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #000; opacity: calc(var(--couvert, 0) * .75); pointer-events: none; }
-html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img) > :is(img, video) { will-change: transform; }
 @supports (animation-timeline: view()) {
-  /* « hidden » ferait du cadre une zone de défilement à lui seul (le temps resterait figé) : « clip » coupe pareil */
-  html.c34-actif .c34 :is(.x-hero, .c-bv-hero) { overflow: clip; }
   html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img) { view-timeline: --px-fond block; }
-  html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img) > :is(img, video) { animation: px-fixe linear both !important; animation-timeline: --px-fond !important; animation-range: exit 0% exit 100% !important; }
   html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img)::before { animation: px-couvre linear both; animation-timeline: --px-fond; animation-range: exit 0% exit 100%; }
 }
-@keyframes px-fixe { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 100%, 0); } }
 @keyframes px-couvre { from { opacity: 0; } to { opacity: .75; } }
 /* les photos à côté des textes : leur cadre garde sa place pendant qu'elles s'y découvrent */
 .c34 .px-glisse { will-change: transform; }
 @media (prefers-reduced-motion: reduce) {
-  html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img) > :is(img, video), html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img)::before { animation: none !important; }
+  html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img)::before { animation: none !important; }
 }
 /* le tirage : la page pivote, la lumière vient d'en haut. Le bord haut de la page, plus proche, accroche un reflet ;
    le bas, qui s'éloigne, s'assombrit ; et la page jette son ombre sur le bandeau, juste au-dessus d'elle. */
@@ -2445,17 +2454,109 @@ html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img) > :is(img, vide
 .c34 .c-pensee::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; pointer-events: none; opacity: var(--ombre, 0);
   background: linear-gradient(0deg, rgba(0,0,0,.92), rgba(0,0,0,.55) 30%, rgba(0,0,0,0)); }
 
-/* ============ La lumière sur le verre (Lumiere.tsx) ============ */
-/* le reflet d'une lampe : une tache douce tournée vers elle, et une fine arête claire qui accroche le bord
-   le plus proche. Il ne fait que s'ajouter à la surface (aucun clic ne s'y arrête). */
+/* ============ Le verre, éclairé par ce qu'il y a autour (Lumiere.tsx) ============ */
+/* Pas de lampe : la lumière vient des photos et des textes voisins, de leur couleur (--lc), du côté où ils sont
+   (--lx/--ly) et à la mesure de leur éclat (--li). Trois couches, comme le verre d'Apple :
+   — le reflet doux qui entre par le bord tourné vers la lumière ;
+   — l'arête fine qui s'allume de la couleur de ce qui l'éclaire (le reste de l'arête garde un liseré blanc
+     très léger, le verre a toujours un bord) ;
+   — le lustre du haut, fixe, qui fait le volume. Rien ne retient le doigt (aucun clic ne s'y arrête). */
 .vx-hote { position: relative; }
-.vx-lueur { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; overflow: hidden; opacity: var(--li, 0); transition: opacity .6s ease;
+.vx-lueur { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; overflow: hidden;
+  opacity: calc(.35 + .65 * var(--li, 0)); transition: opacity .5s ease;
   background:
-    radial-gradient(160px circle at var(--lx, 50%) var(--ly, -40px), rgba(255,255,255,.26), rgba(255,255,255,.07) 45%, rgba(255,255,255,0) 72%),
-    linear-gradient(105deg, rgba(255,255,255,0) calc(var(--lb, 50%) - 22%), rgba(255,255,255,.1) var(--lb, 50%), rgba(255,255,255,0) calc(var(--lb, 50%) + 22%));
- }
+    radial-gradient(150px circle at var(--lx, 50%) var(--ly, -40px), rgb(var(--lc, 244 245 249) / calc(.3 * var(--li, 0))), rgb(var(--lc, 244 245 249) / calc(.08 * var(--li, 0))) 45%, transparent 72%),
+    linear-gradient(180deg, rgb(255 255 255 / .07), transparent 42%, transparent 80%, rgb(255 255 255 / .03));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 -1px 0 rgb(255 255 255 / .04); }
 .vx-lueur::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
-  background: radial-gradient(140px circle at var(--lx, 50%) var(--ly, -40px), rgba(255,255,255,.85), rgba(255,255,255,0) 70%);
+  background:
+    radial-gradient(130px circle at var(--lx, 50%) var(--ly, -40px), rgb(var(--lc, 244 245 249) / calc(.95 * var(--li, 0))), rgb(var(--lc, 244 245 249) / 0) 72%),
+    linear-gradient(rgb(255 255 255 / .1), rgb(255 255 255 / .1));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 @media (prefers-reduced-motion: reduce) { .vx-lueur { display: none; } }
+/* La lentille du disque (Pulpys, menu +) : un carré de verre fixe au sommet du disque. Ce qui passe dessous se
+   voit à travers, plus vif ; l'icône posée dessous teinte son arête et la lueur qu'elle jette autour. */
+.pd-lentille { position: absolute; z-index: 2; left: var(--lx, 50%); top: var(--ly, 50%); width: 50px; height: 50px; margin: -25px 0 0 -25px;
+  pointer-events: none; opacity: 0; border-radius: 3px;
+  -webkit-backdrop-filter: saturate(2.2) brightness(1.3) blur(.4px); backdrop-filter: saturate(2.2) brightness(1.3) blur(.4px);
+  background: linear-gradient(180deg, rgb(255 255 255 / .16), rgb(255 255 255 / .03) 46%, rgb(255 255 255 / .06));
+  border: 1px solid rgb(255 255 255 / calc(.18 + .3 * var(--lv, 1)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -1px 0 rgb(255 255 255 / .1),
+    0 0 calc(22px * var(--lv, 1)) color-mix(in srgb, var(--lc, #fff) calc(45% * var(--lv, 1)), transparent),
+    0 10px 26px rgb(0 0 0 / .5); }
+.pd-lentille::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--lc, #fff) 85%, #fff) 0%, transparent 38%, transparent 62%, color-mix(in srgb, var(--lc, #fff) 60%, transparent) 100%);
+  opacity: var(--lv, 1);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 @media print { .vx-lueur { display: none; } }
+
+/* ============ Le livre des citations (Livre, Site34.tsx) ============ */
+/* Une couverture noire, des pages couleur papier, une tranche qui s'amincit à mesure qu'on lit.
+   La feuille tourne autour de la reliure (à gauche) : elle se soulève, passe sur la tranche en montrant son
+   verso, et se pose de l'autre côté ; la page du dessous reçoit son ombre pendant le passage. Pas de rebond. */
+.c34 .lv { --papier: #efe9dc; --encre: #1b1813; position: relative; width: min(100%, 420px); height: min(64svh, 560px); margin: 22px auto 10px;
+  perspective: 1700px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.c34 .lv-couv { position: absolute; inset: -7px -9px -8px -7px; border-radius: 4px 9px 9px 4px; background: linear-gradient(90deg, #070707, #141416 8%, #101012);
+  border: 1px solid rgb(255 255 255 / .07); box-shadow: 0 26px 60px rgb(0 0 0 / .65), inset 0 1px 0 rgb(255 255 255 / .06); }
+/* la tranche : autant de feuilles qu'il en reste à lire (au plus sept) */
+.c34 .lv::after { content: ""; position: absolute; z-index: 0; top: 3px; bottom: 3px; right: calc(var(--ep, 0) * -1px); width: calc(var(--ep, 0) * 1px + 2px);
+  background: repeating-linear-gradient(90deg, #d9d1c1 0 1px, #a99f8d 1px 2px); border-radius: 0 3px 3px 0; transition: width .5s ease, right .5s ease; }
+.c34 .lv-pile, .c34 .lv-feuille, .c34 .lv-recto, .c34 .lv-verso { position: absolute; inset: 0; }
+.c34 .lv-pile { z-index: 1; }
+.c34 .lv-page { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 18px 22px 22px 28px; overflow: hidden;
+  background:
+    linear-gradient(90deg, rgb(60 45 25 / .22), rgb(60 45 25 / 0) 22px),
+    radial-gradient(130% 100% at 55% 45%, transparent 62%, rgb(120 95 60 / .14)),
+    var(--papier);
+  color: var(--encre); border-radius: 2px 6px 6px 2px; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+.c34 .lv-tete { display: flex; justify-content: space-between; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid rgb(27 24 19 / .16);
+  font: 600 9.5px/1 var(--police-mono, ui-monospace, monospace); letter-spacing: .2em; text-transform: uppercase; color: rgb(27 24 19 / .55); }
+.c34 .lv-corps { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; justify-content: safe center; scrollbar-width: none; }
+.c34 .lv-corps::-webkit-scrollbar { display: none; }
+.c34 .lv-titre { margin: 0 0 12px; font-size: 15px; font-weight: 600; letter-spacing: .02em; color: rgb(27 24 19 / .8); }
+.c34 .lv-cit { margin: 0; font-size: 22px; line-height: 1.38; font-style: italic; text-wrap: pretty; hyphens: auto; }
+.c34 .lv-cit.long { font-size: 18px; line-height: 1.42; }
+.c34 .lv-cit.tres-long { font-size: 15.5px; line-height: 1.45; }
+.c34 .lv-pied { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 12px; border-top: 1px solid rgb(27 24 19 / .12);
+  font-size: 13px; font-style: italic; color: rgb(27 24 19 / .7); padding-right: 34px; }
+.c34 .lv-folio { position: absolute; bottom: 7px; left: 0; right: 0; text-align: center; font-size: 10.5px; color: rgb(27 24 19 / .45); }
+.c34 .lv-dos { background: linear-gradient(270deg, rgb(60 45 25 / .25), rgb(60 45 25 / 0) 24px), var(--papier); filter: brightness(.94); }
+/* la feuille qui tourne */
+.c34 .lv-feuille { z-index: 3; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+.c34 .lv-recto, .c34 .lv-verso { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.c34 .lv-verso { transform: rotateY(180deg); }
+.c34 .lv-feuille.avant { animation: lv-avant var(--tour, .78s) cubic-bezier(.42, .02, .26, 1) both; }
+.c34 .lv-feuille.arriere { animation: lv-avant var(--tour, .78s) cubic-bezier(.42, .02, .26, 1) reverse both; }
+@keyframes lv-avant { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+/* la lumière sur la feuille : elle s'assombrit en se dressant, son verso s'éclaire en se posant */
+.c34 .lv-recto::after, .c34 .lv-verso::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, rgb(0 0 0 / .05), rgb(0 0 0 / .42)); }
+.c34 .lv-feuille.avant .lv-recto::after { animation: lv-sombre var(--tour, .78s) linear both; }
+.c34 .lv-feuille.avant .lv-verso::after { animation: lv-sombre var(--tour, .78s) linear reverse both; }
+.c34 .lv-feuille.arriere .lv-recto::after { animation: lv-sombre var(--tour, .78s) linear reverse both; }
+.c34 .lv-feuille.arriere .lv-verso::after { animation: lv-sombre var(--tour, .78s) linear both; }
+@keyframes lv-sombre { from { opacity: 0; } 50% { opacity: 1; } to { opacity: .1; } }
+/* l'ombre portée sur la page du dessous, depuis la reliure */
+.c34 .lv-pile::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; border-radius: 2px 6px 6px 2px;
+  background: linear-gradient(90deg, rgb(0 0 0 / .5), rgb(0 0 0 / .12) 45%, rgb(0 0 0 / 0) 80%); }
+.c34 .lv.tourne .lv-pile::after { animation: lv-portee var(--tour, .78s) ease-in-out both; }
+@keyframes lv-portee { from { opacity: 0; } 45% { opacity: 1; } to { opacity: 0; } }
+/* les coins cornés : on les touche pour tourner la page. Ils respirent doucement pour se faire voir. */
+.c34 .lv-coin { position: absolute; z-index: 5; bottom: 0; width: 64px; height: 64px; padding: 0; border: 0; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: opacity .3s ease; }
+.c34 .lv-coin.suivant { right: 0; }
+.c34 .lv-coin.precedent { left: 0; }
+.c34 .lv-coin.off { opacity: 0; pointer-events: none; }
+.c34 .lv-coin::before { content: ""; position: absolute; bottom: 0; width: var(--pli, 26px); height: var(--pli, 26px); animation: lv-pli 3.2s ease-in-out infinite;
+  transition: width .25s ease, height .25s ease; }
+.c34 .lv-coin.suivant::before { right: 0; border-radius: 6px 0 6px 0;
+  background: linear-gradient(to top left, #0c0c0d 0 49%, rgb(0 0 0 / .25) 49.5%, #ded6c5 52%, #cbc2af 100%); box-shadow: -2px -2px 5px rgb(0 0 0 / .18); }
+.c34 .lv-coin.precedent::before { left: 0; border-radius: 0 6px 0 2px;
+  background: linear-gradient(to top right, #0c0c0d 0 49%, rgb(0 0 0 / .25) 49.5%, #ded6c5 52%, #cbc2af 100%); box-shadow: 2px -2px 5px rgb(0 0 0 / .18); }
+.c34 .lv-coin:active::before, .c34 .lv-coin:hover::before { --pli: 38px; animation: none; width: 38px; height: 38px; }
+@keyframes lv-pli { 0%, 100% { width: 24px; height: 24px; } 50% { width: 31px; height: 31px; } }
+@media (prefers-reduced-motion: reduce) {
+  .c34 .lv-coin::before { animation: none; }
+}
+/* une citation plus longue que la page : le texte s'efface en bas, il continue au doigt */
+.c34 .lv-corps { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); padding-bottom: 18px; }

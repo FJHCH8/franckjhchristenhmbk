@@ -707,8 +707,6 @@ function useSerre(racine: React.RefObject<HTMLDivElement | null>, vue: string) {
 /* ============================== RECHERCHE QUI S'ÉTIRE ============================== */
 
 /** La loupe du haut s'étire en barre ; les résultats tombent dessous, un à un. */
-/** La loupe au repos, case par case (12 × 12, comme les icônes pixel). */
-const LOUPE_PX = ["............", "..####......", ".#....#.....", "#......#....", "#......#....", "#......#....", "#......#....", ".#....#.....", "..####.#....", "........#...", ".........#..", "..........#."];
 
 function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert: boolean; fermant: boolean; ouvrir: () => void; fermer: () => void; index: Resultat[]; choisir: (r: Resultat) => void }) {
   const t = useTraduire();
@@ -736,8 +734,6 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
   const barre = useRef<HTMLDivElement>(null);
   const fond = useRef<HTMLDivElement>(null);
   const geo = useRef({ hx: 0, hy: 0, mil: 0, W: 0, cx: 0, cy: 0 });
-  // la loupe est peinte en pixels : une toile à demi-résolution (1 pixel = 2 px d'écran, comme les icônes),
-  // agrandie sans lissage ; après chaque image, chaque pixel devient franc (blanc, fond ou vide)
   const toile = useRef<HTMLCanvasElement>(null);
   const mesure = useCallback(() => {
     const b = barre.current?.querySelector(".c-rech-loupe")?.getBoundingClientRect();
@@ -763,82 +759,65 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
       c.style.setProperty("--hy", `${cy}px`);
     }
   }, []);
+  // Un seul tracé, continu, du repos à la barre (aucune image de remplacement, donc aucun saut) :
+  // 1. (0 → 0,4) le manche pivote autour du verre, de 45° jusqu'à l'horizontale, et rentre dans le verre ;
+  // 2. (0,25 → 1) le verre s'étire en barre des deux côtés à la fois, s'aplatit, ses coins se resserrent,
+  //    et son intérieur s'assombrit peu à peu. Peint à la pleine finesse de l'écran, sans crénelage.
   const dessine = useCallback((p: number) => {
-    const { hx, hy, mil, W } = geo.current;
-    if (!hx) return;
-    const cl = (x: number) => Math.min(1, Math.max(0, x));
-    const doux = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-    const sort = (x: number) => 1 - Math.pow(1 - x, 3);
-    const r0 = 8;
-    // 1. le pivot (0 → 0,42) : 45° → 0°, autour du centre du verre
-    const angle = 45 * (1 - doux(cl(p / 0.42)));
-    const rad = (angle * Math.PI) / 180;
-    const co = Math.cos(rad), si = Math.sin(rad);
-    const c0 = Math.cos(Math.PI / 4);
-    const cx0 = hx - r0 * c0, cy0 = hy - r0 * c0;
-    // 2. l'étirement (0,34 → 1) : la largeur d'abord, la hauteur suit un peu après
-    const sw = sort(cl((p - 0.34) / 0.66));
-    const sh = sort(cl((p - 0.46) / 0.54));
-    const h = 2 * r0 + (40 - 2 * r0) * sh;
-    const w = Math.max(h, 2 * r0 + (W - 2 * r0) * sw);
-    // le point d'attache du manche : il suit le pivot, puis glisse doucement jusqu'au bout droit de la barre
-    const jx0 = cx0 + r0 * co, jy0 = cy0 + r0 * si;
-    const px = jx0 + (mil + W / 2 - jx0) * sw;
-    const py = jy0 + (hy - jy0) * sw;
+    const { cx, cy, mil, W } = geo.current;
+    if (!cx) return;
     const cv = toile.current;
-    const ctx = cv?.getContext("2d", { willReadFrequently: true });
+    const ctx = cv?.getContext("2d");
     if (!cv || !ctx) return;
-    const CW = Math.max(1, Math.round(cv.clientWidth / 2)), CH = Math.max(1, Math.round(cv.clientHeight / 2));
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const CW = Math.max(1, Math.round(cv.clientWidth * dpr)), CH = Math.max(1, Math.round(cv.clientHeight * dpr));
     if (cv.width !== CW || cv.height !== CH) {
       cv.width = CW;
       cv.height = CH;
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, CW, CH);
-    // au repos : la loupe dessinée case par case, sur la même grille que les autres icônes (1 case = 2 px)
-    if (p <= 0.001) {
-      const ox = Math.round((geo.current.cx - 12) / 2);
-      const oy = Math.round((geo.current.cy - 12) / 2);
-      ctx.fillStyle = "#fff";
-      LOUPE_PX.forEach((ligne, y) => [...ligne].forEach((c, x) => c === "#" && ctx.fillRect(ox + x, oy + y, 1, 1)));
-      return;
-    }
-    ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
-    ctx.translate(px, py);
-    ctx.rotate(rad);
-    const rx = (h / 2) * (1 - sw);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cl = (x: number) => Math.min(1, Math.max(0, x));
+    const doux = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const sort = (x: number) => 1 - Math.pow(1 - x, 4);
+    const R = 6.5;
+    // le verre au repos : un peu en haut à gauche du centre, pour que verre + manche soient centrés
+    const gx = cx - 1.6, gy = cy - 1.6;
+    const tour = doux(cl(p / 0.4));
+    const et = sort(cl((p - 0.25) / 0.75));
+    const ht = sort(cl((p - 0.4) / 0.6));
+    // la barre : ses deux bords rejoignent leur place, le centre glisse du verre au milieu de l'en-tête
+    const g = gx - R + (mil - W / 2 - (gx - R)) * et;
+    const d = gx + R + (mil + W / 2 - (gx + R)) * et;
+    const h = 2 * R + (40 - 2 * R) * ht;
+    const y = gy + (cy - gy) * et;
+    const w = Math.max(h, d - g);
+    const x0 = (g + d) / 2 - w / 2;
+    const rayon = Math.min(h / 2, w / 2) * (1 - ht) + 1 * ht;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.roundRect(-w + 1, -h / 2 + 1, w - 2, h - 2, Math.max(0, rx - 1));
-    const remplissage = cl(sw * 2);
-    if (remplissage > 0.5) {
-      ctx.fillStyle = "#0d0e11";
+    ctx.roundRect(x0, y - h / 2, w, h, rayon);
+    if (et > 0) {
+      ctx.fillStyle = `rgba(13,14,17,${(0.92 * cl(et * 1.6)).toFixed(3)})`;
       ctx.fill();
     }
     ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.8 - 0.3 * ht;
     ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(9 - 3 * sw, 0);
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    const img = ctx.getImageData(0, 0, CW, CH);
-    const d = img.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const a = d[i + 3]!;
-      if (!a) continue;
-      const lum = (d[i]! + d[i + 1]! + d[i + 2]!) / 3;
-      if (lum * (a / 255) > 105) {
-        d[i] = d[i + 1] = d[i + 2] = 255;
-        d[i + 3] = 255;
-      } else if (a > 127 && remplissage > 0.5) {
-        d[i] = 13;
-        d[i + 1] = 14;
-        d[i + 2] = 17;
-        d[i + 3] = 255;
-      } else d[i + 3] = 0;
+    // le manche : il part du bord du verre, pivote, puis rentre dans la barre qui s'étire
+    const ang = (45 * (1 - tour) * Math.PI) / 180;
+    const long = 5.6 * (1 - cl(et * 1.8));
+    if (long > 0.15) {
+      const ax = gx + R * Math.cos(ang), ay = gy + R * Math.sin(ang);
+      const sx = ax + (x0 + w - ax) * et, sy = ay + (y - ay) * et;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + long * Math.cos(ang), sy + long * Math.sin(ang));
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
     }
-    ctx.putImageData(img, 0, 0);
   }, []);
   const boite = barre;
   // une ligne de temps : 0,85 s pour ouvrir, 0,55 s pour refermer (les mêmes gestes à l'envers)
@@ -2177,6 +2156,114 @@ function Paragraphes({ texte }: { texte: string }) {
   );
 }
 
+/* ============================== LE LIVRE DES CITATIONS ============================== */
+
+/**
+ * Les citations se lisent comme un livre : une page à la fois. On tourne la page en touchant son coin corné
+ * (en bas à droite : la suivante ; en bas à gauche : la précédente), en glissant le doigt, ou avec les flèches.
+ * La page se soulève autour de la reliure, montre son verso en passant et se pose de l'autre côté ; la tranche
+ * du livre s'amincit à mesure qu'on avance.
+ */
+const TOUR_MS = 780;
+function PageLivre({ p, k, n }: { p: Element; k: number; n: number }) {
+  const tr = useTraduire();
+  const l = p.texte.length;
+  return (
+    <div className="lv-page">
+      <div className="lv-tete">
+        <span>{tr("Citations")}</span>
+        <span>
+          {deux(k + 1)} / {deux(n)}
+        </span>
+      </div>
+      <div className="lv-corps" data-lenis-prevent="">
+        {p.titreAffiche ? <h3 className="lv-titre">{p.titreAffiche}</h3> : null}
+        <blockquote className={`lv-cit${l > 900 ? " tres-long" : l > 380 ? " long" : ""}`}>
+          « <Paragraphes texte={p.texte} /> »
+        </blockquote>
+      </div>
+      <div className="lv-pied">
+        <span>{p.auteur ? `— ${p.auteur}` : ""}</span>
+        <span>{p.date ?? ""}</span>
+      </div>
+      <span className="lv-folio">{k + 1}</span>
+    </div>
+  );
+}
+
+function Livre({ pages }: { pages: Element[] }) {
+  const tr = useTraduire();
+  const n = pages.length;
+  const [i, setI] = useState(0);
+  const [tour, setTour] = useState<1 | -1 | 0>(0);
+  const geste = useRef<{ x: number; y: number } | null>(null);
+  const tourner = useCallback(
+    (sens: 1 | -1) => {
+      if (tour) return;
+      const j = i + sens;
+      if (j < 0 || j >= n) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setI(j);
+      setTour(sens);
+    },
+    [i, n, tour],
+  );
+  // la page posée : on passe à la suivante (ou la précédente) une fois le geste fini
+  useEffect(() => {
+    if (!tour) return;
+    const id = window.setTimeout(() => {
+      setI((x) => x + tour);
+      setTour(0);
+    }, TOUR_MS);
+    return () => window.clearTimeout(id);
+  }, [tour]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") tourner(1);
+      if (e.key === "ArrowLeft") tourner(-1);
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [tourner]);
+  // la page du dessous (celle qu'on découvre) et la feuille qui tourne
+  const dessous = tour === 1 ? i + 1 : i;
+  const feuille = tour === 1 ? i : tour === -1 ? i - 1 : -1;
+  const reste = n - 1 - (tour === 1 ? i + 1 : i);
+  return (
+    <div
+      className={`lv${tour ? " tourne" : ""}`}
+      data-pas="3"
+      style={{ "--ep": Math.min(7, Math.max(0, reste)), "--tour": `${TOUR_MS}ms` } as CSSProperties}
+      onPointerDown={(e) => (geste.current = { x: e.clientX, y: e.clientY })}
+      onPointerUp={(e) => {
+        const g = geste.current;
+        geste.current = null;
+        if (!g) return;
+        const dx = e.clientX - g.x;
+        if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(e.clientY - g.y) * 1.4) tourner(dx < 0 ? 1 : -1);
+      }}
+    >
+      <div className="lv-couv" aria-hidden="true" />
+      <div className="lv-pile" aria-live="polite">
+        {pages[dessous] ? <PageLivre p={pages[dessous]} k={dessous} n={n} /> : null}
+      </div>
+      {feuille >= 0 && pages[feuille] ? (
+        <div className={`lv-feuille ${tour === 1 ? "avant" : "arriere"}`} aria-hidden="true">
+          <div className="lv-recto">
+            <PageLivre p={pages[feuille]} k={feuille} n={n} />
+          </div>
+          <div className="lv-verso">
+            <div className="lv-page lv-dos">
+              <span className="lv-folio">{feuille + 1}</span>
+            </div>
+          </div>
+        </div>
+      ) : null}
+      <button type="button" className={`lv-coin suivant${i >= n - 1 || tour ? " off" : ""}`} aria-label={tr("Page suivante")} onClick={() => tourner(1)} />
+      <button type="button" className={`lv-coin precedent${i <= 0 || tour ? " off" : ""}`} aria-label={tr("Page précédente")} onClick={() => tourner(-1)} />
+    </div>
+  );
+}
+
 function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubrique: RubriquePlus; citations: Etoile[]; projets: Etoile[] }) {
   const tr = useTraduire();
   const [sel, setSel] = useState(0);
@@ -2209,9 +2296,19 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
   const icone: NomIcone = rubrique === "citations" ? "format_quote" : rubrique === "projets" ? "star" : "schedule";
   const actif = ouvert ?? sel;
   const e = elements[actif];
+  if (rubrique === "citations")
+    return (
+      <div className="c-int-page">
+        <Surtitre texte={`${deux(elements.length)} — ${tr("Interceptions")}`} />
+        <h2 className="c-int-titre" data-pas="2">
+          <Tape texte={tr(titre)} />
+        </h2>
+        {elements.length === 0 ? <p className="c-rien">{tr("Aucun élément pour l’instant.")}</p> : <Livre pages={elements} />}
+      </div>
+    );
   return (
     <div className="c-int-page">
-      <Surtitre texte={`${deux(elements.length)} — ${tr(rubrique === "citations" ? "Interceptions" : rubrique === "projets" ? "Missions" : "Opérations")}`} />
+      <Surtitre texte={`${deux(elements.length)} — ${tr(rubrique === "projets" ? "Missions" : "Opérations")}`} />
       <h2 className="c-int-titre" data-pas="2">
         <Tape texte={tr(titre)} />
       </h2>
@@ -2243,14 +2340,7 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
       {e ? (
         <div className="c-detail" data-pas="3" key={`${e.id}-${ouvert === null ? "a" : "o"}`}>
                     <small className="c-lab">{`${deux(actif + 1)} — ${tr(titre)}`}</small>
-          {rubrique === "citations" && e.titreAffiche ? <h3>{e.titreAffiche}</h3> : null}
-          {rubrique === "citations" ? (
-            <blockquote className="c-cit">« <Paragraphes texte={e.texte} /> »</blockquote>
-          ) : (
-            <h3>
-              {tr(e.titre)}
-            </h3>
-          )}
+          <h3>{tr(e.titre)}</h3>
           {e.dossiers ? (
             <div className="c-dossiers">
               {e.dossiers.map((d) => (
@@ -2289,7 +2379,7 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
               )}
             </div>
           ) : null}
-          {rubrique !== "citations" && e.texte && e.texte !== e.titre ? <p className="c-txt">{tr(e.texte)}</p> : null}
+          {e.texte && e.texte !== e.titre ? <p className="c-txt">{tr(e.texte)}</p> : null}
           {e.compte ? (
             <p className="c-compte">
               {t != null && t >= e.compte.cible ? (

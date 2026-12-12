@@ -3,13 +3,15 @@
 import { useEffect } from "react";
 
 /**
- * La lumière du site. Une lampe éclaire la page d'en haut ; les boutons, les icônes et les cartes sont en
- * verre : chacun accroche un reflet tourné vers elle. Quand la page défile, les boutons passent sous la lampe et
- * leurs reflets glissent ; au doigt ou à la souris, la lampe suit la main ; sans rien toucher, elle dérive
- * lentement, comme un néon qui respire.
+ * Le verre du site, à la manière d'Apple : il n'y a pas de lampe. Ce sont les choses affichées qui éclairent le
+ * verre. Une photo claire juste au-dessus d'un bouton allume son bord haut de la couleur de la photo ; un grand
+ * titre blanc à côté d'une carte fait briller le bord tourné vers lui ; un bouton posé sur une image prend sa
+ * teinte. Quand la page défile, les boutons passent devant les photos et les textes, et leurs reflets changent
+ * avec eux. Le doigt (ou la souris) ajoute sa propre petite lumière tant qu'il touche.
  *
  * Chaque surface de verre reçoit un petit calque <i class="vx-lueur"> (posé après l'affichage, jamais par React),
- * qui ne fait que peindre le reflet : position de la lampe en --lx/--ly (px, dans la surface), force en --li.
+ * qui peint le reflet : point d'impact en --lx/--ly (px, dans la surface), couleur en --lc, force en --li.
+ * Les couleurs des photos sont mesurées une fois, sur une vignette de 8 × 8 pixels.
  */
 const VERRE = [
   ".c34 button",
@@ -24,22 +26,82 @@ const VERRE = [
   ".c34 .pu-panneau .pu-carte",
   ".c-alerte",
   ".ptac button",
+  ".ptac a[href]",
 ].join(",");
 /** ce qui n'est jamais en verre (textes, bandeaux, zones déjà éclairées autrement) */
-const PAS_VERRE = ".c-pensee, .c-pensee-ombre, .vx-lueur, [data-sans-lueur], .c-sh, svg, canvas";
+const PAS_VERRE = ".c-pensee, .c-pensee-ombre, .vx-lueur, [data-sans-lueur], .c-sh-nom, .c-burger, .c-rech, .pd, svg, canvas";
+
+/** ce qui éclaire : les photos et les vidéos… */
+const IMAGES = ".c34 img, .c34 video";
+/** …et les textes (leur couleur, à la mesure de leur taille) */
+const TEXTES = ".c34 h1, .c34 h2, .c34 h3, .c34 .x-titre, .c34 blockquote, .c34 .c-pensee-t, .c34 p, .ptac .p2-h";
+/** le cadre qui découpe une photo (la photo peut déborder de son cadre, ou être fixée à l'écran) */
+const CADRES = ".x-hero-fond, .c-proj-img, .c-vid, .q-photo-cadre, .c-ev-image, .lc, .pu-carte";
+
+type Rvb = [number, number, number];
+type Source = { x0: number; y0: number; x1: number; y1: number; c: Rvb; f: number };
 
 const transparent = (c: string) => c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c);
+const lum = (c: Rvb) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+const BLANC: Rvb = [244, 245, 249];
+
+function rvb(css: string): Rvb | null {
+  const m = css.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,/\s]+([\d.]+))?/);
+  if (!m) return null;
+  if (m[4] !== undefined && Number(m[4]) < 0.2) return null;
+  return [Number(m[1]), Number(m[2]), Number(m[3])];
+}
 
 export function Lumiere() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const vues = new WeakSet<Element>();
     let surfaces: HTMLElement[] = [];
-    // la lampe : où elle est, où elle va (lissée), et depuis quand la main l'a lâchée
-    const lampe = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.14, cx: -1, cy: -1, main: 0 };
-    let rafId = 0;
-    let avant = 0;
-    let dernierePeinture = 0;
+    let images: HTMLElement[] = [];
+    let textes: { el: HTMLElement; c: Rvb; f: number }[] = [];
+    // la couleur d'une photo : la moyenne de ses pixels, pondérée par leur clarté (une photo éclaire de ses
+    // parties claires). Mesurée une fois par image ; les vidéos, toutes les deux secondes.
+    const teintes = new WeakMap<HTMLElement, { c: Rvb; f: number; t: number; src: string }>();
+    const toile = document.createElement("canvas");
+    toile.width = toile.height = 8;
+    const ctx = toile.getContext("2d", { willReadFrequently: true });
+    const teinte = (el: HTMLElement, t: number) => {
+      const video = el instanceof HTMLVideoElement;
+      const src = video ? el.currentSrc : (el as HTMLImageElement).currentSrc || (el as HTMLImageElement).src;
+      const vu = teintes.get(el);
+      if (vu && vu.src === src && (!video || t - vu.t < 2000)) return vu;
+      let c: Rvb = [200, 202, 210];
+      let f = 0.55;
+      let lue = false;
+      try {
+        const pret = video ? (el as HTMLVideoElement).readyState >= 2 : (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0;
+        if (pret && ctx) {
+          ctx.clearRect(0, 0, 8, 8);
+          ctx.drawImage(el as CanvasImageSource, 0, 0, 8, 8);
+          const d = ctx.getImageData(0, 0, 8, 8).data;
+          let r = 0, g = 0, b = 0, p = 0, l = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            const a = d[i + 3]! / 255;
+            const y = (0.2126 * d[i]! + 0.7152 * d[i + 1]! + 0.0722 * d[i + 2]!) / 255;
+            const w = a * (0.08 + y * y);
+            r += d[i]! * w;
+            g += d[i + 1]! * w;
+            b += d[i + 2]! * w;
+            p += w;
+            l += y * a;
+          }
+          if (p > 0) c = [r / p, g / p, b / p];
+          f = Math.min(1, 0.25 + (l / 64) * 1.3);
+          lue = true;
+        }
+      } catch {
+        // une image d'un autre site ne se laisse pas lire : elle éclaire en blanc doux
+        lue = true;
+      }
+      const e = { c, f, t, src: lue ? src : "" };
+      teintes.set(el, e);
+      return e;
+    };
 
     const estVerre = (el: HTMLElement) => {
       if (el.closest(PAS_VERRE)) return false;
@@ -58,12 +120,11 @@ export function Lumiere() {
     const relever = () => {
       const liste: HTMLElement[] = [];
       document.querySelectorAll<HTMLElement>(VERRE).forEach((el) => {
-        const deja = el.querySelector(":scope > i.vx-lueur");
-        if (deja) {
+        if (el.querySelector(":scope > i.vx-lueur")) {
           liste.push(el);
           return;
         }
-        // un élément vu et écarté n'est plus regardé (sauf s'il a grandi depuis : il sera revu au prochain passage)
+        // un élément vu et écarté n'est plus regardé
         if (vues.has(el)) return;
         if (el.getBoundingClientRect().width === 0) return;
         vues.add(el);
@@ -75,82 +136,153 @@ export function Lumiere() {
         liste.push(el);
       });
       surfaces = liste;
+      images = Array.from(document.querySelectorAll<HTMLElement>(IMAGES));
+      // la couleur et la taille des textes ne changent pas d'une image à l'autre : relevées ici
+      textes = [];
+      document.querySelectorAll<HTMLElement>(TEXTES).forEach((el) => {
+        if (el.closest(".vx-lueur, [aria-hidden='true']")) return;
+        const cs = getComputedStyle(el);
+        const c = rvb(cs.color);
+        if (!c || cs.visibility === "hidden") return;
+        const l = lum(c);
+        if (l < 0.25) return;
+        // un grand titre éclaire plus qu'une ligne de texte courant
+        textes.push({ el, c, f: l * Math.min(1, (parseFloat(cs.fontSize) || 16) / 40) });
+      });
     };
 
+    // le doigt : une petite lumière blanche tant qu'il touche (ou que la souris bouge)
+    const main = { x: 0, y: 0, f: 0, vers: 0 };
+
+    const sources = (t: number, w: number, h: number) => {
+      const s: Source[] = [];
+      for (const el of images) {
+        const r = el.getBoundingClientRect();
+        let x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom;
+        const cadre = el.parentElement?.closest(CADRES);
+        if (cadre) {
+          const c = cadre.getBoundingClientRect();
+          x0 = Math.max(x0, c.left);
+          y0 = Math.max(y0, c.top);
+          x1 = Math.min(x1, c.right);
+          y1 = Math.min(y1, c.bottom);
+        }
+        if (x1 - x0 < 24 || y1 - y0 < 24) continue;
+        if (y1 < -120 || y0 > h + 120 || x1 < 0 || x0 > w) continue;
+        const o = parseFloat(getComputedStyle(el).opacity || "1");
+        if (o < 0.05) continue;
+        const e = teinte(el, t);
+        const aire = (x1 - x0) * (y1 - y0);
+        s.push({ x0, y0, x1, y1, c: e.c, f: e.f * o * Math.min(1.2, 0.35 + aire / 90000) });
+      }
+      for (const { el, c, f } of textes) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 20 || r.bottom < -80 || r.top > h + 80) continue;
+        // un paragraphe long éclaire un peu plus qu'une ligne
+        s.push({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom, c, f: f * (0.6 + Math.min(0.6, r.height / 300)) });
+      }
+      if (main.f > 0.01) s.push({ x0: main.x - 20, y0: main.y - 20, x1: main.x + 20, y1: main.y + 20, c: BLANC, f: 1.1 * main.f });
+      return s;
+    };
+
+    let avant = 0;
     const peindre = (t: number) => {
-      const dt = avant ? Math.min(64, t - avant) : 16;
+      const dt = avant ? Math.min(250, t - avant) : 16;
       avant = t;
       const w = window.innerWidth;
       const h = window.innerHeight;
-      // sans la main depuis 1,5 s : la lampe dérive (une boucle lente, en huit) au-dessus de l'écran
-      if (t - lampe.main > 1500) {
-        const u = t / 1000;
-        lampe.cx = w * (0.5 + 0.34 * Math.sin(u * 0.21));
-        lampe.cy = h * (0.18 + 0.1 * Math.sin(u * 0.42 + 1.3));
-      }
-      const k = 1 - Math.exp(-dt / 160);
-      lampe.x += (lampe.cx - lampe.x) * k;
-      lampe.y += (lampe.cy - lampe.y) * k;
-      const portee = Math.hypot(w, h) * 0.75;
+      main.f += ((t < main.vers ? 1 : 0) - main.f) * (1 - Math.exp(-dt / 140));
+      const S = sources(t, w, h);
       for (const el of surfaces) {
         const r = el.getBoundingClientRect();
         if (r.bottom < 0 || r.top > h || r.width === 0) continue;
-        const lx = lampe.x - r.left;
-        const ly = lampe.y - r.top;
-        // plus la surface est proche de la lampe, plus son reflet est vif
-        const d = Math.hypot(lampe.x - (r.left + r.width / 2), lampe.y - (r.top + r.height / 2));
-        const li = Math.max(0.18, 1 - d / portee);
+        const mx = r.left + r.width / 2;
+        const my = r.top + r.height / 2;
+        let vx = 0, vy = 0, tot = 0, cr = 0, cg = 0, cb = 0;
+        for (const s of S) {
+          // ce qui est dans la surface elle-même (son propre texte) ne l'éclaire pas
+          if (s.x0 >= r.left - 1 && s.x1 <= r.right + 1 && s.y0 >= r.top - 1 && s.y1 <= r.bottom + 1) continue;
+          // le point de la source le plus proche du centre de la surface, et sa distance au bord de la surface
+          const px = Math.max(s.x0, Math.min(mx, s.x1));
+          const py = Math.max(s.y0, Math.min(my, s.y1));
+          const dx = Math.max(0, Math.abs(px - mx) - r.width / 2);
+          const dy = Math.max(0, Math.abs(py - my) - r.height / 2);
+          const d = Math.hypot(dx, dy);
+          const k = s.f / (1 + (d / 120) * (d / 120));
+          if (k < 0.004) continue;
+          // la direction : entre le point le plus proche de la source et son cœur
+          const cx = (px + (s.x0 + s.x1) / 2) / 2 - mx;
+          const cy = (py + (s.y0 + s.y1) / 2) / 2 - my;
+          const n = Math.hypot(cx, cy) || 1;
+          vx += (cx / n) * k;
+          vy += (cy / n) * k;
+          tot += k;
+          cr += s.c[0] * k;
+          cg += s.c[1] * k;
+          cb += s.c[2] * k;
+        }
+        const li = Math.min(1, tot * 0.9);
+        let lx = r.width / 2;
+        let ly = -r.height * 0.4;
+        if (tot > 0) {
+          const n = Math.hypot(vx, vy);
+          // éclairée de tous côtés (une surface posée sur une photo) : la lumière est diffuse et vient d'en haut
+          const net = n / tot;
+          const ux = n ? vx / n : 0;
+          const uy = n ? vy / n : -1;
+          lx = r.width / 2 + ux * (r.width / 2 + 24) * net;
+          ly = r.height / 2 + uy * (r.height / 2 + 24) * net - (1 - net) * r.height * 0.6;
+        }
+        const c: Rvb = tot > 0 ? [cr / tot, cg / tot, cb / tot] : BLANC;
+        // la couleur s'éclaircit vers le blanc : un reflet n'est jamais sombre
+        const m = (v: number) => Math.round(v + (255 - v) * 0.35);
         el.style.setProperty("--lx", `${lx.toFixed(0)}px`);
         el.style.setProperty("--ly", `${ly.toFixed(0)}px`);
-        el.style.setProperty("--li", li.toFixed(2));
-        el.style.setProperty("--lb", `${(((lx / Math.max(1, r.width)) * 100) | 0)}%`);
+        el.style.setProperty("--li", Math.max(0.16, li).toFixed(2));
+        el.style.setProperty("--lc", `${m(c[0])} ${m(c[1])} ${m(c[2])}`);
       }
-      dernierePeinture = t;
     };
-    // la lampe vit en continu, mais doucement : une image sur deux quand rien ne bouge, rien si l'onglet est caché
-    let calme = true;
+    // trente images par seconde pendant qu'on défile ou qu'on touche ; au repos, quatre par seconde
+    let rafId = 0;
+    let derniere = 0;
+    let actif = 0;
     const boucle = (t: number) => {
       rafId = requestAnimationFrame(boucle);
       if (document.hidden) return;
-      if (calme && t - dernierePeinture < 40) return;
+      if (t - derniere < (t < actif ? 32 : 250)) return;
+      derniere = t;
       peindre(t);
     };
-    const bouge = (x: number, y: number) => {
-      lampe.cx = x;
-      lampe.cy = y;
-      lampe.main = performance.now();
-      calme = false;
-      window.clearTimeout(repos);
-      repos = window.setTimeout(() => (calme = true), 1800);
-    };
-    let repos = 0;
+    const reveille = (ms: number) => (actif = Math.max(actif, performance.now() + ms));
     const souris = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") bouge(e.clientX, e.clientY);
+      main.x = e.clientX;
+      main.y = e.clientY;
+      main.vers = performance.now() + (e.pointerType === "mouse" ? 900 : 400);
+      reveille(1200);
     };
     const doigt = (e: TouchEvent) => {
       const p = e.touches[0];
-      if (p) bouge(p.clientX, p.clientY);
+      if (!p) return;
+      main.x = p.clientX;
+      main.y = p.clientY;
+      main.vers = performance.now() + 500;
+      reveille(1200);
     };
-    const defile = () => {
-      calme = false;
-      window.clearTimeout(repos);
-      repos = window.setTimeout(() => (calme = true), 600);
-    };
-    lampe.cx = lampe.x;
-    lampe.cy = lampe.y;
+    const defile = () => reveille(500);
     const premier = window.setTimeout(relever, 900);
     const releve = window.setInterval(relever, 1200);
     rafId = requestAnimationFrame(boucle);
     window.addEventListener("pointermove", souris, { passive: true });
+    window.addEventListener("pointerdown", souris, { passive: true });
     window.addEventListener("touchstart", doigt, { passive: true });
     window.addEventListener("touchmove", doigt, { passive: true });
     window.addEventListener("scroll", defile, { passive: true });
     return () => {
       cancelAnimationFrame(rafId);
       window.clearTimeout(premier);
-      window.clearTimeout(repos);
       window.clearInterval(releve);
       window.removeEventListener("pointermove", souris);
+      window.removeEventListener("pointerdown", souris);
       window.removeEventListener("touchstart", doigt);
       window.removeEventListener("touchmove", doigt);
       window.removeEventListener("scroll", defile);

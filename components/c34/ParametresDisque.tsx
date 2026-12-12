@@ -126,6 +126,7 @@ export function ParametresDisque({
 }) {
   const boite = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const lentille = useRef<HTMLElement>(null);
   // des noms propres à ce disque : deux disques à l'écran (la boutique et le menu +) ne doivent pas partager
   // leurs courbes (Safari prenait celle de l'autre disque, et le nom flottait au milieu de la page)
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -356,7 +357,8 @@ export function ParametresDisque({
       if (P.epure) {
         // épuré : l'icône seule, blanche et pâle ; au centre, en couleur, dans un cadre fin qui se trace
         const c = prox * prox;
-        h += `<rect x="${f1(x - sz / 2)}" y="${f1(y - sz / 2)}" width="${f1(sz)}" height="${f1(sz)}" fill="rgba(0,0,0,.001)" stroke="rgba(244,245,249,${(0.8 * c * vis).toFixed(3)})" stroke-width="1"/>`;
+        // (le cadre du centre, c'est la lentille de verre posée au-dessus du disque : voir .pd-lentille)
+        h += `<rect x="${f1(x - sz / 2)}" y="${f1(y - sz / 2)}" width="${f1(sz)}" height="${f1(sz)}" fill="rgba(0,0,0,.001)"/>`;
         h += `<g transform="translate(${Math.round(x - 12)} ${Math.round(y - 12)})" fill="${c > 0.5 ? surBlanc(r.c, false) : "#f4f5f9"}" opacity="${(vis * (0.42 + 0.58 * c)).toFixed(3)}" shape-rendering="crispEdges">${r.px.map((d) => `<path d="${d}"/>`).join("")}</g>`;
         h += `</g>`;
         if (c > 0.02) {
@@ -388,6 +390,19 @@ export function ParametresDisque({
     if (svg.current) {
       svg.current.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.current.innerHTML = h;
+    }
+    // la lentille : un carré de verre fixe au sommet du disque ; l'icône qui passe dessous l'éclaire de sa couleur
+    const l = lentille.current;
+    if (l) {
+      const rub = P.rubriques[mod(s.bas.pos)];
+      const vu = P.epure ? doux(seg(ouv, 0.9, 1.2)) * reste : 0;
+      l.style.setProperty("--lx", `${f1(SX)}px`);
+      l.style.setProperty("--ly", `${f1(apex - 36)}px`);
+      l.style.setProperty("--lc", rub?.c ?? "#f4f5f9");
+      // entre deux crans, la lentille se vide un peu : elle s'allume quand une icône s'y pose
+      const cran = 1 - Math.min(1, Math.abs(s.bas.pos - Math.round(s.bas.pos)) * 2);
+      l.style.setProperty("--lv", (0.35 + 0.65 * cran).toFixed(3));
+      l.style.opacity = vu.toFixed(3);
     }
     const calme = (P.ferme ? ouv <= 0 : ouv >= 1.5) && !s.tient && !veut && !s.bas.anim && !s.haut.anim && s.lum >= 1 && (s.pan === 0 || s.pan === 1);
     s.raf = calme ? 0 : requestAnimationFrame((n) => boucle.current(n));
@@ -511,6 +526,7 @@ export function ParametresDisque({
       }}
     >
       <svg ref={svg} className="pd-scene" aria-hidden="true" textRendering="geometricPrecision" />
+      {epure ? <i ref={lentille} className="pd-lentille" aria-hidden="true" /> : null}
       {/* pour les lecteurs d'écran et le clavier : les mêmes choix, en vrais boutons */}
       <nav className="pd-acces">
         {rubriques.map((r, i) => (

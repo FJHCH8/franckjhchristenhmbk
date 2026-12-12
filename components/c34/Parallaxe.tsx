@@ -6,9 +6,10 @@ import { useEffect } from "react";
  * Les photos, en deux familles.
  *
  * — Les photos de fond (le grand portrait de l'accueil, celui de Qui suis-je, l'image d'un projet) ne bougent
- *   pas : c'est la page qui monte par-dessus, et elles s'assombrissent à mesure qu'elle les recouvre. Le
- *   navigateur le fait seul, au rythme du défilement (c34.css, « px-fixe ») ; ici, seulement pour les
- *   navigateurs qui ne savent pas le faire, on les retient à la main.
+ *   pas : c'est la page qui monte par-dessus, et elles s'assombrissent à mesure qu'elle les recouvre. La photo
+ *   est fixée à l'écran et découpée par son cadre (c34.css) ; ici, on lui donne seulement la place de son cadre
+ *   (mesurée hors défilement) et, pour les navigateurs qui ne savent pas lier une animation au défilement,
+ *   l'ombre qui la gagne.
  *
  * — Les photos posées à côté des textes apparaissent et glissent d'un seul geste : quand leur cadre arrive à
  *   l'écran, la photo monte dans le cadre en se découvrant de bas en haut, et ce même mouvement se fond dans
@@ -17,7 +18,7 @@ import { useEffect } from "react";
  *
  * Une seule écoute du défilement pour tout le site ; rien du tout si l'on préfère moins d'animations.
  */
-const FONDS = [".c34 .x-hero-fond > img", ".c34 .x-hero-fond > video", ".c34 .c-proj-ecran .c-proj-img > img"].join(",");
+const FONDS = [".c34 .x-hero-fond", ".c34 .c-proj-ecran .c-proj-img"].join(",");
 const PHOTOS = [".c34 .c-vid > img", ".c34 .c-vid > video", ".c34 .c-ev-image > img", ".c34 .q-photo-cadre > img"].join(",");
 
 /** la photo dépasse son cadre de 7 % de chaque côté : c'est la marge dans laquelle elle glisse */
@@ -35,14 +36,34 @@ const sortie = (x: number) => 1 - Math.pow(1 - x, 3);
 export function Parallaxe() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // le navigateur tient lui-même les photos de fond (animation liée au défilement) : on ne s'en mêle pas
-    const fondsCss = typeof CSS !== "undefined" && CSS.supports?.("animation-timeline: view()");
+    // l'ombre des photos de fond : liée au défilement par le navigateur quand il sait le faire
+    const ombreCss = typeof CSS !== "undefined" && CSS.supports?.("animation-timeline: view()");
     let fonds: HTMLElement[] = [];
     let photos: HTMLElement[] = [];
     let releve = 0;
     let rafId = 0;
     let avant = 0;
     const etats = new WeakMap<HTMLElement, Etat>();
+    // la place du cadre dans la page, sans zoom ni glissement en cours (une page qui entre, le fond qui se pose) :
+    // la photo fixe s'y pose exactement
+    const placer = (c: HTMLElement) => {
+      const w = c.offsetWidth;
+      const h = c.offsetHeight;
+      if (!w || !h) return;
+      let x = 0;
+      let y = 0;
+      for (let e: HTMLElement | null = c; e; e = e.offsetParent as HTMLElement | null) {
+        x += e.offsetLeft;
+        y += e.offsetTop;
+      }
+      const v = `${x.toFixed(1)}|${y.toFixed(1)}|${w}|${h}`;
+      if (c.dataset.fx === v) return;
+      c.dataset.fx = v;
+      c.style.setProperty("--fx-x", `${x.toFixed(1)}px`);
+      c.style.setProperty("--fx-y", `${y.toFixed(1)}px`);
+      c.style.setProperty("--fx-w", `${w}px`);
+      c.style.setProperty("--fx-h", `${h}px`);
+    };
 
     const peindre = (t: number) => {
       rafId = 0;
@@ -50,22 +71,21 @@ export function Parallaxe() {
       avant = t;
       // la liste des photos est relevée au plus deux fois par seconde (les pages changent sans recharger)
       if (t - releve > 500) {
-        fonds = fondsCss ? [] : Array.from(document.querySelectorAll<HTMLElement>(FONDS));
+        fonds = Array.from(document.querySelectorAll<HTMLElement>(FONDS));
+        for (const c of fonds) placer(c);
         photos = Array.from(document.querySelectorAll<HTMLElement>(PHOTOS));
         releve = t;
       }
       const vh = window.innerHeight;
       let encore = false;
 
-      for (const img of fonds) {
-        const cadre = img.parentElement;
-        if (!cadre) continue;
-        const r = cadre.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > vh || r.height === 0) continue;
-        // retenue exactement de ce que la page a monté : elle reste en place, la page passe dessus
-        const y = Math.max(0, Math.min(r.height, -r.top));
-        img.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
-        cadre.style.setProperty("--couvert", (y / r.height).toFixed(3));
+      if (!ombreCss) {
+        for (const cadre of fonds) {
+          const r = cadre.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > vh || r.height === 0) continue;
+          const y = Math.max(0, Math.min(r.height, -r.top));
+          cadre.style.setProperty("--couvert", (y / r.height).toFixed(3));
+        }
       }
 
       const k = 1 - Math.exp(-dt / LISSAGE);
@@ -108,7 +128,11 @@ export function Parallaxe() {
     };
     demander();
     window.addEventListener("scroll", demander, { passive: true });
-    window.addEventListener("resize", demander);
+    const redimension = () => {
+      releve = 0;
+      demander();
+    };
+    window.addEventListener("resize", redimension);
     // une page qui vient de s'ouvrir : on repeint quand ses photos arrivent
     const relance = window.setInterval(() => {
       releve = 0;
@@ -116,7 +140,7 @@ export function Parallaxe() {
     }, 700);
     return () => {
       window.removeEventListener("scroll", demander);
-      window.removeEventListener("resize", demander);
+      window.removeEventListener("resize", redimension);
       window.clearInterval(relance);
       if (rafId) cancelAnimationFrame(rafId);
     };
