@@ -16,8 +16,8 @@ export const police80 = Michroma({ subsets: ["latin", "latin-ext"], weight: "400
 
 /** les icônes, sur une grille de 48 (ou v) : l = les tubes, p = les détails crème. D'après les dessins de Franck. */
 const NEON: Record<string, { v?: string; l: string[]; p: string[] }> = {
-  // l'ordinateur au lion (le lionceau de Franck et sa crinière dépassent du bas de l'écran), le clavier et la souris
-  site: { v: "0 0 60 60", l: ["M6 5 H54 V33 H6 Z", "M30 33 V38.5", "M20 39 H40", "M4 45 H45 V54 H4 Z", "M50 45 H56 V54 H50 Z"], p: ["M17 32 A13 13 0 0 1 43 32", "M15.3 28.1 L12.8 27.4 M25.3 17.5 L24.5 15.1 M30.0 16.8 L30.0 14.2 M34.7 17.5 L35.5 15.1 M44.7 28.1 L47.2 27.4", "M22.5 32 A7.5 8.5 0 0 1 37.5 32", "M18.3 19.5 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0", "M37.3 19.5 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0", "M26.1 26.5 a0.9 0.9 0 1 0 1.8 0 a0.9 0.9 0 1 0 -1.8 0", "M32.1 26.5 a0.9 0.9 0 1 0 1.8 0 a0.9 0.9 0 1 0 -1.8 0", "M28.8 30 H31.2", "M8.5 49.5 H10.5 M14.5 49.5 H16.5 M20.5 49.5 H22.5 M26.5 49.5 H28.5 M32.5 49.5 H34.5 M38.5 49.5 H40.5", "M52.2 48.5 a0.8 0.8 0 1 0 1.6 0 a0.8 0.8 0 1 0 -1.6 0"] },
+  // l'ordinateur : un S au milieu de l'écran, le clavier et la souris
+  site: { v: "0 0 60 60", l: ["M6 5 H54 V33 H6 Z", "M30 33 V38.5", "M20 39 H40", "M4 45 H45 V54 H4 Z", "M50 45 H56 V54 H50 Z"], p: ["M35.5 12.5 H27.5 A3.25 3.25 0 0 0 27.5 19 H32.5 A3.25 3.25 0 0 1 32.5 25.5 H24.5", "M8.5 49.5 H10.5 M14.5 49.5 H16.5 M20.5 49.5 H22.5 M26.5 49.5 H28.5 M32.5 49.5 H34.5 M38.5 49.5 H40.5", "M52.2 48.5 a0.8 0.8 0 1 0 1.6 0 a0.8 0.8 0 1 0 -1.6 0"] },
   // la main levée
   discussion: { l: ["M15.5 27 V10", "M22 26 V7", "M28.5 26 V8.5", "M35 27 V13", "M13.5 33 L8.5 25", "M15.5 27 V33 Q15.5 42 25 42 Q35 42 35 33 V27"], p: ["M21 35 Q25.5 37.5 30 35"] },
   // la grande étoile, l'étincelle au cœur
