@@ -3,7 +3,7 @@ import path from "node:path";
 import { get, put } from "@vercel/blob";
 import type { Bucket } from "@/lib/edit/securite";
 import { freshBucket } from "@/lib/edit/securite";
-import { semence, SIGNATURE } from "@/lib/etoiles/semence";
+import { semence, SIGNATURE, CITATIONS_AJOUTEES } from "@/lib/etoiles/semence";
 import type { Etoile, MediaKind, PublicEtoile } from "@/lib/etoiles/types";
 
 export type SessionRow = { exp: number; iat: number; jeton: string };
@@ -67,7 +67,16 @@ function normalize(value: Etat): Etat {
       })
     : semence();
   const projet = semence().find((etoile) => etoile.id === "creation-langue-davissiv");
-  const etoiles = projet && !mapped.some((etoile) => etoile.id === projet.id) ? [...mapped, projet] : mapped;
+  const avecProjet = projet && !mapped.some((etoile) => etoile.id === projet.id) ? [...mapped, projet] : mapped;
+  // Les citations ajoutées se placent devant la première citation existante (la plus récente en tête).
+  const ajoutees = CITATIONS_AJOUTEES.filter((c) => !avecProjet.some((etoile) => etoile.id === c.id));
+  // « Ex Nihilo Nihil » : le titre corrigé, même si la citation est déjà enregistrée.
+  const titreExNihilo = CITATIONS_AJOUTEES.find((c) => c.id === "citation-2026-11-05")!;
+  const avecTitre = avecProjet.map((etoile) =>
+    etoile.id === "citation-2026-11-05" ? { ...etoile, titre: titreExNihilo.titre, titreAffiche: titreExNihilo.titreAffiche } : etoile,
+  );
+  const premiere = avecTitre.findIndex((etoile) => etoile.genre === "citation");
+  const etoiles = ajoutees.length ? [...avecTitre.slice(0, Math.max(premiere, 0)), ...ajoutees, ...avecTitre.slice(Math.max(premiere, 0))] : avecTitre;
   const coeurs = { ...(value.coeurs ?? {}) };
   delete coeurs.endurreisen;
   return {
@@ -121,7 +130,10 @@ function doitEnregistrer(value: Etat) {
       (etoile) =>
         (etoile.id === "citation-2026-05-26" && (etoile.ra !== 349 || etoile.dec !== 26)) ||
         (etoile.id === "endurreisen" && etoile.titre !== "Endurreisen"),
-    ) || !stars.some((etoile) => etoile.id === "creation-langue-davissiv") || Boolean(value.coeurs?.endurreisen)
+    ) ||
+    !stars.some((etoile) => etoile.id === "creation-langue-davissiv") ||
+    Boolean(value.coeurs?.endurreisen) ||
+    !stars.some((etoile) => etoile.id === "citation-2026-11-05" && etoile.titre === "Ex Nihilo Nihil" && etoile.titreAffiche === "Ex Nihilo Nihil")
   );
 }
 
