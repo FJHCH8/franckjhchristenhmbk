@@ -70,17 +70,31 @@ const LOI_TAILLE = 400;
 type Confirmation = { choix: "accepte" | "refuse"; etat: "ouvre" | "ouvert" | "ferme" };
 const CONF_MS = 420;
 
-/** Le logo des marges du site : le monogramme à gauche, la constellation à droite (même dessin que Site34). */
+/**
+ * Le logo des marges du site : le monogramme à gauche, la constellation à droite (même dessin que Site34).
+ * Il se dessine au trait blanc (le chargement PS2), puis s'allume en néon des années 80, comme l'enseigne du
+ * Pulpys Store : un tube, son creux noir et le fil du milieu ; le monogramme en rouge, la constellation en crème,
+ * ses étoiles en ampoules. Il grésille de temps en temps, et s'éteint quand tout se rejoue à l'envers.
+ */
 function LogoMarges() {
+  const tube = (d: string) => (
+    <g className="en-neon" aria-hidden="true">
+      <path className="nw" d={d} />
+      <path className="ng" d={d} />
+      <path className="nf" d={d} />
+    </g>
+  );
   return (
     <div className="en-logo" aria-hidden="true">
       <span className="en-mono">
         <svg viewBox="66 66 848 648" overflow="visible">
-          <path d={MONOGRAMME} pathLength={1} />
+          <path className="en-blanc" d={MONOGRAMME} pathLength={1} />
+          {tube(MONOGRAMME)}
         </svg>
       </span>
       <svg className="en-const" viewBox="15 5 166 184" overflow="visible">
-        <path d={LIGNE} pathLength={1} />
+        <path className="en-blanc" d={LIGNE} pathLength={1} />
+        {tube(LIGNE)}
         {RONDS.map(([x, y, t], i) => (
           <circle key={i} cx={x} cy={y} r={8.5} style={{ "--t": t, transformOrigin: `${x}px ${y}px` } as CSSProperties} />
         ))}
