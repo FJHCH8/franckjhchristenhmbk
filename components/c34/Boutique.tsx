@@ -733,11 +733,11 @@ export function Boutique() {
     <section className="c-page pulpys pu-vitrine">
       <Vitrine
         articles={ARTICLES}
-        icone={(a) => <IconeNeon id={a.id} />}
         ouvrir={(id) => ouvrirFiche(id)}
         voirSuivi={() => setSuiviOuvert(true)}
         voirAvis={() => setAvisOuvert(true)}
-        pause={!!fiche || commande || avisOuvert || suiviOuvert}
+        voirPanier={() => setCommande(true)}
+        nb={nb}
         vu={vu}
         conditions={<Conditions />}
       />

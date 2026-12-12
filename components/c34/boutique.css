@@ -719,3 +719,63 @@ html.c34-actif .c34 .pu-fiche .pu-titre h2 { font: 400 clamp(19px, 5.4vw, 26px)/
 .c34 .pu-fiche .pu-durees button.on { background: var(--nn); border-color: var(--nn); box-shadow: 0 0 12px rgba(255, 59, 48, .5); animation: none; }
 .c34 .pu-fiche .pu-bt:not(.plein, .fait) { background: #050304; border-color: rgba(255, 59, 48, .55); box-shadow: 0 0 10px rgba(255, 59, 48, .18), inset 0 0 10px rgba(255, 59, 48, .12); }
 .c34 .pu-fiche .pu-bt.plein, .c34 .pu-fiche .pu-bt.fait { background: var(--nn); border-color: var(--nn); color: #000 !important; box-shadow: 0 0 6px rgba(255, 59, 48, .6), 0 0 20px rgba(255, 59, 48, .3); animation: none; }
+
+/* ================= PULPYS-OS : la fiche et les panneaux (avis, suivi, panier) parlent comme le terminal =================
+   Police d'écran VT323, phosphore rouge et crème sur noir, touches à bord rouge qui passent en vidéo inverse.
+   Le ticket de caisse reste en papier : c'est l'objet imprimé par le terminal. */
+.c34 .pu-panneau { --tx: var(--c-pixel, "VT323"), ui-monospace, monospace; --ti: var(--c-pixel, "VT323"), ui-monospace, monospace;
+  --b: #ff4b3e; --t: rgba(255, 59, 48, .55); --f: rgba(255, 59, 48, .22); --v: #000; --bl: #fff0c2; --rouge: #ff3b30; --nn: #ff3b30; --nn-creme: #fff0c2;
+  --verre: #000; --verre-bord: rgba(255, 59, 48, .55); --verre-lueur: 0 0 10px rgba(255, 59, 48, .18), inset 0 0 10px rgba(255, 59, 48, .1);
+  background: #000 !important; color: #ff4b3e; text-shadow: 0 0 6px rgba(255, 59, 48, .5); }
+/* les lignes de l'écran cathodique, immobiles par-dessus */
+.c34 .pu-panneau::after { content: ""; position: fixed; inset: var(--haut, 64px) 0 0; z-index: 6; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px); }
+/* la barre du haut est opaque : le texte ne passe plus dessous en transparence */
+.c34 .pu-panneau .pu-barre { background: #000; margin: 0 -2px; padding-left: 2px; padding-right: 2px; box-shadow: 0 1px 0 rgba(255, 59, 48, .35), 0 10px 14px -6px #000; }
+.c34 .pu-panneau .pu-carre { border: 2px solid var(--t) !important; background: #000 !important; box-shadow: none !important; color: var(--b); }
+.c34 .pu-panneau .pu-carre:is(:active, :focus-visible) { background: var(--rouge) !important; color: #000; border-color: var(--rouge) !important; }
+
+/* tout le texte en police d'écran (sauf le ticket, imprimé) */
+html.c34-actif .c34 .pu-panneau :is(h1, h2, h3, p, dt, dd, label, small, li, a, b, strong, em, span, button, input, textarea, .pu-lab):not(.pu-ticket, .pu-ticket *, .nn-ic *) {
+  font-family: var(--c-pixel, "VT323"), ui-monospace, monospace !important; letter-spacing: 0 !important; }
+html.c34-actif .c34 .pu-panneau :is(h1, h2):not(.pu-ticket *) { font-size: clamp(30px, 8.6vw, 40px) !important; line-height: 1.05 !important; font-weight: 400 !important; text-transform: none !important;
+  color: #fff0c2 !important; text-shadow: 0 0 8px rgba(255, 220, 150, .55) !important; }
+html.c34-actif .c34 .pu-panneau :is(h1, h2):not(.pu-ticket *)::before { content: "> "; color: rgba(255, 75, 62, .55); text-shadow: none; }
+html.c34-actif .c34 .pu-panneau :is(p, dd, li, .pu-desc, .pu-aide, .pu-note):not(.pu-ticket, .pu-ticket *) { font-size: 20px !important; line-height: 1.25 !important; }
+html.c34-actif .c34 .pu-panneau :is(.pu-lab, dt, label):not(.pu-ticket *) { font-size: 17px !important; letter-spacing: .06em !important; text-transform: uppercase; color: #ff4b3e !important; }
+.c34 .pu-panneau .pu-desc, .c34 .pu-panneau .pu-aide { color: rgba(255, 75, 62, .78); }
+.c34 .pu-panneau .pu-infos dd { color: #fff0c2 !important; text-shadow: 0 0 6px rgba(255, 220, 150, .45); }
+.c34 .pu-panneau .pu-infos dd.pu-prix { font-size: 26px !important; }
+.c34 .pu-panneau .pu-infos div { border-bottom: 1px dashed rgba(255, 59, 48, .35) !important; }
+.c34 .pu-panneau .pu-infos { border-top: 1px dashed rgba(255, 59, 48, .35) !important; }
+.c34 .pu-fiche .pu-barre-titre { font: 400 22px/1 var(--c-pixel, "VT323"), monospace !important; color: #fff0c2; }
+
+/* les touches : bord rouge sur noir ; l'action principale et le choix actif en vidéo inverse */
+html.c34-actif .c34 .pu-panneau .pu-bt:not(.pu-ticket *) { font: 400 21px/1.05 var(--c-pixel, "VT323"), monospace !important; letter-spacing: .06em !important; text-transform: uppercase; }
+.c34 .pu-panneau .pu-bt:not(.plein, .fait, .pu-ticket *) { background: #000 !important; border: 2px solid rgba(255, 59, 48, .7) !important; color: #ff4b3e !important;
+  box-shadow: 0 0 10px rgba(255, 59, 48, .2), inset 0 0 10px rgba(255, 59, 48, .12) !important; }
+.c34 .pu-panneau .pu-bt:is(.plein, .fait):not(.pu-ticket *) { background: #ff3b30 !important; border: 2px solid #ff3b30 !important; color: #000 !important; text-shadow: none !important;
+  box-shadow: 0 0 8px rgba(255, 59, 48, .6), 0 0 22px rgba(255, 59, 48, .25) !important; }
+.c34 .pu-panneau .pu-bt:is(.plein, .fait) * { color: #000 !important; text-shadow: none !important; }
+.c34 .pu-panneau .pu-bt:not(.plein, .fait, :disabled):is(:active, :focus-visible) { background: #ff3b30 !important; color: #000 !important; text-shadow: none; }
+@media (hover: hover) { .c34 .pu-panneau .pu-bt:not(.plein, .fait, :disabled):hover { background: rgba(255, 59, 48, .16) !important; } }
+.c34 .pu-panneau .pu-bt:disabled { opacity: .45; }
+html.c34-actif .c34 .pu-panneau .pu-durees button { font: 400 20px/1 var(--c-pixel, "VT323"), monospace !important; letter-spacing: .04em !important; background: #000; border: 2px solid rgba(255, 59, 48, .4) !important;
+  color: #ff4b3e; box-shadow: none; }
+.c34 .pu-panneau .pu-durees button.on { background: #ff3b30 !important; border-color: #ff3b30 !important; color: #000 !important; text-shadow: none; }
+
+/* les champs : une ligne de saisie crème sur noir, bord rouge ; au focus, le bord passe en crème */
+html.c34-actif .c34 .pu-panneau .pu-form :is(input:not([type=checkbox]), textarea), html.c34-actif .c34 .pu-panneau .pu-suivi-form input {
+  font: 400 22px/1.25 var(--c-pixel, "VT323"), monospace !important; background: #000 !important; border: 2px solid rgba(255, 59, 48, .55) !important; border-radius: 0 !important;
+  color: #fff0c2 !important; -webkit-text-fill-color: #fff0c2; caret-color: #ff4b3e; text-shadow: 0 0 6px rgba(255, 220, 150, .45); box-shadow: none !important; }
+.c34 .pu-panneau :is(input, textarea)::placeholder { color: rgba(255, 75, 62, .4); -webkit-text-fill-color: rgba(255, 75, 62, .4); }
+.c34 .pu-panneau :is(input, textarea):focus { border-color: #fff0c2 !important; }
+
+/* les avis : étoiles au phosphore, cartes à bord pointillé */
+.c34 .pu-panneau .pu-avis-note button { background: #000 !important; border: 2px solid rgba(255, 59, 48, .4) !important; color: rgba(255, 59, 48, .35); box-shadow: none !important; }
+.c34 .pu-panneau .pu-avis-note button.on { color: #fff0c2; border-color: #ff3b30 !important; filter: drop-shadow(0 0 4px rgba(255, 220, 150, .6)); }
+.c34 .pu-panneau .pu-etoiles-note svg { color: rgba(255, 59, 48, .3); }
+.c34 .pu-panneau .pu-etoiles-note svg.on { color: #fff0c2; }
+.c34 .pu-panneau .pu-avis-titre b { color: #fff0c2; }
+.c34 .pu-panneau :is(.pu-avis-carte, .pu-suivi-carte) { background: #000 !important; border: 1px dashed rgba(255, 59, 48, .5) !important; box-shadow: none !important; }
+.c34 .pu-panneau .pu-avis-abus { background: #000 !important; color: #fff0c2 !important; border-left: 4px solid #ff3b30 !important; }
