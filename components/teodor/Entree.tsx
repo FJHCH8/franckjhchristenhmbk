@@ -3,26 +3,26 @@
 /**
  * L'écran d'entrée. Tant que le visiteur n'a pas accepté les lois et les cookies, le site ne s'ouvre pas :
  * proxy.ts sert cet écran à la place de n'importe quelle page (lib/accord.ts). Chaque étape naît de la précédente :
- *  1. Le chargement PS2 du site : la constellation se dessine au-dessus de l'anneau de ronds blancs.
- *  2. Chargé : le logo devient peu à peu celui des marges (le monogramme se trace à côté) ; les ronds quittent
- *     l'anneau et se posent en ligne, d'autres points s'allument entre eux (useAnneau.ts)…
- *  3. …les points se lient et s'épaississent : c'est le trait du haut du tableau, qui se déploie vers le bas.
+ *  1. L'ouverture, façon générique des années 80 (useIdent.ts) : le monogramme arrive en tranches, neuf ronds
+ *     en font le tour, leur chemin s'arrondit en cercle, puis ils se posent dans la constellation.
+ *  2. Le logo rejoint sa place en haut et s'allume en néon ; trois lignes vertes glissent et se fondent en un trait…
+ *  3. …c'est le trait du haut du tableau, qui se déploie vers le bas.
  *  4. Les lois arrivent une par une : le carré prend la taille de chaque loi, le numéro se trace (Chiffres.tsx),
  *     le titre se découpe, le texte s'écrit. Les deux choix restent gris tant que toutes ne sont pas lues.
  *  5. Un choix se confirme : son bouton s'étend et recouvre l'autre (une croix pour revenir).
- *  — J'accepte : accord posé (cookie signé, 6 mois) ; tout se rejoue à l'envers jusqu'à l'anneau, puis la page s'ouvre.
+ *  — J'accepte : accord posé (cookie signé, 6 mois) ; tout se rejoue à l'envers jusqu'aux ronds sur le cercle, puis la page s'ouvre.
  *  — Je refuse : alerte rouge, puis ban définitif. Un Android nouveau voit lui aussi l'écran, puis il est banni.
  * Tout bouge par crans ou en glissant, sans rebond ; les fermetures rejouent les ouvertures à l'envers.
  */
 import { Cascadia_Mono, VT323 } from "next/font/google";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
 import { LIGNE, RONDS } from "@/components/Logo";
 import { MONOGRAMME } from "@/components/LogoFjhc";
 import { EcranDanger } from "@/components/PanneauDanger";
 import { LocaleProvider, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
 import { LOIS_SITE } from "@/lib/lois";
 import { Chiffres } from "./Chiffres";
-import { useAnneau } from "./useAnneau";
+import { useIdent } from "./useIdent";
 import "./entree.css";
 
 const pixel = VT323({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--en-pixel" });
@@ -58,10 +58,8 @@ const LG_EFFACE = 240;
 const LG_VA = 480;
 const LG_ROULE = 420;
 
-/** charge → points (l'anneau devient le trait) → tableau ; puis replie → delie (accord) ou refus */
-type Phase = "charge" | "points" | "tableau" | "replie" | "delie" | "refus";
-/** le chargement dure au moins ce temps (le logo a le temps de se dessiner) */
-const CHARGE_MS = 2300;
+/** charge (l'ouverture se joue) → tableau ; puis replie → delie (accord) ou refus */
+type Phase = "charge" | "tableau" | "replie" | "delie" | "refus";
 /** une loi : l'ancienne s'efface, le carré prend la taille de la nouvelle, puis elle s'écrit */
 type EtatLoi = "cache" | "efface" | "taille" | "ecrit";
 const LOI_EFFACE = 150;
@@ -72,11 +70,11 @@ const CONF_MS = 420;
 
 /**
  * Le logo des marges du site : le monogramme à gauche, la constellation à droite (même dessin que Site34).
- * Il se dessine au trait blanc (le chargement PS2), puis s'allume en néon des années 80, comme l'enseigne du
+ * L'ouverture (useIdent.ts) le pose à cette place, puis il s'allume en néon des années 80, comme l'enseigne du
  * Pulpys Store : un tube, son creux noir et le fil du milieu ; le monogramme en rouge, la constellation en crème,
  * ses étoiles en ampoules. Il grésille de temps en temps, et s'éteint quand tout se rejoue à l'envers.
  */
-function LogoMarges() {
+function LogoMarges({ refLogo }: { refLogo: Ref<HTMLDivElement> }) {
   const tube = (d: string) => (
     <g className="en-neon" aria-hidden="true">
       <path className="nw" d={d} />
@@ -85,15 +83,13 @@ function LogoMarges() {
     </g>
   );
   return (
-    <div className="en-logo" aria-hidden="true">
+    <div className="en-logo" ref={refLogo} aria-hidden="true">
       <span className="en-mono">
         <svg viewBox="66 66 848 648" overflow="visible">
-          <path className="en-blanc" d={MONOGRAMME} pathLength={1} />
           {tube(MONOGRAMME)}
         </svg>
       </span>
       <svg className="en-const" viewBox="15 5 166 184" overflow="visible">
-        <path className="en-blanc" d={LIGNE} pathLength={1} />
         {tube(LIGNE)}
         {RONDS.map(([x, y, t], i) => (
           <circle key={i} cx={x} cy={y} r={8.5} style={{ "--t": t, transformOrigin: `${x}px ${y}px` } as CSSProperties} />
@@ -168,8 +164,10 @@ function Ecran({ android }: { android: boolean }) {
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState("");
   const racine = useRef<HTMLElement>(null);
-  // la toile de l'anneau, sa place, et le cadre dont le trait du haut est l'arrivée des points
-  const { toile, place: placeAnneau, ligne: cadre, lancer } = useAnneau();
+  // l'ouverture : la toile, le logo du haut (sa place finale) et le cadre dont le trait du haut est l'arrivée
+  const [logoPose, setLogoPose] = useState(false);
+  const ouvrir = useCallback(() => setPhase("tableau"), []);
+  const { toile, logo: placeLogo, ligne: cadre, liberer, accelerer, retour } = useIdent(setLogoPose, ouvrir);
 
   // les lois, une par une
   const [n, setN] = useState(0);
@@ -207,26 +205,22 @@ function Ecran({ android }: { android: boolean }) {
     document.querySelector(".intro")?.remove();
   }, []);
 
-  // 1. le chargement : l'anneau tourne au moins CHARGE_MS, et jusqu'à la fin du chargement de la page (8 s au plus)
+  // 1. le chargement : l'ouverture se joue ; ses ronds tournent sur le cercle tant que la page n'est pas chargée (8 s au plus)
   useEffect(() => {
-    let pret = document.readyState === "complete";
-    const charge = () => (pret = true);
-    if (!pret) window.addEventListener("load", charge, { once: true });
-    const t0 = performance.now();
-    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setInterval(() => {
-      const ecoule = performance.now() - t0;
-      if ((ecoule < CHARGE_MS && !calme) || (!pret && ecoule < 8000)) return;
-      window.clearInterval(id);
-      // 2. les ronds deviennent des points, 3. les points deviennent le trait : le tableau s'ouvre
-      setPhase("points");
-      lancer("points", () => setPhase("tableau"));
-    }, 100);
+    if (document.readyState === "complete") return liberer();
+    window.addEventListener("load", liberer, { once: true });
+    const id = window.setTimeout(liberer, 8000);
     return () => {
-      window.clearInterval(id);
-      window.removeEventListener("load", charge);
+      window.clearTimeout(id);
+      window.removeEventListener("load", liberer);
     };
-  }, [lancer]);
+  }, [liberer]);
+  // une touche pendant l'ouverture : elle file vers la fin (comme un appui)
+  useEffect(() => {
+    if (phase !== "charge") return;
+    window.addEventListener("keydown", accelerer);
+    return () => window.removeEventListener("keydown", accelerer);
+  }, [phase, accelerer]);
 
   // le carré de la loi suit la taille de la loi mesurée (même mise en page, hors de vue)
   useLayoutEffect(() => {
@@ -410,7 +404,7 @@ function Ecran({ android }: { android: boolean }) {
     if (calme) return location.reload();
     plusTard(950, () => {
       setPhase("delie");
-      lancer("delie", () => plusTard(380, () => location.reload()));
+      retour(() => plusTard(380, () => location.reload()));
     });
   };
 
@@ -473,15 +467,15 @@ function Ecran({ android }: { android: boolean }) {
   return (
     <main
       ref={racine}
-      className={`en p-${phase}${lg && lg.etat !== "fin" ? " lg" : ""}${lu ? " tout-lu" : ""} ${pixel.variable} ${mono.variable}`}
+      className={`en p-${phase}${logoPose ? " logo-pose" : ""}${lg && lg.etat !== "fin" ? " lg" : ""}${lu ? " tout-lu" : ""} ${pixel.variable} ${mono.variable}`}
       onPointerMove={bouge}
+      onPointerDown={phase === "charge" ? accelerer : undefined}
     >
       <div className="en-fond" aria-hidden="true" />
       <canvas ref={toile} className="en-toile" aria-hidden="true" />
 
       <div className="en-haut">
-        <LogoMarges />
-        <div className="en-anneau" ref={placeAnneau} aria-hidden="true" />
+        <LogoMarges refLogo={placeLogo} />
         <p className="en-cache" role="status">
           {phase === "charge" ? t("Chargement…") : ""}
         </p>

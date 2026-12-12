@@ -1,6 +1,7 @@
 /* L'écran d'entrée (components/teodor/Entree.tsx), en pur terminal : noir, grille de points qui s'allume sous le
    pointeur, lignes de balayage, lueur de luminophore, police d'écran. Chaque étape naît de la précédente :
-   anneau PS2 → points → trait → tableau → lois une par une → choix → confirmation ; puis tout à l'envers.
+   ouverture (logo en tranches, ronds en orbite, constellation) → lignes → trait → tableau → lois une par une →
+   choix → confirmation ; puis tout à l'envers.
    Sans rebond : par crans (steps) ou en glissant. */
 body:has(.en) .intro { display: none !important; }
 
@@ -41,33 +42,21 @@ body:has(.en) .intro { display: none !important; }
 .en:is(.p-tableau, .p-refus) .en-fond { opacity: 1; }
 .en.p-refus .en-fond::after { background-image: radial-gradient(circle, rgba(255, 31, 67, .95) 1.2px, transparent 1.9px); }
 
-/* la toile : l'anneau PS2, puis ses ronds en points, puis le trait */
+/* la toile : l'ouverture façon générique des années 80 (useIdent.ts), puis les lignes qui deviennent le trait */
 .en-toile { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
 .en-haut, .en .en-cadre { position: relative; z-index: 1; }
 
-/* ---------- 1. le chargement PS2 : la constellation au-dessus de l'anneau ---------- */
-.en-haut { display: grid; justify-items: center; gap: 22px; transition: opacity .24s steps(3), gap .8s var(--ease); }
-.en-anneau { width: 96px; height: 96px; transition: height .8s var(--ease), width .8s var(--ease); }
-
-/* le logo : d'abord la constellation seule, puis le logo des marges (monogramme + constellation) */
-.en-logo { display: flex; align-items: center; filter: drop-shadow(0 0 10px rgba(150, 190, 255, .4)); }
+/* ---------- 1. le logo du haut : sa place est fixe dès le départ (l'ouverture vient s'y poser) ---------- */
+.en-haut { display: grid; justify-items: center; transition: opacity .24s steps(3); }
+.en-logo { display: flex; align-items: center; opacity: 0; }
 .en-logo svg { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
-.en-mono { display: block; width: 0; height: 41px; margin-right: 0; overflow: hidden; transition: width 1.1s var(--ease) .1s, margin-right 1.1s var(--ease) .1s; }
+.en-mono { display: block; width: 54px; height: 41px; margin-right: 15px; }
 .en-mono svg { width: 54px; height: 41px; }
-.en-mono .en-blanc { stroke-width: 33; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.15s cubic-bezier(.45, 0, .25, 1) .3s; }
-.en-const { width: 111px; height: 120px; transition: width 1.1s var(--ease), height 1.1s var(--ease); }
-.en-const .en-blanc { stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: en-trace 1.6s cubic-bezier(.45, 0, .25, 1) .2s forwards; transition: stroke-width 1.1s var(--ease); }
-.en-const circle { fill: currentColor; stroke: none; opacity: 0; transform: scale(.42); animation: en-ligne .2s steps(1) calc(.2s + var(--t) * 1.6s) forwards; transition: transform 1.1s var(--ease); }
+.en-const { width: 48px; height: 45px; }
+.en-const circle { fill: currentColor; stroke: none; }
 @keyframes en-trace { to { stroke-dashoffset: 0; } }
-/* chargé : peu à peu la constellation rapetisse, le monogramme se trace à côté, l'anneau part en points.
-   Au retour (delie), tout revient : le monogramme s'efface, la constellation grandit, l'anneau se reforme. */
-.en:not(.p-charge):not(.p-delie) .en-haut { gap: 0; }
-.en:not(.p-charge):not(.p-delie) .en-anneau { height: 0; }
-.en:not(.p-charge):not(.p-delie) .en-mono { width: 54px; margin-right: 15px; }
-.en:not(.p-charge):not(.p-delie) .en-mono .en-blanc { stroke-dashoffset: 0; }
-.en:not(.p-charge):not(.p-delie) .en-const { width: 48px; height: 45px; }
-.en:not(.p-charge):not(.p-delie) .en-const .en-blanc { stroke-width: 6; }
-.en:not(.p-charge):not(.p-delie) .en-const circle { transform: none; }
+/* posé : le logo de la toile s'efface, celui du DOM s'allume par à-coups ; au retour, il s'éteint d'un coup */
+.en.logo-pose .en-logo { opacity: 1; }
 
 /* le néon des années 80 (comme l'enseigne du Pulpys Store) : tube, creux noir, fil du milieu.
    Le monogramme en rouge, la constellation en crème ; il s'allume quand le tableau s'ouvre, par à-coups. */
@@ -79,13 +68,11 @@ body:has(.en) .intro { display: none !important; }
 .en-const .nw { stroke: var(--creme); stroke-width: 10; }
 .en-const .ng { stroke: #000; stroke-width: 5.6; }
 .en-const .nf { stroke: #fff; stroke-width: 2.2; }
-.en:is(.p-tableau, .p-refus, .p-replie) .en-logo { filter: none; }
-.en:is(.p-tableau, .p-refus, .p-replie) .en-neon { animation: en-neon 1s steps(1) .15s both, en-gresille 6.5s steps(1) 3s infinite; }
-.en:is(.p-tableau, .p-refus, .p-replie) .en-blanc { opacity: 0; transition: opacity 0s .45s; }
-.en:is(.p-tableau, .p-refus, .p-replie) .en-mono svg { filter: drop-shadow(0 0 1.5px #ff2a2a) drop-shadow(0 0 8px rgba(255, 40, 40, .6)) drop-shadow(0 0 22px rgba(255, 40, 40, .25)); }
-.en:is(.p-tableau, .p-refus, .p-replie) .en-const { filter: drop-shadow(0 0 1.5px rgba(255, 228, 160, .9)) drop-shadow(0 0 8px rgba(255, 200, 120, .5)) drop-shadow(0 0 20px rgba(255, 190, 110, .22)); }
+.en.logo-pose .en-neon { animation: en-neon 1s steps(1) both, en-gresille 6.5s steps(1) 3s infinite; }
+.en.logo-pose .en-mono svg { filter: drop-shadow(0 0 1.5px #ff2a2a) drop-shadow(0 0 8px rgba(255, 40, 40, .6)) drop-shadow(0 0 22px rgba(255, 40, 40, .25)); }
+.en.logo-pose .en-const { filter: drop-shadow(0 0 1.5px rgba(255, 228, 160, .9)) drop-shadow(0 0 8px rgba(255, 200, 120, .5)) drop-shadow(0 0 20px rgba(255, 190, 110, .22)); }
 /* les étoiles deviennent des ampoules */
-.en:is(.p-tableau, .p-refus, .p-replie) .en-const circle { fill: #fff; stroke: var(--creme); stroke-width: 4; paint-order: stroke; }
+.en.logo-pose .en-const circle { fill: #fff; stroke: var(--creme); stroke-width: 4; paint-order: stroke; }
 /* l'allumage : trois à-coups, le dernier tient */
 @keyframes en-neon { 0% { opacity: 0; } 8% { opacity: 1; } 16% { opacity: .1; } 30% { opacity: .9; } 38% { opacity: .2; } 52%, 100% { opacity: 1; } }
 @keyframes en-gresille { 0%, 100% { opacity: 1; } 2% { opacity: .5; } 3% { opacity: 1; } 4.5% { opacity: .7; } 5.5% { opacity: 1; } }
@@ -340,8 +327,8 @@ body:has(.en) .intro { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .en *, .en *::before, .en *::after, .en::after, .en .en-cadre, .en .en-cadre::before { animation: none !important; transition: none !important; }
   .en:is(.p-tableau, .p-refus) .en-dedans > *, .en-const circle { opacity: 1; }
-  .en-const .en-blanc, .en-mono .en-blanc, .chiffres-trace path { stroke-dashoffset: 0; }
-  .en:is(.p-tableau, .p-refus, .p-replie) .en-neon { opacity: 1; }
+  .chiffres-trace path { stroke-dashoffset: 0; }
+  .en.logo-pose .en-neon { opacity: 1; }
   .en-lg li { opacity: 1; }
   .en-lg li::after { transform: none; }
 }
