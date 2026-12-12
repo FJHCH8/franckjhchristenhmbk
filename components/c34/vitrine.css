@@ -139,7 +139,7 @@ html.c34-actif .c34 .tm-lois :is(h1, h2, h3, h4, b, strong, dt) { color: var(--c
   animation: trait-cadre .8s linear .3s both; }
 
 /* les touches de fonction, collées en bas de l'écran */
-.c34 .tm-touches { position: sticky; bottom: 0; z-index: 4; display: grid; grid-template-columns: repeat(4, 1fr); background: #000;
+.c34 .tm-touches { position: sticky; bottom: 0; z-index: 4; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #000;
   padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -8px 18px rgba(0, 0, 0, .9); }
 /* le filet du haut se trace de gauche à droite, puis les séparations descendent */
 .c34 .tm-touches::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--rouge); box-shadow: 0 0 8px rgba(255, 59, 48, .6);
@@ -151,6 +151,7 @@ html.c34-actif .c34 .tm-lois :is(h1, h2, h3, h4, b, strong, dt) { color: var(--c
 .c34 .tm .tm-touches button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; padding: 13px 2px 15px;
   font: 400 19px/1 var(--px); text-transform: uppercase; color: var(--phos); white-space: nowrap; overflow: hidden; border-right: 2px solid rgba(255, 59, 48, .45); -webkit-tap-highlight-color: transparent; }
 .c34 .tm .tm-touches button:last-child { border-right: 0; }
+.c34 .tm .tm-touches span { min-width: 0; white-space: normal; line-height: .95; overflow-wrap: anywhere; }
 @media (max-width: 420px) { .c34 .tm .tm-touches button { font-size: 17px; gap: 3px; } }
 .c34 .tm .tm-touches b { flex: none; padding: 0 3px; background: var(--rouge); color: #000; text-shadow: none; font-weight: 400; }
 .c34 .tm .tm-touches button:is(:active, :focus-visible) { background: var(--rouge); color: #000; text-shadow: none; }

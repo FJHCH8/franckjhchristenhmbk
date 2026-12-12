@@ -59,6 +59,7 @@ const LANGUES_DISQUE: { id: LocaleName; nom: string }[] = [
   { id: "is", nom: "Íslenska" },
   { id: "no", nom: "Norsk" },
   { id: "ru", nom: "Русский" },
+  { id: "chr", nom: "ᏣᎳᎩ" },
   { id: "tavissiv", nom: "Tavissiv" },
 ];
 
@@ -238,6 +239,7 @@ function PanneauLangue() {
           ["is", "íslenska", "Ísland"],
           ["no", "norsk", "Norge"],
           ["ru", "русский", "Россия"],
+          ["chr", "ᏣᎳᎩ", "ᏣᎳᎩᏰᏱ"],
         ] as [LocaleName, string, string][]
       ).map(([id, nom, pays], k) => (
         <Tq i={2 + k} key={id}>

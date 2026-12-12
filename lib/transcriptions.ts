@@ -5,8 +5,9 @@
 import { EN, FI, GA, LB, PL } from "./transcriptions-plus";
 import * as N from "./transcriptions-nord";
 import * as A from "./transcriptions-anciennes";
+import { CHR } from "./transcriptions-cherokee";
 
-export type LangueTranscription = "de" | "fr" | "sv" | "br" | "en" | "pl" | "fi" | "lb" | "ga" | "la" | "el" | "da" | "is" | "no" | "ru";
+export type LangueTranscription = "de" | "fr" | "sv" | "br" | "en" | "pl" | "fi" | "lb" | "ga" | "la" | "el" | "da" | "is" | "no" | "ru" | "chr";
 const BASE = {
   polymathie: {
     de: [
@@ -113,7 +114,7 @@ const BASE = {
 };
 
 type Enregistrement = "polymathie" | "autoromantisme" | "tthpi";
-const plus = (k: Enregistrement) => ({ en: EN[k], pl: PL[k], fi: FI[k], lb: LB[k], ga: GA[k], da: N.DA[k], no: N.NO[k], is: N.IS[k], ru: A.RU[k], el: A.EL[k], la: A.LA[k] });
+const plus = (k: Enregistrement) => ({ en: EN[k], pl: PL[k], fi: FI[k], lb: LB[k], ga: GA[k], da: N.DA[k], no: N.NO[k], is: N.IS[k], ru: A.RU[k], el: A.EL[k], la: A.LA[k], chr: CHR[k] });
 export const TRANSCRIPTIONS: Record<Enregistrement, Record<LangueTranscription, string[]>> = {
   polymathie: { ...BASE.polymathie, ...plus("polymathie") },
   autoromantisme: { ...BASE.autoromantisme, ...plus("autoromantisme") },

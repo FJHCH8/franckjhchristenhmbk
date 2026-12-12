@@ -222,7 +222,7 @@ function Terminal({ articles, conditions, ouvrir, voirAvis, voirSuivi, voirPanie
         {touches.map(([f, nom, faire]) => (
           <button key={f} type="button" onClick={faire}>
             <b>{f}</b>
-            {nom}
+            <span>{nom}</span>
           </button>
         ))}
       </nav>

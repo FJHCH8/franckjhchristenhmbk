@@ -1,6 +1,6 @@
 /**
  * Les langues du site en plus du français et du Tavissiv : allemand, suédois, breton,
- * anglais, polonais, finnois, luxembourgeois, irlandais (gaélique), latin, grec, danois, islandais, norvégien et russe.
+ * anglais, polonais, finnois, luxembourgeois, irlandais (gaélique), latin, grec, danois, islandais, norvégien, russe et cherokee (ᏣᎳᎩ).
  * Chaque ligne : [français, Deutsch, svenska, brezhoneg] ; les autres langues sont dans lib/langues/,
  * une liste par langue, dans le même ordre que ces lignes. Les nombres s'écrivent « # » :
  * ils sont repris tels quels à leur place (dates, comptes à rebours, versions…).
@@ -18,12 +18,14 @@ import { DA } from "./langues/da";
 import { IS } from "./langues/is";
 import { NO } from "./langues/no";
 import { RU } from "./langues/ru";
+import { CHR } from "./langues/chr";
+import { CHR_SUPPLEMENT } from "./langues/chr-supplement";
 import { SUPPLEMENT } from "./langues/supplement";
 
-export type LangueEtrangere = "de" | "sv" | "br" | "en" | "pl" | "fi" | "lb" | "ga" | "la" | "el" | "da" | "is" | "no" | "ru";
-export const LANGUES_ETRANGERES: LangueEtrangere[] = ["de", "sv", "br", "en", "pl", "fi", "lb", "ga", "la", "el", "da", "is", "no", "ru"];
-type Autre = "en" | "pl" | "fi" | "lb" | "ga" | "la" | "el" | "da" | "is" | "no" | "ru";
-const AUTRES: Record<Autre, string[]> = { en: EN, pl: PL, fi: FI, lb: LB, ga: GA, la: LA, el: EL, da: DA, is: IS, no: NO, ru: RU };
+export type LangueEtrangere = "de" | "sv" | "br" | "en" | "pl" | "fi" | "lb" | "ga" | "la" | "el" | "da" | "is" | "no" | "ru" | "chr";
+export const LANGUES_ETRANGERES: LangueEtrangere[] = ["de", "sv", "br", "en", "pl", "fi", "lb", "ga", "la", "el", "da", "is", "no", "ru", "chr"];
+type Autre = "en" | "pl" | "fi" | "lb" | "ga" | "la" | "el" | "da" | "is" | "no" | "ru" | "chr";
+const AUTRES: Record<Autre, string[]> = { en: EN, pl: PL, fi: FI, lb: LB, ga: GA, la: LA, el: EL, da: DA, is: IS, no: NO, ru: RU, chr: CHR };
 
 const JOURS: [string, string, string, string][] = [
   ["lundi", "Montag", "måndag", "Lun"],
@@ -635,6 +637,7 @@ const JOURS_A: Record<Autre, string[]> = {
   is: ["mánudagur", "þriðjudagur", "miðvikudagur", "fimmtudagur", "föstudagur", "laugardagur", "sunnudagur"],
   no: ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"],
   ru: ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"],
+  chr: ["ᎤᎾᏙᏓᏉᏅᎯ", "ᏔᎵᏁᎢᎦ", "ᏦᎢᏁᎢᎦ", "ᏅᎩᏁᎢᎦ", "ᏧᎾᎩᎶᏍᏗ", "ᎤᎾᏙᏓᏈᏕᎾ", "ᎤᎾᏙᏓᏆᏍᎬ"],
 };
 /** le mois tel qu'il s'écrit après un jour (« 24 listopada », « 24. marraskuuta ») */
 const MOIS_A: Record<Autre, string[]> = {
@@ -649,6 +652,7 @@ const MOIS_A: Record<Autre, string[]> = {
   is: ["janúar", "febrúar", "mars", "apríl", "maí", "júní", "júlí", "ágúst", "september", "október", "nóvember", "desember"],
   no: ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"],
   ru: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
+  chr: ["ᎤᏃᎸᏔᏅ", "ᎧᎦᎵ", "ᎠᏅᏱ", "ᎧᏬᏂ", "ᎠᏂᏍᎬᏘ", "ᏕᎭᎷᏱ", "ᎫᏰᏉᏂ", "ᎦᎶᏂ", "ᏚᎵᏍᏗ", "ᏚᏂᏅᏗ", "ᏄᏓᏕᏆ", "ᎥᏍᎩᏱ"],
 };
 /** le mois seul, devant une année (« grudzień 2026 », « joulukuu 2026 ») */
 const MOIS_SEUL: Record<Autre, string[]> = {
@@ -660,7 +664,7 @@ const MOIS_SEUL: Record<Autre, string[]> = {
   ru: ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"],
 };
 const ABREGES = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
-const POINT: Record<Autre, string> = { en: "", pl: "", fi: ".", lb: ".", ga: "", la: "", el: "", da: ".", is: ".", no: ".", ru: "" };
+const POINT: Record<Autre, string> = { en: "", pl: "", fi: ".", lb: ".", ga: "", la: "", el: "", da: ".", is: ".", no: ".", ru: "", chr: "" };
 
 const cle = (s: string) =>
   s
@@ -679,12 +683,20 @@ LIGNES.forEach(([fr, de, sv, br], i) => {
   poser(fr, t);
 });
 // les textes ajoutés ensuite (lib/langues/supplement.ts) : une ligne « français | de | sv | … | ru »
+// (le cherokee a son propre fichier, « français | ᏣᎳᎩ » : lib/langues/chr-supplement.ts ; sans lui, l'anglais)
+const SUP_LANGUES = LANGUES_ETRANGERES.filter((l) => l !== "chr");
+const CHR_SUP = new Map<string, string>();
+for (const ligne of CHR_SUPPLEMENT.split("\n")) {
+  const c = ligne.split(" | ").map((x) => x.trim());
+  if (c.length === 2) CHR_SUP.set(cle(c[0]!), c[1]!.replace(/\d+/g, "#"));
+}
 for (const ligne of SUPPLEMENT.split("\n")) {
   const c = ligne.split(" | ").map((x) => x.trim());
-  if (c.length !== LANGUES_ETRANGERES.length + 1) continue;
+  if (c.length !== SUP_LANGUES.length + 1) continue;
   if (TABLE.has(cle(c[0]!))) continue;
   const t = {} as Traductions;
-  LANGUES_ETRANGERES.forEach((l, k) => (t[l] = c[k + 1]!.replace(/\d+/g, "#")));
+  SUP_LANGUES.forEach((l, k) => (t[l] = c[k + 1]!.replace(/\d+/g, "#")));
+  t.chr = CHR_SUP.get(cle(c[0]!)) ?? t.en;
   poser(c[0]!, t);
 }
 if (process.env.NODE_ENV !== "production") {
@@ -704,7 +716,8 @@ MOIS.forEach(([fr, de, sv, br], i) => {
 function casse(source: string, traduit: string) {
   const lettres = source.replace(/[^A-Za-zÀ-ÿ]/g, "");
   if (lettres && lettres === lettres.toUpperCase()) return traduit.toUpperCase();
-  if (lettres && lettres === lettres.toLowerCase()) return traduit.toLowerCase();
+  // le syllabaire cherokee s'écrit en « capitales » : on ne le passe jamais en minuscules (peu de polices les ont)
+  if (lettres && lettres === lettres.toLowerCase()) return /[\u13A0-\u13FF]/.test(traduit) ? traduit : traduit.toLowerCase();
   return traduit;
 }
 
@@ -721,11 +734,11 @@ const NOMS_MOIS = MOIS.map(([fr]) => fr);
 const RANG3: Record<"de" | "sv" | "br", 1 | 2 | 3> = { de: 1, sv: 2, br: 3 };
 const GUILLEMETS: Record<LangueEtrangere, [string, string]> = {
   de: ["„", "“"], sv: ["”", "”"], br: ["« ", " »"], en: ["“", "”"], pl: ["„", "”"], fi: ["”", "”"], lb: ["„", "“"], ga: ["“", "”"],
-  la: ["«", "»"], el: ["«", "»"], da: ["“", "”"], is: ["„", "“"], no: ["«", "»"], ru: ["«", "»"],
+  la: ["«", "»"], el: ["«", "»"], da: ["“", "”"], is: ["„", "“"], no: ["«", "»"], ru: ["«", "»"], chr: ["“", "”"],
 };
 const COASSEES: Record<LangueEtrangere, string> = {
   de: "am meisten gequakt", sv: "mest kväkta", br: "ar re gragetañ", en: "most croaked", pl: "najczęściej rechotane", fi: "eniten kurnutetut", lb: "am meeschte gequaakt", ga: "is mó grágaíl",
-  la: "maxime coaxatae", el: "οι πιο κοασμένες", da: "mest kvækkede", is: "mest kvökuð", no: "mest kvekket", ru: "самые расквакавшиеся",
+  la: "maxime coaxatae", el: "οι πιο κοασμένες", da: "mest kvækkede", is: "mest kvökuð", no: "mest kvekket", ru: "самые расквакавшиеся", chr: "ᎤᏣᏘ ᏚᎾᏬᏂᏒ",
 };
 
 /** « mardi 24 novembre » → « Dienstag, 24. November » ; « // X · les plus coassées » → catégorie traduite. */
