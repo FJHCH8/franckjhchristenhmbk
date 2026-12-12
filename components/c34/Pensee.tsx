@@ -13,6 +13,9 @@ const SEUIL = 120;
 const OUVERT = 210;
 const MAX = 240;
 const HAUT_MAX = 400;
+/** l'inclinaison de la page (degrés) quand le bandeau est ouvert, et au plus fort du tirage */
+const PIVOT = 7;
+const PIVOT_MAX = 8;
 /** le temps de taper la pensée (26 ms la lettre), puis de quoi la lire */
 const lecture = (texte: string) => [...texte].length * 26 + 3800;
 
@@ -26,6 +29,7 @@ export function Pensee({ textes }: { textes: string[] }) {
   const poserRef = useRef<(y: number, duree: number) => void>(() => {});
   const fermerRef = useRef<() => void>(() => {});
   const bande = useRef<HTMLDivElement>(null);
+  const ombre = useRef<HTMLDivElement>(null);
   const liste = useRef(textes);
   liste.current = textes;
 
@@ -41,10 +45,35 @@ export function Pensee({ textes }: { textes: string[] }) {
         b.style.transition = duree ? `height ${courbe}` : "none";
         b.style.height = `${y}px`;
       }
+      // la page pivote sur son bord haut, comme tirée vers soi : le haut vient devant, le bas s'éloigne
+      const a = Math.min(PIVOT_MAX, (y / OUVERT) * PIVOT);
+      const o = ombre.current;
+      if (o) {
+        o.style.transition = duree ? `transform ${courbe}, opacity ${courbe}` : "none";
+        o.style.transform = `translate3d(0,${y}px,0)`;
+        o.style.opacity = (a / PIVOT_MAX).toFixed(3);
+      }
+      if (b) b.style.setProperty("--ombre", (a / PIVOT_MAX).toFixed(3));
       const p = page();
       if (!p) return;
-      p.style.transition = duree ? `translate ${courbe}` : "none";
+      p.style.transition = duree ? `translate ${courbe}, transform ${courbe}` : "none";
       p.style.translate = y ? `0 ${y}px` : "";
+      if (y) {
+        p.style.transformOrigin = "50% 0";
+        p.style.setProperty("transform", `perspective(${Math.round(window.innerHeight * 1.5)}px) rotateX(${(-a).toFixed(2)}deg)`, "important");
+      } else if (duree) {
+        // la page se repose à plat, puis on lui rend son style d'origine
+        p.style.setProperty("transform", `perspective(${Math.round(window.innerHeight * 1.5)}px) rotateX(0deg)`, "important");
+        window.setTimeout(() => {
+          if (!etat.current.tire) {
+            p.style.removeProperty("transform");
+            p.style.removeProperty("transform-origin");
+          }
+        }, duree + 30);
+      } else {
+        p.style.removeProperty("transform");
+        p.style.removeProperty("transform-origin");
+      }
     };
     poserRef.current = poser;
     const choisir = () => {
@@ -146,7 +175,7 @@ export function Pensee({ textes }: { textes: string[] }) {
     };
   }, []);
 
-  const texte = n >= 0 ? textes[n] ?? "" : "";
+  const texte = abrege(n >= 0 ? textes[n] ?? "" : "");
 
   // une fois la pensée posée (le texte invisible garde déjà sa place), le bandeau prend sa vraie hauteur
   useLayoutEffect(() => {
@@ -168,6 +197,8 @@ export function Pensee({ textes }: { textes: string[] }) {
   }, [ouvert, suite, texte]);
   const plein = Math.min(7, Math.floor((Math.min(tire, SEUIL) / SEUIL) * 7));
   return (
+    <>
+    <div ref={ombre} className="c-pensee-ombre" aria-hidden="true" />
     <div ref={bande} className={`c-pensee${tire > 0 ? " vu" : ""}${ouvert ? " ouvert" : ""}`} aria-live="polite">
       <div className="c-pensee-in">
         {ouvert ? (
@@ -189,7 +220,27 @@ export function Pensee({ textes }: { textes: string[] }) {
         )}
       </div>
     </div>
+    </>
   );
+}
+
+/**
+ * Une pensée tient dans le bandeau : une longue citation est coupée après sa première phrase (ou ses premières,
+ * tant qu'elles tiennent), sinon au dernier mot qui tient, et finit par « … ». Elle reste entière dans Étoiles.
+ */
+const LONGUEUR = 170;
+function abrege(texte: string) {
+  const t = texte.replace(/\s+/g, " ").trim();
+  if (t.length <= LONGUEUR) return t;
+  const phrases = t.match(/[^.!?…]+[.!?…]+["»”’)]*\s*/g) ?? [];
+  let r = "";
+  for (const ph of phrases) {
+    if ((r + ph).trim().length > LONGUEUR) break;
+    r += ph;
+  }
+  if (r.trim().length >= 40) return `${r.trim()} …`;
+  const coupe = t.slice(0, LONGUEUR);
+  return `${coupe.slice(0, Math.max(coupe.lastIndexOf(" "), 40)).replace(/[\s,;:]+$/, "")} …`;
 }
 
 /** La pensée se tape lettre par lettre, avec le curseur du terminal au bout. */

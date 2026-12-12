@@ -2403,7 +2403,7 @@ html.c34-actif .c34 .c-sh.menu-ferme::before, html.c34-actif .c34 .c-sh.menu-fer
 .c34 .c-pensee-cases { display: flex; gap: 4px; }
 .c34 .c-pensee-cases i { width: 8px; height: 8px; background: #2a2a2a; }
 .c34 .c-pensee-cases i.on { background: #f4f5f9; }
-.c34 .c-pensee-t { margin: 0; font: 400 21px/1.15 var(--c34-titre, monospace); color: #f4f5f9; max-width: 34ch; }
+.c34 .c-pensee-t { margin: 0; font: 400 21px/1.15 var(--c34-titre, monospace); color: #f4f5f9; max-width: min(100%, 340px); }
 /* la pensée se tape lettre par lettre ; le reste, invisible, garde déjà sa place (rien ne saute) */
 .c34 .c-pensee-t .c-pensee-reste { visibility: hidden; }
 .c34 .c-pensee-t i { display: inline-block; width: .5em; height: .9em; margin: 0 1px; vertical-align: -.08em; background: #f4f5f9; }
@@ -2415,3 +2415,47 @@ html.c34-actif .c34 .c-sh.menu-ferme::before, html.c34-actif .c34 .c-sh.menu-fer
 .c34 .c-pensee-t.tres-long { font-size: 16px; line-height: 1.2; }
 /* pendant le tirage, les carrés et la consigne suivent le bas du bandeau : ils se découvrent avec lui */
 .c34 .c-pensee:not(.ouvert) .c-pensee-in { top: auto; bottom: 0; height: 78px; }
+
+/* ============ Les photos de fond restent en place : la page monte par-dessus ============ */
+/* (Parallaxe.tsx) la photo recule exactement de ce que la page avance, et une ombre la gagne à mesure qu'elle
+   est recouverte. Lié au défilement par le navigateur lui-même : aucune saccade, même au doigt. */
+html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img)::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #000; opacity: calc(var(--couvert, 0) * .75); pointer-events: none; }
+html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img) > :is(img, video) { will-change: transform; }
+@supports (animation-timeline: view()) {
+  /* « hidden » ferait du cadre une zone de défilement à lui seul (le temps resterait figé) : « clip » coupe pareil */
+  html.c34-actif .c34 :is(.x-hero, .c-bv-hero) { overflow: clip; }
+  html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img) { view-timeline: --px-fond block; }
+  html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img) > :is(img, video) { animation: px-fixe linear both !important; animation-timeline: --px-fond !important; animation-range: exit 0% exit 100% !important; }
+  html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img)::before { animation: px-couvre linear both; animation-timeline: --px-fond; animation-range: exit 0% exit 100%; }
+}
+@keyframes px-fixe { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 100%, 0); } }
+@keyframes px-couvre { from { opacity: 0; } to { opacity: .75; } }
+/* les photos à côté des textes : leur cadre garde sa place pendant qu'elles s'y découvrent */
+.c34 .px-glisse { will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img) > :is(img, video), html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img)::before { animation: none !important; }
+}
+/* le tirage : la page pivote, la lumière vient d'en haut. Le bord haut de la page, plus proche, accroche un reflet ;
+   le bas, qui s'éloigne, s'assombrit ; et la page jette son ombre sur le bandeau, juste au-dessus d'elle. */
+.c34 .c-pensee-ombre { position: fixed; z-index: 44; left: 0; right: 0; top: 0; height: 100lvh; pointer-events: none; opacity: 0;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.16) 0, rgba(255,255,255,.05) 1.5%, rgba(255,255,255,0) 9%),
+    linear-gradient(180deg, rgba(0,0,0,0) 22%, rgba(0,0,0,.28) 55%, rgba(0,0,0,.62) 100%),
+    radial-gradient(120% 60% at 50% 0%, rgba(157,188,255,.10), rgba(157,188,255,0) 70%); }
+.c34 .c-pensee::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; pointer-events: none; opacity: var(--ombre, 0);
+  background: linear-gradient(0deg, rgba(0,0,0,.92), rgba(0,0,0,.55) 30%, rgba(0,0,0,0)); }
+
+/* ============ La lumière sur le verre (Lumiere.tsx) ============ */
+/* le reflet d'une lampe : une tache douce tournée vers elle, et une fine arête claire qui accroche le bord
+   le plus proche. Il ne fait que s'ajouter à la surface (aucun clic ne s'y arrête). */
+.vx-hote { position: relative; }
+.vx-lueur { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; overflow: hidden; opacity: var(--li, 0); transition: opacity .6s ease;
+  background:
+    radial-gradient(160px circle at var(--lx, 50%) var(--ly, -40px), rgba(255,255,255,.26), rgba(255,255,255,.07) 45%, rgba(255,255,255,0) 72%),
+    linear-gradient(105deg, rgba(255,255,255,0) calc(var(--lb, 50%) - 22%), rgba(255,255,255,.1) var(--lb, 50%), rgba(255,255,255,0) calc(var(--lb, 50%) + 22%));
+ }
+.vx-lueur::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+  background: radial-gradient(140px circle at var(--lx, 50%) var(--ly, -40px), rgba(255,255,255,.85), rgba(255,255,255,0) 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@media (prefers-reduced-motion: reduce) { .vx-lueur { display: none; } }
+@media print { .vx-lueur { display: none; } }

@@ -24,6 +24,7 @@ import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { accelere, useSequence } from "@/components/c34/sequence";
 import { Defile } from "@/components/c34/Defile";
 import { Parallaxe } from "@/components/c34/Parallaxe";
+import { Lumiere } from "@/components/c34/Lumiere";
 import { Pensee } from "@/components/c34/Pensee";
 import { Reseau } from "@/components/c34/Reseau";
 import { VeilleCommandes } from "@/components/c34/VeilleCommandes";
@@ -576,6 +577,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       <RadioRacine>
       <Defile cle={vue} />
       <Parallaxe />
+      <Lumiere />
       <Reseau />
       <VeilleCommandes />
       <BleuIci />

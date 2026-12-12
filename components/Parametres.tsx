@@ -698,7 +698,7 @@ function PaveEdition({ onOk }: { onOk: () => void }) {
   return (
     <>
       <h3>
-        <Decode texte="Code d’accès · 6 chiffres" duree={500} />
+        <Decode texte="Code Google Authenticator" duree={500} />
       </h3>
       <div className={`p2-code ${etat}`} aria-label={`${code.length} chiffres sur 6`}>
         {Array.from({ length: 6 }, (_, k) => (
