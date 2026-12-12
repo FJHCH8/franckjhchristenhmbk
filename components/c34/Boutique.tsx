@@ -17,7 +17,7 @@ import { Icone } from "@/components/Icone";
 import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
 import { Vitrine } from "./Vitrine";
-import { IconeNeon, LogoArches, police80 } from "./Neon";
+import { IconeNeon, police80 } from "./Neon";
 import { useTraduire } from "@/components/Locale";
 import { ajouterSuivi, demanderSuivis, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, FORMAT_MDP, lireSuivis, normaliserCode, normaliserMdp, type SuiviPublic } from "@/lib/commandes";
 import "./boutique.css";
@@ -118,8 +118,6 @@ export const LOIS: [string, string][] = [
  *  plasma  — un plasma de démo rétro qui change de couleur par paliers ;
  *  planete — une planète à anneau devant les étoiles.
  */
-type Fond = "neon" | "grille" | "damier" | "rayons" | "barres" | "code" | "aurore" | "ocean" | "tunnel" | "ville" | "radar" | "enseigne" | "poulpes" | "plasma" | "planete";
-const FOND: Fond = "neon";
 
 
 const DUREES = [10, 20, 30, 40, 50, 60];
@@ -739,6 +737,7 @@ export function Boutique() {
         voirPanier={() => setCommande(true)}
         nb={nb}
         vu={vu}
+        ouvert={!!(fiche || commande || avisOuvert || suiviOuvert)}
         conditions={<Conditions />}
       />
       <Dessus>
@@ -1222,7 +1221,7 @@ function Fiche({ a, nb, couleurs, part, formule, fermer, voirPanier, ajouter, co
     const mesurer = () => {
       w0 = Math.min(e.clientWidth * 0.42, 170);
       x0 = e.offsetLeft + (e.clientWidth - w0) / 2;
-      y0 = e.offsetTop + e.clientHeight * 0.41 - w0 / 2;
+      y0 = e.offsetTop + (e.clientHeight - w0) / 2;
       fin = Math.max(1, e.offsetTop + e.clientHeight * 0.7);
       const r = pl.getBoundingClientRect(), b = p.getBoundingClientRect();
       sx = r.left - b.left;
@@ -1263,10 +1262,8 @@ function Fiche({ a, nb, couleurs, part, formule, fermer, voirPanier, ajouter, co
           </>
         }
       />
-      <div ref={ecran} className="pu-image" data-fond={FOND}>
-        <i className="pu-aurore" aria-hidden="true" />
-        <i className="pu-etoiles" aria-hidden="true" />
-        <LogoArches className="pu-image-logo nn-pose" mot={false} />
+      {/* plus de cadran : seulement la place du logo de l'article, qui flotte au milieu puis monte dans la barre */}
+      <div ref={ecran} className="pu-image pu-nu">
         {/* ajouté au panier : un feu d'artifice en pixels éclate dans l'écran */}
         {ajoute ? <FeuArtifice key={ajoute} couleurs={[a.c, a.c2, "#f4f5f9"]} /> : null}
       </div>

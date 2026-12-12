@@ -60,7 +60,7 @@ html.c34-actif .c34 .vt .vt-titre { margin: 0; font: 400 clamp(19px, min(5.2vw, 
 .c34 .tm .tm-d { color: var(--pale); }
 .c34 .tm .tm-c { color: var(--creme); text-shadow: 0 0 6px rgba(255, 220, 150, .7); }
 .c34 .tm-tete { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.c34 .tm-logo { flex: none; width: 64px; }
+.c34 .tm-logo { flex: none; width: 72px; --nn-taille: 10px; }
 .c34 .tm-logo svg { filter: drop-shadow(0 0 3px #ff2a2a) drop-shadow(0 0 8px rgba(255, 40, 40, .5)); }
 .c34 .tm-tete p { flex: 1; min-width: 0; line-height: 1.1; }
 .c34 .tm .tm-sortie { all: unset; cursor: pointer; align-self: flex-start; padding: 2px 8px; border: 1.5px solid var(--pale); color: var(--pale); font: 400 18px var(--px); text-transform: uppercase; }
@@ -75,57 +75,79 @@ html.c34-actif .c34 .vt .vt-titre { margin: 0; font: 400 clamp(19px, min(5.2vw, 
   clip-path: inset(0 100% 0 0); animation: tm-points .7s steps(6) .8s forwards; }
 @keyframes tm-points { to { clip-path: inset(0 0 0 0); } }
 @keyframes tm-ligne { 0%, 50% { opacity: 0; } 51%, 100% { opacity: 1; } }
-.c34 .tm-journal { margin-top: 12px; }
-.c34 .tm-bloc { margin: 4px 0 14px; }
 .c34 .tm-l { animation: tm-ligne .01s linear .06s both; }
-/* les lignes d'une liste arrivent une à une (au démarrage, après le chargement) */
-.c34 :is(.tm-rub, .tm-art, .tm-aide p) { animation: tm-ligne .01s linear both; animation-delay: calc(var(--i, 0) * 55ms + .08s); }
-.c34 .tm-journal > .tm-bloc:first-child .tm-rub { animation-delay: calc(var(--i) * 120ms + 1.6s); }
-.c34 .tm-indice, .c34 .tm-invite { animation: tm-ligne .01s linear 2.1s both; }
-.c34 .tm-titre { margin: 2px 0 4px !important; color: var(--creme); text-shadow: 0 0 6px rgba(255, 220, 150, .6); animation: tm-ligne .01s linear .06s both; }
+/* les traits se dessinent : de gauche à droite, ou de haut en bas */
+@keyframes tm-trace-g { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes tm-trace-b { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 
-/* une ligne cliquable : rubrique ou article, avec des points jusqu'au prix ; à l'appui, vidéo inverse */
-.c34 .tm :is(.tm-rub, .tm-art) { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: baseline; padding: 1px 4px; margin: 0 -4px; width: calc(100% + 8px);
+/* ---- l'arbre : tout est affiché, rien à taper ----
+   --t0 : quand l'arbre commence (après le chargement à l'ouverture ; tout de suite au retour d'une fiche) ;
+   --i : le rang de chaque titre et de chaque ligne, qui s'affichent l'un après l'autre */
+.c34 .tm-arbre { --t0: 1.55s; --pas: 70ms; margin-top: 14px; }
+.c34 .tm-arbre.encore { --t0: .08s; --pas: 45ms; }
+.c34 .tm-rub { --quand: calc(var(--t0) + var(--i) * var(--pas)); margin: 0 0 16px; }
+.c34 .tm-rub-tete { position: relative; margin: 0 0 4px; padding-bottom: 3px; font: inherit; color: var(--creme); text-shadow: 0 0 6px rgba(255, 220, 150, .6);
+  animation: tm-ligne .01s linear var(--quand) both; }
+html.c34-actif .c34 .tm .tm-rub-tete { font: 400 21px/1.22 var(--px) !important; letter-spacing: .02em !important; text-transform: none; }
+html.c34-actif .c34 .tm .tm-rub-tete small { display: block; font: 400 18px/1.15 var(--px) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--pale); text-shadow: none; }
+/* le filet sous le titre de rubrique */
+.c34 .tm-rub-tete::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255, 59, 48, .5);
+  animation: tm-trace-g .45s cubic-bezier(.5, 0, .2, 1) var(--quand) both; }
+/* la branche de l'arbre, puis un petit trait vers chaque ligne */
+.c34 .tm-rub ul { position: relative; list-style: none; margin: 0; padding: 4px 0 0 2.6ch; }
+.c34 .tm-rub ul::before { content: ""; position: absolute; left: .7ch; top: 0; bottom: .72em; width: 2px; background: var(--rouge); box-shadow: 0 0 6px rgba(255, 59, 48, .6);
+  animation: tm-trace-b .5s linear calc(var(--quand) + .12s) both; }
+.c34 .tm-rub li { --quand: calc(var(--t0) + var(--i) * var(--pas)); position: relative; margin: 0; padding: 0; }
+.c34 .tm-rub li::before { content: ""; position: absolute; left: -1.9ch; top: .64em; width: 1.5ch; height: 2px; background: var(--rouge); box-shadow: 0 0 6px rgba(255, 59, 48, .6);
+  animation: tm-trace-g .16s linear calc(var(--quand) + .1s) both; }
+
+/* une ligne : nom, points de conduite qui filent jusqu'au prix ; à l'appui, vidéo inverse */
+.c34 .tm .tm-art { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: baseline; padding: 1px 4px; margin: 0 -4px; width: calc(100% + 8px);
   font: inherit; color: var(--phos); -webkit-tap-highlight-color: transparent; }
-.c34 .tm :is(.tm-rub, .tm-art) .tm-n { flex: none; margin-right: 1ch; color: var(--creme); text-shadow: 0 0 6px rgba(255, 220, 150, .6); }
-.c34 .tm :is(.tm-rub, .tm-art) .tm-nom { min-width: 0; }
-.c34 .tm :is(.tm-rub, .tm-art) i { flex: 1 1 2ch; min-width: 2ch; margin: 0 .5ch; align-self: stretch;
-  background: radial-gradient(circle, rgba(255, 75, 62, .55) 1.2px, transparent 1.7px) 0 78% / .5ch 100% repeat-x; }
-.c34 .tm :is(.tm-rub, .tm-art) b { flex: none; font-weight: 400; white-space: nowrap; }
-.c34 .tm :is(.tm-rub, .tm-art) em { font-style: normal; color: var(--creme); opacity: .75; }
-.c34 .tm :is(.tm-rub, .tm-art):is(:active, :focus-visible) { background: var(--rouge); color: #000; text-shadow: none; outline: none; }
-.c34 .tm :is(.tm-rub, .tm-art):is(:active, :focus-visible) * { color: #000 !important; text-shadow: none !important; }
-.c34 .tm :is(.tm-rub, .tm-art):is(:active, :focus-visible) i { background-image: radial-gradient(circle, #000 1.2px, transparent 1.7px); }
+.c34 .tm .tm-art .tm-nom { min-width: 0; animation: tm-ligne .01s linear calc(var(--quand) + .2s) both; }
+.c34 .tm .tm-art .tm-n { margin-right: .4ch; color: var(--creme); text-shadow: 0 0 6px rgba(255, 220, 150, .6); }
+.c34 .tm .tm-art i { flex: 1 1 2ch; min-width: 2ch; margin: 0 .5ch; align-self: stretch;
+  background: radial-gradient(circle, rgba(255, 75, 62, .55) 1.2px, transparent 1.7px) 0 78% / .5ch 100% repeat-x;
+  animation: tm-trace-g .42s linear calc(var(--quand) + .24s) both; }
+.c34 .tm .tm-art b { flex: none; font-weight: 400; white-space: nowrap; animation: tm-ligne .01s linear calc(var(--quand) + .64s) both; }
+.c34 .tm .tm-art:is(:active, :focus-visible), .c34 .tm .tm-art.on { background: var(--rouge); color: #000; text-shadow: none; outline: none; }
+.c34 .tm .tm-art:is(:active, :focus-visible, .on) * { color: #000 !important; text-shadow: none !important; }
+.c34 .tm .tm-art:is(:active, :focus-visible, .on) i { background-image: radial-gradient(circle, #000 1.2px, transparent 1.7px); }
 @media (hover: hover) {
-  .c34 .tm :is(.tm-rub, .tm-art):hover { background: var(--rouge); color: #000; text-shadow: none; }
-  .c34 .tm :is(.tm-rub, .tm-art):hover * { color: #000 !important; text-shadow: none !important; }
-  .c34 .tm :is(.tm-rub, .tm-art):hover i { background-image: radial-gradient(circle, #000 1.2px, transparent 1.7px); }
+  .c34 .tm .tm-art:hover { background: var(--rouge); color: #000; text-shadow: none; }
+  .c34 .tm .tm-art:hover * { color: #000 !important; text-shadow: none !important; }
+  .c34 .tm .tm-art:hover i { background-image: radial-gradient(circle, #000 1.2px, transparent 1.7px); }
 }
 /* le dernier article regardé : son numéro en vidéo inverse (le mot « vu » reste pour les lecteurs d'écran) */
 .c34 .tm .tm-art.vu .tm-n { background: var(--creme); color: #000; text-shadow: none; padding: 0 2px; margin-left: -2px; }
 .c34 .tm .tm-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.c34 .tm mark { background: var(--creme); color: #000; text-shadow: none; }
-.c34 .tm-aide p { display: grid; grid-template-columns: minmax(9ch, auto) 1fr; gap: 1ch; }
-/* les conditions, imprimées dans le terminal */
-.c34 .tm-lois { padding: 8px 0 4px 12px; border-left: 2px solid var(--pale); animation: tm-ligne .01s linear .08s both; }
+.c34 .tm-titre { margin: 2px 0 6px !important; color: var(--creme); text-shadow: 0 0 6px rgba(255, 220, 150, .6); }
+/* la dernière ligne : l'invite et son curseur plein, qui clignote */
+.c34 .tm-fin { --quand: calc(var(--t0) + var(--i) * var(--pas) + .5s); margin: 4px 0 0 !important; animation: tm-ligne .01s linear var(--quand) both; }
+.c34 .tm-curseur { display: inline-block; width: .55em; height: .9em; vertical-align: -.1em; background: var(--phos); box-shadow: 0 0 8px var(--rouge);
+  animation: tm-clignote 1.06s steps(1) infinite; }
+@keyframes tm-clignote { 50% { opacity: 0; } }
+/* les conditions, imprimées sous l'arbre : leur filet de gauche se trace de haut en bas */
+.c34 .tm-lois { position: relative; margin: 0 0 14px; padding: 6px 0 4px 14px; scroll-margin-top: calc(var(--haut, 64px) + 12px); animation: tm-ligne .01s linear .05s both; }
+.c34 .tm-lois::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--pale); animation: tm-trace-b .7s linear both; }
 html.c34-actif .c34 .tm-lois :is(h1, h2, h3, h4, p, li, b, strong, small, span, a, dt, dd) { font-family: var(--px) !important; font-size: 19px !important; line-height: 1.25 !important; letter-spacing: 0 !important;
   text-transform: none !important; color: var(--phos) !important; }
 html.c34-actif .c34 .tm-lois :is(h1, h2, h3, h4, b, strong, dt) { color: var(--creme) !important; }
-
-/* la ligne de commande : le vrai champ, et par-dessus un curseur plein qui clignote après le texte */
-.c34 .tm-indice { margin-top: 6px !important; }
-.c34 .tm-invite { display: flex; align-items: baseline; gap: 1ch; margin-top: 2px; scroll-margin-bottom: 70px; }
-.c34 .tm-saisie { position: relative; flex: 1; min-width: 0; }
-html.c34-actif .c34 .tm-invite input { all: unset; display: block; width: 100%; font: 400 21px/1.22 var(--px) !important; color: var(--creme) !important; -webkit-text-fill-color: var(--creme);
-  caret-color: transparent; background: transparent !important; border: 0 !important; box-shadow: none !important; text-shadow: 0 0 6px rgba(255, 220, 150, .6); }
-.c34 .tm-ombre { position: absolute; left: 0; top: 0; white-space: pre; color: transparent; text-shadow: none; pointer-events: none; }
-.c34 .tm-curseur { display: inline-block; width: .55em; height: .9em; margin-left: 1px; vertical-align: -.1em; background: var(--phos); box-shadow: 0 0 8px var(--rouge);
-  animation: tm-clignote 1.06s steps(1) infinite; }
-@keyframes tm-clignote { 50% { opacity: 0; } }
+/* le bouton « accueil » : son cadre se trace autour de lui */
+.c34 .tm .tm-sortie { border-color: transparent; background: linear-gradient(var(--pale), var(--pale)) 0 0 / 100% 1.5px no-repeat, linear-gradient(var(--pale), var(--pale)) 100% 0 / 1.5px 100% no-repeat,
+  linear-gradient(var(--pale), var(--pale)) 100% 100% / 100% 1.5px no-repeat, linear-gradient(var(--pale), var(--pale)) 0 100% / 1.5px 100% no-repeat;
+  animation: trait-cadre .8s linear .3s both; }
 
 /* les touches de fonction, collées en bas de l'écran */
-.c34 .tm-touches { position: sticky; bottom: 0; z-index: 4; display: grid; grid-template-columns: repeat(4, 1fr); background: #000; border-top: 2px solid var(--rouge);
+.c34 .tm-touches { position: sticky; bottom: 0; z-index: 4; display: grid; grid-template-columns: repeat(4, 1fr); background: #000;
   padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -8px 18px rgba(0, 0, 0, .9); }
+/* le filet du haut se trace de gauche à droite, puis les séparations descendent */
+.c34 .tm-touches::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--rouge); box-shadow: 0 0 8px rgba(255, 59, 48, .6);
+  animation: tm-trace-g .6s cubic-bezier(.5, 0, .2, 1) .9s both; }
+.c34 .tm .tm-touches button { position: relative; border-right: 0 !important; }
+.c34 .tm .tm-touches button + button::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: rgba(255, 59, 48, .45);
+  animation: tm-trace-b .3s linear calc(1.4s + var(--k, 0) * .1s) both; }
+.c34 .tm .tm-touches button:nth-child(3) { --k: 1; } .c34 .tm .tm-touches button:nth-child(4) { --k: 2; }
 .c34 .tm .tm-touches button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; padding: 13px 2px 15px;
   font: 400 19px/1 var(--px); text-transform: uppercase; color: var(--phos); white-space: nowrap; overflow: hidden; border-right: 2px solid rgba(255, 59, 48, .45); -webkit-tap-highlight-color: transparent; }
 .c34 .tm .tm-touches button:last-child { border-right: 0; }
@@ -142,6 +164,6 @@ html.c34-actif .c34 .tm-invite input { all: unset; display: block; width: 100%; 
 /* ---------------- mouvements réduits : tout est là d'emblée ---------------- */
 @media (prefers-reduced-motion: reduce) {
   .c34 .vt :is(.vt-m > span, .vt-bt) { transition: none !important; transform: none !important; opacity: 1 !important; animation: none !important; }
-  .c34 :is(.tm, .tm *, .tm-charge i) { animation: none !important; clip-path: none !important; }
+  .c34 :is(.tm, .tm *, .tm *::before, .tm *::after, .tm-charge i) { animation: none !important; clip-path: none !important; }
   .c34 .tm-curseur { opacity: 1; }
 }

@@ -595,8 +595,8 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 /* les panneaux (fiche, commande, avis) : un voile de verre fumé sur la ville */
 /* le panneau lui-même est opaque (fondu au noir) : rien du shop ne transparaît derrière ; le verre est sur ses éléments */
 .c34 .pu-panneau { background: radial-gradient(120% 60% at 50% 0%, #0b0e18, #000 70%) #000; }
-.c34 .pu-panneau :is(input:not([type=checkbox]), textarea, select) { background: rgba(255, 255, 255, .05) !important; border: 1px solid var(--verre-bord) !important; transition: border-color .3s cubic-bezier(.1, .9, .2, 1), background-color .3s; }
-.c34 .pu-panneau :is(input:not([type=checkbox]), textarea):focus { border-color: rgba(157, 188, 255, .8) !important; background: rgba(157, 188, 255, .06) !important; outline: none; }
+.c34 .pu-panneau :is(input:not([type=checkbox]), textarea, select) { background-color: rgba(255, 255, 255, .05) !important; border: 1px solid var(--verre-bord) !important; transition: border-color .3s cubic-bezier(.1, .9, .2, 1), background-color .3s; }
+.c34 .pu-panneau :is(input:not([type=checkbox]), textarea):focus { border-color: rgba(157, 188, 255, .8) !important; background-color: rgba(157, 188, 255, .06) !important; outline: none; }
 .c34 .pu-flottant { }
 .c34 .pu-infos > div { transition: background-color .3s; }
 .c34 .pu-avis-note button { border-width: 1px; background: var(--verre); }
@@ -731,9 +731,9 @@ html.c34-actif .c34 .pu-fiche .pu-titre h2 { font: 400 clamp(19px, 5.4vw, 26px)/
 .c34 .pu-panneau::after { content: ""; position: fixed; inset: var(--haut, 64px) 0 0; z-index: 6; pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px); }
 /* la barre du haut est opaque : le texte ne passe plus dessous en transparence */
-.c34 .pu-panneau .pu-barre { background: #000; margin: 0 -2px; padding-left: 2px; padding-right: 2px; box-shadow: 0 1px 0 rgba(255, 59, 48, .35), 0 10px 14px -6px #000; }
-.c34 .pu-panneau .pu-carre { border: 2px solid var(--t) !important; background: #000 !important; box-shadow: none !important; color: var(--b); }
-.c34 .pu-panneau .pu-carre:is(:active, :focus-visible) { background: var(--rouge) !important; color: #000; border-color: var(--rouge) !important; }
+.c34 .pu-panneau .pu-barre { background: #000; margin: 0 -2px; padding-left: 2px; padding-right: 2px; box-shadow: 0 10px 14px -6px #000; }
+.c34 .pu-panneau .pu-carre { border: 2px solid var(--t) !important; background-color: #000 !important; box-shadow: none !important; color: var(--b); }
+.c34 .pu-panneau .pu-carre:is(:active, :focus-visible) { background-color: var(--rouge) !important; color: #000; border-color: var(--rouge) !important; }
 
 /* tout le texte en police d'écran (sauf le ticket, imprimé) */
 html.c34-actif .c34 .pu-panneau :is(h1, h2, h3, p, dt, dd, label, small, li, a, b, strong, em, span, button, input, textarea, .pu-lab):not(.pu-ticket, .pu-ticket *, .nn-ic *) {
@@ -752,30 +752,86 @@ html.c34-actif .c34 .pu-panneau :is(.pu-lab, dt, label):not(.pu-ticket *) { font
 
 /* les touches : bord rouge sur noir ; l'action principale et le choix actif en vidéo inverse */
 html.c34-actif .c34 .pu-panneau .pu-bt:not(.pu-ticket *) { font: 400 21px/1.05 var(--c-pixel, "VT323"), monospace !important; letter-spacing: .06em !important; text-transform: uppercase; }
-.c34 .pu-panneau .pu-bt:not(.plein, .fait, .pu-ticket *) { background: #000 !important; border: 2px solid rgba(255, 59, 48, .7) !important; color: #ff4b3e !important;
+.c34 .pu-panneau .pu-bt:not(.plein, .fait, .pu-ticket *) { background-color: #000 !important; border: 2px solid rgba(255, 59, 48, .7) !important; color: #ff4b3e !important;
   box-shadow: 0 0 10px rgba(255, 59, 48, .2), inset 0 0 10px rgba(255, 59, 48, .12) !important; }
-.c34 .pu-panneau .pu-bt:is(.plein, .fait):not(.pu-ticket *) { background: #ff3b30 !important; border: 2px solid #ff3b30 !important; color: #000 !important; text-shadow: none !important;
+.c34 .pu-panneau .pu-bt:is(.plein, .fait):not(.pu-ticket *) { background-color: #ff3b30; border: 2px solid #ff3b30 !important; color: #000 !important; text-shadow: none !important;
   box-shadow: 0 0 8px rgba(255, 59, 48, .6), 0 0 22px rgba(255, 59, 48, .25) !important; }
 .c34 .pu-panneau .pu-bt:is(.plein, .fait) * { color: #000 !important; text-shadow: none !important; }
-.c34 .pu-panneau .pu-bt:not(.plein, .fait, :disabled):is(:active, :focus-visible) { background: #ff3b30 !important; color: #000 !important; text-shadow: none; }
-@media (hover: hover) { .c34 .pu-panneau .pu-bt:not(.plein, .fait, :disabled):hover { background: rgba(255, 59, 48, .16) !important; } }
+.c34 .pu-panneau .pu-bt:not(.plein, .fait, :disabled):is(:active, :focus-visible) { background-color: #ff3b30 !important; color: #000 !important; text-shadow: none; }
+@media (hover: hover) { .c34 .pu-panneau .pu-bt:not(.plein, .fait, :disabled):hover { background-color: rgba(255, 59, 48, .16) !important; } }
 .c34 .pu-panneau .pu-bt:disabled { opacity: .45; }
 html.c34-actif .c34 .pu-panneau .pu-durees button { font: 400 20px/1 var(--c-pixel, "VT323"), monospace !important; letter-spacing: .04em !important; background: #000; border: 2px solid rgba(255, 59, 48, .4) !important;
   color: #ff4b3e; box-shadow: none; }
-.c34 .pu-panneau .pu-durees button.on { background: #ff3b30 !important; border-color: #ff3b30 !important; color: #000 !important; text-shadow: none; }
+html.c34-actif .c34 .pu-panneau .pu-durees button.on { background-color: #ff3b30; border-color: #ff3b30 !important; color: #000 !important; text-shadow: none; }
 
 /* les champs : une ligne de saisie crème sur noir, bord rouge ; au focus, le bord passe en crème */
 html.c34-actif .c34 .pu-panneau .pu-form :is(input:not([type=checkbox]), textarea), html.c34-actif .c34 .pu-panneau .pu-suivi-form input {
-  font: 400 22px/1.25 var(--c-pixel, "VT323"), monospace !important; background: #000 !important; border: 2px solid rgba(255, 59, 48, .55) !important; border-radius: 0 !important;
+  font: 400 22px/1.25 var(--c-pixel, "VT323"), monospace !important; background-color: #000 !important; border: 2px solid rgba(255, 59, 48, .55) !important; border-radius: 0 !important;
   color: #fff0c2 !important; -webkit-text-fill-color: #fff0c2; caret-color: #ff4b3e; text-shadow: 0 0 6px rgba(255, 220, 150, .45); box-shadow: none !important; }
 .c34 .pu-panneau :is(input, textarea)::placeholder { color: rgba(255, 75, 62, .4); -webkit-text-fill-color: rgba(255, 75, 62, .4); }
 .c34 .pu-panneau :is(input, textarea):focus { border-color: #fff0c2 !important; }
 
 /* les avis : étoiles au phosphore, cartes à bord pointillé */
-.c34 .pu-panneau .pu-avis-note button { background: #000 !important; border: 2px solid rgba(255, 59, 48, .4) !important; color: rgba(255, 59, 48, .35); box-shadow: none !important; }
+.c34 .pu-panneau .pu-avis-note button { background-color: #000 !important; border: 2px solid rgba(255, 59, 48, .4) !important; color: rgba(255, 59, 48, .35); box-shadow: none !important; }
 .c34 .pu-panneau .pu-avis-note button.on { color: #fff0c2; border-color: #ff3b30 !important; filter: drop-shadow(0 0 4px rgba(255, 220, 150, .6)); }
 .c34 .pu-panneau .pu-etoiles-note svg { color: rgba(255, 59, 48, .3); }
 .c34 .pu-panneau .pu-etoiles-note svg.on { color: #fff0c2; }
 .c34 .pu-panneau .pu-avis-titre b { color: #fff0c2; }
 .c34 .pu-panneau :is(.pu-avis-carte, .pu-suivi-carte) { background: #000 !important; border: 1px dashed rgba(255, 59, 48, .5) !important; box-shadow: none !important; }
 .c34 .pu-panneau .pu-avis-abus { background: #000 !important; color: #fff0c2 !important; border-left: 4px solid #ff3b30 !important; }
+
+/* ================= les traits se dessinent : chaque cadre, filet et séparation de la boutique se trace à l'apparition =================
+   Un cadre = quatre traits (haut → droite → bas → gauche), peints en fond par-dessus une bordure transparente ;
+   le rouge plein des touches choisies n'arrive qu'une fois le cadre fermé. */
+@keyframes trait-cadre {
+  0% { background-size: 0 var(--tw), var(--tw) 0, 0 var(--tw), var(--tw) 0; }
+  25% { background-size: 100% var(--tw), var(--tw) 0, 0 var(--tw), var(--tw) 0; }
+  50% { background-size: 100% var(--tw), var(--tw) 100%, 0 var(--tw), var(--tw) 0; }
+  75% { background-size: 100% var(--tw), var(--tw) 100%, 100% var(--tw), var(--tw) 0; }
+  100% { background-size: 100% var(--tw), var(--tw) 100%, 100% var(--tw), var(--tw) 100%; }
+}
+@keyframes trait-fond { from { background-color: transparent; } }
+@keyframes pu-trace-g { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes pu-trace-b { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.c34 .tm .tm-sortie { --tw: 1.5px; }
+.c34 .pu-panneau :is(.pu-bt, .pu-carre, .pu-durees button, .pu-avis-note button, .pu-form input:not([type=checkbox]), .pu-form textarea, .pu-suivi-form input):not(.pu-ticket *) {
+  --tw: 2px; --tc: rgba(255, 59, 48, .7);
+  border-color: transparent !important;
+  background-image: linear-gradient(var(--tc), var(--tc)), linear-gradient(var(--tc), var(--tc)), linear-gradient(var(--tc), var(--tc)), linear-gradient(var(--tc), var(--tc)) !important;
+  background-position: 0 0, 100% 0, 100% 100%, 0 100% !important; background-repeat: no-repeat !important; background-origin: border-box !important;
+  background-size: 100% var(--tw), var(--tw) 100%, 100% var(--tw), var(--tw) 100%;
+  animation: trait-cadre .6s linear var(--td, .25s) both; }
+.c34 .pu-panneau :is(.pu-bt.plein, .pu-bt.fait, .pu-durees button.on):not(.pu-ticket *) { --tc: #ff3b30; animation: trait-cadre .6s linear var(--td, .25s) both, trait-fond .2s linear calc(var(--td, .25s) + .6s) both; }
+.c34 .pu-panneau .pu-avis-note button.on { --tc: #ff3b30; }
+.c34 .pu-panneau :is(input, textarea):focus { --tc: #fff0c2; }
+/* l'ordre : la barre, puis les choix, puis les champs, puis les boutons du bas */
+.c34 .pu-panneau .pu-barre :is(.pu-bt, .pu-carre) { --td: .05s; }
+.c34 .pu-panneau .pu-durees button:nth-child(2) { --td: .35s; } .c34 .pu-panneau .pu-durees button:nth-child(3) { --td: .45s; }
+.c34 .pu-panneau .pu-durees button:nth-child(4) { --td: .55s; } .c34 .pu-panneau .pu-durees button:nth-child(5) { --td: .65s; } .c34 .pu-panneau .pu-durees button:nth-child(6) { --td: .75s; }
+.c34 .pu-panneau .pu-actions > :nth-child(2) { --td: .45s; } .c34 .pu-panneau .pu-actions > :nth-child(3) { --td: .65s; }
+/* le filet sous la barre du haut */
+.c34 .pu-panneau .pu-barre::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 0; height: 1px; background: rgba(255, 59, 48, .45); animation: pu-trace-g .6s cubic-bezier(.5, 0, .2, 1) .1s both; }
+/* les lignes pointillées des détails, l'une après l'autre */
+.c34 .pu-panneau .pu-infos { border-top: 0 !important; position: relative; }
+.c34 .pu-panneau .pu-infos::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, rgba(255, 59, 48, .45) 50%, transparent 0) 0 0 / 8px 1px repeat-x;
+  animation: pu-trace-g .5s linear .3s both; }
+.c34 .pu-panneau .pu-infos div { position: relative; border-bottom: 0 !important; }
+.c34 .pu-panneau .pu-infos div::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, rgba(255, 59, 48, .45) 50%, transparent 0) 0 0 / 8px 1px repeat-x;
+  animation: pu-trace-g .45s linear calc(.4s + var(--r, 0) * .1s) both; }
+.c34 .pu-panneau .pu-infos div:nth-child(2) { --r: 1; } .c34 .pu-panneau .pu-infos div:nth-child(3) { --r: 2; } .c34 .pu-panneau .pu-infos div:nth-child(4) { --r: 3; }
+.c34 .pu-panneau .pu-infos div:nth-child(5) { --r: 4; } .c34 .pu-panneau .pu-infos div:nth-child(6) { --r: 5; } .c34 .pu-panneau .pu-infos div:nth-child(7) { --r: 6; }
+/* les cartes d'avis et de suivi : leur cadre pointillé se trace aussi */
+.c34 .pu-panneau :is(.pu-avis-carte, .pu-suivi-carte) { border: 0 !important; position: relative; }
+.c34 .pu-panneau :is(.pu-avis-carte, .pu-suivi-carte)::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: 1px dashed rgba(255, 59, 48, .5); animation: pu-trace-b .6s linear .3s both; }
+.c34 .pu-panneau .pu-avis-abus { border-left: 0 !important; position: relative; }
+.c34 .pu-panneau .pu-avis-abus::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #ff3b30; animation: pu-trace-b .4s linear .3s both; }
+
+/* --- la fiche sans cadran : le logo de l'article flotte seul au milieu, puis monte dans la barre --- */
+.c34 .pu-fiche .pu-image.pu-nu { height: min(64vw, 32svh, 300px); border: 0 !important; background: none !important; box-shadow: none !important; overflow: visible; animation: none; }
+.c34 .pu-fiche .pu-image.pu-nu::before, .c34 .pu-fiche .pu-image.pu-nu::after { content: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .c34 .pu-panneau :is(.pu-bt, .pu-carre, .pu-durees button, .pu-avis-note button, input, textarea), .c34 .tm .tm-sortie { animation: none !important; }
+  .c34 .pu-panneau :is(.pu-barre, .pu-infos, .pu-infos div, .pu-avis-carte, .pu-suivi-carte, .pu-avis-abus)::before,
+  .c34 .pu-panneau :is(.pu-barre, .pu-infos, .pu-infos div, .pu-avis-carte, .pu-suivi-carte, .pu-avis-abus)::after { animation: none !important; }
+}

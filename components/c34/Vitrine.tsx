@@ -4,13 +4,12 @@
  * La vitrine du Pulpys Store, en deux temps :
  *  1. l'accueil : le logo aux 8 arches qui se trace au néon, une phrase et « Découvrir » ;
  *  2. au clic sur « Découvrir », le logo s'efface (les arches se dé-tracent, du cœur vers l'extérieur) et le terminal
- *     s'allume : PULPYS-OS démarre, liste les rubriques, et attend une commande. On clique sur les lignes, ou on tape :
- *     un numéro de rubrique (1 à 4), le numéro d'un article (01, 02…), un mot à chercher, « tout », « aide »…
+ *     s'allume : PULPYS-OS démarre et affiche tout, en arbre : rubriques, articles, services. Rien à taper, on touche.
  *     En bas, les touches F1 Avis, F2 Suivi, F3 Conditions, F4 Panier.
  * Aucun avis, compteur ou offre inventés : seulement les vrais articles et leurs vrais prix.
  * Pas de rebond ni de grossissement : des tracés, des lignes qui s'affichent une à une, comme sur un vieil écran.
  */
-import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useTraduire } from "@/components/Locale";
 import type { Article } from "./Boutique";
 import { LogoArches, police80 } from "./Neon";
@@ -25,12 +24,13 @@ type Props = {
   voirPanier: () => void;
   /** le nombre d'articles dans le panier */
   nb: number;
-  /** le dernier article ouvert (marqué « vu » dans les listes) */
+  /** le dernier article ouvert (marqué dans l'arbre) */
   vu: string | null;
+  /** une fiche ou un panneau est ouvert par-dessus */
+  ouvert: boolean;
 };
 
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const sansAccent = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** les rubriques de la boutique : chaque article est dans une seule */
 type Rub = { id: string; nom: string; aide: string; ids: string[] };
@@ -84,228 +84,104 @@ function Heros({ part, decouvrir }: { part: boolean; decouvrir: () => void }) {
 
 /* ---------------- 2. le terminal ---------------- */
 
-/** ce que le terminal a affiché : une commande tapée, ou une réponse */
-type Bloc =
-  | { k: "cmd"; t: string }
-  | { k: "rubs" }
-  | { k: "liste"; titre: string; ids: string[]; mots?: string[] }
-  | { k: "txt"; t: string }
-  | { k: "aide" }
-  | { k: "lois" };
-
-/** le nom, avec les mots cherchés en vidéo inverse */
-function Souligne({ texte, mots }: { texte: string; mots: string[] }) {
-  if (!mots.length) return <>{texte}</>;
-  const plat = sansAccent(texte);
-  const marques = new Array<boolean>(texte.length).fill(false);
-  for (const m of mots) {
-    let i = plat.indexOf(m);
-    while (m && i >= 0) {
-      for (let k = i; k < i + m.length; k++) marques[k] = true;
-      i = plat.indexOf(m, i + m.length);
-    }
-  }
-  const morceaux: ReactNode[] = [];
-  let debut = 0;
-  for (let i = 1; i <= texte.length; i++) {
-    if (i === texte.length || marques[i] !== marques[debut]) {
-      const bout = texte.slice(debut, i);
-      morceaux.push(marques[debut] ? <mark key={debut}>{bout}</mark> : bout);
-      debut = i;
-    }
-  }
-  return <>{morceaux}</>;
-}
-
-/** les guillemets ne restent jamais seuls en bout de ligne : espaces insécables à l’intérieur */
-const insec = (s: string) => s.replace(/« /g, "«\u00a0").replace(/ »/g, "\u00a0»");
-
-const AIDE: [string, string][] = [
-  ["1 … 4", "ouvrir une rubrique"],
-  ["01, 02 …", "ouvrir un article"],
-  ["mot", "chercher un article"],
-  ["tout", "tous les articles"],
-  ["avis · suivi · lois", "les services"],
-  ["effacer", "vider l’écran"],
-  ["accueil", "revenir au logo"],
-];
-
-function Terminal({ articles, conditions, ouvrir, voirAvis, voirSuivi, voirPanier, nb, vu, quitter }: Props & { quitter: () => void }) {
+/**
+ * Le terminal ne se tape pas : tout est affiché, en arbre. Les rubriques, sous chacune ses articles reliés par des branches,
+ * puis les services. Chaque trait (branches, points de conduite, filets, cadres) se dessine à chaque affichage :
+ * à l'ouverture, et de nouveau au retour d'une fiche ou d'un panneau.
+ */
+function Terminal({ articles, conditions, ouvrir, voirAvis, voirSuivi, voirPanier, nb, vu, ouvert, quitter }: Props & { quitter: () => void }) {
   const t = useTraduire();
-  const [blocs, setBlocs] = useState<Bloc[]>([{ k: "rubs" }]);
-  // la dernière liste affichée : « 01 », « 02 »… y ouvrent un article
-  const [ctx, setCtx] = useState<string[]>([]);
-  const [cmd, setCmd] = useState("");
-  const [n, setN] = useState(0);
-  const champ = useRef<HTMLInputElement>(null);
-  const bas = useRef<HTMLFormElement>(null);
   const parId = useMemo(() => new Map(articles.map((a) => [a.id, a])), [articles]);
-  const rubDe = useMemo(() => new Map(RUBRIQUES.flatMap((r) => r.ids.map((id) => [id, r] as const))), []);
-  // ce qu'on cherche dans un article : son nom, son prix, sa description et sa rubrique (traduits et en français)
-  const fouille = useMemo(
-    () => new Map(articles.map((a) => { const r = rubDe.get(a.id); return [a.id, sansAccent([t(a.nom), a.nom, t(a.prix), t(a.detail), r ? `${t(r.nom)} ${r.nom}` : ""].join(" "))]; })),
-    [articles, rubDe, t],
-  );
-
-  const lancer = (brut: string) => {
-    const c = brut.trim();
-    if (!c) return;
-    const m = sansAccent(c);
-    const ajoute = (...b: Bloc[]) => (setBlocs((x) => [...x, { k: "cmd", t: c } as Bloc, ...b].slice(-40)), setN((k) => k + 1));
-    const ouverture = (nom: string) => ajoute({ k: "txt", t: `${t("ouverture")} : ${nom} …` });
-    // 1 à 4 : une rubrique
-    if (/^[1-9]$/.test(m)) {
-      const r = RUBRIQUES[Number(m) - 1];
-      if (r) {
-        const ids = vu && r.ids.includes(vu) ? [vu, ...r.ids.filter((x) => x !== vu)] : r.ids;
-        setCtx(ids);
-        return ajoute({ k: "liste", titre: `${t(r.nom).toUpperCase()} — ${t(r.aide)}`, ids });
-      }
-    }
-    // 01, 02… : un article de la dernière liste
-    if (/^0\d{1,2}$/.test(m)) {
-      const id = ctx[Number(m) - 1];
-      if (id) {
-        ouverture(t(parId.get(id)!.nom));
-        window.setTimeout(() => ouvrir(id), calme() ? 0 : 280);
-        return;
-      }
-    }
-    if (["tout", "tous", "all", "ls", "*"].includes(m)) {
-      const ids = RUBRIQUES.flatMap((r) => r.ids);
-      setCtx(ids);
-      return ajoute({ k: "liste", titre: t("Tout").toUpperCase(), ids });
-    }
-    if (["aide", "help", "?", "h"].includes(m)) return ajoute({ k: "aide" });
-    if (["menu", "rubriques", "sommaire"].includes(m)) return ajoute({ k: "rubs" });
-    if (["lois", "conditions", "cgv"].includes(m)) return ajoute({ k: "lois" });
-    if (m === "avis") return (ouverture(t("Avis")), voirAvis());
-    if (["suivi", "commande", "commandes"].includes(m)) return (ouverture(t("Suivi de commande")), voirSuivi());
-    if (["panier", "caddie"].includes(m)) return (ouverture(t("Panier")), voirPanier());
-    if (["effacer", "clear", "cls"].includes(m)) {
-      setCtx([]);
-      setBlocs([{ k: "rubs" }]);
-      return setN((k) => k + 1);
-    }
-    if (["accueil", "exit", "quitter", "logo"].includes(m)) return quitter();
-    // sinon : une recherche (d'abord les articles dont le nom contient tout ce qu'on cherche)
-    const mots = m.split(/\s+/).filter(Boolean);
-    const dansNom = (a: Article) => mots.every((x) => sansAccent(`${t(a.nom)} ${a.nom}`).includes(x));
-    const ids = articles.filter((a) => mots.every((x) => fouille.get(a.id)!.includes(x))).sort((x, y) => Number(dansNom(y)) - Number(dansNom(x))).map((a) => a.id);
-    if (!ids.length) return ajoute({ k: "txt", t: insec(`${t("Aucun article ne correspond.")} ${t("Tapez « aide ».")}`) });
-    setCtx(ids);
-    ajoute({ k: "liste", titre: `${t("Résultats")} « ${c} » : ${String(ids.length).padStart(2, "0")}`, ids, mots });
-  };
-  const lancerRef = useRef(lancer);
+  const [lois, setLois] = useState(false);
+  // chaque retour d'une fiche ou d'un panneau redessine l'arbre (la clé change : les traits repartent de zéro)
+  const [tour, setTour] = useState(0);
+  const [avant, setAvant] = useState(ouvert);
+  if (avant !== ouvert) {
+    setAvant(ouvert);
+    if (!ouvert) setTour((k) => k + 1);
+  }
+  // les conditions s'impriment sous l'arbre, et l'écran descend jusqu'à elles
+  const [allerLois, setAllerLois] = useState(0);
+  const voirLois = () => (setLois(true), setAllerLois((k) => k + 1));
   useEffect(() => {
-    lancerRef.current = lancer;
-  });
+    if (allerLois) document.getElementById("tm-lois")?.scrollIntoView({ block: "start", behavior: calme() ? "auto" : "smooth" });
+  }, [allerLois]);
 
-  // au clavier (écran avec souris) : le curseur attend dans la ligne de commande ; « / » y revient, F1 à F4 marchent
+  // F1 à F4 au clavier
   useEffect(() => {
-    if (window.matchMedia("(hover: hover)").matches) champ.current?.focus({ preventScroll: true });
     const touche = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (/^F[1-4]$/.test(e.key)) {
-        e.preventDefault();
-        [voirAvis, voirSuivi, () => lancerRef.current("lois"), voirPanier][Number(e.key[1]) - 1]!();
-        return;
-      }
-      if (e.key !== "/" || (e.target as Element | null)?.closest?.("input, textarea, select, [contenteditable]")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || !/^F[1-4]$/.test(e.key)) return;
       e.preventDefault();
-      champ.current?.focus();
+      [voirAvis, voirSuivi, () => (setLois(true), setAllerLois((k) => k + 1)), voirPanier][Number(e.key[1]) - 1]!();
     };
     window.addEventListener("keydown", touche);
     return () => window.removeEventListener("keydown", touche);
   }, [voirAvis, voirSuivi, voirPanier]);
 
-  // chaque réponse : on descend jusqu'à la ligne de commande
-  useEffect(() => {
-    if (n) bas.current?.scrollIntoView({ block: "end", behavior: calme() ? "auto" : "smooth" });
-  }, [n]);
-
-  const ligneArticle = (id: string, i: number, mots: string[] = []) => {
-    const a = parId.get(id);
-    if (!a) return null;
+  // l'ordre d'apparition : rubriques et lignes s'affichent l'une après l'autre
+  let rang = 0;
+  let num = 0;
+  const ligne = (cle: string, nom: ReactNode, droite: ReactNode, faire: () => void, plus = "") => {
+    rang++;
     return (
-      <button key={id} type="button" className={id === vu ? "tm-art vu" : "tm-art"} title={id === vu ? t("vu") : undefined} style={{ "--i": i + 1 } as CSSProperties} onClick={() => lancer(String(i + 1).padStart(2, "0"))}>
-        <span className="tm-n">{String(i + 1).padStart(2, "0")}</span>
-        <span className="tm-nom">
-          <Souligne texte={t(a.nom)} mots={mots} />
-          {id === vu ? <em className="tm-cache">{` «\u00a0${t("vu")}\u00a0»`}</em> : null}
-        </span>
-        <i aria-hidden="true" />
-        <b>{t(a.prix)}</b>
-      </button>
+      <li key={cle} style={{ "--i": rang } as CSSProperties}>
+        <button type="button" className={`tm-art${plus}`} onClick={faire}>
+          <span className="tm-nom">{nom}</span>
+          <i aria-hidden="true" />
+          <b>{droite}</b>
+        </button>
+      </li>
     );
   };
 
-  const rendre = (b: Bloc, k: number) => {
-    switch (b.k) {
-      case "cmd":
-        return (
-          <p key={k} className="tm-l">
-            <span className="tm-d">&gt;</span> {b.t}
-          </p>
-        );
-      case "rubs":
-        return (
-          <div key={k} className="tm-bloc">
-            {RUBRIQUES.map((r, i) => (
-              <button key={r.id} type="button" className="tm-rub" style={{ "--i": i } as CSSProperties} onClick={() => lancer(String(i + 1))}>
-                <span className="tm-n">[{i + 1}]</span>
-                <span className="tm-nom">{t(r.nom).toUpperCase()}</span>
-                <i aria-hidden="true" />
-                <b>{String(r.ids.length).padStart(2, "0")}</b>
-              </button>
-            ))}
-          </div>
-        );
-      case "liste":
-        return (
-          <div key={k} className="tm-bloc">
-            <p className="tm-titre">{b.titre}</p>
-            {b.ids.map((id, i) => ligneArticle(id, i, b.mots))}
-          </div>
-        );
-      case "txt":
-        return (
-          <p key={k} className="tm-l tm-d">
-            {b.t}
-          </p>
-        );
-      case "aide":
-        return (
-          <div key={k} className="tm-bloc tm-aide">
-            {AIDE.map(([c, d], i) => (
-              <p key={c} style={{ "--i": i } as CSSProperties}>
-                <span className="tm-c">{c}</span>
-                <span className="tm-d">{t(d)}</span>
-              </p>
-            ))}
-          </div>
-        );
-      case "lois":
-        return (
-          <div key={k} className="tm-bloc tm-lois">
-            {conditions}
-          </div>
-        );
-    }
-  };
-
+  const services: [string, string, string, () => void][] = [
+    ["avis", t("Avis"), "F1", voirAvis],
+    ["suivi", t("Suivi de commande"), "F2", voirSuivi],
+    ["lois", t("Conditions"), "F3", () => (lois ? setLois(false) : voirLois())],
+    ["panier", t("Panier"), nb ? `F4 · ${nb}` : "F4", voirPanier],
+  ];
   const touches: [string, string, () => void][] = [
     ["F1", t("Avis"), voirAvis],
     ["F2", t("Suivi"), voirSuivi],
-    ["F3", t("Conditions"), () => lancer("lois")],
+    ["F3", t("Conditions"), voirLois],
     ["F4", nb ? `${t("Panier")} ${nb}` : t("Panier"), voirPanier],
   ];
+
+  const rubriques = RUBRIQUES.map((r, ri) => {
+    const tete = ++rang;
+    const lignes = r.ids.map((id) => {
+      const a = parId.get(id);
+      if (!a) return null;
+      const n = String(++num).padStart(2, "0");
+      return ligne(
+        id,
+        <>
+          <span className="tm-n">{n}</span> {t(a.nom)}
+          {id === vu ? <em className="tm-cache">{` « ${t("vu")} »`}</em> : null}
+        </>,
+        t(a.prix),
+        () => ouvrir(id),
+        id === vu ? " vu" : "",
+      );
+    });
+    return (
+      <section key={r.id} className="tm-rub" style={{ "--i": tete } as CSSProperties} aria-label={t(r.nom)}>
+        <h2 className="tm-rub-tete">
+          <span className="tm-c">[{ri + 1}]</span> {t(r.nom).toUpperCase()}
+          <small>{t(r.aide)}</small>
+        </h2>
+        <ul>{lignes}</ul>
+      </section>
+    );
+  });
+  const teteServices = ++rang;
+  const lignesServices = services.map(([cle, nom, f, faire]) => ligne(cle, nom, f, faire, cle === "lois" && lois ? " on" : ""));
 
   return (
     <section className="tm" id="vt-boutique" aria-label={t("La boutique")}>
       <div className="tm-ecran">
         <header className="tm-tete">
-          <LogoArches className="nn-pose tm-logo" mot={false} />
+          <LogoArches className="tm-logo" mot={false} />
           <p>
             <span className="tm-c">PULPYS-OS 1.0</span>
             <br />
@@ -323,43 +199,24 @@ function Terminal({ articles, conditions, ouvrir, voirAvis, voirSuivi, voirPanie
             {t("chargement des rubriques")} <i /> OK
           </p>
         </div>
-        <div className="tm-journal" aria-live="polite">
-          {blocs.map(rendre)}
+        <div key={tour} className={`tm-arbre${tour ? " encore" : ""}`}>
+          {rubriques}
+          <section className="tm-rub tm-services" style={{ "--i": teteServices } as CSSProperties} aria-label={t("Services")}>
+            <h2 className="tm-rub-tete">
+              <span className="tm-c">[{RUBRIQUES.length + 1}]</span> {t("Services").toUpperCase()}
+            </h2>
+            <ul>{lignesServices}</ul>
+          </section>
+          {lois ? (
+            <div id="tm-lois" className="tm-lois">
+              <p className="tm-titre">&gt; {t("Conditions").toUpperCase()}</p>
+              {conditions}
+            </div>
+          ) : null}
+          <p className="tm-fin" style={{ "--i": rang + 1 } as CSSProperties} aria-hidden="true">
+            <span className="tm-d">&gt;</span> <span className="tm-curseur" />
+          </p>
         </div>
-        <p className="tm-l tm-d tm-indice">{insec(t("Tapez un numéro, un mot à chercher, ou « aide »."))}</p>
-        <form
-          ref={bas}
-          className="tm-invite"
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            lancer(cmd);
-            setCmd("");
-          }}
-        >
-          <label htmlFor="tm-champ" className="tm-d">
-            &gt;
-          </label>
-          <span className="tm-saisie">
-            <input
-              id="tm-champ"
-              ref={champ}
-              value={cmd}
-              onChange={(e) => setCmd(e.target.value)}
-              onKeyDown={(e) => e.key === "Escape" && setCmd("")}
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              enterKeyHint="go"
-              aria-label={t("Tapez un numéro, un mot à chercher, ou « aide ».")}
-            />
-            {/* le curseur plein, juste après le texte tapé */}
-            <span className="tm-ombre" aria-hidden="true">
-              {cmd}
-              <span className="tm-curseur" />
-            </span>
-          </span>
-        </form>
       </div>
       <nav className="tm-touches" aria-label={t("Services")}>
         {touches.map(([f, nom, faire]) => (
