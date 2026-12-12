@@ -1151,13 +1151,16 @@ function Conditions({ className = "pu-lois" }: { className?: string }) {
   );
 }
 
-function Barre({ fermer, nb, voirPanier, couleurs }: { fermer: () => void; nb: number; voirPanier?: () => void; couleurs?: string[] }) {
+function Barre({ fermer, nb, voirPanier, couleurs, tete }: { fermer: () => void; nb: number; voirPanier?: () => void; couleurs?: string[]; tete?: ReactNode }) {
   const t = useTraduire();
   return (
     <div className="pu-barre">
-      <button type="button" className="pu-carre" onClick={fermer} aria-label={t("Retour")}>
-        <Icone nom="arrow_back" />
-      </button>
+      <div className="pu-barre-g">
+        <button type="button" className="pu-carre" onClick={fermer} aria-label={t("Retour")}>
+          <Icone nom="arrow_back" />
+        </button>
+        {tete}
+      </div>
       {voirPanier ? (
         <button type="button" className="pu-carre pu-mini-panier" onClick={voirPanier} aria-label={`${t("Panier")} (${nb})`}>
           <Panier couleurs={couleurs} />
@@ -1194,21 +1197,80 @@ function Fiche({ a, nb, couleurs, part, formule, fermer, voirPanier, ajouter, co
     const id = window.setTimeout(() => setAjoute(0), 1600);
     return () => window.clearTimeout(id);
   }, [ajoute]);
+  const panneau = useRef<HTMLDivElement>(null);
+  const ecran = useRef<HTMLDivElement>(null);
+  const vol = useRef<HTMLDivElement>(null);
+  const place = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const p = panneau.current, e = ecran.current, v = vol.current, pl = place.current;
+    if (!p || !e || !v || !pl) return;
+    // les mesures (au début et quand la taille change) ; pendant le défilement, on ne lit que scrollTop
+    let x0 = 0, y0 = 0, w0 = 1, fin = 1, sx = 0, sy = 0, sw = 1, raf = 0, replie = false;
+    const poser = () => {
+      raf = 0;
+      const s = p.scrollTop;
+      // une fiche courte ne défile pas assez loin : le vol se termine en bas de la fiche (le bas du dernier bloc ;
+      // scrollHeight compterait aussi la lueur des boutons collés en bas)
+      const der = v.previousElementSibling as HTMLElement | null;
+      const max = der ? der.offsetTop + der.offsetHeight - p.clientHeight : fin;
+      const q = Math.min(1, Math.max(0, s / Math.max(1, Math.min(fin, max))));
+      const k = q * q * (3 - 2 * q);
+      const ech = 1 + (sw / w0 - 1) * k;
+      v.style.transform = `translate3d(${((sx - x0) * k).toFixed(2)}px,${((sy + s - y0) * k).toFixed(2)}px,0) scale(${ech.toFixed(4)})`;
+      if (k > 0.97 !== replie) p.classList.toggle("replie", (replie = k > 0.97));
+    };
+    const mesurer = () => {
+      w0 = Math.min(e.clientWidth * 0.42, 170);
+      x0 = e.offsetLeft + (e.clientWidth - w0) / 2;
+      y0 = e.offsetTop + e.clientHeight * 0.41 - w0 / 2;
+      fin = Math.max(1, e.offsetTop + e.clientHeight * 0.7);
+      const r = pl.getBoundingClientRect(), b = p.getBoundingClientRect();
+      sx = r.left - b.left;
+      // la barre colle en haut de la fiche : la place du logo y est toujours au même endroit de l'écran
+      sy = r.top - b.top;
+      sw = r.width;
+      v.style.width = `${w0}px`;
+      v.style.left = `${x0}px`;
+      v.style.top = `${y0}px`;
+      poser();
+    };
+    const defile = () => {
+      if (!raf) raf = requestAnimationFrame(poser);
+    };
+    const ro = new ResizeObserver(mesurer);
+    ro.observe(e);
+    p.addEventListener("scroll", defile, { passive: true });
+    mesurer();
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      p.removeEventListener("scroll", defile);
+    };
+  }, []);
   return (
-    <div className={`pu-panneau pu-fiche ${police80.variable}${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t(a.nom)} style={{ "--c": a.c, "--c2": a.c2 } as CSSProperties}>
-      <Barre fermer={fermer} nb={nb} voirPanier={voirPanier} couleurs={couleurs} />
-      <div className="pu-image" data-fond={FOND}>
+    <div ref={panneau} className={`pu-panneau pu-fiche ${police80.variable}${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t(a.nom)}>
+      <Barre
+        fermer={fermer}
+        nb={nb}
+        voirPanier={voirPanier}
+        couleurs={couleurs}
+        tete={
+          <>
+            <span ref={place} className="pu-barre-ic" aria-hidden="true" />
+            <span className="pu-barre-titre" aria-hidden="true">
+              {t(a.nom)}
+            </span>
+          </>
+        }
+      />
+      <div ref={ecran} className="pu-image" data-fond={FOND}>
         <i className="pu-aurore" aria-hidden="true" />
         <i className="pu-etoiles" aria-hidden="true" />
-        <IconeNeon id={a.id} className="pu-grand-ic" trace />
         <LogoArches className="pu-image-logo nn-pose" mot={false} />
         {/* ajouté au panier : un feu d'artifice en pixels éclate dans l'écran */}
         {ajoute ? <FeuArtifice key={ajoute} couleurs={[a.c, a.c2, "#f4f5f9"]} /> : null}
       </div>
       <div className="pu-titre">
-        <span className="pu-mini">
-          <IconeNeon id={a.id} simple />
-        </span>
         <h2>{t(a.nom)}</h2>
       </div>
       <p className="pu-desc">{t(a.detail)}</p>
@@ -1300,6 +1362,10 @@ function Fiche({ a, nb, couleurs, part, formule, fermer, voirPanier, ajouter, co
         <button type="button" className="pu-bt plein" onClick={() => commander(ligne())}>
           {t("Commander")} <em>{prix}</em>
         </button>
+      </div>
+      {/* le logo de l'article : au milieu de l'écran, il monte se ranger en haut à gauche quand on descend */}
+      <div ref={vol} className="pu-vol" aria-hidden="true">
+        <IconeNeon id={a.id} trace />
       </div>
     </div>
   );

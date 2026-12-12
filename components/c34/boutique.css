@@ -695,3 +695,27 @@ html.c34-actif .c34 .pu-fiche .pu-titre h2 { font: 400 clamp(19px, 5.4vw, 26px)/
 .c34 .pu-fiche .pu-mini { border-color: rgba(255, 59, 48, .6); box-shadow: 0 0 10px rgba(255, 59, 48, .25); }
 .c34 .pu-fiche .pu-mini .nn-ic { width: 26px; }
 @media (prefers-reduced-motion: reduce) { .c34 .pu-image[data-fond="neon"] .pu-aurore::after { animation: none; } }
+
+/* --- la fiche en néon : le logo de l'article vole du milieu de l'écran vers le haut à gauche --- */
+.c34 .pu-fiche { --c: #ff3b30; --c2: #fff0c2; --bl: #ff3b30; }
+.c34 .pu-barre-g { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; margin-right: 12px; }
+/* sa place dans la barre (vide : c'est le logo volant qui vient s'y poser) et le nom, qui apparaît quand il est arrivé */
+.c34 .pu-barre-ic { flex: none; width: 40px; height: 40px; }
+.c34 .pu-barre-titre { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 12.5px/1.2 var(--f-80), sans-serif; color: var(--nn-creme);
+  text-shadow: 0 0 8px rgba(255, 220, 150, .35); opacity: 0; transform: translate3d(0, 6px, 0); transition: opacity .35s var(--e), transform .35s var(--e); }
+.c34 .pu-fiche.replie .pu-barre-titre { opacity: 1; transform: none; }
+.c34 .pu-fiche > .pu-vol { position: absolute; z-index: 4; transform-origin: 0 0; will-change: transform; pointer-events: none; animation: none !important; }
+.c34 .pu-vol .nn-ic { width: 100%; height: auto; padding: 24px; margin: -24px; box-sizing: content-box; --nn-fond: #070204;
+  filter: drop-shadow(0 0 2px var(--nn)) drop-shadow(0 0 14px color-mix(in srgb, var(--nn) 55%, transparent)); }
+.c34 .pu-vol .nn-trace path { animation-delay: .8s; }
+.c34 .pu-vol .nn-trace .nn-p path { animation-delay: 1.8s; }
+/* les détails : étiquettes rouges, valeurs crème, choix et boutons au néon */
+.c34 .pu-fiche :is(.pu-lab, .pu-infos dt) { font-family: var(--mono, ui-monospace), monospace; color: var(--nn); text-shadow: 0 0 8px rgba(255, 59, 48, .5); }
+.c34 .pu-fiche .pu-infos { border-top-color: rgba(255, 59, 48, .25); }
+.c34 .pu-fiche .pu-infos div { border-bottom-color: rgba(255, 59, 48, .25); }
+.c34 .pu-fiche .pu-infos dd { color: rgba(255, 240, 194, .85); }
+.c34 .pu-fiche .pu-infos dd.pu-prix { color: var(--nn-creme); text-shadow: 0 0 10px rgba(255, 220, 150, .45); }
+.c34 .pu-fiche .pu-durees button { border-color: rgba(255, 59, 48, .35); }
+.c34 .pu-fiche .pu-durees button.on { background: var(--nn); border-color: var(--nn); box-shadow: 0 0 12px rgba(255, 59, 48, .5); animation: none; }
+.c34 .pu-fiche .pu-bt:not(.plein, .fait) { background: #050304; border-color: rgba(255, 59, 48, .55); box-shadow: 0 0 10px rgba(255, 59, 48, .18), inset 0 0 10px rgba(255, 59, 48, .12); }
+.c34 .pu-fiche .pu-bt.plein, .c34 .pu-fiche .pu-bt.fait { background: var(--nn); border-color: var(--nn); color: #000 !important; box-shadow: 0 0 6px rgba(255, 59, 48, .6), 0 0 20px rgba(255, 59, 48, .3); animation: none; }
