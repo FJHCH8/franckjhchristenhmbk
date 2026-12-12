@@ -16,8 +16,9 @@ export const police80 = Michroma({ subsets: ["latin", "latin-ext"], weight: "400
 
 /** les icônes, sur une grille de 48 (ou v) : l = les tubes, p = les détails crème. D'après les dessins de Franck. */
 const NEON: Record<string, { v?: string; l: string[]; p: string[] }> = {
-  // l'ordinateur : dans l'écran, le monogramme de Franck (le pic et le B barré) et la sphère du web ; le clavier et la souris
-  site: { v: "0 0 60 60", l: ["M6 5 H54 V33 H6 Z", "M30 33 V38.5", "M20 39 H40", "M4 45 H45 V54 H4 Z", "M50 45 H56 V54 H50 Z"], p: ["M12.9 24.95 L15.88 13.05 V24.95 H27 A2.975 2.975 0 0 0 27 19 H15.88", "M15.88 19 V16.45 Q15.88 13.9 18.43 13.9 H29.05 V19 H27", "M15.88 24.95 L29.05 13.9", "M35.3 19 a6.2 6.2 0 1 0 12.4 0 a6.2 6.2 0 1 0 -12.4 0", "M41.5 12.8 A2.8 6.2 0 0 0 41.5 25.2 A2.8 6.2 0 0 0 41.5 12.8", "M41.5 12.8 V25.2", "M35.3 19 H47.7", "M36.25 15.7 Q41.5 13.6 46.75 15.7", "M36.25 22.3 Q41.5 24.4 46.75 22.3", "M8.5 49.5 H10.5 M14.5 49.5 H16.5 M20.5 49.5 H22.5 M26.5 49.5 H28.5 M32.5 49.5 H34.5 M38.5 49.5 H40.5", "M52.2 48.5 a0.8 0.8 0 1 0 1.6 0 a0.8 0.8 0 1 0 -1.6 0"] },
+  // le logo de Franck en sphère : le carré devient une boule, la barre du milieu son équateur, la diagonale un grand
+  // cercle penché, et le trait du V part du bas de la boule vers le haut à droite
+  site: { l: ["M3.5 27 a16.5 16.5 0 1 0 33 0 a16.5 16.5 0 1 0 -33 0", "M3.5 27 Q20 31.5 36.5 27", "M8.33 38.67 Q21.6 28.6 31.67 15.33", "M31.67 38.67 L45.5 7.5"], p: [] },
   // la main levée
   discussion: { l: ["M15.5 27 V10", "M22 26 V7", "M28.5 26 V8.5", "M35 27 V13", "M13.5 33 L8.5 25", "M15.5 27 V33 Q15.5 42 25 42 Q35 42 35 33 V27"], p: ["M21 35 Q25.5 37.5 30 35"] },
   // la grande étoile, l'étincelle au cœur
