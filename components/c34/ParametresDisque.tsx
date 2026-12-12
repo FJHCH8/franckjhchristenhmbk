@@ -105,6 +105,7 @@ export function ParametresDisque({
   libelleTourner,
   ouvert,
   ferme = false,
+  epure = false,
 }: {
   rubriques: RubriqueDisque[];
   survol: number;
@@ -120,6 +121,8 @@ export function ParametresDisque({
   ouvert: boolean;
   /** la fenêtre se ferme : le disque se « ravale », son ouverture jouée à l'envers */
   ferme?: boolean;
+  /** la version épurée (la boutique) : l'arc seul, sans graduations ni cartes ; seule l'icône du centre a un cadre */
+  epure?: boolean;
 }) {
   const boite = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -151,9 +154,9 @@ export function ParametresDisque({
     apex: 0,
     apexHaut: 0,
   });
-  const props = useRef({ rubriques, choix, choixActif, libelleOuvrir, libelleTourner, ouvert, ferme, setSurvol, choisirOption });
+  const props = useRef({ rubriques, choix, choixActif, libelleOuvrir, libelleTourner, ouvert, ferme, setSurvol, choisirOption, epure });
   useEffect(() => {
-    props.current = { rubriques, choix, choixActif, libelleOuvrir, libelleTourner, ouvert, ferme, setSurvol, choisirOption };
+    props.current = { rubriques, choix, choixActif, libelleOuvrir, libelleTourner, ouvert, ferme, setSurvol, choisirOption, epure };
     // les textes ont pu changer (langue choisie sur le disque) : on redessine tout de suite
     relance();
   });
@@ -261,7 +264,8 @@ export function ParametresDisque({
     // disque du haut : sa ligne se trace depuis le centre, puis les choix arrivent un à un, lettre par lettre
     const ua = io(seg(lum, 0.1, 0.55)) * 34;
     if (ua > 0) {
-      for (let k = -34; k < 34; k += 2) {
+      // épuré : pas de ligne du haut quand il n'y a pas de choix à porter (le bouton suffit)
+      for (let k = -34; k < 34 && !(P.epure && !opts.length); k += 2) {
         if (Math.abs(k) > ua) continue;
         const e = 0.7 * (1 - Math.abs(k) / 38);
         h += `<path d="${arc(U, U.R, -90 + k, -90 + k + 2)}" fill="none" stroke="rgba(255,255,255,${e.toFixed(2)})" stroke-width="1.5"/>`;
@@ -303,10 +307,13 @@ export function ParametresDisque({
         lignes.slice(0, 3).forEach((l, k, tout) => {
           const y = yTop - 34 - (tout.length - 1 - k) * 24;
           const apk = seg(ap, k * 0.15, 0.7 + k * 0.15);
-          h += `<text x="${f1(SX)}" y="${f1(y + (1 - doux(apk)) * 6)}" text-anchor="middle" font-size="17" font-weight="600" fill="rgba(255,255,255,${(0.9 * doux(apk)).toFixed(2)})">${esc(l)}</text>`;
+          h += `<text x="${f1(SX)}" y="${f1(y + (1 - doux(apk)) * 6)}" text-anchor="middle" font-size="${P.epure ? 15 : 17}" font-weight="${P.epure ? 400 : 600}" fill="rgba(255,255,255,${(0.9 * doux(apk)).toFixed(2)})">${esc(l)}</text>`;
         });
         const ab = doux(seg(lum, 0.75, 1));
-        if (ab > 0) {
+        if (ab > 0 && P.epure) {
+          // épuré : un simple cadre au trait, et le mot
+          h += `<g data-act="ouvrir" style="cursor:pointer" opacity="${ab.toFixed(2)}"><rect x="${f1(SX - 58)}" y="${f1(yTop - 17)}" width="116" height="34" fill="rgba(0,0,0,.001)" stroke="rgba(255,255,255,.75)" stroke-width="1"/><text x="${f1(SX)}" y="${f1(yTop + 4)}" class="t-sous" text-anchor="middle" font-size="10" font-weight="500" letter-spacing=".22em" fill="#f4f5f9">${esc(P.libelleOuvrir.toUpperCase())}</text></g>`;
+        } else if (ab > 0) {
           // le bloc se remplit de bas en haut, comme le bouton actif du sélecteur
           h += `<g data-act="ouvrir" style="cursor:pointer"><rect x="${f1(SX - 62)}" y="${f1(yTop - 19)}" width="124" height="38" fill="rgba(110,110,110,.42)" stroke="rgba(255,255,255,.5)" stroke-width="1.5" opacity="${ab.toFixed(2)}"/><rect x="${f1(SX - 62)}" y="${f1(yTop + 19 - 38 * ab)}" width="124" height="${f1(38 * ab)}" fill="#f4f5f9"/><text x="${f1(SX)}" y="${f1(yTop + 4)}" class="t-sous" text-anchor="middle" font-size="10" font-weight="600" letter-spacing=".14em" fill="#000" opacity="${ab.toFixed(2)}">${esc(P.libelleOuvrir.toUpperCase())}</text></g>`;
         }
@@ -321,7 +328,7 @@ export function ParametresDisque({
     // les graduations tournent avec le disque
     const rotDeg = s.bas.pos * PAS;
     const k0 = Math.ceil((-ouvA + rotDeg) / 3);
-    for (let k = k0; k * 3 - rotDeg <= ouvA; k++) {
+    for (let k = k0; !P.epure && k * 3 - rotDeg <= ouvA; k++) {
       const a = -90 + k * 3 - rotDeg;
       const da = Math.abs(a + 90);
       const L = k % 4 === 0 ? 7 : 3;
@@ -346,6 +353,19 @@ export function ParametresDisque({
       const blanc = prox * prox * doux(seg(ouv, 0.95, 1.15));
       // le fond de la carte devient plein bien avant l'icône : on ne voit pas le décor à travers
       h += `<g transform="rotate(${f1(a + 90)} ${f1(x)} ${f1(y)})" data-act="rub:${i}" style="cursor:pointer">`;
+      if (P.epure) {
+        // épuré : l'icône seule, blanche et pâle ; au centre, en couleur, dans un cadre fin qui se trace
+        const c = prox * prox;
+        h += `<rect x="${f1(x - sz / 2)}" y="${f1(y - sz / 2)}" width="${f1(sz)}" height="${f1(sz)}" fill="rgba(0,0,0,.001)" stroke="rgba(244,245,249,${(0.8 * c * vis).toFixed(3)})" stroke-width="1"/>`;
+        h += `<g transform="translate(${Math.round(x - 12)} ${Math.round(y - 12)})" fill="${c > 0.5 ? surBlanc(r.c, false) : "#f4f5f9"}" opacity="${(vis * (0.42 + 0.58 * c)).toFixed(3)}" shape-rendering="crispEdges">${r.px.map((d) => `<path d="${d}"/>`).join("")}</g>`;
+        h += `</g>`;
+        if (c > 0.02) {
+          const [px, py] = pol(D, R, a);
+          h += `<rect x="${f1(px - 2)}" y="${f1(py - 2)}" width="4" height="4" fill="#f4f5f9" opacity="${(vis * c).toFixed(2)}"/>`;
+        }
+        h += `<text class="t-sous" font-size="10" font-weight="500" letter-spacing=".2em" fill="rgba(255,255,255,${(vis * seg(prox, 0.35, 1)).toFixed(3)})"><textPath href="#pd-lb${uid}" startOffset="${f1(50 + (a + 90) / 1.7)}%" text-anchor="middle">${mot(r.nom.toUpperCase(), arr)}</textPath></text>`;
+        return;
+      }
       h += `<rect class="pd-carte" x="${f1(x - sz / 2)}" y="${f1(y - sz / 2)}" width="${f1(sz)}" height="${f1(sz)}" fill="rgba(110,110,110,.3)" stroke="none" opacity="${Math.min(1, vis * 2.2).toFixed(3)}"/>`;
       h += `<g opacity="${vis.toFixed(3)}">`;
       h += `<rect x="${f1(x - sz / 2)}" y="${f1(y - sz / 2)}" width="${f1(sz)}" height="${f1(sz)}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>`;

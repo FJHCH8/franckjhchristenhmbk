@@ -678,31 +678,3 @@ html.pulpys-ouvert .c34 .pu-flottant.pu-suivi-bt { visibility: hidden; }
 .c34 .pu-suivi-oublier { all: unset; cursor: pointer; margin-top: 10px; font: 500 10px var(--tx); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.45); text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .c34 .pu-suivi-jauge i.ici, .c34 .pu-suivi-etapes li.ici > i { animation: none; } }
 
-/* ============ Le ciel aux nuages (Nuages.tsx), à la place du disque ============ */
-.c34 .pu-ciel { position: absolute; inset: 0; z-index: 2; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.c34 .pu-nuage { all: unset; position: absolute; left: 0; top: 0; display: block; cursor: pointer; transform-origin: 0 0; will-change: transform; -webkit-tap-highlight-color: transparent;
-  transition: opacity .55s cubic-bezier(.45, 0, .55, 1), filter .55s; animation: pu-nuage-vient 1.4s cubic-bezier(.2, 0, 0, 1) calc(.25s + var(--i, 0) * 90ms) backwards; }
-.c34 .pu-nuage canvas { display: block; pointer-events: none; }
-/* arrêté : il s'éclaire un peu (la lune passe derrière) */
-.c34 .pu-nuage.arret { filter: drop-shadow(0 0 18px rgba(157, 188, 255, .35)) brightness(1.06); }
-.c34 .pu-nuage:focus-visible { outline: 1.5px dashed rgba(244, 245, 249, .8); outline-offset: 4px; }
-/* le choix : les autres s'effacent, lui seul reste et monte */
-.c34 .pu-ciel.efface .pu-nuage:not(.choisi) { opacity: 0; pointer-events: none; }
-.c34 .pu-nuage.choisi { z-index: 30 !important; filter: drop-shadow(0 0 26px rgba(157, 188, 255, .45)); }
-.c34 .pu-ciel.efface ~ * { transition: opacity .55s; }
-@keyframes pu-nuage-vient { from { opacity: 0; } }
-
-/* le nom du nuage arrêté : il se tape sous lui ; il s'efface à l'envers quand le nuage repart */
-.c34 .pu-ciel-titre { position: absolute; left: 0; top: 0; z-index: 40; display: grid; justify-items: center; gap: 3px; max-width: min(86vw, 330px); padding: 9px 13px 10px; text-align: center; pointer-events: none;
-  background: rgba(8, 10, 16, .62); -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); border: 1px solid rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 10px 30px rgba(0, 0, 0, .35);
-  animation: pu-titre-vient .42s cubic-bezier(.2, 0, 0, 1) both; }
-.c34 .pu-ciel-titre.part { animation: pu-titre-part .3s cubic-bezier(.7, 0, .9, .1) both; }
-.c34 .pu-ciel-titre b { font: 400 21px/1.05 var(--c34-titre, var(--tx, monospace)); color: #f4f5f9; }
-.c34 .pu-ciel-titre small { font: 500 9.5px/1.35 var(--tx, ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; color: rgba(244, 245, 249, .62); }
-.c34 .pu-ciel-titre em { margin-top: 3px; font: 500 9px var(--tx, ui-monospace, monospace); font-style: normal; letter-spacing: .18em; text-transform: uppercase; color: #9dbcff; animation: pu-titre-clignote 1.1s steps(1) .6s infinite; }
-@keyframes pu-titre-vient { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0); } }
-@keyframes pu-titre-part { from { opacity: 1; clip-path: inset(0); } to { opacity: 0; clip-path: inset(0 0 100% 0); } }
-@keyframes pu-titre-clignote { 50% { opacity: .35; } }
-.c34 .pu-ciel-aide { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 3; margin: 0; text-align: center; font: 500 9.5px var(--tx, ui-monospace, monospace); letter-spacing: .2em; text-transform: uppercase; color: rgba(244, 245, 249, .42); pointer-events: none; animation: x-fondu .8s ease 1.4s backwards; transition: opacity .55s; }
-.c34 .pu-ciel.efface .pu-ciel-aide { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .c34 .pu-nuage, .c34 .pu-ciel-titre, .c34 .pu-ciel-titre em { animation: none; } }

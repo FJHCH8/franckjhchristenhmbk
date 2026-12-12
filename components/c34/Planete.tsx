@@ -24,7 +24,7 @@ const cycle = (t: number, periode: number, decale = 0) => ((((t + decale) / peri
 /** L'allumage de la ville à l'arrivée : 0, .3, .7 puis 1, sur 1,2 s après un délai. */
 const allume = (t: number, delai: number) => (t < delai ? 0 : palier(Math.min(1, (t - delai) / 1.2), [[0, 0], [0.25, 0.3], [0.5, 0.7], [0.75, 1]]));
 
-export function Planete({ ville, noel, pause }: { ville: DessinVille; noel: boolean; pause: boolean }) {
+export function Planete({ ville, noel, pause, epure = false }: { ville: DessinVille; noel: boolean; pause: boolean; epure?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const pauseRef = useRef(pause);
   useEffect(() => {
@@ -194,7 +194,12 @@ export function Planete({ ville, noel, pause }: { ville: DessinVille; noel: bool
       }
       ctx!.restore();
 
-      // la route : voitures deux fois plus rapides que la ville
+      // la route : voitures deux fois plus rapides que la ville (pas dans la version épurée : la ville seule)
+      if (epure) {
+        ctx!.restore();
+        ctx!.globalAlpha = 1;
+        return;
+      }
       ctx!.globalAlpha = allume(t, 1.1);
       ctx!.save();
       ctx!.rotate((calme ? 0 : t / 150) * Math.PI * 2);
@@ -237,7 +242,7 @@ export function Planete({ ville, noel, pause }: { ville: DessinVille; noel: bool
       cancelAnimationFrame(id);
       ro.disconnect();
     };
-  }, [ville, noel]);
+  }, [ville, noel, epure]);
 
   return <canvas ref={ref} className="pu-planete" aria-hidden="true" />;
 }

@@ -14,8 +14,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icone } from "@/components/Icone";
-import { Nuages } from "./Nuages";
-import { Trafic } from "./PulpysTrafic";
+import { ParametresDisque } from "./ParametresDisque";
 import { Planete } from "./Planete";
 import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
@@ -455,9 +454,39 @@ const MAIN = [
 ];
 const GRANDS: Partial<Record<keyof typeof PX, string[]>> = { etoile: ETOILE, doc: DOCUMENT, discussion: MAIN, etiquette: DLC_CARTE, langue: CONLANG, plume: POUCE, lettre: ENVELOPPE, video: CAMERA, montage: OEIL, audio: MICRO };
 
-/** La grille d'un article, en grand (celle des nuages du ciel). */
-function grilleArticle(a: Article): string[] {
-  return a.ic === "site" ? ORDI : (GRANDS[a.ic] ?? PX[a.ic]);
+/** L'icône d'un article pour le disque : sa grille, d'une seule couleur, centrée sur 24 × 24 (les traits fins « l » restent dehors). */
+function cheminsDisque(a: Article): string[] {
+  const g = a.ic === "site" ? ORDI : (GRANDS[a.ic] ?? PX[a.ic]);
+  // le cadre du dessin lui-même (les traits fins « l » et les marges vides ne comptent pas) : l'icône reste au milieu du carré
+  const plein = (c?: string) => !!c && c !== "." && c !== "l" && c !== " ";
+  let x0 = 99, x1 = -1, y0 = 99, y1 = -1;
+  g.forEach((l, y) => [...l].forEach((c, x) => {
+    if (!plein(c)) return;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }));
+  const w = x1 - x0 + 1;
+  const h = y1 - y0 + 1;
+  // un pixel = un nombre entier de points quand c'est possible : l'icône reste nette
+  const kf = 24 / Math.max(w, h);
+  const k = kf >= 1 ? Math.floor(kf) : kf;
+  const ox = Math.round((24 - w * k) / 2) - x0 * k;
+  const oy = Math.round((24 - h * k) / 2) - y0 * k;
+  const n = (v: number) => +v.toFixed(3);
+  let d = "";
+  g.forEach((l, y) => {
+    let x = 0;
+    while (x < l.length) {
+      if (l[x] === "." || l[x] === "l" || l[x] === " ") {
+        x++;
+        continue;
+      }
+      let f = x;
+      while (f < l.length && l[f] !== "." && l[f] !== "l" && l[f] !== " ") f++;
+      d += `M${n(ox + x * k)} ${n(oy + y * k)}h${n((f - x) * k)}v${n(k)}h${n(-(f - x) * k)}z`;
+      x = f;
+    }
+  });
+  return [d];
 }
 
 const chemin = (lignes: string[], c = "#") => lignes.flatMap((r, y) => [...r].map((ch, x) => (ch === c ? `M${x} ${y}h1v1h-1z` : ""))).join("");
@@ -774,10 +803,12 @@ export function Boutique() {
   const nb = panier.length;
   const couleurs = panier.map((l) => article(l.id).c);
   // le disque des articles (comme celui des paramètres) : on le fait tourner, l'article du centre s'ouvre
+  const [survol, setSurvolBrut] = useState<number>(0);
   // Noël (décidé dans le navigateur : la page est d'abord rendue sur le serveur)
   const [noel, setNoel] = useState(false);
   useEffect(() => setNoel(noelEnCours()), []);
-  const nuages = useMemo(() => ARTICLES.map((a) => ({ id: a.id, nom: t(a.nom), aide: `${t(a.prix)} · ${t(a.pay)}`, grille: grilleArticle(a), c2: a.c2 })), [t]);
+  const setSurvol = setSurvolBrut;
+  const rubriques = useMemo(() => ARTICLES.map((a) => ({ id: a.id, nom: t(a.nom), aide: `${t(a.prix)} · ${t(a.pay)}`, px: cheminsDisque(a), c: a.c })), [t]);
 
   return (
     <section className="c-page pulpys">
@@ -815,15 +846,19 @@ export function Boutique() {
           e.currentTarget.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
         }}
       >
-        <Planete ville={VILLE} noel={noel} pause={!!fiche || commande || avisOuvert || suiviOuvert} />
-        <Trafic />
-        <Nuages
-          articles={nuages}
+        <Planete ville={VILLE} noel={noel} epure pause={!!fiche || commande || avisOuvert || suiviOuvert} />
+        <ParametresDisque
+          epure
+          rubriques={rubriques}
+          survol={survol}
+          setSurvol={setSurvol}
           ouvrir={(id) => ouvrirFiche(id)}
-          fiche={fiche}
-          pause={!!fiche || commande || avisOuvert || suiviOuvert}
-          aide={t("touche un nuage")}
-          encore={t("Touche encore pour voir")}
+          choix={{}}
+          choixActif={{}}
+          choisirOption={() => {}}
+          libelleOuvrir={t("voir")}
+          libelleTourner={t("glisse pour tourner")}
+          ouvert={false}
         />
       </div>
 
