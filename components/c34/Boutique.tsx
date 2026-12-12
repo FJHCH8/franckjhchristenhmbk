@@ -20,6 +20,7 @@ import { Planete } from "./Planete";
 import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
 import { useTraduire } from "@/components/Locale";
+import { ajouterSuivi, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, lireSuivis, normaliserCode, type SuiviPublic } from "@/lib/commandes";
 import "./boutique.css";
 
 export const EMAIL_BOUTIQUE = "franckjhchristen@gmail.com";
@@ -139,6 +140,7 @@ const PX = {
   video: ["############", "#..........#", "#...o......#", "#...oo.....#", "#...ooo....#", "#...oooo...#", "#...ooo....#", "#...oo.....#", "#...o......#", "#..........#", "############", "............"],
   etoile: [".....##.....", ".....##.....", "....####....", "....####....", "############", ".####oo####.", "..###oo###..", "...######...", "...######...", "..###..###..", "..##....##..", ".##......##."],
   discussion: ["............", ".##########.", "#..........#", "#.oo.oo.oo.#", "#..........#", ".##.#######.", "..#.#.......", "..##........", "..#.........", "............", "............", "............"],
+  colis: ["...######...", "..#..##..#..", ".#...##...#.", "############", "#....##....#", "#....##....#", "#..........#", "#..oooo....#", "#..........#", "#..........#", "############", "............"],
   montage: ["##........##", "##.#....#.##", "...#....#...", "....#..#....", ".....##.....", ".....##.....", "....#..#....", "..ooo..ooo..", ".o...oo...o.", ".o...oo...o.", "..ooo..ooo..", "............"],
 };
 
@@ -738,9 +740,10 @@ export function Boutique() {
   const [fiche, setFiche] = useState<string | null>(null);
   const [commande, setCommande] = useState(false);
   // fermer un panneau : son entrée jouée à l'envers (le contenu s'éteint, puis le noir s'efface), puis il part
-  const [part, setPart] = useState<"fiche" | "commande" | "avis" | null>(null);
+  const [part, setPart] = useState<"fiche" | "commande" | "avis" | "suivi" | null>(null);
   const [avisOuvert, setAvisOuvert] = useState(false);
-  const partir = (quoi: "fiche" | "commande" | "avis", fin: () => void) => {
+  const [suiviOuvert, setSuiviOuvert] = useState(false);
+  const partir = (quoi: "fiche" | "commande" | "avis" | "suivi", fin: () => void) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return fin();
     setPart(quoi);
     window.setTimeout(() => {
@@ -754,6 +757,17 @@ export function Boutique() {
     // un lien partagé (/pulpys#audio) ouvre directement la fiche
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (ARTICLES.some((a) => a.id === id)) setFiche(id);
+    // /pulpys#suivi et /pulpys#avis (le mode édition y mène) ouvrent ces panneaux
+    else if (id === "suivi") setSuiviOuvert(true);
+    else if (id === "avis") setAvisOuvert(true);
+    // déjà sur /pulpys (le mode édition s'ouvre par-dessus) : seul le # change, sans recharger la page
+    const auHash = () => {
+      const h = decodeURIComponent(window.location.hash.slice(1));
+      if (h === "suivi") setSuiviOuvert(true);
+      else if (h === "avis") setAvisOuvert(true);
+    };
+    window.addEventListener("hashchange", auHash);
+    return () => window.removeEventListener("hashchange", auHash);
   }, []);
   const setPanier = useCallback((f: (p: Ligne[]) => Ligne[]) => {
     setPanierBrut((p) => {
@@ -771,20 +785,21 @@ export function Boutique() {
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (avisOuvert) partir("avis", () => setAvisOuvert(false));
+      if (suiviOuvert) partir("suivi", () => setSuiviOuvert(false));
+      else if (avisOuvert) partir("avis", () => setAvisOuvert(false));
       else if (commande) partir("commande", () => setCommande(false));
       else if (fiche) partir("fiche", () => ouvrirFiche(null));
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [commande, fiche]);
+  }, [commande, fiche, avisOuvert, suiviOuvert]);
   // pas de défilement de la page sous un panneau ouvert
   useEffect(() => {
-    if (!fiche && !commande) return;
+    if (!fiche && !commande && !avisOuvert && !suiviOuvert) return;
     const h = document.documentElement;
     h.classList.add("pulpys-ouvert");
     return () => h.classList.remove("pulpys-ouvert");
-  }, [fiche, commande]);
+  }, [fiche, commande, avisOuvert, suiviOuvert]);
 
   const nb = panier.length;
   const couleurs = panier.map((l) => article(l.id).c);
@@ -832,7 +847,7 @@ export function Boutique() {
           e.currentTarget.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
         }}
       >
-        <Planete ville={VILLE} noel={noel} pause={!!fiche || commande || avisOuvert} />
+        <Planete ville={VILLE} noel={noel} pause={!!fiche || commande || avisOuvert || suiviOuvert} />
         <Trafic />
         <ParametresDisque
           rubriques={rubriques}
@@ -849,6 +864,12 @@ export function Boutique() {
       </div>
 
       <Dessus>
+        <button type="button" className="pu-flottant pu-suivi-bt" aria-label={t("Suivi de commande")} onClick={() => setSuiviOuvert(true)}>
+          <svg viewBox="0 0 12 12" width={24} height={24} shapeRendering="crispEdges" aria-hidden="true">
+            <path d={chemin(PX.colis)} fill="currentColor" />
+            <path d={chemin(PX.colis, "o")} fill="#9dbcff" />
+          </svg>
+        </button>
         <button type="button" className={`pu-flottant${nb ? " plein" : ""}`} aria-label={`${t("Panier")} (${nb})`} onClick={() => setCommande(true)}>
           <Panier couleurs={couleurs} />
           {nb ? <i key={nb}>{nb}</i> : null}
@@ -872,6 +893,7 @@ export function Boutique() {
           />
         ) : null}
         {avisOuvert ? <AvisClients part={part === "avis"} fermer={() => partir("avis", () => setAvisOuvert(false))} /> : null}
+        {suiviOuvert ? <SuiviCommandes part={part === "suivi"} fermer={() => partir("suivi", () => setSuiviOuvert(false))} /> : null}
         {commande ? <Commande panier={panier} retirer={(k) => setPanier((p) => p.filter((_, j) => j !== k))} vider={() => setPanier(() => [])} part={part === "commande"} fermer={() => partir("commande", () => setCommande(false))} /> : null}
       </Dessus>
     </section>
@@ -1054,6 +1076,177 @@ function AvisClients({ fermer, part }: { fermer: () => void; part?: boolean }) {
           {enAttente ? t("Votre avis attend sa validation") : t("Envoyer l’avis")}
         </button>
       </form>
+    </div>
+  );
+}
+
+/* ---------------- le suivi des commandes ---------------- */
+
+const quand = (ms: number) => new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
+
+/**
+ * Le suivi : on tape le code de son ticket (ou on retrouve ses commandes, gardées dans ce navigateur) et l'on voit
+ * où en est chacune, étape par étape, comme sur un boîtier d'alerte. En mode édition, Franck voit toutes les
+ * commandes et les fait avancer.
+ */
+function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }) {
+  const t = useTraduire();
+  const [liste, setListe] = useState<SuiviPublic[] | null>(null);
+  const [toutes, setToutes] = useState<SuiviPublic[] | null>(null);
+  const [jeton, setJeton] = useState("");
+  const [saisie, setSaisie] = useState("");
+  const [msg, setMsg] = useState("");
+  const [ouverte, setOuverte] = useState<string | null>(null);
+  const charger = useCallback(() => {
+    const miens = lireSuivis();
+    if (!miens.length) setListe([]);
+    else
+      fetch(`/api/commandes?codes=${encodeURIComponent(miens.map((m) => m.code).join(","))}`, { credentials: "same-origin" })
+        .then((r) => r.json())
+        .then((d: { commandes?: SuiviPublic[]; inconnus?: string[] }) => {
+          const l = d.commandes ?? [];
+          setListe(l);
+          // ce qui est vu ici n'a plus besoin d'alerte ; les codes effacés par Franck quittent la liste
+          ecrireSuivis(miens.filter((m) => !d.inconnus?.includes(m.code)).map((m) => ({ code: m.code, vu: l.find((c) => c.code === m.code)?.etape ?? m.vu, annulee: l.find((c) => c.code === m.code)?.annulee })));
+        })
+        .catch(() => setListe([]));
+    // le mode édition : toutes les commandes
+    fetch("/api/edition/session", { credentials: "same-origin" })
+      .then((r) => r.json())
+      .then((s: { ok?: boolean; jeton?: string }) => {
+        if (!s.ok || !s.jeton) return;
+        setJeton(s.jeton);
+        return fetch("/api/commandes?tout=1", { credentials: "same-origin" })
+          .then((r) => r.json())
+          .then((d: { commandes?: SuiviPublic[] }) => setToutes(d.commandes ?? []));
+      })
+      .catch(() => undefined);
+  }, []);
+  useEffect(() => charger(), [charger]);
+  const suivre = (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = normaliserCode(saisie);
+    if (!FORMAT_CODE.test(code)) return setMsg(t("Ce code n’a pas la bonne forme : recopiez celui de votre ticket."));
+    fetch(`/api/commandes?codes=${code}`, { credentials: "same-origin" })
+      .then((r) => r.json())
+      .then((d: { commandes?: SuiviPublic[] }) => {
+        const c = d.commandes?.[0];
+        if (!c) return setMsg(t("Aucune commande avec ce code."));
+        setMsg("");
+        setSaisie("");
+        ajouterSuivi(c.code, c.etape);
+        setOuverte(c.code);
+        charger();
+      })
+      .catch(() => setMsg(t("Pas de connexion. Réessayez.")));
+  };
+  const agir = async (code: string, action: "avancer" | "reculer" | "annuler" | "retablir" | "supprimer") => {
+    const r = await fetch("/api/edition/commandes", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", "x-edition-jeton": jeton }, body: JSON.stringify({ code, action }) });
+    const d = (await r.json().catch(() => ({}))) as { jeton?: string };
+    if (d.jeton) setJeton(d.jeton);
+    if (r.ok) alerteEas(t("Commande mise à jour"), code, "PLP-SUI");
+    charger();
+  };
+  const carte = (c: SuiviPublic, k: number, edition: boolean) => {
+    const ouvert = ouverte === c.code || (!edition && k === 0 && ouverte === null);
+    return (
+      <li key={c.code} className={`pu-suivi-carte${c.annulee ? " annulee" : ""}${ouvert ? " ouverte" : ""}`} style={{ "--k": k } as CSSProperties}>
+        <button type="button" className="pu-suivi-tete" aria-expanded={ouvert} onClick={() => setOuverte(ouvert ? "" : c.code)}>
+          <b>N° {c.numero}</b>
+          <small>{c.code}</small>
+          <em>{c.annulee ? t("Annulée") : t(ETAPES[c.etape] ?? "")}</em>
+        </button>
+        <div className="pu-suivi-jauge" aria-hidden="true">
+          {ETAPES.map((_, i) => (
+            <i key={i} className={c.annulee ? "" : i < c.etape ? "fait" : i === c.etape ? "ici" : ""} />
+          ))}
+        </div>
+        {ouvert ? (
+          <div className="pu-suivi-corps">
+            <p className="pu-suivi-zczc">ZCZC-PLP-SUI-{String(c.numero).padStart(6, "0")}+{String(c.etape).padStart(4, "0")}-{c.code.replace("-", "")}-PULPYS/FR-</p>
+            <ol className="pu-suivi-etapes">
+              {ETAPES.map((e, i) => (
+                <li key={e} className={c.annulee ? "" : i < c.etape ? "fait" : i === c.etape ? "ici" : ""} style={{ "--i": i } as CSSProperties}>
+                  <i />
+                  <span>
+                    <b>{t(e)}</b>
+                    {i === c.etape && !c.annulee ? <small>{t(ETAPES_AIDE[i] ?? "")}</small> : null}
+                  </span>
+                  <time>{c.journal[i] && i <= c.etape ? quand(c.journal[i]!) : ""}</time>
+                </li>
+              ))}
+            </ol>
+            <p className="pu-suivi-articles">
+              {c.articles.map((a) => t(a)).join(" · ")} — <b>{c.total}</b>
+            </p>
+            {edition && jeton ? (
+              <div className="pu-avis-mod pu-suivi-mod">
+                <button type="button" className="pu-bt" disabled={c.etape <= 0} onClick={() => agir(c.code, "reculer")}>
+                  ◀ {t("Étape")}
+                </button>
+                <button type="button" className="pu-bt plein" disabled={c.etape >= DERNIERE || c.annulee} onClick={() => agir(c.code, "avancer")}>
+                  {t("Étape")} ▶
+                </button>
+                <button type="button" className="pu-bt pu-bt-rouge" onClick={() => agir(c.code, c.annulee ? "retablir" : "annuler")}>
+                  {c.annulee ? t("Rétablir") : t("Annuler")}
+                </button>
+                <button type="button" className="pu-bt pu-bt-rouge" onClick={() => agir(c.code, "supprimer")}>
+                  ×
+                </button>
+              </div>
+            ) : !edition ? (
+              <button
+                type="button"
+                className="pu-suivi-oublier"
+                onClick={() => {
+                  ecrireSuivis(lireSuivis().filter((m) => m.code !== c.code));
+                  charger();
+                }}
+              >
+                {t("Retirer de cet appareil")}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </li>
+    );
+  };
+  return (
+    <div className={`pu-panneau pu-suivi${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t("Suivi de commande")}>
+      <Barre fermer={fermer} nb={0} />
+      <div className="pu-avis-titre">
+        <h2>{t("Suivi de commande")}</h2>
+        <p>{t("Le code est sur votre ticket et sur le bon de commande.")}</p>
+      </div>
+      <form className="pu-form pu-suivi-form" onSubmit={suivre}>
+        <label>
+          {t("Code de suivi")}
+          <input value={saisie} onChange={(e) => setSaisie(e.target.value.toUpperCase())} placeholder="4821-K7QX" maxLength={12} autoCapitalize="characters" autoComplete="off" spellCheck={false} inputMode="text" />
+        </label>
+        <button type="submit" className="pu-bt plein" disabled={saisie.replace(/[^0-9A-Za-z]/g, "").length < 8}>
+          {t("Suivre")}
+        </button>
+        {msg ? <p className="pu-avis-msg">{msg}</p> : null}
+      </form>
+      {jeton && toutes ? (
+        <>
+          <p className="pu-lab">
+            {t("Toutes les commandes")} · {toutes.filter((c) => !c.annulee && c.etape < DERNIERE).length} {t("en cours")}
+          </p>
+          {toutes.length ? <ul className="pu-suivi-liste">{toutes.map((c, k) => carte(c, k, true))}</ul> : <p className="pu-aide">{t("Aucune commande pour l’instant.")}</p>}
+        </>
+      ) : (
+        <>
+          <p className="pu-lab">{t("Mes commandes")}</p>
+          {liste === null ? (
+            <p className="pu-aide">{t("Chargement…")}</p>
+          ) : liste.length ? (
+            <ul className="pu-suivi-liste">{liste.map((c, k) => carte(c, k, false))}</ul>
+          ) : (
+            <p className="pu-aide">{t("Aucune commande sur cet appareil. Tapez le code de votre ticket.")}</p>
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -1334,6 +1527,8 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
   const [etape, setEtape] = useState<"form" | "detache" | "pret">("form");
   const panneau = useRef<HTMLDivElement>(null);
   const [ticket] = useState(() => ({ n: 1000 + Math.floor(Math.random() * 9000), date: new Date() }));
+  // le code de suivi, donné par le serveur quand le ticket se détache (sans réseau : pas de suivi, la commande part quand même)
+  const [suivi, setSuivi] = useState("");
   const prixConnus = panier.map(prixLigne);
   const base = prixConnus.reduce<number>((s, p) => s + (p ?? 0), 0);
   const devis = prixConnus.some((p) => p === null);
@@ -1353,6 +1548,7 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
       "Bonjour,",
       "",
       `Voici ma commande : le bon de commande n° ${ticket.n} est joint à cet e-mail (PDF).`,
+      ...(suivi ? [`Suivi de commande : ${suivi}`] : []),
       "",
       `Nom : ${nom.trim()}`,
       `Total : ${euros(total)}${devis ? " + sur devis" : ""}${fois > 1 ? `, en ${fois} mensualités` : ""}`,
@@ -1365,6 +1561,7 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
     const b: Bon = {
       numero: ticket.n,
       date,
+      suivi: suivi || undefined,
       nom: nom.trim(),
       demande: demande.trim(),
       lignes: panier.map((l) => {
@@ -1414,6 +1611,20 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
     if (!pret || etape !== "form") return;
     panneau.current?.scrollTo({ top: 0 });
     setEtape("detache");
+    // la commande reçoit son code de suivi (les noms des articles en français : c'est ce que Franck lit)
+    fetch("/api/commandes", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ numero: ticket.n, appareil: appareil(), total: `${euros(total)}${devis ? " + devis" : ""}${fois > 1 ? ` · ${fois} mois` : ""}`, articles: panier.map((l) => article(l.id).nom) }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { code?: string } | null) => {
+        if (!d?.code || !FORMAT_CODE.test(d.code)) return;
+        setSuivi(d.code);
+        ajouterSuivi(d.code, 0);
+      })
+      .catch(() => undefined);
     window.setTimeout(() => setEtape("pret"), 1500);
   };
   return (
@@ -1434,6 +1645,7 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
           <small>
             N° {ticket.n} · {date}
           </small>
+          {suivi ? <small className="pu-tk-suivi">{t("Suivi")} · {suivi}</small> : null}
         </div>
         <hr />
         {panier.length === 0 ? <p className="pu-tk-vide">{t("Votre panier est vide.")}</p> : null}
@@ -1558,6 +1770,13 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
             <span className="pu-final-tete">{envoye ? "> MAIL.EXE · OK" : "> SHARKO BANK · COMMANDE"}</span>
             <TapeTexte key={envoye ? "e" : "p"} texte={envoye ? t("E-mail ouvert. Joignez le bon de commande et envoyez : réponse sous 12 h avec les coordonnées du virement.") : t("1. Enregistrez le bon de commande (PDF). 2. Envoyez l’e-mail « Commande » avec le bon en pièce jointe.")} />
           </p>
+          {suivi ? (
+            <p className="pu-final-suivi">
+              <span>{t("Code de suivi")}</span>
+              <b>{suivi}</b>
+              <small>{t("Pulpys Shop › Suivi : chaque étape de votre commande s’affiche ici.")}</small>
+            </p>
+          ) : null}
           <div className="pu-final-bts">
             <button type="button" className={`pu-bt${bonEtat === "fait" ? "" : " plein"}`} onClick={fabriquerBon}>
               {bonEtat === "fait" ? t("Bon enregistré ✓") : bonEtat === "erreur" ? t("Réessayer le bon") : t("1. Bon de commande")}

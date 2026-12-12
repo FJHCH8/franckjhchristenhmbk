@@ -18,6 +18,7 @@ import { Protection } from "@/components/Protection";
 import { FiltreVhs } from "@/components/FiltreVhs";
 import { SansRebond } from "@/components/SansRebond";
 import { Bannissement } from "@/components/Bannissement";
+import { EnregistreSW } from "@/components/EnregistreSW";
 
 /* Le site Odyssée : interface « tactique » × Metro, fond noir, police Chakra Petch. */
 const titre = Chakra_Petch({ subsets: ["latin", "latin-ext"], weight: ["500", "600", "700"], variable: "--p2" });
@@ -65,6 +66,7 @@ export default function DispositionOdyssee({ children }: { children: ReactNode }
         <FiltreVhs />
         <SansRebond />
         <Bannissement />
+        <EnregistreSW />
         <Script id="intro-init" strategy="beforeInteractive">
           {introScript}
         </Script>

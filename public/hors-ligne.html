@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>Pas de réseau · Franck J.H. Christen</title>
+<style>
+@font-face{font-family:VT;src:url(/hors-ligne/vt323.woff2) format("woff2");font-display:block}
+@font-face{font-family:Cascadia;src:url(/hors-ligne/cascadia.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:#000;color:#f4f5f9;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{font:400 13px/1.6 Cascadia,ui-monospace,Menlo,monospace;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 30px);min-height:100vh;display:flex;flex-direction:column}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 3px)}
+small{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,245,249,.55)}
+.panneau{margin-top:12vh;border:1px solid rgba(255,255,255,.24);background:rgba(10,10,10,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 50px rgba(0,0,0,.6);animation:vient .7s cubic-bezier(.45,0,.55,1) both}
+.barre{display:flex;justify-content:space-between;align-items:center;background:#d4001a;padding:8px 14px}
+.barre small{color:#fff}
+.voyant{display:inline-block;width:8px;height:8px;background:#fff;margin-right:8px;animation:clignote 1s steps(1) infinite}
+.zczc{font-size:10px;letter-spacing:.06em;color:#ff5a6a;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.12);white-space:nowrap;overflow:hidden}
+.zczc span{display:inline-block;animation:defile 9s linear infinite}
+.corps{padding:22px 14px 18px}
+h1{font:400 54px/.95 VT,ui-monospace,monospace;letter-spacing:.01em}
+.corps p{margin-top:10px;color:rgba(244,245,249,.8)}
+.champs{margin-top:16px;border-top:1px solid rgba(255,255,255,.12)}
+.champs div{display:grid;grid-template-columns:96px 1fr;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:12px}
+.champs dt{color:rgba(244,245,249,.5)}
+.boutons{display:grid;grid-template-columns:1fr;border-top:1px solid rgba(255,255,255,.15)}
+button{all:unset;cursor:pointer;display:block;text-align:center;padding:14px;font:500 11px Cascadia,ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;background:#f4f5f9;color:#000}
+button:active{background:#c9ccd6}
+.pages{margin-top:26px;animation:vient .7s cubic-bezier(.45,0,.55,1) .15s both}
+.pages ul{list-style:none;margin-top:8px;border-top:1px solid rgba(255,255,255,.14)}
+.pages a{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.14);color:#f4f5f9;text-decoration:none}
+.pages a b{display:inline-grid;place-items:center;min-width:24px;height:22px;border:1px solid rgba(255,255,255,.5);font:500 11px Cascadia,ui-monospace,monospace}
+.pages a span{font:400 24px/1 VT,ui-monospace,monospace}
+.pages a i{margin-left:auto;font-style:normal;color:rgba(244,245,249,.5)}
+.vide{margin-top:8px;color:rgba(244,245,249,.5)}
+.sig{margin-top:auto;padding-top:34px;text-align:center;font-size:9.5px;letter-spacing:.24em;color:rgba(244,245,249,.5)}
+@keyframes vient{from{opacity:0;transform:translateY(14px)}}
+@keyframes clignote{50%{opacity:.15}}
+@keyframes defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<section class="panneau" role="alert">
+  <div class="barre"><small><span class="voyant"></span><span data-t="titre">Pas de réseau</span></small><small id="heure">--:--</small></div>
+  <div class="zczc"><span id="zczc">ZCZC-FJH-NET-000000+0000-0000000-HORSLIGNE- ZCZC-FJH-NET-000000+0000-0000000-HORSLIGNE- </span></div>
+  <div class="corps">
+    <h1 data-t="grand">Hors ligne</h1>
+    <p data-t="texte">La connexion est coupée. Les pages déjà visitées restent lisibles.</p>
+    <dl class="champs">
+      <div><dt data-t="etat">État</dt><dd data-t="coupe">Réseau coupé</dd></div>
+      <div><dt data-t="essai">Essai</dt><dd id="essai">—</dd></div>
+    </dl>
+    <p style="font-size:11.5px;color:rgba(244,245,249,.55)" data-t="retour">La page revient d’elle-même dès que le réseau est là.</p>
+  </div>
+  <div class="boutons"><button type="button" id="reessayer" data-t="reessayer">Réessayer</button></div>
+</section>
+<section class="pages">
+  <small data-t="lisibles">Lisibles sans réseau</small>
+  <ul id="liste"></ul>
+  <p class="vide" id="vide" hidden data-t="aucune">Aucune page gardée pour l’instant.</p>
+</section>
+<p class="sig">FRANCK J.H. CHRISTEN H.M.B.K.</p>
+<script>
+(function () {
+  // les textes de cette page dans les 15 langues du site (la langue choisie dans les paramètres)
+  var L = {
+    fr: ["Pas de réseau", "Hors ligne", "La connexion est coupée. Les pages déjà visitées restent lisibles.", "État", "Réseau coupé", "Essai", "La page revient d’elle-même dès que le réseau est là.", "Réessayer", "Lisibles sans réseau", "Aucune page gardée pour l’instant.", "Recherche du réseau…", "Toujours rien"],
+    de: ["Kein Netz", "Offline", "Die Verbindung ist unterbrochen. Bereits besuchte Seiten bleiben lesbar.", "Status", "Netz getrennt", "Versuch", "Die Seite kommt von selbst zurück, sobald das Netz da ist.", "Erneut versuchen", "Ohne Netz lesbar", "Noch keine Seite gespeichert.", "Suche nach dem Netz…", "Immer noch nichts"],
+    sv: ["Inget nätverk", "Offline", "Anslutningen är bruten. Sidor du redan besökt går att läsa.", "Status", "Nätverk frånkopplat", "Försök", "Sidan kommer tillbaka av sig själv när nätverket finns.", "Försök igen", "Läsbara utan nätverk", "Ingen sida sparad ännu.", "Söker nätverk…", "Fortfarande inget"],
+    br: ["Rouedad ebet", "Ezlinenn", "Troc'het eo al liamm. Al pajennoù gweladennet c'hoazh a c'haller lenn.", "Stad", "Rouedad troc'het", "Taol-esae", "Distreiñ a ray ar bajenn he-unan pa vo ar rouedad.", "Klask en-dro", "Da lenn hep rouedad", "Pajenn ebet miret evit c'hoazh.", "O klask ar rouedad…", "Netra c'hoazh"],
+    en: ["No network", "Offline", "The connection is down. Pages you have already visited stay readable.", "Status", "Network down", "Attempt", "The page comes back by itself as soon as the network returns.", "Try again", "Readable offline", "No page saved yet.", "Looking for the network…", "Still nothing"],
+    pl: ["Brak sieci", "Offline", "Połączenie zostało przerwane. Odwiedzone już strony nadal można czytać.", "Stan", "Sieć odłączona", "Próba", "Strona wróci sama, gdy tylko pojawi się sieć.", "Spróbuj ponownie", "Do czytania bez sieci", "Nie zapisano jeszcze żadnej strony.", "Szukam sieci…", "Nadal nic"],
+    fi: ["Ei verkkoa", "Offline", "Yhteys on poikki. Jo vieraillut sivut pysyvät luettavina.", "Tila", "Verkko poikki", "Yritys", "Sivu palaa itsestään heti, kun verkko on taas käytettävissä.", "Yritä uudelleen", "Luettavissa ilman verkkoa", "Yhtään sivua ei ole vielä tallennettu.", "Etsitään verkkoa…", "Ei vieläkään"],
+    lb: ["Keen Netz", "Offline", "D'Verbindung ass ënnerbrach. Säiten, déi Dir scho besicht hutt, bleiwe liesbar.", "Status", "Netz ënnerbrach", "Versuch", "D'Säit kënnt vu selwer zréck, soubal d'Netz do ass.", "Nach eng Kéier", "Ouni Netz liesbar", "Nach keng Säit gespäichert.", "Sichen d'Netz…", "Ëmmer nach näischt"],
+    ga: ["Gan líonra", "As líne", "Tá an ceangal briste. Is féidir na leathanaigh ar thug tú cuairt orthu a léamh fós.", "Staid", "Líonra briste", "Iarracht", "Fillfidh an leathanach leis féin a luaithe a bheidh an líonra ar ais.", "Bain triail eile as", "Inléite gan líonra", "Níl aon leathanach sábháilte fós.", "Ag lorg an líonra…", "Fós faic"],
+    la: ["Nulla retis", "Extra lineam", "Coniunctio interrupta est. Paginae iam visitatae legi possunt.", "Status", "Rete interruptum", "Conatus", "Pagina sua sponte redibit simul ac rete redierit.", "Iterum conare", "Sine rete legibiles", "Nulla pagina adhuc servata.", "Rete quaeritur…", "Adhuc nihil"],
+    el: ["Χωρίς δίκτυο", "Εκτός σύνδεσης", "Η σύνδεση διακόπηκε. Οι σελίδες που έχετε ήδη επισκεφθεί παραμένουν αναγνώσιμες.", "Κατάσταση", "Δίκτυο εκτός", "Προσπάθεια", "Η σελίδα θα επανέλθει μόλις επιστρέψει το δίκτυο.", "Δοκιμάστε ξανά", "Αναγνώσιμες χωρίς δίκτυο", "Καμία σελίδα αποθηκευμένη ακόμη.", "Αναζήτηση δικτύου…", "Ακόμα τίποτα"],
+    da: ["Intet netværk", "Offline", "Forbindelsen er afbrudt. Sider, du allerede har besøgt, kan stadig læses.", "Status", "Netværk afbrudt", "Forsøg", "Siden kommer selv tilbage, så snart netværket er der.", "Prøv igen", "Kan læses uden netværk", "Ingen side gemt endnu.", "Søger efter netværk…", "Stadig intet"],
+    is: ["Ekkert net", "Ótengt", "Tengingin er rofin. Síður sem þú hefur þegar heimsótt eru enn læsilegar.", "Staða", "Net rofið", "Tilraun", "Síðan kemur sjálf aftur um leið og netið er komið.", "Reyna aftur", "Læsilegar án nets", "Engin síða vistuð enn.", "Leita að neti…", "Enn ekkert"],
+    no: ["Ingen nettverk", "Frakoblet", "Forbindelsen er brutt. Sider du allerede har besøkt, kan fortsatt leses.", "Status", "Nettverk brutt", "Forsøk", "Siden kommer tilbake av seg selv så snart nettverket er der.", "Prøv igjen", "Kan leses uten nettverk", "Ingen side lagret ennå.", "Leter etter nettverk…", "Fortsatt ingenting"],
+    ru: ["Нет сети", "Офлайн", "Соединение прервано. Уже посещённые страницы остаются доступными.", "Состояние", "Сеть отключена", "Попытка", "Страница вернётся сама, как только появится сеть.", "Повторить", "Доступны без сети", "Пока нет сохранённых страниц.", "Поиск сети…", "Всё ещё ничего"]
+  };
+  var NOMS = {
+    fr: ["Accueil", "Bienvenue", "Qui suis-je", "Projets", "Étoiles", "Outils", "Pulpys Shop"],
+    de: ["Startseite", "Willkommen", "Wer bin ich", "Projekte", "Sterne", "Werkzeuge", "Pulpys Shop"],
+    sv: ["Startsida", "Välkommen", "Vem är jag", "Projekt", "Stjärnor", "Verktyg", "Pulpys Shop"],
+    br: ["Degemer", "Degemer mat", "Piv on-me", "Raktresoù", "Stered", "Ostilhoù", "Pulpys Shop"],
+    en: ["Home", "Welcome", "Who am I", "Projects", "Stars", "Tools", "Pulpys Shop"],
+    pl: ["Strona główna", "Witaj", "Kim jestem", "Projekty", "Gwiazdy", "Narzędzia", "Pulpys Shop"],
+    fi: ["Etusivu", "Tervetuloa", "Kuka olen", "Projektit", "Tähdet", "Työkalut", "Pulpys Shop"],
+    lb: ["Startsäit", "Wëllkomm", "Wien sinn ech", "Projeten", "Stären", "Wierkzeuer", "Pulpys Shop"],
+    ga: ["Baile", "Fáilte", "Cé mé féin", "Tionscadail", "Réaltaí", "Uirlisí", "Pulpys Shop"],
+    la: ["Domus", "Salve", "Quis sum", "Incepta", "Stellae", "Instrumenta", "Pulpys Shop"],
+    el: ["Αρχική", "Καλώς ήρθατε", "Ποιος είμαι", "Έργα", "Αστέρια", "Εργαλεία", "Pulpys Shop"],
+    da: ["Forside", "Velkommen", "Hvem er jeg", "Projekter", "Stjerner", "Værktøjer", "Pulpys Shop"],
+    is: ["Forsíða", "Velkomin", "Hver er ég", "Verkefni", "Stjörnur", "Verkfæri", "Pulpys Shop"],
+    no: ["Forside", "Velkommen", "Hvem er jeg", "Prosjekter", "Stjerner", "Verktøy", "Pulpys Shop"],
+    ru: ["Главная", "Добро пожаловать", "Кто я", "Проекты", "Звёзды", "Инструменты", "Pulpys Shop"]
+  };
+  var CLES = ["titre", "grand", "texte", "etat", "coupe", "essai", "retour", "reessayer", "lisibles", "aucune"];
+  var CHEMINS = ["/", "/bienvenue", "/qui-suis-je", "/projets", "/etoiles", "/outils", "/pulpys"];
+  var lang = "fr";
+  try { var v = localStorage.getItem("fjch-lang"); if (v && L[v]) lang = v; } catch (e) {}
+  var T = L[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(function (el) {
+    var i = CLES.indexOf(el.getAttribute("data-t"));
+    if (i >= 0) el.textContent = T[i];
+  });
+  document.title = T[0] + " · Franck J.H. Christen";
+
+  var d = new Date();
+  var hh = String(d.getHours()).padStart(2, "0"), mm = String(d.getMinutes()).padStart(2, "0");
+  document.getElementById("heure").textContent = hh + ":" + mm;
+  var code = "ZCZC-FJH-NET-000000+0000-" + String(d.getDate()).padStart(3, "0") + hh + mm + "-HORSLIGNE- ";
+  document.getElementById("zczc").textContent = code + code + code + code;
+
+  // les pages gardées par le service worker
+  var liste = document.getElementById("liste");
+  function montrer(chemins) {
+    liste.innerHTML = "";
+    chemins.sort(function (a, b) { return CHEMINS.indexOf(a) - CHEMINS.indexOf(b); });
+    chemins.forEach(function (c, n) {
+      var k = CHEMINS.indexOf(c);
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = c;
+      var b = document.createElement("b"); b.textContent = String(n + 1).padStart(2, "0");
+      var s = document.createElement("span"); s.textContent = NOMS[lang][k] || c;
+      var i = document.createElement("i"); i.textContent = "→";
+      a.appendChild(b); a.appendChild(s); a.appendChild(i); li.appendChild(a); liste.appendChild(li);
+    });
+    document.getElementById("vide").hidden = chemins.length > 0;
+  }
+  if (window.caches) {
+    caches.keys().then(function (noms) {
+      var n = noms.filter(function (x) { return /-pages$/.test(x); }).pop();
+      if (!n) return montrer([]);
+      return caches.open(n).then(function (c) { return c.keys(); }).then(function (cles) {
+        montrer(cles.map(function (r) { return new URL(r.url).pathname; }).filter(function (p) { return CHEMINS.indexOf(p) >= 0; }));
+      });
+    }).catch(function () { montrer([]); });
+  } else montrer([]);
+
+  // réessayer : on vérifie que le réseau répond avant de recharger (sinon on reste ici)
+  var essais = 0;
+  var essai = document.getElementById("essai");
+  function reessayer() {
+    essais++;
+    essai.textContent = T[10] + " #" + essais;
+    fetch("/icon-32.png?r=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (r.ok) location.reload(); else throw 0; })
+      .catch(function () { setTimeout(function () { essai.textContent = T[11] + " · #" + essais; }, 500); });
+  }
+  document.getElementById("reessayer").addEventListener("click", reessayer);
+  window.addEventListener("online", function () { setTimeout(reessayer, 400); });
+})();
+</script>
+</body>
+</html>

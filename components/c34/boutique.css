@@ -628,3 +628,52 @@ html.c34-actif .c34.vue-boutique .c-main > .c-pied { display: none !important; }
 .c34 .pu-coche input[type=checkbox] { width: 22px; height: 22px; border: 1.5px solid #f4f5f9 !important; background: rgba(0, 0, 0, .6) !important; cursor: pointer; }
 .c34 .pu-coche input[type=checkbox]:checked { box-shadow: none; background: #f4f5f9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 9' shape-rendering='crispEdges'%3E%3Cpath d='M9 1h1v1H9zM8 2h1v1H8zM7 3h1v1H7zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM3 5h1v1H3zM2 4h1v1H2zM1 3h1v1H1zM9 2h1v1H9zM8 3h1v1H8zM7 4h1v1H7zM6 5h1v1H6zM5 6h1v1H5zM4 7h1v1H4zM3 6h1v1H3zM2 5h1v1H2z' fill='%23000'/%3E%3C/svg%3E") center / 16px 13px no-repeat !important; }
 .c34 .pu-coche input[type=checkbox]:focus-visible { outline: 2px solid rgba(157, 188, 255, .8); outline-offset: 2px; }
+
+/* ---------------- le suivi des commandes ---------------- */
+/* le bouton : un petit carré noir au-dessus du panier, un colis en pixels */
+.c34 .pu-flottant.pu-suivi-bt { width: 48px; height: 48px; right: calc(var(--gout, 16px) + 10px); bottom: calc(env(safe-area-inset-bottom) + 22px + 64px + 16px); background: #000; color: var(--b) !important; border-color: rgba(255,255,255,.55); box-shadow: 0 0 0 4px #000; animation: pu-allume .5s steps(1) .55s both; }
+.c34 .pu-flottant.pu-suivi-bt svg { width: 24px; }
+html.pulpys-ouvert .c34 .pu-flottant.pu-suivi-bt { visibility: hidden; }
+/* le code de suivi sur le ticket et sur l'écran final */
+.c34 .pu-tk-tete small.pu-tk-suivi { margin-top: 2px; padding: 1px 6px; border: 1px dashed currentColor; animation: pu-allume .5s steps(1) both; }
+.c34 .pu-final-suivi { margin: 10px 0 0; padding: 12px 14px; border: 1.5px solid rgba(157,188,255,.6); background: rgba(8, 14, 32, .92); display: grid; gap: 4px; }
+.c34 .pu-final-suivi span { font: 500 10px var(--tx); letter-spacing: .18em; text-transform: uppercase; color: rgba(157,188,255,.8); }
+.c34 .pu-final-suivi b { font: 400 34px/1 var(--ti); letter-spacing: .06em; color: var(--b); }
+.c34 .pu-final-suivi small { font: 400 11.5px/1.5 var(--tx); color: rgba(255,255,255,.6); }
+/* le panneau */
+.c34 .pu-suivi-form { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 8px; margin-bottom: 22px; }
+.c34 .pu-suivi-form label { margin: 0; }
+.c34 .pu-suivi-form input { font: 400 24px/1 var(--ti) !important; letter-spacing: .12em; text-transform: uppercase; }
+.c34 .pu-suivi-form .pu-bt { min-height: 50px; padding: 0 18px; }
+.c34 .pu-suivi-form .pu-avis-msg { grid-column: 1 / -1; margin: 0; }
+.c34 .pu-suivi-liste { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; }
+.c34 .pu-suivi-carte { border: 1px solid rgba(255,255,255,.16); background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); animation: pu-avis-vient .5s cubic-bezier(.1, .9, .2, 1) calc(min(var(--k, 0), 4) * 50ms) both; }
+.c34 .pu-suivi-carte.annulee { border-color: rgba(226,70,59,.5); }
+.c34 .pu-suivi-tete { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; align-items: baseline; gap: 10px; padding: 13px 14px 8px; }
+.c34 .pu-suivi-tete b { font: 400 24px/1 var(--ti); color: var(--b); }
+.c34 .pu-suivi-tete small { font: 500 10px var(--tx); letter-spacing: .14em; color: rgba(255,255,255,.45); }
+.c34 .pu-suivi-tete em { margin-left: auto; font: 500 10px var(--tx); font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: var(--bl); }
+.c34 .pu-suivi-carte.annulee .pu-suivi-tete em { color: var(--rouge); }
+/* la jauge : six carrés, l'étape en cours clignote */
+.c34 .pu-suivi-jauge { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 0 14px 13px; }
+.c34 .pu-suivi-jauge i { height: 8px; border: 1px solid rgba(255,255,255,.28); }
+.c34 .pu-suivi-jauge i.fait { background: var(--b); border-color: var(--b); }
+.c34 .pu-suivi-jauge i.ici { background: var(--bl); border-color: var(--bl); animation: pu-suivi-clignote 1.2s steps(1) infinite; }
+@keyframes pu-suivi-clignote { 50% { opacity: .3; } }
+.c34 .pu-suivi-corps { border-top: 1px solid rgba(255,255,255,.12); padding: 10px 14px 14px; animation: pu-suivi-deplie .45s cubic-bezier(.45, 0, .55, 1) both; }
+@keyframes pu-suivi-deplie { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.c34 .pu-suivi-zczc { margin: 0 0 10px; font: 500 9.5px var(--tx); letter-spacing: .06em; color: #ff5a6a; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.c34 .pu-suivi-etapes { list-style: none; margin: 0; padding: 0; }
+.c34 .pu-suivi-etapes li { display: grid; grid-template-columns: 14px 1fr auto; align-items: start; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.08); animation: p-tape-l .3s steps(6, jump-none) calc(var(--i) * 70ms) both; }
+.c34 .pu-suivi-etapes li > i { width: 10px; height: 10px; margin-top: 4px; border: 1px solid rgba(255,255,255,.35); }
+.c34 .pu-suivi-etapes li.fait > i { background: var(--b); border-color: var(--b); }
+.c34 .pu-suivi-etapes li.ici > i { background: var(--bl); border-color: var(--bl); box-shadow: 0 0 10px var(--bl); animation: pu-suivi-clignote 1.2s steps(1) infinite; }
+.c34 .pu-suivi-etapes b { display: block; font: 400 20px/1.05 var(--ti); color: rgba(255,255,255,.4); }
+.c34 .pu-suivi-etapes li.fait b, .c34 .pu-suivi-etapes li.ici b { color: var(--b); }
+.c34 .pu-suivi-etapes small { display: block; margin-top: 3px; font: 400 12px/1.45 var(--tx); color: rgba(255,255,255,.7); }
+.c34 .pu-suivi-etapes time { font: 500 10px var(--tx); letter-spacing: .08em; color: rgba(255,255,255,.5); padding-top: 4px; }
+.c34 .pu-suivi-articles { margin: 10px 0 0; font: 400 12px/1.5 var(--tx); color: rgba(255,255,255,.6); }
+.c34 .pu-suivi-articles b { color: var(--b); font-weight: 500; }
+.c34 .pu-suivi-mod .pu-bt:last-child { flex: none; width: 44px; }
+.c34 .pu-suivi-oublier { all: unset; cursor: pointer; margin-top: 10px; font: 500 10px var(--tx); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.45); text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .c34 .pu-suivi-jauge i.ici, .c34 .pu-suivi-etapes li.ici > i { animation: none; } }

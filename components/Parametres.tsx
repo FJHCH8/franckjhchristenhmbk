@@ -8,7 +8,7 @@
  * Ouverture directe possible avec « ?parametres=<rubrique> ».
  */
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useSeul } from "@/lib/seul";
+import { annonceSeul, useSeul } from "@/lib/seul";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { T, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
@@ -547,7 +547,104 @@ function PanneauSysteme() {
   );
 }
 
+type Resume = {
+  ok: boolean;
+  jeton?: string;
+  expire?: number;
+  commandes?: { attente: number; actives: number; total: number };
+  avis?: { attente: number; publies: number };
+  etoiles?: { citations: number; projets: number };
+};
+
+/**
+ * Le mode édition. Session fermée : le pavé à 6 chiffres (Google Authenticator). Session ouverte : le tableau de
+ * bord — ce qui attend Franck (commandes à faire avancer, avis à valider), ses citations (qui sont aussi les
+ * pensées que l'on découvre en tirant l'accueil) et ses projets, et la fin de la session.
+ */
 function PanneauEdition({ onOk }: { onOk: () => void }) {
+  const [resume, setResume] = useState<Resume | null>(null);
+  const charger = () =>
+    fetch("/api/edition/resume", { credentials: "same-origin" })
+      .then((r) => r.json())
+      .then((d: Resume) => setResume(d))
+      .catch(() => setResume({ ok: false }));
+  useEffect(() => {
+    void charger();
+  }, []);
+  if (resume === null) return <p className="p2-decode centre">…</p>;
+  if (resume.ok) return <TableauEdition resume={resume} ouvrirEtoiles={onOk} fermer={() => setResume({ ok: false })} />;
+  return <PaveEdition onOk={() => void charger()} />;
+}
+
+/** Vers un panneau de la boutique : depuis une autre page on y va ; déjà sur /pulpys, la fenêtre se ferme et le panneau s'ouvre. */
+function allerPulpys(panneau: "suivi" | "avis") {
+  clic();
+  if (window.location.pathname !== "/pulpys") return window.location.assign(`/pulpys#${panneau}`);
+  annonceSeul("edition");
+  window.setTimeout(() => {
+    window.history.replaceState(null, "", "/pulpys");
+    window.location.hash = panneau;
+  }, 320);
+}
+
+function TableauEdition({ resume, ouvrirEtoiles, fermer }: { resume: Resume; ouvrirEtoiles: () => void; fermer: () => void }) {
+  const t = useTraduire();
+  const [maintenant, setMaintenant] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setMaintenant(Date.now()), 15_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const reste = Math.max(0, (resume.expire ?? 0) - maintenant);
+  const minutes = Math.ceil(reste / 60_000);
+  const duree = minutes >= 60 ? `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}` : `${minutes} min`;
+  const c = resume.commandes ?? { attente: 0, actives: 0, total: 0 };
+  const a = resume.avis ?? { attente: 0, publies: 0 };
+  const e = resume.etoiles ?? { citations: 0, projets: 0 };
+  const lignes: { n: string; titre: string; detail: string; alerte: boolean; aller: () => void }[] = [
+    { n: "01", titre: t("Commandes"), detail: `${c.attente} ${t("en attente")} · ${c.actives} ${t("en cours")}`, alerte: c.attente > 0, aller: () => allerPulpys("suivi") },
+    { n: "02", titre: t("Avis"), detail: `${a.attente} ${t("à valider")} · ${a.publies} ${t("publiés")}`, alerte: a.attente > 0, aller: () => allerPulpys("avis") },
+    { n: "03", titre: t("Citations et pensées"), detail: `${e.citations} · ${t("tirer l’accueil les fait apparaître")}`, alerte: false, aller: ouvrirEtoiles },
+    { n: "04", titre: t("Projets"), detail: `${e.projets} ${t("projets")}`, alerte: false, aller: ouvrirEtoiles },
+  ];
+  const sortir = async () => {
+    clic();
+    await fetch("/api/edition/sortie", { method: "POST", credentials: "same-origin", headers: { "x-edition-jeton": resume.jeton ?? "" } }).catch(() => undefined);
+    fermer();
+  };
+  return (
+    <>
+      <h3>
+        <Decode texte={t("Mode édition · ouvert")} duree={500} />
+      </h3>
+      <div className="p2-ed-session">
+        <span>
+          <i />
+          {t("Session")} · {duree}
+        </span>
+        <b style={{ "--reste": Math.min(1, reste / (12 * 60 * 60_000)) } as CSSProperties} />
+      </div>
+      <ul className="p2-ed-liste">
+        {lignes.map((l, k) => (
+          <li key={l.n} style={{ "--k": k } as CSSProperties}>
+            <button type="button" className={l.alerte ? "alerte" : ""} onClick={() => (clic(), l.aller())}>
+              <b>{l.n}</b>
+              <span>
+                <strong>{l.titre}</strong>
+                <small>{l.detail}</small>
+              </span>
+              <Icone nom="chevron_right" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="p2-ed-sortir" onClick={() => void sortir()}>
+        {t("Fermer la session")}
+      </button>
+    </>
+  );
+}
+
+function PaveEdition({ onOk }: { onOk: () => void }) {
   const [code, setCode] = useState("");
   const [etat, setEtat] = useState<"" | "verif" | "erreur" | "ok">("");
   const [msg, setMsg] = useState("AUTHENTIFICATION REQUISE");

@@ -91,3 +91,7 @@
 @media (prefers-reduced-motion: reduce) { .q-b5 > *, .q-b5 * { opacity: 1 !important; animation: none !important; } }
 @keyframes q-developpe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 .q-photo { display: block; aspect-ratio: 900 / 1146; object-fit: cover; image-rendering: auto; }
+
+/* la photo d'identité glisse dans son cadre au défilement (voir Parallaxe.tsx) : le cadre porte la bordure */
+.q-photo-cadre { display: block; overflow: hidden; border: 1.5px solid var(--q-filet); }
+.q-photo-cadre > .q-trame { border: 0; }

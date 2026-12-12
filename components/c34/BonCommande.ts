@@ -13,6 +13,8 @@ export type LigneBon = { nom: string; detail: string; prix: string; grille: stri
 export type Bon = {
   numero: number;
   date: string;
+  /** le code de suivi de la commande (Pulpys Shop › Suivi) */
+  suivi?: string;
   nom: string;
   demande: string;
   lignes: LigneBon[];
@@ -167,7 +169,7 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { titre: strin
   ctx.fillText(`N° ${b.numero}`, L - M, y + 62);
   ctx.font = T(17);
   ctx.fillStyle = GRIS;
-  ctx.fillText(b.date, L - M, y + 90);
+  ctx.fillText(b.suivi ? `${b.date}  ·  SUIVI ${b.suivi}` : b.date, L - M, y + 90);
   ctx.textAlign = "left";
   y += 112;
   ctx.fillStyle = NOIR;

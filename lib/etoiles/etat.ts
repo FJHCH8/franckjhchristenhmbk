@@ -22,6 +22,20 @@ export type Avis = {
   t: number;
 };
 
+/** Une commande de Pulpys Shop, pour son suivi (voir lib/commandes.ts). Aucune donnée personnelle : ni nom, ni e-mail. */
+export type CommandeRow = {
+  code: string;
+  numero: number;
+  articles: string[];
+  total: string;
+  etape: number;
+  annulee: boolean;
+  journal: number[];
+  /** l'empreinte de l'appareil qui l'a passée (pour limiter les abus) */
+  auteur: string;
+  t: number;
+};
+
 export type Etat = {
   etoiles: Etoile[];
   coeurs: Record<string, { n: number; ids: string[] }>;
@@ -31,6 +45,7 @@ export type Etat = {
   global: Bucket;
   medias: Record<string, MediaRow>;
   avis: Avis[];
+  commandes: CommandeRow[];
 };
 
 const FILE = path.join(process.cwd(), ".data", "etat.json");
@@ -38,7 +53,7 @@ const MEDIA = path.join(process.cwd(), ".data", "media");
 const BLOB_ETAT = "etat.json";
 
 function empty(): Etat {
-  return { etoiles: semence(), coeurs: {}, sessions: {}, totpStep: 0, ip: {}, global: freshBucket(), medias: {}, avis: [] };
+  return { etoiles: semence(), coeurs: {}, sessions: {}, totpStep: 0, ip: {}, global: freshBucket(), medias: {}, avis: [], commandes: [] };
 }
 
 function normalize(value: Etat): Etat {
@@ -64,6 +79,7 @@ function normalize(value: Etat): Etat {
     global: value.global ?? freshBucket(),
     medias: value.medias ?? {},
     avis: Array.isArray(value.avis) ? value.avis : [],
+    commandes: Array.isArray(value.commandes) ? value.commandes : [],
   };
 }
 

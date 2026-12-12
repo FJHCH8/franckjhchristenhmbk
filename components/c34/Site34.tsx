@@ -23,6 +23,10 @@ import { EVENEMENTS } from "@/lib/paris";
 import { HanckTerrain } from "@/components/nouveau/HanckTerrain";
 import { accelere, useSequence } from "@/components/c34/sequence";
 import { Defile } from "@/components/c34/Defile";
+import { Parallaxe } from "@/components/c34/Parallaxe";
+import { Pensee } from "@/components/c34/Pensee";
+import { Reseau } from "@/components/c34/Reseau";
+import { VeilleCommandes } from "@/components/c34/VeilleCommandes";
 import { Volet } from "@/components/c34/Volet";
 import { Lecteur, LecteurFichier } from "@/components/c34/Lecteur";
 import { Outils } from "@/components/c34/Outils";
@@ -560,10 +564,20 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
     [etoiles],
   );
 
+  // les pensées que l'on découvre en tirant l'accueil : les citations de Franck (modifiables en mode édition)
+  // et les phrases de son rapport
+  const pensees = useMemo(
+    () => [...(etoiles ?? []).filter((e) => e.genre !== "projet" && e.texte.trim()).map((e) => e.texte.trim()), ...[3, 4, 2].map((i) => t(RAPPORT[i]!))],
+    [etoiles, t],
+  );
+
   return (
     <div ref={racine} className={`c34 st-moderne vue-${vue}${menu ? " menu-on" : ""} ${geist.variable} ${geistMono.variable} ${sansModerne.variable} ${policeTitre.variable} ${policeTexte.variable} ${policeSous.variable}`}>
       <RadioRacine>
       <Defile cle={vue} />
+      <Parallaxe />
+      <Reseau />
+      <VeilleCommandes />
       <BleuIci />
       {/* les bords de l'écran : ce qui défile s'amincit et se floute en haut et en bas */}
       <div className="c-bord haut" aria-hidden="true"><i /><i /><i /><i /></div>
@@ -631,6 +645,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       <main className="c-main">
         {vue === "accueil" ? <Accueil aller={aller} chercher={() => setCherche(true)} /> : null}
         {vue === "bienvenue" ? <Bienvenue /> : null}
+        {vue === "bienvenue" ? <Pensee textes={pensees} /> : null}
         {vue === "qui" ? <Qui /> : null}
         {vue === "outils" ? <Outils base={base} /> : null}
         {vue === "boutique" ? <Boutique /> : null}
