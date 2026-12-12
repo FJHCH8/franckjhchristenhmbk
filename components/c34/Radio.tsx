@@ -18,6 +18,7 @@ export const PISTES: Piste[] = [
   { id: "chi", titre: "Chì Mi Na Mòrbheanna", sous: "The Mist Covered Mountains · gaélique écossais", src: "/radio/chi-mi-na-morbheanna.mp3" },
   { id: "ukhnem", titre: "Эй, ухнем", sous: "Chant des bateliers de la Volga · russe", src: "/radio/ei-ukhnem.mp3" },
   { id: "opak", titre: "Opak Tipallid", sous: "FjhC · tavissiv", src: "/radio/opak-tipallid.mp3" },
+  { id: "jean", titre: "Jean Petit", sous: "Chanson traditionnelle · français", src: "/radio/jean-petit.mp3" },
   { id: "inuk", titre: "ᑯᕌᐃᓐᑲ ᐹᐅᓪ ᐋᐅᑎᖕ", sous: "Chant · inuktitut", src: "/radio/chant-inuktitut.mp3" },
 ];
 

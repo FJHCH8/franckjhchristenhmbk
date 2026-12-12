@@ -11,11 +11,9 @@
  *    déjà écrit) ; la réponse arrive sous 12 h avec les coordonnées du virement.
  * Le panier reste dans le navigateur du visiteur (localStorage), le temps qu'il commande.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icone } from "@/components/Icone";
-import { ParametresDisque } from "./ParametresDisque";
-import { Planete } from "./Planete";
 import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
 import { Vitrine, type Forme } from "./Vitrine";
@@ -455,40 +453,6 @@ const MAIN = [
 ];
 const GRANDS: Partial<Record<keyof typeof PX, string[]>> = { etoile: ETOILE, doc: DOCUMENT, discussion: MAIN, etiquette: DLC_CARTE, langue: CONLANG, plume: POUCE, lettre: ENVELOPPE, video: CAMERA, montage: OEIL, audio: MICRO };
 
-/** L'icône d'un article pour le disque : sa grille, d'une seule couleur, centrée sur 24 × 24 (les traits fins « l » restent dehors). */
-function cheminsDisque(a: Article): string[] {
-  const g = a.ic === "site" ? ORDI : (GRANDS[a.ic] ?? PX[a.ic]);
-  // le cadre du dessin lui-même (les traits fins « l » et les marges vides ne comptent pas) : l'icône reste au milieu du carré
-  const plein = (c?: string) => !!c && c !== "." && c !== "l" && c !== " ";
-  let x0 = 99, x1 = -1, y0 = 99, y1 = -1;
-  g.forEach((l, y) => [...l].forEach((c, x) => {
-    if (!plein(c)) return;
-    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-  }));
-  const w = x1 - x0 + 1;
-  const h = y1 - y0 + 1;
-  // un pixel = un nombre entier de points quand c'est possible : l'icône reste nette
-  const kf = 24 / Math.max(w, h);
-  const k = kf >= 1 ? Math.floor(kf) : kf;
-  const ox = Math.round((24 - w * k) / 2) - x0 * k;
-  const oy = Math.round((24 - h * k) / 2) - y0 * k;
-  const n = (v: number) => +v.toFixed(3);
-  let d = "";
-  g.forEach((l, y) => {
-    let x = 0;
-    while (x < l.length) {
-      if (l[x] === "." || l[x] === "l" || l[x] === " ") {
-        x++;
-        continue;
-      }
-      let f = x;
-      while (f < l.length && l[f] !== "." && l[f] !== "l" && l[f] !== " ") f++;
-      d += `M${n(ox + x * k)} ${n(oy + y * k)}h${n((f - x) * k)}v${n(k)}h${n(-(f - x) * k)}z`;
-      x = f;
-    }
-  });
-  return [d];
-}
 
 const chemin = (lignes: string[], c = "#") => lignes.flatMap((r, y) => [...r].map((ch, x) => (ch === c ? `M${x} ${y}h1v1h-1z` : ""))).join("");
 
@@ -593,17 +557,6 @@ function voxels(id: string, lignes: string[], couleur: (ch: string) => string | 
 }
 /** Pulpy (la tête et une image des tentacules), son contour un peu éclairci pour qu'on le voie sur le noir */
 const FORME_PULPY = voxels("pulpy", [...PULPY, ...TENTACULES[0]!], (ch) => (ch === "#" ? "#4a1712" : COULEURS[ch]), "#e2463b");
-function formeDe(a: Article): Forme {
-  const couleur = (ch: string) => (ch === "#" ? a.c : ch === "o" || ch === "l" ? a.c2 : PALETTE_ORDI[ch]);
-  if (a.ic === "site") {
-    const lion = ORDI_IMAGES[0]!;
-    return voxels(a.id, ORDI_CADRE.map((l, y) => [...l].map((ch, x) => (lion[y]![x] !== "." ? lion[y]![x] : ch)).join("")), couleur, a.c);
-  }
-  return voxels(a.id, GRANDS[a.ic] ?? PX[a.ic], couleur, a.c);
-}
-/** les chapitres du héros : Pulpy, puis la lettre, l'audio, la vidéo et le site */
-const CHAPITRES = [null, ...["lettre", "audio", "video", "site"].map((id) => ARTICLES.find((a) => a.id === id)!)];
-const FORMES = CHAPITRES.map((a) => (a ? formeDe(a) : FORME_PULPY));
 
 const PANIER = ["....####....", "...#....#...", "..#......#..", "############", "#.##.##.##.#", "#.##.##.##.#", ".#.##.##.##.", ".#.##.##.##.", "..########.."];
 /** Les trous de la corbeille (rangées 4 à 7), du fond vers le haut : chaque article ajouté remplit une rangée de sa couleur. */
@@ -645,59 +598,7 @@ function Dessus({ children }: { children: ReactNode }) {
   return ou ? createPortal(children, ou) : null;
 }
 
-/* ---------------- la ville de la planète (le dos du disque) ---------------- */
 
-/** Un hasard qui donne toujours la même ville (le rendu serveur et le navigateur doivent dessiner pareil). */
-function hasard(graine: number) {
-  let a = graine;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** La ville, tout autour de la planète (rayon 480 dans une boîte de 1120) : des immeubles en pixels,
- *  leurs fenêtres allumées, et quelques antennes qui clignotent en rouge. */
-const VILLE = (() => {
-  const h = hasard(34);
-  const R = 480;
-  const p = (x: number, y: number, a: number) => {
-    const c = Math.cos(a);
-    const s = Math.sin(a);
-    return `${(x * c - y * s).toFixed(1)} ${(x * s + y * c).toFixed(1)}`;
-  };
-  // un rectangle posé sur la planète, tourné de l'angle a (x : écart le long du sol, y : hauteur)
-  const bloc = (a: number, x: number, y: number, w: number, ht: number) =>
-    `M${p(x, -(R + y), a)}L${p(x + w, -(R + y), a)}L${p(x + w, -(R + y + ht), a)}L${p(x, -(R + y + ht), a)}Z`;
-  let murs = "";
-  let toits = "";
-  const fen: Record<string, string> = { j: "", b: "", v: "" };
-  let antennes = "";
-  const guir: Record<string, string> = { r: "", v: "", j: "" };
-  let ang = 0;
-  while (ang < Math.PI * 2 - 0.03) {
-    const w = 8 + Math.floor(h() * 10) * 2;
-    const ht = h() < 0.15 ? 30 + Math.floor(h() * 8) * 2 : 8 + Math.floor(h() * 10) * 2;
-    const a = ang + w / 2 / R;
-    murs += bloc(a, -w / 2, -6, w, ht + 6);
-    toits += bloc(a, -w / 2, ht - 2, w, 2);
-    for (let y = 4; y < ht - 4; y += 5)
-      for (let x = -w / 2 + 3; x < w / 2 - 3; x += 4) {
-        const r = h();
-        if (r < 0.32) fen[r < 0.2 ? "j" : r < 0.28 ? "b" : "v"] += bloc(a, x, y, 2, 2);
-      }
-    // Noël : une guirlande de lampes sur le toit, trois couleurs en alternance
-    for (let x = -w / 2 + 1, i = 0; x < w / 2 - 1; x += 4, i++) guir["rvj"[i % 3]!] += bloc(a, x, ht, 2, 2);
-    if (ht > 26 && h() < 0.7) {
-      murs += bloc(a, -1, ht, 2, 8);
-      antennes += bloc(a, -1, ht + 8, 2, 2);
-    }
-    ang += (w + (h() < 0.3 ? 4 + Math.floor(h() * 4) * 2 : 2)) / R;
-  }
-  return { murs, toits, fen, antennes, guir };
-})();
 
 /* ---------------- le feu d'artifice (ajout au panier) ---------------- */
 
@@ -840,67 +741,18 @@ export function Boutique() {
 
   const nb = panier.length;
   const couleurs = panier.map((l) => article(l.id).c);
-  // le disque des articles (comme celui des paramètres) : on le fait tourner, l'article du centre s'ouvre
-  const [survol, setSurvolBrut] = useState<number>(0);
-  // Noël (décidé dans le navigateur : la page est d'abord rendue sur le serveur)
-  const [noel, setNoel] = useState(false);
-  useEffect(() => setNoel(noelEnCours()), []);
-  const setSurvol = setSurvolBrut;
-  const rubriques = useMemo(() => ARTICLES.map((a) => ({ id: a.id, nom: t(a.nom), aide: `${t(a.prix)} · ${t(a.pay)}`, px: cheminsDisque(a), c: a.c })), [t]);
-  // comme dans les paramètres : un article à plusieurs formules les montre sur le disque du haut (la lumière
-  // monte de l'article vers elles) ; en choisir une ouvre la fiche sur cette formule
-  const choixDisque = useMemo(() => Object.fromEntries(ARTICLES.filter((a) => (a.formules?.length ?? 0) > 1).map((a) => [a.id, a.formules!.map((f) => ({ id: f.id, nom: t(f.nom) }))])), [t]);
-  const [formule, setFormule] = useState<Record<string, string>>({});
-
   return (
     <section className="c-page pulpys pu-vitrine">
       <Vitrine
         articles={ARTICLES}
-        chapitres={CHAPITRES}
-        formes={FORMES}
+        forme={FORME_PULPY}
         icone={(a) => <Pixel a={a} />}
-        panier={panier}
-        prixLigne={prixLigne}
-        choixLigne={(l) => choixLigne(l, t)}
         ouvrir={(id) => ouvrirFiche(id)}
-        ajouter={(l) => {
-          setPanier((p) => [...p, l]);
-          alerteEas(t("Ajouté au panier"), t(article(l.id).nom), "PLP-PAN");
-        }}
-        voirPanier={() => setCommande(true)}
         voirSuivi={() => setSuiviOuvert(true)}
         voirAvis={() => setAvisOuvert(true)}
         pause={!!fiche || commande || avisOuvert || suiviOuvert}
         vu={vu}
         conditions={<Conditions />}
-        disque={
-            <div
-              className="pu-disque"
-              onPointerMove={(e) => {
-                if (e.pointerType !== "mouse") return;
-                const r = e.currentTarget.getBoundingClientRect();
-                e.currentTarget.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-                e.currentTarget.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-              }}
-            >
-              <Planete ville={VILLE} noel={noel} epure pause={!!fiche || commande || avisOuvert || suiviOuvert} />
-              <ParametresDisque
-                rubriques={rubriques}
-                survol={survol}
-                setSurvol={setSurvol}
-                ouvrir={(id) => ouvrirFiche(id)}
-                choix={choixDisque}
-                choixActif={formule}
-                choisirOption={(id, o) => {
-                  setFormule((f) => ({ ...f, [id]: o }));
-                  ouvrirFiche(id);
-                }}
-                libelleOuvrir={t("voir")}
-                libelleTourner={t("glisse pour tourner")}
-                ouvert={false}
-              />
-            </div>
-        }
       />
       <Dessus>
         <button type="button" className="pu-flottant pu-suivi-bt" aria-label={t("Suivi de commande")} onClick={() => setSuiviOuvert(true)}>
@@ -919,7 +771,6 @@ export function Boutique() {
             nb={nb}
             couleurs={couleurs}
             part={part === "fiche"}
-            formule={formule[fiche]}
             fermer={() => partir("fiche", () => ouvrirFiche(null))}
             voirPanier={() => setCommande(true)}
             ajouter={(l) => {

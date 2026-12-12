@@ -2261,7 +2261,7 @@ function Livre({ pages }: { pages: Element[] }) {
       ref={livre}
       className={`lv${tour ? " tourne" : ""}`}
       data-pas="3"
-      style={{ "--ep": Math.min(7, Math.max(0, reste)) } as CSSProperties}
+      style={{ "--ep": Math.min(7, Math.max(0, reste)), "--lu": Math.min(7, Math.max(0, tour?.sens === -1 ? i - 1 : i)) } as CSSProperties}
       onPointerDown={(e) => {
         if (tour) return;
         const coin = (e.target as HTMLElement).closest(".lv-coin");
