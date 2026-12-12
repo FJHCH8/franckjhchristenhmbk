@@ -1,0 +1,49 @@
+/* =====================================================================
+   Les génériques des années 80 sur tout le site (voir ident80.ts et Passage80.tsx) :
+   ce qui arrive est chauffé à blanc puis refroidit ; les blocs entrent en tranches alternées ;
+   entre deux pages, des bandes noires s'écartent en brûlant.
+   ===================================================================== */
+
+/* le passage entre les pages : sous la barre du haut (50) et le menu (49) */
+.c-passage80 { position: fixed; inset: 0; z-index: 48; width: 100%; height: 100%; pointer-events: none; display: none; }
+
+/* l'image du haut : plus de zoom ; elle attend cachée, puis entre en tranches (ident80.ts) */
+html.c34-actif .c34 .x-hero-fond[data-pas]:not(.pas-on) { opacity: 0 !important; transform: none !important; filter: none !important; }
+html.c34-actif .c34 .x-hero-fond.pas-on { animation: none !important; }
+
+/* un bloc qui entre en tranches n'a plus besoin du fondu */
+html.c34-actif .c34 .c-rev.vu:is(.x-hero-t, .c-tile, .c-partie, .c-titre-sec, .x-section, .c-ciel-carte, .c-tags, .c-pts) { transition: none !important; }
+
+/* le titre : tapé lettre par lettre, incandescent, puis il refroidit jusqu'à sa couleur */
+html.c34-actif .c34 .pas-on .tape > span, html.c34-actif .c34 .tape.pas-on > span {
+  animation: p-tape calc(var(--n) * 62ms) steps(var(--n)) both, t80-chaud calc(var(--n) * 62ms + 1.1s) cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes t80-chaud {
+  0% { color: #fff; text-shadow: 0 0 .12em #fff, 0 0 .45em #ffe08a, 0 0 1.1em #ff9a2e; }
+  40% { color: #fff4cf; text-shadow: 0 0 .1em #fff2c8, 0 0 .5em #ffc65a, 0 0 1.2em #ff7a1a; }
+  70% { color: #ffd9a0; text-shadow: 0 0 .4em rgba(255, 110, 30, .55), 0 0 1em rgba(220, 40, 20, .35); }
+  100% { text-shadow: 0 0 0 transparent, 0 0 0 transparent, 0 0 0 transparent; }
+}
+/* le curseur du titre : une braise */
+html.c34-actif .c34 .pas-on .tape::after { box-shadow: 0 0 .5em #ff9a2e; }
+
+/* le surtitre : son carré et son texte s'allument à blanc, puis refroidissent */
+html.c34-actif .c34 .x-sur.pas-on span { animation: p-tape-l calc(var(--n, 12) * 26ms) steps(var(--n, 12)) .3s both, t80-chaud calc(var(--n, 12) * 26ms + .9s) ease-out .3s both !important; }
+html.c34-actif .c34 .x-sur.pas-on b { animation: p-carre .38s var(--doux) both, t80-braise 1s ease-out both !important; }
+@keyframes t80-braise { 0% { filter: brightness(2.2) saturate(0); } 40% { filter: sepia(1) saturate(4) hue-rotate(-20deg) brightness(1.3); } 100% { filter: none; } }
+
+/* le bouton : son cadre se trace, chauffé ; la braise s'éteint quand le texte s'allume */
+html.c34-actif .c34 .x-bouton.pas-on { animation: p-cadre .42s var(--doux) both, t80-lueur 1.1s ease-out both !important; }
+@keyframes t80-lueur {
+  0% { box-shadow: 0 0 0 1.5px #fff, 0 0 18px rgba(255, 210, 120, .9); }
+  45% { box-shadow: 0 0 0 1.5px rgba(255, 150, 50, .9), 0 0 16px rgba(255, 90, 20, .55); }
+  100% { box-shadow: 0 0 0 0 transparent, 0 0 0 transparent; }
+}
+
+/* les titres de section : la même braise */
+html.c34-actif .c34 .c-titre-sec.vu { animation: t80-braise .9s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-passage80 { display: none !important; }
+  html.c34-actif .c34 .x-hero-fond[data-pas] { opacity: 1 !important; }
+  html.c34-actif .c34 :is(.tape > span, .x-sur span, .x-sur b, .x-bouton, .c-titre-sec) { text-shadow: none !important; filter: none !important; box-shadow: none !important; }
+}

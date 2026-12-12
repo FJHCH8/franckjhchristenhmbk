@@ -7,6 +7,7 @@
  * Les animations sans fin (un curseur qui clignote, une flèche qui respire) ne retiennent pas la suite.
  */
 import { useEffect, type RefObject } from "react";
+import { entree80 } from "./ident80";
 
 /** La vitesse des entrées : 1 = la durée écrite dans le CSS ; au-dessus, tout se joue plus vite (délais compris). */
 export const VITESSE = 1.6;
@@ -65,11 +66,13 @@ export function useSequence(racine: RefObject<HTMLElement | null>, cle: unknown)
       // l'intro du site joue d'abord : la page attend qu'elle soit finie
       while (document.documentElement.classList.contains("intro-joue") && !fini) await attendre(80);
       // la page précédente sort d'abord (transition de page)
-      await attendre(240);
+      await attendre(300);
       for (const g of pas) {
         if (fini) return;
         g.forEach((e) => e.classList.add("pas-on"));
         g.forEach((e) => accelere(e));
+        // l'entrée des années 80 (tranches, chauffé à blanc) : avant la mesure, pour que la suite l'attende
+        g.forEach((e) => entree80(e));
         await image();
         const d = duree(g) / VITESSE;
         // les pas se chevauchent davantage : la page arrive d'un seul mouvement, sans temps morts
@@ -82,6 +85,7 @@ export function useSequence(racine: RefObject<HTMLElement | null>, cle: unknown)
           if (!a_moi(e)) return;
           e.classList.add("pas-on");
           accelere(e);
+          entree80(e);
         });
       });
       veille.observe(root, { childList: true, subtree: true });
