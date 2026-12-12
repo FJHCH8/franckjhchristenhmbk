@@ -824,6 +824,12 @@ function AvisClients({ fermer, part }: { fermer: () => void; part?: boolean }) {
   const [texte, setTexte] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; texte: string } | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  /** le pot de miel (champ invisible) et l'heure d'ouverture du formulaire : un robot remplit tout, tout de suite */
+  const [miel, setMiel] = useState("");
+  const debut = useRef(0);
+  useEffect(() => {
+    debut.current = Date.now();
+  }, []);
   const charger = useCallback(() => {
     fetch(`/api/avis?appareil=${encodeURIComponent(appareil())}`, { credentials: "same-origin" })
       .then((r) => r.json())
@@ -864,7 +870,7 @@ function AvisClients({ fermer, part }: { fermer: () => void; part?: boolean }) {
     if (envoi) return;
     setEnvoi(true);
     try {
-      const r = await fetch("/api/avis", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ nom, note, texte, appareil: appareil() }) });
+      const r = await fetch("/api/avis", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ nom, note, texte, appareil: appareil(), site: miel, duree: Date.now() - debut.current }) });
       const d = (await r.json().catch(() => ({}))) as { erreur?: string };
       if (r.ok) {
         setMsg({ ok: true, texte: t("Merci ! Votre avis sera publié après validation.") });
@@ -944,6 +950,10 @@ function AvisClients({ fermer, part }: { fermer: () => void; part?: boolean }) {
             </button>
           ))}
         </div>
+        <label className="pu-miel" aria-hidden="true">
+          Site web
+          <input value={miel} onChange={(e) => setMiel(e.target.value)} name="pu-champ-7" tabIndex={-1} autoComplete="off" data-1p-ignore="" data-lpignore="true" />
+        </label>
         <label>
           {t("Votre avis")}
           <textarea value={texte} onChange={(e) => setTexte(e.target.value)} rows={4} maxLength={500} required />

@@ -835,3 +835,6 @@ html.c34-actif .c34 .pu-panneau .pu-form :is(input:not([type=checkbox]), textare
   .c34 .pu-panneau :is(.pu-barre, .pu-infos, .pu-infos div, .pu-avis-carte, .pu-suivi-carte, .pu-avis-abus)::before,
   .c34 .pu-panneau :is(.pu-barre, .pu-infos, .pu-infos div, .pu-avis-carte, .pu-suivi-carte, .pu-avis-abus)::after { animation: none !important; }
 }
+
+/* le pot de miel du formulaire d'avis : hors de l'écran, jamais vu ni atteint au clavier */
+.c34 .pu-form .pu-miel { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; }

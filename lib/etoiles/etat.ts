@@ -16,7 +16,8 @@ export type Avis = {
   note: number;
   texte: string;
   date: string;
-  etat: "attente" | "publie" | "sanctionne";
+  /** « ombre » : écrit depuis une connexion dans l'ombre (lib/sanctions.ts) : jamais montré, ni publié */
+  etat: "attente" | "publie" | "sanctionne" | "ombre";
   /** l'empreinte de l'appareil qui l'a écrit (pour limiter et, en cas d'abus, sanctionner) */
   auteur: string;
   t: number;

@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { COOKIE_BAN, COOKIE_CAUSE, FORMAT_NUMERO, estCause, noterVisite } from "@/lib/bannis";
+import { origineOk } from "@/lib/edit/http";
 
 export const dynamic = "force-dynamic";
 
 /** La page de ban note la visite dans le registre et récupère le dossier (première visite, tentatives). */
 export async function POST(req: Request) {
+  if (!origineOk(req)) return NextResponse.json({ erreur: "Requête refusée." }, { status: 403 });
   const jar = await cookies();
   const numero = jar.get(COOKIE_BAN)?.value ?? "";
   const lue = jar.get(COOKIE_CAUSE)?.value?.split(".")[0];

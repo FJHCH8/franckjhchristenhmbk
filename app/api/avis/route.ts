@@ -1,6 +1,7 @@
 import { blocked, deviceHash, freshBucket, noteFail, plainText, randomId } from "@/lib/edit/securite";
 import { clientIp, origineOk, reponse, sessionValide } from "@/lib/edit/http";
 import { readEtat, updateEtat, type Avis } from "@/lib/etoiles/etat";
+import { connexionDe, marquerOmbre, statutRequete } from "@/lib/sanctions";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,8 @@ export async function GET(req: Request) {
   const edition = await sessionValide(req.headers.get("cookie"));
   return reponse({
     avis: publies.map(publicDe),
-    enAttente: !!moi && etat.avis.some((a) => a.auteur === moi && a.etat === "attente"),
+    // un avis dans l'ombre reste « en attente » aux yeux de son auteur, pour toujours
+    enAttente: !!moi && etat.avis.some((a) => a.auteur === moi && (a.etat === "attente" || a.etat === "ombre")),
     sanction: !!moi && etat.avis.some((a) => a.auteur === moi && a.etat === "sanctionne"),
     ...(edition ? { edition: true, attente: etat.avis.filter((a) => a.etat === "attente").map(publicDe) } : {}),
   });
@@ -39,6 +41,13 @@ export async function POST(req: Request) {
   const texte = plainText(body.texte, 500);
   const note = Math.round(Number(body.note));
   if (!APPAREIL.test(appareil) || !nom || texte.length < 4 || !(note >= 1 && note <= 5)) return reponse({ erreur: "Avis incomplet." }, 400);
+  const s = await statutRequete(req);
+  if (s.ban) return reponse({ erreur: "Requête refusée." }, 403);
+  // pot de miel : un champ invisible qu'aucun humain ne remplit ; et un avis écrit en moins de 2,5 s n'est pas humain
+  const duree = Number(body.duree);
+  const robot = (typeof body.site === "string" && body.site.trim() !== "") || !(duree >= 2500);
+  if (robot) await marquerOmbre(connexionDe(req.headers), body.site ? "pot-de-miel" : "trop-vite");
+  const ombre = robot || !!s.ombre;
   const ip = clientIp(req);
   const moi = deviceHash(appareil, "avis");
   return updateEtat((etat) => {
@@ -50,11 +59,15 @@ export async function POST(req: Request) {
     if (miens.some((a) => a.etat === "sanctionne")) return reponse({ erreur: "Requête refusée." }, 403);
     if (miens.some((a) => a.etat === "attente")) return reponse({ erreur: "Votre avis attend déjà sa validation." }, 409);
     if (miens.some((a) => now - a.t < 7 * 24 * 3600 * 1000)) return reponse({ erreur: "Un avis par semaine." }, 429);
-    if (etat.avis.filter((a) => a.etat === "attente").length >= 200) return reponse({ erreur: "Trop d’avis en attente. Réessayez plus tard." }, 429);
+    if (!ombre && etat.avis.filter((a) => a.etat === "attente").length >= 200) return reponse({ erreur: "Trop d’avis en attente. Réessayez plus tard." }, 429);
     noteFail(bucket, now, 5);
-    etat.avis.push({ id: randomId(9), nom, note, texte, date: new Date(now).toISOString().slice(0, 10), etat: "attente", auteur: moi, t: now });
+    etat.avis.push({ id: randomId(9), nom, note, texte, date: new Date(now).toISOString().slice(0, 10), etat: ombre ? "ombre" : "attente", auteur: moi, t: now });
     // on garde au plus 600 avis (les plus anciens publiés partent les premiers)
-    if (etat.avis.length > 600) etat.avis.splice(etat.avis.findIndex((a) => a.etat === "publie"), 1);
+    // (les avis dans l'ombre partent avant tout le reste)
+    while (etat.avis.length > 600) {
+      const k = etat.avis.findIndex((a) => a.etat === "ombre");
+      etat.avis.splice(k >= 0 ? k : etat.avis.findIndex((a) => a.etat === "publie"), 1);
+    }
     return reponse({ ok: true });
   });
 }

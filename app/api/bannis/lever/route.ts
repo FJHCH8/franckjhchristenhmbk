@@ -4,6 +4,7 @@ import { blocked, freshBucket, noteFail, noteOk, plainText, verifyTotp } from "@
 import { updateEtat } from "@/lib/etoiles/etat";
 import { COOKIE_BAN, COOKIE_CAUSE } from "@/lib/bannis";
 import { COOKIE_LEVE, DUREE_LEVEE, jetonLevee } from "@/lib/levee";
+import { COOKIE_SCEAU, connexionDe, effacer } from "@/lib/sanctions";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ function json(body: unknown, status = 200) {
 /**
  * Lever un ban avec le code de Google Authenticator (le même que l'espace d'édition, avec les mêmes limites :
  * 5 essais ratés par adresse, 20 en tout, puis blocage qui double à chaque fois ; un code ne sert qu'une fois).
- * Réussi : les cookies du ban sont effacés, et un cookie signé (lib/levee.ts) empêche proxy.ts de rebannir.
+ * Réussi : les cookies du ban (et le sceau) sont effacés, la marque de l'appareil et l'ombre aussi, et un cookie signé (lib/levee.ts) empêche proxy.ts de rebannir.
  */
 export async function POST(req: Request) {
   if (!origineOk(req)) return json({ erreur: "Requête refusée." }, 403);
@@ -54,7 +55,8 @@ export async function POST(req: Request) {
   const fin = Date.now() + DUREE_LEVEE;
   const secure = new URL(req.url).protocol === "https:" || req.headers.get("x-forwarded-proto") === "https";
   const res = json({ ok: true });
-  for (const nom of [COOKIE_BAN, COOKIE_CAUSE]) res.cookies.set(nom, "", { path: "/", maxAge: 0, sameSite: "lax", secure });
+  await effacer(connexionDe(req.headers));
+  for (const nom of [COOKIE_BAN, COOKIE_CAUSE, COOKIE_SCEAU]) res.cookies.set(nom, "", { path: "/", maxAge: 0, sameSite: "lax", secure });
   res.cookies.set(COOKIE_LEVE, await jetonLevee(fin, session), { path: "/", expires: new Date(fin), httpOnly: true, sameSite: "lax", secure });
   return res;
 }

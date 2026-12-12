@@ -1,6 +1,7 @@
 import { deviceHash, freshBucket, noteFail, blocked } from "@/lib/edit/securite";
 import { origineOk, reponse, clientIp } from "@/lib/edit/http";
-import { updateEtat } from "@/lib/etoiles/etat";
+import { readEtat, updateEtat } from "@/lib/etoiles/etat";
+import { statutRequete } from "@/lib/sanctions";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,13 @@ export async function POST(req: Request) {
   const appareil = typeof body.appareil === "string" ? body.appareil : "";
   if (id === "endurreisen" || !/^[A-Za-z0-9_-]{8,80}$/.test(id) || !/^[A-Za-z0-9_-]{16,80}$/.test(appareil)) {
     return reponse({ erreur: "Requête refusée." }, 400);
+  }
+  const s = await statutRequete(req);
+  if (s.ban) return reponse({ erreur: "Requête refusée." }, 403);
+  // dans l'ombre : le cœur semble compté, mais n'est pas gardé
+  if (s.ombre) {
+    const n = (await readEtat()).coeurs[id]?.n ?? 0;
+    return reponse({ coeurs: n + 1, mien: true });
   }
   const ip = clientIp(req);
   return updateEtat((etat) => {

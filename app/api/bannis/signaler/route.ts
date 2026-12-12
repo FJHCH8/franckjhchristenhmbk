@@ -1,35 +1,48 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { CAUSES_SIGNALEES, COOKIE_BAN, COOKIE_CAUSE, FORMAT_NUMERO, estCause, nouveauNumero, noterVisite } from "@/lib/bannis";
+import { origineOk } from "@/lib/edit/http";
+import { COOKIE_SCEAU, connexionDe, lireSceau, marquerBan, marquerOmbre, sceau } from "@/lib/sanctions";
 
 export const dynamic = "force-dynamic";
 
+const refus = () => NextResponse.json({ erreur: "Requête refusée." }, { status: 400, headers: { "cache-control": "no-store" } });
+
 /**
- * Le navigateur signale un comportement à bannir (components/Bannissement.tsx) : trop d'actions interdites
- * (« suspect ») ou trop de double-clics (« clics »). Le site donne alors un n° de dossier (ou garde le sien),
- * pose le ban pour sa durée et le note dans le registre.
+ * Le navigateur signale un comportement à bannir (components/Bannissement.tsx, Page404, LoisSite, avis sanctionné).
+ * Le site donne alors un n° de dossier (ou garde le sien), pose le ban (cookies + sceau signé), le note dans le
+ * registre et marque l'appareil (lib/sanctions.ts). Les signalements venus d'un autre site sont refusés : personne
+ * ne peut faire bannir un visiteur à sa place.
+ * Cause spéciale « ombre » : le navigateur est piloté par un programme (navigator.webdriver) : rien ne change pour
+ * lui, mais ce qu'il envoie sera ignoré.
  */
 export async function POST(req: Request) {
+  if (!origineOk(req)) return NextResponse.json({ erreur: "Requête refusée." }, { status: 403 });
   let cause: unknown;
   try {
     cause = ((await req.json()) as { cause?: unknown }).cause;
   } catch {
-    return NextResponse.json({ erreur: "Requête refusée." }, { status: 400 });
+    return refus();
   }
-  if (!estCause(cause) || !CAUSES_SIGNALEES.includes(cause)) return NextResponse.json({ erreur: "Requête refusée." }, { status: 400 });
+  if (cause === "ombre") {
+    await marquerOmbre(connexionDe(req.headers), "robot");
+    return NextResponse.json({ ok: true }, { headers: { "cache-control": "no-store" } });
+  }
+  if (!estCause(cause) || !CAUSES_SIGNALEES.includes(cause)) return refus();
   const jar = await cookies();
-  const ancien = jar.get(COOKIE_BAN)?.value ?? "";
-  // déjà banni pour une cause qui dure (Android, IP) : on ne la remplace pas
-  const avant = jar.get(COOKIE_CAUSE)?.value?.split(".")[0];
-  if (FORMAT_NUMERO.test(ancien) && avant && avant !== cause) return NextResponse.json({ numero: ancien });
+  // le dossier existant : d'abord celui du sceau (signé), puis le cookie
+  const scelle = lireSceau(jar.get(COOKIE_SCEAU)?.value);
+  const ancien = scelle?.n ?? jar.get(COOKIE_BAN)?.value ?? "";
+  const avant = scelle?.c ?? jar.get(COOKIE_CAUSE)?.value?.split(".")[0];
+  // déjà banni pour une autre cause : on garde la première
+  const garde = FORMAT_NUMERO.test(ancien) && estCause(avant) ? avant : cause;
   const numero = FORMAT_NUMERO.test(ancien) ? ancien : nouveauNumero();
-  // tous les bans sont définitifs : le cookie dure le plus longtemps permis (400 jours), et revient à chaque visite
-  const fin = 0;
-  await noterVisite(numero, false, cause, false).catch(() => null);
-  const res = NextResponse.json({ numero, cause, fin });
-  const options = { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax" as const, secure: new URL(req.url).protocol === "https:" };
+  await Promise.all([noterVisite(numero, false, garde, false).catch(() => null), marquerBan(connexionDe(req.headers), numero, garde)]);
+  const res = NextResponse.json({ numero, cause: garde, fin: 0 });
+  const options = { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax" as const, secure: new URL(req.url).protocol === "https:" || req.headers.get("x-forwarded-proto") === "https" };
   res.cookies.set(COOKIE_BAN, numero, options);
-  res.cookies.set(COOKIE_CAUSE, cause, options);
+  res.cookies.set(COOKIE_CAUSE, garde, options);
+  res.cookies.set(COOKIE_SCEAU, sceau(numero, garde), { ...options, httpOnly: true });
   res.headers.set("cache-control", "no-store");
   return res;
 }

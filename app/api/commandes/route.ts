@@ -3,6 +3,7 @@ import { blocked, deviceHash, freshBucket, noteFail, plainText } from "@/lib/edi
 import { clientIp, origineOk, reponse, sessionValide } from "@/lib/edit/http";
 import { readEtat, updateEtat, type CommandeRow } from "@/lib/etoiles/etat";
 import { FORMAT_CODE, FORMAT_MDP, LETTRES_CODE, type SuiviPublic } from "@/lib/commandes";
+import { connexionDe, marquerOmbre, statutRequete } from "@/lib/sanctions";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,7 @@ export async function GET(req: Request) {
 }
 
 /** L'acheteur suit ses commandes : chaque code doit venir avec son mot de passe. Les essais ratés sont comptés. */
-function suivre(req: Request, body: Record<string, unknown>) {
+function suivre(req: Request, body: Record<string, unknown>, ombre: boolean) {
   const demandes = (Array.isArray(body.suivis) ? body.suivis : [])
     .map((x) => (x && typeof x === "object" ? (x as Record<string, unknown>) : {}))
     .map((x) => ({ code: String(x.code ?? "").trim().toUpperCase(), mdp: String(x.mdp ?? "").trim().toUpperCase() }))
@@ -69,11 +70,14 @@ function suivre(req: Request, body: Record<string, unknown>) {
     for (const d of demandes) {
       const c = etat.commandes.find((x) => x.code === d.code);
       if (!c) inconnus.push(d.code);
-      else if (!mdpOk(c, d.mdp)) refuses.push(d.code);
+      // dans l'ombre, aucun mot de passe n'est jamais bon : la force brute ne mène à rien
+      else if (ombre || !mdpOk(c, d.mdp)) refuses.push(d.code);
       else commandes.push(publicDe(c));
     }
     // un mauvais mot de passe compte comme un essai raté (au plus 10 par quart d'heure depuis une même adresse)
     if (refuses.length) noteFail(bucket, now, 10);
+    // au troisième blocage d'affilée (30 mauvais mots de passe), la connexion passe dans l'ombre
+    if (bucket.level >= 3 && !ombre) void marquerOmbre(connexionDe(req.headers), "force-brute");
     return reponse({ commandes, inconnus, refuses });
   });
 }
@@ -87,12 +91,19 @@ export async function POST(req: Request) {
   } catch {
     return reponse({ erreur: "Requête refusée." }, 400);
   }
-  if (body.action === "suivre") return suivre(req, body);
+  const s = await statutRequete(req);
+  if (s.ban) return reponse({ erreur: "Requête refusée." }, 403);
+  if (body.action === "suivre") return suivre(req, body, !!s.ombre);
   const numero = Math.round(Number(body.numero));
   const appareil = typeof body.appareil === "string" ? body.appareil : "";
   const articles = (Array.isArray(body.articles) ? body.articles : []).map((a) => plainText(a, 60)).filter(Boolean).slice(0, 20);
   const total = plainText(body.total, 48);
   if (!(numero >= 1000 && numero <= 9999) || !APPAREIL.test(appareil) || !articles.length || !total) return reponse({ erreur: "Commande incomplète." }, 400);
+  // dans l'ombre : un code et un mot de passe semblent donnés, mais la commande n'est pas gardée
+  if (s.ombre) {
+    const faux = `${numero}-${Array.from({ length: 4 }, () => LETTRES_CODE[randomInt(LETTRES_CODE.length)]).join("")}`;
+    return reponse({ ok: true, code: faux, mdp: tirerMdp() });
+  }
   const ip = clientIp(req);
   const auteur = deviceHash(appareil, "commande");
   return updateEtat((etat) => {
