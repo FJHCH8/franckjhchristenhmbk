@@ -672,3 +672,26 @@ html.pulpys-ouvert .c34 .pu-flottant.pu-suivi-bt { visibility: hidden; }
 .c34 .pu-suivi-oublier { all: unset; cursor: pointer; margin-top: 10px; font: 500 10px var(--tx); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.45); text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .c34 .pu-suivi-jauge i.ici, .c34 .pu-suivi-etapes li.ici > i { animation: none; } }
 
+
+/* --- néon : le fond du cadran des années 80 — un horizon rouge et le sol quadrillé qui avance vers nous --- */
+.c34 .pu-image[data-fond="neon"] { background: #050304; border-color: rgba(255, 59, 48, .55); box-shadow: 0 0 22px rgba(255, 59, 48, .16), inset 0 0 28px rgba(255, 59, 48, .12); }
+.c34 .pu-image[data-fond="neon"] .pu-aurore { inset: 0; animation: none;
+  background: radial-gradient(ellipse 75% 26% at 50% 64%, rgba(255, 59, 48, .32), transparent 70%), linear-gradient(180deg, #030203, #0d0306 64%, #050304 64%); }
+.c34 .pu-image[data-fond="neon"] .pu-aurore::before { content: ""; position: absolute; left: 0; right: 0; top: 64%; height: 2px; margin-top: -1px; background: #ff3b30;
+  box-shadow: 0 0 6px #ff3b30, 0 0 20px rgba(255, 59, 48, .7); }
+.c34 .pu-image[data-fond="neon"] .pu-aurore::after { content: ""; position: absolute; left: -60%; right: -60%; top: 64%; height: 70%; transform-origin: 50% 0; transform: perspective(160px) rotateX(58deg);
+  background: linear-gradient(90deg, rgba(255, 59, 48, .7) 0 2px, transparent 2px) 0 0 / 28px 28px, linear-gradient(0deg, rgba(255, 59, 48, .7) 0 2px, transparent 2px) 0 0 / 28px 28px;
+  -webkit-mask: linear-gradient(transparent, #000 40%); mask: linear-gradient(transparent, #000 40%); animation: pu-sol 1.4s linear infinite; }
+/* l'icône flotte au-dessus de l'horizon ; son creux est du noir du ciel */
+/* (une marge autour du dessin : la lueur a la place de s'étaler sans être coupée en carré) */
+.c34 .pu-image .nn-ic.pu-grand-ic { position: relative; z-index: 2; width: min(42%, 170px); padding: 24px; box-sizing: content-box; margin-top: -9%; --nn-fond: #070204;
+  filter: drop-shadow(0 0 2px var(--nn)) drop-shadow(0 0 14px color-mix(in srgb, var(--nn) 55%, transparent)); }
+/* le logo Pulpys posé dans le coin, comme une signature */
+.c34 .pu-image .pu-image-logo { position: absolute; z-index: 2; left: 12px; bottom: 10px; width: 46px; opacity: .9; }
+.c34 .pu-image .pu-image-logo svg { filter: drop-shadow(0 0 2px #ff2a2a) drop-shadow(0 0 7px rgba(255, 40, 40, .5)); }
+/* le titre de la fiche, en lettres crème */
+html.c34-actif .c34 .pu-fiche .pu-titre h2 { font: 400 clamp(19px, 5.4vw, 26px)/1.2 var(--f-80), sans-serif !important; letter-spacing: 0 !important; text-transform: none !important;
+  color: var(--nn-creme); text-shadow: 0 0 .3em rgba(255, 220, 150, .35); }
+.c34 .pu-fiche .pu-mini { border-color: rgba(255, 59, 48, .6); box-shadow: 0 0 10px rgba(255, 59, 48, .25); }
+.c34 .pu-fiche .pu-mini .nn-ic { width: 26px; }
+@media (prefers-reduced-motion: reduce) { .c34 .pu-image[data-fond="neon"] .pu-aurore::after { animation: none; } }

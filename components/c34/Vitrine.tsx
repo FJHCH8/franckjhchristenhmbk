@@ -2,7 +2,7 @@
 
 /**
  * La vitrine du Pulpys Shop : une seule page qui se déroule.
- *  1. le héros : Pulpy en voxels (des cubes en 3D), qui arrive, tourne avec la souris et repart au défilement ;
+ *  1. le héros : le logo aux 8 arches qui se trace au néon, comme une enseigne des années 80 ;
  *  2. la boutique : une recherche, les rubriques (Personnalisé, Échanger, Savoirs, Créer, et les favoris gardés
  *     dans le navigateur), et chaque rubrique avec ses articles ;
  *  3. le pied : les rubriques de service (avis, suivi de commande, conditions) et PULPYS en grand.
@@ -12,16 +12,11 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { useTraduire } from "@/components/Locale";
 import type { Article } from "./Boutique";
-import { Voxels3D } from "./Voxels3D";
+import { LogoArches, police80 } from "./Neon";
 import "./vitrine.css";
-
-/** une icône en voxels : ses pixels (x, y sur la grille), leur couleur, et ceux qui avancent un peu (« o ») */
-export type Forme = { id: string; w: number; h: number; c: string; vox: { x: number; y: number; c: string; o?: boolean }[] };
 
 type Props = {
   articles: Article[];
-  /** Pulpy en voxels */
-  forme: Forme;
   icone: (a: Article) => ReactNode;
   conditions: ReactNode;
   ouvrir: (id: string) => void;
@@ -183,41 +178,49 @@ function Mots({ texte, debut = 0, pas = 38 }: { texte: string; debut?: number; p
   );
 }
 
-/* ---------------- 1. le héros : Pulpy ---------------- */
+/* ---------------- 1. le héros : le logo au néon ---------------- */
 
-function Heros({ forme, pause, descendre }: { forme: Forme; pause: boolean; descendre: () => void }) {
+function Heros({ pause, descendre }: { pause: boolean; descendre: () => void }) {
   const t = useTraduire();
   const sec = useRef<HTMLElement>(null);
   const [parti, setParti] = useState(false);
-  const formes = useMemo(() => [forme], [forme]);
-  const chapitre = useCallback((_: number, sortie: number) => setParti(sortie > 0.5), []);
+  const [loin, setLoin] = useState(false);
+  useEffect(() => {
+    const el = sec.current;
+    if (!el) return;
+    // l'onde du logo s'arrête quand il n'est plus à l'écran
+    const io = new IntersectionObserver(([e]) => setLoin(!e!.isIntersecting));
+    io.observe(el);
+    const defile = () => setParti(window.scrollY > 40);
+    window.addEventListener("scroll", defile, { passive: true });
+    defile();
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", defile);
+    };
+  }, []);
   return (
-    <section ref={sec} className="vt-heros" style={{ "--n": 1 } as CSSProperties}>
-      <div className="vt-colle">
-        <Voxels3D formes={formes} section={sec} pause={pause} chapitre={chapitre} />
-        <div className="vt-chaps">
-          <div className={`vt-chap vt-chap-0${parti ? "" : " on"}`} aria-hidden={parti}>
-            <p className="vt-sur">
-              <Mots texte="Pulpys Shop" />
-            </p>
-            <h1 className="vt-titre">
-              <Mots texte={t("Des cadeaux qu’on ne trouve nulle part ailleurs.")} debut={120} />
-            </h1>
-            <p className="vt-sous">
-              <Mots texte={t("Faits pour vous, un par un.")} debut={420} pas={24} />
-            </p>
-            <div className="vt-actions">
-              <button type="button" className="vt-bt vt-bt-plein" tabIndex={parti ? -1 : 0} onClick={descendre}>
-                {t("Découvrir")}
-              </button>
-            </div>
-          </div>
-        </div>
-        <p className={`vt-defiler${parti ? " parti" : ""}`} aria-hidden="true">
-          <span>{t("Faites défiler")}</span>
-          <i />
+    <section ref={sec} className={`vt-heros${loin || pause ? " dort" : ""}`}>
+      <h1 className="vt-heros-logo">
+        <LogoArches />
+      </h1>
+      <div className="vt-heros-txt on">
+        <p className="vt-titre">
+          <Mots texte={t("Des cadeaux qu’on ne trouve nulle part ailleurs.")} debut={1500} />
         </p>
+        <p className="vt-sous">
+          <Mots texte={t("Faits pour vous, un par un.")} debut={1850} pas={24} />
+        </p>
+        <div className="vt-actions">
+          <button type="button" className="vt-bt vt-bt-plein" onClick={descendre}>
+            {t("Découvrir")}
+          </button>
+        </div>
       </div>
+      <p className={`vt-defiler${parti ? " parti" : ""}`} aria-hidden="true">
+        <span>{t("Faites défiler")}</span>
+        <i />
+      </p>
     </section>
   );
 }
@@ -447,7 +450,7 @@ function Pied({ conditions, voirAvis, voirSuivi }: Pick<Props, "conditions" | "v
         ))}
       </nav>
       <p className="vt-marque-geante" aria-label="Pulpys">
-        {[..."PULPYS"].map((l, i) => (
+        {[..."pulpys"].map((l, i) => (
           <span key={i} data-fx="lettre" data-i={i} aria-hidden="true">
             {l}
           </span>
@@ -467,8 +470,8 @@ export function Vitrine(props: Props) {
     document.getElementById("vt-boutique")?.scrollIntoView({ behavior: calme() ? "auto" : "smooth", block: "start" });
   }, []);
   return (
-    <div ref={racine} className="vt" data-sans-lueur="">
-      <Heros forme={props.forme} pause={props.pause} descendre={versBoutique} />
+    <div ref={racine} className={`vt ${police80.variable}`} data-sans-lueur="">
+      <Heros pause={props.pause} descendre={versBoutique} />
       <Magasin articles={props.articles} icone={props.icone} ouvrir={props.ouvrir} vu={props.vu} />
       <Pied conditions={props.conditions} voirAvis={props.voirAvis} voirSuivi={props.voirSuivi} />
     </div>

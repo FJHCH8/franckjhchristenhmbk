@@ -16,7 +16,8 @@ import { createPortal } from "react-dom";
 import { Icone } from "@/components/Icone";
 import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
-import { Vitrine, type Forme } from "./Vitrine";
+import { Vitrine } from "./Vitrine";
+import { IconeNeon, LogoArches, police80 } from "./Neon";
 import { useTraduire } from "@/components/Locale";
 import { ajouterSuivi, demanderSuivis, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, FORMAT_MDP, lireSuivis, normaliserCode, normaliserMdp, type SuiviPublic } from "@/lib/commandes";
 import "./boutique.css";
@@ -117,8 +118,8 @@ export const LOIS: [string, string][] = [
  *  plasma  — un plasma de démo rétro qui change de couleur par paliers ;
  *  planete — une planète à anneau devant les étoiles.
  */
-type Fond = "grille" | "damier" | "rayons" | "barres" | "code" | "aurore" | "ocean" | "tunnel" | "ville" | "radar" | "enseigne" | "poulpes" | "plasma" | "planete";
-const FOND: Fond = "ocean";
+type Fond = "neon" | "grille" | "damier" | "rayons" | "barres" | "code" | "aurore" | "ocean" | "tunnel" | "ville" | "radar" | "enseigne" | "poulpes" | "plasma" | "planete";
+const FOND: Fond = "neon";
 
 
 const DUREES = [10, 20, 30, 40, 50, 60];
@@ -544,19 +545,6 @@ export function Pulpy({ className }: { className?: string }) {
   );
 }
 
-/* ---------------- les icônes en voxels (le héros de la vitrine) ---------------- */
-
-/** Une grille de pixels → des voxels : chaque pixel plein devient un cube, à la couleur de son dessin. */
-function voxels(id: string, lignes: string[], couleur: (ch: string) => string | undefined, c: string): Forme {
-  const vox: Forme["vox"] = [];
-  lignes.forEach((l, y) => [...l].forEach((ch, x) => {
-    const col = ch === "." || ch === " " ? undefined : couleur(ch);
-    if (col) vox.push({ x, y, c: col, o: ch === "o" });
-  }));
-  return { id, w: Math.max(...lignes.map((l) => l.length)), h: lignes.length, c, vox };
-}
-/** Pulpy (la tête et une image des tentacules), son contour un peu éclairci pour qu'on le voie sur le noir */
-const FORME_PULPY = voxels("pulpy", [...PULPY, ...TENTACULES[0]!], (ch) => (ch === "#" ? "#4a1712" : COULEURS[ch]), "#e2463b");
 
 const PANIER = ["....####....", "...#....#...", "..#......#..", "############", "#.##.##.##.#", "#.##.##.##.#", ".#.##.##.##.", ".#.##.##.##.", "..########.."];
 /** Les trous de la corbeille (rangées 4 à 7), du fond vers le haut : chaque article ajouté remplit une rangée de sa couleur. */
@@ -745,8 +733,7 @@ export function Boutique() {
     <section className="c-page pulpys pu-vitrine">
       <Vitrine
         articles={ARTICLES}
-        forme={FORME_PULPY}
-        icone={(a) => <Pixel a={a} />}
+        icone={(a) => <IconeNeon id={a.id} />}
         ouvrir={(id) => ouvrirFiche(id)}
         voirSuivi={() => setSuiviOuvert(true)}
         voirAvis={() => setAvisOuvert(true)}
@@ -1208,19 +1195,19 @@ function Fiche({ a, nb, couleurs, part, formule, fermer, voirPanier, ajouter, co
     return () => window.clearTimeout(id);
   }, [ajoute]);
   return (
-    <div className={`pu-panneau pu-fiche${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t(a.nom)} style={{ "--c": a.c, "--c2": a.c2 } as CSSProperties}>
+    <div className={`pu-panneau pu-fiche ${police80.variable}${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t(a.nom)} style={{ "--c": a.c, "--c2": a.c2 } as CSSProperties}>
       <Barre fermer={fermer} nb={nb} voirPanier={voirPanier} couleurs={couleurs} />
       <div className="pu-image" data-fond={FOND}>
         <i className="pu-aurore" aria-hidden="true" />
         <i className="pu-etoiles" aria-hidden="true" />
-        <Pixel a={a} className="pu-grand-ic" />
-        <Pulpy className="pu-image-pulpy" />
+        <IconeNeon id={a.id} className="pu-grand-ic" trace />
+        <LogoArches className="pu-image-logo nn-pose" mot={false} />
         {/* ajouté au panier : un feu d'artifice en pixels éclate dans l'écran */}
         {ajoute ? <FeuArtifice key={ajoute} couleurs={[a.c, a.c2, "#f4f5f9"]} /> : null}
       </div>
       <div className="pu-titre">
         <span className="pu-mini">
-          <Pixel a={a} />
+          <IconeNeon id={a.id} simple />
         </span>
         <h2>{t(a.nom)}</h2>
       </div>

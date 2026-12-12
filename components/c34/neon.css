@@ -1,0 +1,46 @@
+/* Le néon des années 80 du Pulpys Store (components/c34/Neon.tsx).
+   Rouge #ff3b30 pour les tubes, crème #fff0c2 pour les détails et le mot « pulpys ».
+   Pour la fluidité : la lueur (drop-shadow) n'est peinte qu'une fois sur ce qui est immobile ; ce qui bouge
+   ne change que stroke-dashoffset (une fois, au tracé) et opacity. */
+
+.c34 { --nn: #ff3b30; --nn-creme: #fff0c2; }
+
+/* ---------------- les icônes ---------------- */
+.c34 .nn-ic { display: block; overflow: visible; --nn-fond: #060607;
+  filter: drop-shadow(0 0 1.4px var(--nn)) drop-shadow(0 0 9px color-mix(in srgb, var(--nn) 50%, transparent)); }
+.c34 .nn-ic g { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+/* le triple trait : un tube large, son creux de la couleur du fond, et le fil du milieu */
+.c34 .nn-ic .nn-w { stroke: var(--nn); stroke-width: 5.4; }
+.c34 .nn-ic .nn-g { stroke: var(--nn-fond); stroke-width: 3.3; }
+.c34 .nn-ic .nn-f { stroke: #ff6a5f; stroke-width: 1.3; }
+.c34 .nn-ic .nn-p { stroke: var(--nn-creme); stroke-width: 1.7; }
+.c34 .nn-ic.nn-simple .nn-w { stroke-width: 3; }
+.c34 .nn-ic.nn-simple .nn-p { stroke-width: 2.4; }
+.c34 .nn-ic.nn-simple { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--nn) 70%, transparent)); }
+
+/* dans la fiche : les tubes se dessinent, puis les détails, puis l'enseigne grésille de temps en temps */
+.c34 .nn-trace path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: nn-trace 1.15s cubic-bezier(.6, 0, .3, 1) .45s forwards; }
+.c34 .nn-trace .nn-p path { animation-duration: .7s; animation-delay: 1.45s; }
+.c34 .nn-trace { animation: nn-gresille 5.2s steps(1) 2.4s infinite; }
+@keyframes nn-trace { to { stroke-dashoffset: 0; } }
+@keyframes nn-gresille { 0%, 100% { opacity: 1; } 2% { opacity: .55; } 3% { opacity: 1; } 4.5% { opacity: .7; } 5.5% { opacity: 1; } }
+
+/* ---------------- le logo aux 8 arches ---------------- */
+.c34 .nn-logo { display: inline-grid; justify-items: center; gap: .9em; font-size: var(--nn-taille, 16px); }
+.c34 .nn-logo svg { width: 100%; overflow: visible;
+  filter: drop-shadow(0 0 3px #ff2a2a) drop-shadow(0 0 14px rgba(255, 40, 40, .55)) drop-shadow(0 0 36px rgba(255, 40, 40, .22)); }
+.c34 .nn-logo path { fill: none; stroke: var(--nn); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.c34 .nn-logo .nn-arche { stroke-width: 3.4; animation: nn-trace .8s cubic-bezier(.6, 0, .3, 1) calc(var(--k) * .1s + .25s) forwards, nn-souffle 1.8s ease-in-out calc((7 - var(--k)) * .11s + 2.2s) infinite; }
+.c34 .nn-logo .nn-sol { stroke-width: 4.4; animation: nn-trace .6s cubic-bezier(.6, 0, .3, 1) 1.15s forwards; }
+@keyframes nn-souffle { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+.c34 .nn-mot { font: 400 4.6em/1 var(--f-80), "Michroma", sans-serif; letter-spacing: .01em; color: var(--nn-creme); white-space: nowrap;
+  text-shadow: 0 0 .1em rgba(255, 228, 160, .8), 0 0 .3em rgba(255, 200, 120, .4); animation: nn-allume 1.2s ease 1.6s both; }
+@keyframes nn-allume { from { color: #1e3a8a; text-shadow: none; opacity: 0; } 30% { opacity: 1; color: #1e3a8a; text-shadow: none; } }
+/* hors de l'écran (ou sous une fiche) : l'onde s'arrête */
+.c34 .dort .nn-logo .nn-arche { animation-play-state: running, paused; }
+/* un logo posé, sans animation (le coin de la fiche) */
+.c34 .nn-logo.nn-pose path { stroke-dashoffset: 0; animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .c34 :is(.nn-trace, .nn-trace path, .nn-logo path, .nn-mot) { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
+}
