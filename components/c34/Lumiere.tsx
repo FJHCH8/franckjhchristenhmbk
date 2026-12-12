@@ -164,7 +164,7 @@ export function Lumiere() {
       // la couleur et la taille des textes ne changent pas d'une image à l'autre : relevées ici
       textes = [];
       document.querySelectorAll<HTMLElement>(TEXTES).forEach((el) => {
-        if (el.closest(".vx-lueur, [aria-hidden='true']")) return;
+        if (el.closest(".vx-lueur, [aria-hidden='true'], [data-sans-lueur]")) return;
         const cs = getComputedStyle(el);
         const c = rvb(cs.color);
         if (!c || cs.visibility === "hidden") return;

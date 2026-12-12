@@ -50,7 +50,33 @@ export function Defile({ cle, zone }: { cle: unknown; zone?: RefObject<HTMLEleme
   useEffect(() => {
     let raf = 0;
     let bord = 0;
-    const m = { vu: -1, v: 0, avant: 0, g1: 0, g2: 0, g3: 0, ici: -2, auBord: false };
+    const m = { vu: -1, v: 0, avant: 0, g1: 0, g2: 0, g3: 0, ici: -2, auBord: false, pct: -1, tout: true };
+    // Fluidité : rien n'est écrit sur le rail lui-même (ses 50 enfants recalculeraient leurs styles à chaque image).
+    // Le curseur et ses ombres glissent par translate (sans mise en page) ; seuls les blocs et les traits proches
+    // du curseur reçoivent leur position (--x), les autres sont déjà au bout de leur effet.
+    const ca = { r: null as HTMLElement | null, blocs: [] as HTMLElement[], traits: [] as HTMLElement[], pouce: null as HTMLElement | null, ombres: [] as HTMLElement[], course: 0, xb: new Float32Array(BLOCS), xt: new Float32Array(TRAITS) };
+    const cacher = (r: HTMLElement) => {
+      ca.r = r;
+      ca.blocs = Array.from(r.querySelectorAll<HTMLElement>(".c-defile-bloc"));
+      ca.traits = Array.from(r.querySelectorAll<HTMLElement>(".c-defile-trait"));
+      ca.pouce = r.querySelector<HTMLElement>(".c-defile-pouce:not(.c-defile-ombre)");
+      ca.ombres = [1, 2, 3].map((g) => r.querySelector<HTMLElement>(`.c-defile-ombre[data-g="${g}"]`)!).filter(Boolean);
+      const h = r.clientHeight;
+      ca.course = Math.max(0, h - Math.max(28, (parseFloat(r.style.getPropertyValue("--t")) || 0.2) * h));
+      ca.xb.fill(99);
+      ca.xt.fill(99);
+      m.tout = true;
+    };
+    /** --x d'un bloc ou d'un trait : écrit seulement s'il change là où il a un effet (au-delà de ±lim, l'effet est saturé) */
+    const poserX = (els: HTMLElement[], prev: Float32Array, k: number, p: number, lim: number) => {
+      for (let i = 0; i < els.length; i++) {
+        const x = p * k - i;
+        const v = m.tout ? x : Math.max(-lim, Math.min(lim, x));
+        if (Math.abs(v - prev[i]!) < 0.003) continue;
+        prev[i] = v;
+        els[i]!.style.setProperty("--x", v.toFixed(3));
+      }
+    };
     const z = zone?.current ?? null;
     const cible = () => {
       const course = z ? z.scrollHeight - z.clientHeight : document.documentElement.scrollHeight - window.innerHeight;
@@ -70,11 +96,19 @@ export function Defile({ cle, zone }: { cle: unknown; zone?: RefObject<HTMLEleme
       m.g3 += (m.g2 - m.g3) * 0.22;
       const r = rail.current;
       if (r) {
-        r.style.setProperty("--p", m.vu.toFixed(4));
-        r.style.setProperty("--v", m.v.toFixed(3));
-        r.style.setProperty("--g1", m.g1.toFixed(4));
-        r.style.setProperty("--g2", m.g2.toFixed(4));
-        r.style.setProperty("--g3", m.g3.toFixed(4));
+        if (r !== ca.r) cacher(r);
+        if (ca.pouce) {
+          ca.pouce.style.translate = `0 ${(m.vu * ca.course).toFixed(1)}px`;
+          ca.pouce.style.setProperty("--v", m.v.toFixed(3));
+        }
+        for (let k = 0; k < ca.ombres.length; k++) {
+          const o = ca.ombres[k]!;
+          o.style.translate = `0 ${((k === 0 ? m.g1 : k === 1 ? m.g2 : m.g3) * ca.course).toFixed(1)}px`;
+          o.style.setProperty("--v", m.v.toFixed(3));
+        }
+        poserX(ca.blocs, ca.xb, BLOCS - 1, m.vu, 3);
+        poserX(ca.traits, ca.xt, TRAITS - 1, m.vu, 3.5);
+        m.tout = false;
         // tout en haut ou tout en bas : le curseur s'allume un instant
         const auBord = c <= 0.0005 || c >= 0.9995;
         if (auBord && !m.auBord && Math.abs(dp) > 0) {
@@ -86,7 +120,11 @@ export function Defile({ cle, zone }: { cle: unknown; zone?: RefObject<HTMLEleme
         }
         m.auBord = auBord;
       }
-      if (etiquette.current) etiquette.current.textContent = String(Math.round(c * 100)).padStart(2, "0");
+      const pct = Math.round(cible() * 100);
+      if (etiquette.current && pct !== m.pct) {
+        m.pct = pct;
+        etiquette.current.textContent = String(pct).padStart(2, "0");
+      }
       // la partie où l'on est : le dernier repère passé
       let ici = -1;
       reps.current.forEach((x, i) => {
@@ -104,6 +142,7 @@ export function Defile({ cle, zone }: { cle: unknown; zone?: RefObject<HTMLEleme
     };
     relance.current = () => {
       m.ici = -2;
+      ca.r = null;
       pousser();
     };
     const mesurer = () => {
@@ -133,11 +172,18 @@ export function Defile({ cle, zone }: { cle: unknown; zone?: RefObject<HTMLEleme
       }
       pousser();
     };
+    // la barre s'allume : tous les blocs et traits reçoivent leur distance au curseur (les délais de la vague en dépendent)
+    let allumee = false;
     const defile = () => {
+      if (!allumee) m.tout = true;
+      allumee = true;
       pousser();
       setActif(true);
       window.clearTimeout(repos.current);
-      repos.current = window.setTimeout(() => setActif(false), 1100);
+      repos.current = window.setTimeout(() => {
+        allumee = false;
+        setActif(false);
+      }, 1100);
     };
     mesurer();
     const ro = new ResizeObserver(mesurer);
@@ -220,7 +266,7 @@ export function Defile({ cle, zone }: { cle: unknown; zone?: RefObject<HTMLEleme
         </s>
       ))}
       {[3, 2, 1].map((g) => (
-        <i key={g} className="c-defile-pouce c-defile-ombre" style={{ "--p": `var(--g${g})` } as CSSProperties} data-g={g} />
+        <i key={g} className="c-defile-pouce c-defile-ombre" data-g={g} />
       ))}
       <i className="c-defile-pouce">
         <b>

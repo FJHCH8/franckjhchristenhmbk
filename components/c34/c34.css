@@ -2045,23 +2045,26 @@ html.c34-actif .c34 .c-bv-descendre svg { width: 32px; height: 32px; }
    (les blocs les plus proches d'abord), et se retire dans l'autre sens ; les blocs voisins du curseur s'allongent. */
 .c-defile { --e: cubic-bezier(.22, 1, .36, 1); --H: max(28px, var(--t) * 100%); width: 24px; }
 .c-defile.dm::before, .c-defile.dm::after { display: none; }
-.c-defile .c-defile-pouce { top: calc(var(--p, 0) * (100% - var(--H))); transition: right .2s var(--e), width .2s var(--e); }
+/* le curseur et ses ombres glissent par translate, posé par Defile.tsx (pas de « top » animé : pas de mise en page) */
+.c-defile .c-defile-pouce { top: 0; height: var(--H); transition: right .2s var(--e), width .2s var(--e); will-change: translate, transform; }
 .c-defile s { position: absolute; text-decoration: none; pointer-events: none; }
 /* les blocs */
-.c-defile.dm .c-defile-bloc { --x: calc(var(--p, 0) * 23 - var(--i)); --d: max(var(--x), -1 * var(--x)); --pres: max(0, 1 - var(--d) / 2.5);
+/* --x (la distance au curseur) est posé par Defile.tsx, seulement sur les blocs proches du curseur */
+.c-defile.dm .c-defile-bloc { --d: max(var(--x, 9), -1 * var(--x, 9)); --pres: max(0, 1 - var(--d) / 2.5);
   right: 4px; width: 3px; top: calc(var(--i) * 100% / 24); height: calc(100% / 24 - 3px); transform-origin: 100% 50%;
   /* l'éclat suit le curseur sans retard (pas de transition) ; seule l'entrée est animée (translate, opacity) */
-  background: rgba(244, 245, 249, calc(clamp(.12, calc(var(--x) + 1), 1) * .4 + var(--pres) * .35)); transform: scaleX(calc(1 + var(--pres) * .8));
+  background: rgba(244, 245, 249, calc(clamp(.12, calc(var(--x, 9) + 1), 1) * .4 + var(--pres) * .35)); transform: scaleX(calc(1 + var(--pres) * .8));
   translate: 10px 0; opacity: 0;
   transition: translate .32s var(--e) calc((12 - min(12, var(--d))) * 14ms), opacity .25s ease calc((12 - min(12, var(--d))) * 14ms); }
 .c-defile.dm.on .c-defile-bloc { translate: 0 0; opacity: 1;
   transition: translate .42s var(--e) calc(min(12, var(--d)) * 16ms), opacity .3s ease calc(min(12, var(--d)) * 16ms); }
 /* la règle, à gauche */
-.c-defile.dm .c-defile-trait { --x: calc(var(--p, 0) * 20 - var(--i)); --l: max(0, 1 - max(var(--x), -1 * var(--x)) / 3);
-  right: 10px; top: calc(var(--i) * 5% - .5px); height: 1px; width: calc(2px + var(--l) * 7px); background: rgba(244, 245, 249, calc(.22 + var(--l) * .78));
+/* la longueur d'un trait passe par « scale » (pas par width : pas de mise en page) */
+.c-defile.dm .c-defile-trait { --l: max(0, 1 - max(var(--x, 9), -1 * var(--x, 9)) / 3);
+  right: 10px; top: calc(var(--i) * 5% - .5px); height: 1px; width: 9px; scale: calc((2 + var(--l) * 7) / 9) 1; background: rgba(244, 245, 249, calc(.22 + var(--l) * .78));
   transform-origin: 100% 50%; transform: scaleX(0); transition: transform .3s var(--e) calc((20 - var(--i)) * 6ms); }
 .c-defile.dm .c-defile-trait:nth-child(5n + 1) { height: 1.5px; }
-.c-defile.dm.on .c-defile-trait { transform: none; transition: transform .38s var(--e) calc(120ms + max(var(--x), -1 * var(--x)) * 22ms); }
+.c-defile.dm.on .c-defile-trait { transform: none; transition: transform .38s var(--e) calc(120ms + max(var(--x, 9), -1 * var(--x, 9)) * 22ms); }
 /* le curseur et ses ombres */
 .c-defile.dm .c-defile-pouce { right: 4px; width: 3px; opacity: 0; transform: translateX(8px) scaleY(.4);
   transition: transform .4s var(--e), opacity .25s ease, right .2s var(--e), width .2s var(--e); }
