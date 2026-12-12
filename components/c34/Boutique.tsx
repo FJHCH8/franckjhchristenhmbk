@@ -19,7 +19,7 @@ import { Planete } from "./Planete";
 import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
 import { useTraduire } from "@/components/Locale";
-import { ajouterSuivi, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, lireSuivis, normaliserCode, type SuiviPublic } from "@/lib/commandes";
+import { ajouterSuivi, demanderSuivis, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, FORMAT_MDP, lireSuivis, normaliserCode, normaliserMdp, type SuiviPublic } from "@/lib/commandes";
 import "./boutique.css";
 
 export const EMAIL_BOUTIQUE = "franckjhchristen@gmail.com";
@@ -809,6 +809,10 @@ export function Boutique() {
   useEffect(() => setNoel(noelEnCours()), []);
   const setSurvol = setSurvolBrut;
   const rubriques = useMemo(() => ARTICLES.map((a) => ({ id: a.id, nom: t(a.nom), aide: `${t(a.prix)} · ${t(a.pay)}`, px: cheminsDisque(a), c: a.c })), [t]);
+  // comme dans les paramètres : un article à plusieurs formules les montre sur le disque du haut (la lumière
+  // monte de l'article vers elles) ; en choisir une ouvre la fiche sur cette formule
+  const choixDisque = useMemo(() => Object.fromEntries(ARTICLES.filter((a) => (a.formules?.length ?? 0) > 1).map((a) => [a.id, a.formules!.map((f) => ({ id: f.id, nom: t(f.nom) }))])), [t]);
+  const [formule, setFormule] = useState<Record<string, string>>({});
 
   return (
     <section className="c-page pulpys">
@@ -848,14 +852,16 @@ export function Boutique() {
       >
         <Planete ville={VILLE} noel={noel} epure pause={!!fiche || commande || avisOuvert || suiviOuvert} />
         <ParametresDisque
-          epure
           rubriques={rubriques}
           survol={survol}
           setSurvol={setSurvol}
           ouvrir={(id) => ouvrirFiche(id)}
-          choix={{}}
-          choixActif={{}}
-          choisirOption={() => {}}
+          choix={choixDisque}
+          choixActif={formule}
+          choisirOption={(id, o) => {
+            setFormule((f) => ({ ...f, [id]: o }));
+            ouvrirFiche(id);
+          }}
           libelleOuvrir={t("voir")}
           libelleTourner={t("glisse pour tourner")}
           ouvert={false}
@@ -879,6 +885,7 @@ export function Boutique() {
             nb={nb}
             couleurs={couleurs}
             part={part === "fiche"}
+            formule={formule[fiche]}
             fermer={() => partir("fiche", () => ouvrirFiche(null))}
             voirPanier={() => setCommande(true)}
             ajouter={(l) => {
@@ -1094,19 +1101,19 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
   const [toutes, setToutes] = useState<SuiviPublic[] | null>(null);
   const [jeton, setJeton] = useState("");
   const [saisie, setSaisie] = useState("");
+  const [mdp, setMdp] = useState("");
   const [msg, setMsg] = useState("");
   const [ouverte, setOuverte] = useState<string | null>(null);
   const charger = useCallback(() => {
     const miens = lireSuivis();
     if (!miens.length) setListe([]);
     else
-      fetch(`/api/commandes?codes=${encodeURIComponent(miens.map((m) => m.code).join(","))}`, { credentials: "same-origin" })
-        .then((r) => r.json())
-        .then((d: { commandes?: SuiviPublic[]; inconnus?: string[] }) => {
-          const l = d.commandes ?? [];
+      demanderSuivis(miens)
+        .then((d) => {
+          const l = d.commandes;
           setListe(l);
           // ce qui est vu ici n'a plus besoin d'alerte ; les codes effacés par Franck quittent la liste
-          ecrireSuivis(miens.filter((m) => !d.inconnus?.includes(m.code)).map((m) => ({ code: m.code, vu: l.find((c) => c.code === m.code)?.etape ?? m.vu, annulee: l.find((c) => c.code === m.code)?.annulee })));
+          ecrireSuivis(miens.filter((m) => !d.inconnus.includes(m.code)).map((m) => ({ ...m, vu: l.find((c) => c.code === m.code)?.etape ?? m.vu, annulee: l.find((c) => c.code === m.code)?.annulee })));
         })
         .catch(() => setListe([]));
     // le mode édition : toutes les commandes
@@ -1125,15 +1132,19 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
   const suivre = (e: React.FormEvent) => {
     e.preventDefault();
     const code = normaliserCode(saisie);
+    const motDePasse = normaliserMdp(mdp);
     if (!FORMAT_CODE.test(code)) return setMsg(t("Ce code n’a pas la bonne forme : recopiez celui de votre ticket."));
-    fetch(`/api/commandes?codes=${code}`, { credentials: "same-origin" })
-      .then((r) => r.json())
-      .then((d: { commandes?: SuiviPublic[] }) => {
-        const c = d.commandes?.[0];
+    if (!FORMAT_MDP.test(motDePasse)) return setMsg(t("Le mot de passe n’a pas la bonne forme : recopiez celui de votre ticket."));
+    demanderSuivis([{ code, mdp: motDePasse }])
+      .then((d) => {
+        if (d.erreur) return setMsg(t(d.erreur));
+        const c = d.commandes[0];
+        if (d.refuses.length) return setMsg(t("Code ou mot de passe incorrect."));
         if (!c) return setMsg(t("Aucune commande avec ce code."));
         setMsg("");
         setSaisie("");
-        ajouterSuivi(c.code, c.etape);
+        setMdp("");
+        ajouterSuivi(c.code, c.etape, motDePasse);
         setOuverte(c.code);
         charger();
       })
@@ -1215,14 +1226,18 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
       <Barre fermer={fermer} nb={0} />
       <div className="pu-avis-titre">
         <h2>{t("Suivi de commande")}</h2>
-        <p>{t("Le code est sur votre ticket et sur le bon de commande.")}</p>
+        <p>{t("Le code et le mot de passe sont sur votre ticket et sur le bon de commande.")}</p>
       </div>
       <form className="pu-form pu-suivi-form" onSubmit={suivre}>
         <label>
           {t("Code de suivi")}
           <input value={saisie} onChange={(e) => setSaisie(e.target.value.toUpperCase())} placeholder="4821-K7QX" maxLength={12} autoCapitalize="characters" autoComplete="off" spellCheck={false} inputMode="text" />
         </label>
-        <button type="submit" className="pu-bt plein" disabled={saisie.replace(/[^0-9A-Za-z]/g, "").length < 8}>
+        <label>
+          {t("Mot de passe")}
+          <input value={mdp} onChange={(e) => setMdp(e.target.value.toUpperCase())} placeholder="R7M-4KQ" maxLength={9} autoCapitalize="characters" autoComplete="off" spellCheck={false} inputMode="text" type="text" />
+        </label>
+        <button type="submit" className="pu-bt plein" disabled={saisie.replace(/[^0-9A-Za-z]/g, "").length < 8 || mdp.replace(/[^0-9A-Za-z]/g, "").length < 6}>
           {t("Suivre")}
         </button>
         {msg ? <p className="pu-avis-msg">{msg}</p> : null}
@@ -1281,10 +1296,10 @@ function Barre({ fermer, nb, voirPanier, couleurs }: { fermer: () => void; nb: n
   );
 }
 
-function Fiche({ a, nb, couleurs, part, fermer, voirPanier, ajouter, commander }: { a: Article; nb: number; couleurs: string[]; part?: boolean; fermer: () => void; voirPanier: () => void; ajouter: (l: Ligne) => void; commander: (l: Ligne) => void }) {
+function Fiche({ a, nb, couleurs, part, formule, fermer, voirPanier, ajouter, commander }: { a: Article; nb: number; couleurs: string[]; part?: boolean; formule?: string; fermer: () => void; voirPanier: () => void; ajouter: (l: Ligne) => void; commander: (l: Ligne) => void }) {
   const t = useTraduire();
   const [min, setMin] = useState(10);
-  const [fid, setFid] = useState(a.formules?.[0]?.id ?? "");
+  const [fid, setFid] = useState((a.formules?.find((x) => x.id === formule) ?? a.formules?.[0])?.id ?? "");
   const F = a.formules?.find((x) => x.id === fid);
   const [n, setN] = useState(a.formules?.[0]?.pas[0] ?? 0);
   const [partage, setPartage] = useState(false);
@@ -1528,6 +1543,7 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
   const [ticket] = useState(() => ({ n: 1000 + Math.floor(Math.random() * 9000), date: new Date() }));
   // le code de suivi, donné par le serveur quand le ticket se détache (sans réseau : pas de suivi, la commande part quand même)
   const [suivi, setSuivi] = useState("");
+  const [motSuivi, setMotSuivi] = useState("");
   const prixConnus = panier.map(prixLigne);
   const base = prixConnus.reduce<number>((s, p) => s + (p ?? 0), 0);
   const devis = prixConnus.some((p) => p === null);
@@ -1561,6 +1577,7 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
       numero: ticket.n,
       date,
       suivi: suivi || undefined,
+      mdp: motSuivi || undefined,
       nom: nom.trim(),
       demande: demande.trim(),
       lignes: panier.map((l) => {
@@ -1618,10 +1635,11 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
       body: JSON.stringify({ numero: ticket.n, appareil: appareil(), total: `${euros(total)}${devis ? " + devis" : ""}${fois > 1 ? ` · ${fois} mois` : ""}`, articles: panier.map((l) => article(l.id).nom) }),
     })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { code?: string } | null) => {
+      .then((d: { code?: string; mdp?: string } | null) => {
         if (!d?.code || !FORMAT_CODE.test(d.code)) return;
         setSuivi(d.code);
-        ajouterSuivi(d.code, 0);
+        if (d.mdp && FORMAT_MDP.test(d.mdp)) setMotSuivi(d.mdp);
+        ajouterSuivi(d.code, 0, d.mdp);
       })
       .catch(() => undefined);
     window.setTimeout(() => setEtape("pret"), 1500);
@@ -1645,6 +1663,7 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
             N° {ticket.n} · {date}
           </small>
           {suivi ? <small className="pu-tk-suivi">{t("Suivi")} · {suivi}</small> : null}
+          {motSuivi ? <small className="pu-tk-suivi">{t("Mot de passe")} · {motSuivi}</small> : null}
         </div>
         <hr />
         {panier.length === 0 ? <p className="pu-tk-vide">{t("Votre panier est vide.")}</p> : null}

@@ -2,8 +2,9 @@
  * Le suivi des commandes de Pulpys Shop (partagé par le navigateur et le serveur, sans rien de Node).
  *
  * Quand on commande, le ticket reçoit un code de suivi (« 4821-K7QX ») : le numéro du ticket et quatre lettres au
- * hasard, pour que personne ne devine la commande d'un autre. Avec ce code, n'importe qui suit sa commande, sans
- * compte. Franck fait avancer chaque commande depuis le mode édition ; à chaque étape, l'acheteur est prévenu par
+ * hasard, et un mot de passe tiré au sort (« R7M-4KQ ») que le serveur ne garde qu'en empreinte. Il faut les deux
+ * pour voir une commande : le code seul ne suffit plus (un code recopié ou deviné n'ouvre rien). Pas de compte.
+ * Franck fait avancer chaque commande depuis le mode édition ; à chaque étape, l'acheteur est prévenu par
  * une alerte la prochaine fois qu'il vient sur le site.
  */
 export const ETAPES = ["En attente", "Reçue", "Payée", "En cours", "Prête", "Livrée"] as const;
@@ -33,6 +34,14 @@ export type SuiviPublic = {
 export const FORMAT_CODE = /^[0-9]{4}-[A-HJKMNP-Z2-9]{4}$/;
 export const LETTRES_CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
+/** le mot de passe du suivi : « R7M-4KQ » (même alphabet, sans les signes qui se confondent) */
+export const FORMAT_MDP = /^[A-HJKMNP-Z2-9]{3}-[A-HJKMNP-Z2-9]{3}$/;
+
+export function normaliserMdp(v: string) {
+  const s = v.toUpperCase().replace(/[^0-9A-Z]/g, "");
+  return s.length === 6 ? `${s.slice(0, 3)}-${s.slice(3)}` : v.toUpperCase().trim();
+}
+
 export function normaliserCode(v: string) {
   const s = v.toUpperCase().replace(/[^0-9A-Z]/g, "");
   return s.length === 8 ? `${s.slice(0, 4)}-${s.slice(4)}` : v.toUpperCase().trim();
@@ -40,7 +49,7 @@ export function normaliserCode(v: string) {
 
 /** les commandes de cet appareil, gardées dans le navigateur (le code et la dernière étape vue) */
 export const CLE_SUIVIS = "pulpys-suivis";
-export type SuiviLocal = { code: string; vu: number; annulee?: boolean };
+export type SuiviLocal = { code: string; vu: number; annulee?: boolean; mdp?: string };
 
 export function lireSuivis(): SuiviLocal[] {
   try {
@@ -59,7 +68,23 @@ export function ecrireSuivis(l: SuiviLocal[]) {
   }
 }
 
-export function ajouterSuivi(code: string, vu = 0) {
-  const l = lireSuivis().filter((s) => s.code !== code);
-  ecrireSuivis([{ code, vu }, ...l]);
+export function ajouterSuivi(code: string, vu = 0, mdp?: string) {
+  const avant = lireSuivis();
+  const garde = mdp ?? avant.find((s) => s.code === code)?.mdp;
+  const l = avant.filter((s) => s.code !== code);
+  ecrireSuivis([{ code, vu, ...(garde ? { mdp: garde } : {}) }, ...l]);
+}
+
+export type ReponseSuivi = { commandes: SuiviPublic[]; inconnus: string[]; refuses: string[]; erreur?: string };
+
+/** Demande l'état de ces commandes (code + mot de passe). Les deux voyagent dans le corps, jamais dans l'adresse. */
+export async function demanderSuivis(l: { code: string; mdp?: string }[]): Promise<ReponseSuivi> {
+  const r = await fetch("/api/commandes", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ action: "suivre", suivis: l.slice(0, 12).map((s) => ({ code: s.code, mdp: s.mdp ?? "" })) }),
+  });
+  const d = (await r.json().catch(() => ({}))) as Partial<ReponseSuivi>;
+  return { commandes: d.commandes ?? [], inconnus: d.inconnus ?? [], refuses: d.refuses ?? [], erreur: r.ok ? undefined : d.erreur || "Requête refusée." };
 }

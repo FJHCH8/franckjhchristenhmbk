@@ -1,19 +1,37 @@
-import { randomInt } from "node:crypto";
+import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { blocked, deviceHash, freshBucket, noteFail, plainText } from "@/lib/edit/securite";
 import { clientIp, origineOk, reponse, sessionValide } from "@/lib/edit/http";
 import { readEtat, updateEtat, type CommandeRow } from "@/lib/etoiles/etat";
-import { FORMAT_CODE, LETTRES_CODE, type SuiviPublic } from "@/lib/commandes";
+import { FORMAT_CODE, FORMAT_MDP, LETTRES_CODE, type SuiviPublic } from "@/lib/commandes";
 
 export const dynamic = "force-dynamic";
 
 const APPAREIL = /^[A-Za-z0-9_-]{16,80}$/;
 const MAX = 1000;
 
+/** le mot de passe du suivi : six signes tirés au sort (31 possibles chacun), rendu une seule fois au client */
+const tirerMdp = () => {
+  const s = Array.from({ length: 6 }, () => LETTRES_CODE[randomInt(LETTRES_CODE.length)]).join("");
+  return `${s.slice(0, 3)}-${s.slice(3)}`;
+};
+/** le serveur ne garde que l'empreinte (sel au hasard + sha256) */
+const empreinte = (mdp: string, sel = randomBytes(12).toString("hex")) => `${sel}:${createHash("sha256").update(`${sel}|${mdp}`).digest("hex")}`;
+const mdpOk = (c: CommandeRow, mdp: string) => {
+  // une commande d'avant les mots de passe : le code suffit encore
+  if (!c.mdp) return true;
+  if (!FORMAT_MDP.test(mdp)) return false;
+  const [sel = "", h = ""] = c.mdp.split(":");
+  const a = Buffer.from(empreinte(mdp, sel).split(":")[1]!, "hex");
+  const b = Buffer.from(h, "hex");
+  return a.length === b.length && timingSafeEqual(a, b);
+};
+
 const publicDe = (c: CommandeRow): SuiviPublic => ({ code: c.code, numero: c.numero, articles: c.articles, total: c.total, etape: c.etape, annulee: c.annulee, journal: c.journal });
 
 /**
- * Le suivi des commandes. GET ?codes=4821-K7QX,… : l'état de ces commandes (le code suffit, sans compte).
- * En mode édition, GET ?tout=1 rend toutes les commandes, pour que Franck les fasse avancer.
+ * Le suivi des commandes. En mode édition, GET ?tout=1 rend toutes les commandes, pour que Franck les fasse avancer.
+ * Pour l'acheteur : POST { action: "suivre", suivis: [{ code, mdp }] } (le code et le mot de passe du ticket ; ils
+ * passent dans le corps de la requête, jamais dans l'adresse, qui finit dans les journaux).
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -22,13 +40,42 @@ export async function GET(req: Request) {
     if (!(await sessionValide(req.headers.get("cookie")))) return reponse({ erreur: "Requête refusée." }, 403);
     return reponse({ edition: true, commandes: [...etat.commandes].sort((a, b) => b.t - a.t).map(publicDe) });
   }
+  // l'ancien suivi par le seul code : seulement les commandes d'avant les mots de passe
   const codes = (url.searchParams.get("codes") ?? "")
     .split(",")
     .map((c) => c.trim().toUpperCase())
     .filter((c) => FORMAT_CODE.test(c))
     .slice(0, 12);
-  const trouvees = codes.map((c) => etat.commandes.find((x) => x.code === c)).filter((c): c is CommandeRow => !!c);
-  return reponse({ commandes: trouvees.map(publicDe), inconnus: codes.filter((c) => !trouvees.some((x) => x.code === c)) });
+  const trouvees = codes.map((c) => etat.commandes.find((x) => x.code === c && !x.mdp)).filter((c): c is CommandeRow => !!c);
+  return reponse({ commandes: trouvees.map(publicDe), inconnus: codes.filter((c) => !etat.commandes.some((x) => x.code === c)) });
+}
+
+/** L'acheteur suit ses commandes : chaque code doit venir avec son mot de passe. Les essais ratés sont comptés. */
+function suivre(req: Request, body: Record<string, unknown>) {
+  const demandes = (Array.isArray(body.suivis) ? body.suivis : [])
+    .map((x) => (x && typeof x === "object" ? (x as Record<string, unknown>) : {}))
+    .map((x) => ({ code: String(x.code ?? "").trim().toUpperCase(), mdp: String(x.mdp ?? "").trim().toUpperCase() }))
+    .filter((x) => FORMAT_CODE.test(x.code))
+    .slice(0, 12);
+  const ip = clientIp(req);
+  return updateEtat((etat) => {
+    const now = Date.now();
+    etat.ip[`suivi:${ip}`] ??= freshBucket();
+    const bucket = etat.ip[`suivi:${ip}`]!;
+    if (blocked(bucket, now)) return reponse({ erreur: "Trop d’essais. Réessayez dans un quart d’heure." }, 429);
+    const commandes: SuiviPublic[] = [];
+    const inconnus: string[] = [];
+    const refuses: string[] = [];
+    for (const d of demandes) {
+      const c = etat.commandes.find((x) => x.code === d.code);
+      if (!c) inconnus.push(d.code);
+      else if (!mdpOk(c, d.mdp)) refuses.push(d.code);
+      else commandes.push(publicDe(c));
+    }
+    // un mauvais mot de passe compte comme un essai raté (au plus 10 par quart d'heure depuis une même adresse)
+    if (refuses.length) noteFail(bucket, now, 10);
+    return reponse({ commandes, inconnus, refuses });
+  });
 }
 
 /** Une commande vient d'être passée (le ticket est détaché) : elle reçoit son code de suivi. */
@@ -40,6 +87,7 @@ export async function POST(req: Request) {
   } catch {
     return reponse({ erreur: "Requête refusée." }, 400);
   }
+  if (body.action === "suivre") return suivre(req, body);
   const numero = Math.round(Number(body.numero));
   const appareil = typeof body.appareil === "string" ? body.appareil : "";
   const articles = (Array.isArray(body.articles) ? body.articles : []).map((a) => plainText(a, 60)).filter(Boolean).slice(0, 20);
@@ -56,16 +104,22 @@ export async function POST(req: Request) {
     noteFail(bucket, now, 8);
     // le même ticket envoyé deux fois (double appui, rechargement) garde son code
     const deja = etat.commandes.find((c) => c.numero === numero && c.auteur === auteur && now - c.t < 24 * 3600 * 1000);
-    if (deja) return reponse({ ok: true, code: deja.code });
+    // (le mot de passe n'étant gardé qu'en empreinte, il en reçoit un nouveau : seul le dernier ticket compte)
+    if (deja) {
+      const mdp = tirerMdp();
+      deja.mdp = empreinte(mdp);
+      return reponse({ ok: true, code: deja.code, mdp });
+    }
     let code = "";
     do code = `${numero}-${Array.from({ length: 4 }, () => LETTRES_CODE[randomInt(LETTRES_CODE.length)]).join("")}`;
     while (etat.commandes.some((c) => c.code === code));
-    etat.commandes.push({ code, numero, articles, total, etape: 0, annulee: false, journal: [now], auteur, t: now });
+    const mdp = tirerMdp();
+    etat.commandes.push({ code, numero, articles, total, etape: 0, annulee: false, journal: [now], auteur, t: now, mdp: empreinte(mdp) });
     // on garde au plus 1000 commandes : partent d'abord les plus anciennes livrées ou annulées, puis les plus anciennes
     while (etat.commandes.length > MAX) {
       const k = etat.commandes.findIndex((c) => c.annulee || c.etape >= 5);
       etat.commandes.splice(k >= 0 ? k : 0, 1);
     }
-    return reponse({ ok: true, code });
+    return reponse({ ok: true, code, mdp });
   });
 }

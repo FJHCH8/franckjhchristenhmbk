@@ -34,6 +34,8 @@ export type CommandeRow = {
   /** l'empreinte de l'appareil qui l'a passée (pour limiter les abus) */
   auteur: string;
   t: number;
+  /** l'empreinte du mot de passe du suivi (« sel:sha256 ») ; le mot de passe lui-même n'est jamais gardé */
+  mdp?: string;
 };
 
 export type Etat = {

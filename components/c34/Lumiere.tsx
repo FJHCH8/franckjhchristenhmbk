@@ -7,9 +7,10 @@ import { useEffect } from "react";
  * verre. Une photo claire juste au-dessus d'un bouton allume son bord haut de la couleur de la photo ; un grand
  * titre blanc à côté d'une carte fait briller le bord tourné vers lui ; un bouton posé sur une image prend sa
  * teinte. Quand la page défile, les boutons passent devant les photos et les textes, et leurs reflets changent
- * avec eux. Le doigt (ou la souris) ajoute sa propre petite lumière tant qu'il touche.
+ * avec eux. Toucher un bouton n'allume rien : l'appui, lui, a son propre geste (Metro, appui.css).
  *
- * Chaque surface de verre reçoit un petit calque <i class="vx-lueur"> (posé après l'affichage, jamais par React),
+ * Chaque surface de verre reçoit un petit calque <vx-lueur> (posé après l'affichage, jamais par React ; une
+ * balise à lui, qu'aucune règle du site — un badge, un voyant — ne peut habiller par erreur),
  * qui peint le reflet : point d'impact en --lx/--ly (px, dans la surface), couleur en --lc, force en --li.
  * Les couleurs des photos sont mesurées une fois, sur une vignette de 8 × 8 pixels.
  */
@@ -29,7 +30,7 @@ const VERRE = [
   ".ptac a[href]",
 ].join(",");
 /** ce qui n'est jamais en verre (textes, bandeaux, zones déjà éclairées autrement) */
-const PAS_VERRE = ".c-pensee, .c-pensee-ombre, .vx-lueur, [data-sans-lueur], .c-sh-nom, .c-burger, .c-rech, .pd, svg, canvas";
+const PAS_VERRE = ".c-pensee, .c-pensee-ombre, .vx-lueur, .vx-verre, [data-sans-lueur], .c-sh-nom, .c-burger, .c-rech, .pd, svg, canvas";
 
 /** ce qui éclaire : les photos et les vidéos… */
 const IMAGES = ".c34 img, .c34 video";
@@ -117,10 +118,32 @@ export function Lumiere() {
       return true;
     };
 
+    // le verre trempé : une plaque de verre dépoli de 5 px, posée derrière chaque bouton (elle déborde tout autour).
+    // Le flou d'arrière-plan coûte de la mémoire graphique : seules les plaques à l'écran le reçoivent (.vx-vu).
+    const vus = new IntersectionObserver(
+      (entrees) => entrees.forEach((e) => e.target.classList.toggle("vx-vu", e.isIntersecting)),
+      { rootMargin: "80px 0px" },
+    );
+    const BOUTON = "button, a[href], [role='button']";
+    const plaque = (el: HTMLElement) => {
+      if (!el.matches(BOUTON) || el.querySelector(":scope > vx-verre")) return;
+      const r = el.getBoundingClientRect();
+      // un bouton, pas une carte ni une ligne de liste (elles se toucheraient)
+      if (r.width > 300 || r.height > 120 || el.closest(".c-int-liste, .pu-avis-liste, .p2-liste, .p2-ed-liste")) return;
+      const rayon = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+      const v = document.createElement("vx-verre");
+      v.className = "vx-verre";
+      v.setAttribute("aria-hidden", "true");
+      v.style.borderRadius = rayon >= 1 ? `${rayon + 5}px` : "2px";
+      el.classList.add("vx-trempe");
+      el.appendChild(v);
+      vus.observe(el);
+    };
     const relever = () => {
       const liste: HTMLElement[] = [];
       document.querySelectorAll<HTMLElement>(VERRE).forEach((el) => {
-        if (el.querySelector(":scope > i.vx-lueur")) {
+        if (el.querySelector(":scope > vx-lueur")) {
+          plaque(el);
           liste.push(el);
           return;
         }
@@ -129,10 +152,11 @@ export function Lumiere() {
         if (el.getBoundingClientRect().width === 0) return;
         vues.add(el);
         if (!estVerre(el)) return;
-        const i = document.createElement("i");
+        const i = document.createElement("vx-lueur");
         i.className = "vx-lueur";
         i.setAttribute("aria-hidden", "true");
         el.appendChild(i);
+        plaque(el);
         liste.push(el);
       });
       surfaces = liste;
@@ -150,9 +174,6 @@ export function Lumiere() {
         textes.push({ el, c, f: l * Math.min(1, (parseFloat(cs.fontSize) || 16) / 40) });
       });
     };
-
-    // le doigt : une petite lumière blanche tant qu'il touche (ou que la souris bouge)
-    const main = { x: 0, y: 0, f: 0, vers: 0 };
 
     const sources = (t: number, w: number, h: number) => {
       const s: Source[] = [];
@@ -181,17 +202,12 @@ export function Lumiere() {
         // un paragraphe long éclaire un peu plus qu'une ligne
         s.push({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom, c, f: f * (0.6 + Math.min(0.6, r.height / 300)) });
       }
-      if (main.f > 0.01) s.push({ x0: main.x - 20, y0: main.y - 20, x1: main.x + 20, y1: main.y + 20, c: BLANC, f: 1.1 * main.f });
       return s;
     };
 
-    let avant = 0;
     const peindre = (t: number) => {
-      const dt = avant ? Math.min(250, t - avant) : 16;
-      avant = t;
       const w = window.innerWidth;
       const h = window.innerHeight;
-      main.f += ((t < main.vers ? 1 : 0) - main.f) * (1 - Math.exp(-dt / 140));
       const S = sources(t, w, h);
       for (const el of surfaces) {
         const r = el.getBoundingClientRect();
@@ -242,7 +258,7 @@ export function Lumiere() {
         el.style.setProperty("--lc", `${m(c[0])} ${m(c[1])} ${m(c[2])}`);
       }
     };
-    // trente images par seconde pendant qu'on défile ou qu'on touche ; au repos, quatre par seconde
+    // trente images par seconde pendant qu'on défile ; au repos, quatre par seconde
     let rafId = 0;
     let derniere = 0;
     let actif = 0;
@@ -254,37 +270,16 @@ export function Lumiere() {
       peindre(t);
     };
     const reveille = (ms: number) => (actif = Math.max(actif, performance.now() + ms));
-    const souris = (e: PointerEvent) => {
-      main.x = e.clientX;
-      main.y = e.clientY;
-      main.vers = performance.now() + (e.pointerType === "mouse" ? 900 : 400);
-      reveille(1200);
-    };
-    const doigt = (e: TouchEvent) => {
-      const p = e.touches[0];
-      if (!p) return;
-      main.x = p.clientX;
-      main.y = p.clientY;
-      main.vers = performance.now() + 500;
-      reveille(1200);
-    };
     const defile = () => reveille(500);
     const premier = window.setTimeout(relever, 900);
     const releve = window.setInterval(relever, 1200);
     rafId = requestAnimationFrame(boucle);
-    window.addEventListener("pointermove", souris, { passive: true });
-    window.addEventListener("pointerdown", souris, { passive: true });
-    window.addEventListener("touchstart", doigt, { passive: true });
-    window.addEventListener("touchmove", doigt, { passive: true });
     window.addEventListener("scroll", defile, { passive: true });
     return () => {
+      vus.disconnect();
       cancelAnimationFrame(rafId);
       window.clearTimeout(premier);
       window.clearInterval(releve);
-      window.removeEventListener("pointermove", souris);
-      window.removeEventListener("pointerdown", souris);
-      window.removeEventListener("touchstart", doigt);
-      window.removeEventListener("touchmove", doigt);
       window.removeEventListener("scroll", defile);
     };
   }, []);

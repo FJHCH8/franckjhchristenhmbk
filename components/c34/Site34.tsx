@@ -8,7 +8,7 @@
  */
 import { createPortal } from "react-dom";
 import { Cascadia_Mono, Cormorant_Garamond, DM_Sans, Inter, VT323 } from "next/font/google";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, estEtrangere, useLocale, useTraduire } from "@/components/Locale";
 import { LIGNE, RONDS } from "@/components/Logo";
@@ -2195,26 +2195,50 @@ function Livre({ pages }: { pages: Element[] }) {
   const tr = useTraduire();
   const n = pages.length;
   const [i, setI] = useState(0);
-  const [tour, setTour] = useState<1 | -1 | 0>(0);
-  const geste = useRef<{ x: number; y: number } | null>(null);
+  // la feuille qui tourne : son sens (1 : vers la suivante, -1 : vers la précédente), tenue au doigt ou non
+  const [tour, setTour] = useState<{ sens: 1 | -1; main: boolean } | null>(null);
+  const livre = useRef<HTMLDivElement>(null);
+  const feuille = useRef<HTMLDivElement>(null);
+  const geste = useRef<{ x: number; y: number; t: number; vx: number; lx: number; lt: number; parti: boolean; coin: 1 | -1 | 0 } | null>(null);
+  const calme = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // l'avancée de la feuille, de 0 (à plat à droite) à 1 (posée à gauche) : tout le reste en découle (c34.css)
+  const poser = (p: number, duree = 0) => {
+    const l = livre.current;
+    if (!l) return;
+    l.style.setProperty("--lvd", `${duree}ms`);
+    l.style.setProperty("--lvp", p.toFixed(4));
+  };
+  const finir = useRef<(fait: boolean) => void>(() => {});
+  finir.current = (fait: boolean) => {
+    if (!tour) return;
+    if (fait) setI((x) => x + tour.sens);
+    setTour(null);
+  };
+  // lâchée : la feuille file jusqu'au bout (ou revient), à la vitesse qu'il lui reste à parcourir
+  const lacher = (vers: 0 | 1, depuis: number) => {
+    const reste = Math.abs(vers - depuis);
+    const d = Math.round(Math.max(180, TOUR_MS * Math.sqrt(reste)));
+    poser(vers, d);
+    window.setTimeout(() => finir.current(tour?.sens === 1 ? vers === 1 : vers === 0), d + 20);
+  };
   const tourner = useCallback(
     (sens: 1 | -1) => {
       if (tour) return;
       const j = i + sens;
       if (j < 0 || j >= n) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setI(j);
-      setTour(sens);
+      if (calme()) return setI(j);
+      setTour({ sens, main: false });
     },
     [i, n, tour],
   );
-  // la page posée : on passe à la suivante (ou la précédente) une fois le geste fini
-  useEffect(() => {
+  // une feuille vient d'apparaître : elle part de son côté, puis (sans le doigt) tourne d'elle-même
+  useLayoutEffect(() => {
     if (!tour) return;
-    const id = window.setTimeout(() => {
-      setI((x) => x + tour);
-      setTour(0);
-    }, TOUR_MS);
-    return () => window.clearTimeout(id);
+    poser(tour.sens === 1 ? 0 : 1, 0);
+    if (tour.main) return;
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => lacher(tour.sens === 1 ? 1 : 0, tour.sens === 1 ? 0 : 1)));
+    return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tour]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -2224,42 +2248,93 @@ function Livre({ pages }: { pages: Element[] }) {
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [tourner]);
-  // la page du dessous (celle qu'on découvre) et la feuille qui tourne
-  const dessous = tour === 1 ? i + 1 : i;
-  const feuille = tour === 1 ? i : tour === -1 ? i - 1 : -1;
-  const reste = n - 1 - (tour === 1 ? i + 1 : i);
+  const dessous = tour?.sens === 1 ? i + 1 : i;
+  const tourne = tour?.sens === 1 ? i : tour?.sens === -1 ? i - 1 : -1;
+  const reste = n - 1 - dessous;
+  const avancee = (dx: number, sens: 1 | -1) => {
+    const w = livre.current?.offsetWidth ?? 360;
+    const q = Math.min(1, Math.max(0, (sens === 1 ? -dx : dx) / (w * 1.15)));
+    return sens === 1 ? q : 1 - q;
+  };
   return (
     <div
+      ref={livre}
       className={`lv${tour ? " tourne" : ""}`}
       data-pas="3"
-      style={{ "--ep": Math.min(7, Math.max(0, reste)), "--tour": `${TOUR_MS}ms` } as CSSProperties}
-      onPointerDown={(e) => (geste.current = { x: e.clientX, y: e.clientY })}
+      style={{ "--ep": Math.min(7, Math.max(0, reste)) } as CSSProperties}
+      onPointerDown={(e) => {
+        if (tour) return;
+        const coin = (e.target as HTMLElement).closest(".lv-coin");
+        geste.current = { x: e.clientX, y: e.clientY, t: e.timeStamp, vx: 0, lx: e.clientX, lt: e.timeStamp, parti: false, coin: coin ? (coin.classList.contains("suivant") ? 1 : -1) : 0 };
+      }}
+      onPointerMove={(e) => {
+        const g = geste.current;
+        if (!g || calme()) return;
+        const dx = e.clientX - g.x;
+        const dt = Math.max(1, e.timeStamp - g.lt);
+        g.vx = (e.clientX - g.lx) / dt;
+        g.lx = e.clientX;
+        g.lt = e.timeStamp;
+        if (!g.parti) {
+          // un geste de côté (pas un défilement du texte) attrape la feuille
+          if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - g.y) * 1.2) return;
+          const sens: 1 | -1 = dx < 0 ? 1 : -1;
+          if ((sens === 1 && i >= n - 1) || (sens === -1 && i <= 0)) return (geste.current = null);
+          g.parti = true;
+          g.coin = sens;
+          (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+          setTour({ sens, main: true });
+          return;
+        }
+        poser(avancee(dx, g.coin as 1 | -1), 0);
+      }}
       onPointerUp={(e) => {
         const g = geste.current;
         geste.current = null;
         if (!g) return;
-        const dx = e.clientX - g.x;
-        if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(e.clientY - g.y) * 1.4) tourner(dx < 0 ? 1 : -1);
+        if (!g.parti) {
+          // un simple toucher sur un coin : la page tourne toute seule
+          if (g.coin) tourner(g.coin);
+          return;
+        }
+        const sens = g.coin as 1 | -1;
+        const p = avancee(e.clientX - g.x, sens);
+        const elan = sens === 1 ? -g.vx : g.vx; // > 0 : vers la fin du geste
+        const fait = sens === 1 ? p > 0.38 || elan > 0.45 : p < 0.62 || elan > 0.45;
+        lacher(fait === (sens === 1) ? 1 : 0, p);
+      }}
+      onPointerCancel={() => {
+        const g = geste.current;
+        geste.current = null;
+        if (g?.parti && tour) lacher(tour.sens === 1 ? 0 : 1, parseFloat(livre.current?.style.getPropertyValue("--lvp") || "0"));
       }}
     >
       <div className="lv-couv" aria-hidden="true" />
       <div className="lv-pile" aria-live="polite">
         {pages[dessous] ? <PageLivre p={pages[dessous]} k={dessous} n={n} /> : null}
       </div>
-      {feuille >= 0 && pages[feuille] ? (
-        <div className={`lv-feuille ${tour === 1 ? "avant" : "arriere"}`} aria-hidden="true">
+      {tourne >= 0 && pages[tourne] ? (
+        <div ref={feuille} className="lv-feuille" aria-hidden="true">
           <div className="lv-recto">
-            <PageLivre p={pages[feuille]} k={feuille} n={n} />
+            <PageLivre p={pages[tourne]} k={tourne} n={n} />
           </div>
           <div className="lv-verso">
             <div className="lv-page lv-dos">
-              <span className="lv-folio">{feuille + 1}</span>
+              <span className="lv-folio">{tourne + 1}</span>
             </div>
           </div>
         </div>
       ) : null}
-      <button type="button" className={`lv-coin suivant${i >= n - 1 || tour ? " off" : ""}`} aria-label={tr("Page suivante")} onClick={() => tourner(1)} />
-      <button type="button" className={`lv-coin precedent${i <= 0 || tour ? " off" : ""}`} aria-label={tr("Page précédente")} onClick={() => tourner(-1)} />
+      {/* la couverture : elle s'ouvre quand le livre arrive */}
+      <div className="lv-couverture" aria-hidden="true">
+        <div className="lv-couverture-face">
+          <span>{tr("Citations")}</span>
+          <b>F. J. H. C.</b>
+        </div>
+        <div className="lv-couverture-dos" />
+      </div>
+      <button type="button" className={`lv-coin suivant${i >= n - 1 || tour ? " off" : ""}`} aria-label={tr("Page suivante")} onClick={(e) => e.detail === 0 && tourner(1)} />
+      <button type="button" className={`lv-coin precedent${i <= 0 || tour ? " off" : ""}`} aria-label={tr("Page précédente")} onClick={(e) => e.detail === 0 && tourner(-1)} />
     </div>
   );
 }

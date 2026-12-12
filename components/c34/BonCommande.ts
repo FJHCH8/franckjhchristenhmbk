@@ -15,6 +15,8 @@ export type Bon = {
   date: string;
   /** le code de suivi de la commande (Pulpys Shop › Suivi) */
   suivi?: string;
+  /** le mot de passe du suivi (il faut les deux pour voir la commande) */
+  mdp?: string;
   nom: string;
   demande: string;
   lignes: LigneBon[];
@@ -170,8 +172,10 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { titre: strin
   ctx.font = T(17);
   ctx.fillStyle = GRIS;
   ctx.fillText(b.suivi ? `${b.date}  ·  SUIVI ${b.suivi}` : b.date, L - M, y + 90);
+  // le mot de passe du suivi, sur sa ligne : il faut le code et lui pour suivre la commande
+  if (b.suivi && b.mdp) ctx.fillText(`MOT DE PASSE ${b.mdp}`, L - M, y + 112);
   ctx.textAlign = "left";
-  y += 112;
+  y += b.suivi && b.mdp ? 134 : 112;
   ctx.fillStyle = NOIR;
   ctx.fillRect(M, y, L - 2 * M, 4);
   y += 30;
