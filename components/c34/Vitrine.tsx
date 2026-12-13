@@ -3,14 +3,14 @@
 /**
  * La vitrine du Pulpys Store, sur une seule page.
  *  - en haut, le logo aux 8 arches qui se trace au néon ;
- *  - dessous, cinq numéros : 1 Personnaliser, 2 Échanger, 3 Apprendre, 4 Créer, 5 Services. Chacun naît d'un carré
- *    jaune qui passe sur lui comme un curseur et laisse l'écriture derrière lui (les génériques des années 80) ;
- *  - on touche un numéro : les autres lignes s'effacent et leurs numéros redeviennent des carrés ; le numéro choisi
+ *  - dessous, cinq numéros en pixels : 1 Personnaliser, 2 Échanger, 3 Apprendre, 4 Créer, 5 Services. Chacun naît
+ *    d'un carré jaune qui se resserre et s'éteint pixel après pixel jusqu'à prendre la forme du chiffre ;
+ *  - on touche un numéro : les autres lignes s'effacent et leurs chiffres s'étirent jusqu'à devenir des carrés ; le numéro choisi
  *    glisse à sa place, une branche part de lui et se fend en courbes vers ses articles (1.1, 1.2…) qui s'écrivent,
  *    pendant que les carrés glissent jusqu'en bas, se rangent côte à côte, s'étirent en une barre, et la barre
  *    s'efface sur « Retour » ;
  *  - « Retour » rejoue tout à l'envers : les articles se défont, la branche se replie, la barre recouvre le mot,
- *    se fend en carrés qui retournent chacun à leur place et redeviennent des numéros.
+ *    se fend en carrés qui retournent chacun à leur place et y reprennent la forme de leur chiffre.
  * Toucher un article ouvre sa fiche (par-dessus, sur la même page). Rien d'inventé : les vrais articles, les vrais prix.
  * Tout glisse en continu (courbes douces, sans rebond ni grossissement) ; les temps sont ici et dans vitrine.css.
  */
@@ -65,14 +65,38 @@ const boite = (el: Element | null, repere: Element): Boite | null => {
   const o = repere.getBoundingClientRect();
   return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
 };
-/** le carré d'un numéro : celui de son ::after (vitrine.css), centré sur le chiffre */
+/** le carré d'un numéro : ses pixels étirés, aussi larges que hauts, centrés sur le chiffre */
 const carreDe = (el: Element | null | undefined, repere: Element): Boite => {
-  const b = boite(el ?? null, repere) ?? { x: 0, y: 0, w: 0, h: 0 };
-  const c = (el && parseFloat(getComputedStyle(el, "::after").width)) || Math.round(Math.min(b.w, b.h) * 0.78);
-  return { x: b.x + (b.w - c) / 2, y: b.y + (b.h - c) / 2, w: c, h: c };
+  const b = boite(el?.querySelector(".ar-px") ?? el ?? null, repere) ?? { x: 0, y: 0, w: 0, h: 0 };
+  const c = b.h;
+  return { x: b.x + (b.w - c) / 2, y: b.y, w: c, h: c };
 };
 const pos = (b: Boite) => ({ transform: `translate(${b.x}px, ${b.y}px)`, width: `${b.w}px`, height: `${b.h}px` });
 const glisse = (de: Boite, vers: Boite) => [{ transform: `translate(${de.x - vers.x}px, ${de.y - vers.y}px)` }, { transform: "none" }];
+
+/* les chiffres, dessinés en pixels (5 × 7) : allumés, ils forment le chiffre ; tous allumés et étirés de 5 à 7
+   colonnes, ils forment le carré. C'est ce qui permet au carré de prendre la forme du chiffre, et l'inverse. */
+const GLYPHES = [
+  ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
+  [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
+  ["#####", "...#.", "..#..", "...#.", "....#", "#...#", ".###."],
+  ["...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."],
+  ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
+];
+const PIXEL = 8;
+function Chiffre({ n }: { n: number }) {
+  const g = GLYPHES[n - 1]!;
+  return (
+    <>
+      <svg className="ar-px" viewBox={`0 0 ${5 * PIXEL} ${7 * PIXEL}`} width={5 * PIXEL} height={7 * PIXEL} shapeRendering="crispEdges" aria-hidden="true">
+        {g.flatMap((ligne, y) =>
+          [...ligne].map((c, x) => <rect key={`${x}.${y}`} className={c === "#" ? "on" : "off"} x={x * PIXEL} y={y * PIXEL} width={PIXEL + 0.6} height={PIXEL + 0.6} style={{ "--x": x } as CSSProperties} />),
+        )}
+      </svg>
+      <span className="ar-cache">{n}</span>
+    </>
+  );
+}
 
 /** une ligne de texte qui s'écrit de gauche à droite, derrière un bord de lumière */
 function Ecrit({ texte, d, className }: { texte: string; d: number; className?: string }) {
@@ -204,6 +228,8 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
   /* ---------- revenir ---------- */
   const fermerBranche = useCallback(() => {
     if (jeu || sel === null || !menu.current) return;
+    // on avait peut-être défilé jusqu'à « Retour » : la page remonte pendant que la branche se replie
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: calme() ? "auto" : "smooth" });
     if (calme()) return (setSel(null), setLois(false));
     setJeu("ferme");
   }, [jeu, sel]);
@@ -238,13 +264,16 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
     const de = avant.current[0];
     const vers = boite(nums.current[revientDe] ?? null, m);
     if (de && vers) nums.current[revientDe]?.animate(glisse(de, vers), { duration: T.glisse, easing: VOYAGE });
-    // chaque carré retourne au numéro qu'il était ; arrivé, il se retire vers la gauche et découvre le chiffre
-    // (tout ici, sur la même horloge : le chiffre paraît à l'instant même où son carré commence à se retirer)
+    // chaque carré retourne au numéro qu'il était ; posé, il devient ce numéro, encore carré, qui reprend sa forme
+    // (vitrine.css, .forme). Tout ici, sur la même horloge que le voyage : rien ne double ni ne manque.
     const autres = nums.current.filter((_, k) => k !== revientDe);
     const cibles = autres.map((n) => carreDe(n, m));
-    autres.forEach((n) => n && (n.style.visibility = "hidden"));
+    autres.forEach((n) => {
+      if (!n) return;
+      n.style.visibility = "hidden";
+      n.classList.remove("forme");
+    });
     const o = m.getBoundingClientRect();
-    const tout = T.glisse + T.efface;
     carres.current.forEach((c, k) => {
       const cible = cibles[k];
       if (!cible) return;
@@ -252,20 +281,19 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
       const ici = { x: d.left - o.left, y: d.top - o.top, w: d.width, h: d.height };
       c.getAnimations().forEach((a) => a.cancel());
       Object.assign(c.style, pos(ici));
-      c.animate(
-        [
-          { ...pos(ici), clipPath: "inset(0 0 0 0)", offset: 0, easing: VOYAGE },
-          { ...pos(cible), clipPath: "inset(0 0 0 0)", offset: T.glisse / tout, easing: VOYAGE },
-          { ...pos(cible), clipPath: "inset(0 100% 0 0)", offset: 1 },
-        ],
-        { duration: tout, fill: "forwards", delay: k * T.pas },
-      );
-      plus(() => autres[k] && (autres[k]!.style.visibility = ""), T.glisse + k * T.pas);
+      c.animate([pos(ici), pos(cible)], { duration: T.glisse, easing: VOYAGE, fill: "forwards", delay: k * T.pas });
+      plus(() => {
+        c.remove();
+        const n = autres[k];
+        if (!n) return;
+        n.style.visibility = "";
+        n.classList.add("forme");
+      }, T.glisse + k * T.pas);
     });
     const arrive = T.glisse + (AUTRES - 1) * T.pas;
-    plus(viderCalque, arrive + T.efface + 20);
+    plus(viderCalque, arrive + 20);
     // « attend » et « garde » restent posées jusqu'à la prochaine ouverture : les retirer relancerait les animations des numéros
-    plus(() => setJeu(""), arrive + T.efface + 30);
+    plus(() => setJeu(""), arrive + 560);
   }, [jeu, revientDe]);
 
   // au clavier : 1 à 5 ouvrent une branche, Échap ou ← reviennent (seulement sans fiche ouverte par-dessus)
@@ -362,8 +390,8 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
             {RUBRIQUES.map((rb, i) => (
               <li key={rb.nom} style={{ "--i": i } as CSSProperties} className={classeLigne(i)}>
                 <button type="button" className="ar-rub" onClick={() => ouvrirBranche(i)}>
-                  <span ref={(el) => void (nums.current[i] = el)} className="ar-num">
-                    {i + 1}
+                  <span ref={(el) => void (nums.current[i] = el)} className={`ar-num${jeu === "quitte" && choisi !== null && i !== choisi ? " etire" : ""}`}>
+                    <Chiffre n={i + 1} />
                   </span>
                   {i === 4 && nb ? <b className="ar-pastille">{nb}</b> : null}
                   <span className="ar-txt">
@@ -379,7 +407,7 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
             <section className="ar-branche" aria-label={t(r!.nom)}>
               <div className="ar-pied">
                 <span ref={(el) => void (numOuvert.current = el)} className="ar-num">
-                  {sel + 1}
+                  <Chiffre n={sel + 1} />
                 </span>
                 <Ecrit className="ar-titre" texte={t(r!.nom)} d={440} />
               </div>

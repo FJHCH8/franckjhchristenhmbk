@@ -45,7 +45,7 @@ html.c34-actif .c34 .ar .ar-logo { width: min(38vw, 22svh, 170px); --nn-taille: 
 
 /* ---------------- les cinq numéros ---------------- */
 .c34 .ar-liste { list-style: none; margin: 0; padding: 0; display: grid; }
-.c34 .ar-liste > li { --base: calc(var(--i) * 70ms); --apres: 200ms; position: relative; }
+.c34 .ar-liste > li { --base: calc(var(--i) * 70ms); --apres: 220ms; --fd: calc(var(--base) + 240ms); position: relative; }
 .c34 .ar.premier .ar-liste > li { --base: calc(1700ms + var(--i) * 150ms); }
 /* au retour : le numéro choisi revient tout de suite ; les autres attendent que leur carré soit arrivé */
 .c34 .ar-liste > li.garde { --base: 260ms; --apres: 0ms; }
@@ -58,28 +58,44 @@ html.c34-actif .c34 .ar .ar-logo { width: min(38vw, 22svh, 170px); --nn-taille: 
 @keyframes ar-filet-part { to { transform: scaleX(0); } }
 
 .c34 .ar-rub { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; column-gap: 16px; width: 100%; padding: clamp(5px, 1.2svh, 11px) 6px clamp(5px, 1.2svh, 11px) 0; }
-.c34 .ar-num { position: relative; display: block; width: 56px; height: 64px; font: 400 78px/64px var(--px); text-align: center; color: var(--phos);
-  text-shadow: var(--frange), 0 0 10px rgba(255, 59, 48, .75); transition: background-color .25s var(--pose), color .25s var(--pose); }
-/* le carré du numéro : il passe sur le chiffre comme un curseur et laisse l'écriture derrière lui (« du carré à l'écriture ») */
-.c34 .ar-num::after { content: ""; position: absolute; left: calc(50% - 22px); top: calc(50% - 22px); width: 44px; height: 44px; background: var(--jaune);
-  box-shadow: var(--carre-ombre); clip-path: inset(0 100% 0 0); pointer-events: none; }
-.c34 .ar-liste > li .ar-num { animation: ar-montre .01s linear calc(var(--base-n, var(--base)) + 210ms) both; }
-.c34 .ar-liste > li .ar-num::after { animation: ar-carre-nait 640ms linear var(--base-n, var(--base)) both; }
-@keyframes ar-carre-nait { 0% { clip-path: inset(0 100% 0 0); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
-  33% { clip-path: inset(0 0 0 0); animation-timing-function: cubic-bezier(.6, 0, .2, 1); } 100% { clip-path: inset(0 0 0 100%); } }
-.c34 .ar-liste > li.garde .ar-num, .c34 .ar-liste > li.garde .ar-num::after { animation: none; }
-/* au retour, le carré venu de « Retour » se pose sur le chiffre et se retire vers la gauche (l'inverse du départ ;
-   Vitrine.tsx, sur la même horloge que le voyage) */
-.c34 .ar-liste > li.attend .ar-num, .c34 .ar-liste > li.attend .ar-num::after { animation: none; }
+/* le numéro : 5 × 7 pixels (Vitrine.tsx, <Chiffre>). Les pixels du chiffre sont allumés en rouge ; les autres attendent,
+   éteints. Étiré de 5 à 7 colonnes, tous allumés en jaune, le chiffre devient le carré — et le carré, le chiffre. */
+.c34 .ar { --etire: scaleX(1.4);
+  --px-rouge: drop-shadow(-1px 0 0 rgba(255, 0, 70, .55)) drop-shadow(1px 0 0 rgba(80, 230, 255, .3)) drop-shadow(0 0 5px rgba(255, 59, 48, .8));
+  --px-jaune: drop-shadow(-2px 0 0 #ff3b30) drop-shadow(2px 0 0 rgba(90, 220, 255, .35)) drop-shadow(0 0 12px rgba(255, 210, 63, .5)); }
+.c34 .ar-num { position: relative; display: grid; place-items: center; width: 56px; height: 64px; transition: background-color .25s var(--pose); }
+.c34 .ar-px { display: block; overflow: visible; filter: var(--px-rouge); transform-origin: 50% 50%; will-change: transform; }
+.c34 .ar-px rect { fill: var(--phos); }
+.c34 .ar-px rect.off { fill: var(--jaune); opacity: 0; }
 
-/* on touche un numéro : toutes les lignes se défont (de droite à gauche), les autres numéros se couvrent de leur carré */
+/* naître : un carré jaune s'écrit de gauche à droite, puis se resserre en chiffre ; ses pixels de trop s'éteignent
+   colonne après colonne et ceux du chiffre passent au rouge (même sens que l'écriture) */
+.c34 .ar-liste > li:not(.garde, .attend, .choisi) .ar-num:not(.etire) .ar-px {
+  animation: ar-px-nait 240ms var(--voyage) var(--base) backwards, ar-px-forme 520ms var(--voyage) var(--fd) backwards; }
+/* au retour, le carré venu de « Retour » est posé : il prend la forme de son chiffre (Vitrine.tsx ajoute .forme) */
+.c34 .ar-liste > li .ar-num.forme { --fd: 0ms; }
+.c34 .ar-liste > li .ar-num.forme .ar-px { animation: ar-px-forme 520ms var(--voyage) var(--fd) backwards; }
+.c34 .ar-liste > li:not(.garde, .attend, .choisi) .ar-num:not(.etire) rect.off, .c34 .ar-liste > li .ar-num.forme rect.off {
+  animation: ar-eteint 200ms ease calc(var(--fd) + 100ms + var(--x) * 55ms) backwards; }
+.c34 .ar-liste > li:not(.garde, .attend, .choisi) .ar-num:not(.etire) rect.on, .c34 .ar-liste > li .ar-num.forme rect.on {
+  animation: ar-on-rougit 240ms ease calc(var(--fd) + 140ms + var(--x) * 55ms) backwards; }
+/* en attendant son carré, le numéro est déjà carré (caché par Vitrine.tsx jusqu'à l'arrivée) */
+.c34 .ar-liste > li.attend .ar-num:not(.forme) .ar-px { transform: var(--etire); filter: var(--px-jaune); }
+.c34 .ar-liste > li.attend .ar-num:not(.forme) rect { fill: var(--jaune); opacity: 1; }
+@keyframes ar-px-nait { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes ar-px-forme { from { transform: var(--etire); filter: var(--px-jaune); } to { transform: none; filter: var(--px-rouge); } }
+@keyframes ar-px-etire { from { transform: none; filter: var(--px-rouge); } to { transform: var(--etire); filter: var(--px-jaune); } }
+@keyframes ar-on-rougit { from { fill: var(--jaune); } to { fill: var(--phos); } }
+@keyframes ar-on-jaunit { from { fill: var(--phos); } to { fill: var(--jaune); } }
+
+/* on touche un numéro : toutes les lignes se défont (de droite à gauche) ; les autres chiffres s'étirent jusqu'au carré,
+   leurs pixels éteints se rallument de droite à gauche et tout passe au jaune (l'inverse exact de la naissance) */
 .c34 .ar-menu.quitte .ar-liste > li .ar-ecrit { animation: ar-defait 230ms var(--sort) calc(var(--i) * 15ms) both; }
 .c34 .ar-menu.quitte .ar-liste > li::after { animation: ar-filet-part 240ms var(--sort) both; }
-.c34 .ar-menu.quitte .ar-liste > li .ar-num { animation: none; }
-.c34 .ar-menu.quitte .ar-liste > li.part .ar-num::after { animation: ar-carre-couvre 240ms var(--voyage) 50ms both; }
-.c34 .ar-menu.quitte .ar-liste > li.choisi .ar-num::after { animation: none; }
+.c34 .ar-liste > li .ar-num.etire .ar-px { animation: ar-px-etire 280ms var(--voyage) both; }
+.c34 .ar-liste > li .ar-num.etire rect.on { animation: ar-on-jaunit 160ms ease calc((4 - var(--x)) * 25ms) both; }
+.c34 .ar-liste > li .ar-num.etire rect.off { animation: ar-allume 140ms ease calc(40ms + (4 - var(--x)) * 25ms) both; }
 .c34 .ar-menu.quitte .ar-pastille { animation: ar-eteint 160ms var(--sort) both; }
-@keyframes ar-carre-couvre { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
 .c34 .ar-txt { display: grid; gap: 2px; min-width: 0; }
 html.c34-actif .c34 .ar .ar-titre { font: 400 clamp(14px, 4.3vw, 18px)/1.25 var(--f-80), sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; color: var(--creme);
@@ -87,8 +103,11 @@ html.c34-actif .c34 .ar .ar-titre { font: 400 clamp(14px, 4.3vw, 18px)/1.25 var(
 .c34 .ar-aide { font: 400 19px/1.1 var(--px); color: var(--pale); }
 .c34 .ar-pastille { position: absolute; left: 44px; top: 4px; min-width: 20px; height: 20px; padding: 0 4px; display: grid; place-items: center; background: var(--rouge); color: #000;
   font: 400 18px/1 var(--px); animation: ar-allume .3s var(--pose) calc(var(--base-n, var(--base)) + 560ms) both; }
-/* à l'appui : vidéo inverse, sans bouger */
-.c34 .ar-rub:is(:active, :focus-visible) .ar-num { background: var(--rouge); color: #000; text-shadow: none; }
+/* à l'appui : vidéo inverse, sans bouger ; au clavier, un simple cadre (rien ne reste allumé en revenant d'une fiche) */
+.c34 .ar-rub:active .ar-num { background: var(--rouge); }
+.c34 .ar-rub:active .ar-px { filter: none; }
+.c34 .ar-rub:active .ar-px rect.on { fill: #000; }
+.c34 .ar :is(.ar-rub, .ar-art, .ar-retour):focus-visible { outline: 2px solid var(--creme); outline-offset: 2px; }
 @media (hover: hover) { .c34 .ar-rub:hover .ar-num { background: rgba(255, 59, 48, .18); } }
 
 /* ---------------- une branche ouverte ----------------
@@ -112,8 +131,8 @@ html.c34-actif .c34 .ar .ar-pied .ar-titre { font-size: 8.5px !important; letter
 .c34 .ar-n { grid-row: span 2; align-self: start; font: 400 25px/1 var(--px); color: var(--creme); text-shadow: var(--frange), 0 0 7px rgba(255, 220, 150, .55); }
 .c34 .ar-nom { min-width: 0; font: 400 22px/1 var(--px); color: var(--phos); text-shadow: var(--lueur-t); }
 .c34 .ar-prix { grid-column: 2; margin-top: 3px; font: 400 18px/1.1 var(--px); color: var(--pale); }
-.c34 .ar-art:is(:active, :focus-visible), .c34 .ar-art.on { background: var(--rouge); outline: none; }
-.c34 .ar-art:is(:active, :focus-visible, .on) * { color: #000 !important; text-shadow: none !important; }
+.c34 .ar-art:active, .c34 .ar-art.on { background: var(--rouge); }
+.c34 .ar-art:is(:active, .on) * { color: #000 !important; text-shadow: none !important; }
 @media (hover: hover) { .c34 .ar-art:hover { background: rgba(255, 59, 48, .14); } }
 /* le dernier article regardé : son numéro en vidéo inverse (le mot « vu » reste pour les lecteurs d'écran) */
 .c34 .ar-art.vu .ar-n .ar-ecrit { background: var(--creme); color: #000; text-shadow: none; padding: 0 2px; }
@@ -128,7 +147,7 @@ html.c34-actif .c34 .ar .ar-pied .ar-titre { font-size: 8.5px !important; letter
 .c34 .ar-retour { animation: ar-montre .01s linear var(--t-barre) both; }
 .c34 .ar-retour::after { animation: ar-barre-part var(--t-efface) var(--voyage) var(--t-barre) both; }
 @keyframes ar-barre-part { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
-.c34 .ar-retour:is(:active, :focus-visible) { background: var(--rouge); color: #000; text-shadow: none; outline: none; }
+.c34 .ar-retour:active { background: var(--rouge); color: #000; text-shadow: none; }
 @media (hover: hover) { .c34 .ar-retour:hover { background: rgba(255, 59, 48, .16); } }
 
 /* ---------------- revenir : l'ouverture à l'envers ----------------
@@ -165,4 +184,7 @@ html.c34-actif .c34 .ar-lois :is(h1, h2, h3, h4, b, strong, dt) { color: var(--c
   .c34 .ar-fourche path { stroke-dashoffset: 0; }
   .c34 .ar-fourche .ar-noeud { opacity: 1; }
   .c34 .ar-calque { display: none; }
+  .c34 .ar-liste > li.attend .ar-num .ar-px { transform: none; filter: var(--px-rouge); }
+  .c34 .ar-liste > li.attend .ar-num rect.on { fill: var(--phos); }
+  .c34 .ar-liste > li.attend .ar-num rect.off { opacity: 0; }
 }
