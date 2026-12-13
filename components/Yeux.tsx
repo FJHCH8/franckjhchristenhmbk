@@ -164,4 +164,4 @@ export const YEUX: Oeil[] = [
 ];
 
 /** l'œil choisi pour le site (0 à 4) */
-export const OEIL = 4;
+export const OEIL = 0;
