@@ -4,7 +4,7 @@
    qui prend la place du bleu du site (l'en-tête où l'on est passe au rouge, comme ailleurs il passe au bleu).
    Les mouvements : ce qui s'écrit s'écrit à la machine (par crans), ce qui bouge glisse et se pose, sans rebond. */
 .c34 .pulpys.pu-livraison { position: relative; z-index: 1; width: min(40rem, 100%); max-width: none; margin: 0 auto; padding: calc(var(--haut, 64px) + 6px) var(--gout, 16px) 0; }
-.c34 :is(.ps, .ps-fiche, .ps-marge, .ps-envol, .ps-barre, .ps-vol, .pu-panneau) {
+.c34 :is(.ps, .ps-fiche, .ps-marge, .ps-barre, .ps-vol, .pu-panneau) {
   --ps-rouge: #ff3b30; --ps-rouge-fonce: #c8102e; --ps-rouge-clair: #ff8a80; --ps-lueur: rgba(255, 59, 48, .35);
   --ps-blanc: #f4f5f9; --ps-filet: rgba(255, 255, 255, .16); --ps-cadre: rgba(255, 255, 255, .14); --ps-fond: rgba(255, 255, 255, .025); --ps-creux: #050505;
   --ps-gris: rgba(255, 255, 255, .58); --ps-gris2: rgba(255, 255, 255, .38); --ps-or: #ffd27a;
@@ -15,18 +15,18 @@
 .c34 .ps { padding-bottom: calc(env(safe-area-inset-bottom) + 40px); transition: padding-bottom .4s var(--ps-e); }
 .c34 .ps.ps-avec-barre { padding-bottom: calc(env(safe-area-inset-bottom) + 130px); }
 /* le texte en mono, les titres en pixel (le site les force déjà ; ici on le dit pour tout, logo mis à part) */
-html:root .c34 :is(.ps, .ps-fiche, .ps-marge, .ps-envol, .ps-barre, .pu-panneau) :is(p, span, strong, b, em, small, dt, dd, label, input, textarea, button, output, time, li, a):not(.nn-logo, .nn-logo *) {
+html:root .c34 :is(.ps, .ps-fiche, .ps-marge, .ps-barre, .pu-panneau) :is(p, span, strong, b, em, small, dt, dd, label, input, textarea, button, output, time, li, a):not(.nn-logo, .nn-logo *) {
   font-family: var(--ps-mono) !important; }
 /* sans poids : chaque règle de la boutique peut remettre ses capitales et son espacement */
-:where(.c34) :where(.ps, .ps-fiche, .ps-marge, .ps-envol, .ps-barre, .pu-panneau) :where(p, span, strong, b, em, small, dt, dd, label, input, textarea, button, output, time, li, a) { text-transform: none; letter-spacing: 0; }
-html:root .c34 :is(.ps, .ps-fiche, .ps-marge, .ps-envol, .ps-barre, .pu-panneau) :is(.ps-titre-px, .ps-tape, .ps-texte strong, .ps-prix, .ps-p-texte b, .ps-recu-total b, .ps-fini-titre, .ps-barre em, .pu-avis-titre h2, .pu-suivi-tete b) {
+:where(.c34) :where(.ps, .ps-fiche, .ps-marge, .ps-barre, .pu-panneau) :where(p, span, strong, b, em, small, dt, dd, label, input, textarea, button, output, time, li, a) { text-transform: none; letter-spacing: 0; }
+html:root .c34 :is(.ps, .ps-fiche, .ps-marge, .ps-barre, .pu-panneau) :is(.ps-titre-px, .ps-tape, .ps-texte strong, .ps-prix, .ps-p-texte b, .ps-recu-total b, .ps-fini-titre, .ps-barre em, .pu-avis-titre h2, .pu-suivi-tete b) {
   font-family: var(--ps-titre) !important; font-weight: 400 !important; letter-spacing: 0; }
 html:root .c34 :is(.ps, .ps-fiche, .pu-panneau) :is(h1, h2, h3) { color: var(--ps-blanc); text-shadow: none; mix-blend-mode: normal !important; }
 html:root .c34 :is(.ps, .ps-fiche, .ps-barre, .pu-panneau) small { letter-spacing: 0 !important; }
 /* la remise à zéro des boutons reste la plus faible possible : chaque bouton de la boutique la complète */
-.c34 :where(.ps, .ps-fiche, .ps-marge, .ps-envol, .ps-barre) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; border-radius: 0; }
+.c34 :where(.ps, .ps-fiche, .ps-marge, .ps-barre) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; border-radius: 0; }
 .c34 :is(.ps, .ps-fiche) svg { display: block; }
-.c34 :is(.ps, .ps-fiche, .ps-marge, .ps-envol, .ps-barre, .pu-panneau) :focus-visible { outline: 1.5px solid var(--ps-rouge); outline-offset: 3px; }
+.c34 :is(.ps, .ps-fiche, .ps-marge, .ps-barre, .pu-panneau) :focus-visible { outline: 1.5px solid var(--ps-rouge); outline-offset: 3px; }
 
 /* ---------- les animations partagées ---------- */
 @keyframes ps-entre { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
@@ -84,33 +84,30 @@ html:root .c34 :is(.ps, .ps-fiche, .ps-barre, .pu-panneau) small { letter-spacin
 .c34 .ps-revele { opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity .55s ease var(--d, 0ms), transform .8s var(--ps-e) var(--d, 0ms); }
 .c34 .ps-revele.vu { opacity: 1; transform: none; }
 
-/* ---------- la tête : le logo aux arches seul au milieu, le suivi à droite ---------- */
-.c34 .ps-tete { position: relative; display: grid; place-items: center; padding: 4px 0 18px; }
-/* sa place : la boîte des arches (le mot « pulpys » pend dessous) ; le logo lui-même vole au-dessus (.ps-envol) */
-.c34 .ps-logo-place { display: block; width: min(30vw, 120px); aspect-ratio: 140 / 124; margin-bottom: 34px; }
-.c34 .ps-tete > .ps-carre { position: absolute; right: 0; top: 4px; }
-
-/* le logo qui se range : il part de sa place, monte avec la page, rapetisse en glissant à gauche, se pose dans la marge */
-.c34 .ps-envol { position: fixed; z-index: 45; left: var(--x0, 0); top: var(--y0, 0); width: var(--w0, 120px); opacity: 0; pointer-events: none; will-change: transform; }
-.c34 .ps-envol.pret { opacity: 1; }
-.c34 .ps-envol-in { transform-origin: 0 0; will-change: transform; }
-.c34 .ps-envol-bt { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
-html.c34-actif .c34 .ps-envol .ps-logo { display: grid; width: 100%; --nn-taille: clamp(4.4px, 1.3vw, 5.2px); }
+/* ---------- le logo, seul au milieu ; collé en haut, il rapetisse et va se poser dans la marge ---------- */
+/* collé par le navigateur (sticky) : il ne tremble jamais ; Livraison.tsx ne pose que la réduction et la glissade */
+.c34 .ps-colle { position: -webkit-sticky; position: sticky; z-index: 6; top: calc(var(--haut, 64px) + 9px); display: flex; justify-content: center; pointer-events: none; }
+.c34 .ps-colle-x { will-change: transform; }
+.c34 .ps-colle-bt { display: block; width: min(30vw, 120px); padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; transform-origin: 0 0; will-change: transform; -webkit-tap-highlight-color: transparent; }
+html.c34-actif .c34 .ps-colle .ps-logo { display: grid; width: 100%; --nn-taille: clamp(4.4px, 1.3vw, 5.2px); }
 /* le mot « pulpys » s'efface pendant le premier tiers du trajet ; posé, il ne reste que les arches */
-.c34 .ps-envol .nn-mot { opacity: calc(1 - var(--p, 0) * 2.5); }
-/* là où le navigateur sait lier l'animation au défilement : la réduction suit la page à l'identique (le pied du logo
-   reste collé au texte qui monte), la glissade vers la gauche s'adoucit au départ et à l'arrivée */
-.c34 .ps-envol.lie { animation: ps-envol-x cubic-bezier(.45, 0, .55, 1) both; animation-timeline: scroll(root block); animation-range: 0 var(--D, 80px); }
-.c34 .ps-envol.lie .ps-envol-in { animation: ps-envol-in linear both; animation-timeline: scroll(root block); animation-range: 0 var(--D, 80px); }
-.c34 .ps-envol.lie .nn-mot { opacity: 1; animation: ps-envol-mot linear both; animation-timeline: scroll(root block); animation-range: 0 calc(var(--D, 80px) / 2.5); }
-@keyframes ps-envol-x { to { translate: var(--dx, 0) 0; } }
-@keyframes ps-envol-in { to { translate: 0 var(--ty, 0); scale: var(--s, .3); } }
-@keyframes ps-envol-mot { to { opacity: 0; } }
+.c34 .ps-colle .nn-mot { opacity: calc(1 - var(--p, 0) * 2.5); }
+/* posé dans la marge : une lueur rouge s'allume sous les arches */
+.c34 .ps-colle .ps-logo svg { transition: filter .4s ease; }
+.c34 .ps:has(.ps-marge.vu) .ps-colle .ps-logo svg { filter: drop-shadow(0 0 6px rgba(255, 59, 48, .55)); }
+
+/* la tête sous le logo : le suivi à droite (il s'efface quand le logo part) */
+.c34 .ps { position: relative; }
+.c34 .ps-tete { height: 18px; }
+.c34 .ps-tete > .ps-carre { position: absolute; z-index: 7; right: 0; top: 4px; transition: opacity .2s linear, box-shadow .25s, color .25s; }
 
 /* les boutons de la boutique sur du verre : un voile clair, la page floutée derrière, un filet et un reflet en haut */
 .c34 :is(.ps-verre, .ps-carre, .ps-f-bt, .ps-pas, .ps-efface) { background: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .035)) !important;
   -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .17), inset 0 1px 0 rgba(255, 255, 255, .26), 0 8px 22px rgba(0, 0, 0, .35) !important; }
+/* la fluidité : sur les boutons répétés posés sur du noir uni (les « + » sur leur vignette, les onglets sur la marge),
+   le flou de l'arrière ne changerait pas un pixel ; on épargne ce calcul au téléphone à chaque image du défilement */
+.c34 :is(.ps-plus, .ps-onglets button) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .c34 .ps-carre { width: 40px; height: 40px; display: grid; place-items: center; color: var(--ps-blanc); transition: box-shadow .25s, color .25s; }
 .c34 .ps-carre:active, .c34 .ps-f-bt:active { box-shadow: inset 0 0 0 1px var(--ps-rouge), inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 18px rgba(255, 59, 48, .25) !important; color: var(--ps-rouge-clair); }
 .c34 .ps-carre svg, .c34 .ps-trait { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: miter; stroke-linecap: square; }
@@ -153,7 +150,10 @@ html:root .c34 .ps-cherche input:focus-visible { outline: none; }
 .c34 .ps-vign.grand .ps-vign-ic { width: auto; height: min(140px, 18svh); max-height: none; filter: drop-shadow(0 0 2px var(--nn)) drop-shadow(0 0 14px rgba(255, 59, 48, .55)) drop-shadow(0 0 40px rgba(255, 59, 48, .22)); }
 
 /* ---------- la marge du haut : noire depuis le haut de l'écran, le logo posé à gauche, les onglets en verre ---------- */
-.c34 .ps-marge { position: fixed; z-index: 44; top: 0; left: 0; right: 0; height: calc(var(--haut, 64px) + 48px); background: #000; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+/* (elle est dans la page, sous le logo ; le flou du haut du site passerait par-dessus le logo : sur la boutique,
+   c'est la marge qui l'apporte, sous elle) */
+html:has(.c34 .pu-livraison) .c-bord.haut { display: none; }
+.c34 .ps-marge { position: fixed; z-index: 5; top: 0; left: 0; right: 0; height: calc(var(--haut, 64px) + 48px); background: #000; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
 .c34 .ps-marge.vu { opacity: 1; pointer-events: auto; }
 /* son bord : un filet qui se tire depuis le logo, et dessous le flou, de plus en plus léger, avant la page */
 .c34 .ps-marge::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, rgba(255, 59, 48, .7), rgba(255, 255, 255, .14) 40%); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ps-e) .05s; }
@@ -183,7 +183,7 @@ html:root .c34 .ps-cherche input:focus-visible { outline: none; }
 .c34 .ps-aide { margin: 10px 0 12px; font-size: 13px; line-height: 1.5; color: var(--ps-gris); }
 .c34 .ps-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 /* chaque article : un cadre qui se déplie du haut vers le bas en arrivant */
-.c34 .ps-liste li { position: relative; background: var(--ps-fond); box-shadow: inset 0 0 0 1px var(--ps-cadre); transition: box-shadow .3s ease, background .3s ease; }
+.c34 .ps-liste li { position: relative; contain: layout paint; background: var(--ps-fond); box-shadow: inset 0 0 0 1px var(--ps-cadre); transition: box-shadow .3s ease, background .3s ease; }
 .c34 .ps-liste li.ps-revele { opacity: 1; transform: none; clip-path: inset(0 0 100% 0); transition: clip-path .75s var(--ps-e) var(--d, 0ms), box-shadow .3s ease, background .3s ease; }
 .c34 .ps-liste li.ps-revele.vu { clip-path: inset(0 0 -2px 0); }
 .c34 .ps-liste li.ps-revele:not(.vu) .ps-vign { --vise: 18px; }
@@ -351,7 +351,11 @@ html.c34-actif .c34 a.ps-ajoute[href^="mailto:"] { color: #fff !important; }
 .c34 .ps-p-tete .ps-carre svg { width: 17px; height: 17px; stroke-width: 2; }
 .c34 .ps-panier .ps-f-defile { padding: 2px 14px 18px; }
 .c34 .ps-p-lignes { list-style: none; margin: 0; padding: 0; display: grid; }
-.c34 .ps-p-lignes li { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px; margin-top: -1px; background: var(--ps-fond); box-shadow: inset 0 0 0 1px var(--ps-cadre); animation: ps-deplie .5s var(--ps-e) calc(.3s + var(--i, 0) * .07s) both; }
+.c34 .ps-p-lignes li { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px; margin-top: -1px; background: var(--ps-fond); box-shadow: inset 0 0 0 1px var(--ps-cadre); max-height: 120px; overflow: hidden; animation: ps-deplie .5s var(--ps-e) calc(.3s + var(--i, 0) * .07s) both; }
+/* une ligne retirée : elle file à droite en s'éteignant, puis la place se referme (les autres remontent) */
+.c34 .ps-p-lignes li.sort { pointer-events: none; animation: ps-sort .32s var(--ps-voyage) forwards; }
+@keyframes ps-sort { 0% { opacity: 1; transform: none; } 50% { opacity: 0; transform: translate3d(32px, 0, 0); max-height: 120px; padding-top: 10px; padding-bottom: 10px; }
+  100% { opacity: 0; transform: translate3d(32px, 0, 0); max-height: 0; padding-top: 0; padding-bottom: 0; } }
 .c34 .ps-p-img { width: 54px; height: 54px; flex: none; --vise: 4px; }
 .c34 .ps-p-img::after { --l: 6px; }
 .c34 .ps-p-img .ps-vign-ic { width: 62%; }

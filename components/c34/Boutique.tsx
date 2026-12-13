@@ -1247,8 +1247,23 @@ function EmailDefile({ revele }: { revele: boolean }) {
   );
 }
 
-function Commande({ panier, retirer, ajouterUn, vider, fermer, part }: { panier: Ligne[]; retirer: (k: number) => void; ajouterUn: (l: Ligne) => void; vider: () => void; fermer: () => void; part?: boolean }) {
+function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: { panier: Ligne[]; retirer: (k: number) => void; ajouterUn: (l: Ligne) => void; vider: () => void; fermer: () => void; part?: boolean }) {
   const t = useTraduire();
+  // La commande passée, le panier se vide tout de suite (la barre redescend, les « + » reviennent) : ce qui a été
+  // commandé reste ici, figé, pour le ticket, le bon de commande et l'e-mail.
+  const [commandee, setCommandee] = useState<Ligne[] | null>(null);
+  const panier = commandee ?? vivant;
+  // la ligne qu'on retire s'efface (elle se replie), puis elle quitte le panier
+  const [sort, setSort] = useState<number | null>(null);
+  const enlever = (k: number) => {
+    if (sort !== null) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return retirer(k);
+    setSort(k);
+    window.setTimeout(() => {
+      retirer(k);
+      setSort(null);
+    }, 320);
+  };
   const [nom, setNom] = useState("");
   const [demande, setDemande] = useState("");
   const [fois, setFois] = useState(1);
@@ -1354,6 +1369,8 @@ function Commande({ panier, retirer, ajouterUn, vider, fermer, part }: { panier:
     if (!pret || etape !== "form") return;
     defile.current?.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     setEtape("detache");
+    setCommandee(vivant);
+    vider();
     // la commande reçoit son code de suivi (les noms des articles en français : c'est ce que Franck lit)
     fetch("/api/commandes", {
       method: "POST",
@@ -1436,7 +1453,7 @@ function Commande({ panier, retirer, ajouterUn, vider, fermer, part }: { panier:
                   const a = article(l.id);
                   const p = prixLigne(l);
                   return (
-                    <li key={k[0]} style={{ "--i": i } as CSSProperties}>
+                    <li key={k[0]} className={sort !== null && k.length === 1 && k[0] === sort ? "sort" : undefined} style={{ "--i": i } as CSSProperties}>
                       <Vignette id={a.id} className="ps-p-img" />
                       <span className="ps-p-texte">
                         <b>{t(a.nom)}</b>
@@ -1445,7 +1462,7 @@ function Commande({ panier, retirer, ajouterUn, vider, fermer, part }: { panier:
                       </span>
                       {etape === "form" ? (
                         <span className="ps-pas ps-pas-petit" role="group" aria-label={t("Quantité")}>
-                          <button type="button" onClick={() => retirer(k[k.length - 1]!)} aria-label={t("Retirer")}>
+                          <button type="button" onClick={() => (k.length > 1 ? retirer(k[k.length - 1]!) : enlever(k[0]!))} aria-label={t("Retirer")}>
                             {k.length > 1 ? (
                               <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M6 12h12" />
@@ -1581,12 +1598,9 @@ function Commande({ panier, retirer, ajouterUn, vider, fermer, part }: { panier:
                 <button
                   type="button"
                   className="ps-p-vider"
-                  onClick={() => {
-                    vider();
-                    fermer();
-                  }}
+                  onClick={fermer}
                 >
-                  {t("Vider le panier")}
+                  {t("Fermer")}
                 </button>
               ) : null}
             </div>

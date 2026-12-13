@@ -93,8 +93,6 @@ const haut = () => parseFloat(getComputedStyle(document.querySelector(".c34") ??
 /** la marge noire du haut : sa bande (sous la barre du site) et la taille du logo qui s'y pose */
 const MARGE = 48;
 const LOGO_PETIT = 30;
-/** le navigateur sait-il lier une animation au défilement (alors elle suit la page sans le moindre retard) ? */
-const suitLeDefilement = () => typeof CSS !== "undefined" && CSS.supports("animation-timeline: scroll()");
 
 export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir, ajouter, voirPanier, voirSuivi, voirAvis, conditions, ouvert }: Props) {
   const t = useTraduire();
@@ -102,9 +100,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
   const [actif, setActif] = useState(RUBRIQUES[0]!.id);
   const [onglets, setOnglets] = useState(false);
   const [lois, setLois] = useState(false);
-  const place = useRef<HTMLSpanElement>(null);
-  // (le logo vit dans la racine, qui n'apparaît qu'après le premier rendu : on attend qu'il soit là)
-  const [envol, setEnvol] = useState<HTMLDivElement | null>(null);
+  const colle = useRef<HTMLDivElement>(null);
   const bandeau = useRef<HTMLDivElement>(null);
   const racine = useRef<HTMLDivElement>(null);
   const barre = useRef<HTMLDivElement>(null);
@@ -115,64 +111,60 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
   const sections = RUBRIQUES.map((r) => ({ ...r, liste: r.ids.map((id) => parId[id]).filter((a): a is Article => !!a && garde(a)) }));
   const rien = sections.every((s) => !s.liste.length);
 
-  // Le logo qui se range. Il est posé au-dessus de la page (pour passer devant le flou de la barre du site) et
-  // part exactement de sa place dans l'en-tête. En descendant, la page le pousse par en dessous : son pied suit le
-  // texte qui monte, il rapetisse d'autant (rien ne le chevauche jamais), et il glisse vers la gauche ; à la taille
-  // de la marge, il s'y pose et la marge noire apparaît autour de lui, avec ses onglets.
-  // Le trajet est mesuré ici ; le mouvement est lié au défilement par le navigateur quand il le sait (aucun retard
-  // sur le doigt), sinon recalculé à chaque image.
+  // Le logo qui se range. Il est collé en haut de la page par le navigateur lui-même (position: sticky : il ne
+  // tremble jamais, même quand le doigt lance la page) ; en descendant, la page le pousse par en dessous : il
+  // rapetisse d'autant (son pied suit le texte qui monte, rien ne le chevauche) et glisse vers la gauche. À la taille
+  // de la marge, il s'y pose, et la marge noire apparaît autour de lui, avec ses onglets. Ici, on ne fait que
+  // mesurer le trajet et poser, à chaque image, la réduction et la glissade.
   useEffect(() => {
-    const el = envol;
-    const pl = place.current;
-    if (!el || !pl) return;
-    const dedans = el.firstElementChild as HTMLElement | null;
-    const lie = suitLeDefilement() && !calme();
-    let D = 1, dx = 0, ty = 0, s = 1, raf = 0;
+    const el = colle.current;
+    const ps = racine.current;
+    if (!el || !ps) return;
+    const x = el.firstElementChild as HTMLElement | null;
+    const logo = x?.firstElementChild as HTMLElement | null;
+    const suivi = ps.querySelector<HTMLElement>(".ps-tete > .ps-carre");
+    if (!x || !logo) return;
+    let D = 1, dx = 0, s = 1, raf = 0, avant = -1;
     const doux = (p: number) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
     const pose = () => {
       raf = 0;
-      const y = Math.max(0, window.scrollY);
-      const p = Math.min(1, y / D);
+      const p = Math.min(1, Math.max(0, window.scrollY) / D);
+      if (p === avant) return;
+      avant = p;
       setOnglets(p >= 1);
-      if (lie) return;
-      el.style.translate = `${dx * doux(p)}px 0`;
-      if (dedans) {
-        dedans.style.translate = `0 ${ty * p}px`;
-        dedans.style.scale = String(1 + (s - 1) * p);
-      }
-      el.style.setProperty("--p", String(p));
+      x.style.transform = `translate3d(${(dx * doux(p)).toFixed(2)}px, 0, 0)`;
+      logo.style.transform = `scale(${(1 + (s - 1) * p).toFixed(4)})`;
+      el.style.setProperty("--p", p.toFixed(3));
+      if (suivi) suivi.style.opacity = String(Math.max(0, 1 - p * 1.6));
     };
     const mesure = () => {
-      const r = pl.getBoundingClientRect();
-      const ps = pl.closest(".ps")?.getBoundingClientRect();
-      if (!r.width || !ps) return;
+      // tout se mesure sans les transformations en cours : la taille et la place au repos
+      const r = ps.getBoundingClientRect();
+      const w0 = logo.offsetWidth;
+      if (!w0) return;
+      const h0 = (w0 * 124) / 140; // les arches (viewBox 140 × 124) ; le mot « pulpys » pend dessous
       const y0 = r.top + window.scrollY;
-      ty = haut() + (MARGE - LOGO_PETIT) / 2 - y0;
-      D = Math.max(1, r.height - LOGO_PETIT - ty);
-      s = LOGO_PETIT / r.height;
-      dx = ps.left - r.left;
-      const v: Record<string, string> = { "--y0": `${y0}px`, "--x0": `${r.left}px`, "--w0": `${r.width}px`, "--D": `${D}px`, "--dx": `${dx}px`, "--ty": `${ty}px`, "--s": String(s) };
-      for (const k in v) el.style.setProperty(k, v[k]!);
-      el.classList.add("pret");
+      const colleA = haut() + (MARGE - LOGO_PETIT) / 2;
+      D = Math.max(1, y0 - colleA + h0 - LOGO_PETIT);
+      s = LOGO_PETIT / h0;
+      dx = -(r.width - w0) / 2;
+      avant = -1;
       pose();
     };
     const defile = () => {
       if (!raf) raf = requestAnimationFrame(pose);
     };
-    el.classList.toggle("lie", lie);
     mesure();
     const ro = new ResizeObserver(mesure);
-    ro.observe(pl.closest(".ps") ?? pl);
+    ro.observe(ps);
     window.addEventListener("scroll", defile, { passive: true });
-    window.addEventListener("resize", mesure);
     void document.fonts?.ready.then(mesure);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener("scroll", defile);
-      window.removeEventListener("resize", mesure);
     };
-  }, [envol]);
+  }, []);
   // la rubrique en cours de lecture : la dernière dont le titre est passé sous les onglets
   useEffect(() => {
     let raf = 0;
@@ -276,9 +268,29 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
 
   return (
     <div ref={racine} data-sans-lueur="" className={`ps ${policeBoutique.variable}${nb ? " ps-avec-barre" : ""}`}>
+      {/* la marge : noire depuis le haut de l'écran (la barre du site passe devant), les onglets à droite du logo */}
+      <div data-sans-lueur="" className={`ps-marge${onglets ? " vu" : ""}`} aria-hidden={!onglets}>
+        <div className="ps-marge-in">
+          <div ref={bandeau} className={`ps-onglets${cherche ? " cache" : ""}`}>
+            <span className="ps-ind" aria-hidden="true" />
+            {RUBRIQUES.map((r, i) => (
+              <button key={r.id} type="button" data-r={r.id} tabIndex={onglets && !cherche ? 0 : -1} className={`ps-verre${actif === r.id ? " on" : ""}`} onClick={() => aller(r.id)} style={{ "--i": i } as CSSProperties}>
+                <b>{deux(i + 1)}</b>
+                {t(r.nom)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      {/* le logo, seul au milieu ; collé en haut, il rapetisse et va se poser dans la marge */}
+      <div ref={colle} className="ps-colle">
+        <div className="ps-colle-x">
+          <button type="button" className="ps-colle-bt" onClick={() => window.scrollTo({ top: 0, behavior: calme() ? "auto" : "smooth" })} aria-label="Pulpys">
+            <LogoArches className="ps-logo" />
+          </button>
+        </div>
+      </div>
       <header className="ps-tete">
-        {/* la place du logo : il est dessiné au-dessus de la page, voir plus bas (Racine) */}
-        <span ref={place} className="ps-logo-place" aria-hidden="true" />
         <button type="button" className="ps-carre ps-verre" onClick={voirSuivi} aria-label={t("Suivi de commande")} title={t("Suivi de commande")}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 2.8 20.5 7.4v9.2L12 21.2 3.5 16.6V7.4z M3.8 7.6 12 12l8.2-4.4 M12 12v9 M7.7 5.1l8.4 4.6" />
@@ -312,30 +324,6 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
         ) : null}
       </label>
 
-      <Racine>
-        {/* le logo, qui part de sa place et va se poser dans la marge */}
-        <div ref={setEnvol} className="ps-envol" data-sans-lueur="">
-          <div className="ps-envol-in">
-            <button type="button" className="ps-envol-bt" onClick={() => window.scrollTo({ top: 0, behavior: calme() ? "auto" : "smooth" })} aria-label="Pulpys" tabIndex={onglets ? 0 : -1}>
-              <LogoArches className="ps-logo" />
-            </button>
-          </div>
-        </div>
-        {/* la marge : noire depuis le haut de l'écran (la barre du site passe devant), les onglets à droite du logo */}
-        <div data-sans-lueur="" className={`ps-marge ${policeBoutique.variable}${onglets ? " vu" : ""}`} aria-hidden={!onglets}>
-          <div className="ps-marge-in">
-            <div ref={bandeau} className={`ps-onglets${cherche ? " cache" : ""}`}>
-              <span className="ps-ind" aria-hidden="true" />
-              {RUBRIQUES.map((r, i) => (
-                <button key={r.id} type="button" data-r={r.id} tabIndex={onglets && !cherche ? 0 : -1} className={`ps-verre${actif === r.id ? " on" : ""}`} onClick={() => aller(r.id)} style={{ "--i": i } as CSSProperties}>
-                  <b>{deux(i + 1)}</b>
-                  {t(r.nom)}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Racine>
 
       {rien ? (
         <p className="ps-rien">
