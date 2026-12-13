@@ -1015,6 +1015,11 @@ function Barre({ fermer }: { fermer: () => void }) {
  *  La vignette, le nom, le prix qui suit les choix, la description, les choix (durée, formule), les infos utiles ;
  *  en bas, la quantité et « Ajouter ». On la ferme par la croix, le fond, Échap, ou en la tirant vers le bas :
  *  elle redescend par le chemin qu'elle a pris pour monter. */
+// la fiche : la hauteur de sa marge du haut, l'icône rangée dedans, et l'écart entre les deux
+const FICHE_MARGE = 56;
+const FICHE_ICONE = 30;
+const FICHE_HAUT = (FICHE_MARGE - FICHE_ICONE) / 2;
+
 function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; part?: boolean; formule?: string; fermer: () => void; fermerSec: () => void; ajouter: (l: Ligne[]) => void }) {
   const t = useTraduire();
   const [min, setMin] = useState(10);
@@ -1069,6 +1074,35 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
       f.style.transform = "";
     }
   };
+  // l'icône qui se range : collée en haut du défilement, elle rapetisse au rythme du texte qui monte
+  // (son bas suit le contenu), jusqu'à tenir dans la marge entre les deux boutons
+  const defile = useRef<HTMLDivElement>(null);
+  const colle = useRef<HTMLDivElement>(null);
+  const image = useRef(0);
+  const range = useCallback(() => {
+    image.current = 0;
+    const d = defile.current, c = colle.current, f = feuille.current;
+    if (!d || !c || !f) return;
+    const h0 = c.offsetHeight;
+    if (!h0) return;
+    const debut = Math.max(0, parseFloat(getComputedStyle(c).marginTop) - FICHE_HAUT);
+    const course = Math.max(1, h0 - FICHE_ICONE);
+    const p = Math.min(1, Math.max(0, (d.scrollTop - debut) / course));
+    c.style.transform = p ? `scale(${1 - (p * course) / h0})` : "";
+    f.style.setProperty("--p", p.toFixed(3));
+    f.classList.toggle("range", p >= 1);
+  }, []);
+  const suit = () => {
+    if (!image.current) image.current = requestAnimationFrame(range);
+  };
+  useEffect(() => {
+    range();
+    window.addEventListener("resize", range);
+    return () => {
+      window.removeEventListener("resize", range);
+      cancelAnimationFrame(image.current);
+    };
+  }, [range]);
   const radio = (cle: string, on: boolean, nom: string, val: string, choisir: () => void) => (
     <button key={cle} type="button" role="radio" aria-checked={on} className={`ps-choix${on ? " on" : ""}`} onClick={choisir}>
       <i aria-hidden="true" />
@@ -1091,15 +1125,18 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
     <div data-sans-lueur="" className={`ps-fiche ${policeBoutique.variable}${part ? " part" : ""}`}>
       <div className="ps-f-fond" onClick={fermer} aria-hidden="true" />
       <div ref={feuille} className={`ps-feuille${pose ? " pose" : ""}`} role="dialog" aria-modal="true" aria-label={t(a.nom)} onAnimationEnd={(e) => e.target === e.currentTarget && !part && setPose(true)}>
-        <div className="ps-f-defile">
-          <div className="ps-f-photo" onPointerDown={appui} onPointerMove={glisse} onPointerUp={lache} onPointerCancel={lache}>
+        <span className="ps-poignee" aria-hidden="true" />
+        <div ref={defile} className="ps-f-defile" onScroll={suit}>
+          {/* la marge du haut : du verre noir qui se pose quand on descend, sous les deux boutons */}
+          <div className="ps-f-marge" aria-hidden="true" />
+          {/* l'icône, sans cadre, au centre ; en descendant elle rapetisse et se range dans la marge */}
+          <div ref={colle} className="ps-f-colle" onPointerDown={appui} onPointerMove={glisse} onPointerUp={lache} onPointerCancel={lache}>
             <Vignette id={a.id} className="ps-f-img" grand />
-            {/* la vignette est légendée comme les figures du site */}
-            <span className="ps-fig" aria-hidden="true">
-              FIG. {numeroArticle(a.id)} — {t(a.nom)}
-            </span>
-            <span className="ps-poignee" aria-hidden="true" />
           </div>
+          {/* la vignette est légendée comme les figures du site */}
+          <span className="ps-fig" aria-hidden="true">
+            FIG. {numeroArticle(a.id)} — {t(a.nom)}
+          </span>
           <div className="ps-f-corps">
             <h2 className="ps-tape" style={{ "--n": [...t(a.nom)].length } as CSSProperties}>
               {t(a.nom)}
