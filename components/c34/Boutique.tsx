@@ -16,7 +16,7 @@ import { bonDeCommande, type Bon } from "./BonCommande";
 import { Livraison, numeroArticle } from "./Livraison";
 import { policeBoutique, Vignette } from "./Vignette";
 import { useTraduire } from "@/components/Locale";
-import { ajouterSuivi, demanderSuivis, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, FORMAT_MDP, lireSuivis, normaliserCode, normaliserMdp, type SuiviPublic } from "@/lib/commandes";
+import { ajouterSuivi, demanderSuivis, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, FORMAT_MDP, lireSuivis, normaliserCode, normaliserMdp, saisieEnPaquets, type SuiviPublic } from "@/lib/commandes";
 import "./boutique.css";
 
 export const EMAIL_BOUTIQUE = "franckjhchristen@gmail.com";
@@ -950,11 +950,11 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
       <form className="pu-form pu-suivi-form" onSubmit={suivre}>
         <label>
           {t("Code de suivi")}
-          <input value={saisie} onChange={(e) => setSaisie(e.target.value.toUpperCase())} placeholder="4821-K7QX" maxLength={12} autoCapitalize="characters" autoComplete="off" spellCheck={false} inputMode="text" />
+          <input value={saisie} onChange={(e) => setSaisie(saisieEnPaquets(e.target.value, [4, 4, 4]))} placeholder="4821-5739-2046" maxLength={16} autoCapitalize="characters" autoComplete="off" spellCheck={false} inputMode="numeric" />
         </label>
         <label>
           {t("Mot de passe")}
-          <input value={mdp} onChange={(e) => setMdp(e.target.value.toUpperCase())} placeholder="R7M-4KQ" maxLength={9} autoCapitalize="characters" autoComplete="off" spellCheck={false} inputMode="text" type="text" />
+          <input value={mdp} onChange={(e) => setMdp(saisieEnPaquets(e.target.value, [4, 4, 5]))} placeholder="7305-1948-26371" maxLength={17} autoCapitalize="characters" autoComplete="off" spellCheck={false} inputMode="numeric" type="text" />
         </label>
         <button type="submit" className="pu-bt plein" disabled={saisie.replace(/[^0-9A-Za-z]/g, "").length < 8 || mdp.replace(/[^0-9A-Za-z]/g, "").length < 6}>
           {t("Suivre")}

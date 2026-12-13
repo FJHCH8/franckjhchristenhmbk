@@ -2,11 +2,12 @@
 
 /**
  * L'accueil du Pulpys Store, dans la langue du reste du site (noir, carrés, filets, polices de terminal) :
- *  - en haut, le logo aux arches (toujours le même) et le suivi de commande ; puis l'en-tête « 06 Pulpys Store »
- *    et la ligne d'état du terminal (articles, virement, délai de réponse) ;
+ *  - en haut, le logo aux arches, seul au milieu (toujours le même), et le suivi de commande ; quand on descend, le
+ *    logo rapetisse en suivant la page et va se poser dans la marge noire du haut, à gauche des onglets des rubriques
+ *    (le toucher fait remonter tout en haut, et il reprend sa place en grandissant) ; puis l'en-tête
+ *    « 06 Pulpys Store » et la ligne d'état du terminal (articles, virement, délai de réponse) ;
  *  - la recherche, une invite « > », qui filtre vraiment les articles (nom et description, dans la langue du visiteur) ;
- *  - quatre rubriques carrées : les toucher fait glisser la page jusqu'à leur section ; quand elles sortent de l'écran,
- *    une barre d'onglets prend le relais en haut et suit la lecture ;
+ *  - la marge du haut : noire jusqu'à la barre du site, ses onglets suivent la lecture ; sous elle, le flou ;
  *  - chaque article : son nom, deux lignes de description, son prix, sa vignette et un « + ». Le « + » ajoute tout de
  *    suite un article simple ; s'il y a un choix à faire (durée, formule), il ouvre la fiche. Une fois dans le panier,
  *    le « + » devient le nombre ;
@@ -55,6 +56,27 @@ const deux = (n: number) => String(n).padStart(2, "0");
 /** le numéro d'un article dans le catalogue (N° 01, 02…, dans l'ordre des rubriques), le même partout */
 export const numeroArticle = (id: string) => deux(RUBRIQUES.flatMap((r) => r.ids).indexOf(id) + 1);
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Le décodage du terminal : les chiffres défilent au hasard puis se fixent un à un, de gauche à droite
+ *  (le reste du texte ne bouge pas). Si quelqu'un d'autre réécrit le texte entre-temps, on s'arrête. */
+function decoder(el: Element, retard = 0, duree = 560) {
+  const fin = el.textContent ?? "";
+  if (!/\d/.test(fin)) return;
+  let ecrit = fin;
+  let t0 = 0;
+  let avant = 0;
+  const pas = (now: number) => {
+    if (el.textContent !== ecrit) return;
+    t0 ||= now;
+    const k = Math.min(1, (now - t0) / duree);
+    if (k < 1 && now - avant < 48) return void requestAnimationFrame(pas);
+    avant = now;
+    const fixes = Math.floor(k * fin.length);
+    ecrit = k >= 1 ? fin : [...fin].map((c, i) => (i < fixes || !/\d/.test(c) ? c : String((Math.random() * 10) | 0))).join("");
+    el.textContent = ecrit;
+    if (k < 1) requestAnimationFrame(pas);
+  };
+  window.setTimeout(() => requestAnimationFrame(pas), retard);
+}
 /** pour chercher sans se soucier des accents ni des majuscules */
 const plat = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 /** la barre rouge et les onglets sont posés à la racine .c34 : rien ne les déplace pendant les passages entre pages */
@@ -68,6 +90,11 @@ function Racine({ children }: { children: ReactNode }) {
   return ou ? createPortal(children, ou) : null;
 }
 const haut = () => parseFloat(getComputedStyle(document.querySelector(".c34") ?? document.documentElement).getPropertyValue("--haut")) || 64;
+/** la marge noire du haut : sa bande (sous la barre du site) et la taille du logo qui s'y pose */
+const MARGE = 48;
+const LOGO_PETIT = 30;
+/** le navigateur sait-il lier une animation au défilement (alors elle suit la page sans le moindre retard) ? */
+const suitLeDefilement = () => typeof CSS !== "undefined" && CSS.supports("animation-timeline: scroll()");
 
 export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir, ajouter, voirPanier, voirSuivi, voirAvis, conditions, ouvert }: Props) {
   const t = useTraduire();
@@ -75,7 +102,9 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
   const [actif, setActif] = useState(RUBRIQUES[0]!.id);
   const [onglets, setOnglets] = useState(false);
   const [lois, setLois] = useState(false);
-  const puces = useRef<HTMLDivElement>(null);
+  const place = useRef<HTMLSpanElement>(null);
+  // (le logo vit dans la racine, qui n'apparaît qu'après le premier rendu : on attend qu'il soit là)
+  const [envol, setEnvol] = useState<HTMLDivElement | null>(null);
   const bandeau = useRef<HTMLDivElement>(null);
   const racine = useRef<HTMLDivElement>(null);
   const barre = useRef<HTMLDivElement>(null);
@@ -86,14 +115,64 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
   const sections = RUBRIQUES.map((r) => ({ ...r, liste: r.ids.map((id) => parId[id]).filter((a): a is Article => !!a && garde(a)) }));
   const rien = sections.every((s) => !s.liste.length);
 
-  // les onglets du haut : ils arrivent quand les rubriques rondes sortent de l'écran
+  // Le logo qui se range. Il est posé au-dessus de la page (pour passer devant le flou de la barre du site) et
+  // part exactement de sa place dans l'en-tête. En descendant, la page le pousse par en dessous : son pied suit le
+  // texte qui monte, il rapetisse d'autant (rien ne le chevauche jamais), et il glisse vers la gauche ; à la taille
+  // de la marge, il s'y pose et la marge noire apparaît autour de lui, avec ses onglets.
+  // Le trajet est mesuré ici ; le mouvement est lié au défilement par le navigateur quand il le sait (aucun retard
+  // sur le doigt), sinon recalculé à chaque image.
   useEffect(() => {
-    const p = puces.current;
-    if (!p) return;
-    const io = new IntersectionObserver(([e]) => setOnglets(!!e && !e.isIntersecting && e.boundingClientRect.top < 0 + haut()), { rootMargin: `-${Math.round(haut())}px 0px 0px 0px` });
-    io.observe(p);
-    return () => io.disconnect();
-  }, [cherche]);
+    const el = envol;
+    const pl = place.current;
+    if (!el || !pl) return;
+    const dedans = el.firstElementChild as HTMLElement | null;
+    const lie = suitLeDefilement() && !calme();
+    let D = 1, dx = 0, ty = 0, s = 1, raf = 0;
+    const doux = (p: number) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+    const pose = () => {
+      raf = 0;
+      const y = Math.max(0, window.scrollY);
+      const p = Math.min(1, y / D);
+      setOnglets(p >= 1);
+      if (lie) return;
+      el.style.translate = `${dx * doux(p)}px 0`;
+      if (dedans) {
+        dedans.style.translate = `0 ${ty * p}px`;
+        dedans.style.scale = String(1 + (s - 1) * p);
+      }
+      el.style.setProperty("--p", String(p));
+    };
+    const mesure = () => {
+      const r = pl.getBoundingClientRect();
+      const ps = pl.closest(".ps")?.getBoundingClientRect();
+      if (!r.width || !ps) return;
+      const y0 = r.top + window.scrollY;
+      ty = haut() + (MARGE - LOGO_PETIT) / 2 - y0;
+      D = Math.max(1, r.height - LOGO_PETIT - ty);
+      s = LOGO_PETIT / r.height;
+      dx = ps.left - r.left;
+      const v: Record<string, string> = { "--y0": `${y0}px`, "--x0": `${r.left}px`, "--w0": `${r.width}px`, "--D": `${D}px`, "--dx": `${dx}px`, "--ty": `${ty}px`, "--s": String(s) };
+      for (const k in v) el.style.setProperty(k, v[k]!);
+      el.classList.add("pret");
+      pose();
+    };
+    const defile = () => {
+      if (!raf) raf = requestAnimationFrame(pose);
+    };
+    el.classList.toggle("lie", lie);
+    mesure();
+    const ro = new ResizeObserver(mesure);
+    ro.observe(pl.closest(".ps") ?? pl);
+    window.addEventListener("scroll", defile, { passive: true });
+    window.addEventListener("resize", mesure);
+    void document.fonts?.ready.then(mesure);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("scroll", defile);
+      window.removeEventListener("resize", mesure);
+    };
+  }, [envol]);
   // la rubrique en cours de lecture : la dernière dont le titre est passé sous les onglets
   useEffect(() => {
     let raf = 0;
@@ -140,8 +219,10 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
         for (const e of es) {
           if (!e.isIntersecting) continue;
           const el = e.target as HTMLElement;
-          el.style.setProperty("--d", `${Math.min(k++, 6) * 70}ms`);
+          const d = Math.min(k++, 6) * 70;
+          el.style.setProperty("--d", `${d}ms`);
           el.classList.add("vu");
+          el.querySelectorAll(".ps-dec").forEach((x, j) => decoder(x, d + 260 + j * 90));
           io.unobserve(el);
         }
       },
@@ -196,9 +277,9 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
   return (
     <div ref={racine} data-sans-lueur="" className={`ps ${policeBoutique.variable}${nb ? " ps-avec-barre" : ""}`}>
       <header className="ps-tete">
-        <span className="ps-tete-cote" aria-hidden="true" />
-        <LogoArches className="ps-logo" />
-        <button type="button" className="ps-carre" onClick={voirSuivi} aria-label={t("Suivi de commande")} title={t("Suivi de commande")}>
+        {/* la place du logo : il est dessiné au-dessus de la page, voir plus bas (Racine) */}
+        <span ref={place} className="ps-logo-place" aria-hidden="true" />
+        <button type="button" className="ps-carre ps-verre" onClick={voirSuivi} aria-label={t("Suivi de commande")} title={t("Suivi de commande")}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 2.8 20.5 7.4v9.2L12 21.2 3.5 16.6V7.4z M3.8 7.6 12 12l8.2-4.4 M12 12v9 M7.7 5.1l8.4 4.6" />
           </svg>
@@ -231,29 +312,28 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
         ) : null}
       </label>
 
-      {!cherche ? (
-        <div ref={puces} className="ps-puces" role="tablist" aria-label={t("Boutique")}>
-          {RUBRIQUES.map((r, i) => (
-            <button key={r.id} type="button" role="tab" aria-selected={actif === r.id} className={actif === r.id ? "on" : ""} onClick={() => aller(r.id)} style={{ "--i": i } as CSSProperties}>
-              <Vignette id={r.image} className="ps-puce-img" />
-              <span className="ps-puce-n" aria-hidden="true">
-                {deux(i + 1)}
-              </span>
-              <span className="ps-puce-nom">{t(r.nom)}</span>
-            </button>
-          ))}
-        </div>
-      ) : null}
-
       <Racine>
-        <div ref={bandeau} data-sans-lueur="" className={`ps-onglets ${policeBoutique.variable}${onglets && !cherche && !ouvert ? " vu" : ""}`} aria-hidden={!onglets || !!cherche}>
-          <span className="ps-ind" aria-hidden="true" />
-          {RUBRIQUES.map((r, i) => (
-            <button key={r.id} type="button" data-r={r.id} tabIndex={onglets ? 0 : -1} className={actif === r.id ? "on" : ""} onClick={() => aller(r.id)}>
-              <b>{deux(i + 1)}</b>
-              {t(r.nom)}
+        {/* le logo, qui part de sa place et va se poser dans la marge */}
+        <div ref={setEnvol} className="ps-envol" data-sans-lueur="">
+          <div className="ps-envol-in">
+            <button type="button" className="ps-envol-bt" onClick={() => window.scrollTo({ top: 0, behavior: calme() ? "auto" : "smooth" })} aria-label="Pulpys" tabIndex={onglets ? 0 : -1}>
+              <LogoArches className="ps-logo" />
             </button>
-          ))}
+          </div>
+        </div>
+        {/* la marge : noire depuis le haut de l'écran (la barre du site passe devant), les onglets à droite du logo */}
+        <div data-sans-lueur="" className={`ps-marge ${policeBoutique.variable}${onglets ? " vu" : ""}`} aria-hidden={!onglets}>
+          <div className="ps-marge-in">
+            <div ref={bandeau} className={`ps-onglets${cherche ? " cache" : ""}`}>
+              <span className="ps-ind" aria-hidden="true" />
+              {RUBRIQUES.map((r, i) => (
+                <button key={r.id} type="button" data-r={r.id} tabIndex={onglets && !cherche ? 0 : -1} className={`ps-verre${actif === r.id ? " on" : ""}`} onClick={() => aller(r.id)} style={{ "--i": i } as CSSProperties}>
+                  <b>{deux(i + 1)}</b>
+                  {t(r.nom)}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </Racine>
 
@@ -270,7 +350,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
             <h2 id={`ps-t-${s.id}`} className="ps-sur ps-revele" style={{ "--n": [...t(s.nom)].length } as CSSProperties}>
               <b>{deux(RUBRIQUES.findIndex((r) => r.id === s.id) + 1 || k + 1)}</b>
               <span>{t(s.nom)}</span>
-              <em>{deux(s.liste.length)}</em>
+              <em className="ps-dec">{deux(s.liste.length)}</em>
             </h2>
             <p className="ps-aide ps-revele">{t(s.aide)}</p>
             <ul className="ps-liste">
@@ -281,16 +361,18 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
                   <li key={a.id} className={`ps-revele${n ? " plein" : ""}`} style={{ "--i": i } as CSSProperties}>
                     <button type="button" className="ps-article" onClick={() => ouvrir(a.id)}>
                       <span className="ps-texte">
-                        <small className="ps-ref">N° {numeroArticle(a.id)}</small>
+                        <small className="ps-ref">
+                          N° <span className="ps-dec">{numeroArticle(a.id)}</span>
+                        </small>
                         <strong>{t(a.nom)}</strong>
                         <span className="ps-desc">{t(a.detail)}</span>
-                        <span className="ps-prix">{t(a.prix)}</span>
+                        <span className="ps-prix ps-dec">{t(a.prix)}</span>
                       </span>
                       <Vignette id={a.id} className="ps-img" />
                     </button>
                     <button
                       type="button"
-                      className={`ps-plus${n ? " plein" : ""}`}
+                      className={`ps-plus ps-verre${n ? " plein" : ""}`}
                       onClick={(e) => (choix || n ? ouvrir(a.id) : voler(e.currentTarget, a.id))}
                       aria-label={n ? `${t(a.nom)} : ${n}` : `${t("Ajouter")} : ${t(a.nom)}`}
                     >
@@ -360,7 +442,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
             <i className="ps-reflet" key={`r${nb}`} aria-hidden="true" />
             <b key={nb}>{nb}</b>
             <span>{t("Voir le panier")}</span>
-            <em>
+            <em key={total}>
               {total}
               {devis ? <small> + {t("Devis")}</small> : null}
             </em>

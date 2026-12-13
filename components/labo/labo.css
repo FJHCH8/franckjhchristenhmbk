@@ -1365,3 +1365,9 @@
 .lb-mes-effets textarea { display: block; width: 100%; margin-top: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--fil); background: #08090b; color: #e6e9ee; font: 13px/1.5 var(--f-mono), monospace; resize: none; outline: none; }
 .lb-mes-actions { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
 .lb-pied { padding-bottom: 70px; }
+
+/* les cinq yeux de l'avertissement */
+.lb-yeux-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 14px; }
+.lb-yeux-liste button { height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 0; background: rgba(255, 255, 255, .05); color: #fff; font: inherit; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.lb-yeux-liste button b { display: grid; place-items: center; width: 24px; height: 24px; background: #fff; color: #000; }
+.lb-yeux-liste button:active { border-color: #ff3b30; }

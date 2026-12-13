@@ -10,6 +10,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Icone, type NomIcone } from "@/components/Icone";
 import { Logo } from "@/components/Logo";
 import { LogoOdyssee } from "@/components/LogoOdyssee";
+import { avertir } from "@/components/Vigie";
+import { YEUX } from "@/components/Yeux";
 import "@/components/teodor/teodor.css";
 import "./labo.css";
 import {
@@ -690,6 +692,19 @@ export function Labo() {
               <Decode texte="DE DEMAIN" />
             </h1>
             <Genere texte="Tous les effets des bibliothèques libres, réunis et réécrits aux couleurs d’Odyssée. Touche, survole, appuie : tout réagit." />
+          </div>
+        </section>
+
+        {/* les cinq yeux proposés pour l'avertissement : on en touche un, la vraie plaque s'ouvre avec lui */}
+        <section className="lb-selection lb-yeux">
+          <small>{"// AVERTISSEMENT · 5 YEUX"}</small>
+          <h2>Choisis ton œil</h2>
+          <div className="lb-yeux-liste">
+            {YEUX.map((y, k) => (
+              <button key={y.nom} type="button" onClick={() => avertir("clics", 3, k)}>
+                <b>{k + 1}</b> {y.nom}
+              </button>
+            ))}
           </div>
         </section>
 

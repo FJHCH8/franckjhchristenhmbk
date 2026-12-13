@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto
 import { blocked, deviceHash, freshBucket, noteFail, plainText } from "@/lib/edit/securite";
 import { clientIp, origineOk, reponse, sessionValide } from "@/lib/edit/http";
 import { readEtat, updateEtat, type CommandeRow } from "@/lib/etoiles/etat";
-import { FORMAT_CODE, FORMAT_MDP, LETTRES_CODE, type SuiviPublic } from "@/lib/commandes";
+import { enPaquets, FORMAT_CODE, FORMAT_MDP, type SuiviPublic } from "@/lib/commandes";
 import { connexionDe, marquerOmbre, statutRequete } from "@/lib/sanctions";
 
 export const dynamic = "force-dynamic";
@@ -11,11 +11,12 @@ export const dynamic = "force-dynamic";
 const APPAREIL = /^[A-Za-z0-9_-]{16,80}$/;
 const MAX = 1000;
 
-/** le mot de passe du suivi : six signes tirés au sort (31 possibles chacun), rendu une seule fois au client */
-const tirerMdp = () => {
-  const s = Array.from({ length: 6 }, () => LETTRES_CODE[randomInt(LETTRES_CODE.length)]).join("");
-  return `${s.slice(0, 3)}-${s.slice(3)}`;
-};
+/** n chiffres tirés au sort */
+const chiffres = (n: number) => Array.from({ length: n }, () => randomInt(10)).join("");
+/** le mot de passe du suivi : 13 chiffres tirés au sort (« 7305-1948-26371 »), rendu une seule fois au client */
+const tirerMdp = () => enPaquets(chiffres(13), [4, 4, 5]);
+/** le code de suivi : le numéro du ticket puis huit chiffres au hasard (« 4821-5739-2046 ») */
+const tirerCode = (numero: number) => enPaquets(`${numero}${chiffres(8)}`, [4, 4, 4]);
 /** le serveur ne garde que l'empreinte (sel au hasard + sha256) */
 const empreinte = (mdp: string, sel = randomBytes(12).toString("hex")) => `${sel}:${createHash("sha256").update(`${sel}|${mdp}`).digest("hex")}`;
 const mdpOk = (c: CommandeRow, mdp: string) => {
@@ -104,8 +105,7 @@ export async function POST(req: Request) {
   if (!(numero >= 1000 && numero <= 9999) || !APPAREIL.test(appareil) || !articles.length || !total) return reponse({ erreur: "Commande incomplète." }, 400);
   // dans l'ombre : un code et un mot de passe semblent donnés, mais la commande n'est pas gardée
   if (s.ombre) {
-    const faux = `${numero}-${Array.from({ length: 4 }, () => LETTRES_CODE[randomInt(LETTRES_CODE.length)]).join("")}`;
-    return reponse({ ok: true, code: faux, mdp: tirerMdp() });
+    return reponse({ ok: true, code: tirerCode(numero), mdp: tirerMdp() });
   }
   const ip = clientIp(req);
   const auteur = deviceHash(appareil, "commande");
@@ -125,7 +125,7 @@ export async function POST(req: Request) {
       return reponse({ ok: true, code: deja.code, mdp });
     }
     let code = "";
-    do code = `${numero}-${Array.from({ length: 4 }, () => LETTRES_CODE[randomInt(LETTRES_CODE.length)]).join("")}`;
+    do code = tirerCode(numero);
     while (etat.commandes.some((c) => c.code === code));
     const mdp = tirerMdp();
     etat.commandes.push({ code, numero, articles, total, etape: 0, annulee: false, journal: [now], auteur, t: now, mdp: empreinte(mdp) });

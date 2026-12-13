@@ -1,8 +1,9 @@
 /**
  * Le suivi des commandes de Pulpys Shop (partagé par le navigateur et le serveur, sans rien de Node).
  *
- * Quand on commande, le ticket reçoit un code de suivi (« 4821-K7QX ») : le numéro du ticket et quatre lettres au
- * hasard, et un mot de passe tiré au sort (« R7M-4KQ ») que le serveur ne garde qu'en empreinte. Il faut les deux
+ * Quand on commande, le ticket reçoit un code de suivi de 12 chiffres (« 4821-5739-2046 ») : le numéro du ticket et
+ * huit chiffres au hasard, et un mot de passe de 13 chiffres tiré au sort (« 7305-1948-26371 ») que le serveur ne
+ * garde qu'en empreinte. (Les codes et mots de passe d'avant, en lettres, marchent toujours.) Il faut les deux
  * pour voir une commande : le code seul ne suffit plus (un code recopié ou deviné n'ouvre rien). Pas de compte.
  * Franck fait avancer chaque commande depuis le mode édition ; à chaque étape, l'acheteur est prévenu par
  * une alerte la prochaine fois qu'il vient sur le site.
@@ -30,21 +31,43 @@ export type SuiviPublic = {
   journal: number[];
 };
 
-/** « 4821-K7QX » (lettres et chiffres sans ceux qui se confondent : 0/O, 1/I/L) */
-export const FORMAT_CODE = /^[0-9]{4}-[A-HJKMNP-Z2-9]{4}$/;
+/** le code de suivi : « 4821-5739-2046 », 12 chiffres (le numéro du ticket, puis huit au hasard) ;
+ *  ou l'ancien « 4821-K7QX » (lettres et chiffres sans ceux qui se confondent : 0/O, 1/I/L) */
+export const FORMAT_CODE = /^(?:[0-9]{4}-[0-9]{4}-[0-9]{4}|[0-9]{4}-[A-HJKMNP-Z2-9]{4})$/;
 export const LETTRES_CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
-/** le mot de passe du suivi : « R7M-4KQ » (même alphabet, sans les signes qui se confondent) */
-export const FORMAT_MDP = /^[A-HJKMNP-Z2-9]{3}-[A-HJKMNP-Z2-9]{3}$/;
+/** le mot de passe du suivi : « 7305-1948-26371 », 13 chiffres ; ou l'ancien « R7M-4KQ » */
+export const FORMAT_MDP = /^(?:[0-9]{4}-[0-9]{4}-[0-9]{5}|[A-HJKMNP-Z2-9]{3}-[A-HJKMNP-Z2-9]{3})$/;
+
+/** des chiffres en paquets (« 482157392046 » → « 4821-5739-2046 ») ; s'il en manque, le dernier paquet reste court */
+export function enPaquets(chiffres: string, tailles: number[]) {
+  const out: string[] = [];
+  let k = 0;
+  for (const n of tailles) {
+    if (k >= chiffres.length) break;
+    out.push(chiffres.slice(k, k + n));
+    k += n;
+  }
+  return out.join("-");
+}
 
 export function normaliserMdp(v: string) {
   const s = v.toUpperCase().replace(/[^0-9A-Z]/g, "");
+  if (/^[0-9]{13}$/.test(s)) return enPaquets(s, [4, 4, 5]);
   return s.length === 6 ? `${s.slice(0, 3)}-${s.slice(3)}` : v.toUpperCase().trim();
 }
 
 export function normaliserCode(v: string) {
   const s = v.toUpperCase().replace(/[^0-9A-Z]/g, "");
+  if (/^[0-9]{12}$/.test(s)) return enPaquets(s, [4, 4, 4]);
   return s.length === 8 ? `${s.slice(0, 4)}-${s.slice(4)}` : v.toUpperCase().trim();
+}
+
+/** pendant la saisie : les tirets se posent d'eux-mêmes quand on ne tape que des chiffres */
+export function saisieEnPaquets(v: string, tailles: number[]) {
+  const s = v.toUpperCase().replace(/[^0-9A-Z]/g, "");
+  if (!/^[0-9]*$/.test(s)) return v.toUpperCase();
+  return enPaquets(s.slice(0, tailles.reduce((a, b) => a + b, 0)), tailles);
 }
 
 /** les commandes de cet appareil, gardées dans le navigateur (le code et la dernière étape vue) */
