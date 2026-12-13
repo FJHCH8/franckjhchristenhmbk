@@ -30,15 +30,22 @@ html.c34-actif .c34 .ar .ar-logo { width: min(38vw, 22svh, 170px); --nn-taille: 
 .c34 .ar-menu { position: relative; max-width: 30rem; margin: 0 auto; }
 /* le calque des carrés : au-dessus de tout, il ne retient pas le doigt */
 .c34 .ar-calque { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-.c34 .ar-carre { position: absolute; left: 0; top: 0; display: block; background: var(--jaune); box-shadow: var(--carre-ombre); will-change: transform, width, height; }
+/* un carré : le dehors (i) glisse à l'horizontale, le dedans (b) à la verticale et change de taille — deux courbes, un arc */
+.c34 .ar-carre { position: absolute; left: 0; top: 0; display: block; will-change: transform; }
+.c34 .ar-carre > b { position: absolute; left: 0; top: 0; display: block; background: var(--jaune); box-shadow: var(--carre-ombre); will-change: transform; }
+/* ses échos : le même carré, plus pâle et sans lueur, quelques images en retard */
+.c34 .ar-carre.echo > b { box-shadow: none; background: #ffb43a; }
 .c34 .ar :where(button) { all: unset; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* ---------------- le texte qui s'écrit ----------------
    --d : son retard propre ; --base : celui de sa ligne ; --apres : l'attente du carré ; --n : son nombre de lettres */
 .c34 .ar-ecrit { display: inline-block; max-width: 100%; vertical-align: top; -webkit-mask: var(--masque); mask: var(--masque);
   animation: ar-ecrit calc(var(--n) * 16ms + 380ms) var(--pose) calc(var(--base, 0ms) + var(--apres, 0ms) + var(--d, 0ms)) both; }
-@keyframes ar-ecrit { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; transform: translateX(-5px); } to { -webkit-mask-position: 0 0; mask-position: 0 0; transform: none; } }
-@keyframes ar-defait { from { -webkit-mask-position: 0 0; mask-position: 0 0; transform: none; } to { -webkit-mask-position: 100% 0; mask-position: 100% 0; transform: translateX(-5px); } }
+/* le phosphore : ce qui s'écrit sort chauffé à blanc et refroidit à sa couleur ; ce qui se défait rechauffe en partant */
+@keyframes ar-ecrit { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; transform: translateX(-5px); filter: brightness(2.6); }
+  60% { filter: brightness(1.5); } to { -webkit-mask-position: 0 0; mask-position: 0 0; transform: none; filter: none; } }
+@keyframes ar-defait { from { -webkit-mask-position: 0 0; mask-position: 0 0; transform: none; filter: none; }
+  to { -webkit-mask-position: 100% 0; mask-position: 100% 0; transform: translateX(-5px); filter: brightness(2.4); } }
 @keyframes ar-montre { from { visibility: hidden; } to { visibility: visible; } }
 @keyframes ar-allume { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ar-eteint { from { opacity: 1; } to { opacity: 0; } }
@@ -111,20 +118,32 @@ html.c34-actif .c34 .ar .ar-titre { font: 400 clamp(14px, 4.3vw, 18px)/1.25 var(
 @media (hover: hover) { .c34 .ar-rub:hover .ar-num { background: rgba(255, 59, 48, .18); } }
 
 /* ---------------- une branche ouverte ----------------
-   temps depuis le début de l'ouverture : le numéro arrive (0 → 560 ms), la tige part de lui (360 ms),
-   les courbes se tracent l'une après l'autre (500 ms…), les articles s'écrivent (620 ms…), « Retour » à la fin */
+   temps depuis le début de l'ouverture : le numéro arrive (0 → 600 ms), la tige part de lui (340 ms), les courbes
+   se tracent l'une après l'autre (520 ms…), chaque article s'écrit quand la lumière atteint son nœud (900 ms…) */
 .c34 .ar-branche { display: grid; grid-template-columns: auto 60px minmax(0, 1fr); align-items: center; }
 .c34 .ar-pied { display: grid; justify-items: center; gap: 8px; max-width: 112px; padding-right: 6px; text-align: center; }
 html.c34-actif .c34 .ar .ar-pied .ar-titre { font-size: 8.5px !important; letter-spacing: .06em !important; }
 .c34 .ar-fourche { display: block; overflow: visible; }
 .c34 .ar-fourche path { fill: none; stroke: var(--rouge); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
   filter: drop-shadow(0 0 3px rgba(255, 59, 48, .8)); }
-.c34 .ar-fourche .ar-tige { animation: ar-trace 260ms var(--pose) 360ms forwards; }
-.c34 .ar-fourche .ar-brin { animation: ar-trace 480ms var(--pose) calc(480ms + var(--k) * 70ms) forwards; }
+/* le tracé suit une seule courbe (--trace) ; sa lueur court devant lui avec la même, et s'éteint en arrivant */
+.c34 .ar { --trace: cubic-bezier(.45, 0, .2, 1); }
+.c34 .ar-fourche .ar-tige { animation: ar-trace 240ms var(--trace) 340ms both; }
+.c34 .ar-fourche .ar-brin { animation: ar-trace 400ms var(--trace) calc(520ms + var(--k) * 60ms) both; }
+.c34 .ar-fourche path.ar-lueur { stroke: #fff; stroke-width: 3; stroke-dasharray: .14 3; stroke-dashoffset: .14; opacity: 0;
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px rgba(255, 210, 63, .95)); }
+.c34 .ar-fourche .ar-tige.ar-lueur { animation: ar-lueur 240ms var(--trace) 340ms both; }
+.c34 .ar-fourche .ar-brin.ar-lueur { animation: ar-lueur 400ms var(--trace) calc(520ms + var(--k) * 60ms) both; }
+/* le nœud s'allume quand la lueur l'atteint : un éclair blanc qui retombe au crème */
 .c34 .ar-fourche .ar-noeud { fill: var(--creme); opacity: 0; filter: drop-shadow(0 0 3px rgba(255, 220, 150, .8));
-  animation: ar-allume 260ms var(--pose) calc(760ms + var(--k) * 70ms) forwards; }
-@keyframes ar-trace { to { stroke-dashoffset: 0; } }
+  animation: ar-noeud 600ms ease-out calc(900ms + var(--k) * 60ms) both; }
+@keyframes ar-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes ar-detrace { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 1; } }
+@keyframes ar-lueur { 0% { stroke-dashoffset: .14; opacity: 1; } 85% { opacity: 1; } 100% { stroke-dashoffset: -.86; opacity: 0; } }
+@keyframes ar-lueur-retour { 0% { stroke-dashoffset: -.86; opacity: 0; } 12%, 88% { opacity: 1; } 100% { stroke-dashoffset: .14; opacity: 0; } }
+@keyframes ar-noeud { 0% { opacity: 0; fill: #fff; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px var(--jaune)); }
+  18% { opacity: 1; fill: #fff; filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px var(--jaune)); }
+  100% { opacity: 1; fill: var(--creme); filter: drop-shadow(0 0 3px rgba(255, 220, 150, .8)) drop-shadow(0 0 0 transparent); } }
 .c34 .ar-enfants { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .c34 .ar-art { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 4px; width: 100%; padding: 6px 6px 6px 4px;
   transition: background-color .25s var(--pose); }
@@ -139,13 +158,19 @@ html.c34-actif .c34 .ar .ar-pied .ar-titre { font-size: 8.5px !important; letter
 .c34 .ar-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* « Retour » : quand les carrés se sont fondus en barre, la barre est là ; puis elle s'efface de gauche à droite sur le mot */
-.c34 .ar-retour { position: relative; display: flex; align-items: center; justify-content: center; width: min(100%, 270px); height: 50px; margin: clamp(22px, 4svh, 36px) auto 0;
+.c34 .ar-retour { position: relative; display: flex; align-items: center; justify-content: center; width: min(100%, 270px); height: 56px; margin: 0 auto clamp(18px, 3svh, 28px);
   border: 2px solid var(--rouge); font: 400 28px/1 var(--px); letter-spacing: .14em; text-transform: uppercase; color: var(--phos); text-shadow: var(--frange), var(--lueur-t);
   box-shadow: 0 0 10px rgba(255, 59, 48, .3), inset 0 0 10px rgba(255, 59, 48, .15); transition: background-color .25s var(--pose), color .25s var(--pose); }
 .c34 .ar-retour::after { content: ""; position: absolute; inset: -2px; background: var(--jaune); box-shadow: var(--carre-ombre); clip-path: inset(0 0 0 100%); pointer-events: none; }
 /* (posées sur le bouton lui-même, elles jouent à sa naissance : on peut toucher « Retour » dès qu'il paraît) */
 .c34 .ar-retour { animation: ar-montre .01s linear var(--t-barre) both; }
 .c34 .ar-retour::after { animation: ar-barre-part var(--t-efface) var(--voyage) var(--t-barre) both; }
+/* le bord de lumière : une ligne blanche qui balaie la barre au bord même de l'effacement */
+.c34 .ar-retour::before { content: ""; position: absolute; z-index: 1; top: -7px; bottom: -7px; left: -2px; width: 3px; background: #fff; opacity: 0; pointer-events: none;
+  box-shadow: 0 0 8px #fff, 0 0 20px var(--jaune), 0 0 34px rgba(255, 59, 48, .7);
+  animation: ar-bord-part var(--t-efface) var(--voyage) var(--t-barre) both; }
+@keyframes ar-bord-part { from { left: -2px; opacity: 1; } 88% { opacity: 1; } to { left: calc(100% - 1px); opacity: 0; } }
+@keyframes ar-bord-vient { from { left: calc(100% - 1px); opacity: 0; } 12% { opacity: 1; } to { left: -2px; opacity: 1; } }
 @keyframes ar-barre-part { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
 .c34 .ar-retour:active { background: var(--rouge); color: #000; text-shadow: none; }
 @media (hover: hover) { .c34 .ar-retour:hover { background: rgba(255, 59, 48, .16); } }
@@ -153,13 +178,17 @@ html.c34-actif .c34 .ar .ar-pied .ar-titre { font-size: 8.5px !important; letter
 /* ---------------- revenir : l'ouverture à l'envers ----------------
    les articles se défont du dernier au premier, les courbes se replient, puis la tige ; la barre recouvre « Retour »
    de droite à gauche, et se fend en carrés (Vitrine.tsx, .fendu) */
-.c34 .ar-menu.ferme .ar-enfants .ar-ecrit { animation: ar-defait 260ms var(--sort) calc((3 - var(--k, 0)) * 50ms) both; }
-.c34 .ar-menu.ferme .ar-pied .ar-titre { animation: ar-defait 240ms var(--sort) 260ms both; }
-.c34 .ar-menu.ferme .ar-fourche .ar-noeud { opacity: 1; animation: ar-eteint 160ms var(--sort) calc((3 - var(--k)) * 50ms) both; }
-.c34 .ar-menu.ferme .ar-fourche .ar-brin { animation: ar-detrace 300ms var(--sort) calc(110ms + (3 - var(--k)) * 50ms) both; }
-.c34 .ar-menu.ferme .ar-fourche .ar-tige { animation: ar-detrace 200ms var(--sort) 470ms both; }
+.c34 .ar-menu.ferme .ar-enfants .ar-ecrit { animation: ar-defait 240ms var(--sort) calc((3 - var(--k, 0)) * 45ms) both; }
+.c34 .ar-menu.ferme .ar-pied .ar-titre { animation: ar-defait 220ms var(--sort) 260ms both; }
+.c34 .ar-menu.ferme .ar-fourche .ar-noeud { animation: ar-eteint 160ms var(--sort) calc((3 - var(--k)) * 45ms) both; }
+/* la lumière rentre : elle repart des nœuds vers la tige, en emportant le trait */
+.c34 .ar-menu.ferme .ar-fourche .ar-brin { animation: ar-detrace 280ms var(--trace) calc(100ms + (3 - var(--k)) * 45ms) both; }
+.c34 .ar-menu.ferme .ar-fourche .ar-brin.ar-lueur { animation: ar-lueur-retour 280ms var(--trace) calc(100ms + (3 - var(--k)) * 45ms) both; }
+.c34 .ar-menu.ferme .ar-fourche .ar-tige { animation: ar-detrace 180ms var(--trace) 400ms both; }
+.c34 .ar-menu.ferme .ar-fourche .ar-tige.ar-lueur { animation: ar-lueur-retour 180ms var(--trace) 400ms both; }
 .c34 .ar-menu.ferme .ar-lois { animation: ar-eteint 240ms var(--sort) both; }
 .c34 .ar-menu.ferme .ar-retour::after { animation: ar-barre-vient var(--t-efface) var(--voyage) both; }
+.c34 .ar-menu.ferme .ar-retour::before { animation: ar-bord-vient var(--t-efface) var(--voyage) both; }
 @keyframes ar-barre-vient { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
 .c34 .ar-retour.fendu { visibility: hidden; }
 
@@ -182,6 +211,7 @@ html.c34-actif .c34 .ar-lois :is(h1, h2, h3, h4, b, strong, dt) { color: var(--c
   .c34 :is(.ar, .ar *, .ar *::before, .ar *::after) { animation: none !important; transition: none !important; }
   .c34 .ar-ecrit { -webkit-mask: none; mask: none; }
   .c34 .ar-fourche path { stroke-dashoffset: 0; }
+  .c34 .ar-fourche path.ar-lueur, .c34 .ar-retour::before { display: none; }
   .c34 .ar-fourche .ar-noeud { opacity: 1; }
   .c34 .ar-calque { display: none; }
   .c34 .ar-liste > li.attend .ar-num .ar-px { transform: none; filter: var(--px-rouge); }
