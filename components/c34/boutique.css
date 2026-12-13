@@ -36,10 +36,6 @@
 .c34 .pu-a-ecrit { animation: pu-signal 3.2s ease-in-out infinite; }
 .c34 .pu-a-flotte { animation: pu-flotte 1.8s ease-in-out alternate infinite; }
 .c34 .pu-a-coupe { animation: pu-signal 3.2s ease-in-out infinite; }
-@keyframes pu-saute { 0%, 49.9% { transform: none; } 50%, 74.9% { transform: translateY(-9%); } 75%, 100% { transform: translateY(-3%); } }
-@keyframes pu-pulse { 0%, 49.9% { transform: none; } 50%, 100% { transform: scale(1.09); } }
-@keyframes pu-ecrit { 0%, 32.9% { transform: rotate(-5deg); } 33%, 65.9% { transform: translate(4%, 2%) rotate(3deg); } 66%, 100% { transform: translate(8%, 0) rotate(-2deg); } }
-@keyframes pu-coupe { 0%, 49.9% { transform: none; } 50%, 100% { transform: rotate(-9deg); } }
 
 .c34 .pu-carre { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1.5px solid var(--t); background: var(--v); font: 400 26px/1 var(--ti) !important; color: var(--b); }
 .c34 .pu-carre.on { background: var(--b); color: #000; border-color: var(--b); }
@@ -73,65 +69,10 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
   animation: pu-ecran .5s cubic-bezier(.1, .9, .2, 1) .1s both; }
 @keyframes pu-ecran { from { clip-path: inset(49% 0 49% 0); filter: brightness(3); } 60% { clip-path: inset(0); filter: brightness(1.6); } }
 /* le fond de l'écran : une aurore (comme le ciel bleu de Teodor, en vert, violet et rose) qui ondule par paliers */
-.c34 .pu-aurore { position: absolute; inset: -30% -40%; background:
-    radial-gradient(ellipse 34% 22% at 28% 38%, rgba(75,227,161,.75), transparent 70%),
-    radial-gradient(ellipse 30% 26% at 62% 30%, rgba(61,240,255,.5), transparent 70%),
-    radial-gradient(ellipse 34% 24% at 74% 46%, rgba(180,110,255,.62), transparent 70%),
-    radial-gradient(ellipse 44% 20% at 44% 68%, rgba(255,110,170,.42), transparent 70%),
-    linear-gradient(175deg, #040713, #071b2e 48%, #0b2f46);
-  animation: pu-aurore 9s ease-in-out infinite alternate; }
-@keyframes pu-aurore { 0% { transform: translate(0, 0) scaleY(1); } 50% { transform: translate(-9%, 4%) scaleY(1.12); } 100% { transform: translate(7%, -3%) scaleY(.94); } }
 .c34 .pu-image::before { content: ""; position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 2px, transparent 2px 4px); pointer-events: none; }
-.c34 .pu-etoiles { position: absolute; inset: 0; opacity: .85; animation: pu-clignote 1.6s steps(1) infinite; background:
-    radial-gradient(#fff 1.3px, transparent 1.8px) 8% 12% / 100% 100% no-repeat, radial-gradient(#ffd23f 1.3px, transparent 1.8px) 23% 64% / 100% 100% no-repeat,
-    radial-gradient(#fff 1px, transparent 1.6px) 41% 18% / 100% 100% no-repeat, radial-gradient(#a9cdff 1.3px, transparent 1.8px) 57% 82% / 100% 100% no-repeat,
-    radial-gradient(#fff 1.3px, transparent 1.8px) 71% 9% / 100% 100% no-repeat, radial-gradient(#ffd23f 1px, transparent 1.6px) 86% 38% / 100% 100% no-repeat,
-    radial-gradient(#fff 1px, transparent 1.6px) 93% 74% / 100% 100% no-repeat, radial-gradient(#7dffb0 1.3px, transparent 1.8px) 14% 88% / 100% 100% no-repeat,
-    radial-gradient(#fff 1px, transparent 1.6px) 34% 42% / 100% 100% no-repeat, radial-gradient(#ffb0d0 1.3px, transparent 1.8px) 79% 61% / 100% 100% no-repeat; }
-.c34 .pu-etoiles + .pu-px, .c34 .pu-image .pu-image-pulpy { z-index: 2; }
-/* --- les autres fonds du cadran (data-fond, voir FOND dans Boutique.tsx) : tous par paliers, en 8 bits --- */
-.c34 .pu-image:not([data-fond="aurore"]) .pu-etoiles { display: none; }
-.c34 .pu-image:not([data-fond="aurore"]) .pu-aurore { animation: none; inset: 0; }
-/* grille : un ciel sombre, un horizon à la couleur de l'article, et la grille du sol qui avance vers nous */
-.c34 .pu-image[data-fond="grille"] .pu-aurore { background:
-    repeating-linear-gradient(0deg, transparent 0 6px, color-mix(in srgb, var(--c) 30%, transparent) 6px 7px) 0 0 / 100% 58%  no-repeat,
-    linear-gradient(180deg, #05030d 0%, #120a26 34%, color-mix(in srgb, var(--c) 55%, #120a26) 57.5%, #05030d 58%, #05030d); }
-.c34 .pu-image[data-fond="grille"] .pu-aurore::after { content: ""; position: absolute; left: -60%; right: -60%; top: 58%; height: 70%; transform-origin: 50% 0; transform: perspective(160px) rotateX(58deg);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 85%, #fff) 0 2px, transparent 2px) 0 0 / 28px 28px, linear-gradient(0deg, color-mix(in srgb, var(--c) 85%, #fff) 0 2px, transparent 2px) 0 0 / 28px 28px;
-  animation: pu-sol 1.2s linear infinite; }
-@keyframes pu-sol { to { background-position: 0 28px, 0 28px; } }
-/* damier : deux tons sombres et la couleur de l'article, qui glissent d'une case en diagonale */
-.c34 .pu-image[data-fond="damier"] .pu-aurore { inset: -48px 0 0 -48px; background: repeating-conic-gradient(color-mix(in srgb, var(--c) 22%, #06070c) 0 25%, #06070c 0 50%) 0 0 / 48px 48px; animation: pu-damier 2.4s linear infinite; }
-.c34 .pu-image[data-fond="damier"] .pu-aurore::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 50%, transparent, rgba(0,0,0,.75)); }
-@keyframes pu-damier { to { transform: translate(48px, 48px); } }
-/* rayons : un soleil de rayons à la couleur de l'article, qui tourne par crans */
-.c34 .pu-image[data-fond="rayons"] .pu-aurore { inset: -60%; background: repeating-conic-gradient(color-mix(in srgb, var(--c) 30%, #07060d) 0 7.5deg, #07060d 7.5deg 15deg); animation: pu-rayons 6s linear infinite; }
-.c34 .pu-image[data-fond="rayons"] .pu-aurore::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 35%, transparent) 0 8%, transparent 9% 20%, rgba(0,0,0,.7) 34%); }
-@keyframes pu-rayons { to { transform: rotate(30deg); } }
-/* barres : les barres de couleur d'un écran d'alerte, assombries pour que l'icône se détache ; une bande claire descend */
-.c34 .pu-image[data-fond="barres"] .pu-aurore { background:
-    linear-gradient(90deg, #bfbfbf 0 14.28%, #bfbf00 0 28.57%, #00bfbf 0 42.85%, #00bf00 0 57.14%, #bf00bf 0 71.42%, #bf0000 0 85.71%, #0000bf 0) 0 0 / 100% 72% no-repeat,
-    linear-gradient(90deg, #0000bf 0 14.28%, #131313 0 28.57%, #bf00bf 0 42.85%, #131313 0 57.14%, #00bfbf 0 71.42%, #131313 0 85.71%, #bfbfbf 0) 0 100% / 100% 28% no-repeat;
-  filter: brightness(.34) saturate(.8); }
-.c34 .pu-image[data-fond="barres"] .pu-aurore::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 14%; background: rgba(255,255,255,.35); animation: pu-bande 3.2s linear infinite; }
-@keyframes pu-bande { from { transform: translateY(-100%); } to { transform: translateY(720%); } }
 /* code : un terminal, des colonnes de traits qui tombent */
-.c34 .pu-image[data-fond="code"] .pu-aurore { background:
-    repeating-linear-gradient(90deg, transparent 0 9px, #05080a 9px 14px),
-    repeating-linear-gradient(180deg, color-mix(in srgb, var(--c) 70%, transparent) 0 6px, transparent 6px 10px, color-mix(in srgb, var(--c) 35%, transparent) 10px 13px, transparent 13px 31px, color-mix(in srgb, var(--c) 55%, transparent) 31px 34px, transparent 34px 52px),
-    #05080a;
-  background-size: 100% 100%, 100% 52px, auto; animation: pu-code 1.6s linear infinite; }
-.c34 .pu-image[data-fond="code"] .pu-aurore::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,8,10,.9), transparent 30%, transparent 70%, rgba(5,8,10,.9)); }
-@keyframes pu-code { to { background-position: 0 0, 0 52px, 0 0; } }
-
-.c34 .pu-image .pu-grand-ic { position: relative; width: min(40%, 150px); height: auto; filter: drop-shadow(6px 6px 0 rgba(0,0,0,.45)); }
-.c34 .pu-image .pu-image-pulpy { position: absolute; left: 12px; bottom: 10px; width: 72px; animation: pu-arrive .9s cubic-bezier(.1, .9, .2, 1) .3s both, pu-flotte 1.6s ease-in-out alternate 1.2s infinite; }
-@keyframes pu-arrive { from { transform: translateX(-140%); } }
 .c34 .pu-titre { display: flex; align-items: center; gap: 12px; margin: 18px 0 6px; }
-.c34 .pu-mini { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid var(--c, var(--f)); }
-.c34 .pu-mini svg { width: 24px; }
-.c34 .pu-titre h2, .c34 .pu-grand { margin: 0; font: 400 34px/1 var(--ti) !important; color: var(--b); }
-.c34 .pu-grand { margin: 4px 0 14px; font-size: 46px !important; }
+.c34 .pu-titre h2 { margin: 0; font: 400 34px/1 var(--ti) !important; color: var(--b); }
 .c34 .pu-desc { margin: 6px 0 18px; font: 400 13.5px/1.6 var(--tx); color: rgba(255,255,255,.72); }
 .c34 .pu-lab { margin: 0 0 8px; font: 500 10.5px var(--tx); letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.55); }
 .c34 .pu-durees { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0 0 18px; }
@@ -152,7 +93,6 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-bt.plein { flex: 1.3; background: var(--b); color: #000 !important; border-color: var(--b); }
 .c34 .pu-bt em { font: 400 22px/1 var(--ti); letter-spacing: 0; font-style: normal; }
 .c34 .pu-bt:disabled { opacity: .35; cursor: default; }
-
 
 /* la commande : le ticket de caisse sort de l'imprimante de Pulpy */
 .c34 .pu-imprimante { position: relative; z-index: 2; width: min(100%, 404px); margin: 6px auto 0; height: 38px; display: flex; align-items: center; justify-content: center; background: linear-gradient(#3a3a40, #1b1b1f); border: 1.5px solid rgba(255,255,255,.3); box-shadow: 0 4px 0 #000; }
@@ -187,9 +127,6 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-tampon { position: absolute; right: 14px; top: 132px; padding: 2px 10px; border: 3px solid var(--rouge-encre); color: var(--rouge-encre); font: 400 30px/1 var(--ti); letter-spacing: .1em; text-transform: uppercase; opacity: .82; transform: rotate(-14deg); mix-blend-mode: multiply; pointer-events: none; animation: pu-tampon .32s cubic-bezier(.1, .9, .2, 1) both; }
 .c34 .pu-tampon.envoye { color: #1d5fb8; border-color: #1d5fb8; }
 @keyframes pu-tampon { from { transform: rotate(-14deg) scale(2.4); opacity: 0; } }
-.c34 .pu-envoye { display: grid; justify-items: start; gap: 16px; padding: 18px 0 40px; font: 400 13.5px/1.6 var(--tx); color: rgba(255,255,255,.78); }
-.c34 .pu-envoye b { color: #fff; }
-.c34 .pu-envoye .pu-bt { flex: none; }
 
 @media (prefers-reduced-motion: reduce) { .c34 .pulpys *, .c34 .pu-panneau, .c34 .pu-panneau *, .c34 .pu-flottant { animation: none !important; } }
 
@@ -261,140 +198,9 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .c34 :is(.pu-evapore, .pu-imprimante, .pu-ticket, .pu-final, .pu-tape > span, .pu-final a.pu-bt) { animation-duration: 0s !important; animation-delay: 0s !important; }
 }
-
-/* --- deuxième série de fonds du cadran (data-fond) --- */
-.c34 .pu-image[data-fond] .pu-aurore::before { content: none; }
-/* ocean : sous la mer de Pulpy — la surface ondule, la lumière tombe, les bulles montent, les algues se balancent */
-.c34 .pu-image[data-fond="ocean"] .pu-aurore { background:
-    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 6%27 shape-rendering=%27crispEdges%27%3E%3Cpath fill=%27%23bff0ff%27 d=%27M0 0h2v2h-2zM2 0h2v2h-2zM4 0h2v2h-2zM6 2h2v2h-2zM8 2h2v2h-2zM10 4h2v2h-2zM12 4h2v2h-2zM14 4h2v2h-2zM16 4h2v2h-2zM18 4h2v2h-2zM20 2h2v2h-2zM22 2h2v2h-2zM24 0h2v2h-2zM26 0h2v2h-2zM28 0h2v2h-2zM30 0h2v2h-2z%27/%3E%3Cpath fill=%27rgba%28120%2C210%2C255%2C.5%29%27 d=%27M10 6h2v2h-2zM12 6h2v2h-2zM14 6h2v2h-2zM16 6h2v2h-2zM18 6h2v2h-2z%27/%3E%3C/svg%3E") 0 6px / 64px 12px repeat-x,
-    linear-gradient(180deg, #0d78ad 0 6px, #0a6496 6px, #07517f 24%, #053d68 55%, #032645 100%);
-  animation: pu-surface 1.6s linear infinite; }
-@keyframes pu-surface { to { background-position: 64px 6px, 0 0; } }
-/* le fond : le sable, des cailloux, et des algues (deux poses côte à côte, qui s'échangent d'un cran) */
-.c34 .pu-image[data-fond="ocean"] .pu-aurore::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%;
-  background:
-    radial-gradient(circle, #6e5430 1px, transparent 1.5px) 3px calc(100% - 3px) / 11px 7px repeat-x,
-    linear-gradient(#d0a868 0 2px, #c29a5e 2px, #8f6c3c) 0 100% / 100% 12px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 150 8%27 shape-rendering=%27crispEdges%27%3E%3Cpath fill=%27%233d4a5c%27 d=%27M10 2h12v6h-12zM12 0h8v2h-8zM96 4h8v4h-8zM98 2h4v2h-4z%27/%3E%3Cpath fill=%27%235b6b80%27 d=%27M12 2h4v2h-4zM98 4h2v2h-2z%27/%3E%3C/svg%3E") 0 calc(100% - 10px) / 300px 16px repeat-x,
-    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 160 40%27 shape-rendering=%27crispEdges%27%3E%3Cpath fill=%27%230f5a4a%27 d=%27M22 38h2v2h-2zM22 36h2v2h-2zM20 34h2v2h-2zM20 32h2v2h-2zM22 30h2v2h-2zM22 28h2v2h-2zM60 38h2v2h-2zM60 36h2v2h-2zM62 34h2v2h-2zM62 32h2v2h-2zM60 30h2v2h-2zM60 28h2v2h-2zM58 26h2v2h-2zM56 24h2v2h-2zM58 24h2v2h-2zM60 22h2v2h-2zM102 38h2v2h-2zM102 36h2v2h-2zM104 34h2v2h-2zM104 32h2v2h-2zM102 30h2v2h-2zM102 28h2v2h-2zM140 38h2v2h-2zM140 36h2v2h-2zM138 34h2v2h-2zM138 32h2v2h-2zM140 30h2v2h-2zM140 28h2v2h-2zM142 26h2v2h-2zM144 24h2v2h-2zM142 24h2v2h-2zM140 22h2v2h-2z%27/%3E%3Cpath fill=%27%231e8a57%27 d=%27M10 38h4v2h-4zM10 36h4v2h-4zM14 34h4v2h-4zM14 32h4v2h-4zM10 30h4v2h-4zM10 28h4v2h-4zM6 26h4v2h-4zM2 24h4v2h-4zM6 24h4v2h-4zM10 22h4v2h-4zM10 20h4v2h-4zM14 18h4v2h-4zM18 16h4v2h-4zM14 16h4v2h-4zM10 14h4v2h-4zM10 12h4v2h-4zM6 10h4v2h-4zM2 8h4v2h-4zM52 38h4v2h-4zM52 36h4v2h-4zM56 34h4v2h-4zM56 32h4v2h-4zM52 30h4v2h-4zM52 28h4v2h-4zM48 26h4v2h-4zM44 24h4v2h-4zM48 24h4v2h-4zM52 22h4v2h-4zM52 20h4v2h-4zM56 18h4v2h-4zM60 16h4v2h-4zM90 38h4v2h-4zM90 36h4v2h-4zM86 34h4v2h-4zM86 32h4v2h-4zM90 30h4v2h-4zM90 28h4v2h-4zM94 26h4v2h-4zM98 24h4v2h-4zM94 24h4v2h-4zM90 22h4v2h-4zM90 20h4v2h-4zM86 18h4v2h-4zM82 16h4v2h-4zM86 16h4v2h-4zM90 14h4v2h-4zM90 12h4v2h-4zM94 10h4v2h-4zM98 8h4v2h-4zM132 38h4v2h-4zM132 36h4v2h-4zM128 34h4v2h-4zM128 32h4v2h-4zM132 30h4v2h-4zM132 28h4v2h-4zM136 26h4v2h-4zM140 24h4v2h-4zM136 24h4v2h-4zM132 22h4v2h-4zM132 20h4v2h-4zM128 18h4v2h-4zM124 16h4v2h-4z%27/%3E%3Cpath fill=%27%2335c486%27 d=%27M32 38h2v2h-2zM32 36h2v2h-2zM30 34h2v2h-2zM30 32h2v2h-2zM32 30h2v2h-2zM32 28h2v2h-2zM34 26h2v2h-2zM36 24h2v2h-2zM34 24h2v2h-2zM68 38h2v2h-2zM68 36h2v2h-2zM70 34h2v2h-2zM70 32h2v2h-2zM68 30h2v2h-2zM68 28h2v2h-2zM112 38h2v2h-2zM112 36h2v2h-2zM114 34h2v2h-2zM114 32h2v2h-2zM112 30h2v2h-2zM112 28h2v2h-2zM110 26h2v2h-2zM108 24h2v2h-2zM110 24h2v2h-2zM148 38h2v2h-2zM148 36h2v2h-2zM146 34h2v2h-2zM146 32h2v2h-2zM148 30h2v2h-2zM148 28h2v2h-2z%27/%3E%3C/svg%3E") 0 calc(100% - 10px) / 320px 80px repeat-x;
-  animation: pu-algues 1.4s steps(1) infinite; image-rendering: pixelated; }
-@keyframes pu-algues { 0%, 49% { background-position: 3px calc(100% - 3px), 0 100%, 0 calc(100% - 10px), 0 calc(100% - 10px); }
-  50%, 100% { background-position: 3px calc(100% - 3px), 0 100%, 0 calc(100% - 10px), 160px calc(100% - 10px); } }
-/* les bulles qui montent, par paliers de 2 px (deux nappes à des vitesses différentes) */
-.c34 .pu-image[data-fond="ocean"] .pu-aurore::before { content: ""; position: absolute; inset: 12px 0 0; overflow: hidden;
-  background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 160%27 shape-rendering=%27crispEdges%27%3E%3Cpath fill=%27rgba%28210%2C245%2C255%2C.75%29%27 d=%27M15 22h3v1h-3zM15 26h3v1h-3zM14 23h1v3h-1zM18 23h1v3h-1zM83 58h3v1h-3zM83 62h3v1h-3zM82 59h1v3h-1zM86 59h1v3h-1zM41 104h3v1h-3zM41 108h3v1h-3zM40 105h1v3h-1zM44 105h1v3h-1zM101 138h3v1h-3zM101 142h3v1h-3zM100 139h1v3h-1zM104 139h1v3h-1zM9 146h3v1h-3zM9 150h3v1h-3zM8 147h1v3h-1zM12 147h1v3h-1z%27/%3E%3Cpath fill=%27rgba%28210%2C245%2C255%2C.55%29%27 d=%27M30 8h2v2h-2zM64 30h2v2h-2zM108 92h2v2h-2zM22 76h2v2h-2zM70 128h2v2h-2zM52 152h2v2h-2z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M15 23h1v1h-1zM83 59h1v1h-1zM41 105h1v1h-1zM101 139h1v1h-1zM9 147h1v1h-1z%27/%3E%3C/svg%3E") 0 0 / 240px 320px, url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 160%27 shape-rendering=%27crispEdges%27%3E%3Cpath fill=%27rgba%28210%2C245%2C255%2C.75%29%27 d=%27M15 22h3v1h-3zM15 26h3v1h-3zM14 23h1v3h-1zM18 23h1v3h-1zM83 58h3v1h-3zM83 62h3v1h-3zM82 59h1v3h-1zM86 59h1v3h-1zM41 104h3v1h-3zM41 108h3v1h-3zM40 105h1v3h-1zM44 105h1v3h-1zM101 138h3v1h-3zM101 142h3v1h-3zM100 139h1v3h-1zM104 139h1v3h-1zM9 146h3v1h-3zM9 150h3v1h-3zM8 147h1v3h-1zM12 147h1v3h-1z%27/%3E%3Cpath fill=%27rgba%28210%2C245%2C255%2C.55%29%27 d=%27M30 8h2v2h-2zM64 30h2v2h-2zM108 92h2v2h-2zM22 76h2v2h-2zM70 128h2v2h-2zM52 152h2v2h-2z%27/%3E%3Cpath fill=%27%23fff%27 d=%27M15 23h1v1h-1zM83 59h1v1h-1zM41 105h1v1h-1zM101 139h1v1h-1zM9 147h1v1h-1z%27/%3E%3C/svg%3E") 130px 70px / 120px 160px;
-  -webkit-mask: linear-gradient(transparent, #000 14%, #000 70%, transparent 82%); mask: linear-gradient(transparent, #000 14%, #000 70%, transparent 82%);
-  animation: pu-bulles 8s steps(80) infinite; image-rendering: pixelated; }
-@keyframes pu-bulles { to { background-position: 0 -320px, 130px -250px; } }
-/* les rayons de lumière qui descendent de la surface et glissent lentement */
-.c34 .pu-image[data-fond="ocean"]::after { content: ""; position: absolute; inset: 0 -30%; z-index: 1; pointer-events: none;
-  background: repeating-linear-gradient(105deg, transparent 0 34px, color-mix(in srgb, var(--c) 10%, rgba(200, 240, 255, .09)) 34px 50px, transparent 50px 72px, rgba(200, 240, 255, .05) 72px 78px, transparent 78px 110px);
-  -webkit-mask: linear-gradient(#000, transparent 66%); mask: linear-gradient(#000, transparent 66%); animation: pu-rayons-mer 7s ease-in-out infinite alternate; }
-@keyframes pu-rayons-mer { to { transform: translateX(56px); } }
-@media (prefers-reduced-motion: reduce) { .c34 .pu-image[data-fond="ocean"] .pu-aurore, .c34 .pu-image[data-fond="ocean"] .pu-aurore::before, .c34 .pu-image[data-fond="ocean"] .pu-aurore::after, .c34 .pu-image[data-fond="ocean"]::after { animation: none; } }
-
-/* tunnel : des carrés qui s'enfoncent, comme un saut dans l'hyperespace */
-.c34 .pu-image[data-fond="tunnel"] .pu-aurore { background: #05040b; }
-.c34 .pu-image[data-fond="tunnel"] .pu-aurore::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px;
-  --l: color-mix(in srgb, var(--c) 70%, #000);
-  box-shadow: 0 0 0 2px var(--l), 0 0 0 6px #05040b, 0 0 0 8px var(--l), 0 0 0 13px #05040b, 0 0 0 15px var(--l), 0 0 0 23px #05040b, 0 0 0 25px var(--l),
-    0 0 0 37px #05040b, 0 0 0 39px var(--l), 0 0 0 57px #05040b, 0 0 0 59px var(--l), 0 0 0 86px #05040b, 0 0 0 88px var(--l), 0 0 0 128px #05040b, 0 0 0 130px var(--l),
-    0 0 0 188px #05040b, 0 0 0 190px var(--l), 0 0 0 275px #05040b, 0 0 0 277px var(--l);
-  animation: pu-tunnel .9s linear infinite; }
-@keyframes pu-tunnel { to { transform: scale(1.46); } }
-.c34 .pu-image[data-fond="tunnel"] .pu-aurore::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle, rgba(5,4,11,.9) 0 6%, transparent 18%, transparent 55%, rgba(5,4,11,.6)); }
-
-/* ville : une ville la nuit en pixels, la lune, des fenêtres qui s'allument et s'éteignent */
-.c34 .pu-image[data-fond="ville"] .pu-aurore {
-  --immeubles: linear-gradient(#000 0 0) 2% 100% / 13% 48% no-repeat, linear-gradient(#000 0 0) 15% 100% / 10% 66% no-repeat, linear-gradient(#000 0 0) 25% 100% / 15% 38% no-repeat,
-    linear-gradient(#000 0 0) 42% 100% / 11% 74% no-repeat, linear-gradient(#000 0 0) 56% 100% / 14% 52% no-repeat, linear-gradient(#000 0 0) 72% 100% / 9% 62% no-repeat,
-    linear-gradient(#000 0 0) 84% 100% / 14% 44% no-repeat, linear-gradient(#000 0 0) 100% 100% / 8% 58% no-repeat;
-  background: radial-gradient(circle at 80% 22%, #f4efd8 0 18px, rgba(244,239,216,.15) 19px 26px, transparent 27px),
-    radial-gradient(#fff 1px, transparent 1.5px) 0 0 / 37px 29px, linear-gradient(180deg, #060818, color-mix(in srgb, var(--c) 30%, #0b0f28) 100%); }
-.c34 .pu-image[data-fond="ville"] .pu-aurore::before { content: ""; position: absolute; inset: 0; background: var(--immeubles); }
-.c34 .pu-image[data-fond="ville"] .pu-aurore::after { content: ""; position: absolute; inset: 0;
-  background: conic-gradient(at 4px 5px, transparent 75%, #ffd23f 0) 2px 3px / 10px 12px, conic-gradient(at 4px 5px, transparent 75%, color-mix(in srgb, var(--c) 60%, #fff) 0) 7px 9px / 20px 24px;
-  -webkit-mask: var(--immeubles); mask: var(--immeubles); animation: pu-fenetres 2.4s steps(1) infinite; }
-@keyframes pu-fenetres { 0%, 33% { opacity: 1; background-position: 2px 3px, 7px 9px; } 34%, 66% { opacity: .75; background-position: 12px 3px, 7px 21px; } 67%, 100% { opacity: .9; background-position: 2px 15px, 17px 9px; } }
-
-/* radar : les cercles, le balayage qui tourne par crans, les échos */
-.c34 .pu-image[data-fond="radar"] .pu-aurore { --r: color-mix(in srgb, var(--c) 55%, transparent);
-  background: linear-gradient(var(--r) 0 0) 50% 0 / 1.5px 100% no-repeat, linear-gradient(var(--r) 0 0) 0 50% / 100% 1.5px no-repeat,
-    repeating-radial-gradient(circle at 50% 50%, transparent 0 34px, var(--r) 34px 35.5px), #020a06; }
-.c34 .pu-image[data-fond="radar"] .pu-aurore::after { content: ""; position: absolute; inset: -40%; background: conic-gradient(from 0deg, color-mix(in srgb, var(--c) 60%, transparent), transparent 22%); animation: pu-rayons-radar 3s linear infinite; }
-@keyframes pu-rayons-radar { to { transform: rotate(360deg); } }
-.c34 .pu-image[data-fond="radar"] .pu-aurore::before { content: ""; position: absolute; inset: 0;
-  background: radial-gradient(circle, var(--c) 0 3px, transparent 4px) 22% 30% / 100% 100% no-repeat, radial-gradient(circle, var(--c) 0 3px, transparent 4px) 74% 66% / 100% 100% no-repeat, radial-gradient(circle, var(--c) 0 2px, transparent 3px) 64% 22% / 100% 100% no-repeat;
-  background-size: 200% 200%; background-position: 22% 30%, 74% 66%, 64% 22%; animation: pu-clignote 1.5s steps(1) infinite; }
-
-/* enseigne : une enseigne à LED, « PULPYS SHOP » qui défile en points lumineux */
-.c34 .pu-image[data-fond="enseigne"] .pu-aurore { background: radial-gradient(circle, color-mix(in srgb, var(--c) 14%, #0a0a0c) 1.6px, transparent 2px) 0 0 / 6px 6px, #050506; }
-.c34 .pu-image[data-fond="enseigne"] .pu-aurore::after { content: "PULPYS SHOP ★ PULPYS SHOP ★ PULPYS SHOP ★ "; position: absolute; left: 0; top: 50%; translate: 0 -50%; white-space: nowrap;
-  font: 400 150px/1 "VT323", monospace; color: color-mix(in srgb, var(--c) 75%, #000); text-shadow: 0 0 12px var(--c);
-  -webkit-mask: radial-gradient(circle, #000 1.8px, transparent 2.2px) 0 0 / 6px 6px; mask: radial-gradient(circle, #000 1.8px, transparent 2.2px) 0 0 / 6px 6px;
-  animation: pu-defile 8s steps(80) infinite; }
-@keyframes pu-defile { to { transform: translateX(-33.33%); } }
-
-/* poulpes : un papier peint de petits Pulpy qui glisse en diagonale */
-.c34 .pu-image[data-fond="poulpes"] .pu-aurore { inset: -48px 0 0 -48px; background-color: #07060c;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cg fill='%23ffffff' fill-opacity='.11'%3E%3Cpath d='M4 2h4v1h1v4H3V3h1zM3 7h1v2H3zM5 7h1v3H5zM7 7h1v2H7zM16 14h4v1h1v4h-6v-4h1zM15 19h1v2h-1zM17 19h1v3h-1zM19 19h1v2h-1z'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cpath d='M4 4h1v1H4zM7 4h1v1H7zM16 16h1v1h-1zM19 16h1v1h-1z'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(135deg, color-mix(in srgb, var(--c) 16%, transparent), transparent);
-  background-size: 48px 48px, 100% 100%; animation: pu-damier 3.2s linear infinite; }
-
-/* plasma : un plasma de démo rétro, en gros pixels, qui change de couleur par paliers */
-.c34 .pu-image[data-fond="plasma"] .pu-aurore { inset: -20%; background:
-    radial-gradient(circle at 30% 30%, var(--c), transparent 38%), radial-gradient(circle at 70% 40%, var(--c2), transparent 40%),
-    radial-gradient(circle at 45% 75%, color-mix(in srgb, var(--c) 50%, #5a2cff), transparent 42%), #0a0614;
-  filter: saturate(1.4) brightness(.55); animation: pu-plasma 6s linear infinite; }
-@keyframes pu-plasma { 0% { filter: saturate(1.4) brightness(.55) hue-rotate(0deg); transform: rotate(0deg); } 100% { filter: saturate(1.4) brightness(.55) hue-rotate(360deg); transform: rotate(360deg); } }
-.c34 .pu-image[data-fond="plasma"]::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 1px, transparent 1px 8px), repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 8px); }
-
-/* planete : une planète à anneau, à la couleur de l'article, devant des étoiles qui scintillent */
-.c34 .pu-image[data-fond="planete"] .pu-aurore { background:
-    radial-gradient(#fff 1px, transparent 1.5px) 0 0 / 43px 37px, radial-gradient(#a9cdff 1px, transparent 1.5px) 19px 13px / 61px 53px, #04030a; }
-.c34 .pu-image[data-fond="planete"] .pu-aurore::before { content: ""; position: absolute; right: 8%; top: 10%; width: 34%; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 70%, #fff) 0 18%, color-mix(in srgb, var(--c) 70%, #000) 19% 55%, color-mix(in srgb, var(--c) 35%, #000) 56%);
-  animation: pu-flotte 3.2s ease-in-out alternate infinite; }
-.c34 .pu-image[data-fond="planete"] .pu-aurore::after { content: ""; position: absolute; right: -1%; top: 10%; width: 52%; aspect-ratio: 52 / 34; transform: rotate(-14deg); animation: pu-flotte 3.2s ease-in-out alternate infinite;
-  background: radial-gradient(ellipse 50% 16% at 50% 50%, transparent 78%, color-mix(in srgb, var(--c2) 80%, #fff) 80% 96%, transparent 98%); }
-
-
-/* le disque des articles, comme celui des paramètres : on le fait tourner au doigt, l'article du centre s'ouvre (« voir ») */
-.c34 .pu-disque .pd { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.c34 .pu-disque .pd-scene { position: absolute; inset: 0; width: 100%; height: 100%; font-family: var(--tx); }
-.c34 .pu-disque .pd-scene text { font-kerning: normal; }
-.c34 .pu-disque .pd-acces { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.c34 .pu-disque .pd-acces button:focus-visible { position: fixed; z-index: 9; left: 16px; top: 80px; width: auto; height: auto; clip-path: none; padding: 10px 14px; background: #f4f5f9; color: #000; }
-
-/* >>> fonds du disque (généré) */
 /* Le disque occupe la page. Son dos est une petite planète noire couverte d'une ville (<Ville /> dans Boutique.tsx) ;
    autour, le ciel étoilé : tout tourne lentement et en continu autour du centre de la planète. */
 .c34 .pulpys { padding-bottom: 0; }
-.c34 .pu-disque { container-type: size; position: relative; height: clamp(440px, calc(100svh - var(--haut, 64px) - 150px), 680px); margin: 0 calc(-1 * var(--gout, 16px)); overflow: hidden; background: #000; animation: pu-allume-fond .8s steps(1) .1s both; }
-@keyframes pu-allume-fond { 0%, 24% { opacity: 0; } 25%, 49% { opacity: .45; } 50%, 74% { opacity: .75; } 75%, 100% { opacity: 1; } }
-/* le centre de la planète (celui du disque, voir ParametresDisque) : --R son rayon, --cy sa hauteur */
-.c34 .pu-disque > *, .c34 .pu-fond > i { --R: max(480px, 90cqw); --cy: calc(56cqh + var(--R)); --loin: calc(var(--R) + 56cqh + 50cqw + 20px); }
-.c34 .pu-fond { position: absolute; inset: 0; pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%); mask-image: linear-gradient(180deg, transparent, #000 22%); }
-/* le ciel : deux couches d'étoiles, assez grandes pour tourner autour de la planète sans laisser de coin vide */
-.c34 .pu-fond i { position: absolute; left: calc(50% - var(--loin)); top: calc(var(--cy) - var(--loin)); width: calc(2 * var(--loin)); height: calc(2 * var(--loin)); image-rendering: pixelated; }
-.c34 .pu-fond i:nth-child(1) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' shape-rendering='crispEdges'%3E%3Crect x='66' y='44' width='2' height='2' fill='%23f4f5f9' opacity='0.35'/%3E%3Crect x='112' y='48' width='2' height='2' fill='%23f4f5f9'/%3E%3Crect x='38' y='42' width='2' height='2' fill='%239dbcff' opacity='0.55'/%3E%3Crect x='12' y='34' width='2' height='2' fill='%239dbcff' opacity='0.35'/%3E%3Crect x='98' y='18' width='2' height='2' fill='%23f4f5f9' opacity='0.80'/%3E%3Crect x='32' y='94' width='2' height='2' fill='%23f4f5f9' opacity='0.55'/%3E%3Crect x='74' y='110' width='2' height='2' fill='%23f4f5f9'/%3E%3Crect x='40' y='26' width='2' height='2' fill='%23f4f5f9' opacity='0.55'/%3E%3Crect x='76' y='16' width='2' height='2' fill='%239dbcff'/%3E%3Crect x='30' y='30' width='2' height='2' fill='%239dbcff' opacity='0.35'/%3E%3Crect x='102' y='56' width='2' height='2' fill='%23f4f5f9' opacity='0.35'/%3E%3Crect x='74' y='36' width='2' height='2' fill='%23f4f5f9'/%3E%3Crect x='98' y='98' width='2' height='2' fill='%23f4f5f9' opacity='0.35'/%3E%3Crect x='66' y='94' width='2' height='2' fill='%23f4f5f9'/%3E%3Crect x='46' y='16' width='2' height='2' fill='%23f4f5f9' opacity='0.55'/%3E%3Crect x='28' y='20' width='2' height='2' fill='%23f4f5f9' opacity='0.35'/%3E%3Crect x='116' y='38' width='2' height='2' fill='%239dbcff' opacity='0.80'/%3E%3Crect x='52' y='118' width='2' height='2' fill='%23f4f5f9' opacity='0.80'/%3E%3Crect x='96' y='68' width='2' height='2' fill='%239dbcff'/%3E%3Crect x='8' y='8' width='2' height='2' fill='%23f4f5f9'/%3E%3Crect x='40' y='22' width='2' height='2' fill='%239dbcff'/%3E%3Crect x='42' y='60' width='2' height='2' fill='%239dbcff' opacity='0.80'/%3E%3Crect x='0' y='118' width='2' height='2' fill='%239dbcff' opacity='0.35'/%3E%3Crect x='20' y='34' width='2' height='2' fill='%239dbcff' opacity='0.80'/%3E%3Crect x='10' y='108' width='2' height='2' fill='%23f4f5f9' opacity='0.80'/%3E%3Crect x='82' y='88' width='2' height='2' fill='%23f4f5f9' opacity='0.55'/%3E%3C/svg%3E") 0 0 / 120px 120px; opacity: .7; animation: pu-tourne 400s linear infinite; will-change: transform; }
-.c34 .pu-fond i:nth-child(2) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' shape-rendering='crispEdges'%3E%3Crect x='166' y='94' width='4' height='4' fill='%239dbcff' opacity='0.35'/%3E%3Crect x='152' y='44' width='2' height='2' fill='%239dbcff'/%3E%3Crect x='180' y='208' width='4' height='4' fill='%23f4f5f9'/%3E%3Crect x='158' y='124' width='2' height='6' fill='%239dbcff' opacity='0.55'/%3E%3Crect x='156' y='126' width='6' height='2' fill='%239dbcff' opacity='0.55'/%3E%3Crect x='102' y='132' width='4' height='4' fill='%239dbcff'/%3E%3Crect x='104' y='224' width='4' height='4' fill='%23e2463b' opacity='0.80'/%3E%3Crect x='158' y='192' width='2' height='2' fill='%239dbcff' opacity='0.55'/%3E%3Crect x='184' y='126' width='2' height='6' fill='%23f4f5f9' opacity='0.80'/%3E%3Crect x='182' y='128' width='6' height='2' fill='%23f4f5f9' opacity='0.80'/%3E%3Crect x='30' y='198' width='4' height='4' fill='%23e2463b'/%3E%3Crect x='76' y='60' width='2' height='6' fill='%23f4f5f9' opacity='0.80'/%3E%3Crect x='74' y='62' width='6' height='2' fill='%23f4f5f9' opacity='0.80'/%3E%3Crect x='198' y='166' width='2' height='6' fill='%239dbcff' opacity='0.35'/%3E%3Crect x='196' y='168' width='6' height='2' fill='%239dbcff' opacity='0.35'/%3E%3Crect x='42' y='94' width='2' height='6' fill='%23f4f5f9' opacity='0.35'/%3E%3Crect x='40' y='96' width='6' height='2' fill='%23f4f5f9' opacity='0.35'/%3E%3Crect x='24' y='146' width='4' height='4' fill='%23f4f5f9' opacity='0.80'/%3E%3Crect x='110' y='214' width='2' height='2' fill='%239dbcff'/%3E%3C/svg%3E") 37px 0 / 240px 240px; animation: pu-tourne 260s linear infinite, pu-f-scintille 2.6s steps(1) infinite; will-change: transform, opacity; }
-@keyframes pu-tourne { from { transform: rotate(0deg) translateZ(0); } to { transform: rotate(360deg) translateZ(0); } }
-@keyframes pu-f-scintille { 0%, 69% { opacity: 1; } 70%, 79% { opacity: .6; } 80%, 89% { opacity: 1; } 90%, 100% { opacity: .75; } }
-/* le halo de la planète : noir plein dedans, un voile qui se fond dans le ciel autour de la ville */
-.c34 .pu-dos { position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle at 50% var(--cy), #000 calc(var(--R) - 1px), rgba(0,0,0,.75) calc(var(--R) + 10px), rgba(0,0,0,.4) calc(var(--R) + 50px), rgba(20,30,60,.18) calc(var(--R) + 90px), transparent calc(var(--R) + 150px)); }
-/* la ville tourne avec le ciel (un peu plus vite que les étoiles lointaines) */
-.c34 .pu-ville { position: absolute; pointer-events: none; left: calc(50% - var(--R) * 7 / 6); top: calc(var(--cy) - var(--R) * 7 / 6); width: calc(var(--R) * 7 / 3); height: calc(var(--R) * 7 / 3); overflow: visible;
-  animation: pu-tourne 300s linear infinite; will-change: transform, opacity; backface-visibility: hidden; }
-.c34 .pu-ville-v { animation: pu-tourne 300s linear infinite, pu-f-scintille 3.4s steps(1) infinite; }
-.c34 .pu-ville-a { animation: pu-tourne 300s linear infinite, pu-antenne 1.6s steps(1) infinite; }
-@keyframes pu-antenne { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .15; } }
-@media (min-width: 780px) { .c34 .pu-disque { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .c34 :is(.pu-fond i, .pu-ville) { animation: none !important; } }
-/* <<< fonds du disque */
 /* les formules de la discussion (e-mail, téléphone, visio) : trois cases côte à côte */
 .c34 .pu-durees.pu-formules { grid-template-columns: repeat(3, 1fr); }
 .c34 .pu-durees.pu-formules button { font: 500 11px var(--tx) !important; letter-spacing: .08em; text-transform: uppercase; white-space: normal; line-height: 1.2; padding: 0 4px; }
@@ -405,84 +211,12 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 @keyframes pu-du-noir { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pu-suite { 0%, 32% { opacity: 0; } 33%, 65% { opacity: .45; } 66%, 100% { opacity: 1; } }
 .c34 .pu-fiche > .pu-image { animation: pu-ecran .5s cubic-bezier(.1, .9, .2, 1) .16s both; }
-.c34 .pu-fiche > .pu-titre .pu-mini { animation: pu-suite .24s steps(1) .5s both; }
 .c34 .pu-fiche > .pu-titre h2 { animation: pu-tape .45s steps(14, jump-none) .56s both; }
 @keyframes pu-tape { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 .c34 .pu-fiche > :nth-child(n+4) { animation: pu-suite .24s steps(1) both; animation-delay: .78s; }
 .c34 .pu-fiche > :nth-child(5) { animation-delay: .86s; } .c34 .pu-fiche > :nth-child(6) { animation-delay: .94s; }
 .c34 .pu-fiche > :nth-child(7) { animation-delay: 1.02s; } .c34 .pu-fiche > :nth-child(8) { animation-delay: 1.1s; }
 .c34 .pu-fiche > :nth-child(n+9) { animation-delay: 1.18s; }
-
-/* ---------------- le trafic autour de la planète (PulpysTrafic.tsx) ---------------- */
-/* les fenêtres de la ville s'allument à l'arrivée, par paliers */
-.c34 .pu-ville-fen { animation: pu-tourne 300s linear infinite, pu-allume-ville 1.2s steps(1) .7s both; }
-@keyframes pu-allume-ville { 0%, 24% { opacity: 0; } 25%, 49% { opacity: .3; } 50%, 74% { opacity: .7; } 75%, 100% { opacity: 1; } }
-/* les voitures font le tour de la planète deux fois plus vite que la ville ; le train, en sens inverse */
-.c34 .pu-ville-route { animation: pu-tourne 150s linear infinite, pu-allume-ville 1.2s steps(1) 1.1s both; }
-.c34 .pu-ville-train { animation: pu-tourne-inverse 95s linear infinite, pu-allume-ville 1.2s steps(1) 1.3s both; }
-@keyframes pu-tourne-inverse { from { transform: rotate(0deg) translateZ(0); } to { transform: rotate(-360deg) translateZ(0); } }
-
-/* le ciel : chaque engin traverse à son rythme, puis attend hors de l'écran */
-.c34 .pu-trafic { position: absolute; inset: 0; overflow: hidden; pointer-events: none; animation: pu-allume-ville 1s steps(1) 1.4s both;
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 7%); mask-image: linear-gradient(180deg, transparent, #000 7%); }
-.c34 .pu-engin { position: absolute; left: 0; will-change: transform; transform: translateX(-30cqw); }
-.c34 .pu-engin svg { display: block; overflow: visible; }
-.c34 .pu-feu { animation: pu-clin 1.1s steps(1) infinite; }
-.c34 .pu-feu.b { animation-delay: -.55s; }
-@keyframes pu-clin { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .1; } }
-@keyframes pu-vol-d { 0% { transform: translateX(-30cqw); } 45%, 100% { transform: translateX(125cqw); } }
-@keyframes pu-vol-g { 0% { transform: translateX(125cqw) scaleX(-1); } 55%, 100% { transform: translateX(-30cqw) scaleX(-1); } }
-
-/* les avions : feux rouge et vert, hublots allumés, une traînée derrière */
-.c34 .pu-avion.a1 { top: 35cqh; animation: pu-vol-d 26s linear -1.5s infinite; }
-.c34 .pu-avion.a2 { top: 2.6cqh; opacity: .75; animation: pu-vol-g 41s linear 7s infinite; }
-.c34 .pu-trainee { position: absolute; right: calc(100% - 4px); top: 42%; width: 110px; height: 2px; background: linear-gradient(90deg, transparent, rgba(244, 245, 249, .32)); }
-.c34 .a2 .pu-trainee { width: 70px; }
-
-/* l'hélicoptère : le rotor en deux images, le projecteur qui balaie les toits */
-.c34 .pu-helico { top: 41cqh; animation: pu-vol-d 38s linear 3s infinite; }
-.c34 .pu-helico .h2 { position: absolute; left: 0; top: 0; }
-.c34 .pu-helico .h1 { animation: pu-clin .14s steps(1) infinite; }
-.c34 .pu-helico .h2 { animation: pu-clin .14s steps(1) -.07s infinite; }
-.c34 .pu-projecteur { position: absolute; left: 6px; top: 20px; width: 70px; height: 15cqh; transform-origin: 50% 0;
-  background: linear-gradient(180deg, rgba(255, 242, 176, .22), rgba(255, 242, 176, 0)); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
-  animation: pu-balaie 3.2s ease-in-out infinite alternate; }
-@keyframes pu-balaie { from { transform: rotate(-18deg); } to { transform: rotate(14deg); } }
-.c34 .pu-feu-helico { position: absolute; left: 0; top: 12px; width: 3px; height: 3px; background: #ff3b3b; animation: pu-clin .9s steps(1) infinite; }
-
-/* la soucoupe : elle arrive, s'arrête au-dessus de la ville, l'éclaire, puis file */
-.c34 .pu-soucoupe { top: 33cqh; animation: pu-ovni 47s 11s infinite; }
-@keyframes pu-ovni {
-  0% { transform: translateX(-20cqw); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
-  6%, 25% { transform: translateX(calc(50cqw - 20px)); animation-timing-function: cubic-bezier(.7, 0, .9, .4); }
-  28%, 100% { transform: translateX(130cqw); }
-}
-.c34 .pu-rayon { position: absolute; left: 50%; top: 100%; width: 48px; height: 17cqh; translate: -50% 0; opacity: 0;
-  background: repeating-linear-gradient(180deg, rgba(141, 255, 192, .38) 0 3px, rgba(141, 255, 192, .2) 3px 6px); clip-path: polygon(32% 0, 68% 0, 100% 100%, 0 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); animation: pu-rayon 47s steps(1) 11s infinite; }
-@keyframes pu-rayon { 0%, 7.9% { opacity: 0; } 8%, 8.9% { opacity: .5; } 9%, 22.9% { opacity: 1; } 23%, 23.9% { opacity: .4; } 24%, 100% { opacity: 0; } }
-
-/* le satellite, tout en haut, très lent */
-.c34 .pu-satellite { top: 1.5cqh; opacity: .8; animation: pu-vol-d 70s linear 15s infinite; }
-
-/* les étoiles filantes */
-.c34 .pu-filante { position: absolute; width: 90px; height: 2px; opacity: 0; transform-origin: 100% 50%; background: linear-gradient(90deg, transparent, #f4f5f9); }
-.c34 .pu-filante.f1 { left: 6cqw; top: 6cqh; animation: pu-filante 11s linear 2.5s infinite; }
-.c34 .pu-filante.f2 { left: 46cqw; top: 2cqh; animation: pu-filante 17s linear 9s infinite; }
-@keyframes pu-filante {
-  0% { opacity: 0; transform: translate(0, 0) rotate(24deg); }
-  1% { opacity: 1; }
-  6% { opacity: 0; transform: translate(52cqw, 23cqw) rotate(24deg); }
-  100% { opacity: 0; transform: translate(52cqw, 23cqw) rotate(24deg); }
-}
-
-/* la souris fait bouger le ciel en profondeur (les étoiles proches plus que les lointaines) */
-.c34 .pu-fond i, .c34 .pu-trafic { transition: translate 1s cubic-bezier(.2, .8, .2, 1); }
-.c34 .pu-fond i:nth-child(1) { translate: calc(var(--px, 0) * -8px) calc(var(--py, 0) * -8px); }
-.c34 .pu-fond i:nth-child(2) { translate: calc(var(--px, 0) * -20px) calc(var(--py, 0) * -20px); }
-.c34 .pu-trafic { translate: calc(var(--px, 0) * -12px) calc(var(--py, 0) * -12px); }
-
-@media (prefers-reduced-motion: reduce) { .c34 .pu-trafic { display: none; } .c34 :is(.pu-ville-route, .pu-ville-train, .pu-ville-fen) { animation: none !important; } }
 
 /* ---------------- Noël : la promo dans le ticket et la fiche ---------------- */
 .c34 .pu-tk-noel { color: #e2463b; }
@@ -503,24 +237,9 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .c34 .pu-feux { display: none; } }
 
-/* ---------------- Noël : guirlandes sur les toits, banderole ---------------- */
-.c34 .pu-ville-noel { filter: drop-shadow(0 0 3px currentColor); }
-.c34 .pu-ville-noel.g1 { color: #ff3b3b; animation: pu-tourne 300s linear infinite, pu-guirlande 1.5s steps(1) infinite; }
-.c34 .pu-ville-noel.g2 { color: #4be3a1; animation: pu-tourne 300s linear infinite, pu-guirlande 1.5s steps(1) -.5s infinite; }
-.c34 .pu-ville-noel.g3 { color: #ffd23f; animation: pu-tourne 300s linear infinite, pu-guirlande 1.5s steps(1) -1s infinite; }
-@keyframes pu-guirlande { 0%, 33% { opacity: 1; } 34%, 100% { opacity: .2; } }
-/* la banderole tirée par un avion rouge */
-.c34 .pu-banniere { top: 6cqh; display: flex; align-items: center; animation: pu-vol-d 34s linear 2s infinite; }
-.c34 .pu-banniere span { padding: 1px 6px; background: #f4f5f9; color: #e2463b; font: 400 14px/1 var(--ti); letter-spacing: .06em; border: 2px solid #e2463b; white-space: nowrap; }
-.c34 .pu-corde { width: 26px; height: 1px; background: rgba(244, 245, 249, .5); }
-@media (prefers-reduced-motion: reduce) { .c34 .pu-ville-noel { animation: none !important; } }
-
 /* le panier se remplit : la rangée du dernier article tombe dans la corbeille, en trois pas, sans rebond */
 .c34 .pu-tombe { animation: pu-tombe .42s cubic-bezier(.1, .9, .2, 1) both; }
 @keyframes pu-tombe { 0% { transform: translateY(-7px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
-
-/* les cartes du disque : un fond noir plein (la ville ne se voit plus à travers), le contour net */
-.c34 .pu-disque .pd-carte { fill: #07080c; }
 
 /* paiement au mois près : − 12 mensualités + */
 .c34 .pu-mois { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; margin: 8px 0 0; }
@@ -538,12 +257,6 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
    elles s'ajoutent aux animations propres à chaque fond sans les remplacer.) */
 .c34 .pu-fiche > .pu-image { animation: none; transition: border-color .2s cubic-bezier(.1, .9, .2, 1) .3s; }
 @starting-style { .c34 .pu-fiche > .pu-image { border-color: transparent; } }
-.c34 .pu-fiche .pu-image > :is(.pu-aurore, .pu-etoiles) { clip-path: inset(0 0 0 0); transition: clip-path .4s cubic-bezier(.1, .9, .2, 1) .32s; }
-@starting-style { .c34 .pu-fiche .pu-image > :is(.pu-aurore, .pu-etoiles) { clip-path: inset(0 0 100% 0); } }
-.c34 .pu-fiche .pu-image > .pu-grand-ic { clip-path: inset(0 0 0 0); transition: clip-path .42s cubic-bezier(.1, .9, .2, 1) .74s; }
-@starting-style { .c34 .pu-fiche .pu-image > .pu-grand-ic { clip-path: inset(0 0 100% 0); } }
-.c34 .pu-fiche .pu-image .pu-image-pulpy { animation-delay: 1.1s, 2s; }
-.c34 .pu-fiche > .pu-titre .pu-mini { animation-delay: 1.2s; }
 .c34 .pu-fiche > .pu-titre h2 { animation-delay: 1.24s; }
 .c34 .pu-fiche > :nth-child(n+4) { animation-delay: 1.42s; }
 .c34 .pu-fiche > :nth-child(5) { animation-delay: 1.5s; } .c34 .pu-fiche > :nth-child(6) { animation-delay: 1.58s; }
@@ -558,7 +271,6 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 @keyframes pu-part { from { opacity: 1; } to { opacity: 0; } }
 
 /* ---------------- les avis clients ---------------- */
-.c34 .pu-haut .pu-avis-bt { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1.5px solid rgba(255, 210, 63, .55); background: rgba(255, 210, 63, .08); color: #ffd23f; font: 500 11px var(--tx); letter-spacing: .16em; text-transform: uppercase; border-radius: 0; cursor: pointer; }
 .c34 .pu-avis-titre { margin: 6px 0 18px; }
 .c34 .pu-avis-titre h2 { margin: 0 0 6px; font: 400 clamp(30px, 8vw, 40px)/1 var(--ti); color: var(--b); }
 .c34 .pu-avis-titre p { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 13px var(--tx); color: rgba(255, 255, 255, .7); }
@@ -600,7 +312,6 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 .c34 .pu-flottant { }
 .c34 .pu-infos > div { transition: background-color .3s; }
 .c34 .pu-avis-note button { border-width: 1px; background: var(--verre); }
-
 /* ---------------- les animations calmes : plus rien ne saute, ne grossit ni ne tremble ---------------- */
 /* une icône vivante : elle ne bouge pas, son signal s'allume et s'éteint doucement (comme un voyant) */
 @keyframes pu-signal { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
@@ -615,14 +326,10 @@ html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
    Le pied de page du site est retiré ici. Les fiches, le panier et les avis restent des panneaux par-dessus. */
 html.c34-actif .c34.vue-boutique .c-main > .c-pied { display: none !important; }
 
-/* le dos du disque : un seul canvas (Planete.tsx) remplace les calques géants qui tournaient */
-.c34 .pu-planete { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; }
-
 /* la case d'accord : vide, puis une coche en pixels quand on l'a cochée (jamais écrasée par le verre des champs) */
 .c34 .pu-coche input[type=checkbox] { width: 22px; height: 22px; border: 1.5px solid #f4f5f9 !important; background: rgba(0, 0, 0, .6) !important; cursor: pointer; }
 .c34 .pu-coche input[type=checkbox]:checked { box-shadow: none; background: #f4f5f9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 9' shape-rendering='crispEdges'%3E%3Cpath d='M9 1h1v1H9zM8 2h1v1H8zM7 3h1v1H7zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM3 5h1v1H3zM2 4h1v1H2zM1 3h1v1H1zM9 2h1v1H9zM8 3h1v1H8zM7 4h1v1H7zM6 5h1v1H6zM5 6h1v1H5zM4 7h1v1H4zM3 6h1v1H3zM2 5h1v1H2z' fill='%23000'/%3E%3C/svg%3E") center / 16px 13px no-repeat !important; }
 .c34 .pu-coche input[type=checkbox]:focus-visible { outline: 2px solid rgba(157, 188, 255, .8); outline-offset: 2px; }
-
 /* ---------------- le suivi des commandes ---------------- */
 /* le bouton : un petit carré noir au-dessus du panier, un colis en pixels */
 .c34 .pu-flottant.pu-suivi-bt { width: 48px; height: 48px; right: calc(var(--gout, 16px) + 10px); bottom: calc(env(safe-area-inset-bottom) + 22px + 64px + 16px); background: #000; color: var(--b) !important; border-color: rgba(255,255,255,.55); box-shadow: 0 0 0 4px #000; animation: pu-allume .5s steps(1) .55s both; }
@@ -671,30 +378,9 @@ html.pulpys-ouvert .c34 .pu-flottant.pu-suivi-bt { visibility: hidden; }
 .c34 .pu-suivi-mod .pu-bt:last-child { flex: none; width: 44px; }
 .c34 .pu-suivi-oublier { all: unset; cursor: pointer; margin-top: 10px; font: 500 10px var(--tx); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.45); text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .c34 .pu-suivi-jauge i.ici, .c34 .pu-suivi-etapes li.ici > i { animation: none; } }
-
-
-/* --- néon : le fond du cadran des années 80 — un horizon rouge et le sol quadrillé qui avance vers nous --- */
-.c34 .pu-image[data-fond="neon"] { background: #050304; border-color: rgba(255, 59, 48, .55); box-shadow: 0 0 22px rgba(255, 59, 48, .16), inset 0 0 28px rgba(255, 59, 48, .12); }
-.c34 .pu-image[data-fond="neon"] .pu-aurore { inset: 0; animation: none;
-  background: radial-gradient(ellipse 75% 26% at 50% 64%, rgba(255, 59, 48, .32), transparent 70%), linear-gradient(180deg, #030203, #0d0306 64%, #050304 64%); }
-.c34 .pu-image[data-fond="neon"] .pu-aurore::before { content: ""; position: absolute; left: 0; right: 0; top: 64%; height: 2px; margin-top: -1px; background: #ff3b30;
-  box-shadow: 0 0 6px #ff3b30, 0 0 20px rgba(255, 59, 48, .7); }
-.c34 .pu-image[data-fond="neon"] .pu-aurore::after { content: ""; position: absolute; left: -60%; right: -60%; top: 64%; height: 70%; transform-origin: 50% 0; transform: perspective(160px) rotateX(58deg);
-  background: linear-gradient(90deg, rgba(255, 59, 48, .7) 0 2px, transparent 2px) 0 0 / 28px 28px, linear-gradient(0deg, rgba(255, 59, 48, .7) 0 2px, transparent 2px) 0 0 / 28px 28px;
-  -webkit-mask: linear-gradient(transparent, #000 40%); mask: linear-gradient(transparent, #000 40%); animation: pu-sol 1.4s linear infinite; }
-/* l'icône flotte au-dessus de l'horizon ; son creux est du noir du ciel */
-/* (une marge autour du dessin : la lueur a la place de s'étaler sans être coupée en carré) */
-.c34 .pu-image .nn-ic.pu-grand-ic { position: relative; z-index: 2; width: min(42%, 170px); padding: 24px; box-sizing: content-box; margin-top: -9%; --nn-fond: #070204;
-  filter: drop-shadow(0 0 2px var(--nn)) drop-shadow(0 0 14px color-mix(in srgb, var(--nn) 55%, transparent)); }
-/* le logo Pulpys posé dans le coin, comme une signature */
-.c34 .pu-image .pu-image-logo { position: absolute; z-index: 2; left: 12px; bottom: 10px; width: 46px; opacity: .9; }
-.c34 .pu-image .pu-image-logo svg { filter: drop-shadow(0 0 2px #ff2a2a) drop-shadow(0 0 7px rgba(255, 40, 40, .5)); }
 /* le titre de la fiche, en lettres crème */
 html.c34-actif .c34 .pu-fiche .pu-titre h2 { font: 400 clamp(19px, 5.4vw, 26px)/1.2 var(--f-80), sans-serif !important; letter-spacing: 0 !important; text-transform: none !important;
   color: var(--nn-creme); text-shadow: 0 0 .3em rgba(255, 220, 150, .35); }
-.c34 .pu-fiche .pu-mini { border-color: rgba(255, 59, 48, .6); box-shadow: 0 0 10px rgba(255, 59, 48, .25); }
-.c34 .pu-fiche .pu-mini .nn-ic { width: 26px; }
-@media (prefers-reduced-motion: reduce) { .c34 .pu-image[data-fond="neon"] .pu-aurore::after { animation: none; } }
 
 /* --- la fiche en néon : le logo de l'article vole du milieu de l'écran vers le haut à gauche --- */
 .c34 .pu-fiche { --c: #ff3b30; --c2: #fff0c2; --bl: #ff3b30; }
