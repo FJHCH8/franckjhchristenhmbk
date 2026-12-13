@@ -479,7 +479,6 @@ html.c34-actif .c34 .pu-panneau .pu-form :is(input:not([type=checkbox]), textare
 @keyframes trait-fond { from { background-color: transparent; } }
 @keyframes pu-trace-g { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes pu-trace-b { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-.c34 .tm .tm-sortie { --tw: 1.5px; }
 .c34 .pu-panneau :is(.pu-bt, .pu-carre, .pu-durees button, .pu-avis-note button, .pu-form input:not([type=checkbox]), .pu-form textarea, .pu-suivi-form input):not(.pu-ticket *) {
   --tw: 2px; --tc: rgba(255, 59, 48, .7);
   border-color: transparent !important;
@@ -517,7 +516,7 @@ html.c34-actif .c34 .pu-panneau .pu-form :is(input:not([type=checkbox]), textare
 .c34 .pu-fiche .pu-image.pu-nu::before, .c34 .pu-fiche .pu-image.pu-nu::after { content: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  .c34 .pu-panneau :is(.pu-bt, .pu-carre, .pu-durees button, .pu-avis-note button, input, textarea), .c34 .tm .tm-sortie { animation: none !important; }
+  .c34 .pu-panneau :is(.pu-bt, .pu-carre, .pu-durees button, .pu-avis-note button, input, textarea) { animation: none !important; }
   .c34 .pu-panneau :is(.pu-barre, .pu-infos, .pu-infos div, .pu-avis-carte, .pu-suivi-carte, .pu-avis-abus)::before,
   .c34 .pu-panneau :is(.pu-barre, .pu-infos, .pu-infos div, .pu-avis-carte, .pu-suivi-carte, .pu-avis-abus)::after { animation: none !important; }
 }

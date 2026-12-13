@@ -1,15 +1,19 @@
 "use client";
 
 /**
- * La vitrine du Pulpys Store, en deux temps :
- *  1. l'accueil : le logo aux 8 arches qui se trace au néon, une phrase et « Découvrir » ;
- *  2. au clic sur « Découvrir », le logo s'efface (les arches se dé-tracent, du cœur vers l'extérieur) et le terminal
- *     s'allume : PULPYS-OS démarre et affiche tout, en arbre : rubriques, articles, services. Rien à taper, on touche.
- *     En bas, les touches F1 Avis, F2 Suivi, F3 Conditions, F4 Panier.
- * Aucun avis, compteur ou offre inventés : seulement les vrais articles et leurs vrais prix.
- * Pas de rebond ni de grossissement : des tracés, des lignes qui s'affichent une à une, comme sur un vieil écran.
+ * La vitrine du Pulpys Store, sur une seule page.
+ *  - en haut, le logo aux 8 arches qui se trace au néon ;
+ *  - dessous, cinq numéros : 1 Personnaliser, 2 Échanger, 3 Apprendre, 4 Créer, 5 Services. Chacun naît d'un carré
+ *    plein qui s'efface pour laisser l'écriture (comme les génériques des années 80) ;
+ *  - on touche un numéro : il glisse à sa place, une branche part de lui et se fend vers ses articles (1.1, 1.2…),
+ *    pendant que les autres numéros redeviennent des carrés, se rangent côte à côte, se fondent en une barre,
+ *    et la barre s'efface sur « Retour » ;
+ *  - « Retour » rejoue tout à l'envers : les articles s'effacent, la branche se replie, la barre recouvre le mot,
+ *    se fend en carrés qui retournent chacun à leur place et redeviennent des numéros.
+ * Toucher un article ouvre sa fiche (par-dessus, sur la même page). Rien d'inventé : les vrais articles, les vrais prix.
+ * Pas de rebond ni de grossissement : des déplacements par crans, des traits qui se tracent, des carrés qui s'écrivent.
  */
-import { Fragment, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTraduire } from "@/components/Locale";
 import type { Article } from "./Boutique";
 import { LogoArches, police80 } from "./Neon";
@@ -32,220 +36,328 @@ type Props = {
 
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** les rubriques de la boutique : chaque article est dans une seule */
-type Rub = { id: string; nom: string; aide: string; ids: string[] };
+/** les cinq branches : chaque article est dans une seule ; la cinquième, ce sont les services */
+type Rub = { nom: string; aide: string; ids: string[] };
 const RUBRIQUES: Rub[] = [
-  { id: "perso", nom: "Personnalisé", aide: "Écrit, dit ou filmé pour vous.", ids: ["lettre", "audio", "video", "autographe"] },
-  { id: "echanger", nom: "Échanger", aide: "Parler, apprendre, avancer ensemble.", ids: ["discussion", "coaching"] },
-  { id: "savoirs", nom: "Savoirs", aide: "Des connaissances faites sur mesure.", ids: ["document", "conlang"] },
-  { id: "creer", nom: "Créations", aide: "Votre site, vos images, votre nom.", ids: ["site", "montage", "dlc"] },
+  { nom: "Personnaliser", aide: "Écrit, dit ou filmé pour vous.", ids: ["lettre", "audio", "video", "autographe"] },
+  { nom: "Échanger", aide: "Parler, apprendre, avancer ensemble.", ids: ["discussion", "coaching"] },
+  { nom: "Apprendre", aide: "Des connaissances faites sur mesure.", ids: ["document", "conlang"] },
+  { nom: "Créer", aide: "Votre site, vos images, votre nom.", ids: ["site", "montage", "dlc"] },
+  { nom: "Services", aide: "Avis, suivi, conditions et panier.", ids: ["@avis", "@suivi", "@lois", "@panier"] },
 ];
 
-/** un texte qui monte mot à mot, chaque mot sorti de son masque */
-function Mots({ texte, debut = 0, pas = 38 }: { texte: string; debut?: number; pas?: number }) {
+/* les temps de l'animation (ms) : à l'ouverture, dans cet ordre ; la fermeture les rejoue à l'envers */
+const T = { carre: 140, range: 480, fond: 200, efface: 380 };
+/** les carrés ont fini de se fondre en barre (le dernier part 90 ms après le premier) : la barre s'efface alors sur « Retour » (vitrine.css) */
+const BARRE = T.carre + T.range + T.fond + 100; // 920 ms
+const OUVRE = BARRE + T.efface; // 1,3 s
+const CRANS = "steps(7, end)";
+
+type Boite = { x: number; y: number; w: number; h: number };
+const boite = (el: Element | null, repere: Element): Boite | null => {
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  const o = repere.getBoundingClientRect();
+  return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
+};
+/** le carré d'un numéro : de la hauteur du chiffre, centré sur lui */
+const carreDe = (b: Boite): Boite => {
+  const c = Math.round(Math.min(b.w, b.h) * 0.78);
+  return { x: b.x + (b.w - c) / 2, y: b.y + (b.h - c) / 2, w: c, h: c };
+};
+const pos = (b: Boite) => ({ transform: `translate(${b.x}px, ${b.y}px)`, width: `${b.w}px`, height: `${b.h}px` });
+
+/** une ligne de texte qui s'écrit lettre à lettre, derrière un curseur plein */
+function Ecrit({ texte, d, className }: { texte: string; d: number; className?: string }) {
   return (
-    <>
-      {texte.split(/\s+/).filter(Boolean).map((m, i) => (
-        <Fragment key={i}>
-          <span className="vt-m">
-            <span style={{ "--d": `${debut + i * pas}ms` } as CSSProperties}>{m}</span>
-          </span>{" "}
-        </Fragment>
-      ))}
-    </>
+    <span className={["ar-ecrit", className].filter(Boolean).join(" ")} style={{ "--n": Math.max(1, [...texte].length), "--d": `${d}ms` } as CSSProperties}>
+      {texte}
+    </span>
   );
 }
 
-/* ---------------- 1. l'accueil : le logo au néon ---------------- */
-
-function Heros({ part, decouvrir }: { part: boolean; decouvrir: () => void }) {
-  const t = useTraduire();
-  return (
-    <section className={`vt-heros${part ? " part" : ""}`}>
-      <h1 className="vt-heros-logo">
-        <LogoArches />
-      </h1>
-      <div className="vt-heros-txt on">
-        <p className="vt-titre">
-          <Mots texte={t("Des cadeaux qu’on ne trouve nulle part ailleurs.")} debut={1500} />
-        </p>
-        <p className="vt-sous">
-          <Mots texte={t("Faits pour vous, un par un.")} debut={1850} pas={24} />
-        </p>
-        <div className="vt-actions">
-          <button type="button" className="vt-bt" onClick={decouvrir} disabled={part}>
-            {t("Découvrir")}
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------- 2. le terminal ---------------- */
-
-/**
- * Le terminal ne se tape pas : tout est affiché, en arbre. Les rubriques, sous chacune ses articles reliés par des branches,
- * puis les services. Chaque trait (branches, points de conduite, filets, cadres) se dessine à chaque affichage :
- * à l'ouverture, et de nouveau au retour d'une fiche ou d'un panneau.
- */
-function Terminal({ articles, conditions, ouvrir, voirAvis, voirSuivi, voirPanier, nb, vu, ouvert, quitter }: Props & { quitter: () => void }) {
+export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voirPanier, nb, vu, ouvert }: Props) {
   const t = useTraduire();
   const parId = useMemo(() => new Map(articles.map((a) => [a.id, a])), [articles]);
+  // la branche ouverte (0 à 4), et ce qui est en train de se jouer
+  const [sel, setSel] = useState<number | null>(null);
+  const [jeu, setJeu] = useState<"" | "ouvre" | "ferme" | "revient">("");
   const [lois, setLois] = useState(false);
-  // chaque retour d'une fiche ou d'un panneau redessine l'arbre (la clé change : les traits repartent de zéro)
-  const [tour, setTour] = useState(0);
-  const [avant, setAvant] = useState(ouvert);
-  if (avant !== ouvert) {
-    setAvant(ouvert);
-    if (!ouvert) setTour((k) => k + 1);
-  }
-  // les conditions s'impriment sous l'arbre, et l'écran descend jusqu'à elles
-  const [allerLois, setAllerLois] = useState(0);
-  const voirLois = () => (setLois(true), setAllerLois((k) => k + 1));
-  useEffect(() => {
-    if (allerLois) document.getElementById("tm-lois")?.scrollIntoView({ block: "start", behavior: calme() ? "auto" : "smooth" });
-  }, [allerLois]);
+  // la branche qu'on vient de refermer : son numéro revient à sa place, les autres attendent leur carré
+  const [revientDe, setRevientDe] = useState<number | null>(null);
+  // la première apparition (après le logo) ; ensuite, les numéros reviennent sans attendre
+  const [premier, setPremier] = useState(true);
 
-  // F1 à F4 au clavier
+  const menu = useRef<HTMLDivElement>(null);
+  const calque = useRef<HTMLDivElement>(null);
+  const nums = useRef<(HTMLElement | null)[]>([]);
+  const numOuvert = useRef<HTMLElement | null>(null);
+  const retour = useRef<HTMLButtonElement>(null);
+  const enfants = useRef<HTMLUListElement>(null);
+  const avant = useRef<Boite[]>([]);
+  const carres = useRef<HTMLElement[]>([]);
+  const minuteurs = useRef<number[]>([]);
+  const plus = (f: () => void, ms: number) => minuteurs.current.push(window.setTimeout(f, ms));
+  useEffect(() => () => minuteurs.current.forEach(clearTimeout), []);
+  useEffect(() => {
+    const m = window.setTimeout(() => setPremier(false), 4000);
+    return () => clearTimeout(m);
+  }, []);
+
+  // les centres des articles (pour que la branche se fende exactement vers chacun)
+  const [centres, setCentres] = useState<{ h: number; y: number[] }>({ h: 0, y: [] });
+  useLayoutEffect(() => {
+    if (sel === null || !enfants.current) return;
+    const ul = enfants.current;
+    const mesure = () => {
+      const h = ul.offsetHeight;
+      const y = [...ul.children].map((li) => (li as HTMLElement).offsetTop + (li as HTMLElement).offsetHeight / 2);
+      setCentres((c) => (c.h === h && c.y.join() === y.join() ? c : { h, y }));
+    };
+    mesure();
+    const ro = new ResizeObserver(mesure);
+    ro.observe(ul);
+    return () => ro.disconnect();
+  }, [sel, lois]);
+
+  const viderCalque = () => {
+    carres.current.forEach((c) => c.remove());
+    carres.current = [];
+  };
+  const nouveauCarre = (b: Boite) => {
+    const c = document.createElement("i");
+    c.className = "ar-carre";
+    Object.assign(c.style, pos(b));
+    calque.current!.appendChild(c);
+    carres.current.push(c);
+    return c;
+  };
+  /** les places des carrés rangés dans le bouton « Retour », côte à côte */
+  const places = (r: Boite, n: number): Boite[] => {
+    const c = r.h;
+    const gap = 6;
+    const large = n * c + (n - 1) * gap;
+    const x0 = r.x + Math.max(0, (r.w - large) / 2);
+    return Array.from({ length: n }, (_, k) => ({ x: x0 + k * (c + gap), y: r.y, w: c, h: c }));
+  };
+
+  /* ---------- ouvrir une branche ---------- */
+  const ouvrirBranche = useCallback(
+    (i: number) => {
+      if (jeu || sel !== null || !menu.current) return;
+      if (calme()) return setSel(i);
+      avant.current = nums.current.map((n) => boite(n, menu.current!) ?? { x: 0, y: 0, w: 0, h: 0 });
+      setRevientDe(null);
+      setSel(i);
+      setJeu("ouvre");
+    },
+    [jeu, sel],
+  );
+  useLayoutEffect(() => {
+    if (jeu !== "ouvre" || sel === null || !menu.current) return;
+    const m = menu.current;
+    // le numéro choisi glisse à sa nouvelle place, par crans
+    const apres = boite(numOuvert.current, m);
+    const a = avant.current[sel];
+    if (apres && a && numOuvert.current) {
+      numOuvert.current.animate([{ transform: `translate(${a.x - apres.x}px, ${a.y - apres.y}px)` }, { transform: "none" }], { duration: T.range + T.carre, easing: CRANS });
+    }
+    // les autres deviennent des carrés, se rangent dans « Retour », se fondent en une barre, et la barre s'efface sur le mot
+    const r = boite(retour.current, m);
+    if (!r) return;
+    const autres = avant.current.filter((_, k) => k !== sel).map(carreDe);
+    const p = places(r, autres.length);
+    viderCalque();
+    autres.forEach((b, k) => {
+      const c = nouveauCarre(b);
+      const tout = T.carre + T.range + T.fond;
+      // apparaître d'un coup, glisser par crans jusqu'à sa place, puis s'étirer en barre
+      c.animate(
+        [
+          { ...pos(b), opacity: 0, offset: 0, easing: "steps(2, end)" },
+          { ...pos(b), opacity: 1, offset: T.carre / tout, easing: CRANS },
+          { ...pos(p[k]!), opacity: 1, offset: (T.carre + T.range) / tout, easing: "steps(4, end)" },
+          { ...pos(r), opacity: 1, offset: 1 },
+        ],
+        { duration: tout, easing: "linear", fill: "forwards", delay: k * 30 },
+      );
+    });
+    // la barre de « Retour » (son ::after) prend le relais des carrés
+    plus(viderCalque, BARRE + 20);
+    plus(() => setJeu(""), OUVRE + 40);
+  }, [jeu, sel]);
+
+  /* ---------- revenir ---------- */
+  const fermerBranche = useCallback(() => {
+    if (jeu || sel === null || !menu.current) return;
+    if (calme()) return (setSel(null), setLois(false));
+    setJeu("ferme");
+  }, [jeu, sel]);
+  // 1. les articles s'effacent, la branche se replie, la barre recouvre « Retour » (CSS, classe .ferme) ;
+  // 2. la barre se fend en carrés, à leurs places ; on repasse aux cinq numéros (cachés), on les mesure,
+  //    et chaque carré retourne au sien puis s'y écrit
+  useEffect(() => {
+    if (jeu !== "ferme" || !menu.current || sel === null) return;
+    const m = menu.current;
+    const r = boite(retour.current, m);
+    const ouvertAvant = boite(numOuvert.current, m);
+    plus(() => {
+      if (!r) return;
+      viderCalque();
+      const p = places(r, RUBRIQUES.length - 1);
+      p.forEach((b) => {
+        const c = nouveauCarre(r);
+        c.animate([pos(r), pos(b)], { duration: T.fond, easing: "steps(4, end)", fill: "forwards" });
+      });
+      avant.current = ouvertAvant ? [ouvertAvant] : [];
+    }, T.efface + 260);
+    plus(() => {
+      setLois(false);
+      setSel(null);
+      setJeu("revient");
+    }, T.efface + 260 + T.fond);
+  }, [jeu, sel]);
+  if (jeu === "ferme" && sel !== null && revientDe !== sel) setRevientDe(sel);
+  useLayoutEffect(() => {
+    if (jeu !== "revient" || !menu.current || revientDe === null) return;
+    const m = menu.current;
+    const cibles = nums.current.map((n) => boite(n, m));
+    // le numéro choisi glisse de sa place dans la branche à sa place dans la liste
+    const de = avant.current[0];
+    const vers = cibles[revientDe];
+    if (de && vers) nums.current[revientDe]?.animate([{ transform: `translate(${de.x - vers.x}px, ${de.y - vers.y}px)` }, { transform: "none" }], { duration: T.range, easing: CRANS });
+    const autres = cibles.filter((_, k) => k !== revientDe);
+    carres.current.forEach((c, k) => {
+      const b = autres[k];
+      if (!b) return;
+      const cible = carreDe(b);
+      const depuis = c.getAnimations()[0];
+      const d = c.getBoundingClientRect();
+      const o = m.getBoundingClientRect();
+      depuis?.cancel();
+      const ici = { x: d.left - o.left, y: d.top - o.top, w: d.width, h: d.height };
+      // chaque carré retourne à son numéro par crans ; arrivé, le numéro s'y écrit (son propre carré s'efface, vitrine.css)
+      c.animate([pos(ici), pos(cible)], { duration: T.range, easing: CRANS, fill: "forwards", delay: k * 30 });
+    });
+    plus(viderCalque, T.range + 3 * 30 + 20);
+    // « attend » et « garde » restent posées jusqu'à la prochaine ouverture : les retirer relancerait les animations des numéros
+    plus(() => setJeu(""), T.range + 3 * 30 + 330);
+  }, [jeu, revientDe]);
+
+  // au clavier : 1 à 5 ouvrent une branche, Échap ou ← reviennent (seulement sans fiche ouverte par-dessus)
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || !/^F[1-4]$/.test(e.key)) return;
-      e.preventDefault();
-      [voirAvis, voirSuivi, () => (setLois(true), setAllerLois((k) => k + 1)), voirPanier][Number(e.key[1]) - 1]!();
+      if (ouvert || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (sel === null && /^[1-5]$/.test(e.key)) ouvrirBranche(Number(e.key) - 1);
+      else if (sel !== null && (e.key === "Escape" || e.key === "Backspace" || e.key === "ArrowLeft")) fermerBranche();
     };
     window.addEventListener("keydown", touche);
     return () => window.removeEventListener("keydown", touche);
-  }, [voirAvis, voirSuivi, voirPanier]);
+  }, [ouvert, sel, ouvrirBranche, fermerBranche]);
 
-  // l'ordre d'apparition : rubriques et lignes s'affichent l'une après l'autre
-  let rang = 0;
-  let num = 0;
-  const ligne = (cle: string, nom: ReactNode, droite: ReactNode, faire: () => void, plus = "") => {
-    rang++;
+  useEffect(() => {
+    if (lois) document.getElementById("ar-lois")?.scrollIntoView({ block: "start", behavior: calme() ? "auto" : "smooth" });
+  }, [lois]);
+
+  /** une ligne d'article (ou de service) : son numéro 1.1, son nom, son prix */
+  const ligne = (id: string, k: number, i: number) => {
+    let nom: string;
+    let prix: string;
+    let faire: () => void;
+    let actif = false;
+    if (id === "@avis") [nom, prix, faire] = [t("Avis"), "", voirAvis];
+    else if (id === "@suivi") [nom, prix, faire] = [t("Suivi de commande"), "", voirSuivi];
+    else if (id === "@lois") [nom, prix, faire, actif] = [t("Conditions"), "", () => setLois((v) => !v), lois];
+    else if (id === "@panier") [nom, prix, faire] = [t("Panier"), nb ? String(nb) : "", voirPanier];
+    else {
+      const a = parId.get(id);
+      if (!a) return null;
+      [nom, prix, faire] = [t(a.nom), t(a.prix), () => ouvrir(id)];
+    }
+    const n = `${i + 1}.${k + 1}`;
+    const d = 560 + k * 110;
     return (
-      <li key={cle} style={{ "--i": rang } as CSSProperties}>
-        <button type="button" className={`tm-art${plus}`} onClick={faire}>
-          <span className="tm-nom">{nom}</span>
-          <i aria-hidden="true" />
-          <b>{droite}</b>
+      <li key={id} style={{ "--k": k } as CSSProperties}>
+        <button type="button" className={`ar-art${id === vu ? " vu" : ""}${actif ? " on" : ""}`} onClick={faire}>
+          <span className="ar-n">
+            <Ecrit texte={n} d={d} />
+          </span>
+          <span className="ar-nom">
+            <Ecrit texte={nom} d={d + 90} />
+            {id === vu ? <em className="ar-cache">{` « ${t("vu")} »`}</em> : null}
+          </span>
+          {prix ? <Ecrit className="ar-prix" texte={prix} d={d + 220} /> : null}
         </button>
       </li>
     );
   };
 
-  const services: [string, string, string, () => void][] = [
-    ["avis", t("Avis"), "F1", voirAvis],
-    ["suivi", t("Suivi de commande"), "F2", voirSuivi],
-    ["lois", t("Conditions"), "F3", () => (lois ? setLois(false) : voirLois())],
-    ["panier", t("Panier"), nb ? `F4 · ${nb}` : "F4", voirPanier],
-  ];
-  const touches: [string, string, () => void][] = [
-    ["F1", t("Avis"), voirAvis],
-    ["F2", t("Suivi"), voirSuivi],
-    ["F3", t("Conditions"), voirLois],
-    ["F4", nb ? `${t("Panier")} ${nb}` : t("Panier"), voirPanier],
-  ];
-
-  const rubriques = RUBRIQUES.map((r, ri) => {
-    const tete = ++rang;
-    const lignes = r.ids.map((id) => {
-      const a = parId.get(id);
-      if (!a) return null;
-      const n = String(++num).padStart(2, "0");
-      return ligne(
-        id,
-        <>
-          <span className="tm-n">{n}</span> {t(a.nom)}
-          {id === vu ? <em className="tm-cache">{` « ${t("vu")} »`}</em> : null}
-        </>,
-        t(a.prix),
-        () => ouvrir(id),
-        id === vu ? " vu" : "",
-      );
-    });
+  const r = sel !== null ? RUBRIQUES[sel]! : null;
+  const fourche = (() => {
+    // la branche : un trait depuis le numéro jusqu'au point de fourche, puis un trait vers chaque article
+    if (!r || !centres.h) return null;
+    const mid = centres.h / 2;
+    const L = 48;
+    const f = 20;
     return (
-      <section key={r.id} className="tm-rub" style={{ "--i": tete } as CSSProperties} aria-label={t(r.nom)}>
-        <h2 className="tm-rub-tete">
-          <span className="tm-c">[{ri + 1}]</span> {t(r.nom).toUpperCase()}
-          <small>{t(r.aide)}</small>
-        </h2>
-        <ul>{lignes}</ul>
-      </section>
-    );
-  });
-  const teteServices = ++rang;
-  const lignesServices = services.map(([cle, nom, f, faire]) => ligne(cle, nom, f, faire, cle === "lois" && lois ? " on" : ""));
-
-  return (
-    <section className="tm" id="vt-boutique" aria-label={t("La boutique")}>
-      <div className="tm-ecran">
-        <header className="tm-tete">
-          <LogoArches className="tm-logo" mot={false} />
-          <p>
-            <span className="tm-c">PULPYS-OS 1.0</span>
-            <br />
-            <span className="tm-d">(c) Franck J.-H. Christen</span>
-          </p>
-          <button type="button" className="tm-sortie" onClick={quitter}>
-            {t("accueil")}
-          </button>
-        </header>
-        <div className="tm-boot" aria-hidden="true">
-          <p className="tm-l">
-            <span className="tm-d">&gt;</span> {t("ouvrir boutique")}
-          </p>
-          <p className="tm-l tm-d tm-charge">
-            {t("chargement des rubriques")} <i /> OK
-          </p>
-        </div>
-        <div key={tour} className={`tm-arbre${tour ? " encore" : ""}`}>
-          {rubriques}
-          <section className="tm-rub tm-services" style={{ "--i": teteServices } as CSSProperties} aria-label={t("Services")}>
-            <h2 className="tm-rub-tete">
-              <span className="tm-c">[{RUBRIQUES.length + 1}]</span> {t("Services").toUpperCase()}
-            </h2>
-            <ul>{lignesServices}</ul>
-          </section>
-          {lois ? (
-            <div id="tm-lois" className="tm-lois">
-              <p className="tm-titre">&gt; {t("Conditions").toUpperCase()}</p>
-              {conditions}
-            </div>
-          ) : null}
-          <p className="tm-fin" style={{ "--i": rang + 1 } as CSSProperties} aria-hidden="true">
-            <span className="tm-d">&gt;</span> <span className="tm-curseur" />
-          </p>
-        </div>
-      </div>
-      <nav className="tm-touches" aria-label={t("Services")}>
-        {touches.map(([f, nom, faire]) => (
-          <button key={f} type="button" onClick={faire}>
-            <b>{f}</b>
-            <span>{nom}</span>
-          </button>
+      <svg className="ar-fourche" width={L} height={centres.h} viewBox={`0 0 ${L} ${centres.h}`} aria-hidden="true">
+        <path className="ar-tige" d={`M0 ${mid} H${f}`} pathLength={1} />
+        {centres.y.map((y, k) => (
+          <path key={k} className="ar-brin" d={`M${f} ${mid} L${L - 4} ${y}`} pathLength={1} style={{ "--k": k } as CSSProperties} />
         ))}
-      </nav>
-    </section>
-  );
-}
+      </svg>
+    );
+  })();
 
-/* ---------------- la vitrine ---------------- */
-
-export function Vitrine(props: Props) {
-  // accueil → (le logo s'efface) → terminal
-  const [vue, setVue] = useState<"accueil" | "part" | "terminal">("accueil");
-  const decouvrir = () => {
-    if (calme()) return setVue("terminal");
-    setVue("part");
-    window.setTimeout(() => setVue("terminal"), 900);
-  };
-  useEffect(() => {
-    if (vue === "terminal") window.scrollTo({ top: 0, behavior: "auto" });
-  }, [vue]);
   return (
-    <div className={`vt vt-${vue} ${police80.variable}`} data-sans-lueur="">
-      {vue === "terminal" ? <Terminal {...props} quitter={() => setVue("accueil")} /> : <Heros part={vue === "part"} decouvrir={decouvrir} />}
+    <div className={`vt ar ${police80.variable}${premier ? " premier" : ""}`} data-sans-lueur="">
+      <header className="ar-tete">
+        <LogoArches className="ar-logo" />
+      </header>
+      <div ref={menu} className={`ar-menu${jeu ? ` ${jeu}` : ""}`}>
+        {sel === null ? (
+          <ol className="ar-liste" aria-label={t("La boutique")}>
+            {RUBRIQUES.map((rb, i) => (
+              <li key={rb.nom} style={{ "--i": i } as CSSProperties} className={revientDe === null ? "" : i === revientDe ? "garde" : "attend"}>
+                <button type="button" className="ar-rub" onClick={() => ouvrirBranche(i)}>
+                  <span ref={(el) => void (nums.current[i] = el)} className="ar-num">
+                    {i + 1}
+                  </span>
+                  {i === 4 && nb ? <b className="ar-pastille">{nb}</b> : null}
+                  <span className="ar-txt">
+                    <Ecrit className="ar-titre" texte={t(rb.nom)} d={0} />
+                    <Ecrit className="ar-aide" texte={t(rb.aide)} d={160} />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <>
+            <section className="ar-branche" aria-label={t(r!.nom)}>
+              <div className="ar-pied">
+                <span ref={(el) => void (numOuvert.current = el)} className="ar-num">
+                  {sel + 1}
+                </span>
+                <Ecrit className="ar-titre" texte={t(r!.nom)} d={420} />
+              </div>
+              {fourche}
+              <ul ref={enfants} className="ar-enfants">
+                {r!.ids.map((id, k) => ligne(id, k, sel))}
+              </ul>
+            </section>
+            {lois ? (
+              <div id="ar-lois" className="ar-lois">
+                {conditions}
+              </div>
+            ) : null}
+            <button ref={retour} type="button" className="ar-retour" onClick={fermerBranche}>
+              <span>◄ {t("Retour")}</span>
+            </button>
+          </>
+        )}
+        <div ref={calque} className="ar-calque" aria-hidden="true" />
+      </div>
     </div>
   );
 }

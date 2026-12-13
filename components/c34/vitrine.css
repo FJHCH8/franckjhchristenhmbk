@@ -1,7 +1,8 @@
-/* La vitrine du Pulpys Store (components/c34/Vitrine.tsx) : l'accueil au logo néon, puis le terminal PULPYS-OS.
-   Phosphore rouge (#ff4b3e) et crème (#fff0c2) sur fond noir, police d'écran VT323, lignes cathodiques.
-   Pas de rebond ni de grossissement : des lignes qui s'affichent d'un coup, à la suite, comme sur un vieil écran ;
-   ce qui part repart par où il est venu (les arches se dé-tracent). */
+/* La vitrine du Pulpys Store (components/c34/Vitrine.tsx), sur une seule page : le logo néon, puis l'arbre 1 à 5.
+   Phosphore rouge (#ff4b3e) et crème (#fff0c2) sur fond noir, police d'écran VT323, lignes cathodiques ;
+   les carrés jaunes des génériques des années 80, qui s'effacent pour laisser l'écriture.
+   Pas de rebond ni de grossissement : des déplacements par crans, des traits qui se tracent ;
+   ce qui part repart par où il est venu (la fermeture rejoue l'ouverture à l'envers). */
 
 .c34 .pulpys.pu-vitrine { width: 100%; max-width: none; margin: 0; padding: 0; }
 .c34 .vt { --e: cubic-bezier(.16, 1, .3, 1); --e-sort: cubic-bezier(.7, 0, .84, 0); --g: var(--gout, 16px);
@@ -16,155 +17,121 @@
 .c34 .vt::after { content: ""; position: fixed; inset: 0; z-index: 3; pointer-events: none;
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .24) 0 1px, transparent 1px 3px), radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(0, 0, 0, .55)); }
 
-/* ---------------- 1. l'accueil : le logo au néon ---------------- */
-.c34 .vt-heros { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 4svh;
-  padding: calc(var(--haut, 64px) + 4svh) var(--g) calc(env(safe-area-inset-bottom) + 13svh); text-align: center; overflow: hidden;
-  background: radial-gradient(ellipse 60% 38% at 50% 40%, rgba(255, 40, 40, .1), transparent 70%), #000; }
-html.c34-actif .c34 .vt .vt-heros-logo { align-self: center; margin: 0; width: min(64vw, 40svh, 330px); --nn-taille: clamp(9px, min(2.9vw, 1.8svh), 15px); line-height: 1; }
-.c34 .vt-heros-logo .nn-logo { width: 100%; }
-.c34 .vt-heros-txt { display: grid; justify-items: center; max-width: 34rem; }
-html.c34-actif .c34 .vt .vt-titre { margin: 0; font: 400 clamp(19px, min(5.2vw, 3.4svh), 30px)/1.3 var(--f-80), sans-serif !important; letter-spacing: 0 !important; text-transform: none;
-  max-width: 22ch; color: var(--creme); text-shadow: 0 0 .25em rgba(255, 220, 150, .35); }
-.c34 .vt .vt-sous { margin: 12px 0 0; font: 400 21px/1.2 var(--px); color: var(--pale); }
-.c34 .vt .vt-actions { display: flex; justify-content: center; margin-top: 24px; }
+/* ---------------- la page ---------------- */
+.c34 .ar { --jaune: #ffd23f; --carre-ombre: -3px 0 0 #ff3b30, 3px 0 0 rgba(90, 220, 255, .35), 0 0 16px rgba(255, 210, 63, .5);
+  --frange: -1px 0 rgba(255, 0, 70, .55), 1px 0 rgba(80, 230, 255, .3);
+  min-height: 100vh; min-height: 100svh; padding: calc(var(--haut, 64px) + 6px) var(--g) calc(env(safe-area-inset-bottom) + 48px); font: 400 21px/1.2 var(--px); }
+.c34 .ar-tete { display: grid; justify-items: center; margin: 0 0 clamp(18px, 4svh, 40px); }
+html.c34-actif .c34 .ar .ar-logo { width: min(38vw, 22svh, 170px); --nn-taille: clamp(7px, 2.1vw, 10px); }
+.c34 .ar-menu { position: relative; max-width: 30rem; margin: 0 auto; }
+/* le calque des carrés : au-dessus de tout, il ne retient pas le doigt */
+.c34 .ar-calque { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.c34 .ar-carre { position: absolute; left: 0; top: 0; display: block; background: var(--jaune); box-shadow: var(--carre-ombre); will-change: transform; }
+.c34 .ar :where(button) { all: unset; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
-/* les mots sortent de leur masque l'un après l'autre */
-.c34 .vt .vt-m { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em .12em 0; margin-bottom: -.12em; }
-.c34 .vt .vt-m > span { display: inline-block; transform: translate3d(0, 108%, 0); transition: transform .45s var(--e-sort); }
-.c34 .vt .on .vt-m > span { transform: none; transition: transform 1.05s var(--e) var(--d, 0ms); }
+/* ---------------- le texte qui s'écrit ----------------
+   --d : son retard propre ; --base : celui de sa ligne (première apparition, retour…) ; --n : son nombre de lettres */
+.c34 .ar-ecrit { display: inline-block; max-width: 100%; vertical-align: top; clip-path: inset(0 100% 0 0);
+  animation: ar-ecrit calc(var(--n) * 24ms + 60ms) steps(var(--n), end) calc(var(--base, 0ms) + var(--d, 0ms)) forwards; }
+@keyframes ar-ecrit { to { clip-path: inset(0 0 0 0); } }
+@keyframes ar-defait { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 100% 0 0); } }
 
-/* « Découvrir » : une touche de terminal, qui passe en vidéo inverse à l'appui */
-.c34 .vt .vt-bt { min-height: 50px; padding: 0 22px; border: 2px solid var(--rouge); border-radius: 0; background: #000; font: 400 25px/1 var(--px); letter-spacing: .12em; text-transform: uppercase;
-  color: var(--phos); text-shadow: var(--lueur-t); box-shadow: 0 0 10px rgba(255, 59, 48, .35), inset 0 0 10px rgba(255, 59, 48, .2); }
-.c34 .vt .vt-bt::before { content: "[ "; } .c34 .vt .vt-bt::after { content: " ]"; }
-.c34 .vt .vt-bt:is(:active, :focus-visible) { background: var(--rouge); color: #000; text-shadow: none; outline: none; }
-@media (hover: hover) { .c34 .vt .vt-bt:hover { background: var(--rouge); color: #000; text-shadow: none; } }
-.c34 .vt-heros-txt .vt-bt { opacity: 0; animation: vt-monte .9s var(--e) 2.3s forwards; }
-@keyframes vt-monte { to { opacity: 1; } }
+/* ---------------- les cinq numéros ---------------- */
+.c34 .ar-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2px, 1svh, 10px); }
+.c34 .ar-liste > li { --base: calc(var(--i) * 70ms); position: relative; }
+.c34 .ar.premier .ar-liste > li { --base: calc(1700ms + var(--i) * 170ms); }
+.c34 .ar-liste > li.garde { --base: 180ms; }
+.c34 .ar-liste > li.attend { --base: 640ms; }
+.c34 .ar-rub { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; column-gap: 16px; width: 100%; padding: 4px 6px 4px 0; }
+.c34 .ar-num { position: relative; display: block; width: 56px; height: 64px; font: 400 78px/64px var(--px); text-align: center; color: var(--phos);
+  text-shadow: var(--frange), 0 0 10px rgba(255, 59, 48, .75); }
+/* le carré du numéro : il est là d'abord, puis s'efface de gauche à droite sur le chiffre (« du carré à l'écriture ») */
+.c34 .ar-num::after { content: ""; position: absolute; left: calc(50% - 22px); top: calc(50% - 22px); width: 44px; height: 44px; background: var(--jaune);
+  box-shadow: var(--carre-ombre); clip-path: inset(0 0 0 100%); pointer-events: none; }
+.c34 .ar-liste > li .ar-num { animation: ar-montre .01s steps(1) calc(var(--base) + 150ms) both; }
+.c34 .ar-liste > li .ar-num::after { animation: ar-carre-nait 460ms linear var(--base) both; }
+.c34 .ar-liste > li.garde .ar-num, .c34 .ar-liste > li.garde .ar-num::after { animation: none; }
+/* au retour, le carré venu de « Retour » est déjà là : le numéro s'y écrit à son arrivée */
+.c34 .ar-liste > li.attend .ar-num::after { animation: ar-carre-part 300ms steps(6, end) var(--base) both; }
+@keyframes ar-montre { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes ar-carre-nait { 0% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(3, end); } 30% { clip-path: inset(0 0 0 0); animation-timing-function: steps(6, end); }
+  100% { clip-path: inset(0 0 0 100%); } }
+@keyframes ar-carre-part { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
+.c34 .ar-txt { display: grid; min-width: 0; }
+html.c34-actif .c34 .ar .ar-titre { font: 400 clamp(14px, 4.3vw, 18px)/1.25 var(--f-80), sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; color: var(--creme);
+  text-shadow: var(--frange), 0 0 8px rgba(255, 220, 150, .5); }
+.c34 .ar-aide { --d: 160ms; font: 400 19px/1.1 var(--px); color: var(--pale); }
+.c34 .ar-pastille { position: absolute; left: 44px; top: 2px; min-width: 20px; height: 20px; padding: 0 4px; display: grid; place-items: center; background: var(--rouge); color: #000;
+  font: 400 18px/1 var(--px); animation: ar-montre .01s steps(1) calc(var(--base) + 500ms) both; }
+/* à l'appui : vidéo inverse, sans bouger */
+.c34 .ar-rub:is(:active, :focus-visible) .ar-num { background: var(--rouge); color: #000; text-shadow: none; }
+@media (hover: hover) { .c34 .ar-rub:hover .ar-num { background: rgba(255, 59, 48, .18); } }
 
-/* on a appuyé : les arches se dé-tracent du cœur vers l'extérieur, le sol et le texte s'éteignent */
-.c34 .vt-heros.part .nn-logo .nn-arche { animation: vt-efface .5s cubic-bezier(.6, 0, .3, 1) calc((7 - var(--k)) * .05s) both; }
-.c34 .vt-heros.part .nn-logo .nn-sol { animation: vt-efface .4s cubic-bezier(.6, 0, .3, 1) .38s both; }
-@keyframes vt-efface { from { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: -1; opacity: 1; } }
-.c34 .vt-heros.part :is(.nn-mot, .vt-heros-txt) { animation: vt-eteint .45s var(--e-sort) both; }
-.c34 .vt-heros.part .vt-heros-txt .vt-bt { animation: none; opacity: 1; background: var(--rouge); color: #000; text-shadow: none; }
-@keyframes vt-eteint { to { opacity: 0; transform: translate3d(0, 10px, 0); } }
-
-/* ---------------- 2. le terminal ---------------- */
-.c34 .tm { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; padding-top: calc(var(--haut, 64px) + 10px);
-  font: 400 21px/1.22 var(--px); color: var(--phos); text-shadow: var(--lueur-t); animation: tm-allume .5s var(--e) both; }
-/* l'écran s'allume : une ligne au milieu qui s'ouvre en hauteur (une seule fois) */
-@keyframes tm-allume { from { clip-path: inset(49.6% 0 49.6% 0); filter: brightness(3); } 55% { clip-path: inset(0); filter: brightness(1.6); } to { clip-path: inset(0); filter: none; } }
-.c34 .tm-ecran { flex: 1; width: 100%; max-width: 46rem; margin: 0 auto; padding: 0 var(--g) 18px; }
-.c34 .tm p { margin: 0; }
-.c34 .tm .tm-d { color: var(--pale); }
-.c34 .tm .tm-c { color: var(--creme); text-shadow: 0 0 6px rgba(255, 220, 150, .7); }
-.c34 .tm-tete { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.c34 .tm-logo { flex: none; width: 72px; --nn-taille: 10px; }
-.c34 .tm-logo svg { filter: drop-shadow(0 0 3px #ff2a2a) drop-shadow(0 0 8px rgba(255, 40, 40, .5)); }
-.c34 .tm-tete p { flex: 1; min-width: 0; line-height: 1.1; }
-.c34 .tm .tm-sortie { all: unset; cursor: pointer; align-self: flex-start; padding: 2px 8px; border: 1.5px solid var(--pale); color: var(--pale); font: 400 18px var(--px); text-transform: uppercase; }
-.c34 .tm .tm-sortie:is(:active, :focus-visible) { background: var(--rouge); color: #000; border-color: var(--rouge); }
-@media (hover: hover) { .c34 .tm .tm-sortie:hover { background: var(--rouge); color: #000; border-color: var(--rouge); } }
-
-/* le démarrage : chaque ligne s'affiche à son tour ; « chargement » se remplit de points */
-.c34 .tm-boot .tm-l { animation: tm-ligne .01s linear both; }
-.c34 .tm-boot .tm-l:nth-child(1) { animation-delay: .45s; }
-.c34 .tm-boot .tm-l:nth-child(2) { animation-delay: .75s; }
-.c34 .tm-charge i { display: inline-block; width: 6ch; height: 1em; vertical-align: -.15em; background: radial-gradient(circle, currentColor 1.5px, transparent 2px) 0 80% / 1ch 100% repeat-x;
-  clip-path: inset(0 100% 0 0); animation: tm-points .7s steps(6) .8s forwards; }
-@keyframes tm-points { to { clip-path: inset(0 0 0 0); } }
-@keyframes tm-ligne { 0%, 50% { opacity: 0; } 51%, 100% { opacity: 1; } }
-.c34 .tm-l { animation: tm-ligne .01s linear .06s both; }
-/* les traits se dessinent : de gauche à droite, ou de haut en bas */
-@keyframes tm-trace-g { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes tm-trace-b { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-
-/* ---- l'arbre : tout est affiché, rien à taper ----
-   --t0 : quand l'arbre commence (après le chargement à l'ouverture ; tout de suite au retour d'une fiche) ;
-   --i : le rang de chaque titre et de chaque ligne, qui s'affichent l'un après l'autre */
-.c34 .tm-arbre { --t0: 1.55s; --pas: 70ms; margin-top: 14px; }
-.c34 .tm-arbre.encore { --t0: .08s; --pas: 45ms; }
-.c34 .tm-rub { --quand: calc(var(--t0) + var(--i) * var(--pas)); margin: 0 0 16px; }
-.c34 .tm-rub-tete { position: relative; margin: 0 0 4px; padding-bottom: 3px; font: inherit; color: var(--creme); text-shadow: 0 0 6px rgba(255, 220, 150, .6);
-  animation: tm-ligne .01s linear var(--quand) both; }
-html.c34-actif .c34 .tm .tm-rub-tete { font: 400 21px/1.22 var(--px) !important; letter-spacing: .02em !important; text-transform: none; }
-html.c34-actif .c34 .tm .tm-rub-tete small { display: block; font: 400 18px/1.15 var(--px) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--pale); text-shadow: none; }
-/* le filet sous le titre de rubrique */
-.c34 .tm-rub-tete::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255, 59, 48, .5);
-  animation: tm-trace-g .45s cubic-bezier(.5, 0, .2, 1) var(--quand) both; }
-/* la branche de l'arbre, puis un petit trait vers chaque ligne */
-.c34 .tm-rub ul { position: relative; list-style: none; margin: 0; padding: 4px 0 0 2.6ch; }
-.c34 .tm-rub ul::before { content: ""; position: absolute; left: .7ch; top: 0; bottom: .72em; width: 2px; background: var(--rouge); box-shadow: 0 0 6px rgba(255, 59, 48, .6);
-  animation: tm-trace-b .5s linear calc(var(--quand) + .12s) both; }
-.c34 .tm-rub li { --quand: calc(var(--t0) + var(--i) * var(--pas)); position: relative; margin: 0; padding: 0; }
-.c34 .tm-rub li::before { content: ""; position: absolute; left: -1.9ch; top: .64em; width: 1.5ch; height: 2px; background: var(--rouge); box-shadow: 0 0 6px rgba(255, 59, 48, .6);
-  animation: tm-trace-g .16s linear calc(var(--quand) + .1s) both; }
-
-/* une ligne : nom, points de conduite qui filent jusqu'au prix ; à l'appui, vidéo inverse */
-.c34 .tm .tm-art { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: baseline; padding: 1px 4px; margin: 0 -4px; width: calc(100% + 8px);
-  font: inherit; color: var(--phos); -webkit-tap-highlight-color: transparent; }
-.c34 .tm .tm-art .tm-nom { min-width: 0; animation: tm-ligne .01s linear calc(var(--quand) + .2s) both; }
-.c34 .tm .tm-art .tm-n { margin-right: .4ch; color: var(--creme); text-shadow: 0 0 6px rgba(255, 220, 150, .6); }
-.c34 .tm .tm-art i { flex: 1 1 2ch; min-width: 2ch; margin: 0 .5ch; align-self: stretch;
-  background: radial-gradient(circle, rgba(255, 75, 62, .55) 1.2px, transparent 1.7px) 0 78% / .5ch 100% repeat-x;
-  animation: tm-trace-g .42s linear calc(var(--quand) + .24s) both; }
-.c34 .tm .tm-art b { flex: none; font-weight: 400; white-space: nowrap; animation: tm-ligne .01s linear calc(var(--quand) + .64s) both; }
-.c34 .tm .tm-art:is(:active, :focus-visible), .c34 .tm .tm-art.on { background: var(--rouge); color: #000; text-shadow: none; outline: none; }
-.c34 .tm .tm-art:is(:active, :focus-visible, .on) * { color: #000 !important; text-shadow: none !important; }
-.c34 .tm .tm-art:is(:active, :focus-visible, .on) i { background-image: radial-gradient(circle, #000 1.2px, transparent 1.7px); }
-@media (hover: hover) {
-  .c34 .tm .tm-art:hover { background: var(--rouge); color: #000; text-shadow: none; }
-  .c34 .tm .tm-art:hover * { color: #000 !important; text-shadow: none !important; }
-  .c34 .tm .tm-art:hover i { background-image: radial-gradient(circle, #000 1.2px, transparent 1.7px); }
-}
+/* ---------------- une branche ouverte ---------------- */
+.c34 .ar-branche { display: grid; grid-template-columns: auto 48px minmax(0, 1fr); align-items: center; }
+.c34 .ar-pied { display: grid; justify-items: center; gap: 6px; max-width: 92px; text-align: center; }
+html.c34-actif .c34 .ar .ar-pied .ar-titre { font-size: 10px !important; letter-spacing: .1em !important; }
+.c34 .ar-fourche { display: block; overflow: visible; }
+.c34 .ar-fourche path { fill: none; stroke: var(--rouge); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 3px rgba(255, 59, 48, .8)); }
+.c34 .ar-fourche .ar-tige { animation: ar-trace .16s linear .42s forwards; }
+.c34 .ar-fourche .ar-brin { animation: ar-trace .2s linear calc(.56s + var(--k) * 60ms) forwards; }
+@keyframes ar-trace { to { stroke-dashoffset: 0; } }
+@keyframes ar-detrace { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 1; } }
+.c34 .ar-enfants { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.c34 .ar-art { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 4px; width: 100%; padding: 4px 6px 4px 2px; }
+.c34 .ar-n { grid-row: span 2; align-self: start; font: 400 25px/1 var(--px); color: var(--creme); text-shadow: var(--frange), 0 0 7px rgba(255, 220, 150, .55); }
+.c34 .ar-nom { min-width: 0; font: 400 21px/1 var(--px); color: var(--phos); text-shadow: var(--lueur-t); }
+.c34 .ar-prix { grid-column: 2; font: 400 18px/1.15 var(--px); color: var(--pale); }
+.c34 .ar-art:is(:active, :focus-visible), .c34 .ar-art.on { background: var(--rouge); outline: none; }
+.c34 .ar-art:is(:active, :focus-visible, .on) * { color: #000 !important; text-shadow: none !important; }
+@media (hover: hover) { .c34 .ar-art:hover { background: rgba(255, 59, 48, .16); } }
 /* le dernier article regardé : son numéro en vidéo inverse (le mot « vu » reste pour les lecteurs d'écran) */
-.c34 .tm .tm-art.vu .tm-n { background: var(--creme); color: #000; text-shadow: none; padding: 0 2px; margin-left: -2px; }
-.c34 .tm .tm-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.c34 .tm-titre { margin: 2px 0 6px !important; color: var(--creme); text-shadow: 0 0 6px rgba(255, 220, 150, .6); }
-/* la dernière ligne : l'invite et son curseur plein, qui clignote */
-.c34 .tm-fin { --quand: calc(var(--t0) + var(--i) * var(--pas) + .5s); margin: 4px 0 0 !important; animation: tm-ligne .01s linear var(--quand) both; }
-.c34 .tm-curseur { display: inline-block; width: .55em; height: .9em; vertical-align: -.1em; background: var(--phos); box-shadow: 0 0 8px var(--rouge);
-  animation: tm-clignote 1.06s steps(1) infinite; }
-@keyframes tm-clignote { 50% { opacity: 0; } }
-/* les conditions, imprimées sous l'arbre : leur filet de gauche se trace de haut en bas */
-.c34 .tm-lois { position: relative; margin: 0 0 14px; padding: 6px 0 4px 14px; scroll-margin-top: calc(var(--haut, 64px) + 12px); animation: tm-ligne .01s linear .05s both; }
-.c34 .tm-lois::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--pale); animation: tm-trace-b .7s linear both; }
-html.c34-actif .c34 .tm-lois :is(h1, h2, h3, h4, p, li, b, strong, small, span, a, dt, dd) { font-family: var(--px) !important; font-size: 19px !important; line-height: 1.25 !important; letter-spacing: 0 !important;
-  text-transform: none !important; color: var(--phos) !important; }
-html.c34-actif .c34 .tm-lois :is(h1, h2, h3, h4, b, strong, dt) { color: var(--creme) !important; }
-/* le bouton « accueil » : son cadre se trace autour de lui */
-.c34 .tm .tm-sortie { border-color: transparent; background: linear-gradient(var(--pale), var(--pale)) 0 0 / 100% 1.5px no-repeat, linear-gradient(var(--pale), var(--pale)) 100% 0 / 1.5px 100% no-repeat,
-  linear-gradient(var(--pale), var(--pale)) 100% 100% / 100% 1.5px no-repeat, linear-gradient(var(--pale), var(--pale)) 0 100% / 1.5px 100% no-repeat;
-  animation: trait-cadre .8s linear .3s both; }
+.c34 .ar-art.vu .ar-n .ar-ecrit { background: var(--creme); color: #000; text-shadow: none; padding: 0 2px; }
+.c34 .ar-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* les touches de fonction, collées en bas de l'écran */
-.c34 .tm-touches { position: sticky; bottom: 0; z-index: 4; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #000;
-  padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -8px 18px rgba(0, 0, 0, .9); }
-/* le filet du haut se trace de gauche à droite, puis les séparations descendent */
-.c34 .tm-touches::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--rouge); box-shadow: 0 0 8px rgba(255, 59, 48, .6);
-  animation: tm-trace-g .6s cubic-bezier(.5, 0, .2, 1) .9s both; }
-.c34 .tm .tm-touches button { position: relative; border-right: 0 !important; }
-.c34 .tm .tm-touches button + button::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: rgba(255, 59, 48, .45);
-  animation: tm-trace-b .3s linear calc(1.4s + var(--k, 0) * .1s) both; }
-.c34 .tm .tm-touches button:nth-child(3) { --k: 1; } .c34 .tm .tm-touches button:nth-child(4) { --k: 2; }
-.c34 .tm .tm-touches button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; padding: 13px 2px 15px;
-  font: 400 19px/1 var(--px); text-transform: uppercase; color: var(--phos); white-space: nowrap; overflow: hidden; border-right: 2px solid rgba(255, 59, 48, .45); -webkit-tap-highlight-color: transparent; }
-.c34 .tm .tm-touches button:last-child { border-right: 0; }
-.c34 .tm .tm-touches span { min-width: 0; white-space: normal; line-height: .95; overflow-wrap: anywhere; }
-@media (max-width: 420px) { .c34 .tm .tm-touches button { font-size: 17px; gap: 3px; } }
-.c34 .tm .tm-touches b { flex: none; padding: 0 3px; background: var(--rouge); color: #000; text-shadow: none; font-weight: 400; }
-.c34 .tm .tm-touches button:is(:active, :focus-visible) { background: var(--rouge); color: #000; text-shadow: none; }
-.c34 .tm .tm-touches button:is(:active, :focus-visible) b { background: #000; color: var(--rouge); }
-@media (hover: hover) { .c34 .tm .tm-touches button:hover { background: rgba(255, 59, 48, .16); } }
-/* dans le terminal, le panier et le suivi sont dans les touches : les boutons flottants s'effacent */
+/* « Retour » : la barre née des carrés est là, puis s'efface de gauche à droite sur le mot */
+.c34 .ar-retour { position: relative; display: flex; align-items: center; justify-content: center; width: min(100%, 270px); height: 52px; margin: clamp(22px, 4svh, 36px) auto 0;
+  border: 2px solid var(--rouge); font: 400 28px/1 var(--px); letter-spacing: .14em; text-transform: uppercase; color: var(--phos); text-shadow: var(--frange), var(--lueur-t);
+  box-shadow: 0 0 10px rgba(255, 59, 48, .3), inset 0 0 10px rgba(255, 59, 48, .15); }
+.c34 .ar-retour::after { content: ""; position: absolute; inset: -2px; background: var(--jaune); box-shadow: var(--carre-ombre); clip-path: inset(0 0 0 100%); pointer-events: none; }
+.c34 .ar-menu.ouvre .ar-retour { animation: ar-montre .01s steps(1) 920ms both; }
+.c34 .ar-menu.ouvre .ar-retour::after { animation: ar-barre-part 1300ms linear both; }
+@keyframes ar-barre-part { 0%, 70.7% { clip-path: inset(0 0 0 0); opacity: 0; } 70.8% { opacity: 1; clip-path: inset(0 0 0 0); animation-timing-function: steps(9, end); } 100% { opacity: 1; clip-path: inset(0 0 0 100%); } }
+.c34 .ar-retour:is(:active, :focus-visible) { background: var(--rouge); color: #000; text-shadow: none; outline: none; }
+@media (hover: hover) { .c34 .ar-retour:hover { background: rgba(255, 59, 48, .16); } }
+
+/* ---------------- revenir : l'ouverture à l'envers ---------------- */
+.c34 .ar-menu.ferme .ar-enfants .ar-ecrit { animation: ar-defait 150ms steps(5, end) calc((3 - var(--k, 0)) * 45ms) forwards; }
+.c34 .ar-menu.ferme .ar-pied .ar-titre { animation: ar-defait 150ms steps(5, end) 200ms forwards; }
+.c34 .ar-menu.ferme .ar-fourche .ar-brin { stroke-dashoffset: 0; animation: ar-detrace 140ms linear calc(120ms + (3 - var(--k)) * 30ms) forwards; }
+.c34 .ar-menu.ferme .ar-fourche .ar-tige { stroke-dashoffset: 0; animation: ar-detrace 120ms linear 260ms forwards; }
+.c34 .ar-menu.ferme .ar-lois { animation: ar-eteint .2s steps(3, end) forwards; }
+/* la barre recouvre « Retour » de droite à gauche (260 → 640 ms), puis se fend en carrés (Vitrine.tsx) */
+.c34 .ar-menu.ferme .ar-retour::after { animation: ar-barre-vient 640ms linear forwards; }
+@keyframes ar-barre-vient { 0%, 40.6% { opacity: 0; clip-path: inset(0 0 0 100%); } 40.7% { opacity: 1; clip-path: inset(0 0 0 100%); animation-timing-function: steps(9, end); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); } }
+.c34 .ar-menu.ferme .ar-retour { animation: ar-cache 640ms steps(1, end) forwards; }
+@keyframes ar-cache { to { border-color: transparent; box-shadow: none; color: transparent; text-shadow: none; } }
+@keyframes ar-eteint { to { opacity: 0; } }
+
+/* les conditions, imprimées sous la branche : leur filet de gauche se trace de haut en bas */
+.c34 .ar-lois { position: relative; margin: 18px 0 0; padding: 6px 0 4px 14px; scroll-margin-top: calc(var(--haut, 64px) + 12px); }
+.c34 .ar-lois::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--pale); animation: tm-trace-b .7s linear both; }
+@keyframes tm-trace-b { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+html.c34-actif .c34 .ar-lois :is(h1, h2, h3, h4, p, li, b, strong, small, span, a, dt, dd) { font-family: var(--px) !important; font-size: 19px !important; line-height: 1.25 !important; letter-spacing: 0 !important;
+  text-transform: none !important; color: var(--phos) !important; }
+html.c34-actif .c34 .ar-lois :is(h1, h2, h3, h4, b, strong, dt) { color: var(--creme) !important; }
+
+/* le panier et le suivi sont dans la branche 5 : les boutons flottants s'effacent */
 .c34:has(.pu-vitrine) .pu-flottant { display: none !important; }
-/* le flou du bas de l'écran voilerait les touches de fonction : le terminal a son propre bord net */
-.c34:has(.vt-terminal) .c-bord.bas { display: none; }
+/* le flou du bas de l'écran voilerait les derniers numéros : la vitrine garde un bord net */
+.c34:has(.ar) .c-bord.bas { display: none; }
 
 /* ---------------- mouvements réduits : tout est là d'emblée ---------------- */
 @media (prefers-reduced-motion: reduce) {
-  .c34 .vt :is(.vt-m > span, .vt-bt) { transition: none !important; transform: none !important; opacity: 1 !important; animation: none !important; }
-  .c34 :is(.tm, .tm *, .tm *::before, .tm *::after, .tm-charge i) { animation: none !important; clip-path: none !important; }
-  .c34 .tm-curseur { opacity: 1; }
+  .c34 :is(.ar, .ar *, .ar *::before, .ar *::after) { animation: none !important; }
+  .c34 .ar-ecrit { clip-path: none; }
+  .c34 .ar-fourche path { stroke-dashoffset: 0; }
+  .c34 .ar-calque { display: none; }
 }

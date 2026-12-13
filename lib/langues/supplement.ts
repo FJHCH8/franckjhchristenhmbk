@@ -5,6 +5,10 @@
  * Les nombres sont repris à leur place dans l'ordre du français (comme « # » dans lib/traductions.ts).
  */
 export const SUPPLEMENT = `
+Personnaliser | Personalisieren | Anpassa | Personelaat | Personalise | Personalizuj | Personoi | Personaliséieren | Pearsantaigh | Proprium fac | Εξατομίκευση | Tilpas | Sérsníða | Tilpass | Персонализировать
+Apprendre | Lernen | Lära | Deskiñ | Learn | Ucz się | Opi | Léieren | Foghlaim | Discere | Μάθηση | Lær | Læra | Lær | Учиться
+Créer | Erschaffen | Skapa | Krouiñ | Create | Twórz | Luo | Schafen | Cruthaigh | Creare | Δημιουργία | Skab | Skapa | Skap | Создавать
+Avis, suivi, conditions et panier. | Bewertungen, Sendungsverfolgung, Bedingungen und Warenkorb. | Omdömen, orderspårning, villkor och varukorg. | Alioù, heuliañ, divizoù ha paner. | Reviews, tracking, terms and basket. | Opinie, śledzenie, warunki i koszyk. | Arviot, seuranta, ehdot ja ostoskori. | Bewäertungen, Verfolgung, Konditiounen a Kuerf. | Léirmheasanna, rianú, téarmaí agus ciseán. | Iudicia, vestigatio, condiciones et corbis. | Κριτικές, παρακολούθηση, όροι και καλάθι. | Anmeldelser, sporing, betingelser og kurv. | Umsagnir, rakning, skilmálar og karfa. | Anmeldelser, sporing, vilkår og handlekurv. | Отзывы, отслеживание, условия и корзина.
 Créations | Kreationen | Skapelser | Krouidigezhioù | Creations | Kreacje | Luomukset | Kreatiounen | Cruthú | Opera | Δημιουργίες | Kreationer | Sköpunarverk | Kreasjoner | Творчество
 La boutique | Der Shop | Butiken | Ar stal | The shop | Sklep | Kauppa | De Buttek | An siopa | Taberna | Το κατάστημα | Butikken | Verslunin | Butikken | Магазин
 Rechercher un article… | Artikel suchen … | Sök en artikel … | Klask un dra… | Search for an item… | Szukaj produktu… | Hae tuotetta… | En Artikel sichen… | Cuardaigh earra… | Rem quaere… | Αναζήτηση προϊόντος… | Søg efter en vare … | Leita að vöru… | Søk etter en vare … | Найти товар…
