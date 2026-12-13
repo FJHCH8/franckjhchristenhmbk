@@ -1,128 +1,135 @@
-/* Pulpys Store : les pages Avis clients et Suivi de commande (Boutique.tsx), dans le même verre rouge que la boutique
-   (livraison.css). Elles glissent depuis la droite, comme une page qu'on pousse ; la flèche les renvoie par le même chemin.
-   Les règles commencent par « html:root .c34 .pu-panneau » pour passer devant le verre carré générique du site (verre.css). */
-.c34 .pulpys { color: #f4f4f6; }
+/* Pulpys Store : les pages Avis clients et Suivi de commande (Boutique.tsx), dans la langue du site et de la boutique
+   (livraison.css) : noir, cadres carrés à filet, en-têtes numérotés, titres en pixel tapés, texte en mono.
+   Elles glissent depuis la droite, comme une page qu'on pousse ; la flèche les renvoie par le même chemin.
+   Les règles commencent par « html:root .c34 .pu-panneau » pour passer devant le verre générique du site (verre.css). */
+.c34 .pulpys { color: #f4f5f9; }
 html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
 
-html:root .c34 .pu-panneau { position: fixed; z-index: 47; inset: var(--haut, 64px) 0 0; overflow-y: auto; overscroll-behavior: contain; color: #f4f4f6;
-  padding: 0 max(var(--gout, 16px), calc(50% - 20rem)) calc(env(safe-area-inset-bottom) + 40px);
-  background: linear-gradient(180deg, rgba(36, 12, 14, .93), rgba(8, 6, 7, .97) 40%); -webkit-backdrop-filter: blur(34px) saturate(180%); backdrop-filter: blur(34px) saturate(180%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); animation: pu-pousse .45s var(--ps-e) both; }
+html:root .c34 .pu-panneau { position: fixed; z-index: 47; inset: var(--haut, 64px) 0 0; overflow-y: auto; overscroll-behavior: contain; color: var(--ps-blanc);
+  padding: 0 max(var(--gout, 16px), calc(50% - 20rem)) calc(env(safe-area-inset-bottom) + 40px); background: #000; box-shadow: inset 1px 0 0 var(--ps-filet); animation: pu-pousse .45s var(--ps-e) both; }
 @keyframes pu-pousse { from { transform: translate3d(100%, 0, 0); } }
 /* fermer : la même poussée, à l'envers */
 html:root .c34 .pu-panneau.part { animation: pu-pousse .32s var(--ps-e) reverse both; }
-html:root .c34 .pu-panneau > * { animation: ps-entre .6s var(--ps-e) calc(.12s + var(--k, 0) * .05s) both; }
-html:root .c34 .pu-panneau > :nth-child(2) { --k: 1; } html:root .c34 .pu-panneau > :nth-child(3) { --k: 2; } html:root .c34 .pu-panneau > :nth-child(n+4) { --k: 3; }
-html:root .c34 .pu-panneau button { font: inherit; color: inherit; cursor: pointer; margin: 0; }
+html:root .c34 .pu-panneau > :not(.pu-barre, .pu-avis-titre) { animation: ps-entre .6s var(--ps-e) calc(.45s + var(--k, 0) * .07s) both; }
+html:root .c34 .pu-panneau > :nth-child(3) { --k: 1; } html:root .c34 .pu-panneau > :nth-child(4) { --k: 2; } html:root .c34 .pu-panneau > :nth-child(n+5) { --k: 3; }
+html:root .c34 .pu-panneau button { font: inherit; color: inherit; cursor: pointer; margin: 0; border-radius: 0; }
 
-/* la flèche de retour : un rond de verre, collé en haut pendant qu'on fait défiler */
-html:root .c34 .pu-panneau .pu-barre { position: sticky; top: 0; z-index: 2; display: flex; padding: 12px 0 4px; margin: 0; animation: ps-fond .4s ease both; }
-/* sous la flèche, une bande qui fond le contenu qui passe dessous (elle déborde sur toute la largeur) */
-html:root .c34 .pu-panneau .pu-barre::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: -18px; left: -50vw; right: -50vw; pointer-events: none;
-  background: linear-gradient(rgba(30, 11, 13, .98) 55%, rgba(30, 11, 13, 0)); }
-html:root .c34 .pu-panneau .pu-carre { width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff;
-  background: rgba(255, 255, 255, .08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(255, 255, 255, .1); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: background .2s; }
-html:root .c34 .pu-panneau .pu-carre:active { background: rgba(255, 255, 255, .16); }
-html:root .c34 .pu-panneau .pu-carre svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* la flèche de retour : un carré à filet, collé en haut pendant qu'on fait défiler (une bande noire fond ce qui passe dessous) */
+html:root .c34 .pu-panneau .pu-barre { position: sticky; top: 0; z-index: 2; display: flex; padding: 12px 0 6px; margin: 0; }
+html:root .c34 .pu-panneau .pu-barre::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: -16px; left: -50vw; right: -50vw; pointer-events: none; background: linear-gradient(#000 60%, rgba(0, 0, 0, 0)); }
+html:root .c34 .pu-panneau .pu-carre { width: 40px; height: 40px; padding: 0; border: 0; display: grid; place-items: center; color: #fff; background: #000; box-shadow: inset 0 0 0 1px var(--ps-cadre);
+  -webkit-backdrop-filter: none; backdrop-filter: none; transition: box-shadow .2s; animation: ps-carre .35s var(--ps-e) .3s both; }
+html:root .c34 .pu-panneau .pu-carre:active { box-shadow: inset 0 0 0 1px var(--ps-rouge); }
+html:root .c34 .pu-panneau .pu-carre svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
 
-/* le titre */
-html:root .c34 .pu-panneau .pu-avis-titre { margin: 8px 0 18px; }
-html:root .c34 .pu-panneau .pu-avis-titre h2 { margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -.015em; color: #fff; }
-html:root .c34 .pu-panneau .pu-avis-titre p { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--ps-gris); }
+/* le titre : l'en-tête numéroté, puis le grand titre en pixel, tapé */
+html:root .c34 .pu-panneau .pu-avis-titre { margin: 10px 0 22px; }
+html:root .c34 .pu-panneau .pu-avis-titre h2 { margin: 14px 0 0; font-size: 44px; line-height: .92; color: #fff; }
+html:root .c34 .pu-panneau .pu-avis-titre > p:not(.ps-sur) { margin: 12px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; line-height: 1.55; color: var(--ps-gris); animation: ps-fond .5s ease .9s both; }
 html:root .c34 .pu-panneau .pu-avis-titre p b { color: #fff; font-weight: 700; }
-html:root .c34 .pu-panneau .pu-lab { margin: 26px 0 10px; font-size: 18px; font-weight: 700; color: #fff; }
-html:root .c34 .pu-panneau .pu-aide { margin: 6px 0; font-size: 14.5px; line-height: 1.5; color: var(--ps-gris); }
+/* les sous-titres : ▪ NOM ─────── */
+html:root .c34 .pu-panneau .pu-lab { display: flex; align-items: center; gap: 10px; margin: 30px 0 12px; font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .78); }
+html:root .c34 .pu-panneau .pu-lab::before { content: ""; flex: none; width: 6px; height: 6px; background: var(--ps-rouge); }
+html:root .c34 .pu-panneau .pu-lab::after { content: ""; flex: 1; height: 1.5px; background: rgba(255, 255, 255, .18); }
+html:root .c34 .pu-panneau .pu-aide { margin: 6px 0; font-size: 12.5px; line-height: 1.6; color: var(--ps-gris); }
+html:root .c34 .pu-panneau .pu-aide::before { content: "> "; color: var(--ps-rouge); }
 
-/* les étoiles : arrondies, rouges et lumineuses quand elles comptent */
+/* les étoiles : rouges et lumineuses quand elles comptent */
 html:root .c34 .pu-panneau .pu-etoiles-note { display: inline-flex; gap: 2px; }
-html:root .c34 .pu-panneau :is(.pu-etoiles-note, .pu-avis-note) svg path { fill: currentColor; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+html:root .c34 .pu-panneau :is(.pu-etoiles-note, .pu-avis-note) svg path { fill: currentColor; stroke: currentColor; stroke-width: 1; stroke-linejoin: miter; }
 html:root .c34 .pu-panneau .pu-etoiles-note svg { color: rgba(255, 255, 255, .16); }
 html:root .c34 .pu-panneau .pu-etoiles-note svg.on { color: var(--ps-rouge); filter: drop-shadow(0 0 4px rgba(255, 59, 48, .55)); }
 
-/* les cartes : avis, formulaires, commandes */
+/* les cadres : avis, formulaires, commandes */
 html:root .c34 .pu-panneau :is(.pu-avis-liste, .pu-suivi-liste) { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-html:root .c34 .pu-panneau :is(.pu-avis-carte, .pu-form, .pu-suivi-carte) { border-radius: 22px; background: var(--ps-verre); box-shadow: var(--ps-haut), inset 0 0 0 1px var(--ps-bord); -webkit-backdrop-filter: none; backdrop-filter: none; }
-html:root .c34 .pu-panneau .pu-avis-carte { padding: 14px 16px; display: grid; gap: 6px; animation: ps-entre .55s var(--ps-e) both; }
+html:root .c34 .pu-panneau :is(.pu-avis-carte, .pu-form, .pu-suivi-carte) { border-radius: 0; background: var(--ps-fond); box-shadow: inset 0 0 0 1px var(--ps-cadre); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:root .c34 .pu-panneau .pu-avis-carte { padding: 14px; display: grid; gap: 8px; animation: ps-deplie .55s var(--ps-e) both; }
 html:root .c34 .pu-panneau .pu-avis-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-html:root .c34 .pu-panneau .pu-avis-tete b { font-size: 15.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html:root .c34 .pu-panneau .pu-avis-carte p { margin: 0; font-size: 15px; line-height: 1.5; color: #dedee3; overflow-wrap: anywhere; }
-html:root .c34 .pu-panneau .pu-avis-carte small { font-size: 12.5px; color: var(--ps-gris2); font-variant-numeric: tabular-nums; }
+html:root .c34 .pu-panneau .pu-avis-tete b { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:root .c34 .pu-panneau .pu-avis-carte p { margin: 0; font-size: 13.5px; line-height: 1.6; color: rgba(255, 255, 255, .82); overflow-wrap: anywhere; }
+html:root .c34 .pu-panneau .pu-avis-carte small { font-size: 10.5px; letter-spacing: .1em; color: var(--ps-gris2); font-variant-numeric: tabular-nums; }
 
 /* les formulaires */
-html:root .c34 .pu-panneau .pu-form { margin-top: 14px; padding: 16px; display: grid; gap: 14px; }
+html:root .c34 .pu-panneau .pu-form { margin-top: 16px; padding: 16px 14px; display: grid; gap: 16px; }
 html:root .c34 .pu-panneau .pu-form .pu-lab { margin: 0; }
-html:root .c34 .pu-panneau .pu-avis-abus { margin: -8px 0 0; font-size: 13px; color: var(--ps-rouge-clair); }
-html:root .c34 .pu-panneau .pu-form label { display: grid; gap: 7px; font-size: 13px; font-weight: 600; color: var(--ps-gris); }
-html:root .c34 .pu-panneau .pu-form :is(input, textarea) { width: 100%; box-sizing: border-box; margin: 0; padding: 13px 14px; border: 0; border-radius: 14px; background: var(--ps-creux); color: #fff;
-  font: 500 16px/1.4 var(--ps-police), system-ui, sans-serif; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); outline: none; -webkit-appearance: none; appearance: none; caret-color: var(--ps-rouge);
-  -webkit-backdrop-filter: none; backdrop-filter: none; transition: box-shadow .25s ease, background .25s ease; }
+html:root .c34 .pu-panneau .pu-avis-abus { margin: -6px 0 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ps-rouge-clair); }
+html:root .c34 .pu-panneau .pu-form label { display: grid; gap: 7px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ps-gris); }
+html:root .c34 .pu-panneau .pu-form label::before { content: none; }
+html:root .c34 .pu-panneau .pu-form :is(input, textarea) { width: 100%; box-sizing: border-box; margin: 0; padding: 13px 14px; border: 0; border-radius: 0; background: var(--ps-creux); color: #fff; letter-spacing: 0; text-transform: none;
+  font: 400 16px/1.45 var(--ps-mono); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); outline: none; -webkit-appearance: none; appearance: none; caret-color: var(--ps-rouge);
+  -webkit-backdrop-filter: none; backdrop-filter: none; transition: box-shadow .25s ease; }
 html:root .c34 .pu-panneau .pu-form textarea { min-height: 110px; resize: vertical; display: block; }
-html:root .c34 .pu-panneau .pu-form :is(input, textarea)::placeholder { color: var(--ps-gris2); letter-spacing: .04em; }
-html:root .c34 .pu-panneau .pu-form :is(input, textarea):focus { background: rgba(255, 59, 48, .06); box-shadow: inset 0 0 0 1.5px var(--ps-rouge), 0 0 0 4px rgba(255, 59, 48, .13); }
+html:root .c34 .pu-panneau .pu-form :is(input, textarea)::placeholder { color: var(--ps-gris2); letter-spacing: .06em; }
+html:root .c34 .pu-panneau .pu-form :is(input, textarea):focus { box-shadow: inset 0 0 0 1px var(--ps-rouge), 0 0 0 3px rgba(255, 59, 48, .13); }
 html:root .c34 .pu-panneau .pu-form :is(input, textarea):focus-visible { outline: none; }
-html:root .c34 .pu-panneau .pu-suivi-form input { font-variant-numeric: tabular-nums; letter-spacing: .08em; }
-/* la note : cinq étoiles à toucher */
-html:root .c34 .pu-panneau .pu-avis-note { display: flex; gap: 4px; }
-html:root .c34 .pu-panneau .pu-avis-note button { width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: none; box-shadow: none;
-  color: rgba(255, 255, 255, .18); -webkit-backdrop-filter: none; backdrop-filter: none; transition: color .3s ease, filter .3s ease; }
+html:root .c34 .pu-panneau .pu-suivi-form input { font-variant-numeric: tabular-nums; letter-spacing: .1em; }
+/* la note : cinq étoiles à toucher, elles s'allument l'une après l'autre */
+html:root .c34 .pu-panneau .pu-avis-note { display: flex; gap: 0; margin: -4px 0 0 -9px; }
+html:root .c34 .pu-panneau .pu-avis-note button { width: 46px; height: 46px; padding: 0; border: 0; display: grid; place-items: center; background: none; box-shadow: none; color: rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: none; backdrop-filter: none; transition: color .15s steps(2), filter .3s ease; }
 html:root .c34 .pu-panneau .pu-avis-note button.on { color: var(--ps-rouge); filter: drop-shadow(0 0 6px rgba(255, 59, 48, .6)); }
-html:root .c34 .pu-panneau .pu-avis-msg { margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.45; color: var(--ps-rouge-clair); background: rgba(255, 59, 48, .1); animation: ps-entre .4s var(--ps-e) both; }
-html:root .c34 .pu-panneau .pu-avis-msg.ok { color: #fff; background: rgba(255, 255, 255, .07); }
+html:root .c34 .pu-panneau .pu-avis-note button:nth-child(2) { transition-delay: .03s; } html:root .c34 .pu-panneau .pu-avis-note button:nth-child(3) { transition-delay: .06s; }
+html:root .c34 .pu-panneau .pu-avis-note button:nth-child(4) { transition-delay: .09s; } html:root .c34 .pu-panneau .pu-avis-note button:nth-child(5) { transition-delay: .12s; }
+html:root .c34 .pu-panneau .pu-avis-msg { margin: 0; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: var(--ps-rouge-clair); background: rgba(255, 59, 48, .08); box-shadow: inset 2px 0 0 var(--ps-rouge); animation: ps-tape .4s steps(16) both; }
+html:root .c34 .pu-panneau .pu-avis-msg.ok { color: #fff; background: rgba(255, 255, 255, .05); box-shadow: inset 2px 0 0 #fff; }
 /* le pot de miel reste invisible pour les humains */
 .c34 .pu-form .pu-miel { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; }
 
-/* les boutons : rouge plein, verre, ou rouge discret (modération) */
-html:root .c34 .pu-panneau .pu-bt { min-height: 50px; padding: 0 20px; border: 0; border-radius: 25px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; color: #fff;
-  background: var(--ps-verre-fort); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px var(--ps-bord); -webkit-backdrop-filter: none; backdrop-filter: none; transition: filter .2s, opacity .3s, background .3s; }
-html:root .c34 .pu-panneau .pu-bt.plein { background: var(--ps-degrade); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 8px 26px var(--ps-lueur); }
-html:root .c34 .pu-panneau .pu-bt.pu-bt-rouge { color: var(--ps-rouge-clair); background: rgba(255, 59, 48, .1); box-shadow: inset 0 0 0 1px rgba(255, 59, 48, .3); }
-html:root .c34 .pu-panneau .pu-bt:active { filter: brightness(.9); }
-html:root .c34 .pu-panneau .pu-bt:disabled { opacity: .4; cursor: default; filter: saturate(.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+/* les boutons : rouge plein, cadre, ou rouge discret (modération) */
+html:root .c34 .pu-panneau .pu-bt { min-height: 48px; padding: 0 18px; border: 0; border-radius: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 12.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #fff;
+  background: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); -webkit-backdrop-filter: none; backdrop-filter: none; transition: filter .2s, opacity .3s, background .3s; }
+html:root .c34 .pu-panneau .pu-bt.plein { background: var(--ps-rouge); box-shadow: inset 0 0 0 1px #ff6a5f, 0 8px 26px var(--ps-lueur); }
+html:root .c34 .pu-panneau .pu-bt.pu-bt-rouge { color: var(--ps-rouge-clair); background: rgba(255, 59, 48, .08); box-shadow: inset 0 0 0 1px rgba(255, 59, 48, .45); }
+html:root .c34 .pu-panneau .pu-bt:active { filter: brightness(.88); }
+html:root .c34 .pu-panneau .pu-bt:disabled { opacity: .38; cursor: default; filter: grayscale(.4); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
 html:root .c34 .pu-panneau .pu-form > .pu-bt { width: 100%; }
 html:root .c34 .pu-panneau .pu-avis-mod { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-html:root .c34 .pu-panneau .pu-avis-mod .pu-bt { min-height: 40px; padding: 0 14px; font-size: 14px; }
+html:root .c34 .pu-panneau .pu-avis-mod .pu-bt { min-height: 38px; padding: 0 12px; font-size: 11px; }
 
-/* le suivi : chaque commande est une carte qu'on déplie */
-html:root .c34 .pu-panneau .pu-suivi-carte { overflow: hidden; animation: ps-entre .55s var(--ps-e) calc(.2s + var(--k, 0) * .05s) both; transition: background .3s ease; }
-html:root .c34 .pu-panneau .pu-suivi-carte.annulee { opacity: .62; }
-html:root .c34 .pu-panneau .pu-suivi-tete { width: 100%; padding: 14px 16px 12px; border: 0; background: none; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; row-gap: 2px; text-align: left; }
-html:root .c34 .pu-panneau .pu-suivi-tete b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
-html:root .c34 .pu-panneau .pu-suivi-tete small { grid-row: 2; font-size: 13px; color: var(--ps-gris); letter-spacing: .06em !important; font-variant-numeric: tabular-nums; }
-html:root .c34 .pu-panneau .pu-suivi-tete em { grid-row: 1 / 3; grid-column: 2; font-style: normal; font-size: 13px; font-weight: 700; padding: 6px 11px; border-radius: 14px; white-space: nowrap;
-  color: var(--ps-rouge-clair); background: rgba(255, 59, 48, .12); }
-html:root .c34 .pu-panneau .pu-suivi-carte.annulee .pu-suivi-tete em { color: var(--ps-gris); background: rgba(255, 255, 255, .07); }
-/* la jauge : six segments, ceux qui sont faits en rouge, celui en cours qui respire */
-html:root .c34 .pu-panneau .pu-suivi-jauge { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 0 16px 14px; }
-html:root .c34 .pu-panneau .pu-suivi-jauge i { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .1); border: 0; }
-html:root .c34 .pu-panneau .pu-suivi-jauge i.fait { background: var(--ps-rouge); box-shadow: 0 0 8px rgba(255, 59, 48, .45); }
-html:root .c34 .pu-panneau .pu-suivi-jauge i.ici { background: linear-gradient(90deg, var(--ps-rouge), rgba(255, 59, 48, .25)); animation: pu-respire 2.4s ease-in-out infinite; }
-@keyframes pu-respire { 50% { opacity: .45; } }
-html:root .c34 .pu-panneau .pu-suivi-corps { padding: 2px 16px 16px; border-top: 1px solid var(--ps-ligne); animation: ps-entre .45s var(--ps-e) both; }
-html:root .c34 .pu-panneau .pu-suivi-zczc { margin: 12px 0 4px; font: 500 11px/1.4 ui-monospace, "SF Mono", Menlo, monospace !important; color: var(--ps-gris2); overflow-wrap: anywhere; }
-/* les étapes : une frise verticale, des points reliés par un fil */
+/* le suivi : chaque commande est un cadre qu'on déplie */
+html:root .c34 .pu-panneau .pu-suivi-carte { overflow: hidden; animation: ps-deplie .55s var(--ps-e) calc(.55s + var(--k, 0) * .07s) both; }
+html:root .c34 .pu-panneau .pu-suivi-carte.annulee { opacity: .55; }
+html:root .c34 .pu-panneau .pu-suivi-tete { width: 100%; padding: 14px 14px 12px; border: 0; background: none; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; row-gap: 4px; text-align: left; }
+html:root .c34 .pu-panneau .pu-suivi-tete b { font-size: 30px; line-height: .9; color: #fff; }
+html:root .c34 .pu-panneau .pu-suivi-tete small { grid-row: 2; font-size: 11px; letter-spacing: .14em !important; color: var(--ps-gris); font-variant-numeric: tabular-nums; }
+html:root .c34 .pu-panneau .pu-suivi-tete em { grid-row: 1 / 3; grid-column: 2; font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 7px 10px; white-space: nowrap;
+  color: #fff; background: var(--ps-rouge); box-shadow: 0 0 14px var(--ps-lueur); }
+html:root .c34 .pu-panneau .pu-suivi-carte.annulee .pu-suivi-tete em { color: var(--ps-gris); background: none; box-shadow: inset 0 0 0 1px var(--ps-cadre); }
+/* la jauge : six cases, celles qui sont faites en rouge, celle en cours clignote doucement (comme la jauge des Outils) */
+html:root .c34 .pu-panneau .pu-suivi-jauge { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 0 14px 14px; }
+html:root .c34 .pu-panneau .pu-suivi-jauge i { height: 8px; background: rgba(255, 255, 255, .1); border: 0; }
+html:root .c34 .pu-panneau .pu-suivi-jauge i.fait { background: var(--ps-rouge); box-shadow: 0 0 8px rgba(255, 59, 48, .4); }
+html:root .c34 .pu-panneau .pu-suivi-jauge i.ici { background: var(--ps-rouge); animation: ps-clignote 1.2s steps(1) infinite; }
+html:root .c34 .pu-panneau .pu-suivi-jauge i { animation: ps-carre .3s var(--ps-e) calc(.7s + var(--j, 0) * .05s) both; }
+html:root .c34 .pu-panneau .pu-suivi-jauge i:nth-child(2) { --j: 1; } html:root .c34 .pu-panneau .pu-suivi-jauge i:nth-child(3) { --j: 2; } html:root .c34 .pu-panneau .pu-suivi-jauge i:nth-child(4) { --j: 3; }
+html:root .c34 .pu-panneau .pu-suivi-jauge i:nth-child(5) { --j: 4; } html:root .c34 .pu-panneau .pu-suivi-jauge i:nth-child(6) { --j: 5; }
+html:root .c34 .pu-panneau .pu-suivi-jauge i.ici { animation: ps-carre .3s var(--ps-e) calc(.7s + var(--j, 0) * .05s) both, ps-clignote 1.2s steps(1) 1.4s infinite; }
+html:root .c34 .pu-panneau .pu-suivi-corps { padding: 2px 14px 16px; border-top: 1px solid var(--ps-filet); animation: ps-deplie .45s var(--ps-e) both; }
+html:root .c34 .pu-panneau .pu-suivi-zczc { margin: 12px 0 4px; font-size: 10px; line-height: 1.4; letter-spacing: .06em; color: var(--ps-gris2); overflow-wrap: anywhere; animation: ps-tape .6s steps(30) .2s both; }
+/* les étapes : une frise verticale, des cases reliées par un fil */
 html:root .c34 .pu-panneau .pu-suivi-etapes { list-style: none; margin: 10px 0 0; padding: 0; }
-html:root .c34 .pu-panneau .pu-suivi-etapes li { position: relative; display: grid; grid-template-columns: 22px 1fr auto; column-gap: 12px; align-items: start; min-height: 40px; animation: ps-entre .45s var(--ps-e) calc(var(--i, 0) * .04s) both; }
-html:root .c34 .pu-panneau .pu-suivi-etapes li::before { content: ""; position: absolute; left: 10px; top: 16px; bottom: -4px; width: 2px; border-radius: 1px; background: rgba(255, 255, 255, .1); }
+html:root .c34 .pu-panneau .pu-suivi-etapes li { position: relative; display: grid; grid-template-columns: 20px 1fr auto; column-gap: 12px; align-items: start; min-height: 40px; animation: ps-tape .3s steps(10) calc(.25s + var(--i, 0) * .06s) both; }
+html:root .c34 .pu-panneau .pu-suivi-etapes li::before { content: ""; position: absolute; left: 9px; top: 15px; bottom: -3px; width: 2px; background: rgba(255, 255, 255, .12); }
 html:root .c34 .pu-panneau .pu-suivi-etapes li:last-child::before { display: none; }
 html:root .c34 .pu-panneau .pu-suivi-etapes li.fait::before { background: var(--ps-rouge); }
-html:root .c34 .pu-panneau .pu-suivi-etapes li > i { position: relative; z-index: 1; width: 12px; height: 12px; margin: 4px 0 0 5px; border-radius: 50%; background: #1a1416; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .22); }
+html:root .c34 .pu-panneau .pu-suivi-etapes li > i { position: relative; z-index: 1; width: 12px; height: 12px; margin: 3px 0 0 4px; background: #000; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .3); }
 html:root .c34 .pu-panneau .pu-suivi-etapes li.fait > i { background: var(--ps-rouge); box-shadow: none; }
-html:root .c34 .pu-panneau .pu-suivi-etapes li.ici > i { background: var(--ps-rouge); box-shadow: 0 0 0 4px rgba(255, 59, 48, .22), 0 0 14px var(--ps-lueur); animation: pu-respire 2.4s ease-in-out infinite; }
-html:root .c34 .pu-panneau .pu-suivi-etapes li > span { display: grid; gap: 2px; padding-bottom: 12px; }
-html:root .c34 .pu-panneau .pu-suivi-etapes b { font-size: 14.5px; font-weight: 600; color: var(--ps-gris); }
+html:root .c34 .pu-panneau .pu-suivi-etapes li.ici > i { background: var(--ps-rouge); box-shadow: 0 0 0 3px #000, 0 0 0 4px var(--ps-rouge), 0 0 14px var(--ps-lueur); animation: ps-clignote 1.2s steps(1) 1s infinite; }
+html:root .c34 .pu-panneau .pu-suivi-etapes li > span { display: grid; gap: 3px; padding-bottom: 12px; }
+html:root .c34 .pu-panneau .pu-suivi-etapes b { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ps-gris2); }
 html:root .c34 .pu-panneau .pu-suivi-etapes li:is(.fait, .ici) b { color: #fff; }
-html:root .c34 .pu-panneau .pu-suivi-etapes li.ici b { font-weight: 700; }
-html:root .c34 .pu-panneau .pu-suivi-etapes small { font-size: 13px; line-height: 1.4; color: var(--ps-gris); }
-html:root .c34 .pu-panneau .pu-suivi-etapes time { font-size: 12px; color: var(--ps-gris2); font-variant-numeric: tabular-nums; padding-top: 2px; }
-html:root .c34 .pu-panneau .pu-suivi-articles { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ps-gris); }
+html:root .c34 .pu-panneau .pu-suivi-etapes li.ici b { color: var(--ps-rouge-clair); font-weight: 700; }
+html:root .c34 .pu-panneau .pu-suivi-etapes small { font-size: 12px; line-height: 1.5; color: var(--ps-gris); }
+html:root .c34 .pu-panneau .pu-suivi-etapes time { font-size: 11px; color: var(--ps-gris2); font-variant-numeric: tabular-nums; padding-top: 1px; }
+html:root .c34 .pu-panneau .pu-suivi-articles { margin: 6px 0 0; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, .16); font-size: 12px; line-height: 1.55; color: var(--ps-gris); }
 html:root .c34 .pu-panneau .pu-suivi-articles b { color: #fff; }
-html:root .c34 .pu-panneau .pu-suivi-oublier { margin-top: 12px; padding: 6px 0; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--ps-gris); text-decoration: underline; text-underline-offset: 3px; }
+html:root .c34 .pu-panneau .pu-suivi-oublier { margin-top: 12px; padding: 6px 0; border: 0; background: none; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ps-gris); text-decoration: underline; text-underline-offset: 4px; }
 
 /* les conditions (dans le panier) */
 .c34 .pu-lois { margin: 0; }
-.c34 .pu-lois dt { margin: 0 0 2px; font-size: 13px; font-weight: 700; color: #fff; }
-.c34 .pu-lois dd { margin: 0; font-size: 13.5px; line-height: 1.45; color: #a1a1a8; }
+.c34 .pu-lois dt { margin: 0 0 3px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #ff8a80; }
+.c34 .pu-lois dd { margin: 0; font-size: 12.5px; line-height: 1.55; color: rgba(255, 255, 255, .58); }
 
 @media (prefers-reduced-motion: reduce) {
-  html:root .c34 .pu-panneau, html:root .c34 .pu-panneau * { animation: none !important; transition: none !important; }
+  html:root .c34 .pu-panneau, html:root .c34 .pu-panneau *, html:root .c34 .pu-panneau *::before, html:root .c34 .pu-panneau *::after { animation: none !important; transition: none !important; }
 }

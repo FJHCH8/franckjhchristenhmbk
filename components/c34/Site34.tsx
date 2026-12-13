@@ -253,8 +253,8 @@ function JeSuis() {
   );
 }
 
-/** Les en-têtes numérotés (numéro dans un carré, nom, filet) de tout le site. */
-const ENTETES = ".x-sur, .q-entete, .c-pt-sur";
+/** Les en-têtes numérotés (numéro dans un carré, nom, filet) de tout le site (.ps-sur : le Pulpys Store, en rouge). */
+const ENTETES = ".x-sur, .q-entete, .c-pt-sur, .ps-sur";
 
 /**
  * Le système bleu, partout : quand on arrive sur une partie, son numéro et son nom passent en bleu (foncé à

@@ -13,7 +13,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Poin
 import { createPortal } from "react-dom";
 import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
-import { Livraison } from "./Livraison";
+import { Livraison, numeroArticle } from "./Livraison";
 import { policeBoutique, Vignette } from "./Vignette";
 import { useTraduire } from "@/components/Locale";
 import { ajouterSuivi, demanderSuivis, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, FORMAT_MDP, lireSuivis, normaliserCode, normaliserMdp, type SuiviPublic } from "@/lib/commandes";
@@ -740,7 +740,13 @@ function AvisClients({ fermer, part }: { fermer: () => void; part?: boolean }) {
     <div data-sans-lueur="" className={`pu-panneau ${policeBoutique.variable} pu-avis${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t("Avis clients")}>
       <Barre fermer={fermer} />
       <div className="pu-avis-titre">
-        <h2>{t("Avis clients")}</h2>
+        <p className="ps-sur" style={{ "--n": 12 } as CSSProperties}>
+          <b>07</b>
+          <span>Pulpys Store</span>
+        </p>
+        <h2 className="ps-tape" style={{ "--n": [...t("Avis clients")].length } as CSSProperties}>
+          {t("Avis clients")}
+        </h2>
         {liste?.length ? (
           <p>
             <Etoiles n={Math.round(moyenne)} taille={18} /> <b>{moyenne.toFixed(1).replace(".", ",")}</b> · {liste.length} {t("avis")}
@@ -887,7 +893,7 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
                   <i />
                   <span>
                     <b>{t(e)}</b>
-                    {i === c.etape && !c.annulee ? <small>{t(ETAPES_AIDE[i] ?? "")}</small> : null}
+                    {i === c.etape && !c.annulee ? <small>{t(ETAPES_AIDE[i] ?? "").replace(/ ([!?:;»])/g, "\u00a0$1")}</small> : null}
                   </span>
                   <time>{c.journal[i] && i <= c.etape ? quand(c.journal[i]!) : ""}</time>
                 </li>
@@ -932,7 +938,13 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
     <div data-sans-lueur="" className={`pu-panneau ${policeBoutique.variable} pu-suivi${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t("Suivi de commande")}>
       <Barre fermer={fermer} />
       <div className="pu-avis-titre">
-        <h2>{t("Suivi de commande")}</h2>
+        <p className="ps-sur" style={{ "--n": 12 } as CSSProperties}>
+          <b>08</b>
+          <span>Pulpys Store</span>
+        </p>
+        <h2 className="ps-tape" style={{ "--n": [...t("Suivi de commande")].length } as CSSProperties}>
+          {t("Suivi de commande")}
+        </h2>
         <p>{t("Le code et le mot de passe sont sur votre ticket et sur le bon de commande.")}</p>
       </div>
       <form className="pu-form pu-suivi-form" onSubmit={suivre}>
@@ -1066,10 +1078,11 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
   );
   const groupe = (titre: string, oblig: boolean, enfants: ReactNode) => (
     <div className="ps-groupe" role="radiogroup" aria-label={titre}>
-      <div className="ps-groupe-tete">
-        <h3>{titre}</h3>
-        {oblig ? <span className="ps-oblig">{t("Obligatoire")}</span> : null}
-      </div>
+      <h3 className="ps-sur ps-sur-petit">
+        <i aria-hidden="true" />
+        <span>{titre}</span>
+        {oblig ? <em className="ps-oblig">{t("Obligatoire")}</em> : null}
+      </h3>
       {enfants}
     </div>
   );
@@ -1081,10 +1094,16 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
         <div className="ps-f-defile">
           <div className="ps-f-photo" onPointerDown={appui} onPointerMove={glisse} onPointerUp={lache} onPointerCancel={lache}>
             <Vignette id={a.id} className="ps-f-img" grand />
+            {/* la vignette est légendée comme les figures du site */}
+            <span className="ps-fig" aria-hidden="true">
+              FIG. {numeroArticle(a.id)} — {t(a.nom)}
+            </span>
             <span className="ps-poignee" aria-hidden="true" />
           </div>
           <div className="ps-f-corps">
-            <h2>{t(a.nom)}</h2>
+            <h2 className="ps-tape" style={{ "--n": [...t(a.nom)].length } as CSSProperties}>
+              {t(a.nom)}
+            </h2>
             <p className="ps-f-prix" key={prix}>{prix}</p>
             <p className="ps-f-desc">{t(a.detail)}</p>
             {a.duree
@@ -1364,11 +1383,11 @@ function Commande({ panier, retirer, ajouterUn, vider, fermer, part }: { panier:
       <div className="ps-feuille" role="dialog" aria-modal="true" aria-label={t("Panier")}>
         <div className="ps-p-tete">
           <span className="ps-poignee" aria-hidden="true" />
-          <h2>
-            {etape === "pret" ? t("Commande") : t("Panier")}
-            {panier.length && etape !== "pret" ? <span key={panier.length}>{panier.length}</span> : null}
+          <h2 className="ps-sur" style={{ "--n": [...(etape === "pret" ? t("Commande") : t("Panier"))].length } as CSSProperties}>
+            {panier.length && etape !== "pret" ? <b key={panier.length}>{String(panier.length).padStart(2, "0")}</b> : <i aria-hidden="true" />}
+            <span>{etape === "pret" ? t("Commande") : t("Panier")}</span>
           </h2>
-          <button type="button" className="ps-rond" onClick={fermer} aria-label={t("Fermer")} title={t("Fermer")}>
+          <button type="button" className="ps-carre ps-ferme" onClick={fermer} aria-label={t("Fermer")} title={t("Fermer")}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m7 7 10 10M17 7 7 17" />
             </svg>
@@ -1378,7 +1397,7 @@ function Commande({ panier, retirer, ajouterUn, vider, fermer, part }: { panier:
           {etape === "pret" ? (
             <div className="ps-fini" role="status">
               <svg className="ps-fini-coche" viewBox="0 0 64 64" aria-hidden="true">
-                <circle cx="32" cy="32" r="28" pathLength={1} />
+                <rect x="5" y="5" width="54" height="54" pathLength={1} />
                 <path d="m20 33 8 8 16-17" pathLength={1} />
               </svg>
               <p className="ps-fini-titre">N° {ticket.n}</p>
@@ -1479,14 +1498,15 @@ function Commande({ panier, retirer, ajouterUn, vider, fermer, part }: { panier:
           {etape !== "pret" && panier.length ? (
             <div className="ps-p-form">
               <div className="ps-groupe ps-p-groupe">
-                <div className="ps-groupe-tete">
-                  <h3>{t("Paiement")}</h3>
-                  <span className="ps-oblig">{t("Virement")}</span>
-                </div>
+                <h3 className="ps-sur ps-sur-petit">
+                  <i aria-hidden="true" />
+                  <span>{t("Paiement")}</span>
+                  <em className="ps-oblig">{t("Virement")}</em>
+                </h3>
                 <div className="ps-segments" role="radiogroup" aria-label={t("Paiement")}>
                   {[1, 3, 6, 12, 24].map((f) => (
                     <button key={f} type="button" role="radio" aria-checked={f === fois} className={f === fois ? "on" : ""} onClick={() => setFois(f)}>
-                      {f === 1 ? "×1" : `${f} ${t("mois")}`}
+                      {f === 1 ? "×1" : t(`${f} mois`)}
                     </button>
                   ))}
                 </div>

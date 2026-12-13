@@ -1,16 +1,17 @@
 "use client";
 
 /**
- * L'accueil du Pulpys Store, comme une application de commande : on parcourt, on touche, on ajoute, on commande.
- *  - en haut, le logo aux arches (toujours le même) et le suivi de commande ;
- *  - la recherche, qui filtre vraiment les articles (nom et description, dans la langue du visiteur) ;
- *  - quatre rubriques rondes : les toucher fait glisser la page jusqu'à leur section ; quand elles sortent de l'écran,
+ * L'accueil du Pulpys Store, dans la langue du reste du site (noir, carrés, filets, polices de terminal) :
+ *  - en haut, le logo aux arches (toujours le même) et le suivi de commande ; puis l'en-tête « 06 Pulpys Store »
+ *    et la ligne d'état du terminal (articles, virement, délai de réponse) ;
+ *  - la recherche, une invite « > », qui filtre vraiment les articles (nom et description, dans la langue du visiteur) ;
+ *  - quatre rubriques carrées : les toucher fait glisser la page jusqu'à leur section ; quand elles sortent de l'écran,
  *    une barre d'onglets prend le relais en haut et suit la lecture ;
  *  - chaque article : son nom, deux lignes de description, son prix, sa vignette et un « + ». Le « + » ajoute tout de
  *    suite un article simple ; s'il y a un choix à faire (durée, formule), il ouvre la fiche. Une fois dans le panier,
  *    le « + » devient le nombre ;
  *  - les services (avis, suivi, conditions) ;
- *  - en bas, dès qu'il y a quelque chose dans le panier, la barre bleue « Voir le panier » monte, avec le total.
+ *  - en bas, dès qu'il y a quelque chose dans le panier, la barre rouge « Voir le panier » monte, avec le total.
  * Rien d'inventé : les vrais articles, les vrais prix ; pas de note, pas de « populaire ».
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
@@ -49,10 +50,14 @@ const RUBRIQUES: Rub[] = [
   { id: "creer", nom: "Créer", aide: "Votre site, vos images, votre nom.", image: "site", ids: ["site", "montage", "dlc"] },
 ];
 
+/** 1 → « 01 » */
+const deux = (n: number) => String(n).padStart(2, "0");
+/** le numéro d'un article dans le catalogue (N° 01, 02…, dans l'ordre des rubriques), le même partout */
+export const numeroArticle = (id: string) => deux(RUBRIQUES.flatMap((r) => r.ids).indexOf(id) + 1);
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** pour chercher sans se soucier des accents ni des majuscules */
 const plat = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-/** la barre bleue et les onglets sont posés à la racine .c34 : rien ne les déplace pendant les passages entre pages */
+/** la barre rouge et les onglets sont posés à la racine .c34 : rien ne les déplace pendant les passages entre pages */
 const sansAbonnement = () => () => {};
 function Racine({ children }: { children: ReactNode }) {
   const ou = useSyncExternalStore(
@@ -186,31 +191,36 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - haut() - 56, behavior: calme() ? "auto" : "smooth" });
   };
 
+  const statut = `${articles.length} ${t("articles")} · ${t("Paiement par virement")} · ${t("Réponse sous 12 h")}`;
+
   return (
     <div ref={racine} data-sans-lueur="" className={`ps ${policeBoutique.variable}${nb ? " ps-avec-barre" : ""}`}>
-      {/* l'ambiance : deux lueurs rouges qui dérivent lentement dans le noir ; le verre de la boutique les floute */}
-      <Racine>
-        <div className="ps-ambiance" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
-      </Racine>
       <header className="ps-tete">
         <span className="ps-tete-cote" aria-hidden="true" />
         <LogoArches className="ps-logo" />
-        <button type="button" className="ps-rond" onClick={voirSuivi} aria-label={t("Suivi de commande")} title={t("Suivi de commande")}>
+        <button type="button" className="ps-carre" onClick={voirSuivi} aria-label={t("Suivi de commande")} title={t("Suivi de commande")}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 2.8 20.5 7.4v9.2L12 21.2 3.5 16.6V7.4z M3.8 7.6 12 12l8.2-4.4 M12 12v9 M7.7 5.1l8.4 4.6" />
           </svg>
         </button>
       </header>
 
+      {/* l'en-tête de la page, comme sur tout le site : le numéro dans son carré, le nom tapé, le filet */}
+      <p className="ps-sur ps-sur-page" style={{ "--n": 12 } as CSSProperties}>
+        <b>06</b>
+        <span>Pulpys Store</span>
+      </p>
+      {/* la ligne d'état du terminal : ce qu'il faut savoir avant tout, tapé puis le curseur clignote */}
+      <p className="ps-statut" style={{ "--n": [...statut].length } as CSSProperties}>
+        <span aria-hidden="true">&gt;</span>
+        <span className="ps-statut-txt">{statut}</span>
+      </p>
+
       <label className="ps-cherche">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path d="m15.5 15.5 5 5" />
-        </svg>
+        <span className="ps-invite" aria-hidden="true">
+          &gt;
+        </span>
+        {!q ? <i className="ps-curseur" aria-hidden="true" /> : null}
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Rechercher un article…")} aria-label={t("Rechercher un article…")} enterKeyHint="search" />
         {q ? (
           <button type="button" className="ps-efface" onClick={() => setQ("")} aria-label={t("Effacer")}>
@@ -225,8 +235,11 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
         <div ref={puces} className="ps-puces" role="tablist" aria-label={t("Boutique")}>
           {RUBRIQUES.map((r, i) => (
             <button key={r.id} type="button" role="tab" aria-selected={actif === r.id} className={actif === r.id ? "on" : ""} onClick={() => aller(r.id)} style={{ "--i": i } as CSSProperties}>
-              <Vignette id={r.image} rond className="ps-puce-img" />
-              <span>{t(r.nom)}</span>
+              <Vignette id={r.image} className="ps-puce-img" />
+              <span className="ps-puce-n" aria-hidden="true">
+                {deux(i + 1)}
+              </span>
+              <span className="ps-puce-nom">{t(r.nom)}</span>
             </button>
           ))}
         </div>
@@ -235,32 +248,40 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
       <Racine>
         <div ref={bandeau} data-sans-lueur="" className={`ps-onglets ${policeBoutique.variable}${onglets && !cherche && !ouvert ? " vu" : ""}`} aria-hidden={!onglets || !!cherche}>
           <span className="ps-ind" aria-hidden="true" />
-          {RUBRIQUES.map((r) => (
+          {RUBRIQUES.map((r, i) => (
             <button key={r.id} type="button" data-r={r.id} tabIndex={onglets ? 0 : -1} className={actif === r.id ? "on" : ""} onClick={() => aller(r.id)}>
+              <b>{deux(i + 1)}</b>
               {t(r.nom)}
             </button>
           ))}
         </div>
       </Racine>
 
-      {rien ? <p className="ps-rien">{t("Aucun article ne correspond.")}</p> : null}
+      {rien ? (
+        <p className="ps-rien">
+          <span aria-hidden="true">&gt; </span>
+          {t("Aucun article ne correspond.")}
+        </p>
+      ) : null}
 
-      {sections.map((s) =>
+      {sections.map((s, k) =>
         s.liste.length ? (
           <section key={s.id} id={`ps-${s.id}`} className="ps-section" aria-labelledby={`ps-t-${s.id}`}>
-            <div className="ps-section-tete ps-revele">
-              <h2 id={`ps-t-${s.id}`}>{t(s.nom)}</h2>
-              <span>{s.liste.length}</span>
-            </div>
+            <h2 id={`ps-t-${s.id}`} className="ps-sur ps-revele" style={{ "--n": [...t(s.nom)].length } as CSSProperties}>
+              <b>{deux(RUBRIQUES.findIndex((r) => r.id === s.id) + 1 || k + 1)}</b>
+              <span>{t(s.nom)}</span>
+              <em>{deux(s.liste.length)}</em>
+            </h2>
             <p className="ps-aide ps-revele">{t(s.aide)}</p>
             <ul className="ps-liste">
               {s.liste.map((a, i) => {
                 const n = quantites[a.id] ?? 0;
                 const choix = !!(a.duree || a.formules);
                 return (
-                  <li key={a.id} className="ps-revele" style={{ "--i": i } as CSSProperties}>
+                  <li key={a.id} className={`ps-revele${n ? " plein" : ""}`} style={{ "--i": i } as CSSProperties}>
                     <button type="button" className="ps-article" onClick={() => ouvrir(a.id)}>
                       <span className="ps-texte">
+                        <small className="ps-ref">N° {numeroArticle(a.id)}</small>
                         <strong>{t(a.nom)}</strong>
                         <span className="ps-desc">{t(a.detail)}</span>
                         <span className="ps-prix">{t(a.prix)}</span>
@@ -291,9 +312,10 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
 
       {!cherche ? (
         <section className="ps-section ps-services" aria-labelledby="ps-t-services">
-          <div className="ps-section-tete ps-revele">
-            <h2 id="ps-t-services">{t("Services")}</h2>
-          </div>
+          <h2 id="ps-t-services" className="ps-sur ps-revele" style={{ "--n": [...t("Services")].length } as CSSProperties}>
+            <b>05</b>
+            <span>{t("Services")}</span>
+          </h2>
           <p className="ps-aide ps-revele">{t("Avis, suivi, conditions et panier.")}</p>
           <div className="ps-carte ps-revele">
             <button type="button" className="ps-ligne" onClick={voirAvis}>
