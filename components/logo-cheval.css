@@ -1,0 +1,24 @@
+/* Odyssée : la tête de cheval. Elle se dessine en trait blanc, puis le néon s'allume par à-coups
+   (comme le logo de l'entrée et l'enseigne du Pulpys Store) ; le trait de crayon s'éteint quand le tube prend. */
+.logo-cheval { overflow: visible; }
+.cheval-anime { --tube: #2fa8ff; --fil: #d6f0ff; }
+.cheval-anime path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cheval-trace path { stroke: #fff; stroke-width: 14; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.cheval-neon { opacity: 0; }
+.cheval-neon .nw path { stroke: var(--tube); stroke-width: 44; }
+.cheval-neon .ng path { stroke: #000; stroke-width: 21; }
+.cheval-neon .nf path { stroke: var(--fil); stroke-width: 7; }
+.cheval-anime.allume .cheval-trace path { animation: cheval-trait var(--duree) cubic-bezier(.45, .05, .4, 1) var(--debut) forwards; }
+.cheval-anime.allume .cheval-trace { animation: cheval-eteint .5s steps(1) calc(var(--dessin) + .35s) forwards; }
+.cheval-anime.allume .cheval-neon { animation: cheval-neon 1s steps(1) calc(var(--dessin) + .2s) both, cheval-gresille 6.5s steps(1) calc(var(--dessin) + 3s) infinite; }
+.cheval-anime.allume { filter: drop-shadow(0 0 1.5px rgba(47, 168, 255, .9)) drop-shadow(0 0 7px rgba(47, 168, 255, .55)) drop-shadow(0 0 18px rgba(47, 168, 255, .22)); transition: filter .3s steps(2) var(--dessin); }
+@keyframes cheval-trait { to { stroke-dashoffset: 0; } }
+/* le crayon s'éteint pendant les à-coups du tube : on ne voit jamais les deux tenir ensemble */
+@keyframes cheval-eteint { 0% { opacity: 1; } 30% { opacity: .4; } 60%, 100% { opacity: 0; } }
+/* l'allumage : trois à-coups, le dernier tient */
+@keyframes cheval-neon { 0% { opacity: 0; } 8% { opacity: 1; } 16% { opacity: .1; } 30% { opacity: .9; } 38% { opacity: .2; } 52%, 100% { opacity: 1; } }
+@keyframes cheval-gresille { 0%, 100% { opacity: 1; } 2% { opacity: .5; } 3% { opacity: 1; } 4.5% { opacity: .7; } 5.5% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .cheval-anime .cheval-trace { display: none; }
+  .cheval-anime .cheval-neon { opacity: 1; animation: none !important; }
+}

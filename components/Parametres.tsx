@@ -479,7 +479,7 @@ function PanneauAPropos() {
           ["Monogramme FJHC", <LogoFjhc key="m" className="p2-logo-fjhc" />],
           ["Constellation de Franck", <Constellation key="c" className="p2-logo-const" />],
           ["Gouloù-deiz", <LogoOdyssee key="g" />],
-          ["Odyssée", <LogoCheval key="o" />],
+          ["Odyssée", <LogoCheval key="o" anime />],
           ["Teodor", <Teodor key="t" humeur="joie" ouverture={false} reflet={false} />],
           ["Pulpys Shop", <Pulpy key="p" className="p2-logo-pulpy" />],
           ["Blason des Christen", <Blason key="b" className="p2-logo-blason" />],
