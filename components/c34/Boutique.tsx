@@ -1145,6 +1145,7 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
   const F = a.formules?.find((x) => x.id === fid);
   const [n, setN] = useState(F?.pas[0] ?? 0);
   const [q, setQ] = useState(1);
+  const [fait, setFait] = useState(false);
   const [partage, setPartage] = useState(false);
   const ligne = (): Ligne => (a.duree ? { id: a.id, min } : F ? { id: a.id, f: F.id, n } : { id: a.id });
   const unite = prixLigne(ligne());
@@ -1209,7 +1210,7 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
   );
   const unit = (f: Formule) => (f.unite === "réponses" ? t("rép.") : f.unite);
   return (
-    <div className={`ps-fiche ${policeBoutique.variable}${part ? " part" : ""}`}>
+    <div data-sans-lueur="" className={`ps-fiche ${policeBoutique.variable}${part ? " part" : ""}`}>
       <div className="ps-f-fond" onClick={fermer} aria-hidden="true" />
       <div ref={feuille} className={`ps-feuille${pose ? " pose" : ""}`} role="dialog" aria-modal="true" aria-label={t(a.nom)} onAnimationEnd={(e) => e.target === e.currentTarget && !part && setPose(true)}>
         <div className="ps-f-defile">
@@ -1272,9 +1273,31 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
             </button>
           </div>
-          <button type="button" className="ps-ajoute" onClick={() => ajouter(Array.from({ length: q }, ligne))}>
-            <span>{t("Ajouter")}</span>
-            <em key={prixTotal}>{prixTotal}</em>
+          <button
+            type="button"
+            className={`ps-ajoute${fait ? " fait" : ""}`}
+            disabled={fait}
+            onClick={() => {
+              // le bouton confirme d'abord (✓ Ajouté), puis la feuille redescend et le panier reçoit l'article
+              const l = Array.from({ length: q }, ligne);
+              if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return ajouter(l);
+              setFait(true);
+              window.setTimeout(() => ajouter(l), 420);
+            }}
+          >
+            {fait ? (
+              <>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" pathLength={1} />
+                </svg>
+                <span>{t("Ajouté")}</span>
+              </>
+            ) : (
+              <>
+                <span>{t("Ajouter")}</span>
+                <em key={prixTotal}>{prixTotal}</em>
+              </>
+            )}
           </button>
         </div>
       </div>

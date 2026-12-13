@@ -10,14 +10,14 @@
  *    suite un article simple ; s'il y a un choix à faire (durée, formule), il ouvre la fiche. Une fois dans le panier,
  *    le « + » devient le nombre ;
  *  - les services (avis, suivi, conditions) ;
- *  - en bas, dès qu'il y a quelque chose dans le panier, la barre verte « Voir le panier » monte, avec le total.
+ *  - en bas, dès qu'il y a quelque chose dans le panier, la barre bleue « Voir le panier » monte, avec le total.
  * Rien d'inventé : les vrais articles, les vrais prix ; pas de note, pas de « populaire ».
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTraduire } from "@/components/Locale";
 import type { Article } from "./Boutique";
-import { IconeDuo, policeBoutique, Vignette } from "./IconesDuo";
+import { IconeDuo, policeBoutique, TEINTES, Vignette } from "./IconesDuo";
 import { LogoArches } from "./Neon";
 import "./livraison.css";
 
@@ -52,7 +52,7 @@ const RUBRIQUES: Rub[] = [
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** pour chercher sans se soucier des accents ni des majuscules */
 const plat = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-/** la barre verte et les onglets sont posés à la racine .c34 : rien ne les déplace pendant les passages entre pages */
+/** la barre bleue et les onglets sont posés à la racine .c34 : rien ne les déplace pendant les passages entre pages */
 const sansAbonnement = () => () => {};
 function Racine({ children }: { children: ReactNode }) {
   const ou = useSyncExternalStore(
@@ -72,6 +72,8 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
   const [lois, setLois] = useState(false);
   const puces = useRef<HTMLDivElement>(null);
   const bandeau = useRef<HTMLDivElement>(null);
+  const racine = useRef<HTMLDivElement>(null);
+  const barre = useRef<HTMLDivElement>(null);
 
   const parId = useMemo(() => Object.fromEntries(articles.map((a) => [a.id, a])), [articles]);
   const cherche = plat(q.trim());
@@ -110,13 +112,74 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
       window.removeEventListener("scroll", defile);
     };
   }, []);
-  // l'onglet actif reste visible dans la barre (elle défile d'elle-même sur un petit écran)
+  // l'onglet actif : la pastille blanche glisse sous lui, et il reste visible dans la barre (elle défile d'elle-même)
   useEffect(() => {
     const b = bandeau.current;
     const o = b?.querySelector<HTMLElement>(`[data-r="${actif}"]`);
-    if (!b || !o) return;
+    const ind = b?.querySelector<HTMLElement>(".ps-ind");
+    if (!b || !o || !ind) return;
+    ind.style.width = `${o.offsetWidth}px`;
+    ind.style.transform = `translate3d(${o.offsetLeft}px, 0, 0)`;
     b.scrollTo({ left: o.offsetLeft - (b.clientWidth - o.offsetWidth) / 2, behavior: calme() ? "auto" : "smooth" });
-  }, [actif]);
+  }, [actif, onglets, t]);
+  // les articles et les titres se révèlent quand ils entrent dans l'écran : ils montent un peu en s'allumant,
+  // l'un après l'autre ; une fois révélés, ils restent
+  useEffect(() => {
+    const r = racine.current;
+    if (!r) return;
+    const tous = r.querySelectorAll<HTMLElement>(".ps-revele:not(.vu)");
+    if (calme()) return void tous.forEach((e) => e.classList.add("vu"));
+    const io = new IntersectionObserver(
+      (es) => {
+        let k = 0;
+        for (const e of es) {
+          if (!e.isIntersecting) continue;
+          const el = e.target as HTMLElement;
+          el.style.setProperty("--d", `${Math.min(k++, 6) * 70}ms`);
+          el.classList.add("vu");
+          io.unobserve(el);
+        }
+      },
+      { rootMargin: "0px 0px -4% 0px" },
+    );
+    tous.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [cherche]);
+
+  /** le « + » d'un article simple : l'icône de l'article s'envole en arc jusqu'au panier, et le panier la reçoit.
+   *  (Panier vide : la barre monte pendant le vol, l'icône s'y pose quand elle arrive.) */
+  const voler = (de: HTMLElement, id: string) => {
+    const bt = barre.current?.querySelector("button");
+    const ic = de.closest("li")?.querySelector(".ps-img svg");
+    if (calme() || !bt || !ic || !barre.current) return ajouter(id);
+    const vide = !nb;
+    if (vide) ajouter(id);
+    const r0 = de.getBoundingClientRect();
+    const rb = bt.getBoundingClientRect();
+    const decale = new DOMMatrix(getComputedStyle(barre.current).transform).m42;
+    const x0 = r0.left + r0.width / 2,
+      y0 = r0.top + r0.height / 2;
+    const x1 = rb.left + 12 + 17,
+      y1 = rb.top - decale + rb.height / 2;
+    const vol = document.createElement("div");
+    vol.className = `ps-vol ${policeBoutique.variable}`;
+    vol.style.left = `${x0 - 17}px`;
+    vol.style.top = `${y0 - 17}px`;
+    const objet = document.createElement("i");
+    objet.style.setProperty("--c", TEINTES[id]?.[0] ?? "#4d8dff");
+    objet.appendChild(ic.cloneNode(true));
+    vol.appendChild(objet);
+    (document.querySelector(".c34") ?? document.body).appendChild(vol);
+    const d = 640;
+    // l'horizontale part et arrive en douceur, la verticale tombe en accélérant : le chemin est une courbe
+    vol.animate([{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(${x1 - x0}px,0,0)` }], { duration: d, easing: "cubic-bezier(.4, 0, .4, 1)", fill: "forwards" });
+    objet.animate([{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(0,${y1 - y0}px,0)` }], { duration: d, easing: "cubic-bezier(.6, -0.02, .9, .55)", fill: "forwards" });
+    const fin = objet.animate([{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }], { duration: d, fill: "forwards" });
+    fin.onfinish = () => {
+      vol.remove();
+      if (!vide) ajouter(id);
+    };
+  };
 
   const aller = (id: string) => {
     const el = document.getElementById(`ps-${id}`);
@@ -125,7 +188,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
   };
 
   return (
-    <div className={`ps ${policeBoutique.variable}${nb ? " ps-avec-barre" : ""}`}>
+    <div ref={racine} data-sans-lueur="" className={`ps ${policeBoutique.variable}${nb ? " ps-avec-barre" : ""}`}>
       <header className="ps-tete">
         <span className="ps-tete-cote" aria-hidden="true" />
         <LogoArches className="ps-logo" />
@@ -163,7 +226,8 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
       ) : null}
 
       <Racine>
-        <div ref={bandeau} className={`ps-onglets ${policeBoutique.variable}${onglets && !cherche && !ouvert ? " vu" : ""}`} aria-hidden={!onglets || !!cherche}>
+        <div ref={bandeau} data-sans-lueur="" className={`ps-onglets ${policeBoutique.variable}${onglets && !cherche && !ouvert ? " vu" : ""}`} aria-hidden={!onglets || !!cherche}>
+          <span className="ps-ind" aria-hidden="true" />
           {RUBRIQUES.map((r) => (
             <button key={r.id} type="button" data-r={r.id} tabIndex={onglets ? 0 : -1} className={actif === r.id ? "on" : ""} onClick={() => aller(r.id)}>
               {t(r.nom)}
@@ -177,17 +241,17 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
       {sections.map((s) =>
         s.liste.length ? (
           <section key={s.id} id={`ps-${s.id}`} className="ps-section" aria-labelledby={`ps-t-${s.id}`}>
-            <div className="ps-section-tete">
+            <div className="ps-section-tete ps-revele">
               <h2 id={`ps-t-${s.id}`}>{t(s.nom)}</h2>
               <span>{s.liste.length}</span>
             </div>
-            <p className="ps-aide">{t(s.aide)}</p>
+            <p className="ps-aide ps-revele">{t(s.aide)}</p>
             <ul className="ps-liste">
               {s.liste.map((a, i) => {
                 const n = quantites[a.id] ?? 0;
                 const choix = !!(a.duree || a.formules);
                 return (
-                  <li key={a.id} style={{ "--i": i } as CSSProperties}>
+                  <li key={a.id} className="ps-revele" style={{ "--i": i } as CSSProperties}>
                     <button type="button" className="ps-article" onClick={() => ouvrir(a.id)}>
                       <span className="ps-texte">
                         <strong>{t(a.nom)}</strong>
@@ -199,7 +263,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
                     <button
                       type="button"
                       className={`ps-plus${n ? " plein" : ""}`}
-                      onClick={() => (choix || n ? ouvrir(a.id) : ajouter(a.id))}
+                      onClick={(e) => (choix || n ? ouvrir(a.id) : voler(e.currentTarget, a.id))}
                       aria-label={n ? `${t(a.nom)} : ${n}` : `${t("Ajouter")} : ${t(a.nom)}`}
                     >
                       {n ? (
@@ -220,11 +284,11 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
 
       {!cherche ? (
         <section className="ps-section ps-services" aria-labelledby="ps-t-services">
-          <div className="ps-section-tete">
+          <div className="ps-section-tete ps-revele">
             <h2 id="ps-t-services">{t("Services")}</h2>
           </div>
-          <p className="ps-aide">{t("Avis, suivi, conditions et panier.")}</p>
-          <div className="ps-carte">
+          <p className="ps-aide ps-revele">{t("Avis, suivi, conditions et panier.")}</p>
+          <div className="ps-carte ps-revele">
             <button type="button" className="ps-ligne" onClick={voirAvis}>
               <i className="ps-pic" style={{ "--c": "#ffd23f" } as CSSProperties}>
                 <IconeDuo id="coaching" fond="#2a2410" />
@@ -256,13 +320,15 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
       ) : null}
 
       <Racine>
-        <div className={`ps-barre ${policeBoutique.variable}${nb && !ouvert ? " vu" : ""}`} aria-hidden={!nb}>
+        <div ref={barre} data-sans-lueur="" className={`ps-barre ${policeBoutique.variable}${nb && !ouvert ? " vu" : ""}`} aria-hidden={!nb}>
           {noel ? (
             <p className="ps-noel">
               {t("Plus que")} {noel} {t("pour −10 % (Noël)")}
             </p>
           ) : null}
           <button type="button" onClick={voirPanier} tabIndex={nb ? 0 : -1}>
+            {/* à chaque arrivée dans le panier, un reflet traverse la barre */}
+            <i className="ps-reflet" key={`r${nb}`} aria-hidden="true" />
             <b key={nb}>{nb}</b>
             <span>{t("Voir le panier")}</span>
             <em>
