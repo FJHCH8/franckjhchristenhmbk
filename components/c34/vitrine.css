@@ -1,7 +1,7 @@
 /* La vitrine du Pulpys Store (components/c34/Vitrine.tsx), sur une seule page : le logo néon, puis l'arbre 1 à 5.
    Phosphore rouge (#ff4b3e) et crème (#fff0c2) sur fond noir, police d'écran VT323, lignes cathodiques ;
    les carrés jaunes des génériques des années 80, qui s'effacent pour laisser l'écriture.
-   Pas de rebond ni de grossissement : des déplacements par crans, des traits qui se tracent ;
+   Tout glisse en continu, sans rebond ni grossissement : des carrés qui voyagent, des traits qui se tracent, du texte qui s'écrit ;
    ce qui part repart par où il est venu (la fermeture rejoue l'ouverture à l'envers). */
 
 .c34 .pulpys.pu-vitrine { width: 100%; max-width: none; margin: 0; padding: 0; }
@@ -18,107 +18,137 @@
   background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .24) 0 1px, transparent 1px 3px), radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(0, 0, 0, .55)); }
 
 /* ---------------- la page ---------------- */
-.c34 .ar { --jaune: #ffd23f; --carre-ombre: -3px 0 0 #ff3b30, 3px 0 0 rgba(90, 220, 255, .35), 0 0 16px rgba(255, 210, 63, .5);
+.c34 .ar { --jaune: #ffd23f; --carre-ombre: -3px 0 0 #ff3b30, 3px 0 0 rgba(90, 220, 255, .35), 0 0 18px rgba(255, 210, 63, .45);
   --frange: -1px 0 rgba(255, 0, 70, .55), 1px 0 rgba(80, 230, 255, .3);
+  /* les courbes : « voyage » part et arrive en douceur ; « pose » ralentit longuement ; « sort » accélère vers la sortie */
+  --voyage: cubic-bezier(.65, 0, .35, 1); --pose: cubic-bezier(.16, 1, .3, 1); --sort: cubic-bezier(.55, 0, .75, .2);
+  /* l'écriture : un masque au bord doux glisse de gauche à droite (300 % de large, le bord fait 30 % du texte) */
+  --masque: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 300% 100% no-repeat;
   min-height: 100vh; min-height: 100svh; padding: calc(var(--haut, 64px) + 6px) var(--g) calc(env(safe-area-inset-bottom) + 48px); font: 400 21px/1.2 var(--px); }
-.c34 .ar-tete { display: grid; justify-items: center; margin: 0 0 clamp(18px, 4svh, 40px); }
+.c34 .ar-tete { display: grid; justify-items: center; margin: 0 0 clamp(14px, 3.2svh, 34px); }
 html.c34-actif .c34 .ar .ar-logo { width: min(38vw, 22svh, 170px); --nn-taille: clamp(7px, 2.1vw, 10px); }
 .c34 .ar-menu { position: relative; max-width: 30rem; margin: 0 auto; }
 /* le calque des carrés : au-dessus de tout, il ne retient pas le doigt */
 .c34 .ar-calque { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-.c34 .ar-carre { position: absolute; left: 0; top: 0; display: block; background: var(--jaune); box-shadow: var(--carre-ombre); will-change: transform; }
+.c34 .ar-carre { position: absolute; left: 0; top: 0; display: block; background: var(--jaune); box-shadow: var(--carre-ombre); will-change: transform, width, height; }
 .c34 .ar :where(button) { all: unset; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* ---------------- le texte qui s'écrit ----------------
-   --d : son retard propre ; --base : celui de sa ligne (première apparition, retour…) ; --n : son nombre de lettres */
-.c34 .ar-ecrit { display: inline-block; max-width: 100%; vertical-align: top; clip-path: inset(0 100% 0 0);
-  animation: ar-ecrit calc(var(--n) * 24ms + 60ms) steps(var(--n), end) calc(var(--base, 0ms) + var(--d, 0ms)) forwards; }
-@keyframes ar-ecrit { to { clip-path: inset(0 0 0 0); } }
-@keyframes ar-defait { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 100% 0 0); } }
+   --d : son retard propre ; --base : celui de sa ligne ; --apres : l'attente du carré ; --n : son nombre de lettres */
+.c34 .ar-ecrit { display: inline-block; max-width: 100%; vertical-align: top; -webkit-mask: var(--masque); mask: var(--masque);
+  animation: ar-ecrit calc(var(--n) * 16ms + 380ms) var(--pose) calc(var(--base, 0ms) + var(--apres, 0ms) + var(--d, 0ms)) both; }
+@keyframes ar-ecrit { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; transform: translateX(-5px); } to { -webkit-mask-position: 0 0; mask-position: 0 0; transform: none; } }
+@keyframes ar-defait { from { -webkit-mask-position: 0 0; mask-position: 0 0; transform: none; } to { -webkit-mask-position: 100% 0; mask-position: 100% 0; transform: translateX(-5px); } }
+@keyframes ar-montre { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes ar-allume { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ar-eteint { from { opacity: 1; } to { opacity: 0; } }
 
 /* ---------------- les cinq numéros ---------------- */
-.c34 .ar-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2px, 1svh, 10px); }
-.c34 .ar-liste > li { --base: calc(var(--i) * 70ms); position: relative; }
-.c34 .ar.premier .ar-liste > li { --base: calc(1700ms + var(--i) * 170ms); }
-.c34 .ar-liste > li.garde { --base: 180ms; }
-.c34 .ar-liste > li.attend { --base: 640ms; }
-.c34 .ar-rub { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; column-gap: 16px; width: 100%; padding: 4px 6px 4px 0; }
+.c34 .ar-liste { list-style: none; margin: 0; padding: 0; display: grid; }
+.c34 .ar-liste > li { --base: calc(var(--i) * 70ms); --apres: 200ms; position: relative; }
+.c34 .ar.premier .ar-liste > li { --base: calc(1700ms + var(--i) * 150ms); }
+/* au retour : le numéro choisi revient tout de suite ; les autres attendent que leur carré soit arrivé */
+.c34 .ar-liste > li.garde { --base: 260ms; --apres: 0ms; }
+.c34 .ar-liste > li.attend { --base-n: var(--t-arrive); --base: calc(var(--t-arrive) + 60ms + var(--i) * 50ms); --apres: 0ms; }
+/* un filet sous chaque ligne : il se trace de gauche à droite, et se rétracte vers la gauche */
+.c34 .ar-liste > li:not(:last-child)::after { content: ""; position: absolute; left: 72px; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, rgba(255, 59, 48, .38), rgba(255, 59, 48, .05)); transform-origin: 0 50%;
+  animation: ar-filet .8s var(--pose) calc(var(--base) + var(--apres) + 120ms) both; }
+@keyframes ar-filet { from { transform: scaleX(0); } }
+@keyframes ar-filet-part { to { transform: scaleX(0); } }
+
+.c34 .ar-rub { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; column-gap: 16px; width: 100%; padding: clamp(5px, 1.2svh, 11px) 6px clamp(5px, 1.2svh, 11px) 0; }
 .c34 .ar-num { position: relative; display: block; width: 56px; height: 64px; font: 400 78px/64px var(--px); text-align: center; color: var(--phos);
-  text-shadow: var(--frange), 0 0 10px rgba(255, 59, 48, .75); }
-/* le carré du numéro : il est là d'abord, puis s'efface de gauche à droite sur le chiffre (« du carré à l'écriture ») */
+  text-shadow: var(--frange), 0 0 10px rgba(255, 59, 48, .75); transition: background-color .25s var(--pose), color .25s var(--pose); }
+/* le carré du numéro : il passe sur le chiffre comme un curseur et laisse l'écriture derrière lui (« du carré à l'écriture ») */
 .c34 .ar-num::after { content: ""; position: absolute; left: calc(50% - 22px); top: calc(50% - 22px); width: 44px; height: 44px; background: var(--jaune);
-  box-shadow: var(--carre-ombre); clip-path: inset(0 0 0 100%); pointer-events: none; }
-.c34 .ar-liste > li .ar-num { animation: ar-montre .01s steps(1) calc(var(--base) + 150ms) both; }
-.c34 .ar-liste > li .ar-num::after { animation: ar-carre-nait 460ms linear var(--base) both; }
+  box-shadow: var(--carre-ombre); clip-path: inset(0 100% 0 0); pointer-events: none; }
+.c34 .ar-liste > li .ar-num { animation: ar-montre .01s linear calc(var(--base-n, var(--base)) + 210ms) both; }
+.c34 .ar-liste > li .ar-num::after { animation: ar-carre-nait 640ms linear var(--base-n, var(--base)) both; }
+@keyframes ar-carre-nait { 0% { clip-path: inset(0 100% 0 0); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  33% { clip-path: inset(0 0 0 0); animation-timing-function: cubic-bezier(.6, 0, .2, 1); } 100% { clip-path: inset(0 0 0 100%); } }
 .c34 .ar-liste > li.garde .ar-num, .c34 .ar-liste > li.garde .ar-num::after { animation: none; }
-/* au retour, le carré venu de « Retour » est déjà là : le numéro s'y écrit à son arrivée */
-.c34 .ar-liste > li.attend .ar-num::after { animation: ar-carre-part 300ms steps(6, end) var(--base) both; }
-@keyframes ar-montre { from { visibility: hidden; } to { visibility: visible; } }
-@keyframes ar-carre-nait { 0% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(3, end); } 30% { clip-path: inset(0 0 0 0); animation-timing-function: steps(6, end); }
-  100% { clip-path: inset(0 0 0 100%); } }
-@keyframes ar-carre-part { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
-.c34 .ar-txt { display: grid; min-width: 0; }
+/* au retour, le carré venu de « Retour » se pose sur le chiffre et se retire vers la gauche (l'inverse du départ ;
+   Vitrine.tsx, sur la même horloge que le voyage) */
+.c34 .ar-liste > li.attend .ar-num, .c34 .ar-liste > li.attend .ar-num::after { animation: none; }
+
+/* on touche un numéro : toutes les lignes se défont (de droite à gauche), les autres numéros se couvrent de leur carré */
+.c34 .ar-menu.quitte .ar-liste > li .ar-ecrit { animation: ar-defait 230ms var(--sort) calc(var(--i) * 15ms) both; }
+.c34 .ar-menu.quitte .ar-liste > li::after { animation: ar-filet-part 240ms var(--sort) both; }
+.c34 .ar-menu.quitte .ar-liste > li .ar-num { animation: none; }
+.c34 .ar-menu.quitte .ar-liste > li.part .ar-num::after { animation: ar-carre-couvre 240ms var(--voyage) 50ms both; }
+.c34 .ar-menu.quitte .ar-liste > li.choisi .ar-num::after { animation: none; }
+.c34 .ar-menu.quitte .ar-pastille { animation: ar-eteint 160ms var(--sort) both; }
+@keyframes ar-carre-couvre { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+.c34 .ar-txt { display: grid; gap: 2px; min-width: 0; }
 html.c34-actif .c34 .ar .ar-titre { font: 400 clamp(14px, 4.3vw, 18px)/1.25 var(--f-80), sans-serif !important; letter-spacing: .08em !important; text-transform: uppercase; color: var(--creme);
   text-shadow: var(--frange), 0 0 8px rgba(255, 220, 150, .5); }
-.c34 .ar-aide { --d: 160ms; font: 400 19px/1.1 var(--px); color: var(--pale); }
-.c34 .ar-pastille { position: absolute; left: 44px; top: 2px; min-width: 20px; height: 20px; padding: 0 4px; display: grid; place-items: center; background: var(--rouge); color: #000;
-  font: 400 18px/1 var(--px); animation: ar-montre .01s steps(1) calc(var(--base) + 500ms) both; }
+.c34 .ar-aide { font: 400 19px/1.1 var(--px); color: var(--pale); }
+.c34 .ar-pastille { position: absolute; left: 44px; top: 4px; min-width: 20px; height: 20px; padding: 0 4px; display: grid; place-items: center; background: var(--rouge); color: #000;
+  font: 400 18px/1 var(--px); animation: ar-allume .3s var(--pose) calc(var(--base-n, var(--base)) + 560ms) both; }
 /* à l'appui : vidéo inverse, sans bouger */
 .c34 .ar-rub:is(:active, :focus-visible) .ar-num { background: var(--rouge); color: #000; text-shadow: none; }
 @media (hover: hover) { .c34 .ar-rub:hover .ar-num { background: rgba(255, 59, 48, .18); } }
 
-/* ---------------- une branche ouverte ---------------- */
-.c34 .ar-branche { display: grid; grid-template-columns: auto 48px minmax(0, 1fr); align-items: center; }
-.c34 .ar-pied { display: grid; justify-items: center; gap: 6px; max-width: 92px; text-align: center; }
-html.c34-actif .c34 .ar .ar-pied .ar-titre { font-size: 10px !important; letter-spacing: .1em !important; }
+/* ---------------- une branche ouverte ----------------
+   temps depuis le début de l'ouverture : le numéro arrive (0 → 560 ms), la tige part de lui (360 ms),
+   les courbes se tracent l'une après l'autre (500 ms…), les articles s'écrivent (620 ms…), « Retour » à la fin */
+.c34 .ar-branche { display: grid; grid-template-columns: auto 60px minmax(0, 1fr); align-items: center; }
+.c34 .ar-pied { display: grid; justify-items: center; gap: 8px; max-width: 112px; padding-right: 6px; text-align: center; }
+html.c34-actif .c34 .ar .ar-pied .ar-titre { font-size: 8.5px !important; letter-spacing: .06em !important; }
 .c34 .ar-fourche { display: block; overflow: visible; }
-.c34 .ar-fourche path { fill: none; stroke: var(--rouge); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+.c34 .ar-fourche path { fill: none; stroke: var(--rouge); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
   filter: drop-shadow(0 0 3px rgba(255, 59, 48, .8)); }
-.c34 .ar-fourche .ar-tige { animation: ar-trace .16s linear .42s forwards; }
-.c34 .ar-fourche .ar-brin { animation: ar-trace .2s linear calc(.56s + var(--k) * 60ms) forwards; }
+.c34 .ar-fourche .ar-tige { animation: ar-trace 260ms var(--pose) 360ms forwards; }
+.c34 .ar-fourche .ar-brin { animation: ar-trace 480ms var(--pose) calc(480ms + var(--k) * 70ms) forwards; }
+.c34 .ar-fourche .ar-noeud { fill: var(--creme); opacity: 0; filter: drop-shadow(0 0 3px rgba(255, 220, 150, .8));
+  animation: ar-allume 260ms var(--pose) calc(760ms + var(--k) * 70ms) forwards; }
 @keyframes ar-trace { to { stroke-dashoffset: 0; } }
 @keyframes ar-detrace { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 1; } }
-.c34 .ar-enfants { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.c34 .ar-art { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 4px; width: 100%; padding: 4px 6px 4px 2px; }
+.c34 .ar-enfants { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.c34 .ar-art { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 4px; width: 100%; padding: 6px 6px 6px 4px;
+  transition: background-color .25s var(--pose); }
 .c34 .ar-n { grid-row: span 2; align-self: start; font: 400 25px/1 var(--px); color: var(--creme); text-shadow: var(--frange), 0 0 7px rgba(255, 220, 150, .55); }
-.c34 .ar-nom { min-width: 0; font: 400 21px/1 var(--px); color: var(--phos); text-shadow: var(--lueur-t); }
-.c34 .ar-prix { grid-column: 2; font: 400 18px/1.15 var(--px); color: var(--pale); }
+.c34 .ar-nom { min-width: 0; font: 400 22px/1 var(--px); color: var(--phos); text-shadow: var(--lueur-t); }
+.c34 .ar-prix { grid-column: 2; margin-top: 3px; font: 400 18px/1.1 var(--px); color: var(--pale); }
 .c34 .ar-art:is(:active, :focus-visible), .c34 .ar-art.on { background: var(--rouge); outline: none; }
 .c34 .ar-art:is(:active, :focus-visible, .on) * { color: #000 !important; text-shadow: none !important; }
-@media (hover: hover) { .c34 .ar-art:hover { background: rgba(255, 59, 48, .16); } }
+@media (hover: hover) { .c34 .ar-art:hover { background: rgba(255, 59, 48, .14); } }
 /* le dernier article regardé : son numéro en vidéo inverse (le mot « vu » reste pour les lecteurs d'écran) */
 .c34 .ar-art.vu .ar-n .ar-ecrit { background: var(--creme); color: #000; text-shadow: none; padding: 0 2px; }
 .c34 .ar-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* « Retour » : la barre née des carrés est là, puis s'efface de gauche à droite sur le mot */
-.c34 .ar-retour { position: relative; display: flex; align-items: center; justify-content: center; width: min(100%, 270px); height: 52px; margin: clamp(22px, 4svh, 36px) auto 0;
+/* « Retour » : quand les carrés se sont fondus en barre, la barre est là ; puis elle s'efface de gauche à droite sur le mot */
+.c34 .ar-retour { position: relative; display: flex; align-items: center; justify-content: center; width: min(100%, 270px); height: 50px; margin: clamp(22px, 4svh, 36px) auto 0;
   border: 2px solid var(--rouge); font: 400 28px/1 var(--px); letter-spacing: .14em; text-transform: uppercase; color: var(--phos); text-shadow: var(--frange), var(--lueur-t);
-  box-shadow: 0 0 10px rgba(255, 59, 48, .3), inset 0 0 10px rgba(255, 59, 48, .15); }
+  box-shadow: 0 0 10px rgba(255, 59, 48, .3), inset 0 0 10px rgba(255, 59, 48, .15); transition: background-color .25s var(--pose), color .25s var(--pose); }
 .c34 .ar-retour::after { content: ""; position: absolute; inset: -2px; background: var(--jaune); box-shadow: var(--carre-ombre); clip-path: inset(0 0 0 100%); pointer-events: none; }
-.c34 .ar-menu.ouvre .ar-retour { animation: ar-montre .01s steps(1) 920ms both; }
-.c34 .ar-menu.ouvre .ar-retour::after { animation: ar-barre-part 1300ms linear both; }
-@keyframes ar-barre-part { 0%, 70.7% { clip-path: inset(0 0 0 0); opacity: 0; } 70.8% { opacity: 1; clip-path: inset(0 0 0 0); animation-timing-function: steps(9, end); } 100% { opacity: 1; clip-path: inset(0 0 0 100%); } }
+/* (posées sur le bouton lui-même, elles jouent à sa naissance : on peut toucher « Retour » dès qu'il paraît) */
+.c34 .ar-retour { animation: ar-montre .01s linear var(--t-barre) both; }
+.c34 .ar-retour::after { animation: ar-barre-part var(--t-efface) var(--voyage) var(--t-barre) both; }
+@keyframes ar-barre-part { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
 .c34 .ar-retour:is(:active, :focus-visible) { background: var(--rouge); color: #000; text-shadow: none; outline: none; }
 @media (hover: hover) { .c34 .ar-retour:hover { background: rgba(255, 59, 48, .16); } }
 
-/* ---------------- revenir : l'ouverture à l'envers ---------------- */
-.c34 .ar-menu.ferme .ar-enfants .ar-ecrit { animation: ar-defait 150ms steps(5, end) calc((3 - var(--k, 0)) * 45ms) forwards; }
-.c34 .ar-menu.ferme .ar-pied .ar-titre { animation: ar-defait 150ms steps(5, end) 200ms forwards; }
-.c34 .ar-menu.ferme .ar-fourche .ar-brin { stroke-dashoffset: 0; animation: ar-detrace 140ms linear calc(120ms + (3 - var(--k)) * 30ms) forwards; }
-.c34 .ar-menu.ferme .ar-fourche .ar-tige { stroke-dashoffset: 0; animation: ar-detrace 120ms linear 260ms forwards; }
-.c34 .ar-menu.ferme .ar-lois { animation: ar-eteint .2s steps(3, end) forwards; }
-/* la barre recouvre « Retour » de droite à gauche (260 → 640 ms), puis se fend en carrés (Vitrine.tsx) */
-.c34 .ar-menu.ferme .ar-retour::after { animation: ar-barre-vient 640ms linear forwards; }
-@keyframes ar-barre-vient { 0%, 40.6% { opacity: 0; clip-path: inset(0 0 0 100%); } 40.7% { opacity: 1; clip-path: inset(0 0 0 100%); animation-timing-function: steps(9, end); }
-  100% { opacity: 1; clip-path: inset(0 0 0 0); } }
-.c34 .ar-menu.ferme .ar-retour { animation: ar-cache 640ms steps(1, end) forwards; }
-@keyframes ar-cache { to { border-color: transparent; box-shadow: none; color: transparent; text-shadow: none; } }
-@keyframes ar-eteint { to { opacity: 0; } }
+/* ---------------- revenir : l'ouverture à l'envers ----------------
+   les articles se défont du dernier au premier, les courbes se replient, puis la tige ; la barre recouvre « Retour »
+   de droite à gauche, et se fend en carrés (Vitrine.tsx, .fendu) */
+.c34 .ar-menu.ferme .ar-enfants .ar-ecrit { animation: ar-defait 260ms var(--sort) calc((3 - var(--k, 0)) * 50ms) both; }
+.c34 .ar-menu.ferme .ar-pied .ar-titre { animation: ar-defait 240ms var(--sort) 260ms both; }
+.c34 .ar-menu.ferme .ar-fourche .ar-noeud { opacity: 1; animation: ar-eteint 160ms var(--sort) calc((3 - var(--k)) * 50ms) both; }
+.c34 .ar-menu.ferme .ar-fourche .ar-brin { animation: ar-detrace 300ms var(--sort) calc(110ms + (3 - var(--k)) * 50ms) both; }
+.c34 .ar-menu.ferme .ar-fourche .ar-tige { animation: ar-detrace 200ms var(--sort) 470ms both; }
+.c34 .ar-menu.ferme .ar-lois { animation: ar-eteint 240ms var(--sort) both; }
+.c34 .ar-menu.ferme .ar-retour::after { animation: ar-barre-vient var(--t-efface) var(--voyage) both; }
+@keyframes ar-barre-vient { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+.c34 .ar-retour.fendu { visibility: hidden; }
 
-/* les conditions, imprimées sous la branche : leur filet de gauche se trace de haut en bas */
-.c34 .ar-lois { position: relative; margin: 18px 0 0; padding: 6px 0 4px 14px; scroll-margin-top: calc(var(--haut, 64px) + 12px); }
-.c34 .ar-lois::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--pale); animation: tm-trace-b .7s linear both; }
-@keyframes tm-trace-b { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+/* les conditions, imprimées sous la branche : elles montent du noir, leur filet de gauche se trace de haut en bas */
+.c34 .ar-lois { position: relative; margin: 18px 0 0; padding: 6px 0 4px 14px; scroll-margin-top: calc(var(--haut, 64px) + 12px); animation: ar-lois .6s var(--pose) both; }
+@keyframes ar-lois { from { opacity: 0; transform: translateY(10px); } }
+.c34 .ar-lois::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--pale); transform-origin: 50% 0; animation: ar-filet-v .9s var(--pose) both; }
+@keyframes ar-filet-v { from { transform: scaleY(0); } }
 html.c34-actif .c34 .ar-lois :is(h1, h2, h3, h4, p, li, b, strong, small, span, a, dt, dd) { font-family: var(--px) !important; font-size: 19px !important; line-height: 1.25 !important; letter-spacing: 0 !important;
   text-transform: none !important; color: var(--phos) !important; }
 html.c34-actif .c34 .ar-lois :is(h1, h2, h3, h4, b, strong, dt) { color: var(--creme) !important; }
@@ -130,8 +160,9 @@ html.c34-actif .c34 .ar-lois :is(h1, h2, h3, h4, b, strong, dt) { color: var(--c
 
 /* ---------------- mouvements réduits : tout est là d'emblée ---------------- */
 @media (prefers-reduced-motion: reduce) {
-  .c34 :is(.ar, .ar *, .ar *::before, .ar *::after) { animation: none !important; }
-  .c34 .ar-ecrit { clip-path: none; }
+  .c34 :is(.ar, .ar *, .ar *::before, .ar *::after) { animation: none !important; transition: none !important; }
+  .c34 .ar-ecrit { -webkit-mask: none; mask: none; }
   .c34 .ar-fourche path { stroke-dashoffset: 0; }
+  .c34 .ar-fourche .ar-noeud { opacity: 1; }
   .c34 .ar-calque { display: none; }
 }

@@ -4,14 +4,15 @@
  * La vitrine du Pulpys Store, sur une seule page.
  *  - en haut, le logo aux 8 arches qui se trace au néon ;
  *  - dessous, cinq numéros : 1 Personnaliser, 2 Échanger, 3 Apprendre, 4 Créer, 5 Services. Chacun naît d'un carré
- *    plein qui s'efface pour laisser l'écriture (comme les génériques des années 80) ;
- *  - on touche un numéro : il glisse à sa place, une branche part de lui et se fend vers ses articles (1.1, 1.2…),
- *    pendant que les autres numéros redeviennent des carrés, se rangent côte à côte, se fondent en une barre,
- *    et la barre s'efface sur « Retour » ;
- *  - « Retour » rejoue tout à l'envers : les articles s'effacent, la branche se replie, la barre recouvre le mot,
+ *    jaune qui passe sur lui comme un curseur et laisse l'écriture derrière lui (les génériques des années 80) ;
+ *  - on touche un numéro : les autres lignes s'effacent et leurs numéros redeviennent des carrés ; le numéro choisi
+ *    glisse à sa place, une branche part de lui et se fend en courbes vers ses articles (1.1, 1.2…) qui s'écrivent,
+ *    pendant que les carrés glissent jusqu'en bas, se rangent côte à côte, s'étirent en une barre, et la barre
+ *    s'efface sur « Retour » ;
+ *  - « Retour » rejoue tout à l'envers : les articles se défont, la branche se replie, la barre recouvre le mot,
  *    se fend en carrés qui retournent chacun à leur place et redeviennent des numéros.
  * Toucher un article ouvre sa fiche (par-dessus, sur la même page). Rien d'inventé : les vrais articles, les vrais prix.
- * Pas de rebond ni de grossissement : des déplacements par crans, des traits qui se tracent, des carrés qui s'écrivent.
+ * Tout glisse en continu (courbes douces, sans rebond ni grossissement) ; les temps sont ici et dans vitrine.css.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTraduire } from "@/components/Locale";
@@ -46,12 +47,16 @@ const RUBRIQUES: Rub[] = [
   { nom: "Services", aide: "Avis, suivi, conditions et panier.", ids: ["@avis", "@suivi", "@lois", "@panier"] },
 ];
 
-/* les temps de l'animation (ms) : à l'ouverture, dans cet ordre ; la fermeture les rejoue à l'envers */
-const T = { carre: 140, range: 480, fond: 200, efface: 380 };
-/** les carrés ont fini de se fondre en barre (le dernier part 90 ms après le premier) : la barre s'efface alors sur « Retour » (vitrine.css) */
-const BARRE = T.carre + T.range + T.fond + 100; // 920 ms
-const OUVRE = BARRE + T.efface; // 1,3 s
-const CRANS = "steps(7, end)";
+/* les temps (ms). Ouvrir : QUITTE (les lignes s'effacent, les numéros deviennent des carrés), puis GLISSE (le numéro
+   et les carrés voyagent, un carré après l'autre tous les PAS), FOND (les carrés s'étirent en barre), EFFACE (la barre
+   s'efface sur « Retour »). Revenir rejoue la même suite à l'envers. */
+const T = { quitte: 300, glisse: 560, pas: 45, fond: 260, efface: 440 };
+const AUTRES = RUBRIQUES.length - 1;
+/** la barre est entière : elle remplace les carrés (vitrine.css, --t-barre) */
+const BARRE = T.glisse + (AUTRES - 1) * T.pas + T.fond;
+/** les courbes : un voyage part et arrive en douceur ; ce qui se pose ralentit longuement */
+const VOYAGE = "cubic-bezier(.65, 0, .35, 1)";
+const POSE = "cubic-bezier(.16, 1, .3, 1)";
 
 type Boite = { x: number; y: number; w: number; h: number };
 const boite = (el: Element | null, repere: Element): Boite | null => {
@@ -60,17 +65,19 @@ const boite = (el: Element | null, repere: Element): Boite | null => {
   const o = repere.getBoundingClientRect();
   return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
 };
-/** le carré d'un numéro : de la hauteur du chiffre, centré sur lui */
-const carreDe = (b: Boite): Boite => {
-  const c = Math.round(Math.min(b.w, b.h) * 0.78);
+/** le carré d'un numéro : celui de son ::after (vitrine.css), centré sur le chiffre */
+const carreDe = (el: Element | null | undefined, repere: Element): Boite => {
+  const b = boite(el ?? null, repere) ?? { x: 0, y: 0, w: 0, h: 0 };
+  const c = (el && parseFloat(getComputedStyle(el, "::after").width)) || Math.round(Math.min(b.w, b.h) * 0.78);
   return { x: b.x + (b.w - c) / 2, y: b.y + (b.h - c) / 2, w: c, h: c };
 };
 const pos = (b: Boite) => ({ transform: `translate(${b.x}px, ${b.y}px)`, width: `${b.w}px`, height: `${b.h}px` });
+const glisse = (de: Boite, vers: Boite) => [{ transform: `translate(${de.x - vers.x}px, ${de.y - vers.y}px)` }, { transform: "none" }];
 
-/** une ligne de texte qui s'écrit lettre à lettre, derrière un curseur plein */
+/** une ligne de texte qui s'écrit de gauche à droite, derrière un bord de lumière */
 function Ecrit({ texte, d, className }: { texte: string; d: number; className?: string }) {
   return (
-    <span className={["ar-ecrit", className].filter(Boolean).join(" ")} style={{ "--n": Math.max(1, [...texte].length), "--d": `${d}ms` } as CSSProperties}>
+    <span className={["ar-ecrit", className].filter(Boolean).join(" ")} style={{ "--n": Math.min(40, Math.max(1, [...texte].length)), "--d": `${d}ms` } as CSSProperties}>
       {texte}
     </span>
   );
@@ -81,7 +88,9 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
   const parId = useMemo(() => new Map(articles.map((a) => [a.id, a])), [articles]);
   // la branche ouverte (0 à 4), et ce qui est en train de se jouer
   const [sel, setSel] = useState<number | null>(null);
-  const [jeu, setJeu] = useState<"" | "ouvre" | "ferme" | "revient">("");
+  const [jeu, setJeu] = useState<"" | "quitte" | "ouvre" | "ferme" | "revient">("");
+  // le numéro touché, pendant que les autres lignes s'effacent
+  const [choisi, setChoisi] = useState<number | null>(null);
   const [lois, setLois] = useState(false);
   // la branche qu'on vient de refermer : son numéro revient à sa place, les autres attendent leur carré
   const [revientDe, setRevientDe] = useState<number | null>(null);
@@ -135,7 +144,7 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
   /** les places des carrés rangés dans le bouton « Retour », côte à côte */
   const places = (r: Boite, n: number): Boite[] => {
     const c = r.h;
-    const gap = 6;
+    const gap = 8;
     const large = n * c + (n - 1) * gap;
     const x0 = r.x + Math.max(0, (r.w - large) / 2);
     return Array.from({ length: n }, (_, k) => ({ x: x0 + k * (c + gap), y: r.y, w: c, h: c }));
@@ -146,45 +155,50 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
     (i: number) => {
       if (jeu || sel !== null || !menu.current) return;
       if (calme()) return setSel(i);
-      avant.current = nums.current.map((n) => boite(n, menu.current!) ?? { x: 0, y: 0, w: 0, h: 0 });
+      // 1. les autres lignes s'effacent, leurs numéros se couvrent de leur carré (vitrine.css, .quitte)
       setRevientDe(null);
-      setSel(i);
-      setJeu("ouvre");
+      setChoisi(i);
+      setJeu("quitte");
+      plus(() => {
+        const m = menu.current;
+        if (!m) return;
+        // 2. on note où sont le numéro choisi et les carrés des autres, puis on passe à la branche
+        avant.current = nums.current.map((n, k) => (k === i ? (boite(n, m) ?? { x: 0, y: 0, w: 0, h: 0 }) : carreDe(n, m)));
+        setChoisi(null);
+        setSel(i);
+        setJeu("ouvre");
+      }, T.quitte);
     },
     [jeu, sel],
   );
   useLayoutEffect(() => {
     if (jeu !== "ouvre" || sel === null || !menu.current) return;
     const m = menu.current;
-    // le numéro choisi glisse à sa nouvelle place, par crans
+    // le numéro choisi voyage jusqu'au pied de la branche
     const apres = boite(numOuvert.current, m);
     const a = avant.current[sel];
-    if (apres && a && numOuvert.current) {
-      numOuvert.current.animate([{ transform: `translate(${a.x - apres.x}px, ${a.y - apres.y}px)` }, { transform: "none" }], { duration: T.range + T.carre, easing: CRANS });
-    }
-    // les autres deviennent des carrés, se rangent dans « Retour », se fondent en une barre, et la barre s'efface sur le mot
+    if (apres && a) numOuvert.current?.animate(glisse(a, apres), { duration: T.glisse, easing: VOYAGE });
+    // les autres carrés voyagent jusqu'à « Retour », s'y rangent côte à côte, puis s'étirent en une seule barre
     const r = boite(retour.current, m);
     if (!r) return;
-    const autres = avant.current.filter((_, k) => k !== sel).map(carreDe);
+    const autres = avant.current.filter((_, k) => k !== sel);
     const p = places(r, autres.length);
     viderCalque();
+    const tout = T.glisse + T.fond;
     autres.forEach((b, k) => {
       const c = nouveauCarre(b);
-      const tout = T.carre + T.range + T.fond;
-      // apparaître d'un coup, glisser par crans jusqu'à sa place, puis s'étirer en barre
       c.animate(
         [
-          { ...pos(b), opacity: 0, offset: 0, easing: "steps(2, end)" },
-          { ...pos(b), opacity: 1, offset: T.carre / tout, easing: CRANS },
-          { ...pos(p[k]!), opacity: 1, offset: (T.carre + T.range) / tout, easing: "steps(4, end)" },
-          { ...pos(r), opacity: 1, offset: 1 },
+          { ...pos(b), offset: 0, easing: VOYAGE },
+          { ...pos(p[k]!), offset: T.glisse / tout, easing: POSE },
+          { ...pos(r), offset: 1 },
         ],
-        { duration: tout, easing: "linear", fill: "forwards", delay: k * 30 },
+        { duration: tout, fill: "forwards", delay: k * T.pas },
       );
     });
-    // la barre de « Retour » (son ::after) prend le relais des carrés
-    plus(viderCalque, BARRE + 20);
-    plus(() => setJeu(""), OUVRE + 40);
+    // la barre de « Retour » (son ::after) prend le relais des carrés, puis s'efface sur le mot
+    plus(viderCalque, BARRE + 30);
+    plus(() => setJeu(""), BARRE + 40);
   }, [jeu, sel]);
 
   /* ---------- revenir ---------- */
@@ -193,55 +207,65 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
     if (calme()) return (setSel(null), setLois(false));
     setJeu("ferme");
   }, [jeu, sel]);
-  // 1. les articles s'effacent, la branche se replie, la barre recouvre « Retour » (CSS, classe .ferme) ;
-  // 2. la barre se fend en carrés, à leurs places ; on repasse aux cinq numéros (cachés), on les mesure,
-  //    et chaque carré retourne au sien puis s'y écrit
+  // 1. les articles se défont, la branche se replie, la barre recouvre « Retour » (CSS, .ferme) ;
+  // 2. la barre se fend en carrés rangés côte à côte ; on repasse aux cinq numéros, on les mesure,
+  //    et chaque carré retourne au sien puis s'efface sur le chiffre
   useEffect(() => {
     if (jeu !== "ferme" || !menu.current || sel === null) return;
     const m = menu.current;
     const r = boite(retour.current, m);
-    const ouvertAvant = boite(numOuvert.current, m);
     plus(() => {
       if (!r) return;
       viderCalque();
-      const p = places(r, RUBRIQUES.length - 1);
-      p.forEach((b) => {
+      retour.current?.classList.add("fendu");
+      places(r, AUTRES).forEach((b, k) => {
         const c = nouveauCarre(r);
-        c.animate([pos(r), pos(b)], { duration: T.fond, easing: "steps(4, end)", fill: "forwards" });
+        c.animate([pos(r), pos(b)], { duration: T.fond, easing: POSE, fill: "forwards", delay: (AUTRES - 1 - k) * 20 });
       });
-      avant.current = ouvertAvant ? [ouvertAvant] : [];
-    }, T.efface + 260);
+    }, T.efface);
     plus(() => {
+      avant.current = [boite(numOuvert.current, m) ?? { x: 0, y: 0, w: 0, h: 0 }];
       setLois(false);
       setSel(null);
       setJeu("revient");
-    }, T.efface + 260 + T.fond);
+    }, T.efface + T.fond + 80);
   }, [jeu, sel]);
   if (jeu === "ferme" && sel !== null && revientDe !== sel) setRevientDe(sel);
   useLayoutEffect(() => {
     if (jeu !== "revient" || !menu.current || revientDe === null) return;
     const m = menu.current;
-    const cibles = nums.current.map((n) => boite(n, m));
-    // le numéro choisi glisse de sa place dans la branche à sa place dans la liste
+    // le numéro choisi voyage de la branche à sa ligne
     const de = avant.current[0];
-    const vers = cibles[revientDe];
-    if (de && vers) nums.current[revientDe]?.animate([{ transform: `translate(${de.x - vers.x}px, ${de.y - vers.y}px)` }, { transform: "none" }], { duration: T.range, easing: CRANS });
-    const autres = cibles.filter((_, k) => k !== revientDe);
+    const vers = boite(nums.current[revientDe] ?? null, m);
+    if (de && vers) nums.current[revientDe]?.animate(glisse(de, vers), { duration: T.glisse, easing: VOYAGE });
+    // chaque carré retourne au numéro qu'il était ; arrivé, il se retire vers la gauche et découvre le chiffre
+    // (tout ici, sur la même horloge : le chiffre paraît à l'instant même où son carré commence à se retirer)
+    const autres = nums.current.filter((_, k) => k !== revientDe);
+    const cibles = autres.map((n) => carreDe(n, m));
+    autres.forEach((n) => n && (n.style.visibility = "hidden"));
+    const o = m.getBoundingClientRect();
+    const tout = T.glisse + T.efface;
     carres.current.forEach((c, k) => {
-      const b = autres[k];
-      if (!b) return;
-      const cible = carreDe(b);
-      const depuis = c.getAnimations()[0];
+      const cible = cibles[k];
+      if (!cible) return;
       const d = c.getBoundingClientRect();
-      const o = m.getBoundingClientRect();
-      depuis?.cancel();
       const ici = { x: d.left - o.left, y: d.top - o.top, w: d.width, h: d.height };
-      // chaque carré retourne à son numéro par crans ; arrivé, le numéro s'y écrit (son propre carré s'efface, vitrine.css)
-      c.animate([pos(ici), pos(cible)], { duration: T.range, easing: CRANS, fill: "forwards", delay: k * 30 });
+      c.getAnimations().forEach((a) => a.cancel());
+      Object.assign(c.style, pos(ici));
+      c.animate(
+        [
+          { ...pos(ici), clipPath: "inset(0 0 0 0)", offset: 0, easing: VOYAGE },
+          { ...pos(cible), clipPath: "inset(0 0 0 0)", offset: T.glisse / tout, easing: VOYAGE },
+          { ...pos(cible), clipPath: "inset(0 100% 0 0)", offset: 1 },
+        ],
+        { duration: tout, fill: "forwards", delay: k * T.pas },
+      );
+      plus(() => autres[k] && (autres[k]!.style.visibility = ""), T.glisse + k * T.pas);
     });
-    plus(viderCalque, T.range + 3 * 30 + 20);
+    const arrive = T.glisse + (AUTRES - 1) * T.pas;
+    plus(viderCalque, arrive + T.efface + 20);
     // « attend » et « garde » restent posées jusqu'à la prochaine ouverture : les retirer relancerait les animations des numéros
-    plus(() => setJeu(""), T.range + 3 * 30 + 330);
+    plus(() => setJeu(""), arrive + T.efface + 30);
   }, [jeu, revientDe]);
 
   // au clavier : 1 à 5 ouvrent une branche, Échap ou ← reviennent (seulement sans fiche ouverte par-dessus)
@@ -275,7 +299,7 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
       [nom, prix, faire] = [t(a.nom), t(a.prix), () => ouvrir(id)];
     }
     const n = `${i + 1}.${k + 1}`;
-    const d = 560 + k * 110;
+    const d = 620 + k * 90;
     return (
       <li key={id} style={{ "--k": k } as CSSProperties}>
         <button type="button" className={`ar-art${id === vu ? " vu" : ""}${actif ? " on" : ""}`} onClick={faire}>
@@ -283,10 +307,10 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
             <Ecrit texte={n} d={d} />
           </span>
           <span className="ar-nom">
-            <Ecrit texte={nom} d={d + 90} />
+            <Ecrit texte={nom} d={d + 60} />
             {id === vu ? <em className="ar-cache">{` « ${t("vu")} »`}</em> : null}
           </span>
-          {prix ? <Ecrit className="ar-prix" texte={prix} d={d + 220} /> : null}
+          {prix ? <Ecrit className="ar-prix" texte={prix} d={d + 170} /> : null}
         </button>
       </li>
     );
@@ -294,31 +318,49 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
 
   const r = sel !== null ? RUBRIQUES[sel]! : null;
   const fourche = (() => {
-    // la branche : un trait depuis le numéro jusqu'au point de fourche, puis un trait vers chaque article
+    // la branche : un trait depuis le numéro jusqu'au point de fourche, puis une courbe douce vers chaque article
     if (!r || !centres.h) return null;
     const mid = centres.h / 2;
-    const L = 48;
-    const f = 20;
+    const L = 60;
+    const f = 16;
+    const bout = L - 7;
     return (
       <svg className="ar-fourche" width={L} height={centres.h} viewBox={`0 0 ${L} ${centres.h}`} aria-hidden="true">
         <path className="ar-tige" d={`M0 ${mid} H${f}`} pathLength={1} />
         {centres.y.map((y, k) => (
-          <path key={k} className="ar-brin" d={`M${f} ${mid} L${L - 4} ${y}`} pathLength={1} style={{ "--k": k } as CSSProperties} />
+          <g key={k} style={{ "--k": k } as CSSProperties}>
+            <path className="ar-brin" d={`M${f} ${mid} C${f + (bout - f) * 0.55} ${mid} ${f + (bout - f) * 0.4} ${y} ${bout} ${y}`} pathLength={1} />
+            <rect className="ar-noeud" x={bout} y={y - 2.5} width={5} height={5} />
+          </g>
         ))}
       </svg>
     );
   })();
+
+  const classeLigne = (i: number) => {
+    if (jeu === "quitte" && choisi !== null) return i === choisi ? "choisi" : "part";
+    if (revientDe === null) return "";
+    return i === revientDe ? "garde" : "attend";
+  };
+  // les temps passés au CSS : il n'y a qu'un seul endroit où ils se règlent
+  const temps = {
+    "--t-quitte": `${T.quitte}ms`,
+    "--t-glisse": `${T.glisse}ms`,
+    "--t-barre": `${BARRE}ms`,
+    "--t-efface": `${T.efface}ms`,
+    "--t-arrive": `${T.glisse + (AUTRES - 1) * T.pas}ms`,
+  } as CSSProperties;
 
   return (
     <div className={`vt ar ${police80.variable}${premier ? " premier" : ""}`} data-sans-lueur="">
       <header className="ar-tete">
         <LogoArches className="ar-logo" />
       </header>
-      <div ref={menu} className={`ar-menu${jeu ? ` ${jeu}` : ""}`}>
+      <div ref={menu} className={`ar-menu${jeu ? ` ${jeu}` : ""}`} style={temps}>
         {sel === null ? (
           <ol className="ar-liste" aria-label={t("La boutique")}>
             {RUBRIQUES.map((rb, i) => (
-              <li key={rb.nom} style={{ "--i": i } as CSSProperties} className={revientDe === null ? "" : i === revientDe ? "garde" : "attend"}>
+              <li key={rb.nom} style={{ "--i": i } as CSSProperties} className={classeLigne(i)}>
                 <button type="button" className="ar-rub" onClick={() => ouvrirBranche(i)}>
                   <span ref={(el) => void (nums.current[i] = el)} className="ar-num">
                     {i + 1}
@@ -326,7 +368,7 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
                   {i === 4 && nb ? <b className="ar-pastille">{nb}</b> : null}
                   <span className="ar-txt">
                     <Ecrit className="ar-titre" texte={t(rb.nom)} d={0} />
-                    <Ecrit className="ar-aide" texte={t(rb.aide)} d={160} />
+                    <Ecrit className="ar-aide" texte={t(rb.aide)} d={140} />
                   </span>
                 </button>
               </li>
@@ -339,7 +381,7 @@ export function Vitrine({ articles, conditions, ouvrir, voirAvis, voirSuivi, voi
                 <span ref={(el) => void (numOuvert.current = el)} className="ar-num">
                   {sel + 1}
                 </span>
-                <Ecrit className="ar-titre" texte={t(r!.nom)} d={420} />
+                <Ecrit className="ar-titre" texte={t(r!.nom)} d={440} />
               </div>
               {fourche}
               <ul ref={enfants} className="ar-enfants">
