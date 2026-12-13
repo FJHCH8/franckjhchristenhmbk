@@ -1,23 +1,21 @@
 "use client";
 
 /**
- * La page Boutique : Pulpys Shop. Pulpy, le poulpe rouge qui tient son panier, présente les services de Franck.
- *  - la boutique : le titre, puis seulement le disque des articles (comme celui des paramètres), dont le dos noir
- *    est une petite planète couverte d'une ville, qui tourne avec le ciel étoilé, et le panier flottant ;
- *  - la fiche d'un article : grande image, description, durée (audio, vidéo), Partager, Ajouter au panier, Commander ;
- *  - la commande : un ticket de caisse rétro qui sort de l'imprimante de Pulpy. Le visiteur y choisit le paiement
- *    (en 1 à 5 fois), écrit son nom et sa demande, accepte les conditions : l'adresse e-mail, masquée jusque-là,
- *    se révèle lettre par lettre. La commande part par e-mail (l'application e-mail du visiteur s'ouvre avec le ticket
- *    déjà écrit) ; la réponse arrive sous 12 h avec les coordonnées du virement.
+ * La page Boutique : le Pulpys Store, comme une application de commande (l'accueil est dans Livraison.tsx).
+ *  - la fiche d'un article : une feuille qui monte du bas, avec le prix qui suit les choix (durée, formule),
+ *    la quantité et « Ajouter » ;
+ *  - la commande : un ticket de caisse rétro. Le visiteur y choisit le paiement (en 1 à 24 fois), écrit son nom et
+ *    sa demande, accepte les conditions : l'adresse e-mail, masquée jusque-là, se révèle lettre par lettre. La commande
+ *    part par e-mail ; la réponse arrive sous 12 h avec les coordonnées du virement.
  * Le panier reste dans le navigateur du visiteur (localStorage), le temps qu'il commande.
  */
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icone } from "@/components/Icone";
 import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
-import { Vitrine } from "./Vitrine";
-import { IconeNeon, police80 } from "./Neon";
+import { Livraison } from "./Livraison";
+import { policeBoutique, Vignette } from "./IconesDuo";
 import { useTraduire } from "@/components/Locale";
 import { ajouterSuivi, demanderSuivis, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, FORMAT_MDP, lireSuivis, normaliserCode, normaliserMdp, type SuiviPublic } from "@/lib/commandes";
 import "./boutique.css";
@@ -575,7 +573,6 @@ function Panier({ className, couleurs = [] }: { className?: string; couleurs?: s
     </svg>
   );
 }
-const PARTAGE = ["......##....", ".....####...", "....######..", "......##....", "......##....", "..#...##..#.", "..#...##..#.", "..#........#", "..#........#", "..##########", "............", "............"];
 
 /** Les panneaux et le panier flottant passent au-dessus des bords flous du site : ils sont posés à la racine .c34. */
 function Dessus({ children }: { children: ReactNode }) {
@@ -583,39 +580,6 @@ function Dessus({ children }: { children: ReactNode }) {
   useEffect(() => setOu(document.querySelector(".c34")), []);
   return ou ? createPortal(children, ou) : null;
 }
-
-
-
-/* ---------------- le feu d'artifice (ajout au panier) ---------------- */
-
-/** Trois gerbes de pixels, l'une après l'autre, aux couleurs de l'article : elles s'ouvrent, retombent et s'éteignent. */
-function FeuArtifice({ couleurs }: { couleurs: string[] }) {
-  const gerbes = [
-    { x: 30, y: 34, d: 0 },
-    { x: 70, y: 26, d: 0.22 },
-    { x: 52, y: 52, d: 0.44 },
-  ];
-  return (
-    <div className="pu-feux" aria-hidden="true">
-      {gerbes.map((g, k) => (
-        <span key={k} className="pu-gerbe" style={{ left: `${g.x}%`, top: `${g.y}%`, "--d": `${g.d}s` } as CSSProperties}>
-          {Array.from({ length: 16 }, (_, i) => {
-            const an = (i / 16) * Math.PI * 2;
-            const r = i % 2 ? 78 : 56;
-            return (
-              <i
-                key={i}
-                style={{ "--dx": `${Math.round(Math.cos(an) * r)}px`, "--dy": `${Math.round(Math.sin(an) * r)}px`, background: couleurs[(i + k) % couleurs.length] } as CSSProperties}
-              />
-            );
-          })}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-/* ---------------- le panier ---------------- */
 
 export type Ligne = { id: string; min?: number; f?: string; n?: number };
 const CLE = "pulpys-panier";
@@ -664,14 +628,8 @@ export function Boutique() {
     }, 340);
   };
   const [panier, setPanierBrut] = useState<Ligne[]>([]);
-  // le dernier article ouvert (la collection le rappelle : « Parce que vous avez regardé… »)
-  const [vu, setVu] = useState<string | null>(null);
   useEffect(() => {
     setPanierBrut(lirePanier());
-    try {
-      const v = localStorage.getItem("pulpys-vu");
-      if (v && ARTICLES.some((a) => a.id === v)) setVu(v);
-    } catch {}
     // un lien partagé (/pulpys#audio) ouvre directement la fiche
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (ARTICLES.some((a) => a.id === id)) setFiche(id);
@@ -683,6 +641,8 @@ export function Boutique() {
       const h = decodeURIComponent(window.location.hash.slice(1));
       if (h === "suivi") setSuiviOuvert(true);
       else if (h === "avis") setAvisOuvert(true);
+      // un lien vers un article (/pulpys#audio) suivi depuis la boutique même : sa fiche monte
+      else if (ARTICLES.some((a) => a.id === h)) setFiche(h);
     };
     window.addEventListener("hashchange", auHash);
     return () => window.removeEventListener("hashchange", auHash);
@@ -698,12 +658,6 @@ export function Boutique() {
   }, []);
   const ouvrirFiche = (id: string | null) => {
     setFiche(id);
-    if (id) {
-      setVu(id);
-      try {
-        localStorage.setItem("pulpys-vu", id);
-      } catch {}
-    }
     window.history.replaceState(null, "", id ? `#${id}` : window.location.pathname);
   };
   useEffect(() => {
@@ -726,46 +680,46 @@ export function Boutique() {
   }, [fiche, commande, avisOuvert, suiviOuvert]);
 
   const nb = panier.length;
-  const couleurs = panier.map((l) => article(l.id).c);
+  // ce que la barre verte affiche : le total chiffré, et s'il y a aussi des articles sur devis
+  const prix = panier.map(prixLigne);
+  const somme = prix.reduce<number>((s, p) => s + (p ?? 0), 0);
+  const devis = prix.some((p) => p === null);
+  const noel = noelEnCours() && somme > 0 && somme < NOEL.seuil ? euros(NOEL.seuil - somme) : null;
+  const quantites: Record<string, number> = {};
+  for (const l of panier) quantites[l.id] = (quantites[l.id] ?? 0) + 1;
+  const ajouter = (lignes: Ligne[]) => {
+    if (!lignes.length) return;
+    setPanier((p) => [...p, ...lignes]);
+    alerteEas(t("Ajouté au panier"), lignes.length > 1 ? `${lignes.length} × ${t(article(lignes[0]!.id).nom)}` : t(article(lignes[0]!.id).nom), "PLP-PAN");
+  };
   return (
-    <section className="c-page pulpys pu-vitrine">
-      <Vitrine
+    <section className="c-page pulpys pu-livraison">
+      <Livraison
         articles={ARTICLES}
+        quantites={quantites}
+        nb={nb}
+        total={somme || !devis ? euros(somme) : t("Sur devis")}
+        devis={devis && somme > 0}
+        noel={noel}
         ouvrir={(id) => ouvrirFiche(id)}
+        ajouter={(id) => ajouter([{ id }])}
         voirSuivi={() => setSuiviOuvert(true)}
         voirAvis={() => setAvisOuvert(true)}
         voirPanier={() => setCommande(true)}
-        nb={nb}
-        vu={vu}
         ouvert={!!(fiche || commande || avisOuvert || suiviOuvert)}
         conditions={<Conditions />}
       />
       <Dessus>
-        <button type="button" className="pu-flottant pu-suivi-bt" aria-label={t("Suivi de commande")} onClick={() => setSuiviOuvert(true)}>
-          <svg viewBox="0 0 12 12" width={24} height={24} shapeRendering="crispEdges" aria-hidden="true">
-            <path d={chemin(PX.colis)} fill="currentColor" />
-            <path d={chemin(PX.colis, "o")} fill="#9dbcff" />
-          </svg>
-        </button>
-        <button type="button" className={`pu-flottant${nb ? " plein" : ""}`} aria-label={`${t("Panier")} (${nb})`} onClick={() => setCommande(true)}>
-          <Panier couleurs={couleurs} />
-          {nb ? <i key={nb}>{nb}</i> : null}
-        </button>
         {fiche ? (
           <Fiche
+            key={fiche}
             a={article(fiche)}
-            nb={nb}
-            couleurs={couleurs}
             part={part === "fiche"}
             fermer={() => partir("fiche", () => ouvrirFiche(null))}
-            voirPanier={() => setCommande(true)}
+            fermerSec={() => ouvrirFiche(null)}
             ajouter={(l) => {
-              setPanier((p) => [...p, l]);
-              alerteEas(t("Ajouté au panier"), t(article(fiche).nom), "PLP-PAN");
-            }}
-            commander={(l) => {
-              setPanier((p) => [...p, l]);
-              setCommande(true);
+              ajouter(l);
+              partir("fiche", () => ouvrirFiche(null));
             }}
           />
         ) : null}
@@ -1180,20 +1134,26 @@ function Barre({ fermer, nb, voirPanier, couleurs, tete }: { fermer: () => void;
   );
 }
 
-function Fiche({ a, nb, couleurs, part, formule, fermer, voirPanier, ajouter, commander }: { a: Article; nb: number; couleurs: string[]; part?: boolean; formule?: string; fermer: () => void; voirPanier: () => void; ajouter: (l: Ligne) => void; commander: (l: Ligne) => void }) {
+/** La fiche d'un article : une feuille qui monte du bas de l'écran, par-dessus la boutique assombrie.
+ *  La vignette, le nom, le prix qui suit les choix, la description, les choix (durée, formule), les infos utiles ;
+ *  en bas, la quantité et « Ajouter ». On la ferme par la croix, le fond, Échap, ou en la tirant vers le bas :
+ *  elle redescend par le chemin qu'elle a pris pour monter. */
+function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; part?: boolean; formule?: string; fermer: () => void; fermerSec: () => void; ajouter: (l: Ligne[]) => void }) {
   const t = useTraduire();
   const [min, setMin] = useState(10);
   const [fid, setFid] = useState((a.formules?.find((x) => x.id === formule) ?? a.formules?.[0])?.id ?? "");
   const F = a.formules?.find((x) => x.id === fid);
-  const [n, setN] = useState(a.formules?.[0]?.pas[0] ?? 0);
+  const [n, setN] = useState(F?.pas[0] ?? 0);
+  const [q, setQ] = useState(1);
   const [partage, setPartage] = useState(false);
-  const [ajoute, setAjoute] = useState(0);
-  const prix = a.duree ? euros(a.duree(min)) : F ? euros(F.prix(n)) : t(a.prix);
   const ligne = (): Ligne => (a.duree ? { id: a.id, min } : F ? { id: a.id, f: F.id, n } : { id: a.id });
+  const unite = prixLigne(ligne());
+  const prix = unite === null ? t(a.prix) : euros(unite);
+  const prixTotal = unite === null ? t(a.prix) : euros(unite * q);
   const partager = async () => {
     const url = `${window.location.origin}/pulpys#${a.id}`;
     try {
-      if (navigator.share) await navigator.share({ title: `${t(a.nom)} · Pulpys Shop`, text: t(a.detail), url });
+      if (navigator.share) await navigator.share({ title: `${t(a.nom)} · Pulpys Store`, text: t(a.detail), url });
       else {
         await navigator.clipboard.writeText(url);
         setPartage(true);
@@ -1201,178 +1161,122 @@ function Fiche({ a, nb, couleurs, part, formule, fermer, voirPanier, ajouter, co
       }
     } catch {}
   };
-  useEffect(() => {
-    if (!ajoute) return;
-    const id = window.setTimeout(() => setAjoute(0), 1600);
-    return () => window.clearTimeout(id);
-  }, [ajoute]);
-  const panneau = useRef<HTMLDivElement>(null);
-  const ecran = useRef<HTMLDivElement>(null);
-  const vol = useRef<HTMLDivElement>(null);
-  const place = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const p = panneau.current, e = ecran.current, v = vol.current, pl = place.current;
-    if (!p || !e || !v || !pl) return;
-    // les mesures (au début et quand la taille change) ; pendant le défilement, on ne lit que scrollTop
-    let x0 = 0, y0 = 0, w0 = 1, fin = 1, sx = 0, sy = 0, sw = 1, raf = 0, replie = false;
-    const poser = () => {
-      raf = 0;
-      const s = p.scrollTop;
-      // une fiche courte ne défile pas assez loin : le vol se termine en bas de la fiche (le bas du dernier bloc ;
-      // scrollHeight compterait aussi la lueur des boutons collés en bas)
-      const der = v.previousElementSibling as HTMLElement | null;
-      const max = der ? der.offsetTop + der.offsetHeight - p.clientHeight : fin;
-      const q = Math.min(1, Math.max(0, s / Math.max(1, Math.min(fin, max))));
-      const k = q * q * (3 - 2 * q);
-      const ech = 1 + (sw / w0 - 1) * k;
-      v.style.transform = `translate3d(${((sx - x0) * k).toFixed(2)}px,${((sy + s - y0) * k).toFixed(2)}px,0) scale(${ech.toFixed(4)})`;
-      if (k > 0.97 !== replie) p.classList.toggle("replie", (replie = k > 0.97));
-    };
-    const mesurer = () => {
-      w0 = Math.min(e.clientWidth * 0.42, 170);
-      x0 = e.offsetLeft + (e.clientWidth - w0) / 2;
-      y0 = e.offsetTop + (e.clientHeight - w0) / 2;
-      fin = Math.max(1, e.offsetTop + e.clientHeight * 0.7);
-      const r = pl.getBoundingClientRect(), b = p.getBoundingClientRect();
-      sx = r.left - b.left;
-      // la barre colle en haut de la fiche : la place du logo y est toujours au même endroit de l'écran
-      sy = r.top - b.top;
-      sw = r.width;
-      v.style.width = `${w0}px`;
-      v.style.left = `${x0}px`;
-      v.style.top = `${y0}px`;
-      poser();
-    };
-    const defile = () => {
-      if (!raf) raf = requestAnimationFrame(poser);
-    };
-    const ro = new ResizeObserver(mesurer);
-    ro.observe(e);
-    p.addEventListener("scroll", defile, { passive: true });
-    mesurer();
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      p.removeEventListener("scroll", defile);
-    };
-  }, []);
+  // tirer la feuille vers le bas pour la fermer (depuis la vignette)
+  const feuille = useRef<HTMLDivElement>(null);
+  const [pose, setPose] = useState(false);
+  const tire = useRef<{ y: number; dy: number; t: number } | null>(null);
+  const appui = (e: ReactPointerEvent) => {
+    if (!pose || e.button) return;
+    tire.current = { y: e.clientY, dy: 0, t: performance.now() };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const glisse = (e: ReactPointerEvent) => {
+    const d = tire.current, f = feuille.current;
+    if (!d || !f) return;
+    d.dy = Math.max(0, e.clientY - d.y);
+    f.style.transform = `translate3d(0,${d.dy}px,0)`;
+  };
+  const lache = () => {
+    const d = tire.current, f = feuille.current;
+    tire.current = null;
+    if (!d || !f) return;
+    const vite = d.dy / Math.max(1, performance.now() - d.t) > 0.6;
+    if (d.dy > f.offsetHeight * 0.28 || (vite && d.dy > 40)) {
+      // elle finit de descendre depuis là où le doigt l'a laissée, le fond s'éteint en même temps
+      f.parentElement?.classList.add("part");
+      const anim = f.animate([{ transform: `translate3d(0,${d.dy}px,0)` }, { transform: "translate3d(0,100%,0)" }], { duration: 260, easing: "cubic-bezier(.4, 0, 1, 1)", fill: "forwards" });
+      anim.onfinish = fermerSec;
+    } else {
+      f.animate([{ transform: `translate3d(0,${d.dy}px,0)` }, { transform: "translate3d(0,0,0)" }], { duration: 280, easing: "cubic-bezier(.22, 1, .36, 1)" });
+      f.style.transform = "";
+    }
+  };
+  const radio = (cle: string, on: boolean, nom: string, val: string, choisir: () => void) => (
+    <button key={cle} type="button" role="radio" aria-checked={on} className={`ps-choix${on ? " on" : ""}`} onClick={choisir}>
+      <i aria-hidden="true" />
+      <span>{nom}</span>
+      <em>{val}</em>
+    </button>
+  );
+  const groupe = (titre: string, oblig: boolean, enfants: ReactNode) => (
+    <div className="ps-groupe" role="radiogroup" aria-label={titre}>
+      <div className="ps-groupe-tete">
+        <h3>{titre}</h3>
+        {oblig ? <span className="ps-oblig">{t("Obligatoire")}</span> : null}
+      </div>
+      {enfants}
+    </div>
+  );
+  const unit = (f: Formule) => (f.unite === "réponses" ? t("rép.") : f.unite);
   return (
-    <div ref={panneau} className={`pu-panneau pu-fiche ${police80.variable}${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t(a.nom)}>
-      <Barre
-        fermer={fermer}
-        nb={nb}
-        voirPanier={voirPanier}
-        couleurs={couleurs}
-        tete={
-          <>
-            <span ref={place} className="pu-barre-ic" aria-hidden="true" />
-            <span className="pu-barre-titre" aria-hidden="true">
-              {t(a.nom)}
-            </span>
-          </>
-        }
-      />
-      {/* plus de cadran : seulement la place du logo de l'article, qui flotte au milieu puis monte dans la barre */}
-      <div ref={ecran} className="pu-image pu-nu">
-        {/* ajouté au panier : un feu d'artifice en pixels éclate dans l'écran */}
-        {ajoute ? <FeuArtifice key={ajoute} couleurs={[a.c, a.c2, "#f4f5f9"]} /> : null}
-      </div>
-      <div className="pu-titre">
-        <h2>{t(a.nom)}</h2>
-      </div>
-      <p className="pu-desc">{t(a.detail)}</p>
-      {a.duree ? (
-        <>
-          <p className="pu-lab">{t("Durée")}</p>
-          <div className="pu-durees" role="radiogroup" aria-label={t("Durée")}>
-            {DUREES.map((m) => (
-              <button key={m} type="button" role="radio" aria-checked={m === min} className={m === min ? "on" : ""} onClick={() => setMin(m)}>
-                {m} min
-              </button>
-            ))}
+    <div className={`ps-fiche ${policeBoutique.variable}${part ? " part" : ""}`}>
+      <div className="ps-f-fond" onClick={fermer} aria-hidden="true" />
+      <div ref={feuille} className={`ps-feuille${pose ? " pose" : ""}`} role="dialog" aria-modal="true" aria-label={t(a.nom)} onAnimationEnd={(e) => e.target === e.currentTarget && !part && setPose(true)}>
+        <div className="ps-f-defile">
+          <div className="ps-f-photo" onPointerDown={appui} onPointerMove={glisse} onPointerUp={lache} onPointerCancel={lache}>
+            <Vignette id={a.id} className="ps-f-img" taille={44} />
+            <span className="ps-poignee" aria-hidden="true" />
           </div>
-        </>
-      ) : null}
-      {a.formules && F ? (
-        <>
-          <p className="pu-lab">{t("Formule")}</p>
-          <div className="pu-durees pu-formules" role="radiogroup" aria-label={t("Formule")}>
-            {a.formules.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                role="radio"
-                aria-checked={f.id === fid}
-                className={f.id === fid ? "on" : ""}
-                onClick={() => (setFid(f.id), setN(f.pas[0]!))}
-              >
-                {t(f.nom)}
-              </button>
-            ))}
+          <div className="ps-f-corps">
+            <h2>{t(a.nom)}</h2>
+            <p className="ps-f-prix" key={prix}>{prix}</p>
+            <p className="ps-f-desc">{t(a.detail)}</p>
+            {a.duree
+              ? groupe(t("Durée"), true, DUREES.map((m) => radio(String(m), m === min, `${m} min`, euros(a.duree!(m)), () => setMin(m))))
+              : null}
+            {a.formules && F && a.formules.length > 1
+              ? groupe(t("Formule"), true, a.formules.map((f) => radio(f.id, f.id === fid, t(f.nom), `${euros(f.prix(f.pas[0]!))} / ${f.pas[0]} ${unit(f)}`, () => (setFid(f.id), setN(f.pas[0]!)))))
+              : null}
+            {F
+              ? groupe(t(F.unite === "réponses" ? "Réponses" : "Durée"), true, F.pas.map((m) => radio(`${F.id}-${m}`, m === n, `${m} ${unit(F)}`, euros(F.prix(m)), () => setN(m))))
+              : null}
+            <dl className="ps-infos">
+              <div>
+                <dt>{t("Paiement")}</dt>
+                <dd>{t("Virement, en une fois ou jusqu’à 24 mois")}</dd>
+              </div>
+              <div>
+                <dt>{t("Réponse")}</dt>
+                <dd>{t("Sous 12 h, par e-mail")}</dd>
+              </div>
+              <div>
+                <dt>{t("Disponibilité")}</dt>
+                <dd>{t("Envoyez votre e-mail et vous saurez")}</dd>
+              </div>
+              {noelEnCours() ? (
+                <div className="ps-infos-noel">
+                  <dt>{t("Noël")}</dt>
+                  <dd>{t("−10 % dès 100 € d’achat, devis compris")}</dd>
+                </div>
+              ) : null}
+            </dl>
           </div>
-          <p className="pu-lab">{t(F.unite === "réponses" ? "Réponses" : "Durée")}</p>
-          <div className="pu-durees" role="radiogroup" aria-label={t(F.unite === "réponses" ? "Réponses" : "Durée")}>
-            {F.pas.map((m) => (
-              <button key={m} type="button" role="radio" aria-checked={m === n} className={m === n ? "on" : ""} onClick={() => setN(m)}>
-                {m} {F.unite === "réponses" ? t("rép.") : F.unite}
-              </button>
-            ))}
-          </div>
-        </>
-      ) : null}
-      <dl className="pu-infos">
-        <div>
-          <dt>{t("Prix")}</dt>
-          <dd key={prix} className="pu-prix">
-            {prix}
-          </dd>
         </div>
-        <div>
-          <dt>{t("Paiement")}</dt>
-          <dd>{t("Virement, en une fois ou jusqu’à 24 mois")}</dd>
-        </div>
-        <div>
-          <dt>{t("Réponse")}</dt>
-          <dd>{t("Sous 12 h, par e-mail")}</dd>
-        </div>
-        <div className="pu-dispo-info">
-          <dt>{t("Disponibilité")}</dt>
-          <dd>{t("Envoyez votre e-mail et vous saurez")}</dd>
-        </div>
-        {noelEnCours() ? (
-          <div className="pu-noel-info">
-            <dt>{t("Noël")}</dt>
-            <dd>{t("−10 % dès 100 € d’achat, devis compris")}</dd>
-          </div>
-        ) : null}
-      </dl>
-      <div className="pu-actions">
-        <button type="button" className="pu-bt pu-bt-carre" onClick={partager} aria-label={t("Partager")} title={t("Partager")}>
+        <button type="button" className="ps-f-bt ps-f-partage" onClick={partager} aria-label={t("Partager")} title={t("Partager")}>
           {partage ? (
-            <Icone nom="check" />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
           ) : (
-            <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-              <path d={chemin(PARTAGE)} fill="currentColor" />
-            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12v7.5h14V12" /></svg>
           )}
         </button>
-        <button
-          type="button"
-          className={`pu-bt${ajoute ? " fait" : ""}`}
-          onClick={() => {
-            ajouter(ligne());
-            setAjoute((k) => k + 1);
-          }}
-        >
-          {ajoute ? `✓ ${t("Ajouté")}` : t("Ajouter au panier")}
+        <button type="button" className="ps-f-bt ps-f-ferme" onClick={fermer} aria-label={t("Fermer")} title={t("Fermer")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
         </button>
-        <button type="button" className="pu-bt plein" onClick={() => commander(ligne())}>
-          {t("Commander")} <em>{prix}</em>
-        </button>
-      </div>
-      {/* le logo de l'article : au milieu de l'écran, il monte se ranger en haut à gauche quand on descend */}
-      <div ref={vol} className="pu-vol" aria-hidden="true">
-        <IconeNeon id={a.id} trace />
+        <div className="ps-f-pied">
+          <div className="ps-pas" role="group" aria-label={t("Quantité")}>
+            <button type="button" onClick={() => setQ((v) => Math.max(1, v - 1))} disabled={q <= 1} aria-label="−1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
+            </button>
+            <b key={q} aria-live="polite">{q}</b>
+            <button type="button" onClick={() => setQ((v) => Math.min(9, v + 1))} disabled={q >= 9} aria-label="+1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+            </button>
+          </div>
+          <button type="button" className="ps-ajoute" onClick={() => ajouter(Array.from({ length: q }, ligne))}>
+            <span>{t("Ajouter")}</span>
+            <em key={prixTotal}>{prixTotal}</em>
+          </button>
+        </div>
       </div>
     </div>
   );

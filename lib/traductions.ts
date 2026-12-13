@@ -308,7 +308,7 @@ const LIGNES: [string, string, string, string][] = [
   ["ici, on aime", "Hier lieben wir es zu", "Här älskar vi att", "Amañ e karomp"],
   ["chercher", "suchen", "söka", "klask"],
   ["relier", "verbinden", "förena", "liammañ"],
-  ["créer", "erschaffen", "skapa", "krouiñ"],
+  ["créer", "Erschaffen", "Skapa", "Krouiñ"],
   ["rêver", "träumen", "drömma", "huñvreal"],
   ["je suis né différent, et je fais", "Ich wurde anders geboren, und ich mache", "Jag föddes annorlunda, och jag gör", "Ganet on bet disheñvel, hag e ran"],
   ["tout différemment", "alles anders", "allt annorlunda", "pep tra en un doare all"],
