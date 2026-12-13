@@ -11,11 +11,10 @@
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Icone } from "@/components/Icone";
 import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
 import { Livraison } from "./Livraison";
-import { policeBoutique, Vignette } from "./IconesDuo";
+import { policeBoutique, Vignette } from "./Vignette";
 import { useTraduire } from "@/components/Locale";
 import { ajouterSuivi, demanderSuivis, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, FORMAT_MDP, lireSuivis, normaliserCode, normaliserMdp, type SuiviPublic } from "@/lib/commandes";
 import "./boutique.css";
@@ -117,7 +116,6 @@ export const LOIS: [string, string][] = [
  *  planete — une planète à anneau devant les étoiles.
  */
 
-
 const DUREES = [10, 20, 30, 40, 50, 60];
 const euros = (n: number) => `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n)} €`;
 
@@ -141,52 +139,9 @@ const PX = {
 
 /** L'ordinateur, sur 24 × 21 : l'écran, le pied, le clavier, la souris. Lettres : # cadre (couleur de l'article),
  *  o voyants qui clignotent, s/S écran (lignes alternées), K touches. */
-const ORDI_CADRE = [
-  ".######################.",
-  ...Array.from({ length: 11 }, (_, i) => `.#${(i % 2 ? "S" : "s").repeat(20)}#.`),
-  ".######################.",
-  ".##########o###########.",
-  "..........####..........",
-  "..........####..........",
-  "......############......",
-  "........................",
-  "####################.##.",
-  "#KK.KK.KK.KK.KK.KK.##o.#",
-  "########################",
-];
 /** Dans l'écran, une tête de lion (d'après le lionceau en pixels de Franck), à moitié présente : elle dépasse du bas
  *  de l'écran et monte et redescend d'une ligne. Dessinée à moitié puis retournée en miroir.
  *  k contour, M crinière, m h pelage, P oreilles, f face, c museau, e y yeux, p nez, w moustaches. */
-const LION_GAUCHE = [
-  "...kkk.M.M",
-  ".MkPPPkkkk",
-  "MMkPPmmmhm",
-  ".Mkmmmhmmm",
-  "MMkmmkkfff",
-  ".Mkmfyefff",
-  "MMkmffffff",
-  ".Mkmffffpp",
-  "MMkmwwcccp",
-  ".Mkmmcccck",
-  "MMkkmmcccc",
-];
-const LION = LION_GAUCHE.map((l) => l + [...l].reverse().join(""));
-const PALETTE_ORDI: Record<string, string> = {
-  s: "#0b1c3a", S: "#10264c", K: "#cfd8e6",
-  W: "#f4f5f9", F: "#f0c6ad", B: "#8a4a3c",
-  k: "#2a1608", M: "#6b3f1a", m: "#a8652a", h: "#d39a52", P: "#e9b0a0", f: "#e9c38a", c: "#f8ead0", e: "#1a0e05", y: "#e8a21a", p: "#e0707a", w: "#ffffff",
-};
-/** le lion seul, posé dans l'écran à partir de la ligne 2 + dy, coupé par le bas de l'écran (ligne 11) */
-const lionImage = (dy: number) =>
-  ORDI_CADRE.map((r, y) => {
-    const l = LION[y - 2 - dy];
-    if (!l || y > 11) return ".".repeat(24);
-    return `..${l}..`;
-  });
-const ORDI_FOND = ORDI_CADRE;
-const ORDI = ORDI_CADRE;
-const ORDI_IMAGES = [lionImage(0), lionImage(1)];
-
 
 /* Les icônes dessinées par Franck, en grand (une case = un pixel). Lettres : # couleur de l'article, o pixels qui
    clignotent (deuxième couleur), l trait de la constellation, W monogramme, B F contour et peau du pouce.
@@ -450,59 +405,6 @@ const MAIN = [
 ];
 const GRANDS: Partial<Record<keyof typeof PX, string[]>> = { etoile: ETOILE, doc: DOCUMENT, discussion: MAIN, etiquette: DLC_CARTE, langue: CONLANG, plume: POUCE, lettre: ENVELOPPE, video: CAMERA, montage: OEIL, audio: MICRO };
 
-
-const chemin = (lignes: string[], c = "#") => lignes.flatMap((r, y) => [...r].map((ch, x) => (ch === c ? `M${x} ${y}h1v1h-1z` : ""))).join("");
-
-function Couleurs({ lignes }: { lignes: string[] }) {
-  return (
-    <>
-      {Object.entries(PALETTE_ORDI).map(([c, f]) => {
-        const d = chemin(lignes, c);
-        return d ? <path key={c} d={d} fill={f} /> : null;
-      })}
-    </>
-  );
-}
-
-function Pixel({ a, className }: { a: Article; className?: string }) {
-  const style = { "--c": a.c, "--c2": a.c2 } as CSSProperties;
-  if (a.ic === "site")
-    return (
-      <svg className={["pu-px", "pu-px-grand", `pu-a-${a.anim}`, className].filter(Boolean).join(" ")} viewBox="0 0 24 21" shapeRendering="crispEdges" aria-hidden="true" style={style}>
-        <Couleurs lignes={ORDI_FOND} />
-        {ORDI_IMAGES.map((im, i) => (
-          <g key={i} className={`pu-im pu-im-${i}`}>
-            <Couleurs lignes={im} />
-          </g>
-        ))}
-        <path d={chemin(ORDI)} fill="var(--c)" />
-        <path className="pu-px-o" d={chemin(ORDI, "o")} fill="var(--c2)" />
-      </svg>
-    );
-  const grand = GRANDS[a.ic];
-  if (grand)
-    return (
-      <svg
-        className={["pu-px", "pu-px-grand", `pu-px-${a.ic}`, `pu-a-${a.anim}`, className].filter(Boolean).join(" ")}
-        viewBox={`0 0 ${grand[0]!.length} ${grand.length}`}
-        shapeRendering="crispEdges"
-        aria-hidden="true"
-        style={style}
-      >
-        <Couleurs lignes={grand} />
-        <path d={chemin(grand)} fill="var(--c)" />
-        <path d={chemin(grand, "l")} fill="var(--c2)" opacity={0.55} />
-        <path className="pu-px-o" d={chemin(grand, "o")} fill="var(--c2)" />
-      </svg>
-    );
-  return (
-    <svg className={["pu-px", `pu-a-${a.anim}`, className].filter(Boolean).join(" ")} viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true" style={style}>
-      <path d={chemin(PX[a.ic])} fill="var(--c)" />
-      <path className="pu-px-o" d={chemin(PX[a.ic], "o")} fill="var(--c2)" />
-    </svg>
-  );
-}
-
 /** Pulpy : le poulpe rouge qui tient le panier bleu. Deux images pour les tentacules, qui ondulent. */
 const PULPY = [
   "........####............",
@@ -537,39 +439,6 @@ export function Pulpy({ className }: { className?: string }) {
           {b.map(([f, d]) => (d ? <path key={f} d={d} fill={f} /> : null))}
         </g>
       ))}
-    </svg>
-  );
-}
-
-
-const PANIER = ["....####....", "...#....#...", "..#......#..", "############", "#.##.##.##.#", "#.##.##.##.#", ".#.##.##.##.", ".#.##.##.##.", "..########.."];
-/** Les trous de la corbeille (rangées 4 à 7), du fond vers le haut : chaque article ajouté remplit une rangée de sa couleur. */
-const TROUS = [7, 6, 5, 4].map((y) => {
-  const l = PANIER[y]!;
-  const xs: number[] = [];
-  for (let x = l.indexOf("#") + 1; x < l.lastIndexOf("#"); x++) if (l[x] === ".") xs.push(x);
-  return { y, xs };
-});
-function Panier({ className, couleurs = [] }: { className?: string; couleurs?: string[] }) {
-  const rangs = TROUS.slice(0, Math.min(couleurs.length, TROUS.length));
-  const dernier = couleurs.length - 1;
-  return (
-    <svg className={className} viewBox="0 -1.5 12 12" shapeRendering="crispEdges" aria-hidden="true">
-      {rangs.map((r, k) => {
-        // la rangée du dernier article ajouté tombe dans la corbeille ; les autres sont déjà posées
-        const neuf = k === rangs.length - 1 && dernier < TROUS.length;
-        return (
-          <path
-            key={neuf ? `n${dernier}` : k}
-            className={neuf ? "pu-tombe" : undefined}
-            d={r.xs.map((x) => `M${x} ${r.y}h1v1h-1z`).join("")}
-            fill={couleurs[k]}
-          />
-        );
-      })}
-      {/* au-delà de 4 articles, la corbeille déborde : un petit tas au-dessus */}
-      {couleurs.length > TROUS.length ? <path key={`t${dernier}`} className="pu-tombe" d="M4 2h1v1H4zM6 1h1v2H6zM8 2h1v1H8z" fill={couleurs[dernier]} /> : null}
-      <path d={chemin(PANIER)} fill="currentColor" />
     </svg>
   );
 }
@@ -725,7 +594,7 @@ export function Boutique() {
         ) : null}
         {avisOuvert ? <AvisClients part={part === "avis"} fermer={() => partir("avis", () => setAvisOuvert(false))} /> : null}
         {suiviOuvert ? <SuiviCommandes part={part === "suivi"} fermer={() => partir("suivi", () => setSuiviOuvert(false))} /> : null}
-        {commande ? <Commande panier={panier} retirer={(k) => setPanier((p) => p.filter((_, j) => j !== k))} vider={() => setPanier(() => [])} part={part === "commande"} fermer={() => partir("commande", () => setCommande(false))} /> : null}
+        {commande ? <Commande panier={panier} retirer={(k) => setPanier((p) => p.filter((_, j) => j !== k))} ajouterUn={(l) => setPanier((p) => [...p, { ...l }])} vider={() => setPanier(() => [])} part={part === "commande"} fermer={() => partir("commande", () => setCommande(false))} /> : null}
       </Dessus>
     </section>
   );
@@ -750,12 +619,15 @@ function appareil() {
   }
 }
 
+/** l'étoile des notes : arrondie, pleine (le CSS l'arrondit encore d'un trait de la même couleur) */
+const ETOILE_LISSE = "M12 2.8l2.78 5.64 6.22.9-4.5 4.39 1.06 6.2L12 17.0l-5.56 2.93 1.06-6.2L3 9.34l6.22-.9z";
+
 function Etoiles({ n, taille = 14 }: { n: number; taille?: number }) {
   return (
     <span className="pu-etoiles-note" aria-label={`${n}/5`}>
       {[1, 2, 3, 4, 5].map((k) => (
-        <svg key={k} viewBox="0 0 12 12" width={taille} height={taille} shapeRendering="crispEdges" aria-hidden="true" className={k <= n ? "on" : ""}>
-          <path d={chemin(PX.etoile)} fill="currentColor" />
+        <svg key={k} viewBox="0 0 24 24" width={taille} height={taille} aria-hidden="true" className={k <= n ? "on" : ""}>
+          <path d={ETOILE_LISSE} />
         </svg>
       ))}
     </span>
@@ -865,8 +737,8 @@ function AvisClients({ fermer, part }: { fermer: () => void; part?: boolean }) {
     </li>
   );
   return (
-    <div className={`pu-panneau pu-avis${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t("Avis clients")}>
-      <Barre fermer={fermer} nb={0} />
+    <div data-sans-lueur="" className={`pu-panneau ${policeBoutique.variable} pu-avis${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t("Avis clients")}>
+      <Barre fermer={fermer} />
       <div className="pu-avis-titre">
         <h2>{t("Avis clients")}</h2>
         {liste?.length ? (
@@ -898,8 +770,8 @@ function AvisClients({ fermer, part }: { fermer: () => void; part?: boolean }) {
         <div className="pu-avis-note" role="radiogroup" aria-label={t("Note")}>
           {[1, 2, 3, 4, 5].map((k) => (
             <button key={k} type="button" role="radio" aria-checked={k === note} aria-label={`${k}/5`} className={k <= note ? "on" : ""} onClick={() => setNote(k)}>
-              <svg viewBox="0 0 12 12" width={26} height={26} shapeRendering="crispEdges" aria-hidden="true">
-                <path d={chemin(PX.etoile)} fill="currentColor" />
+              <svg viewBox="0 0 24 24" width={28} height={28} aria-hidden="true">
+                <path d={ETOILE_LISSE} />
               </svg>
             </button>
           ))}
@@ -1057,8 +929,8 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
     );
   };
   return (
-    <div className={`pu-panneau pu-suivi${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t("Suivi de commande")}>
-      <Barre fermer={fermer} nb={0} />
+    <div data-sans-lueur="" className={`pu-panneau ${policeBoutique.variable} pu-suivi${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t("Suivi de commande")}>
+      <Barre fermer={fermer} />
       <div className="pu-avis-titre">
         <h2>{t("Suivi de commande")}</h2>
         <p>{t("Le code et le mot de passe sont sur votre ticket et sur le bon de commande.")}</p>
@@ -1114,22 +986,15 @@ function Conditions({ className = "pu-lois" }: { className?: string }) {
   );
 }
 
-function Barre({ fermer, nb, voirPanier, couleurs, tete }: { fermer: () => void; nb: number; voirPanier?: () => void; couleurs?: string[]; tete?: ReactNode }) {
+function Barre({ fermer }: { fermer: () => void }) {
   const t = useTraduire();
   return (
     <div className="pu-barre">
-      <div className="pu-barre-g">
-        <button type="button" className="pu-carre" onClick={fermer} aria-label={t("Retour")}>
-          <Icone nom="arrow_back" />
-        </button>
-        {tete}
-      </div>
-      {voirPanier ? (
-        <button type="button" className="pu-carre pu-mini-panier" onClick={voirPanier} aria-label={`${t("Panier")} (${nb})`}>
-          <Panier couleurs={couleurs} />
-          {nb ? <i key={nb}>{nb}</i> : null}
-        </button>
-      ) : null}
+      <button type="button" className="pu-carre" onClick={fermer} aria-label={t("Retour")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 5.5 8.5 12l6.5 6.5" />
+        </svg>
+      </button>
     </div>
   );
 }
@@ -1215,7 +1080,7 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
       <div ref={feuille} className={`ps-feuille${pose ? " pose" : ""}`} role="dialog" aria-modal="true" aria-label={t(a.nom)} onAnimationEnd={(e) => e.target === e.currentTarget && !part && setPose(true)}>
         <div className="ps-f-defile">
           <div className="ps-f-photo" onPointerDown={appui} onPointerMove={glisse} onPointerUp={lache} onPointerCancel={lache}>
-            <Vignette id={a.id} className="ps-f-img" taille={44} />
+            <Vignette id={a.id} className="ps-f-img" grand />
             <span className="ps-poignee" aria-hidden="true" />
           </div>
           <div className="ps-f-corps">
@@ -1357,63 +1222,25 @@ function EmailDefile({ revele }: { revele: boolean }) {
       {texte}
     </a>
   ) : (
-    <span className={`pu-email${revele ? " defile" : " cache"}`} aria-label={revele ? EMAIL_BOUTIQUE : undefined}>
+    <span className={`pu-email pas-surligne${revele ? " defile" : " cache"}`} aria-label={revele ? EMAIL_BOUTIQUE : undefined}>
       {texte}
     </span>
   );
 }
 
-/** Des barres de code-barres, toujours les mêmes pour un même numéro de ticket. */
-function CodeBarres({ graine }: { graine: number }) {
-  let x = graine || 7;
-  const barres: [number, number][] = [];
-  let pos = 0;
-  while (pos < 96) {
-    x = (x * 1103515245 + 12345) % 2147483648;
-    const l = 1 + (x % 3);
-    barres.push([pos, l]);
-    pos += l + 1 + ((x >> 4) % 2);
-  }
-  return (
-    <svg className="pu-barres" viewBox="0 0 96 18" preserveAspectRatio="none" shapeRendering="crispEdges" aria-hidden="true">
-      {barres.map(([p, l]) => (
-        <rect key={p} x={p} y={0} width={l} height={18} />
-      ))}
-    </svg>
-  );
-}
-
-/** Un texte tapé caractère par caractère, comme sur un terminal. */
-function TapeTexte({ texte, debut = 0, pas = 0.022 }: { texte: string; debut?: number; pas?: number }) {
-  return (
-    <span className="pu-tape" aria-label={texte}>
-      {[...texte].map((c, i) => (
-        <span key={i} aria-hidden="true" style={{ "--t": `${(debut + i * pas).toFixed(3)}s` } as CSSProperties}>
-          {c}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** La signature du ticket : celle de Franck, telle qu'il l'a dessinée (à l'encre noire). Elle s'écrit de gauche à droite. */
-function Signature() {
-  return <img className="pu-signature" src="/media/signature.png" alt="Signature" width={781} height={284} draggable={false} />;
-}
-
-function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; retirer: (k: number) => void; vider: () => void; fermer: () => void; part?: boolean }) {
+function Commande({ panier, retirer, ajouterUn, vider, fermer, part }: { panier: Ligne[]; retirer: (k: number) => void; ajouterUn: (l: Ligne) => void; vider: () => void; fermer: () => void; part?: boolean }) {
   const t = useTraduire();
   const [nom, setNom] = useState("");
   const [demande, setDemande] = useState("");
   const [fois, setFois] = useState(1);
   const [accord, setAccord] = useState(false);
+  const [lois, setLois] = useState(false);
   const [envoye, setEnvoye] = useState(false);
-  // la fin de la commande : « form » (on remplit), « detache » (le reste s'évapore, le ticket se détache de la
-  // Sharko Bank), « pret » (l'écran qui dit d'envoyer l'e-mail)
+  // « form » (on remplit), « detache » (le formulaire se replie), « pret » (les deux gestes à faire)
   const [etape, setEtape] = useState<"form" | "detache" | "pret">("form");
-  const panneau = useRef<HTMLDivElement>(null);
+  const defile = useRef<HTMLDivElement>(null);
   const [ticket] = useState(() => ({ n: 1000 + Math.floor(Math.random() * 9000), date: new Date() }));
-  // le code de suivi, donné par le serveur quand le ticket se détache (sans réseau : pas de suivi, la commande part quand même)
+  // le code de suivi, donné par le serveur à la commande (sans réseau : pas de suivi, la commande part quand même)
   const [suivi, setSuivi] = useState("");
   const [motSuivi, setMotSuivi] = useState("");
   const prixConnus = panier.map(prixLigne);
@@ -1428,6 +1255,15 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
   const echeance = total / fois;
   const pret = panier.length > 0 && nom.trim() && demande.trim() && accord;
   const date = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(ticket.date);
+  const totalTexte = `${euros(total)}${devis ? ` + ${t("devis")}` : ""}`;
+  // les lignes identiques ne font qu'une, avec leur nombre (et les places qu'elles occupent dans le panier)
+  const groupes: { l: Ligne; k: number[] }[] = [];
+  panier.forEach((l, k) => {
+    const cle = JSON.stringify([l.id, l.min, l.f, l.n]);
+    const g = groupes.find((x) => JSON.stringify([x.l.id, x.l.min, x.l.f, x.l.n]) === cle);
+    if (g) g.k.push(k);
+    else groupes.push({ l, k: [k] });
+  });
   const lienMail = () => {
     // la commande s'écrit en français : c'est la langue dans laquelle Franck la lit
     // l'e-mail lui-même dit juste « Commande » : c'est le bon de commande joint (PDF) qui précise tout
@@ -1494,10 +1330,10 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
       setBonEtat("erreur");
     }
   };
-  /** « Commander » : tout ce qui n'est pas le ticket s'évapore, le ticket se détache, puis l'écran d'envoi. */
+  /** « Commander » : le formulaire se replie, le reçu remonte et reçoit son code de suivi, puis les deux gestes. */
   const commander = () => {
     if (!pret || etape !== "form") return;
-    panneau.current?.scrollTo({ top: 0 });
+    defile.current?.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     setEtape("detache");
     // la commande reçoit son code de suivi (les noms des articles en français : c'est ce que Franck lit)
     fetch("/api/commandes", {
@@ -1514,187 +1350,238 @@ function Commande({ panier, retirer, vider, fermer, part }: { panier: Ligne[]; r
         ajouterSuivi(d.code, 0, d.mdp);
       })
       .catch(() => undefined);
-    window.setTimeout(() => setEtape("pret"), 1500);
+    window.setTimeout(() => setEtape("pret"), 900);
   };
+  const ligneRecu = (nomL: ReactNode, val: ReactNode, cls = "") => (
+    <div className={`ps-recu-ligne${cls ? ` ${cls}` : ""}`}>
+      <span>{nomL}</span>
+      <b>{val}</b>
+    </div>
+  );
   return (
-    <div ref={panneau} className={`pu-panneau pu-commande pu-etape-${etape}${part ? " part" : ""}`} role="dialog" aria-modal="true" aria-label={t("Commande")}>
-      <Barre fermer={fermer} nb={panier.length} />
-      {etape === "pret" ? null : (
-        <div className="pu-imprimante" aria-hidden="true">
-          <span>SHARKO BANK</span>
-          <i />
-        </div>
-      )}
-      <div className="pu-tk-sortie">
-      <div className={`pu-ticket${envoye ? " envoye" : ""}`}>
-        <div className="pu-tk-tete">
-          <Pulpy />
-          <b>PULPYS SHOP</b>
-          <small>★ {t("Ticket de caisse")} ★</small>
-          <small>
-            N° {ticket.n} · {date}
-          </small>
-          {suivi ? <small className="pu-tk-suivi">{t("Suivi")} · {suivi}</small> : null}
-          {motSuivi ? <small className="pu-tk-suivi">{t("Mot de passe")} · {motSuivi}</small> : null}
-        </div>
-        <hr />
-        {panier.length === 0 ? <p className="pu-tk-vide">{t("Votre panier est vide.")}</p> : null}
-        <ul className="pu-tk-lignes">
-          {panier.map((l, k) => {
-            const a = article(l.id);
-            const p = prixLigne(l);
-            return (
-              <li key={k} style={{ "--k": k } as CSSProperties}>
-                <Pixel a={a} />
-                <span>
-                  {t(a.nom)}
-                  {choixLigne(l, t)}
-                </span>
-                <b>{p === null ? t(a.prix) : euros(p)}</b>
-                {etape !== "form" ? null : (
-                  <button type="button" aria-label={t("Retirer")} onClick={() => retirer(k)}>
-                    ×
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        <hr />
-        <div className="pu-tk-ligne">
-          <span>{t("Sous-total")}</span>
-          <b>
-            {euros(base)}
-            {devis ? ` + ${t("devis")}` : ""}
-          </b>
-        </div>
-        {remise ? (
-          <div className="pu-tk-ligne pu-tk-noel">
-            <span>{t("Noël −10 %")}</span>
-            <b key={remise}>−{euros(remise)}</b>
-          </div>
-        ) : null}
-        {noel && devis ? <p className="pu-tk-note">{t("Les devis profitent aussi de −10 % si le total atteint 100 €.")}</p> : null}
-        {noel && !remise && !devis && base > 0 ? (
-          <p className="pu-tk-note">
-            {t("Plus que")} {euros(NOEL.seuil - base)} {t("pour −10 % (Noël)")}
-          </p>
-        ) : null}
-        {fois > 1 ? (
-          <div className="pu-tk-ligne pu-tk-petit">
-            <span>
-              {t("Majoration")} ×1,2 + {t("frais")}
-            </span>
-            <b>
-              {euros(net * (MAJORATION - 1))} + {euros(frais)}
-            </b>
-          </div>
-        ) : null}
-        <div className="pu-tk-ligne pu-tk-total">
-          <span>{t("Total")}</span>
-          <b key={`${total}-${fois}`}>
-            {euros(total)}
-            {devis ? ` + ${t("devis")}` : ""}
-          </b>
-        </div>
-        {fois > 1 ? (
-          <div className="pu-tk-ligne pu-tk-petit">
-            <span>
-              {fois} {t("mensualités de")}
-            </span>
-            <b>{euros(echeance)}</b>
-          </div>
-        ) : null}
-        <hr />
-        <CodeBarres graine={ticket.n} />
-        <p className="pu-tk-merci">*** {t("Merci de votre visite")} ***</p>
-        <Signature />
-        {accord ? <span className={`pu-tampon${envoye ? " envoye" : ""}`}>{envoye ? t("Envoyé") : t("Approuvé")}</span> : null}
-      </div>
-      </div>
-      {etape === "pret" ? null : (
-        <div className="pu-form pu-evapore">
-          <p className="pu-lab">{t("Paiement")}</p>
-          <div className="pu-durees pu-fois" role="radiogroup" aria-label={t("Paiement")}>
-            {[1, 3, 6, 12, 24].map((f) => (
-              <button key={f} type="button" role="radio" aria-checked={f === fois} className={f === fois ? "on" : ""} onClick={() => setFois(f)}>
-                {f === 1 ? "×1" : `${f} ${t("mois")}`}
-              </button>
-            ))}
-          </div>
-          {/* au mois près, de 1 à 24 */}
-          <div className="pu-mois">
-            <button type="button" className="pu-carre" aria-label={t("Un mois de moins")} disabled={fois <= 1} onClick={() => setFois((f) => Math.max(1, f - 1))}>
-              −
-            </button>
-            <output aria-live="polite">{fois === 1 ? t("En une fois") : `${fois} ${t("mensualités")}`}</output>
-            <button type="button" className="pu-carre" aria-label={t("Un mois de plus")} disabled={fois >= FOIS_MAX} onClick={() => setFois((f) => Math.min(FOIS_MAX, f + 1))}>
-              +
-            </button>
-          </div>
-          <p className="pu-aide">{fois > 1 ? `${fois} ${t("mensualités, une par mois")} : ${t("prix")} ×1,2 + ${frais} € ${t("de frais")}, ${t("soit")} ${euros(echeance)} ${t("par mois")}.` : t("En une fois, sans frais.")}</p>
-          <label>
-            {t("Nom")}
-            <input value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" />
-          </label>
-          <label>
-            {t("Votre demande")}
-            <textarea value={demande} onChange={(e) => setDemande(e.target.value)} rows={5} placeholder={t("Ce que vous voulez, le ton, la date…")} />
-          </label>
-          <p className="pu-lab">{t("Conditions")}</p>
-          <Conditions />
-          <label className="pu-coche">
-            <input type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} />
-            <span>{t("J’ai lu et j’accepte les conditions. Je demande que le travail commence dès réception de mon paiement et je renonce à mon droit de rétractation.")}</span>
-          </label>
-          <div className="pu-note">
-            <span>{t("Contact")}</span>
-            <EmailDefile revele={accord} />
-            <p>{t("Votre application e-mail s’ouvre avec la commande déjà écrite. Réponse sous 12 h avec les coordonnées du virement. Pas de réponse ? Renvoyez votre e-mail.")}</p>
-          </div>
-        </div>
-      )}
-      {etape === "pret" ? (
-        <div className="pu-actions pu-final" role="status">
-          <p className="pu-final-txt">
-            <span className="pu-final-tete">{envoye ? "> MAIL.EXE · OK" : "> SHARKO BANK · COMMANDE"}</span>
-            <TapeTexte key={envoye ? "e" : "p"} texte={envoye ? t("E-mail ouvert. Joignez le bon de commande et envoyez : réponse sous 12 h avec les coordonnées du virement.") : t("1. Enregistrez le bon de commande (PDF). 2. Envoyez l’e-mail « Commande » avec le bon en pièce jointe.")} />
-          </p>
-          {suivi ? (
-            <p className="pu-final-suivi">
-              <span>{t("Code de suivi")}</span>
-              <b>{suivi}</b>
-              <small>{t("Pulpys Shop › Suivi : chaque étape de votre commande s’affiche ici.")}</small>
-            </p>
-          ) : null}
-          <div className="pu-final-bts">
-            <button type="button" className={`pu-bt${bonEtat === "fait" ? "" : " plein"}`} onClick={fabriquerBon}>
-              {bonEtat === "fait" ? t("Bon enregistré ✓") : bonEtat === "erreur" ? t("Réessayer le bon") : t("1. Bon de commande")}
-            </button>
-            <a className={`pu-bt${bonEtat === "fait" ? " plein" : ""}`} href={lienMail()} onClick={() => setEnvoye(true)}>
-              {envoye ? t("Rouvrir l’e-mail") : t("2. Envoyer l’e-mail")}
-            </a>
-            {envoye ? (
-              <button
-                type="button"
-                className="pu-bt"
-                onClick={() => {
-                  vider();
-                  fermer();
-                }}
-              >
-                {t("Vider le panier")}
-              </button>
-            ) : null}
-          </div>
-        </div>
-      ) : (
-        <div className="pu-actions pu-evapore">
-          <button type="button" className="pu-bt plein" disabled={!pret} onClick={commander}>
-            {t("Commander")}
+    <div data-sans-lueur="" className={`ps-fiche ps-panier ${policeBoutique.variable} ps-etape-${etape}${part ? " part" : ""}`}>
+      <div className="ps-f-fond" onClick={fermer} aria-hidden="true" />
+      <div className="ps-feuille" role="dialog" aria-modal="true" aria-label={t("Panier")}>
+        <div className="ps-p-tete">
+          <span className="ps-poignee" aria-hidden="true" />
+          <h2>
+            {etape === "pret" ? t("Commande") : t("Panier")}
+            {panier.length && etape !== "pret" ? <span key={panier.length}>{panier.length}</span> : null}
+          </h2>
+          <button type="button" className="ps-rond" onClick={fermer} aria-label={t("Fermer")} title={t("Fermer")}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m7 7 10 10M17 7 7 17" />
+            </svg>
           </button>
         </div>
-      )}
+        <div ref={defile} className="ps-f-defile">
+          {etape === "pret" ? (
+            <div className="ps-fini" role="status">
+              <svg className="ps-fini-coche" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="32" r="28" pathLength={1} />
+                <path d="m20 33 8 8 16-17" pathLength={1} />
+              </svg>
+              <p className="ps-fini-titre">N° {ticket.n}</p>
+              <p className="ps-fini-txt">
+                {envoye
+                  ? t("E-mail ouvert. Joignez le bon de commande et envoyez : réponse sous 12 h avec les coordonnées du virement.")
+                  : t("1. Enregistrez le bon de commande (PDF). 2. Envoyez l’e-mail « Commande » avec le bon en pièce jointe.")}
+              </p>
+              {suivi ? (
+                <div className="ps-carte ps-codes">
+                  <div>
+                    <span>{t("Code de suivi")}</span>
+                    <b>{suivi}</b>
+                  </div>
+                  {motSuivi ? (
+                    <div>
+                      <span>{t("Mot de passe")}</span>
+                      <b>{motSuivi}</b>
+                    </div>
+                  ) : null}
+                  <small>{t("Pulpys Shop › Suivi : chaque étape de votre commande s’affiche ici.")}</small>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {etape !== "pret" ? (
+            panier.length === 0 ? (
+              <div className="ps-vide">
+                <Vignette id="lettre" rond className="ps-vide-img" />
+                <p>{t("Votre panier est vide.")}</p>
+              </div>
+            ) : (
+              <ul className="ps-p-lignes">
+                {groupes.map(({ l, k }, i) => {
+                  const a = article(l.id);
+                  const p = prixLigne(l);
+                  return (
+                    <li key={k[0]} style={{ "--i": i } as CSSProperties}>
+                      <Vignette id={a.id} className="ps-p-img" />
+                      <span className="ps-p-texte">
+                        <b>{t(a.nom)}</b>
+                        <small>{choixLigne(l, t).replace(/^ · /, "") || t(a.pay)}</small>
+                        <em key={k.length}>{p === null ? t(a.prix) : euros(p * k.length)}</em>
+                      </span>
+                      {etape === "form" ? (
+                        <span className="ps-pas ps-pas-petit" role="group" aria-label={t("Quantité")}>
+                          <button type="button" onClick={() => retirer(k[k.length - 1]!)} aria-label={t("Retirer")}>
+                            {k.length > 1 ? (
+                              <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 12h12" />
+                              </svg>
+                            ) : (
+                              <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />
+                              </svg>
+                            )}
+                          </button>
+                          <b key={k.length}>{k.length}</b>
+                          <button type="button" onClick={() => ajouterUn(l)} disabled={k.length >= 9} aria-label="+1">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="M12 6v12M6 12h12" />
+                            </svg>
+                          </button>
+                        </span>
+                      ) : (
+                        <span className="ps-p-nb">×{k.length}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )
+          ) : null}
+
+          {panier.length ? (
+            <div className="ps-carte ps-recu">
+              <div className="ps-recu-tete">
+                <span>{t("Ticket de caisse")}</span>
+                <small>
+                  N° {ticket.n} · {date}
+                </small>
+              </div>
+              {ligneRecu(t("Sous-total"), `${euros(base)}${devis ? ` + ${t("devis")}` : ""}`)}
+              {remise ? ligneRecu(t("Noël −10 %"), <span key={remise}>−{euros(remise)}</span>, "ps-recu-noel") : null}
+              {noel && devis && !remise ? <p className="ps-recu-note">{t("Les devis profitent aussi de −10 % si le total atteint 100 €.")}</p> : null}
+              {noel && !remise && !devis && base > 0 ? (
+                <p className="ps-recu-note">
+                  {t("Plus que")} {euros(NOEL.seuil - base)} {t("pour −10 % (Noël)")}
+                </p>
+              ) : null}
+              {fois > 1 ? ligneRecu(`${t("Majoration")} ×1,2 + ${t("frais")}`, `${euros(net * (MAJORATION - 1))} + ${euros(frais)}`, "ps-recu-petit") : null}
+              {ligneRecu(t("Total"), <span key={`${total}-${fois}`}>{totalTexte}</span>, "ps-recu-total")}
+              {fois > 1 ? ligneRecu(`${fois} ${t("mensualités de")}`, euros(echeance), "ps-recu-petit") : null}
+            </div>
+          ) : null}
+
+          {etape !== "pret" && panier.length ? (
+            <div className="ps-p-form">
+              <div className="ps-groupe ps-p-groupe">
+                <div className="ps-groupe-tete">
+                  <h3>{t("Paiement")}</h3>
+                  <span className="ps-oblig">{t("Virement")}</span>
+                </div>
+                <div className="ps-segments" role="radiogroup" aria-label={t("Paiement")}>
+                  {[1, 3, 6, 12, 24].map((f) => (
+                    <button key={f} type="button" role="radio" aria-checked={f === fois} className={f === fois ? "on" : ""} onClick={() => setFois(f)}>
+                      {f === 1 ? "×1" : `${f} ${t("mois")}`}
+                    </button>
+                  ))}
+                </div>
+                <div className="ps-mois">
+                  <span className="ps-pas ps-pas-petit">
+                    <button type="button" aria-label={t("Un mois de moins")} disabled={fois <= 1} onClick={() => setFois((f) => Math.max(1, f - 1))}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 12h12" />
+                      </svg>
+                    </button>
+                    <b key={fois}>{fois}</b>
+                    <button type="button" aria-label={t("Un mois de plus")} disabled={fois >= FOIS_MAX} onClick={() => setFois((f) => Math.min(FOIS_MAX, f + 1))}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 6v12M6 12h12" />
+                      </svg>
+                    </button>
+                  </span>
+                  <output aria-live="polite">{fois === 1 ? t("En une fois") : `${fois} ${t("mensualités")}`}</output>
+                </div>
+                <p className="ps-p-aide">{fois > 1 ? `${fois} ${t("mensualités, une par mois")} : ${t("prix")} ×1,2 + ${frais} € ${t("de frais")}, ${t("soit")} ${euros(echeance)} ${t("par mois")}.` : t("En une fois, sans frais.")}</p>
+              </div>
+              <div className="ps-groupe ps-p-groupe">
+                <label className="ps-champ">
+                  <span>{t("Nom")}</span>
+                  <input value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="name" />
+                </label>
+                <label className="ps-champ">
+                  <span>{t("Votre demande")}</span>
+                  <textarea value={demande} onChange={(e) => setDemande(e.target.value)} rows={4} placeholder={t("Ce que vous voulez, le ton, la date…")} />
+                </label>
+              </div>
+              <div className="ps-groupe ps-p-groupe">
+                <button type="button" className={`ps-ligne ps-p-lois${lois ? " ouvert" : ""}`} onClick={() => setLois((v) => !v)} aria-expanded={lois}>
+                  <span>{t("Conditions")}</span>
+                  <svg className="ps-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                </button>
+                <div className={`ps-lois${lois ? " ouvert" : ""}`}>
+                  <div>
+                    <Conditions />
+                  </div>
+                </div>
+                <label className={`ps-coche${accord ? " on" : ""}`}>
+                  <input type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} />
+                  <i aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="m5.5 12.5 4 4L18.5 7.5" pathLength={1} />
+                    </svg>
+                  </i>
+                  <span>{t("J’ai lu et j’accepte les conditions. Je demande que le travail commence dès réception de mon paiement et je renonce à mon droit de rétractation.")}</span>
+                </label>
+                <div className="ps-contact">
+                  <span>{t("Contact")}</span>
+                  <EmailDefile revele={accord} />
+                  <p>{t("Votre application e-mail s’ouvre avec la commande déjà écrite. Réponse sous 12 h avec les coordonnées du virement. Pas de réponse ? Renvoyez votre e-mail.")}</p>
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </div>
+        <div className="ps-f-pied">
+          {etape === "pret" ? (
+            <div className="ps-p-final">
+              <button type="button" className={`ps-ajoute${bonEtat === "fait" ? " ps-second" : ""}`} onClick={fabriquerBon}>
+                <span>{bonEtat === "fait" ? t("Bon enregistré ✓") : bonEtat === "erreur" ? t("Réessayer le bon") : t("1. Bon de commande")}</span>
+              </button>
+              <a className={`ps-ajoute${bonEtat === "fait" ? "" : " ps-second"}`} href={lienMail()} onClick={() => setEnvoye(true)}>
+                <span>{envoye ? t("Rouvrir l’e-mail") : t("2. Envoyer l’e-mail")}</span>
+              </a>
+              {envoye ? (
+                <button
+                  type="button"
+                  className="ps-p-vider"
+                  onClick={() => {
+                    vider();
+                    fermer();
+                  }}
+                >
+                  {t("Vider le panier")}
+                </button>
+              ) : null}
+            </div>
+          ) : panier.length ? (
+            <button type="button" className={`ps-ajoute ps-commander${etape === "detache" ? " fait" : ""}`} disabled={!pret || etape !== "form"} onClick={commander}>
+              <span>{t("Commander")}</span>
+              <em key={totalTexte}>{totalTexte}</em>
+            </button>
+          ) : (
+            <button type="button" className="ps-ajoute ps-second" onClick={fermer}>
+              <span>{t("Retour")}</span>
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -17,8 +17,8 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSPro
 import { createPortal } from "react-dom";
 import { useTraduire } from "@/components/Locale";
 import type { Article } from "./Boutique";
-import { IconeDuo, policeBoutique, TEINTES, Vignette } from "./IconesDuo";
-import { LogoArches } from "./Neon";
+import { policeBoutique, Vignette } from "./Vignette";
+import { IconeNeon, LogoArches } from "./Neon";
 import "./livraison.css";
 
 type Props = {
@@ -166,7 +166,6 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
     vol.style.left = `${x0 - 17}px`;
     vol.style.top = `${y0 - 17}px`;
     const objet = document.createElement("i");
-    objet.style.setProperty("--c", TEINTES[id]?.[0] ?? "#4d8dff");
     objet.appendChild(ic.cloneNode(true));
     vol.appendChild(objet);
     (document.querySelector(".c34") ?? document.body).appendChild(vol);
@@ -189,6 +188,14 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
 
   return (
     <div ref={racine} data-sans-lueur="" className={`ps ${policeBoutique.variable}${nb ? " ps-avec-barre" : ""}`}>
+      {/* l'ambiance : deux lueurs rouges qui dérivent lentement dans le noir ; le verre de la boutique les floute */}
+      <Racine>
+        <div className="ps-ambiance" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+      </Racine>
       <header className="ps-tete">
         <span className="ps-tete-cote" aria-hidden="true" />
         <LogoArches className="ps-logo" />
@@ -218,7 +225,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
         <div ref={puces} className="ps-puces" role="tablist" aria-label={t("Boutique")}>
           {RUBRIQUES.map((r, i) => (
             <button key={r.id} type="button" role="tab" aria-selected={actif === r.id} className={actif === r.id ? "on" : ""} onClick={() => aller(r.id)} style={{ "--i": i } as CSSProperties}>
-              <Vignette id={r.image} mode="couleur" className="ps-puce-img" taille={56} />
+              <Vignette id={r.image} rond className="ps-puce-img" />
               <span>{t(r.nom)}</span>
             </button>
           ))}
@@ -290,14 +297,14 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
           <p className="ps-aide ps-revele">{t("Avis, suivi, conditions et panier.")}</p>
           <div className="ps-carte ps-revele">
             <button type="button" className="ps-ligne" onClick={voirAvis}>
-              <i className="ps-pic" style={{ "--c": "#ffd23f" } as CSSProperties}>
-                <IconeDuo id="coaching" fond="#2a2410" />
+              <i className="ps-pic">
+                <IconeNeon id="coaching" simple />
               </i>
               <span>{t("Avis clients")}</span>
               <Chevron />
             </button>
             <button type="button" className="ps-ligne" onClick={voirSuivi}>
-              <i className="ps-pic" style={{ "--c": "#9dbcff" } as CSSProperties}>
+              <i className="ps-pic">
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="ps-trait">
                   <path d="M12 2.8 20.5 7.4v9.2L12 21.2 3.5 16.6V7.4z M3.8 7.6 12 12l8.2-4.4 M12 12v9" />
                 </svg>
@@ -306,8 +313,8 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
               <Chevron />
             </button>
             <button type="button" className={`ps-ligne${lois ? " ouvert" : ""}`} onClick={() => setLois((v) => !v)} aria-expanded={lois}>
-              <i className="ps-pic" style={{ "--c": "#f4f5f9" } as CSSProperties}>
-                <IconeDuo id="document" fond="#1c1c1c" />
+              <i className="ps-pic">
+                <IconeNeon id="document" simple />
               </i>
               <span>{t("Conditions")}</span>
               <Chevron />

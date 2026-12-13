@@ -1,527 +1,128 @@
-/* La page Boutique (components/c34/Boutique.tsx) : Pulpys Shop. */
-.c34 :is(.pulpys, .pu-panneau, .pu-flottant) { --b: #f4f5f9; --t: rgba(255,255,255,.5); --f: rgba(255,255,255,.16); --v: rgba(110,110,110,.42); --bl: #9dbcff; --rouge: #e2463b; --e: cubic-bezier(.22, 1, .36, 1);
-  --ti: var(--c34-titre, monospace); --tx: var(--c34-texte, monospace); }
-.c34 .pulpys { width: min(46rem, 100%); margin: 0 auto; padding: calc(var(--haut, 64px) + 14px) var(--gout, 16px) 40px; color: var(--b); }
-.c34 :is(.pulpys, .pu-panneau) button { color: inherit; cursor: pointer; }
-.c34 :is(.pulpys, .pu-panneau) a { color: var(--bl) !important; text-decoration: underline; text-underline-offset: 3px; }
-.c34 .pulpy { display: block; height: auto; image-rendering: pixelated; }
-/* l'arrivée, en 8 bits : le bloc se dévoile de haut en bas en trois crans (sans glisser) */
-@keyframes pu-vient { 0%, 24% { opacity: 0; clip-path: inset(0 0 100% 0); } 25%, 49% { opacity: 1; clip-path: inset(0 0 66% 0); } 50%, 74% { opacity: 1; clip-path: inset(0 0 33% 0); } 75%, 100% { opacity: 1; clip-path: inset(0 0 0 0); } }
-
-.c34 .pu-haut { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; animation: pu-vient .6s var(--e) both; }
-.c34 .pu-haut .pulpy { width: 64px; flex: none; }
-.c34 .pu-haut h1 { margin: 0; font: 400 clamp(36px, 10vw, 52px)/1 var(--ti) !important; color: var(--b); }
-.c34 .pu-haut h1 span { color: var(--rouge); }
-.c34 .pu-haut h1 i { display: inline-block; font-style: normal; animation: pu-lettre .5s steps(3, jump-none) both, pu-vague 4.8s linear infinite; animation-delay: calc(var(--k) * 55ms + .1s), calc(var(--k) * 90ms + 1.4s); }
-/* les lettres s'impriment comme au terminal : un bloc plein, puis la lettre ; ensuite une vague de couleur passe, sans saut */
-@keyframes pu-lettre { 0% { opacity: 0; } 1%, 59% { opacity: 1; color: transparent; background-color: #8dffc0; } 60%, 100% { opacity: 1; color: inherit; background-color: transparent; } }
-@keyframes pu-vague { 0%, 6% { color: #8dffc0; text-shadow: 0 0 10px rgba(141, 255, 192, .55); } 7%, 100% { color: inherit; text-shadow: none; } }
-/* Pulpy : les tentacules ondulent (deux images), il flotte un peu */
-.c34 .pulpy { animation: pu-flotte 1.6s ease-in-out alternate infinite; }
-.c34 .pulpy-bras { animation: pu-image .7s steps(1) infinite; }
-.c34 .pulpy-bras.b1 { animation-delay: -.35s; }
-@keyframes pu-image { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
-@keyframes pu-flotte { 0%, 49.9% { transform: translateY(0); } 50%, 100% { transform: translateY(-3%); } }
-/* les icônes 8 bits : chacune sa couleur, ses pixels qui clignotent et son mouvement */
-.c34 .pu-px { display: block; overflow: visible; }
-.c34 .pu-im { animation: pu-image 1.4s steps(1) infinite; }
-.c34 .pu-im-1 { animation-delay: -.7s; }
-.c34 .pu-image .pu-px-grand { width: min(56%, 220px); }
-.c34 .pu-image .pu-px-etiquette { width: min(36%, 150px); }
-.c34 .pu-image .pu-px-plume { width: min(46%, 180px); }
-.c34 .pu-px-o { animation: pu-clignote 1.2s steps(1) infinite; }
-@keyframes pu-clignote { 0%, 59.9% { opacity: 1; } 60%, 100% { opacity: .15; } }
-.c34 .pu-a-saute { animation: pu-signal 3.2s ease-in-out infinite; }
-.c34 .pu-a-pulse { animation: pu-signal 3.2s ease-in-out infinite; }
-.c34 .pu-a-ecrit { animation: pu-signal 3.2s ease-in-out infinite; }
-.c34 .pu-a-flotte { animation: pu-flotte 1.8s ease-in-out alternate infinite; }
-.c34 .pu-a-coupe { animation: pu-signal 3.2s ease-in-out infinite; }
-
-.c34 .pu-carre { position: relative; flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1.5px solid var(--t); background: var(--v); font: 400 26px/1 var(--ti) !important; color: var(--b); }
-.c34 .pu-carre.on { background: var(--b); color: #000; border-color: var(--b); }
-.c34 .pu-carre .icone, .c34 .pu-carre > svg { width: 22px; height: 22px; }
-
-.c34 .pu-lois { margin: 0 0 16px; border-top: 1.5px solid var(--f); animation: pu-vient .4s var(--e) both; }
-.c34 .pu-lois > div { padding: 11px 0; border-bottom: 1.5px solid var(--f); }
-.c34 .pu-lois dt { margin: 0 0 4px; font: 500 10.5px var(--tx); letter-spacing: .14em; text-transform: uppercase; color: var(--bl); }
-.c34 .pu-lois dd { margin: 0; font: 400 13px/1.55 var(--tx); color: rgba(255,255,255,.75); }
-
-.c34 .pu-note a { color: var(--bl); }
-
-.c34 .pu-flottant { position: fixed; z-index: 40; right: calc(var(--gout, 16px) + 2px); bottom: calc(env(safe-area-inset-bottom) + 22px); width: 64px; height: 64px; display: grid; place-items: center; padding: 0;
-  background: var(--b); color: #000 !important; border: 1.5px solid var(--b); box-shadow: 0 0 0 4px #000, 6px 6px 0 4px rgba(157,188,255,.35); animation: pu-allume .5s steps(1) .4s both; }
-/* le panier s'allume comme un écran (sans glisser ni sauter) ; plein, il clignote en négatif de temps en temps */
-@keyframes pu-allume { 0%, 19% { opacity: 0; } 20%, 39% { opacity: 1; filter: invert(1); } 40%, 59% { opacity: .4; filter: none; } 60%, 100% { opacity: 1; filter: none; } }
-@keyframes pu-appel { 0%, 3% { filter: invert(1); } 4%, 7% { filter: none; } 8%, 11% { filter: invert(1); } 12%, 100% { filter: none; } }
-.c34 .pu-flottant svg { width: 34px; }
-.c34 .pu-flottant.plein { animation: pu-allume .5s steps(1) .4s both, pu-appel 3.6s cubic-bezier(.1, .9, .2, 1) 1.4s infinite; }
-.c34 .pu-flottant i, .c34 .pu-mini-panier i { animation: pu-pop .36s cubic-bezier(.1, .9, .2, 1) both; position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; background: var(--rouge); color: #fff; font: 400 18px/1 var(--ti); font-style: normal; }
-
-/* la fiche et la commande : un panneau sous l'en-tête du site */
+/* Pulpys Store : les pages Avis clients et Suivi de commande (Boutique.tsx), dans le même verre rouge que la boutique
+   (livraison.css). Elles glissent depuis la droite, comme une page qu'on pousse ; la flèche les renvoie par le même chemin.
+   Les règles commencent par « html:root .c34 .pu-panneau » pour passer devant le verre carré générique du site (verre.css). */
+.c34 .pulpys { color: #f4f4f6; }
 html.pulpys-ouvert, html.pulpys-ouvert body { overflow: hidden; }
-.c34 .pu-panneau { position: fixed; z-index: 47; color: var(--b); inset: var(--haut, 64px) 0 0; overflow-y: auto; overscroll-behavior: contain; background: #000; padding: 0 max(var(--gout, 16px), calc(50% - 23rem)); animation: pu-monte .45s var(--e) both; }
-@keyframes pu-monte { from { opacity: 0; transform: translateY(24px); } }
-.c34 .pu-barre { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; padding: 10px 0; pointer-events: none; }
-.c34 .pu-barre > * { pointer-events: auto; }
-/* un appui : pas de rebond, l'élément s'inverse deux fois, comme un écran d'alerte */
-@keyframes pu-pop { from { filter: brightness(1.9) saturate(1.3); transform: translateY(2px); } }
-.c34 .pu-image { position: relative; height: min(86vw, 40svh, 420px); width: 100%; display: grid; place-items: center; overflow: hidden; border: 1.5px solid var(--c); background: #040713;
-  animation: pu-ecran .5s cubic-bezier(.1, .9, .2, 1) .1s both; }
-@keyframes pu-ecran { from { clip-path: inset(49% 0 49% 0); filter: brightness(3); } 60% { clip-path: inset(0); filter: brightness(1.6); } }
-/* le fond de l'écran : une aurore (comme le ciel bleu de Teodor, en vert, violet et rose) qui ondule par paliers */
-.c34 .pu-image::before { content: ""; position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 2px, transparent 2px 4px); pointer-events: none; }
-/* code : un terminal, des colonnes de traits qui tombent */
-.c34 .pu-titre { display: flex; align-items: center; gap: 12px; margin: 18px 0 6px; }
-.c34 .pu-titre h2 { margin: 0; font: 400 34px/1 var(--ti) !important; color: var(--b); }
-.c34 .pu-desc { margin: 6px 0 18px; font: 400 13.5px/1.6 var(--tx); color: rgba(255,255,255,.72); }
-.c34 .pu-lab { margin: 0 0 8px; font: 500 10.5px var(--tx); letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.55); }
-.c34 .pu-durees { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0 0 18px; }
-.c34 .pu-durees button { height: 44px; padding: 0; text-align: center; border: 1.5px solid var(--f); background: none; font: 400 19px var(--ti) !important; white-space: nowrap; }
-.c34 .pu-durees button.on { background: var(--c, var(--b)); color: #000; border-color: var(--c, var(--b)); animation: pu-pop .3s cubic-bezier(.1, .9, .2, 1); }
-@media (max-width: 420px) { .c34 .pu-durees { grid-template-columns: repeat(3, 1fr); } }
-.c34 .pu-infos { margin: 0 0 22px; border-top: 1.5px solid var(--f); }
-.c34 .pu-infos div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1.5px solid var(--f); }
-.c34 .pu-infos dt { font: 500 10.5px var(--tx); letter-spacing: .14em; text-transform: uppercase; color: var(--bl); }
-.c34 .pu-infos dd { margin: 0; text-align: right; font: 400 13px var(--tx); color: rgba(255,255,255,.82); }
-.c34 .pu-infos dd.pu-prix { font: 400 24px/1 var(--ti); color: var(--c, var(--b)); animation: pu-flash .5s cubic-bezier(.1, .9, .2, 1); }
-@keyframes pu-flash { from { color: var(--c2, #fff); } }
-.c34 .pu-actions { position: sticky; bottom: 0; z-index: 3; display: flex; gap: 8px; margin: 0 calc(-1 * var(--gout, 16px)); padding: 26px var(--gout, 16px) calc(env(safe-area-inset-bottom) + 18px); background: linear-gradient(rgba(0,0,0,0), #000 34%); }
-.c34 .pu-bt { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 10px; text-align: center; line-height: 1.3; border: 1.5px solid var(--t); background: var(--v); color: var(--b); font: 500 11px var(--tx) !important; letter-spacing: .2em; text-transform: uppercase; }
-.c34 .pu-bt-carre { flex: none; width: 50px; padding: 0; }
-.c34 .pu-bt-carre svg { width: 22px; height: 22px; }
-.c34 .pu-bt.fait { background: var(--c, var(--b)); border-color: var(--c, var(--b)); color: #000 !important; animation: pu-pop .32s cubic-bezier(.1, .9, .2, 1); }
-.c34 .pu-bt.plein { flex: 1.3; background: var(--b); color: #000 !important; border-color: var(--b); }
-.c34 .pu-bt em { font: 400 22px/1 var(--ti); letter-spacing: 0; font-style: normal; }
-.c34 .pu-bt:disabled { opacity: .35; cursor: default; }
 
-/* la commande : le ticket de caisse sort de l'imprimante de Pulpy */
-.c34 .pu-imprimante { position: relative; z-index: 2; width: min(100%, 404px); margin: 6px auto 0; height: 38px; display: flex; align-items: center; justify-content: center; background: linear-gradient(#3a3a40, #1b1b1f); border: 1.5px solid rgba(255,255,255,.3); box-shadow: 0 4px 0 #000; }
-.c34 .pu-imprimante span { font: 400 16px var(--ti); letter-spacing: .3em; color: #ffd23f; text-shadow: 0 0 6px rgba(255,210,63,.6); animation: pu-clignote 2s steps(1) infinite; }
-.c34 .pu-imprimante i { position: absolute; left: 10px; right: 10px; bottom: -5px; height: 6px; background: #000; border: 1.5px solid #555; }
-.c34 .pu-tk-sortie { width: min(100%, 384px); margin: 0 auto; padding: 0 0 18px; overflow: hidden; }
-.c34 .pu-ticket { --papier: #efe6cf; --encre: #2a2620; --rouge-encre: #b8302a; position: relative; padding: 22px 18px 24px; background:
-    repeating-linear-gradient(0deg, rgba(60,40,10,.035) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 30% 0%, rgba(255,255,255,.4), transparent 60%), linear-gradient(#f2ead6, #e7dabd);
-  color: var(--encre); font: 400 19px/1.2 var(--ti); text-shadow: 0 0 .6px rgba(42,38,32,.7); animation: pu-imprime 1.5s steps(22, jump-none) both; }
-@keyframes pu-imprime { from { transform: translateY(-101%); } }
-.c34 .pu-ticket::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; background: linear-gradient(135deg, #e7dabd 50%, transparent 50%) 0 0 / 14px 10px repeat-x, linear-gradient(-135deg, #e7dabd 50%, transparent 50%) 0 0 / 14px 10px repeat-x; }
-.c34 .pu-ticket hr { margin: 12px 0; border: 0; border-top: 2px dashed rgba(42,38,32,.55); }
-.c34 .pu-tk-tete { display: grid; justify-items: center; text-align: center; gap: 2px; }
-.c34 .pu-tk-tete .pulpy { width: 84px; margin-bottom: 4px; }
-.c34 .pu-tk-tete b { font: 400 36px/1 var(--ti); letter-spacing: .1em; }
-.c34 .pu-tk-tete small { font: 400 17px/1.1 var(--ti); letter-spacing: .08em; }
+html:root .c34 .pu-panneau { position: fixed; z-index: 47; inset: var(--haut, 64px) 0 0; overflow-y: auto; overscroll-behavior: contain; color: #f4f4f6;
+  padding: 0 max(var(--gout, 16px), calc(50% - 20rem)) calc(env(safe-area-inset-bottom) + 40px);
+  background: linear-gradient(180deg, rgba(36, 12, 14, .93), rgba(8, 6, 7, .97) 40%); -webkit-backdrop-filter: blur(34px) saturate(180%); backdrop-filter: blur(34px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); animation: pu-pousse .45s var(--ps-e) both; }
+@keyframes pu-pousse { from { transform: translate3d(100%, 0, 0); } }
+/* fermer : la même poussée, à l'envers */
+html:root .c34 .pu-panneau.part { animation: pu-pousse .32s var(--ps-e) reverse both; }
+html:root .c34 .pu-panneau > * { animation: ps-entre .6s var(--ps-e) calc(.12s + var(--k, 0) * .05s) both; }
+html:root .c34 .pu-panneau > :nth-child(2) { --k: 1; } html:root .c34 .pu-panneau > :nth-child(3) { --k: 2; } html:root .c34 .pu-panneau > :nth-child(n+4) { --k: 3; }
+html:root .c34 .pu-panneau button { font: inherit; color: inherit; cursor: pointer; margin: 0; }
 
-.c34 .pu-tk-vide { margin: 0; text-align: center; }
-.c34 .pu-tk-lignes { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.c34 .pu-tk-lignes li .pu-px { width: 22px; filter: drop-shadow(1px 1px 0 var(--encre)); }
-.c34 .pu-tk-lignes li { display: grid; grid-template-columns: 24px 1fr auto 22px; align-items: center; gap: 8px; animation: pu-lettre .3s steps(2, jump-none) both; }
-.c34 .pu-tk-lignes li b { font-weight: 400; white-space: nowrap; }
-.c34 .pu-tk-lignes button { width: 22px; height: 22px; padding: 0; border: 0; background: none; color: var(--rouge-encre); font: 400 24px/1 var(--ti); }
-.c34 .pu-tk-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 4px 0; }
-.c34 .pu-tk-ligne b { font-weight: 400; text-align: right; }
-.c34 .pu-tk-petit { font-size: 16px; opacity: .8; }
-.c34 .pu-tk-total { margin: 8px 0 4px; padding: 6px 0; border-top: 3px double var(--encre); border-bottom: 3px double var(--encre); font-size: 28px; }
-.c34 .pu-tk-total b { animation: pu-flash-encre .45s cubic-bezier(.1, .9, .2, 1); }
-@keyframes pu-flash-encre { from { color: var(--rouge-encre); } }
-.c34 .pu-barres { display: block; width: 100%; height: 48px; fill: var(--encre); }
-.c34 .pu-tk-merci { margin: 6px 0 0; text-align: center; letter-spacing: .08em; }
-.c34 .pu-tampon { position: absolute; right: 14px; top: 132px; padding: 2px 10px; border: 3px solid var(--rouge-encre); color: var(--rouge-encre); font: 400 30px/1 var(--ti); letter-spacing: .1em; text-transform: uppercase; opacity: .82; transform: rotate(-14deg); mix-blend-mode: multiply; pointer-events: none; animation: pu-tampon .32s cubic-bezier(.1, .9, .2, 1) both; }
-.c34 .pu-tampon.envoye { color: #1d5fb8; border-color: #1d5fb8; }
-@keyframes pu-tampon { from { transform: rotate(-14deg) scale(2.4); opacity: 0; } }
+/* la flèche de retour : un rond de verre, collé en haut pendant qu'on fait défiler */
+html:root .c34 .pu-panneau .pu-barre { position: sticky; top: 0; z-index: 2; display: flex; padding: 12px 0 4px; margin: 0; animation: ps-fond .4s ease both; }
+/* sous la flèche, une bande qui fond le contenu qui passe dessous (elle déborde sur toute la largeur) */
+html:root .c34 .pu-panneau .pu-barre::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: -18px; left: -50vw; right: -50vw; pointer-events: none;
+  background: linear-gradient(rgba(30, 11, 13, .98) 55%, rgba(30, 11, 13, 0)); }
+html:root .c34 .pu-panneau .pu-carre { width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  background: rgba(255, 255, 255, .08); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(255, 255, 255, .1); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: background .2s; }
+html:root .c34 .pu-panneau .pu-carre:active { background: rgba(255, 255, 255, .16); }
+html:root .c34 .pu-panneau .pu-carre svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-@media (prefers-reduced-motion: reduce) { .c34 .pulpys *, .c34 .pu-panneau, .c34 .pu-panneau *, .c34 .pu-flottant { animation: none !important; } }
+/* le titre */
+html:root .c34 .pu-panneau .pu-avis-titre { margin: 8px 0 18px; }
+html:root .c34 .pu-panneau .pu-avis-titre h2 { margin: 0; font-size: 30px; line-height: 1.15; letter-spacing: -.015em; color: #fff; }
+html:root .c34 .pu-panneau .pu-avis-titre p { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--ps-gris); }
+html:root .c34 .pu-panneau .pu-avis-titre p b { color: #fff; font-weight: 700; }
+html:root .c34 .pu-panneau .pu-lab { margin: 26px 0 10px; font-size: 18px; font-weight: 700; color: #fff; }
+html:root .c34 .pu-panneau .pu-aide { margin: 6px 0; font-size: 14.5px; line-height: 1.5; color: var(--ps-gris); }
 
-/* sous le ticket : le paiement, le nom, la demande, l'accord, le contact */
-.c34 .pu-form { display: grid; gap: 14px; margin: 18px 0 8px; }
-.c34 .pu-form .pu-lab { margin: 0 0 -6px; }
-.c34 .pu-fois { grid-template-columns: repeat(5, 1fr) !important; margin: 0; }
-.c34 .pu-fois button { white-space: nowrap; }
-.c34 .pu-aide { margin: -4px 0 0; font: 400 12.5px/1.5 var(--tx); color: rgba(255,255,255,.6); }
-.c34 .pu-form > label:not(.pu-coche) { display: grid; gap: 6px; font: 500 10.5px var(--tx); letter-spacing: .14em; text-transform: uppercase; color: var(--bl); }
-.c34 .pu-form input:not([type=checkbox]), .c34 .pu-form textarea { width: 100%; min-height: 46px; padding: 11px 14px; border: 1.5px solid var(--t); border-radius: 0; background: rgba(255,255,255,.06); color: var(--b); font: 400 16px/1.45 var(--tx); letter-spacing: 0; text-transform: none; outline: 0; resize: vertical; }
-.c34 .pu-form input:focus, .c34 .pu-form textarea:focus { border-color: var(--bl); }
-.c34 .pu-form textarea::placeholder { color: rgba(255,255,255,.38); }
-.c34 .pu-coche { display: flex; gap: 10px; align-items: flex-start; font: 400 12.5px/1.55 var(--tx); color: rgba(255,255,255,.78); cursor: pointer; }
-.c34 .pu-coche input { flex: none; appearance: none; -webkit-appearance: none; width: 20px; height: 20px; margin: 1px 0 0; border: 1.5px solid var(--b); border-radius: 0; background: none; }
-.c34 .pu-coche input:checked { background: var(--b); box-shadow: inset 0 0 0 3px #000; animation: pu-pop .3s cubic-bezier(.1, .9, .2, 1); }
-.c34 .pu-note { display: grid; gap: 4px; padding: 12px 14px; border-left: 3px solid #8db4ff; background: rgba(141,180,255,.08); font: 400 12.5px/1.6 var(--tx); color: rgba(255,255,255,.72); }
-.c34 .pu-note > span { font: 500 10.5px var(--tx); letter-spacing: .16em; text-transform: uppercase; color: var(--bl); }
-.c34 .pu-note p { margin: 0; }
-.c34 .pu-note .pu-email { font: 400 24px/1.1 var(--ti); letter-spacing: .03em; overflow-wrap: anywhere; text-transform: none !important; font-variant: normal; }
-.c34 .pu-note .pu-email.cache { color: rgba(255,255,255,.45); letter-spacing: .1em; }
-.c34 .pu-note .pu-email.defile { color: #ffd23f; }
-.c34 .pu-note a.pu-email { text-decoration: none !important; animation: pu-pop .35s cubic-bezier(.1, .9, .2, 1); }
+/* les étoiles : arrondies, rouges et lumineuses quand elles comptent */
+html:root .c34 .pu-panneau .pu-etoiles-note { display: inline-flex; gap: 2px; }
+html:root .c34 .pu-panneau :is(.pu-etoiles-note, .pu-avis-note) svg path { fill: currentColor; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+html:root .c34 .pu-panneau .pu-etoiles-note svg { color: rgba(255, 255, 255, .16); }
+html:root .c34 .pu-panneau .pu-etoiles-note svg.on { color: var(--ps-rouge); filter: drop-shadow(0 0 4px rgba(255, 59, 48, .55)); }
 
-/* dans les panneaux : ce qui défile se floute en passant sous la barre du haut et sous les boutons du bas */
-.c34 .pu-barre::before, .c34 .pu-actions::before { content: ""; position: absolute; z-index: -1; left: calc(-1 * var(--gout, 16px)); right: calc(-1 * var(--gout, 16px)); pointer-events: none; }
-.c34 .pu-barre::before { top: 0; height: calc(100% + 34px); background: linear-gradient(rgba(0,0,0,.85), rgba(0,0,0,.35) 60%, transparent);
-  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
-.c34 .pu-actions { background: none; }
-.c34 .pu-actions::before { left: 0; right: 0; bottom: 0; top: -20px; background: linear-gradient(transparent, rgba(0,0,0,.92) 30%, #000 50%);
-  -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
-/* sur le ticket, les dessins sont imprimés : immobiles, entiers, en noir et blanc */
-.c34 .pu-ticket :is(.pulpy, .pu-px), .c34 .pu-ticket :is(.pulpy, .pu-px) * { animation: none !important; }
-.c34 .pu-ticket :is(.pulpy-bras.b1, .pu-im-1) { opacity: 0; }
-.c34 .pu-ticket :is(.pulpy, .pu-px) { filter: grayscale(1) brightness(.78) contrast(1.45) !important; mix-blend-mode: multiply; }
+/* les cartes : avis, formulaires, commandes */
+html:root .c34 .pu-panneau :is(.pu-avis-liste, .pu-suivi-liste) { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+html:root .c34 .pu-panneau :is(.pu-avis-carte, .pu-form, .pu-suivi-carte) { border-radius: 22px; background: var(--ps-verre); box-shadow: var(--ps-haut), inset 0 0 0 1px var(--ps-bord); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:root .c34 .pu-panneau .pu-avis-carte { padding: 14px 16px; display: grid; gap: 6px; animation: ps-entre .55s var(--ps-e) both; }
+html:root .c34 .pu-panneau .pu-avis-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html:root .c34 .pu-panneau .pu-avis-tete b { font-size: 15.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:root .c34 .pu-panneau .pu-avis-carte p { margin: 0; font-size: 15px; line-height: 1.5; color: #dedee3; overflow-wrap: anywhere; }
+html:root .c34 .pu-panneau .pu-avis-carte small { font-size: 12.5px; color: var(--ps-gris2); font-variant-numeric: tabular-nums; }
 
-/* --- la fin de la commande : tout ce qui n'est pas le ticket s'évapore (monte et se défait en pixels, par paliers),
-   le ticket est coupé et se détache de la Sharko Bank, puis la machine s'en va ; l'écran d'envoi s'écrit en bas --- */
-.c34 .pu-etape-detache .pu-evapore { pointer-events: none; animation: pu-evapore .6s cubic-bezier(.1, .9, .2, 1) both; }
-@keyframes pu-evapore {
-  0% { opacity: 1; transform: none; filter: none; }
-  50% { opacity: .6; transform: translateY(-10px); filter: blur(1px) contrast(2); clip-path: polygon(0 0, 100% 0, 100% 70%, 85% 70%, 85% 82%, 60% 82%, 60% 74%, 30% 74%, 30% 88%, 0 88%); }
-  100% { opacity: 0; transform: translateY(-22px); filter: blur(3px) contrast(3); clip-path: polygon(0 0, 100% 0, 100% 20%, 70% 20%, 70% 34%, 40% 34%, 40% 12%, 10% 12%, 10% 26%, 0 26%); }
-}
-/* la coupe : un trait clignote sous la machine, puis le ticket descend d'un coup, cran par cran, légèrement penché */
-.c34 .pu-etape-detache .pu-imprimante::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -9px; height: 2px; background: #ffd23f; box-shadow: 0 0 8px #ffd23f; animation: pu-coupe-ligne .5s steps(1) both; }
-@keyframes pu-coupe-ligne { 0%, 24% { opacity: 1; } 25%, 49% { opacity: 0; } 50%, 74% { opacity: 1; } 75%, 100% { opacity: 0; } }
-.c34 .pu-etape-detache .pu-imprimante { animation: pu-evapore .5s cubic-bezier(.1, .9, .2, 1) .95s both; }
-.c34 :is(.pu-etape-detache, .pu-etape-pret) .pu-tk-sortie { overflow: visible; }
-.c34 .pu-etape-detache .pu-ticket { animation: pu-detache .5s cubic-bezier(.1, .9, .2, 1) .5s both; }
-.c34 .pu-etape-pret .pu-ticket { transform: translateY(18px) rotate(-1.5deg); animation: none; }
-@keyframes pu-detache { from { transform: none; } to { transform: translateY(18px) rotate(-1.5deg); } }
-/* le haut du ticket, coupé : une dentelure, comme le bas */
-.c34 :is(.pu-etape-detache, .pu-etape-pret) .pu-ticket::before { content: ""; position: absolute; left: 0; right: 0; top: -9px; height: 10px; transform: scaleY(-1); animation: pu-lig .01s steps(1) .5s both;
-  background: linear-gradient(135deg, #e7dabd 50%, transparent 50%) 0 0 / 14px 10px repeat-x, linear-gradient(-135deg, #e7dabd 50%, transparent 50%) 0 0 / 14px 10px repeat-x; }
-@keyframes pu-lig { from { opacity: 0; } }
-.c34 .pu-etape-pret .pu-tk-sortie { padding-bottom: 210px; }
-
-/* l'écran d'envoi : un terminal en bas, le texte tapé lettre par lettre, le bouton de l'e-mail */
-.c34 .pu-final { flex-direction: column; align-items: stretch; gap: 12px; animation: pu-final .42s cubic-bezier(.1, .9, .2, 1) both; }
-@keyframes pu-final { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
-.c34 .pu-final-txt { margin: 0; padding: 12px 14px; border: 1.5px solid #2fd27a; background: rgba(4, 18, 10, .92); font: 500 12px/1.6 var(--tx); letter-spacing: .06em; color: #8dffc0; }
-.c34 .pu-final-tete { display: block; margin-bottom: 4px; font: 400 18px/1 var(--ti); letter-spacing: .12em; color: #2fd27a; }
-.c34 .pu-final-bts { display: flex; gap: 8px; }
-.c34 .pu-final a.pu-bt { text-decoration: none !important; animation: pu-pop .36s cubic-bezier(.1, .9, .2, 1) 1.6s both; }
-.c34 .pu-tape { white-space: pre-wrap; }
-.c34 .pu-tape > span { animation: pu-lettre-t .1s steps(1) both; animation-delay: var(--t); }
-@keyframes pu-lettre-t { 0% { opacity: 0; } 1%, 59% { opacity: 1; color: transparent; background: #8dffc0; } 60%, 100% { opacity: 1; color: inherit; background: transparent; } }
-@media (prefers-reduced-motion: reduce) {
-  .c34 :is(.pu-evapore, .pu-imprimante, .pu-ticket, .pu-final, .pu-tape > span, .pu-final a.pu-bt) { animation-duration: 0s !important; animation-delay: 0s !important; }
-}
-/* Le disque occupe la page. Son dos est une petite planète noire couverte d'une ville (<Ville /> dans Boutique.tsx) ;
-   autour, le ciel étoilé : tout tourne lentement et en continu autour du centre de la planète. */
-.c34 .pulpys { padding-bottom: 0; }
-/* les formules de la discussion (e-mail, téléphone, visio) : trois cases côte à côte */
-.c34 .pu-durees.pu-formules { grid-template-columns: repeat(3, 1fr); }
-.c34 .pu-durees.pu-formules button { font: 500 11px var(--tx) !important; letter-spacing: .08em; text-transform: uppercase; white-space: normal; line-height: 1.2; padding: 0 4px; }
-
-/* Entrer dans un article : plus de glissé. La fiche sort du noir, l'écran du cadran s'allume (tube cathodique),
-   le titre s'écrit, puis chaque bloc monte du noir à la suite, en douceur. */
-.c34 .pu-panneau { animation: pu-du-noir .32s cubic-bezier(0, 0, .2, 1) both; }
-@keyframes pu-du-noir { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pu-suite { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.c34 .pu-fiche > .pu-image { animation: pu-ecran .5s cubic-bezier(.1, .9, .2, 1) .16s both; }
-.c34 .pu-fiche > .pu-titre h2 { -webkit-mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 300% 100% no-repeat; mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 300% 100% no-repeat;
-  animation: pu-tape .8s cubic-bezier(.16, 1, .3, 1) .56s both; }
-@keyframes pu-tape { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; transform: translateX(-6px); } to { -webkit-mask-position: 0 0; mask-position: 0 0; transform: none; } }
-.c34 .pu-fiche > :nth-child(n+4) { animation: pu-suite .6s cubic-bezier(.16, 1, .3, 1) both; animation-delay: .78s; }
-.c34 .pu-fiche > :nth-child(5) { animation-delay: .86s; } .c34 .pu-fiche > :nth-child(6) { animation-delay: .94s; }
-.c34 .pu-fiche > :nth-child(7) { animation-delay: 1.02s; } .c34 .pu-fiche > :nth-child(8) { animation-delay: 1.1s; }
-.c34 .pu-fiche > :nth-child(n+9) { animation-delay: 1.18s; }
-
-/* ---------------- Noël : la promo dans le ticket et la fiche ---------------- */
-.c34 .pu-tk-noel { color: #e2463b; }
-.c34 .pu-tk-noel b { animation: pu-flash .5s cubic-bezier(.1, .9, .2, 1); }
-.c34 .pu-tk-note { margin: 4px 0 0; font: 400 11px/1.45 var(--tx); opacity: .75; }
-.c34 .pu-noel-info dt { color: #ff6b5e !important; }
-.c34 .pu-noel-info dd { color: #f4f5f9; }
-
-/* ---------------- le feu d'artifice quand on ajoute au panier ---------------- */
-.c34 .pu-feux { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.c34 .pu-gerbe { position: absolute; width: 0; height: 0; }
-.c34 .pu-gerbe i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; opacity: 0; box-shadow: 0 0 6px currentColor;
-  animation: pu-etincelle 1.1s cubic-bezier(.12, .75, .3, 1) var(--d) forwards; }
-@keyframes pu-etincelle {
-  0% { opacity: 1; transform: translate(0, 0); }
-  65% { opacity: 1; transform: translate(var(--dx), var(--dy)); }
-  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 16px)); }
-}
-@media (prefers-reduced-motion: reduce) { .c34 .pu-feux { display: none; } }
-
-/* le panier se remplit : la rangée du dernier article tombe dans la corbeille, en trois pas, sans rebond */
-.c34 .pu-tombe { animation: pu-tombe .42s cubic-bezier(.1, .9, .2, 1) both; }
-@keyframes pu-tombe { 0% { transform: translateY(-7px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
-
-/* paiement au mois près : − 12 mensualités + */
-.c34 .pu-mois { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; margin: 8px 0 0; }
-.c34 .pu-mois .pu-carre { width: 44px; height: 44px; font: 400 26px/1 var(--ti); color: var(--b); }
-.c34 .pu-mois .pu-carre:disabled { opacity: .3; }
-.c34 .pu-mois output { text-align: center; font: 400 22px/1 var(--ti); letter-spacing: .04em; color: var(--b); }
-
-/* la signature du ticket : elle s'écrit de gauche à droite, en quelques pas, quand le ticket arrive */
-.c34 .pu-signature { display: block; width: 58%; height: auto; margin: 8px auto 2px; clip-path: inset(0 100% 0 0); animation: pu-signe 1.1s cubic-bezier(.1, .9, .2, 1) .9s forwards; -webkit-user-drag: none; user-select: none; }
-@keyframes pu-signe { to { clip-path: inset(0 0 0 0); } }
-@media (prefers-reduced-motion: reduce) { .c34 .pu-signature { animation: none; clip-path: none; } }
-
-/* Entrer dans une rubrique : l'écran passe au noir, puis l'image se dessine petit à petit — le fond d'abord,
-   ligne après ligne, puis l'icône, puis Pulpy — et enfin le reste apparaît. (Transitions + @starting-style :
-   elles s'ajoutent aux animations propres à chaque fond sans les remplacer.) */
-.c34 .pu-fiche > .pu-image { animation: none; transition: border-color .2s cubic-bezier(.1, .9, .2, 1) .3s; }
-@starting-style { .c34 .pu-fiche > .pu-image { border-color: transparent; } }
-.c34 .pu-fiche > .pu-titre h2 { animation-delay: 1.24s; }
-.c34 .pu-fiche > :nth-child(n+4) { animation-delay: 1.42s; }
-.c34 .pu-fiche > :nth-child(5) { animation-delay: 1.5s; } .c34 .pu-fiche > :nth-child(6) { animation-delay: 1.58s; }
-.c34 .pu-fiche > :nth-child(7) { animation-delay: 1.66s; } .c34 .pu-fiche > :nth-child(8) { animation-delay: 1.74s; }
-.c34 .pu-fiche > :nth-child(n+9) { animation-delay: 1.82s; }
-@media (prefers-reduced-motion: reduce) { .c34 .pu-fiche .pu-image > * { transition: none !important; } }
-
-/* Fermer une fiche ou la commande : l'entrée à l'envers. Le contenu redescend dans le noir, puis le noir s'efface
-   sur la boutique. */
-.c34 .pu-panneau.part { pointer-events: none; animation: pu-part .3s cubic-bezier(.55, 0, .75, .2) .12s both !important; }
-.c34 .pu-panneau.part > * { animation: pu-redescend .2s cubic-bezier(.55, 0, .75, .2) both !important; transition: none !important; }
-@keyframes pu-redescend { to { opacity: 0; transform: translateY(10px); } }
-@keyframes pu-part { from { opacity: 1; } to { opacity: 0; } }
-
-/* ---------------- les avis clients ---------------- */
-.c34 .pu-avis-titre { margin: 6px 0 18px; }
-.c34 .pu-avis-titre h2 { margin: 0 0 6px; font: 400 clamp(30px, 8vw, 40px)/1 var(--ti); color: var(--b); }
-.c34 .pu-avis-titre p { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 13px var(--tx); color: rgba(255, 255, 255, .7); }
-.c34 .pu-avis-titre b { font: 400 22px/1 var(--ti); color: #ffd23f; }
-.c34 .pu-etoiles-note { display: inline-flex; gap: 2px; }
-.c34 .pu-etoiles-note svg { color: rgba(255, 255, 255, .18); }
-.c34 .pu-etoiles-note svg.on { color: #ffd23f; }
-.c34 .pu-avis-liste { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; }
-.c34 .pu-avis-carte { padding: 14px 16px; border: 1px solid rgba(255, 255, 255, .14); background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02));
-  animation: pu-avis-vient .5s cubic-bezier(.1, .9, .2, 1) both; }
-.c34 .pu-avis-carte:nth-child(2) { animation-delay: .05s; } .c34 .pu-avis-carte:nth-child(3) { animation-delay: .1s; } .c34 .pu-avis-carte:nth-child(n+4) { animation-delay: .15s; }
-@keyframes pu-avis-vient { from { opacity: 0; transform: translateY(14px); } }
-.c34 .pu-avis-tete { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
-.c34 .pu-avis-tete b { font: 600 14px var(--tx); color: var(--b); }
-.c34 .pu-avis-carte p { margin: 0 0 8px; font: 400 14px/1.55 var(--tx); color: rgba(255, 255, 255, .85); overflow-wrap: anywhere; }
-.c34 .pu-avis-carte small { font: 500 10px var(--tx); letter-spacing: .14em; color: rgba(255, 255, 255, .4); }
-.c34 .pu-avis-mod { display: flex; gap: 6px; margin-top: 10px; }
-.c34 .pu-avis-mod .pu-bt { min-height: 38px; font-size: 10px; }
-.c34 .pu-bt.pu-bt-rouge { border-color: var(--rouge); color: var(--rouge); }
-.c34 .pu-avis-abus { margin: 0; padding: 10px 12px; border-left: 3px solid var(--rouge); background: rgba(226, 70, 59, .1); font: 600 11px var(--tx); letter-spacing: .12em; text-transform: uppercase; color: #ff8a80; }
-.c34 .pu-avis-note { display: flex; gap: 6px; }
-.c34 .pu-avis-note button { width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 1.5px solid var(--f); background: rgba(255, 255, 255, .03); color: rgba(255, 255, 255, .2); border-radius: 0; cursor: pointer; transition: color .25s cubic-bezier(.1, .9, .2, 1), border-color .25s; }
-.c34 .pu-avis-note button.on { color: #ffd23f; border-color: rgba(255, 210, 63, .5); }
-.c34 .pu-avis-msg { margin: 0; font: 500 12px/1.5 var(--tx); color: #ff8a80; }
-.c34 .pu-avis-msg.ok { color: #8dffc0; }
-.c34 .pu-avis-form { padding-bottom: calc(env(safe-area-inset-bottom) + 28px); }
-.c34 .pu-dispo-info dd { color: #8dffc0 !important; }
-
-/* ---------------- verre : Metro × Raycast × terminal ---------------- */
-.c34 :is(.pulpys, .pu-panneau, .pu-flottant) { --verre: rgba(28, 31, 42, .82); --verre-bord: rgba(255, 255, 255, .2); --verre-flou: blur(16px) saturate(160%); --verre-lueur: inset 0 1px 0 rgba(255, 255, 255, .12), 0 8px 24px rgba(0, 0, 0, .3); }
-.c34 :is(.pu-bt, .pu-carre):not(.plein, .on, .fait) { background: var(--verre); border: 1px solid var(--verre-bord); box-shadow: var(--verre-lueur); transition: background-color .3s cubic-bezier(.1, .9, .2, 1), border-color .3s; }
-@media (hover: hover) { .c34 :is(.pu-bt, .pu-carre):not(.plein, .on, .fait, :disabled):hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .38); } }
-.c34 :is(.pu-bt.plein, .pu-carre.on) { box-shadow: 0 0 0 1px rgba(255, 255, 255, .5), 0 8px 26px rgba(255, 255, 255, .12); }
-/* les panneaux (fiche, commande, avis) : un voile de verre fumé sur la ville */
-/* le panneau lui-même est opaque (fondu au noir) : rien du shop ne transparaît derrière ; le verre est sur ses éléments */
-.c34 .pu-panneau { background: radial-gradient(120% 60% at 50% 0%, #0b0e18, #000 70%) #000; }
-.c34 .pu-panneau :is(input:not([type=checkbox]), textarea, select) { background-color: rgba(255, 255, 255, .05) !important; border: 1px solid var(--verre-bord) !important; transition: border-color .3s cubic-bezier(.1, .9, .2, 1), background-color .3s; }
-.c34 .pu-panneau :is(input:not([type=checkbox]), textarea):focus { border-color: rgba(157, 188, 255, .8) !important; background-color: rgba(157, 188, 255, .06) !important; outline: none; }
-.c34 .pu-flottant { }
-.c34 .pu-infos > div { transition: background-color .3s; }
-.c34 .pu-avis-note button { border-width: 1px; background: var(--verre); }
-/* ---------------- les animations calmes : plus rien ne saute, ne grossit ni ne tremble ---------------- */
-/* une icône vivante : elle ne bouge pas, son signal s'allume et s'éteint doucement (comme un voyant) */
-@keyframes pu-signal { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
-/* Pulpy flotte, d'un seul mouvement doux */
-@keyframes pu-flotte { from { transform: translateY(0); } to { transform: translateY(-3%); } }
-/* le panier plein appelle : une onde d'alerte part du bouton (elle ne l'inverse plus) */
-@keyframes pu-appel { 0% { box-shadow: 0 0 0 0 rgba(255, 45, 63, .55); } 35%, 100% { box-shadow: 0 0 0 14px rgba(255, 45, 63, 0); } }
-/* le tampon du ticket s'imprime d'un coup d'encre (il ne tombe plus en grossissant) */
-@keyframes pu-tampon { from { opacity: 0; filter: blur(2px); } }
-
-/* L'accueil du shop est la vitrine (vitrine.css) : une longue page qui défile, avec son propre pied.
-   Le pied de page du site est retiré ici. Les fiches, le panier et les avis restent des panneaux par-dessus. */
-html.c34-actif .c34.vue-boutique .c-main > .c-pied { display: none !important; }
-
-/* la case d'accord : vide, puis une coche en pixels quand on l'a cochée (jamais écrasée par le verre des champs) */
-.c34 .pu-coche input[type=checkbox] { width: 22px; height: 22px; border: 1.5px solid #f4f5f9 !important; background: rgba(0, 0, 0, .6) !important; cursor: pointer; }
-.c34 .pu-coche input[type=checkbox]:checked { box-shadow: none; background: #f4f5f9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 9' shape-rendering='crispEdges'%3E%3Cpath d='M9 1h1v1H9zM8 2h1v1H8zM7 3h1v1H7zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM3 5h1v1H3zM2 4h1v1H2zM1 3h1v1H1zM9 2h1v1H9zM8 3h1v1H8zM7 4h1v1H7zM6 5h1v1H6zM5 6h1v1H5zM4 7h1v1H4zM3 6h1v1H3zM2 5h1v1H2z' fill='%23000'/%3E%3C/svg%3E") center / 16px 13px no-repeat !important; }
-.c34 .pu-coche input[type=checkbox]:focus-visible { outline: 2px solid rgba(157, 188, 255, .8); outline-offset: 2px; }
-/* ---------------- le suivi des commandes ---------------- */
-/* le bouton : un petit carré noir au-dessus du panier, un colis en pixels */
-.c34 .pu-flottant.pu-suivi-bt { width: 48px; height: 48px; right: calc(var(--gout, 16px) + 10px); bottom: calc(env(safe-area-inset-bottom) + 22px + 64px + 16px); background: #000; color: var(--b) !important; border-color: rgba(255,255,255,.55); box-shadow: 0 0 0 4px #000; animation: pu-allume .5s steps(1) .55s both; }
-.c34 .pu-flottant.pu-suivi-bt svg { width: 24px; }
-html.pulpys-ouvert .c34 .pu-flottant.pu-suivi-bt { visibility: hidden; }
-/* le code de suivi sur le ticket et sur l'écran final */
-.c34 .pu-tk-tete small.pu-tk-suivi { margin-top: 2px; padding: 1px 6px; border: 1px dashed currentColor; animation: pu-allume .5s steps(1) both; }
-.c34 .pu-final-suivi { margin: 10px 0 0; padding: 12px 14px; border: 1.5px solid rgba(157,188,255,.6); background: rgba(8, 14, 32, .92); display: grid; gap: 4px; }
-.c34 .pu-final-suivi span { font: 500 10px var(--tx); letter-spacing: .18em; text-transform: uppercase; color: rgba(157,188,255,.8); }
-.c34 .pu-final-suivi b { font: 400 34px/1 var(--ti); letter-spacing: .06em; color: var(--b); }
-.c34 .pu-final-suivi small { font: 400 11.5px/1.5 var(--tx); color: rgba(255,255,255,.6); }
-/* le panneau */
-.c34 .pu-suivi-form { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 8px; margin-bottom: 22px; }
-.c34 .pu-suivi-form label { margin: 0; }
-.c34 .pu-suivi-form input { font: 400 24px/1 var(--ti) !important; letter-spacing: .12em; text-transform: uppercase; }
-.c34 .pu-suivi-form .pu-bt { min-height: 50px; padding: 0 18px; }
-.c34 .pu-suivi-form .pu-avis-msg { grid-column: 1 / -1; margin: 0; }
-.c34 .pu-suivi-liste { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; }
-.c34 .pu-suivi-carte { border: 1px solid rgba(255,255,255,.16); background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); animation: pu-avis-vient .5s cubic-bezier(.1, .9, .2, 1) calc(min(var(--k, 0), 4) * 50ms) both; }
-.c34 .pu-suivi-carte.annulee { border-color: rgba(226,70,59,.5); }
-.c34 .pu-suivi-tete { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; align-items: baseline; gap: 10px; padding: 13px 14px 8px; }
-.c34 .pu-suivi-tete b { font: 400 24px/1 var(--ti); color: var(--b); }
-.c34 .pu-suivi-tete small { font: 500 10px var(--tx); letter-spacing: .14em; color: rgba(255,255,255,.45); }
-.c34 .pu-suivi-tete em { margin-left: auto; font: 500 10px var(--tx); font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: var(--bl); }
-.c34 .pu-suivi-carte.annulee .pu-suivi-tete em { color: var(--rouge); }
-/* la jauge : six carrés, l'étape en cours clignote */
-.c34 .pu-suivi-jauge { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 0 14px 13px; }
-.c34 .pu-suivi-jauge i { height: 8px; border: 1px solid rgba(255,255,255,.28); }
-.c34 .pu-suivi-jauge i.fait { background: var(--b); border-color: var(--b); }
-.c34 .pu-suivi-jauge i.ici { background: var(--bl); border-color: var(--bl); animation: pu-suivi-clignote 1.2s steps(1) infinite; }
-@keyframes pu-suivi-clignote { 50% { opacity: .3; } }
-.c34 .pu-suivi-corps { border-top: 1px solid rgba(255,255,255,.12); padding: 10px 14px 14px; animation: pu-suivi-deplie .45s cubic-bezier(.45, 0, .55, 1) both; }
-@keyframes pu-suivi-deplie { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-.c34 .pu-suivi-zczc { margin: 0 0 10px; font: 500 9.5px var(--tx); letter-spacing: .06em; color: #ff5a6a; white-space: nowrap; overflow: hidden; text-overflow: clip; }
-.c34 .pu-suivi-etapes { list-style: none; margin: 0; padding: 0; }
-.c34 .pu-suivi-etapes li { display: grid; grid-template-columns: 14px 1fr auto; align-items: start; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.08); animation: p-tape-l .3s steps(6, jump-none) calc(var(--i) * 70ms) both; }
-.c34 .pu-suivi-etapes li > i { width: 10px; height: 10px; margin-top: 4px; border: 1px solid rgba(255,255,255,.35); }
-.c34 .pu-suivi-etapes li.fait > i { background: var(--b); border-color: var(--b); }
-.c34 .pu-suivi-etapes li.ici > i { background: var(--bl); border-color: var(--bl); box-shadow: 0 0 10px var(--bl); animation: pu-suivi-clignote 1.2s steps(1) infinite; }
-.c34 .pu-suivi-etapes b { display: block; font: 400 20px/1.05 var(--ti); color: rgba(255,255,255,.4); }
-.c34 .pu-suivi-etapes li.fait b, .c34 .pu-suivi-etapes li.ici b { color: var(--b); }
-.c34 .pu-suivi-etapes small { display: block; margin-top: 3px; font: 400 12px/1.45 var(--tx); color: rgba(255,255,255,.7); }
-.c34 .pu-suivi-etapes time { font: 500 10px var(--tx); letter-spacing: .08em; color: rgba(255,255,255,.5); padding-top: 4px; }
-.c34 .pu-suivi-articles { margin: 10px 0 0; font: 400 12px/1.5 var(--tx); color: rgba(255,255,255,.6); }
-.c34 .pu-suivi-articles b { color: var(--b); font-weight: 500; }
-.c34 .pu-suivi-mod .pu-bt:last-child { flex: none; width: 44px; }
-.c34 .pu-suivi-oublier { all: unset; cursor: pointer; margin-top: 10px; font: 500 10px var(--tx); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.45); text-decoration: underline; text-underline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .c34 .pu-suivi-jauge i.ici, .c34 .pu-suivi-etapes li.ici > i { animation: none; } }
-/* le titre de la fiche, en lettres crème */
-html.c34-actif .c34 .pu-fiche .pu-titre h2 { font: 400 clamp(19px, 5.4vw, 26px)/1.2 var(--f-80), sans-serif !important; letter-spacing: 0 !important; text-transform: none !important;
-  color: var(--nn-creme); text-shadow: 0 0 .3em rgba(255, 220, 150, .35); }
-
-/* --- la fiche en néon : le logo de l'article vole du milieu de l'écran vers le haut à gauche --- */
-.c34 .pu-fiche { --c: #ff3b30; --c2: #fff0c2; --bl: #ff3b30; }
-.c34 .pu-barre-g { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; margin-right: 12px; }
-/* sa place dans la barre (vide : c'est le logo volant qui vient s'y poser) et le nom, qui apparaît quand il est arrivé */
-.c34 .pu-barre-ic { flex: none; width: 40px; height: 40px; }
-.c34 .pu-barre-titre { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 12.5px/1.2 var(--f-80), sans-serif; color: var(--nn-creme);
-  text-shadow: 0 0 8px rgba(255, 220, 150, .35); opacity: 0; transform: translate3d(0, 6px, 0); transition: opacity .35s var(--e), transform .35s var(--e); }
-.c34 .pu-fiche.replie .pu-barre-titre { opacity: 1; transform: none; }
-.c34 .pu-fiche > .pu-vol { position: absolute; z-index: 4; transform-origin: 0 0; will-change: transform; pointer-events: none; animation: none !important; }
-.c34 .pu-vol .nn-ic { width: 100%; height: auto; padding: 24px; margin: -24px; box-sizing: content-box; --nn-fond: #070204;
-  filter: drop-shadow(0 0 2px var(--nn)) drop-shadow(0 0 14px color-mix(in srgb, var(--nn) 55%, transparent)); }
-.c34 .pu-vol .nn-trace path { animation-delay: .8s; }
-.c34 .pu-vol .nn-trace .nn-p path { animation-delay: 1.8s; }
-/* les détails : étiquettes rouges, valeurs crème, choix et boutons au néon */
-.c34 .pu-fiche :is(.pu-lab, .pu-infos dt) { font-family: var(--mono, ui-monospace), monospace; color: var(--nn); text-shadow: 0 0 8px rgba(255, 59, 48, .5); }
-.c34 .pu-fiche .pu-infos { border-top-color: rgba(255, 59, 48, .25); }
-.c34 .pu-fiche .pu-infos div { border-bottom-color: rgba(255, 59, 48, .25); }
-.c34 .pu-fiche .pu-infos dd { color: rgba(255, 240, 194, .85); }
-.c34 .pu-fiche .pu-infos dd.pu-prix { color: var(--nn-creme); text-shadow: 0 0 10px rgba(255, 220, 150, .45); }
-.c34 .pu-fiche .pu-durees button { border-color: rgba(255, 59, 48, .35); }
-.c34 .pu-fiche .pu-durees button.on { background: var(--nn); border-color: var(--nn); box-shadow: 0 0 12px rgba(255, 59, 48, .5); animation: none; }
-.c34 .pu-fiche .pu-bt:not(.plein, .fait) { background: #050304; border-color: rgba(255, 59, 48, .55); box-shadow: 0 0 10px rgba(255, 59, 48, .18), inset 0 0 10px rgba(255, 59, 48, .12); }
-.c34 .pu-fiche .pu-bt.plein, .c34 .pu-fiche .pu-bt.fait { background: var(--nn); border-color: var(--nn); color: #000 !important; box-shadow: 0 0 6px rgba(255, 59, 48, .6), 0 0 20px rgba(255, 59, 48, .3); animation: none; }
-
-/* ================= PULPYS-OS : la fiche et les panneaux (avis, suivi, panier) parlent comme le terminal =================
-   Police d'écran VT323, phosphore rouge et crème sur noir, touches à bord rouge qui passent en vidéo inverse.
-   Le ticket de caisse reste en papier : c'est l'objet imprimé par le terminal. */
-.c34 .pu-panneau { --tx: var(--c-pixel, "VT323"), ui-monospace, monospace; --ti: var(--c-pixel, "VT323"), ui-monospace, monospace;
-  --b: #ff4b3e; --t: rgba(255, 59, 48, .55); --f: rgba(255, 59, 48, .22); --v: #000; --bl: #fff0c2; --rouge: #ff3b30; --nn: #ff3b30; --nn-creme: #fff0c2;
-  --verre: #000; --verre-bord: rgba(255, 59, 48, .55); --verre-lueur: 0 0 10px rgba(255, 59, 48, .18), inset 0 0 10px rgba(255, 59, 48, .1);
-  background: #000 !important; color: #ff4b3e; text-shadow: 0 0 6px rgba(255, 59, 48, .5); }
-/* les lignes de l'écran cathodique, immobiles par-dessus */
-.c34 .pu-panneau::after { content: ""; position: fixed; inset: var(--haut, 64px) 0 0; z-index: 6; pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 1px, transparent 1px 3px); }
-/* la barre du haut est opaque : le texte ne passe plus dessous en transparence */
-.c34 .pu-panneau .pu-barre { background: #000; margin: 0 -2px; padding-left: 2px; padding-right: 2px; box-shadow: 0 10px 14px -6px #000; }
-.c34 .pu-panneau .pu-carre { border: 2px solid var(--t) !important; background-color: #000 !important; box-shadow: none !important; color: var(--b); }
-.c34 .pu-panneau .pu-carre:is(:active, :focus-visible) { background-color: var(--rouge) !important; color: #000; border-color: var(--rouge) !important; }
-
-/* tout le texte en police d'écran (sauf le ticket, imprimé) */
-html.c34-actif .c34 .pu-panneau :is(h1, h2, h3, p, dt, dd, label, small, li, a, b, strong, em, span, button, input, textarea, .pu-lab):not(.pu-ticket, .pu-ticket *, .nn-ic *) {
-  font-family: var(--c-pixel, "VT323"), ui-monospace, monospace !important; letter-spacing: 0 !important; }
-html.c34-actif .c34 .pu-panneau :is(h1, h2):not(.pu-ticket *) { font-size: clamp(30px, 8.6vw, 40px) !important; line-height: 1.05 !important; font-weight: 400 !important; text-transform: none !important;
-  color: #fff0c2 !important; text-shadow: 0 0 8px rgba(255, 220, 150, .55) !important; }
-html.c34-actif .c34 .pu-panneau :is(h1, h2):not(.pu-ticket *)::before { content: "> "; color: rgba(255, 75, 62, .55); text-shadow: none; }
-html.c34-actif .c34 .pu-panneau :is(p, dd, li, .pu-desc, .pu-aide, .pu-note):not(.pu-ticket, .pu-ticket *) { font-size: 20px !important; line-height: 1.25 !important; }
-html.c34-actif .c34 .pu-panneau :is(.pu-lab, dt, label):not(.pu-ticket *) { font-size: 17px !important; letter-spacing: .06em !important; text-transform: uppercase; color: #ff4b3e !important; }
-.c34 .pu-panneau .pu-desc, .c34 .pu-panneau .pu-aide { color: rgba(255, 75, 62, .78); }
-.c34 .pu-panneau .pu-infos dd { color: #fff0c2 !important; text-shadow: 0 0 6px rgba(255, 220, 150, .45); }
-.c34 .pu-panneau .pu-infos dd.pu-prix { font-size: 26px !important; }
-.c34 .pu-panneau .pu-infos div { border-bottom: 1px dashed rgba(255, 59, 48, .35) !important; }
-.c34 .pu-panneau .pu-infos { border-top: 1px dashed rgba(255, 59, 48, .35) !important; }
-.c34 .pu-fiche .pu-barre-titre { font: 400 22px/1 var(--c-pixel, "VT323"), monospace !important; color: #fff0c2; }
-
-/* les touches : bord rouge sur noir ; l'action principale et le choix actif en vidéo inverse */
-html.c34-actif .c34 .pu-panneau .pu-bt:not(.pu-ticket *) { font: 400 21px/1.05 var(--c-pixel, "VT323"), monospace !important; letter-spacing: .06em !important; text-transform: uppercase; }
-.c34 .pu-panneau .pu-bt:not(.plein, .fait, .pu-ticket *) { background-color: #000 !important; border: 2px solid rgba(255, 59, 48, .7) !important; color: #ff4b3e !important;
-  box-shadow: 0 0 10px rgba(255, 59, 48, .2), inset 0 0 10px rgba(255, 59, 48, .12) !important; }
-.c34 .pu-panneau .pu-bt:is(.plein, .fait):not(.pu-ticket *) { background-color: #ff3b30; border: 2px solid #ff3b30 !important; color: #000 !important; text-shadow: none !important;
-  box-shadow: 0 0 8px rgba(255, 59, 48, .6), 0 0 22px rgba(255, 59, 48, .25) !important; }
-.c34 .pu-panneau .pu-bt:is(.plein, .fait) * { color: #000 !important; text-shadow: none !important; }
-.c34 .pu-panneau .pu-bt:not(.plein, .fait, :disabled):is(:active, :focus-visible) { background-color: #ff3b30 !important; color: #000 !important; text-shadow: none; }
-@media (hover: hover) { .c34 .pu-panneau .pu-bt:not(.plein, .fait, :disabled):hover { background-color: rgba(255, 59, 48, .16) !important; } }
-.c34 .pu-panneau .pu-bt:disabled { opacity: .45; }
-html.c34-actif .c34 .pu-panneau .pu-durees button { font: 400 20px/1 var(--c-pixel, "VT323"), monospace !important; letter-spacing: .04em !important; background: #000; border: 2px solid rgba(255, 59, 48, .4) !important;
-  color: #ff4b3e; box-shadow: none; }
-html.c34-actif .c34 .pu-panneau .pu-durees button.on { background-color: #ff3b30; border-color: #ff3b30 !important; color: #000 !important; text-shadow: none; }
-
-/* les champs : une ligne de saisie crème sur noir, bord rouge ; au focus, le bord passe en crème */
-html.c34-actif .c34 .pu-panneau .pu-form :is(input:not([type=checkbox]), textarea), html.c34-actif .c34 .pu-panneau .pu-suivi-form input {
-  font: 400 22px/1.25 var(--c-pixel, "VT323"), monospace !important; background-color: #000 !important; border: 2px solid rgba(255, 59, 48, .55) !important; border-radius: 0 !important;
-  color: #fff0c2 !important; -webkit-text-fill-color: #fff0c2; caret-color: #ff4b3e; text-shadow: 0 0 6px rgba(255, 220, 150, .45); box-shadow: none !important; }
-.c34 .pu-panneau :is(input, textarea)::placeholder { color: rgba(255, 75, 62, .4); -webkit-text-fill-color: rgba(255, 75, 62, .4); }
-.c34 .pu-panneau :is(input, textarea):focus { border-color: #fff0c2 !important; }
-
-/* les avis : étoiles au phosphore, cartes à bord pointillé */
-.c34 .pu-panneau .pu-avis-note button { background-color: #000 !important; border: 2px solid rgba(255, 59, 48, .4) !important; color: rgba(255, 59, 48, .35); box-shadow: none !important; }
-.c34 .pu-panneau .pu-avis-note button.on { color: #fff0c2; border-color: #ff3b30 !important; filter: drop-shadow(0 0 4px rgba(255, 220, 150, .6)); }
-.c34 .pu-panneau .pu-etoiles-note svg { color: rgba(255, 59, 48, .3); }
-.c34 .pu-panneau .pu-etoiles-note svg.on { color: #fff0c2; }
-.c34 .pu-panneau .pu-avis-titre b { color: #fff0c2; }
-.c34 .pu-panneau :is(.pu-avis-carte, .pu-suivi-carte) { background: #000 !important; border: 1px dashed rgba(255, 59, 48, .5) !important; box-shadow: none !important; }
-.c34 .pu-panneau .pu-avis-abus { background: #000 !important; color: #fff0c2 !important; border-left: 4px solid #ff3b30 !important; }
-
-/* ================= les traits se dessinent : chaque cadre, filet et séparation de la boutique se trace à l'apparition =================
-   Un cadre = quatre traits (haut → droite → bas → gauche), peints en fond par-dessus une bordure transparente ;
-   le rouge plein des touches choisies n'arrive qu'une fois le cadre fermé. */
-@keyframes trait-cadre {
-  0% { background-size: 0 var(--tw), var(--tw) 0, 0 var(--tw), var(--tw) 0; }
-  25% { background-size: 100% var(--tw), var(--tw) 0, 0 var(--tw), var(--tw) 0; }
-  50% { background-size: 100% var(--tw), var(--tw) 100%, 0 var(--tw), var(--tw) 0; }
-  75% { background-size: 100% var(--tw), var(--tw) 100%, 100% var(--tw), var(--tw) 0; }
-  100% { background-size: 100% var(--tw), var(--tw) 100%, 100% var(--tw), var(--tw) 100%; }
-}
-@keyframes trait-fond { from { background-color: transparent; } }
-@keyframes pu-trace-g { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes pu-trace-b { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-.c34 .pu-panneau :is(.pu-bt, .pu-carre, .pu-durees button, .pu-avis-note button, .pu-form input:not([type=checkbox]), .pu-form textarea, .pu-suivi-form input):not(.pu-ticket *) {
-  --tw: 2px; --tc: rgba(255, 59, 48, .7);
-  border-color: transparent !important;
-  background-image: linear-gradient(var(--tc), var(--tc)), linear-gradient(var(--tc), var(--tc)), linear-gradient(var(--tc), var(--tc)), linear-gradient(var(--tc), var(--tc)) !important;
-  background-position: 0 0, 100% 0, 100% 100%, 0 100% !important; background-repeat: no-repeat !important; background-origin: border-box !important;
-  background-size: 100% var(--tw), var(--tw) 100%, 100% var(--tw), var(--tw) 100%;
-  animation: trait-cadre .6s linear var(--td, .25s) both; }
-.c34 .pu-panneau :is(.pu-bt.plein, .pu-bt.fait, .pu-durees button.on):not(.pu-ticket *) { --tc: #ff3b30; animation: trait-cadre .6s linear var(--td, .25s) both, trait-fond .2s linear calc(var(--td, .25s) + .6s) both; }
-.c34 .pu-panneau .pu-avis-note button.on { --tc: #ff3b30; }
-.c34 .pu-panneau :is(input, textarea):focus { --tc: #fff0c2; }
-/* l'ordre : la barre, puis les choix, puis les champs, puis les boutons du bas */
-.c34 .pu-panneau .pu-barre :is(.pu-bt, .pu-carre) { --td: .05s; }
-.c34 .pu-panneau .pu-durees button:nth-child(2) { --td: .35s; } .c34 .pu-panneau .pu-durees button:nth-child(3) { --td: .45s; }
-.c34 .pu-panneau .pu-durees button:nth-child(4) { --td: .55s; } .c34 .pu-panneau .pu-durees button:nth-child(5) { --td: .65s; } .c34 .pu-panneau .pu-durees button:nth-child(6) { --td: .75s; }
-.c34 .pu-panneau .pu-actions > :nth-child(2) { --td: .45s; } .c34 .pu-panneau .pu-actions > :nth-child(3) { --td: .65s; }
-/* le filet sous la barre du haut */
-.c34 .pu-panneau .pu-barre::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 0; height: 1px; background: rgba(255, 59, 48, .45); animation: pu-trace-g .6s cubic-bezier(.5, 0, .2, 1) .1s both; }
-/* les lignes pointillées des détails, l'une après l'autre */
-.c34 .pu-panneau .pu-infos { border-top: 0 !important; position: relative; }
-.c34 .pu-panneau .pu-infos::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, rgba(255, 59, 48, .45) 50%, transparent 0) 0 0 / 8px 1px repeat-x;
-  animation: pu-trace-g .5s linear .3s both; }
-.c34 .pu-panneau .pu-infos div { position: relative; border-bottom: 0 !important; }
-.c34 .pu-panneau .pu-infos div::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, rgba(255, 59, 48, .45) 50%, transparent 0) 0 0 / 8px 1px repeat-x;
-  animation: pu-trace-g .45s linear calc(.4s + var(--r, 0) * .1s) both; }
-.c34 .pu-panneau .pu-infos div:nth-child(2) { --r: 1; } .c34 .pu-panneau .pu-infos div:nth-child(3) { --r: 2; } .c34 .pu-panneau .pu-infos div:nth-child(4) { --r: 3; }
-.c34 .pu-panneau .pu-infos div:nth-child(5) { --r: 4; } .c34 .pu-panneau .pu-infos div:nth-child(6) { --r: 5; } .c34 .pu-panneau .pu-infos div:nth-child(7) { --r: 6; }
-/* les cartes d'avis et de suivi : leur cadre pointillé se trace aussi */
-.c34 .pu-panneau :is(.pu-avis-carte, .pu-suivi-carte) { border: 0 !important; position: relative; }
-.c34 .pu-panneau :is(.pu-avis-carte, .pu-suivi-carte)::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: 1px dashed rgba(255, 59, 48, .5); animation: pu-trace-b .6s linear .3s both; }
-.c34 .pu-panneau .pu-avis-abus { border-left: 0 !important; position: relative; }
-.c34 .pu-panneau .pu-avis-abus::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #ff3b30; animation: pu-trace-b .4s linear .3s both; }
-
-/* --- la fiche sans cadran : le logo de l'article flotte seul au milieu, puis monte dans la barre --- */
-.c34 .pu-fiche .pu-image.pu-nu { height: min(64vw, 32svh, 300px); border: 0 !important; background: none !important; box-shadow: none !important; overflow: visible; animation: none; }
-.c34 .pu-fiche .pu-image.pu-nu::before, .c34 .pu-fiche .pu-image.pu-nu::after { content: none !important; }
-
-@media (prefers-reduced-motion: reduce) {
-  .c34 .pu-panneau :is(.pu-bt, .pu-carre, .pu-durees button, .pu-avis-note button, input, textarea) { animation: none !important; }
-  .c34 .pu-panneau :is(.pu-barre, .pu-infos, .pu-infos div, .pu-avis-carte, .pu-suivi-carte, .pu-avis-abus)::before,
-  .c34 .pu-panneau :is(.pu-barre, .pu-infos, .pu-infos div, .pu-avis-carte, .pu-suivi-carte, .pu-avis-abus)::after { animation: none !important; }
-}
-
-/* le pot de miel du formulaire d'avis : hors de l'écran, jamais vu ni atteint au clavier */
+/* les formulaires */
+html:root .c34 .pu-panneau .pu-form { margin-top: 14px; padding: 16px; display: grid; gap: 14px; }
+html:root .c34 .pu-panneau .pu-form .pu-lab { margin: 0; }
+html:root .c34 .pu-panneau .pu-avis-abus { margin: -8px 0 0; font-size: 13px; color: var(--ps-rouge-clair); }
+html:root .c34 .pu-panneau .pu-form label { display: grid; gap: 7px; font-size: 13px; font-weight: 600; color: var(--ps-gris); }
+html:root .c34 .pu-panneau .pu-form :is(input, textarea) { width: 100%; box-sizing: border-box; margin: 0; padding: 13px 14px; border: 0; border-radius: 14px; background: var(--ps-creux); color: #fff;
+  font: 500 16px/1.4 var(--ps-police), system-ui, sans-serif; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); outline: none; -webkit-appearance: none; appearance: none; caret-color: var(--ps-rouge);
+  -webkit-backdrop-filter: none; backdrop-filter: none; transition: box-shadow .25s ease, background .25s ease; }
+html:root .c34 .pu-panneau .pu-form textarea { min-height: 110px; resize: vertical; display: block; }
+html:root .c34 .pu-panneau .pu-form :is(input, textarea)::placeholder { color: var(--ps-gris2); letter-spacing: .04em; }
+html:root .c34 .pu-panneau .pu-form :is(input, textarea):focus { background: rgba(255, 59, 48, .06); box-shadow: inset 0 0 0 1.5px var(--ps-rouge), 0 0 0 4px rgba(255, 59, 48, .13); }
+html:root .c34 .pu-panneau .pu-form :is(input, textarea):focus-visible { outline: none; }
+html:root .c34 .pu-panneau .pu-suivi-form input { font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+/* la note : cinq étoiles à toucher */
+html:root .c34 .pu-panneau .pu-avis-note { display: flex; gap: 4px; }
+html:root .c34 .pu-panneau .pu-avis-note button { width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: none; box-shadow: none;
+  color: rgba(255, 255, 255, .18); -webkit-backdrop-filter: none; backdrop-filter: none; transition: color .3s ease, filter .3s ease; }
+html:root .c34 .pu-panneau .pu-avis-note button.on { color: var(--ps-rouge); filter: drop-shadow(0 0 6px rgba(255, 59, 48, .6)); }
+html:root .c34 .pu-panneau .pu-avis-msg { margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.45; color: var(--ps-rouge-clair); background: rgba(255, 59, 48, .1); animation: ps-entre .4s var(--ps-e) both; }
+html:root .c34 .pu-panneau .pu-avis-msg.ok { color: #fff; background: rgba(255, 255, 255, .07); }
+/* le pot de miel reste invisible pour les humains */
 .c34 .pu-form .pu-miel { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+
+/* les boutons : rouge plein, verre, ou rouge discret (modération) */
+html:root .c34 .pu-panneau .pu-bt { min-height: 50px; padding: 0 20px; border: 0; border-radius: 25px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; color: #fff;
+  background: var(--ps-verre-fort); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px var(--ps-bord); -webkit-backdrop-filter: none; backdrop-filter: none; transition: filter .2s, opacity .3s, background .3s; }
+html:root .c34 .pu-panneau .pu-bt.plein { background: var(--ps-degrade); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 8px 26px var(--ps-lueur); }
+html:root .c34 .pu-panneau .pu-bt.pu-bt-rouge { color: var(--ps-rouge-clair); background: rgba(255, 59, 48, .1); box-shadow: inset 0 0 0 1px rgba(255, 59, 48, .3); }
+html:root .c34 .pu-panneau .pu-bt:active { filter: brightness(.9); }
+html:root .c34 .pu-panneau .pu-bt:disabled { opacity: .4; cursor: default; filter: saturate(.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+html:root .c34 .pu-panneau .pu-form > .pu-bt { width: 100%; }
+html:root .c34 .pu-panneau .pu-avis-mod { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+html:root .c34 .pu-panneau .pu-avis-mod .pu-bt { min-height: 40px; padding: 0 14px; font-size: 14px; }
+
+/* le suivi : chaque commande est une carte qu'on déplie */
+html:root .c34 .pu-panneau .pu-suivi-carte { overflow: hidden; animation: ps-entre .55s var(--ps-e) calc(.2s + var(--k, 0) * .05s) both; transition: background .3s ease; }
+html:root .c34 .pu-panneau .pu-suivi-carte.annulee { opacity: .62; }
+html:root .c34 .pu-panneau .pu-suivi-tete { width: 100%; padding: 14px 16px 12px; border: 0; background: none; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; row-gap: 2px; text-align: left; }
+html:root .c34 .pu-panneau .pu-suivi-tete b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+html:root .c34 .pu-panneau .pu-suivi-tete small { grid-row: 2; font-size: 13px; color: var(--ps-gris); letter-spacing: .06em !important; font-variant-numeric: tabular-nums; }
+html:root .c34 .pu-panneau .pu-suivi-tete em { grid-row: 1 / 3; grid-column: 2; font-style: normal; font-size: 13px; font-weight: 700; padding: 6px 11px; border-radius: 14px; white-space: nowrap;
+  color: var(--ps-rouge-clair); background: rgba(255, 59, 48, .12); }
+html:root .c34 .pu-panneau .pu-suivi-carte.annulee .pu-suivi-tete em { color: var(--ps-gris); background: rgba(255, 255, 255, .07); }
+/* la jauge : six segments, ceux qui sont faits en rouge, celui en cours qui respire */
+html:root .c34 .pu-panneau .pu-suivi-jauge { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 0 16px 14px; }
+html:root .c34 .pu-panneau .pu-suivi-jauge i { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .1); border: 0; }
+html:root .c34 .pu-panneau .pu-suivi-jauge i.fait { background: var(--ps-rouge); box-shadow: 0 0 8px rgba(255, 59, 48, .45); }
+html:root .c34 .pu-panneau .pu-suivi-jauge i.ici { background: linear-gradient(90deg, var(--ps-rouge), rgba(255, 59, 48, .25)); animation: pu-respire 2.4s ease-in-out infinite; }
+@keyframes pu-respire { 50% { opacity: .45; } }
+html:root .c34 .pu-panneau .pu-suivi-corps { padding: 2px 16px 16px; border-top: 1px solid var(--ps-ligne); animation: ps-entre .45s var(--ps-e) both; }
+html:root .c34 .pu-panneau .pu-suivi-zczc { margin: 12px 0 4px; font: 500 11px/1.4 ui-monospace, "SF Mono", Menlo, monospace !important; color: var(--ps-gris2); overflow-wrap: anywhere; }
+/* les étapes : une frise verticale, des points reliés par un fil */
+html:root .c34 .pu-panneau .pu-suivi-etapes { list-style: none; margin: 10px 0 0; padding: 0; }
+html:root .c34 .pu-panneau .pu-suivi-etapes li { position: relative; display: grid; grid-template-columns: 22px 1fr auto; column-gap: 12px; align-items: start; min-height: 40px; animation: ps-entre .45s var(--ps-e) calc(var(--i, 0) * .04s) both; }
+html:root .c34 .pu-panneau .pu-suivi-etapes li::before { content: ""; position: absolute; left: 10px; top: 16px; bottom: -4px; width: 2px; border-radius: 1px; background: rgba(255, 255, 255, .1); }
+html:root .c34 .pu-panneau .pu-suivi-etapes li:last-child::before { display: none; }
+html:root .c34 .pu-panneau .pu-suivi-etapes li.fait::before { background: var(--ps-rouge); }
+html:root .c34 .pu-panneau .pu-suivi-etapes li > i { position: relative; z-index: 1; width: 12px; height: 12px; margin: 4px 0 0 5px; border-radius: 50%; background: #1a1416; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .22); }
+html:root .c34 .pu-panneau .pu-suivi-etapes li.fait > i { background: var(--ps-rouge); box-shadow: none; }
+html:root .c34 .pu-panneau .pu-suivi-etapes li.ici > i { background: var(--ps-rouge); box-shadow: 0 0 0 4px rgba(255, 59, 48, .22), 0 0 14px var(--ps-lueur); animation: pu-respire 2.4s ease-in-out infinite; }
+html:root .c34 .pu-panneau .pu-suivi-etapes li > span { display: grid; gap: 2px; padding-bottom: 12px; }
+html:root .c34 .pu-panneau .pu-suivi-etapes b { font-size: 14.5px; font-weight: 600; color: var(--ps-gris); }
+html:root .c34 .pu-panneau .pu-suivi-etapes li:is(.fait, .ici) b { color: #fff; }
+html:root .c34 .pu-panneau .pu-suivi-etapes li.ici b { font-weight: 700; }
+html:root .c34 .pu-panneau .pu-suivi-etapes small { font-size: 13px; line-height: 1.4; color: var(--ps-gris); }
+html:root .c34 .pu-panneau .pu-suivi-etapes time { font-size: 12px; color: var(--ps-gris2); font-variant-numeric: tabular-nums; padding-top: 2px; }
+html:root .c34 .pu-panneau .pu-suivi-articles { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--ps-gris); }
+html:root .c34 .pu-panneau .pu-suivi-articles b { color: #fff; }
+html:root .c34 .pu-panneau .pu-suivi-oublier { margin-top: 12px; padding: 6px 0; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--ps-gris); text-decoration: underline; text-underline-offset: 3px; }
+
+/* les conditions (dans le panier) */
+.c34 .pu-lois { margin: 0; }
+.c34 .pu-lois dt { margin: 0 0 2px; font-size: 13px; font-weight: 700; color: #fff; }
+.c34 .pu-lois dd { margin: 0; font-size: 13.5px; line-height: 1.45; color: #a1a1a8; }
+
+@media (prefers-reduced-motion: reduce) {
+  html:root .c34 .pu-panneau, html:root .c34 .pu-panneau * { animation: none !important; transition: none !important; }
+}

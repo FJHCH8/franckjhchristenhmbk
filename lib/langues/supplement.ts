@@ -320,4 +320,5 @@ Plus que | Nur noch | Bara | Ne chom nemet | Only | Jeszcze tylko | Enää | Nac
 Durée | Dauer | Längd | Padelezh | Duration | Czas trwania | Kesto | Dauer | Fad | Duratio | Διάρκεια | Varighed | Lengd | Varighet | Длительность
 Effacer | Löschen | Rensa | Diverkañ | Clear | Wyczyść | Tyhjennä | Läschen | Glan | Dele | Διαγραφή | Ryd | Hreinsa | Tøm | Очистить
 Devis | Angebot | Offert | Divizadur | Quote | Wycena | Tarjous | Devis | Meastachán | Aestimatio | Προσφορά | Tilbud | Tilboð | Tilbud | Смета
+Virement | Überweisung | Banköverföring | Treuzkas | Bank transfer | Przelew | Tilisiirto | Iwwerweisung | Aistriú bainc | Transscriptio argentaria | Τραπεζική μεταφορά | Bankoverførsel | Millifærsla | Bankoverføring | Банковский перевод
 `;
