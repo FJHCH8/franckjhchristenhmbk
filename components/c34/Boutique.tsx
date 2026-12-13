@@ -1029,6 +1029,7 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
   const [q, setQ] = useState(1);
   const [fait, setFait] = useState(false);
   const [partage, setPartage] = useState(false);
+  const [rejoue, setRejoue] = useState(0);
   const ligne = (): Ligne => (a.duree ? { id: a.id, min } : F ? { id: a.id, f: F.id, n } : { id: a.id });
   const unite = prixLigne(ligne());
   const prix = unite === null ? t(a.prix) : euros(unite);
@@ -1090,7 +1091,7 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
     const p = Math.min(1, Math.max(0, (d.scrollTop - debut) / course));
     c.style.transform = p ? `scale(${1 - (p * course) / h0})` : "";
     f.style.setProperty("--p", p.toFixed(3));
-    f.classList.toggle("range", p >= 1);
+    f.toggleAttribute("data-range", p >= 1);
   }, []);
   const suit = () => {
     if (!image.current) image.current = requestAnimationFrame(range);
@@ -1130,8 +1131,10 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
           {/* la marge du haut : du verre noir qui se pose quand on descend, sous les deux boutons */}
           <div className="ps-f-marge" aria-hidden="true" />
           {/* l'icône, sans cadre, au centre ; en descendant elle rapetisse et se range dans la marge */}
-          <div ref={colle} className="ps-f-colle" onPointerDown={appui} onPointerMove={glisse} onPointerUp={lache} onPointerCancel={lache}>
-            <Vignette id={a.id} className="ps-f-img" grand />
+          {/* toucher l'icône la rallume : elle rejoue son générique, et une onde de lumière part d'elle */}
+          <div ref={colle} className="ps-f-colle" onPointerDown={appui} onPointerMove={glisse} onPointerUp={lache} onPointerCancel={lache} onClick={() => setRejoue((v) => v + 1)}>
+            <Vignette key={rejoue} id={a.id} className="ps-f-img" grand />
+            {rejoue ? <i key={`o${rejoue}`} className="ps-onde" aria-hidden="true" /> : null}
           </div>
           {/* la vignette est légendée comme les figures du site */}
           <span className="ps-fig" aria-hidden="true">

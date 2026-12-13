@@ -13,7 +13,7 @@
   font-family: var(--ps-mono); color: var(--ps-blanc); -webkit-tap-highlight-color: transparent; letter-spacing: 0;
 }
 .c34 .ps { padding-bottom: calc(env(safe-area-inset-bottom) + 40px); transition: padding-bottom .4s var(--ps-e); }
-.c34 .ps.ps-avec-barre { padding-bottom: calc(env(safe-area-inset-bottom) + 130px); }
+.c34 .ps.ps-avec-barre { padding-bottom: calc(env(safe-area-inset-bottom) + 150px); }
 /* le texte en mono, les titres en pixel (le site les force déjà ; ici on le dit pour tout, logo mis à part) */
 html:root .c34 :is(.ps, .ps-fiche, .ps-marge, .ps-barre, .pu-panneau) :is(p, span, strong, b, em, small, dt, dd, label, input, textarea, button, output, time, li, a):not(.nn-logo, .nn-logo *) {
   font-family: var(--ps-mono) !important; }
@@ -53,7 +53,7 @@ html:root .c34 :is(.ps, .ps-fiche, .ps-barre, .pu-panneau) small { letter-spacin
 .c34 .ps-sur > b { order: 0; flex: none; display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 4px; box-sizing: border-box; color: #000; font-weight: 700; letter-spacing: 0 !important;
   background: linear-gradient(90deg, #5c0808, var(--ps-rouge) 50%, var(--ps-blanc) 50%) 100% 0 / 200% 100% no-repeat; transition: background-position .7s cubic-bezier(.32, .72, 0, 1), color .4s ease; }
 .c34 .ps-sur > i { order: 0; flex: none; width: 8px; height: 8px; background: var(--ps-blanc); transition: background .5s ease; }
-.c34 .ps-sur > span { order: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .1em !important; text-transform: uppercase;
+.c34 .ps-sur > span { order: 1; min-width: 0; padding-right: .14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .1em !important; text-transform: uppercase;
   background: linear-gradient(90deg, #ff3b30, #ff9a8f 50%, rgba(255, 255, 255, .8) 50%) 100% 0 / 200% 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
   transition: background-position .7s cubic-bezier(.32, .72, 0, 1) .08s; }
 .c34 .ps-sur::after { content: ""; order: 2; flex: 1 1 24px; min-width: 24px; height: 1.5px; background: rgba(255, 255, 255, .18); transform-origin: left; }
@@ -192,11 +192,12 @@ html:has(.c34 .pu-livraison) .c-bord.haut { display: none; }
 .c34 .ps-liste li.ps-revele .ps-article::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
   background: linear-gradient(var(--ps-rouge), var(--ps-rouge)) 0 0 / 100% 1px no-repeat; filter: drop-shadow(0 0 4px var(--ps-rouge)); }
 .c34 .ps-liste li.ps-revele.vu .ps-article::after { animation: ps-balaye .8s var(--ps-e) var(--d, 0ms) both; }
-.c34 .ps-liste li.ps-revele.vu .ps-img .ps-vign-ic { animation: ps-allume .9s steps(1) calc(var(--d, 0ms) + .45s) both; }
-.c34 .ps-liste li.ps-revele:not(.vu) .ps-img .ps-vign-ic { opacity: 0; }
+/* l'icône joue son générique quand le cadre a fini de se déplier ; avant, il attend sur sa première image (rien) */
+.c34 .ps-liste li.ps-revele .ps-img .nn-joue { --nn-d: calc(var(--d, 0ms) + .45s); }
+.c34 .ps-liste li.ps-revele:not(.vu) .ps-img .nn-joue, .c34 .ps-liste li.ps-revele:not(.vu) .ps-img .nn-joue * { animation-play-state: paused !important; }
 /* dans le panier : un trait rouge sur le bord gauche */
 .c34 .ps-liste li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--ps-rouge); box-shadow: 0 0 10px var(--ps-lueur); transform: scaleY(0); transform-origin: top; transition: transform .5s var(--ps-e); }
-.c34 .ps-liste li.plein::before { transform: none; }
+.c34 .ps-liste li[data-plein]::before { transform: none; }
 .c34 .ps-liste li:has(.ps-article:active) { background: rgba(255, 59, 48, .05); box-shadow: inset 0 0 0 1px rgba(255, 59, 48, .55); }
 .c34 .ps-liste li:has(.ps-article:active) .ps-vign { --vise: 4px; }
 .c34 .ps-liste li:has(.ps-article:active) .ps-vign::after { --c: var(--ps-rouge); }
@@ -241,8 +242,15 @@ html:has(.c34 .pu-livraison) .c-bord.haut { display: none; }
 .c34 .ps-lois .pu-lois dd { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ps-gris); }
 
 /* ---------- la barre rouge « Voir le panier » ---------- */
-.c34 .ps-barre { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; padding: 30px max(var(--gout, 16px), calc(50% - 20rem + var(--gout, 16px))) calc(env(safe-area-inset-bottom) + 14px);
-  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .9) 46%); transform: translate3d(0, 110%, 0); transition: transform .5s var(--ps-e); pointer-events: none; }
+/* la marge du bas : comme celle du haut, du noir plein sous la barre (les articles passent dessous et disparaissent),
+   un filet, et au-dessus une bande floutée qui les éteint en douceur avant qu'ils n'y entrent */
+.c34 .ps-barre { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; padding: 12px max(var(--gout, 16px), calc(50% - 20rem + var(--gout, 16px))) calc(env(safe-area-inset-bottom) + 14px);
+  background: #000; box-shadow: inset 0 1px 0 var(--ps-filet); transform: translate3d(0, calc(100% + 40px), 0); transition: transform .5s var(--ps-e); pointer-events: none; }
+.c34 .ps-barre::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 36px; pointer-events: none; background: linear-gradient(transparent, rgba(0, 0, 0, .78));
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); -webkit-mask-image: linear-gradient(transparent, #000 75%); mask-image: linear-gradient(transparent, #000 75%); }
+/* le filet rouge se tire du centre vers les bords quand la barre arrive */
+.c34 .ps-barre::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--ps-rouge); box-shadow: 0 0 10px var(--ps-lueur); transform: scaleX(0); transition: transform .7s var(--ps-e) .15s; }
+.c34 .ps-barre.vu::after { transform: none; }
 .c34 .ps-barre.vu { transform: none; }
 .c34 .ps-barre.vu > * { pointer-events: auto; }
 .c34 .ps-noel { display: table; margin: 0 auto 10px; padding: 6px 12px; text-align: center; font-size: 11px !important; letter-spacing: .06em !important; text-transform: uppercase; color: var(--ps-or); background: #000; box-shadow: inset 0 0 0 1px rgba(255, 210, 122, .35); }
@@ -285,9 +293,13 @@ html:has(.c34 .pu-livraison) .c-bord.haut { display: none; }
 /* l'icône : sans cadre ni grille, au centre ; collée en haut, elle rapetisse depuis son haut (le JS donne l'échelle) */
 .c34 .ps-f-colle { position: sticky; top: 13px; z-index: 4; width: max-content; margin: 30px auto 0; touch-action: none; cursor: grab; transform-origin: 50% 0; will-change: transform; }
 .c34 .ps-f-img { display: grid; overflow: visible; padding: 0 24px; }
-.c34 .ps-f-img .ps-vign-ic { animation: ps-entre .8s var(--ps-e) .3s both, nn-gresille 5.2s steps(1) 2.4s infinite; }
+.c34 .ps-f-img .ps-vign-ic { --nn-d: .4s; --nn-o1: 2px; --nn-o2: 4px; animation: nn-gresille 5.2s steps(1) 2.6s infinite; }
+/* l'onde : toucher l'icône envoie un anneau de lumière qui s'éteint en s'éloignant */
+.c34 .ps-onde { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(255, 59, 48, .9), 0 0 24px rgba(255, 59, 48, .5); animation: ps-onde .8s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes ps-onde { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.9); } }
 /* rangée : la lueur rouge se resserre autour de la petite icône */
-.c34 .ps-feuille.range .ps-f-img .ps-vign-ic { filter: drop-shadow(0 0 1px var(--nn)) drop-shadow(0 0 8px rgba(255, 59, 48, .6)); transition: filter .3s; }
+.c34 .ps-feuille[data-range] .ps-f-img .ps-vign-ic { filter: drop-shadow(0 0 1px var(--nn)) drop-shadow(0 0 8px rgba(255, 59, 48, .6)); transition: filter .3s; }
 .c34 .ps-fig { display: block; margin: 16px 16px 0; text-align: center; font-size: 10px !important; letter-spacing: .14em !important; text-transform: uppercase; color: var(--ps-gris2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   animation: ps-tape .7s steps(24) .9s both; }
 .c34 .ps-poignee { position: absolute; z-index: 6; top: 6px; left: 50%; width: 34px; height: 3px; margin-left: -17px; background: rgba(255, 255, 255, .35); pointer-events: none; }

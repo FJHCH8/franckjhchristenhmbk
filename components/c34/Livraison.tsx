@@ -244,7 +244,10 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
     vol.style.left = `${x0 - 17}px`;
     vol.style.top = `${y0 - 17}px`;
     const objet = document.createElement("i");
-    objet.appendChild(ic.cloneNode(true));
+    // la copie qui vole est l'icône posée, entière : sans son générique (il la ferait repartir de rien)
+    const copie = ic.cloneNode(true) as SVGElement;
+    copie.classList.remove("nn-joue");
+    objet.appendChild(copie);
     vol.appendChild(objet);
     (document.querySelector(".c34") ?? document.body).appendChild(vol);
     const d = 640;
@@ -346,7 +349,9 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
                 const n = quantites[a.id] ?? 0;
                 const choix = !!(a.duree || a.formules);
                 return (
-                  <li key={a.id} className={`ps-revele${n ? " plein" : ""}`} style={{ "--i": i } as CSSProperties}>
+                  // « plein » passe par un attribut : si React réécrivait la classe, il effacerait le « vu » posé par
+                  // la révélation, et l'article ajouté au panier se replierait (il disparaissait de la liste)
+                  <li key={a.id} className="ps-revele" data-plein={n ? "" : undefined} style={{ "--i": i } as CSSProperties}>
                     <button type="button" className="ps-article" onClick={() => ouvrir(a.id)}>
                       <span className="ps-texte">
                         <small className="ps-ref">
@@ -356,7 +361,8 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
                         <span className="ps-desc">{t(a.detail)}</span>
                         <span className="ps-prix ps-dec">{t(a.prix)}</span>
                       </span>
-                      <Vignette id={a.id} className="ps-img" />
+                      {/* à chaque ajout au panier, l'icône rejoue son générique (la clé change) */}
+                      <Vignette key={n} id={a.id} className="ps-img" joue />
                     </button>
                     <button
                       type="button"

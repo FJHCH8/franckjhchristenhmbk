@@ -43,30 +43,44 @@ const NEON: Record<string, { v?: string; l: string[]; p: string[] }> = {
 
 /**
  * L'icône néon d'un article. `trace` : elle se dessine (dans la fiche) ; `simple` : un seul trait, pour les
- * petites tailles où le triple trait ferait une bouillie.
+ * petites tailles où le triple trait ferait une bouillie ; `echos` : deux échos décalés en diagonale derrière les
+ * tubes (rouge sombre, puis plus sombre), comme les logos peints des années 80 ; `joue` : son générique d'apparition
+ * (chaque icône a le sien, voir neon.css), rejoué à chaque montage.
  */
-export function IconeNeon({ id, className, trace, simple }: { id: string; className?: string; trace?: boolean; simple?: boolean }) {
+export function IconeNeon({ id, className, trace, simple, echos, joue }: { id: string; className?: string; trace?: boolean; simple?: boolean; echos?: boolean; joue?: boolean }) {
   const ic = NEON[id];
   if (!ic) return null;
   const tubes = (c: string) => (
     <g className={c}>
       {ic.l.map((d, i) => (
-        <path key={i} d={d} pathLength={1} />
+        <path key={i} d={d} pathLength={1} style={{ "--k": i } as CSSProperties} />
       ))}
     </g>
   );
   return (
-    <svg className={["nn-ic", trace ? "nn-trace" : "", simple ? "nn-simple" : "", className].filter(Boolean).join(" ")} viewBox={ic.v ?? "0 0 48 48"} aria-hidden="true">
-      {simple ? tubes("nn-w") : (
+    <svg
+      className={["nn-ic", `nn-id-${id}`, trace ? "nn-trace" : "", simple ? "nn-simple" : "", echos ? "nn-echos" : "", joue ? "nn-joue" : "", className].filter(Boolean).join(" ")}
+      viewBox={ic.v ?? "0 0 48 48"}
+      aria-hidden="true"
+    >
+      {echos ? (
         <>
-          {tubes("nn-w")}
-          {tubes("nn-g")}
-          {tubes("nn-f")}
+          {tubes("nn-e2")}
+          {tubes("nn-e1")}
         </>
-      )}
+      ) : null}
+      <g className="nn-t">
+        {simple ? tubes("nn-w") : (
+          <>
+            {tubes("nn-w")}
+            {tubes("nn-g")}
+            {tubes("nn-f")}
+          </>
+        )}
+      </g>
       <g className="nn-p">
         {ic.p.map((d, i) => (
-          <path key={i} d={d} pathLength={1} />
+          <path key={i} d={d} pathLength={1} style={{ "--k": i } as CSSProperties} />
         ))}
       </g>
     </svg>
