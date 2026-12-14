@@ -129,19 +129,6 @@ function Fonds() {
         <div key={f} className={`cx-fond cx-fond-${f}${i === fond ? " on" : i === avant ? " sort" : ""}`} />
       ))}
       <div className="cx-voile" />
-      {/* la géométrie radiale : des orbites graduées, très fines, qui tournent lentement derrière la carte */}
-      <svg className="cx-orbites" viewBox="0 0 1000 1000">
-        <circle className="cx-orb cx-orb-1" cx="500" cy="500" r="300" />
-        <circle className="cx-orb cx-orb-2" cx="500" cy="500" r="390" pathLength={360} />
-        <g className="cx-orb-tourne">
-          <circle className="cx-orb cx-orb-3" cx="500" cy="500" r="470" pathLength={240} />
-          <circle className="cx-astre" cx="500" cy="30" r="5" />
-        </g>
-        <g className="cx-orb-tourne lent">
-          <circle className="cx-astre" cx="890" cy="500" r="3.5" />
-          <path className="cx-orb" d="M500 110l337.7 195v390L500 890 162.3 695V305z" />
-        </g>
-      </svg>
     </div>
   );
 }

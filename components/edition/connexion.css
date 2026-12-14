@@ -1,6 +1,6 @@
 /* ================= Mode édition · la page de connexion ================= */
 /* Plein écran, posée sur le site. Le fond : des tableaux qui glissent et passent en fondu ; dessus, une carte de
-   verre (flou, saturation, reflet). Tout entre en glissant et en fondu, sans rebond ; la sortie rejoue l'entrée à
+   verre (flou, saturation). Tout entre en glissant et en fondu, sans rebond ; la sortie rejoue l'entrée à
    l'envers. */
 .cx {
   --cx-verre: rgba(14, 20, 40, .34);
@@ -53,13 +53,6 @@ body:has(.cx) .filtre-vhs { display: none; }
   animation: cx-carte .9s var(--cx-net) .25s both;
 }
 @keyframes cx-carte { from { opacity: 0; transform: translateY(26px); filter: blur(12px); } }
-/* le reflet : une lumière passe lentement sur le verre */
-.cx-carte::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .13) 45%, transparent 60%) no-repeat;
-  background-size: 250% 100%; animation: cx-reflet 7s ease-in-out 1.4s infinite;
-}
-@keyframes cx-reflet { 0% { background-position: 130% 0; } 45%, 100% { background-position: -60% 0; } }
 /* les lignes de la carte arrivent l'une après l'autre */
 .cx-carte > * { animation: cx-ligne .7s var(--cx-net) both; animation-delay: calc(.45s + var(--o, 0) * .07s); }
 .cx-carte > :nth-child(2) { --o: 1; } .cx-carte > :nth-child(3) { --o: 2; } .cx-carte > :nth-child(4) { --o: 3; }
@@ -171,22 +164,6 @@ body:has(.cx) .filtre-vhs { display: none; }
   .cx-coche .cx-ic { stroke-dashoffset: 0; }
 }
 
-/* ---------- la géométrie radiale derrière la carte : orbites graduées, un hexagone, deux astres ---------- */
-.cx-orbites {
-  position: absolute; left: 50%; top: 50%; width: max(120vmin, 760px); height: max(120vmin, 760px); translate: -50% -50%;
-  pointer-events: none; overflow: visible; mix-blend-mode: screen; animation: cx-orbites 1.6s cubic-bezier(.2, .7, .2, 1) .2s both;
-}
-@keyframes cx-orbites { from { opacity: 0; transform: scale(.92) rotate(-8deg); } }
-.cx-orb { fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: 1; }
-.cx-orb-2 { stroke-dasharray: .5 2.5; stroke-width: 7; stroke: rgba(255, 255, 255, .14); }
-.cx-orb-3 { stroke-dasharray: 18 6 2 6; stroke: rgba(255, 255, 255, .1); }
-.cx-astre { fill: #fff; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .9)); }
-.cx-orb-tourne { transform-origin: 500px 500px; animation: cx-tourne 160s linear infinite; }
-.cx-orb-tourne.lent { animation-duration: 260s; animation-direction: reverse; }
-.cx-orb-tourne .cx-orb { stroke: rgba(255, 255, 255, .09); }
-@keyframes cx-tourne { to { transform: rotate(360deg); } }
-.cx.part .cx-orbites { animation: cx-orbites .5s ease reverse both; }
-@media (prefers-reduced-motion: reduce) { .cx-orb-tourne { animation: none; } }
 
 /* ================= La pharmacie (Pharmakeía) : la même page, avec les deux choix =================
    Une touche de vert (l'enseigne de la pharmacie) ; chaque écran s'écrit ligne après ligne et s'efface à l'envers. */
