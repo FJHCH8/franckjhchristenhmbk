@@ -447,3 +447,46 @@ html body .systeme-image .logo-odyssee{
 @keyframes starload-arrive{
   to { opacity: 1; }
 }
+/* ---------- la sortie (Intro.tsx) : le tracé se rejoue à l'envers, puis le noir s'efface ----------
+   (remplace l'ancienne sortie : le logo qui s'envolait flouté pendant que le noir se refermait en cercle) */
+html body .intro.is-fin{
+  clip-path: none;
+  animation: none;
+}
+html body .intro.is-fin .intro-scene{
+  transform: none;
+  filter: none;
+  opacity: 1;
+}
+/* les ronds s'éteignent du bas vers le haut, juste avant que la ligne qui remonte ne les quitte */
+html body .intro.is-fin .logo-anime .logo-ronds circle{
+  transform: scale(1);
+  animation: logo-rond-sort 0.28s cubic-bezier(0.5, 0, 0.75, 0) both;
+  animation-delay: calc(0.12s + (1 - var(--t)) * 0.9s);
+}
+/* la ligne remonte jusqu'à son départ, en haut */
+html body .intro.is-fin .logo-anime .logo-ligne{
+  stroke-dashoffset: 0;
+  animation: logo-detrace 1s cubic-bezier(0.45, 0, 0.6, 1) 0.15s both;
+}
+/* le chargement s'éteint avec */
+html body .intro.is-fin .intro-starload{
+  animation: starload-part 0.5s ease 0.15s both;
+}
+html body .intro.is-ouvre{
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s ease;
+}
+@keyframes logo-detrace{
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 1; }
+}
+@keyframes logo-rond-sort{
+  from { transform: scale(1); }
+  to { transform: scale(0); }
+}
+@keyframes starload-part{
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

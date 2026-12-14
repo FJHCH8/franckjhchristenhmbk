@@ -123,6 +123,34 @@ const CHIFFRES = 6;
 /** Le temps que les lignes s'effacent, l'une après l'autre, quand on ferme (ms). */
 const SORTIE = 640;
 
+/** Google Authenticator change de code toutes les 30 s, calées sur l'horloge (comme lib/edit/securite.ts). */
+const PERIODE = 30;
+const resteCode = () => PERIODE - (Math.floor(Date.now() / 1000) % PERIODE);
+
+/** Le chrono du code : 30 cases qui s'éteignent une par seconde, de droite à gauche, jusqu'au prochain code ;
+ *  les 5 dernières secondes passent au rouge (le code va changer), puis les cases se rallument d'un trait. */
+function Chrono() {
+  const t = useTraduire();
+  const [reste, setReste] = useState(resteCode);
+  useEffect(() => {
+    const id = window.setInterval(() => setReste(resteCode()), 200);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <span className={`ban-chrono${reste <= 5 ? " bientot" : ""}`} role="timer" aria-label={`${t("Nouveau code dans")} ${reste} s`}>
+      <span className="ban-chrono-barre" aria-hidden="true">
+        {Array.from({ length: PERIODE }, (_, i) => (
+          <i key={i} className={i < reste ? "on" : undefined} style={{ "--i": i } as CSSProperties} />
+        ))}
+      </span>
+      <b aria-hidden="true">
+        {String(reste).padStart(2, "0")}
+        <small>s</small>
+      </b>
+    </span>
+  );
+}
+
 /** La pharmacie (Pharmakeía) : le code de Google Authenticator lève le ban. */
 function Pharmacie({ visible }: { visible: boolean }) {
   const t = useTraduire();
@@ -205,7 +233,6 @@ function Pharmacie({ visible }: { visible: boolean }) {
   appui.current = taper;
   const [presse, setPresse] = useState("");
   const ligne = (l: number) => ({ "--l": l }) as CSSProperties;
-  const sous = etat === "gueri" ? t("Ban levé. Bon retour.") : t("Code Google Authenticator");
   const msg = etat === "verif" ? t("Vérification…") : message;
   return (
     <>
@@ -231,8 +258,9 @@ function Pharmacie({ visible }: { visible: boolean }) {
             <h2 className="ban-ph-l" style={ligne(1)} translate="no">
               <Tape texte="Pharmakeía" debut={0.86} pas={0.05} />
             </h2>
+            {/* sous le nom : le temps qu'il reste au code de Google Authenticator ; le ban levé, le mot de la fin */}
             <p className="ban-ph-sous ban-ph-l" style={ligne(2)}>
-              <Tape key={sous} texte={sous} debut={etat === "gueri" ? 0 : 1.42} pas={0.022} />
+              {etat === "gueri" ? <Tape texte={t("Ban levé. Bon retour.")} pas={0.022} /> : <Chrono />}
             </p>
             <div className="ban-ph-cases ban-ph-l" style={ligne(3)} aria-label={`${code.length} / ${CHIFFRES}`}>
               {Array.from({ length: CHIFFRES }, (_, i) => (

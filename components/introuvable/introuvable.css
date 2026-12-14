@@ -240,3 +240,18 @@ html, body { margin: 0; background: #000; color: #fff; }
 @media (prefers-reduced-motion: reduce) { .ban .ban-colis-place.monte { transition: none; } }
 /* le blason en bas : de la place sous Teodor */
 .ban .ban-sol { margin-bottom: 52px; }
+
+/* le chrono du code (Banni.tsx) : 30 cases qui s'éteignent une par seconde, puis le nombre de secondes */
+.ban-chrono { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.ban-chrono-barre { flex: none; display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px; width: min(190px, 52vw); height: 8px; }
+.ban-chrono-barre i { background: rgba(47, 210, 122, .14); animation: ban-chrono-case .12s linear both; animation-delay: calc(1.42s + var(--i) * .018s); transition: background-color .12s steps(1), box-shadow .12s steps(1); }
+.ban-chrono-barre i.on { background: #2fd27a; box-shadow: 0 0 6px rgba(47, 210, 122, .55); transition-delay: calc(var(--i) * 14ms); }
+.ban-chrono b { min-width: 3.2ch; font: 400 22px/1 "VT323", monospace; letter-spacing: .04em; color: #8dffc0; text-shadow: 0 0 8px rgba(47, 210, 122, .5); animation: ban-chrono-nb .2s linear 2s both; }
+@keyframes ban-chrono-nb { from { opacity: 0; } to { opacity: 1; } }
+.ban-chrono b small { margin-left: 2px; font-size: 15px; color: rgba(141, 255, 192, .6); }
+/* (sans steps : à la fin d'une animation à paliers, un arrondi peut la laisser sur l'avant-dernier palier) */
+@keyframes ban-chrono-case { 0%, 40% { opacity: 0; } 41%, 98% { opacity: 1; background: #8dffc0; } 100% { opacity: 1; } }
+/* les 5 dernières secondes : le code va changer, tout passe au rouge et la dernière case clignote */
+.ban-chrono.bientot .ban-chrono-barre i.on { background: #ff6b78; box-shadow: 0 0 6px rgba(255, 75, 92, .6); }
+.ban-chrono.bientot .ban-chrono-barre i.on:nth-last-child(1 of .on) { animation: ban-alerte .5s steps(1) infinite; }
+.ban-chrono.bientot b { color: #ff8a95; text-shadow: 0 0 8px rgba(255, 75, 92, .55); }

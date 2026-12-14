@@ -4,13 +4,24 @@ import { useEffect, useRef } from "react";
 import { Logo } from "@/components/Logo";
 import { AnneauPS2 } from "@/components/AnneauPS2";
 
-const DUREE = 2200;
+/** Le plus longtemps qu'on attend le chargement complet de la page avant de partir quand même (ms, depuis l'ouverture). */
+const ATTENTE_MAX = 6500;
+/** Filets de sécurité, si une animation ne se termine jamais (onglet en arrière-plan…). */
+const SECOURS_TRACE = 3200;
+const SECOURS_DETRACE = 1600;
+/** Le noir qui s'efface sur le site, une fois le logo défait (intro.css). */
+const FONDU = 650;
+
+const fin = (el: Element | null, secours: number) => {
+  const anims = el ? el.getAnimations({ subtree: true }) : [];
+  return Promise.race([Promise.all(anims.map((a) => a.finished.catch(() => undefined))), new Promise((r) => window.setTimeout(r, secours))]);
+};
 
 /**
- * Ouverture du site, à chaque chargement : le logo de Franck se dessine en blanc
- * sur le noir, sous un anneau de lumières bleues et blanches qui tourne comme un
- * chargement de console. Puis le logo s'envole, l'anneau s'éteint et le noir
- * s'ouvre en cercle sur le site.
+ * Ouverture du site, à chaque chargement : le logo de Franck se trace en blanc sur le noir (la ligne du haut vers
+ * le bas, chaque rond quand elle l'atteint), au-dessus du chargement. On n'entre qu'une fois le tracé entier fini
+ * (et la page chargée) : alors tout se rejoue à l'envers — les ronds s'éteignent du bas vers le haut, la ligne
+ * remonte jusqu'à son départ, le chargement s'éteint — puis le noir s'efface sur le site.
  */
 export function Intro() {
   const ref = useRef<HTMLDivElement>(null);
@@ -20,45 +31,41 @@ export function Intro() {
     const node = ref.current;
     if (!node) return;
     if (!root.classList.contains("intro-joue")) {
-      node.remove();
+      node.style.display = "none";
       return;
     }
-    const start = performance.now();
-    let frame = 0;
-    let fin = 0;
-    const ease = (t: number) => 1 - (1 - t) ** 3;
+    let annule = false;
+    const minuteries: number[] = [];
+    const attendre = (ms: number) => new Promise<void>((r) => minuteries.push(window.setTimeout(r, ms)));
+    // la page entièrement chargée, sans attendre plus que ATTENTE_MAX depuis l'ouverture
+    const charge = new Promise<void>((r) => {
+      if (document.readyState === "complete") return r();
+      window.addEventListener("load", () => r(), { once: true });
+      minuteries.push(window.setTimeout(r, Math.max(0, ATTENTE_MAX - performance.now())));
+    });
+    const logo = node.querySelector(".intro-logo");
 
-    // Le chargement reste à l'écran tant que la page n'est pas entièrement chargée.
-    let pret = document.readyState === "complete";
-    const charge = () => {
-      pret = true;
-    };
-    if (!pret) window.addEventListener("load", charge, { once: true });
-
-    const step = (now: number) => {
-      // Le logo se dessine pendant DUREE, puis l'anneau tourne jusqu'au chargement complet (8 s max).
-      const t = Math.min(1, (now - start) / DUREE);
-      if (t >= 1 && !pret && now - start < 8000) {
-        node.style.setProperty("--intro-p", "0.9999");
-        frame = window.requestAnimationFrame(step);
-        return;
-      }
-      node.style.setProperty("--intro-p", ease(Math.min(1, t / 0.75)).toFixed(4));
-      if (t < 1) {
-        frame = window.requestAnimationFrame(step);
-        return;
-      }
+    (async () => {
+      // 1. le tracé entier : la ligne et tous les ronds
+      await Promise.all([fin(logo, SECOURS_TRACE), charge]);
+      if (annule) return;
+      await attendre(220);
+      if (annule) return;
+      // 2. à l'envers : les ronds s'éteignent, la ligne remonte, le chargement s'éteint
       node.classList.add("is-fin");
-      fin = window.setTimeout(() => {
-        root.classList.remove("intro-joue");
-        fin = window.setTimeout(() => node.remove(), 1300);
-      }, 380);
-    };
-    frame = window.requestAnimationFrame(step);
+      await attendre(30);
+      await fin(logo, SECOURS_DETRACE);
+      if (annule) return;
+      // 3. le noir s'efface ; le site fait son entrée
+      node.classList.add("is-ouvre");
+      root.classList.remove("intro-joue");
+      await attendre(FONDU + 80);
+      if (!annule) node.style.display = "none";
+    })();
+
     return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(fin);
-      window.removeEventListener("load", charge);
+      annule = true;
+      minuteries.forEach((m) => window.clearTimeout(m));
       root.classList.remove("intro-joue");
     };
   }, []);
