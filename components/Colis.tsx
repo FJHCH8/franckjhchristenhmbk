@@ -52,6 +52,23 @@ const CONTOUR = chemin("#");
 const PEAU = chemin("o");
 const MANCHE = chemin("s");
 
+/**
+ * La main seule (15 × 20 pixels), doigt d'honneur levé : pour la page de ban, où elle monte dans un disque de verre.
+ * monte : 0 (sous le bord) … 1 (à sa place), par crans.
+ */
+export function Main({ monte = 1, className }: { monte?: number; className?: string }) {
+  const y = Math.round(20 * (1 - Math.min(1, Math.max(0, monte))));
+  return (
+    <svg className={`colis${className ? ` ${className}` : ""}`} viewBox="0 0 15 20" shapeRendering="crispEdges" role="img" aria-label="🖕">
+      <g transform={`translate(0 ${y})`}>
+        <path className="colis-contour" d={CONTOUR} />
+        <path className="colis-peau" d={PEAU} />
+        <path className="colis-manche" d={MANCHE} />
+      </g>
+    </svg>
+  );
+}
+
 /** Le déroulé, en images de 90 ms. */
 const ARRIVE = 5; // il tombe en place
 const TREMBLE = ARRIVE + 3; // puis tremble

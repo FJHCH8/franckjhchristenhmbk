@@ -1,0 +1,168 @@
+/* ================= La page de ban, version moderne =================
+   Verre dépoli façon Mac (fin, net, peu de couleurs), géométrie radiale (anneaux gradués, orbites, formes simples).
+   L'ordre : chargement avec le logo → Teodor rouge → le doigt dans son disque (avec son chargement) → la marge
+   (logo en haut, nom en bas) → la fiche. Pas de rebond : tout glisse, se trace ou passe en fondu. */
+.bm {
+  --bm-sans: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --bm-net: cubic-bezier(.16, 1, .3, 1);
+  --bm-rouge: 255, 69, 82;
+  --bm-trait: rgba(255, 255, 255, .14);
+  padding-top: max(66px, calc(env(safe-area-inset-top) + 54px)) !important;
+  font-family: var(--bm-sans); -webkit-font-smoothing: antialiased;
+  background: radial-gradient(120% 80% at 50% 0%, rgba(var(--bm-rouge), .07), transparent 60%), #000;
+}
+
+/* ---------- 1. le chargement : le monogramme dans un anneau gradué ---------- */
+.bm-charge {
+  position: absolute; z-index: 5; left: 50%; top: 50%; width: min(64vw, 260px); aspect-ratio: 1; translate: -50% -50%;
+  display: grid; place-items: center; animation: bm-vient .7s var(--bm-net) both;
+}
+@keyframes bm-vient { from { opacity: 0; transform: scale(.96); filter: blur(8px); } }
+.bm-charge.sort { animation: bm-vient .5s cubic-bezier(.7, 0, .84, 0) reverse both; }
+.bm-anneau { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bm-anneau line { stroke: rgba(255, 255, 255, .16); stroke-width: 1.6; stroke-linecap: round; transition: stroke .25s; }
+.bm-charge .bm-anneau line.on { stroke: rgba(255, 255, 255, .9); }
+.bm-piste { fill: none; stroke: rgba(255, 255, 255, .08); stroke-width: 1.2; }
+.bm-arc { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 100; transform: rotate(-90deg); transform-origin: 100px 100px; filter: drop-shadow(0 0 4px rgba(255, 255, 255, .55)); }
+.bm-charge-logo { width: 42%; height: auto; overflow: visible; }
+.bm-charge-logo path { fill: none; stroke: #fff; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: bm-trace 1.6s cubic-bezier(.45, 0, .2, 1) .2s forwards; }
+@keyframes bm-trace { to { stroke-dashoffset: 0; } }
+.bm-pc { position: absolute; bottom: 21%; font: 500 11px var(--bm-sans); font-variant-numeric: tabular-nums; letter-spacing: .2em; color: rgba(255, 255, 255, .55); }
+.bm-pc::after { content: " %"; }
+
+/* le nom et le logo de la marge n'apparaissent qu'après le doigt */
+.bm .teo-signature { opacity: 0 !important; transition: opacity .7s ease !important; }
+.bm .teo-signature.vu { opacity: 1 !important; transition-delay: .35s !important; }
+.bm-marge { position: absolute; z-index: 3; left: max(18px, env(safe-area-inset-left)); top: max(18px, calc(env(safe-area-inset-top) + 12px)); display: flex; align-items: center; gap: 8px; height: 28px; opacity: 0; transition: opacity .4s ease; }
+.bm-marge.vu { opacity: 1; }
+.bm-marge svg { height: 100%; width: auto; overflow: visible; }
+.bm-marge path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.bm-marge-mono path { stroke-width: 44; }
+.bm-marge-const path { stroke-width: 6; }
+.bm-marge-const circle { fill: #fff; opacity: 0; }
+.bm-marge.vu path { animation: bm-trace 1.1s cubic-bezier(.45, 0, .2, 1) .1s forwards; }
+.bm-marge.vu circle { animation: bm-point .3s ease both; animation-delay: calc(.9s + var(--k) * .07s); }
+@keyframes bm-point { to { opacity: 1; } }
+
+/* ---------- 3. le disque du doigt : l'anneau se remplit, puis la main monte ---------- */
+.bm-disque-place { position: relative; z-index: 2; flex: none; width: min(38vw, 19svh, 156px); aspect-ratio: 1; transform: translateY(var(--cdy, 0px)) scale(1.35); }
+.bm-disque-place.monte { transform: none; transition: transform .9s var(--bm-net); }
+.bm-disque { position: absolute; inset: 0; display: grid; place-items: center; animation: bm-vient .6s var(--bm-net) both; }
+.bm-disque .bm-anneau line { stroke: rgba(255, 255, 255, .14); animation: bm-grad .2s linear both; animation-delay: calc(var(--k) * (1.3s / 60)); }
+@keyframes bm-grad { to { stroke: rgba(255, 255, 255, .85); } }
+.bm-disque .bm-arc { stroke: rgb(var(--bm-rouge)); stroke-dashoffset: 100; animation: bm-plein 1.35s cubic-bezier(.45, 0, .2, 1) forwards; filter: drop-shadow(0 0 6px rgba(var(--bm-rouge), .7)); }
+@keyframes bm-plein { to { stroke-dashoffset: 0; } }
+/* une fois la fiche là : les graduations s'apaisent, les tentatives se posent sur l'orbite */
+.bm-disque.fiche .bm-anneau line { animation: bm-calme .6s ease forwards; }
+@keyframes bm-calme { from { stroke: rgba(255, 255, 255, .85); } to { stroke: rgba(255, 255, 255, .22); } }
+.bm-tentative { fill: rgb(var(--bm-rouge)); stroke: #000; stroke-width: 2.4; opacity: 0; }
+.bm-disque.fiche .bm-tentative { animation: bm-point .35s ease both; animation-delay: calc(.3s + var(--k) * .12s); }
+.bm-verre {
+  position: relative; width: 76%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; display: grid; place-items: end center;
+  background: radial-gradient(circle at 35% 25%, rgba(255, 255, 255, .18), rgba(255, 255, 255, .03) 60%), rgba(20, 12, 16, .55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .25), 0 20px 50px rgba(0, 0, 0, .6);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+}
+.bm-main { width: 46%; height: auto; margin-bottom: 14%; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+
+/* ---------- 5. la fiche : un groupe de verre façon réglages de Mac ---------- */
+.bm-texte { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(100%, 400px); }
+.bm-texte > * { opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .7s var(--bm-net); }
+.bm-texte.vu > * { opacity: 1; transform: none; }
+.bm-texte.vu > :nth-child(2) { transition-delay: .08s; }
+.bm-texte.vu > :nth-child(3) { transition-delay: .16s; }
+.bm-texte h1 { margin: 2px 0 0; font: 650 clamp(22px, 6.4vw, 28px)/1.15 var(--bm-sans); letter-spacing: -.02em; color: #fff; text-align: center; }
+.bm-sous { margin: 0 0 8px; font: 400 13px/1.4 var(--bm-sans); color: rgba(var(--bm-rouge), .95); text-align: center; }
+.bm-fiche {
+  width: 100%; margin: 0; padding: 4px 0; box-sizing: border-box; border-radius: 18px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .03) 50%), rgba(22, 22, 28, .55);
+  border: 1px solid var(--bm-trait); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+.bm-fiche > div {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; min-height: 40px; margin: 0 14px; padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .08); opacity: 0; transform: translateX(10px); transition: opacity .4s ease, transform .6s var(--bm-net);
+}
+.bm-fiche > div:last-child { border-bottom: 0; }
+.bm-texte.vu .bm-fiche > div { opacity: 1; transform: none; transition-delay: calc(.3s + var(--i) * .08s); }
+.bm-fiche dt { display: flex; align-items: center; gap: 9px; font: 500 13px var(--bm-sans); color: rgba(235, 238, 245, .62); white-space: nowrap; }
+.bm-fiche dd { margin: 0; text-align: right; font: 500 13.5px/1.35 var(--bm-sans); color: #fff; overflow-wrap: anywhere; }
+.bm-ic { flex: none; width: 18px; height: 18px; fill: none; stroke: rgba(var(--bm-rouge), .95); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.bm-fiche .ban-num { justify-content: flex-end; color: #c9d6ff; }
+.bm-fiche .ban-tav { font-size: 24px; }
+.bm-fiche .ban-num svg.chiffre { height: 12.5px; }
+.bm-fiche .ban-mot { display: block; font: 400 13px/1.4 var(--bm-sans); color: rgba(255, 255, 255, .86); white-space: pre-line; text-align: right; }
+.bm-fiche .ban-acces { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.bm-fiche .ban-acces a { padding: 3px 9px; border-radius: 999px; font-size: 12px; color: #fff; text-decoration: none; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .16); }
+
+/* la pharmacie, dans la marge : une pastille de verre */
+.bm .ban-pharma { border-radius: 14px; border: 1px solid rgba(47, 210, 122, .4); background: rgba(47, 210, 122, .1); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
+/* Teodor se pose dans la place libre, sous la fiche */
+.bm .ban-sol { min-height: 64px; margin-bottom: 34px; }
+
+/* petits écrans en hauteur : tout se resserre */
+@media (max-height: 720px) {
+  .bm-fiche > div { min-height: 34px; padding: 4px 0; }
+  .bm-texte h1 { font-size: 21px; }
+  .bm-disque-place { width: min(32vw, 16svh, 120px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bm *, .bm *::before, .bm *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+}
+
+/* ================= La pharmacie, en verre (même famille que la fiche) =================
+   La croix en pixels reste (c'est l'enseigne) ; tout le reste devient verre, police système, coins ronds, et les
+   ouvertures glissent au lieu de sauter par crans. */
+.bm .ban-ph { background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); animation: bm-voile .35s ease both; }
+@keyframes bm-voile { from { opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
+.bm .ban-ph-boite {
+  width: min(100%, 360px); padding: 28px 20px 18px; border-radius: 26px; border: 1px solid rgba(255, 255, 255, .18);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03) 50%), rgba(16, 24, 20, .62);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .2);
+  -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%);
+  animation: bm-boite .55s var(--bm-net) both;
+}
+@keyframes bm-boite { from { opacity: 0; transform: translateY(16px); filter: blur(8px); } }
+.bm .ban-ph-sortie .ban-ph-boite { animation: bm-boite .4s cubic-bezier(.7, 0, .84, 0) reverse both; }
+.bm .ban-ph h2 { font: 650 22px/1.1 var(--bm-sans); letter-spacing: .02em; text-transform: none; color: #fff; text-shadow: none; }
+.bm :is(.ban-ph-sous, .ban-ph-msg, .ban-ph-acces p, .ban-ph-champ > span) { font-family: var(--bm-sans); font-size: 12px; letter-spacing: .02em; text-transform: none; }
+.bm .ban-ph-sous { color: rgba(220, 255, 235, .7); }
+.bm :is(.ban-ph-x, .ban-ph-retour) { border-radius: 12px; font-family: var(--bm-sans); letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, .6); }
+.bm .ban-ph-retour { font-size: 12px; }
+.bm :is(.ban-ph-x, .ban-ph-retour):hover { color: #fff; background: rgba(255, 255, 255, .08); }
+
+/* les deux choix : des rangées de verre, l'icône en pixels comme une pastille */
+.bm .ban-ph-voie {
+  border-radius: 16px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); box-shadow: none; color: #fff;
+  animation: bm-ligne-v .55s var(--bm-net) var(--d) both; transition: background-color .2s, border-color .2s;
+}
+@keyframes bm-ligne-v { from { opacity: 0; transform: translateY(10px); } }
+.bm .ban-ph-voie::before { display: none; }
+.bm .ban-ph-voie:hover, .bm .ban-ph-voie:focus-visible { background: rgba(47, 210, 122, .12); border-color: rgba(47, 210, 122, .5); }
+.bm .ban-ph-voie:active:not(:disabled) { transform: none; }
+.bm .ban-ph-voie-ic { padding: 6px; box-sizing: border-box; border-radius: 12px; background: rgba(47, 210, 122, .12); }
+.bm .ban-ph-voie-txt b { font: 600 15px/1.2 var(--bm-sans); letter-spacing: 0; text-transform: none; color: #fff; }
+.bm .ban-ph-voie-txt small { font: 400 11.5px/1.35 var(--bm-sans); letter-spacing: 0; text-transform: none; color: rgba(235, 240, 245, .6); }
+.bm .ban-ph-voie-fl { font: 400 20px/1 var(--bm-sans); color: rgba(255, 255, 255, .5); }
+.bm .ban-ph-voie.choisi { animation: none; background: rgba(47, 210, 122, .22); border-color: rgba(141, 255, 192, .7); }
+.bm .ban-ph-voie.choisi :is(b, small, .ban-ph-voie-fl) { color: #fff; }
+.bm .ban-ph-voie.choisi .ban-ph-voie-ic { fill: #8dffc0; }
+.bm .ban-ph-va .ban-ph-voie:not(.choisi) { animation: bm-ligne-v .3s ease reverse both; }
+
+/* l'administrateur : l'avertissement en verre rouge, des cases et un pavé arrondis */
+.bm .ban-ph-avert { border: 1px solid rgba(255, 75, 92, .4); border-radius: 14px; background: rgba(255, 75, 92, .1); font: 500 12px/1.4 var(--bm-sans); letter-spacing: 0; text-transform: none; animation: bm-ligne-v .5s var(--bm-net) both; }
+.bm .ban-ph-case { border-radius: 12px; border-width: 1px; background: rgba(255, 255, 255, .06); }
+.bm .ban-ph-pave > button { border-radius: 14px; border-width: 1px; border-color: rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .07); color: #fff; box-shadow: none; font-family: var(--bm-sans); font-weight: 500; font-size: 22px; }
+.bm .ban-ph-pave > button:hover, .bm .ban-ph-pave > button:focus-visible { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .3); }
+.bm .ban-ph-pave > button.presse, .bm .ban-ph-pave > button:active { background: rgba(47, 210, 122, .85); color: #04210f; }
+
+/* le code de secours : des champs et un bouton de verre */
+.bm .ban-ph-champ input { border-radius: 12px; border-width: 1px; border-color: rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); font: 400 16px/1 var(--bm-sans); letter-spacing: .01em; animation: bm-ligne-v .5s var(--bm-net) calc(.16s + var(--i) * .1s) both; }
+.bm .ban-ph-champ input:focus { border-color: rgba(47, 210, 122, .8); box-shadow: 0 0 0 4px rgba(47, 210, 122, .16); background: rgba(255, 255, 255, .09); }
+.bm .ban-ph-oeil { border-left: 1px solid rgba(255, 255, 255, .14); font-family: var(--bm-sans); letter-spacing: .04em; text-transform: none; font-size: 11px; }
+.bm .ban-ph-entrer { border-radius: 14px; border: 0; background: #2fd27a; box-shadow: 0 10px 30px rgba(47, 210, 122, .3); font: 650 15px/1 var(--bm-sans); letter-spacing: .02em; text-transform: none; animation: bm-ligne-v .5s var(--bm-net) .5s both; }
+.bm .ban-ph-entrer::before { content: none; }
+.bm .ban-ph-entrer:active:not(:disabled) { transform: none; filter: brightness(.92); }
+.bm .ban-ph-page { border-radius: 14px; border-width: 1px; border-color: rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .07); box-shadow: none; font: 500 14px/1 var(--bm-sans); text-transform: none; letter-spacing: 0; color: #fff; animation: bm-ligne-v .5s var(--bm-net) calc(1s + var(--i) * .1s) both; }
+.bm .ban-ph-erreur .ban-ph-boite { animation: none; border-color: rgba(255, 75, 92, .55); }

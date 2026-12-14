@@ -170,3 +170,20 @@ body:has(.cx) .filtre-vhs { display: none; }
   .cx-const circle { opacity: 1; }
   .cx-coche .cx-ic { stroke-dashoffset: 0; }
 }
+
+/* ---------- la géométrie radiale derrière la carte : orbites graduées, un hexagone, deux astres ---------- */
+.cx-orbites {
+  position: absolute; left: 50%; top: 50%; width: max(120vmin, 760px); height: max(120vmin, 760px); translate: -50% -50%;
+  pointer-events: none; overflow: visible; mix-blend-mode: screen; animation: cx-orbites 1.6s cubic-bezier(.2, .7, .2, 1) .2s both;
+}
+@keyframes cx-orbites { from { opacity: 0; transform: scale(.92) rotate(-8deg); } }
+.cx-orb { fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: 1; }
+.cx-orb-2 { stroke-dasharray: .5 2.5; stroke-width: 7; stroke: rgba(255, 255, 255, .14); }
+.cx-orb-3 { stroke-dasharray: 18 6 2 6; stroke: rgba(255, 255, 255, .1); }
+.cx-astre { fill: #fff; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .9)); }
+.cx-orb-tourne { transform-origin: 500px 500px; animation: cx-tourne 160s linear infinite; }
+.cx-orb-tourne.lent { animation-duration: 260s; animation-direction: reverse; }
+.cx-orb-tourne .cx-orb { stroke: rgba(255, 255, 255, .09); }
+@keyframes cx-tourne { to { transform: rotate(360deg); } }
+.cx.part .cx-orbites { animation: cx-orbites .5s ease reverse both; }
+@media (prefers-reduced-motion: reduce) { .cx-orb-tourne { animation: none; } }

@@ -3,20 +3,20 @@
 /**
  * La page des visiteurs bannis : téléphones Android, adresses IP bannies, comportement suspect, trop de
  * double-clics (voir lib/bannis.ts). La fiche dit la cause, la durée et le recours de chacun.
- *  1. Teodor, rouge, joue son ouverture (le logo qui se forme) au milieu de l'écran ;
- *  2. il s'efface en fondu, et réapparaît en fondu dans la marge du bas ;
- *  3. alors seulement, le colis en 8 bits se démonte tout seul, au milieu de l'écran… et un doigt d'honneur en sort ;
- *  4. le doigt monte à sa place, en haut, pour laisser la place au verdict ;
- *  5. le verdict arrive en fiche : n° de dossier (écrit en Tavissiv), cause, durée (définitive, ou la fin fixée par
- *     Franck), date, tentatives, et le message de Franck s'il en a écrit un (mode édition, page « Bans ») ;
- *  6. le blason des Christen s'allume en dernier, en bas.
- * Pas de bouton retour : il n'y a nulle part où aller… sauf la pharmacie (Pharmakeía), en bas à droite : avec le code de
- * Google Authenticator, Franck lève le ban (/api/bannis/lever, lib/levee.ts).
+ *  1. Le chargement : le monogramme se trace dans un anneau gradué, le pourcentage compte (ni nom ni logo de marge) ;
+ *  2. Teodor, rouge, joue son ouverture au milieu, s'efface et réapparaît en fondu en bas ;
+ *  3. un disque de verre : son anneau se remplit (le chargement du doigt), puis la main monte dedans, doigt levé ;
+ *  4. le disque monte à sa place ; la marge s'allume (logo en haut, nom en bas) ;
+ *  5. la fiche, en verre façon Mac : n° de dossier (en Tavissiv), cause, durée, date, tentatives (aussi en pastilles
+ *     sur l'anneau du disque), recours, et le message de Franck s'il en a écrit un ; puis la pharmacie.
+ * Pas de bouton retour : il n'y a nulle part où aller… sauf la pharmacie (Pharmakeía), en haut à droite : avec la clé
+ * temporaire, Franck lève le ban (/api/bannis/lever, lib/levee.ts) ; avec un code de secours, un banni ouvre ses pages.
  */
-import { PiedLogo } from "@/components/LogoFjhc";
+import { MONOGRAMME, PiedLogo } from "@/components/LogoFjhc";
+import { LIGNE, RONDS } from "@/components/Logo";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
-import { Colis } from "@/components/Colis";
+import { Main } from "@/components/Colis";
 import { Chiffre } from "@/components/Chiffres";
 import { oublierBan } from "@/components/Bannissement";
 import { ChronoCode } from "@/components/ChronoCode";
@@ -25,6 +25,7 @@ import { PhotoProfil } from "@/components/PhotoProfil";
 import { Teodor } from "./Teodor";
 import "./teodor.css";
 import "@/components/introuvable/introuvable.css";
+import "./ban-moderne.css";
 
 const ROUGE = [235, 52, 64];
 
@@ -33,10 +34,6 @@ const SECOURS = 5000;
 /** Teodor s'efface au milieu en FONDU ms, puis réapparaît en bas en FONDU ms ; le colis arrive ensuite. */
 const FONDU = 520;
 const DESCENTE = FONDU + 900;
-/** Le doigt monte à sa place une fois levé, compté depuis l'arrivée du colis (ms) ; puis le verdict, puis le blason. */
-const TEXTE = 3200;
-const MONTEE = 820;
-const BLASON = 2100;
 
 const FORMAT = /^FJ-([A-HJ-NP-Z]{4})-([1-9][0-9]{0,2})$/;
 
@@ -560,22 +557,155 @@ type Dossier = {
   acces?: { nom: string; pages: string[]; fin: number } | null;
 };
 
+/* ---------------- la mise en scène ---------------- */
+
+/** Le chargement avec le logo (ms), puis son départ en fondu. */
+const CHARGE = 2300;
+const CHARGE_SORT = 520;
+/** Le disque du doigt : l'anneau se remplit (chargement), puis la main monte par crans. */
+const DOIGT_CHARGE = 1400;
+const DOIGT_MONTE = 6;
+/** Après le doigt : il monte à sa place, la marge s'allume, puis la fiche, puis la pharmacie. */
+const DOIGT = DOIGT_CHARGE + DOIGT_MONTE * 90 + 700;
+const VERS_MARGE = 820;
+const VERS_FICHE = 650;
+const VERS_FIN = 1700;
+/** Les graduations des anneaux (géométrie radiale). */
+const GRADS = 60;
+const ease = (k: number) => 1 - Math.pow(1 - k, 3);
+
+/**
+ * 1. Le chargement : le monogramme se trace au milieu d'un anneau de graduations qui s'allument une à une, le
+ *    pourcentage compte. Ni le nom ni le logo de la marge ne sont encore là. Il part en fondu (son entrée à l'envers).
+ */
+function Chargeur({ sort }: { sort: boolean }) {
+  const [pc, setPc] = useState(0);
+  useEffect(() => {
+    const t0 = performance.now();
+    let raf = 0;
+    const pas = (n: number) => {
+      const k = Math.min(1, (n - t0) / (CHARGE - 250));
+      setPc(Math.round(ease(k) * 100));
+      if (k < 1) raf = requestAnimationFrame(pas);
+    };
+    raf = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const allumees = Math.round((pc / 100) * GRADS);
+  return (
+    <div className={`bm-charge${sort ? " sort" : ""}`} aria-hidden="true">
+      <svg className="bm-anneau" viewBox="0 0 200 200">
+        <circle className="bm-piste" cx="100" cy="100" r="80" />
+        <circle className="bm-arc" cx="100" cy="100" r="80" pathLength={100} style={{ strokeDashoffset: 100 - pc }} />
+        {Array.from({ length: GRADS }, (_, i) => (
+          <line key={i} className={i < allumees ? "on" : ""} x1="100" y1="5" x2="100" y2={i % 5 === 0 ? 13 : 10} transform={`rotate(${i * (360 / GRADS)} 100 100)`} />
+        ))}
+      </svg>
+      <svg className="bm-charge-logo" viewBox="66 66 848 648">
+        <path d={MONOGRAMME} pathLength={1} />
+      </svg>
+      <span className="bm-pc">{pc}</span>
+    </div>
+  );
+}
+
+/**
+ * 3. Le doigt : un disque de verre au milieu ; son anneau se remplit (le chargement), puis la main monte dedans par
+ *    crans. Il garde ensuite son anneau : la durée du ban (plein : définitif) et une pastille par tentative.
+ */
+function Disque({ tentatives, fiche }: { tentatives: number; fiche: boolean }) {
+  // le disque ne naît que dans le navigateur (après le chargement) : la préférence se lit tout de suite
+  const [monte, setMonte] = useState(() => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? DOIGT_MONTE : 0));
+  useEffect(() => {
+    if (monte >= DOIGT_MONTE) return;
+    let id = 0;
+    const debut = window.setTimeout(() => {
+      id = window.setInterval(() => setMonte((m) => (m >= DOIGT_MONTE ? (window.clearInterval(id), m) : m + 1)), 90);
+    }, DOIGT_CHARGE);
+    return () => {
+      window.clearTimeout(debut);
+      window.clearInterval(id);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule montée, au premier rendu
+  }, []);
+  const n = Math.min(12, Math.max(1, tentatives));
+  return (
+    <div className={`bm-disque${monte >= DOIGT_MONTE ? " plein" : ""}${fiche ? " fiche" : ""}`}>
+      <svg className="bm-anneau" viewBox="0 0 200 200" aria-hidden="true">
+        <circle className="bm-piste" cx="100" cy="100" r="86" />
+        <circle className="bm-arc" cx="100" cy="100" r="86" pathLength={100} />
+        {Array.from({ length: GRADS }, (_, i) => (
+          <line key={i} style={{ "--k": i } as CSSProperties} x1="100" y1="2" x2="100" y2={i % 5 === 0 ? 9 : 6} transform={`rotate(${i * (360 / GRADS)} 100 100)`} />
+        ))}
+        {/* une pastille par tentative, posées sur l'orbite comme des heures */}
+        {Array.from({ length: n }, (_, i) => {
+          const a = ((-90 + i * 30) * Math.PI) / 180;
+          return <circle key={`t${i}`} className="bm-tentative" style={{ "--k": i } as CSSProperties} cx={100 + 86 * Math.cos(a)} cy={100 + 86 * Math.sin(a)} r="4.2" />;
+        })}
+      </svg>
+      <div className="bm-verre">
+        <Main monte={monte / DOIGT_MONTE} className="bm-main" />
+      </div>
+    </div>
+  );
+}
+
+/** Les icônes au trait de la fiche : des formes simples (hexagone, triangle, cercle, carré, losange…). */
+const ICONES_FICHE: Record<string, string> = {
+  dossier: "M12 3.2l7.6 4.4v8.8L12 20.8l-7.6-4.4V7.6zM9 12h6",
+  cause: "M12 4.2l8.6 15.1H3.4zM12 10v4M12 16.6v.2",
+  duree: "M12 3.5a8.5 8.5 0 1 0 .01 0zM12 7.6V12l3 2",
+  date: "M4.5 6.5h15v13h-15zM4.5 10.5h15M8.5 4v4M15.5 4v4",
+  tentatives: "M12 4.6a2.1 2.1 0 1 1-.01 0zM6 15a2.1 2.1 0 1 1-.01 0zM18 15a2.1 2.1 0 1 1-.01 0zM11 8.4L7 13.4M13 8.4l4 5M8.3 17.1h7.4",
+  recours: "M12 3.5l8.5 8.5-8.5 8.5L3.5 12zM8.6 15.4l6.8-6.8",
+  message: "M4.5 5.5h15v10h-8.5l-4.5 3.5v-3.5h-2z",
+  acces: "M12 3.5a8.5 8.5 0 1 0 .01 0zM10.3 8.4l3.6 3.6-3.6 3.6",
+};
+function IconeFiche({ nom }: { nom: string }) {
+  return (
+    <svg className="bm-ic" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={ICONES_FICHE[nom] ?? ICONES_FICHE.dossier} />
+    </svg>
+  );
+}
+
+/** 4. La marge du haut, comme sur le site : le monogramme et la constellation, qui se tracent. */
+function MargeLogo({ vu }: { vu: boolean }) {
+  return (
+    <div className={`bm-marge${vu ? " vu" : ""}`} aria-hidden="true">
+      <svg className="bm-marge-mono" viewBox="66 66 848 648">
+        <path d={MONOGRAMME} pathLength={1} />
+      </svg>
+      <svg className="bm-marge-const" viewBox="15 5 166 184">
+        <path d={LIGNE} pathLength={1} />
+        {RONDS.map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={9} style={{ "--k": i } as CSSProperties} />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+type Etape = "charge" | "teodor" | "doigt" | "monte" | "marge" | "fiche" | "fini";
+const ORDRE: Etape[] = ["charge", "teodor", "doigt", "monte", "marge", "fiche", "fini"];
+
 function Contenu() {
   const t = useTraduire();
   const { locale } = useLocale();
+  const [etape, setEtape] = useState<Etape>("charge");
+  const apres = (e: Etape) => ORDRE.indexOf(etape) >= ORDRE.indexOf(e);
+  // le chargeur reste le temps de son départ en fondu
+  const [chargeur, setChargeur] = useState(true);
   const [descendu, setDescendu] = useState(false);
   // Teodor ne glisse pas : il s'efface au milieu, puis réapparaît en fondu à sa place en bas
   const [pose, setPoseFaite] = useState(false);
-  const [colis, setColis] = useState(false);
-  const [pret, setPret] = useState(false);
-  const [monte, setMonte] = useState(false);
-  const [fini, setFini] = useState(false);
-  // le colis s'ouvre au milieu de l'écran : l'écart entre sa place (en haut) et le milieu
-  const colisPlace = useRef<HTMLDivElement>(null);
+  // le disque s'ouvre au milieu de l'écran : l'écart entre sa place (en haut) et le milieu
+  const disquePlace = useRef<HTMLDivElement>(null);
+  const disqueNe = etape === "doigt";
   const [centre, setCentre] = useState<CSSProperties>({});
   useEffect(() => {
     const mesurer = () => {
-      const el = colisPlace.current;
+      const el = disquePlace.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
       const ty = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0;
@@ -584,7 +714,8 @@ function Contenu() {
     mesurer();
     window.addEventListener("resize", mesurer);
     return () => window.removeEventListener("resize", mesurer);
-  }, []);
+    // mesuré à nouveau quand le disque naît (la page a alors sa mise en place finale)
+  }, [disqueNe]);
   const [dossier, setDossier] = useState<Dossier>({ numero: "" });
   const [motif, setMotif] = useState<{ cause: Cause; fin: number }>({ cause: "android", fin: 0 });
   // où Teodor se pose : la place libre sous la fiche (mesurée, pour qu'il ne tombe jamais dans le texte)
@@ -605,8 +736,15 @@ function Contenu() {
         .then((r) => (r.ok ? r.json() : null))
         .then((d: Dossier | null) => d && setDossier(d))
         .catch(() => undefined);
-    const id = window.setTimeout(() => setDescendu(true), SECOURS);
-    return () => window.clearTimeout(id);
+    // 1. le chargement avec le logo, puis Teodor
+    const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const a = window.setTimeout(() => setEtape("teodor"), calme ? 0 : CHARGE);
+    const b = window.setTimeout(() => setChargeur(false), calme ? 0 : CHARGE + CHARGE_SORT);
+    // si l'ouverture de Teodor ne prévient pas
+    const c = window.setTimeout(() => setDescendu(true), (calme ? 0 : CHARGE) + SECOURS);
+    return () => {
+      for (const x of [a, b, c]) window.clearTimeout(x);
+    };
   }, []);
   // où Teodor se pose : au centre de la place libre sous la fiche, à la taille qui y tient
   useEffect(() => {
@@ -615,29 +753,31 @@ function Contenu() {
       const p = place.current;
       const z = sol.current;
       if (!p || !z) return;
-      // sans la transformation en cours : la place de départ, au milieu de l'écran
       const cote = p.offsetHeight;
       const depart = window.innerHeight / 2;
       const b = z.getBoundingClientRect();
       // la forme de Teodor occupe environ les trois quarts de sa boîte
-      const taille = Math.max(0.16, Math.min(0.42, (b.height * 0.92) / (cote * 0.78), (b.width * 0.9) / (cote * 0.78)));
+      const taille = Math.max(0.14, Math.min(0.36, (b.height * 0.92) / (cote * 0.78), (b.width * 0.9) / (cote * 0.78)));
       setPose({ "--dy": `${Math.round(b.top + b.height / 2 - depart)}px`, "--s": taille.toFixed(3) } as CSSProperties);
     };
     mesurer();
     window.addEventListener("resize", mesurer);
     return () => window.removeEventListener("resize", mesurer);
   }, [descendu]);
-  // Teodor descendu : il s'efface (FONDU), se pose en bas sans être vu, réapparaît ; puis le colis, puis le verdict
+  // 2 → 5 : Teodor s'efface et se pose en bas ; le doigt (avec son chargement) ; il monte ; la marge ; la fiche
   useEffect(() => {
     if (!descendu) return;
-    const p = window.setTimeout(() => setPoseFaite(true), FONDU);
-    const a = window.setTimeout(() => setColis(true), DESCENTE);
-    const m = window.setTimeout(() => setMonte(true), DESCENTE + TEXTE);
-    const b = window.setTimeout(() => setPret(true), DESCENTE + TEXTE + MONTEE);
-    const f = window.setTimeout(() => setFini(true), DESCENTE + TEXTE + MONTEE + BLASON);
-    return () => {
-      for (const x of [p, a, m, b, f]) window.clearTimeout(x);
-    };
+    let t0 = DESCENTE;
+    const suite: [number, () => void][] = [
+      [FONDU, () => setPoseFaite(true)],
+      [(t0 = DESCENTE), () => setEtape("doigt")],
+      [(t0 += DOIGT), () => setEtape("monte")],
+      [(t0 += VERS_MARGE), () => setEtape("marge")],
+      [(t0 += VERS_FICHE), () => setEtape("fiche")],
+      [(t0 += VERS_FIN), () => setEtape("fini")],
+    ];
+    const ids = suite.map(([ms, f]) => window.setTimeout(f, ms));
+    return () => ids.forEach((x) => window.clearTimeout(x));
   }, [descendu]);
   const date = (ms: number, heure = false) => {
     const o: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric", ...(heure ? { hour: "2-digit", minute: "2-digit" } : {}) };
@@ -667,54 +807,60 @@ function Contenu() {
   }[cause];
   // définitive, sauf si Franck a fixé une durée (mode édition)
   const duree = fin > 0 ? `${t("Jusqu’au")} ${date(fin, true)}` : t("Définitive");
-  const recours = t("Aucun");
-  const fiche: [string, ReactNode][] = [
-    [t("N° de dossier"), <NumeroTavissiv key="n" numero={dossier.numero} />],
-    [t("Cause"), texteCause],
-    [t("Durée"), duree],
-    [t("Date"), date(dossier.premier ?? Date.now())],
-    [t("Tentatives"), n > 1 ? `${n} · ${t("Récidive")}` : String(n)],
-    [t("Recours"), recours],
+  const fiche: [string, string, ReactNode][] = [
+    ["dossier", t("N° de dossier"), <NumeroTavissiv key="n" numero={dossier.numero} />],
+    ["cause", t("Cause"), texteCause],
+    ["duree", t("Durée"), duree],
+    ["date", t("Date"), date(dossier.premier ?? Date.now())],
+    ["tentatives", t("Tentatives"), n > 1 ? `${n} · ${t("Récidive")}` : String(n)],
+    ["recours", t("Recours"), t("Aucun")],
     // le mot de Franck, tel qu'il l'a écrit (pas traduit)
-    ...(dossier.message ? ([[t("Message"), <q key="m" className="ban-mot">{dossier.message}</q>]] as [string, ReactNode][]) : []),
+    ...(dossier.message ? ([["message", t("Message"), <q key="m" className="ban-mot">{dossier.message}</q>]] as [string, string, ReactNode][]) : []),
     // un code de secours en cours : les pages qu'il ouvre (les autres mènent ici)
     ...(dossier.acces?.pages.length
       ? ([
           [
+            "acces",
             t("Accès"),
             <span key="a" className="ban-acces">
               {dossier.acces.pages.map((c) => (
                 <a key={c} href={c}>
-                  › {t(PAGES_SECOURS.find((p) => p.chemin === c)?.nom ?? c)}
+                  {t(PAGES_SECOURS.find((p) => p.chemin === c)?.nom ?? c)}
                 </a>
               ))}
             </span>,
           ],
-        ] as [string, ReactNode][])
+        ] as [string, string, ReactNode][])
       : []),
   ];
   return (
-    <main className={`teo-page e404 e4-eas ban est-pret${descendu ? " part" : ""}${pose ? " descendu" : ""}`}>
+    <main className={`teo-page ban bm bm-e-${etape}${descendu ? " part" : ""}${pose ? " descendu" : ""}`}>
+      {chargeur ? <Chargeur sort={etape !== "charge"} /> : null}
+      <MargeLogo vu={apres("marge")} />
       <div className="ban-teodor-place" ref={place} style={place2}>
-        <Teodor humeur="non" teinte={ROUGE} reflet={false} className="ban-teodor" onPret={() => setDescendu(true)} />
+        {etape !== "charge" ? <Teodor humeur="non" teinte={ROUGE} reflet={false} className="ban-teodor" onPret={() => setDescendu(true)} /> : null}
       </div>
-      <div className={`ban-colis-place${monte ? " monte" : ""}`} ref={colisPlace} style={centre}>
-        {colis ? <Colis className="ban-colis" /> : null}
+      <div className={`bm-disque-place${apres("monte") ? " monte" : ""}`} ref={disquePlace} style={centre}>
+        {apres("doigt") ? <Disque tentatives={n} fiche={apres("fiche")} /> : null}
       </div>
-      <div className={`ban-texte${pret ? " vu" : ""}`}>
+      <div className={`bm-texte${apres("fiche") ? " vu" : ""}`}>
         <h1>{t("Vous avez été banni.")}</h1>
-        <dl className="ban-fiche">
-          {fiche.map(([k, v], i) => (
-            <div key={k} style={{ "--i": i } as CSSProperties}>
-              <dt>{k}</dt>
+        <p className="bm-sous">{texteCause}</p>
+        <dl className="bm-fiche">
+          {fiche.map(([ic, k, v], i) => (
+            <div key={ic} style={{ "--i": i } as CSSProperties}>
+              <dt>
+                <IconeFiche nom={ic} />
+                {k}
+              </dt>
               <dd>{v}</dd>
             </div>
           ))}
         </dl>
       </div>
       <div className="ban-sol" ref={sol} aria-hidden="true" />
-      <PiedLogo vu={fini} />
-      <Pharmacie visible={pret} />
+      <PiedLogo vu={apres("marge")} />
+      <Pharmacie visible={apres("fini")} />
     </main>
   );
 }
