@@ -27,7 +27,8 @@ import "@/components/teodor/teodor.css";
 import { clic } from "@/lib/sons";
 import { PageBans } from "@/components/edition/Bans";
 import { PageSecours } from "@/components/edition/Secours";
-import { ChronoCode } from "@/components/ChronoCode";
+import { ConnexionEdition } from "@/components/edition/Connexion";
+import { VeilleEdition } from "@/components/edition/VeilleEdition";
 
 type Choix = "langue" | "contact" | "apropos" | "systeme" | "lois" | "edition" | "oeuf" | "mentions";
 
@@ -591,8 +592,15 @@ function PanneauEdition({ onOk }: { onOk: () => void }) {
       .then((r) => r.json())
       .then((d: Resume) => setResume(d))
       .catch(() => setResume({ ok: false }));
+  const t = useTraduire();
+  // la page de connexion s'ouvre d'elle-même ; « Retour » la referme (un bouton la rouvre)
+  const [connexion, setConnexion] = useState(true);
   useEffect(() => {
     void charger();
+    // la session fermée (bouton, ou veille de 6 minutes) : le tableau laisse place à la connexion
+    const fin = () => void charger();
+    window.addEventListener("fjch-edition-fin", fin);
+    return () => window.removeEventListener("fjch-edition-fin", fin);
   }, []);
   if (resume === null) return <p className="p2-decode centre">…</p>;
   if (resume.ok)
@@ -606,7 +614,29 @@ function PanneauEdition({ onOk }: { onOk: () => void }) {
         relire={() => void charger()}
       />
     );
-  return <PaveEdition onOk={() => void charger()} />;
+  return (
+    <>
+      <h3>
+        <Decode texte="Mode édition" duree={500} />
+      </h3>
+      <p className="p2-ed-avert">
+        <Icone nom="lock" />
+        <Decode texte="Seuls le créateur et les administrateurs ont accès à cette partie du site." duree={600} />
+      </p>
+      <button type="button" className="p2-ed-sortir" onClick={() => (clic(), setConnexion(true))}>
+        {t("Se connecter")}
+      </button>
+      {connexion ? (
+        <ConnexionEdition
+          onOk={() => {
+            setConnexion(false);
+            void charger();
+          }}
+          onFermer={() => setConnexion(false)}
+        />
+      ) : null}
+    </>
+  );
 }
 
 /** Vers un panneau de la boutique : depuis une autre page on y va ; déjà sur /pulpys, la fenêtre se ferme et le panneau s'ouvre. */
@@ -660,6 +690,7 @@ function TableauEdition({
   const sortir = async () => {
     clic();
     await fetch("/api/edition/sortie", { method: "POST", credentials: "same-origin", headers: { "x-edition-jeton": resume.jeton ?? "" } }).catch(() => undefined);
+    window.dispatchEvent(new CustomEvent("fjch-edition-fin"));
     fermer();
   };
   return (
@@ -711,105 +742,6 @@ function TableauEdition({
           }}
         />
       ) : null}
-    </>
-  );
-}
-
-function PaveEdition({ onOk }: { onOk: () => void }) {
-  const t = useTraduire();
-  const [code, setCode] = useState("");
-  const [etat, setEtat] = useState<"" | "verif" | "erreur" | "ok">("");
-  const [msg, setMsg] = useState("AUTHENTIFICATION REQUISE");
-  const verifier = async (c: string) => {
-    setEtat("verif");
-    setMsg("VÉRIFICATION…");
-    try {
-      const r = await fetch("/api/edition/session", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ code: c }),
-      });
-      const d = (await r.json().catch(() => ({}))) as { ok?: boolean; jeton?: string; erreur?: string; reste?: number; condamne?: boolean };
-      if (d.condamne) {
-        // trop de codes faux : la tentative est condamnée (ban « piratage », posé par le serveur) ; la page de ban
-        // s'ouvre après le message
-        setEtat("erreur");
-        setMsg(t("Trop de tentatives. Accès condamné.").toUpperCase());
-        window.setTimeout(() => location.replace("/"), 1600);
-        return;
-      }
-      if (!r.ok || !d.ok || !d.jeton) {
-        const reste = d.reste && d.reste < 5 ? ` ${t(`Encore ${d.reste} essais.`)}` : "";
-        throw new Error(`${t(d.erreur || "Ce code n’est pas accepté.")}${reste}`);
-      }
-      setEtat("ok");
-      setMsg("ACCÈS AUTORISÉ");
-      clic();
-      window.setTimeout(() => {
-        onOk();
-        window.dispatchEvent(new CustomEvent("fjch-edition-ok", { detail: d.jeton }));
-      }, 600);
-    } catch (e) {
-      setEtat("erreur");
-      setMsg(((e as Error).message || "Ce code n’est pas accepté.").toUpperCase());
-      window.setTimeout(() => {
-        setCode("");
-        setEtat("");
-      }, 700);
-    }
-  };
-  const appui = (k: string) => {
-    if (etat === "verif" || etat === "ok") return;
-    if (k === "⌫") return setCode((c) => c.slice(0, -1));
-    if (code.length >= 6) return;
-    const c = code + k;
-    setCode(c);
-    if (c.length === 6) void verifier(c);
-  };
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      if (/^[0-9]$/.test(e.key)) appui(e.key);
-      else if (e.key === "Backspace") {
-        e.preventDefault();
-        appui("⌫");
-      }
-    };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  });
-  return (
-    <>
-      {/* le code change toutes les 30 s : le chrono dit combien de temps il vaut encore */}
-      <div className="p2-ed-chrono">
-        <ChronoCode />
-      </div>
-      <p className="p2-ed-avert">
-        <Icone nom="lock" />
-        <Decode texte="Seuls le créateur et les administrateurs ont accès à cette partie du site." duree={600} />
-      </p>
-      <div className={`p2-code ${etat}`} aria-label={`${code.length} chiffres sur 6`}>
-        {Array.from({ length: 6 }, (_, k) => (
-          <i key={k} className={k < code.length ? "plein" : ""}>
-            {k < code.length ? "•" : ""}
-          </i>
-        ))}
-      </div>
-      <div className="p2-pave">
-        {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((k, i) =>
-          k ? (
-            <button type="button" key={i} onClick={() => appui(k)} aria-label={k === "⌫" ? t("Effacer") : k}>
-              {k === "⌫" ? <Icone nom="backspace" /> : k}
-            </button>
-          ) : (
-            <span key={i} />
-          ),
-        )}
-      </div>
-      <p className={`p2-decode centre ${etat}`} key={msg}>
-        <Decode texte={msg} duree={400} />
-        <b>▌</b>
-      </p>
     </>
   );
 }
@@ -1098,6 +1030,7 @@ export function Parametres() {
 
   return (
     <>
+      <VeilleEdition />
       <button
         type="button"
         className="param-ouvrir"

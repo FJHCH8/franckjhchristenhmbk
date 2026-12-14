@@ -1,4 +1,4 @@
-import { avecEcriture, refusForge, reponse, sessionDe } from "@/lib/edit/http";
+import { avecEcriture, refusForge, reponse, sessionDe, vivante } from "@/lib/edit/http";
 import { readEtat } from "@/lib/etoiles/etat";
 import { FORMAT_NUMERO, MESSAGE_MAX, estCause, estLeve, leverDossier, sanctionner, supprimerDossier, tousLesDossiers } from "@/lib/bannis";
 
@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   if (!payload) return reponse({ ok: false }, 401);
   const etat = await readEtat();
   const row = etat.sessions[payload.sid];
-  if (!row || row.exp <= Date.now()) return reponse({ ok: false }, 401);
+  if (!vivante(row)) return reponse({ ok: false }, 401);
   const now = Date.now();
   const dossiers = (await tousLesDossiers()).slice(0, 400).map((d) => ({
     numero: d.numero,

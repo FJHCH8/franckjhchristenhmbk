@@ -1,4 +1,4 @@
-import { avecEcriture, refusForge, reponse, sessionDe } from "@/lib/edit/http";
+import { avecEcriture, refusForge, reponse, sessionDe, vivante } from "@/lib/edit/http";
 import { plainText } from "@/lib/edit/securite";
 import { readEtat } from "@/lib/etoiles/etat";
 import { DUREES_SECOURS } from "@/lib/pagesSecours";
@@ -24,7 +24,7 @@ export async function GET(req: Request) {
   if (forge) return refusForge(req);
   if (!payload) return reponse({ ok: false }, 401);
   const row = (await readEtat()).sessions[payload.sid];
-  if (!row || row.exp <= Date.now()) return reponse({ ok: false }, 401);
+  if (!vivante(row)) return reponse({ ok: false }, 401);
   return reponse({ ok: true, codes: await listeCodes(), suggestion: { identifiant: identifiantAuHasard(), motdepasse: motDePasseAuHasard() } });
 }
 

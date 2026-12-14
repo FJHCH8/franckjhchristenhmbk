@@ -1,4 +1,4 @@
-import { refusForge, reponse, sessionDe } from "@/lib/edit/http";
+import { refusForge, reponse, sessionDe, vivante } from "@/lib/edit/http";
 import { readEtat } from "@/lib/etoiles/etat";
 import { estLeve, tousLesDossiers } from "@/lib/bannis";
 import { codeValide, listeCodes } from "@/lib/secours";
@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   if (!payload) return reponse({ ok: false });
   const etat = await readEtat();
   const row = etat.sessions[payload.sid];
-  if (!row || row.exp <= Date.now()) return reponse({ ok: false });
+  if (!vivante(row)) return reponse({ ok: false });
   const [dossiers, codes] = await Promise.all([tousLesDossiers().catch(() => []), listeCodes().catch(() => [])]);
   const now = Date.now();
   const leves = dossiers.filter((d) => estLeve(d, now)).length;

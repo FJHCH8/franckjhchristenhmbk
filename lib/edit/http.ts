@@ -21,6 +21,21 @@ import {
 import { readEtat, updateEtat, type Etat } from "@/lib/etoiles/etat";
 import { condamner } from "@/lib/edit/condamner";
 
+/**
+ * L'inactivité : après 5 minutes sans geste, le site demande « Je suis toujours là » et laisse 1 minute
+ * (components/VeilleEdition.tsx) ; le navigateur ferme alors la session. Le serveur, lui, refuse toute session
+ * restée sans signe de vie plus de 7 minutes (une minute de marge pour le dernier signe envoyé), quoi que fasse
+ * le navigateur.
+ */
+export const VEILLE_MS = 5 * 60_000;
+export const SURSIS_MS = 60_000;
+export const INACTIF_MS = VEILLE_MS + SURSIS_MS + 60_000;
+
+/** Vrai si la session existe, n'a pas expiré et a donné signe de vie depuis moins de INACTIF_MS. */
+export function vivante(row: { exp: number; iat: number; vu?: number } | undefined, now = Date.now()): row is { exp: number; iat: number; jeton: string; vu?: number } {
+  return !!row && row.exp > now && now - (row.vu ?? row.iat) < INACTIF_MS;
+}
+
 /** Les essais d'un code (édition, pharmacie) avant le blocage, puis le ban pour tentative de piratage. */
 export const ESSAIS = 5;
 
@@ -68,7 +83,7 @@ export function origineOk(req: Request) {
 
 function prune(etat: Etat, now: number) {
   for (const [sid, row] of Object.entries(etat.sessions)) {
-    if (row.exp <= now) delete etat.sessions[sid];
+    if (!vivante(row, now)) delete etat.sessions[sid];
   }
 }
 
@@ -100,7 +115,7 @@ export async function ouvrirSession(req: Request, code: string) {
     noteOk(globe);
     const sid = randomId();
     const jeton = randomId();
-    etat.sessions[sid] = { exp: now + SESSION_MS, iat: now, jeton };
+    etat.sessions[sid] = { exp: now + SESSION_MS, iat: now, jeton, vu: now };
     // la session est signée avec l'empreinte du secret et celle du navigateur
     const token = signSession({ sid, iat: now, exp: now + SESSION_MS, k: kidDe(session), u: empreinteUa(ua, session) }, session);
     return { ok: true as const, jeton, token };
@@ -123,7 +138,7 @@ export async function avecEcriture(
   const presented = req.headers.get("x-edition-jeton") || "";
   return updateEtat((etat) => {
     const row = etat.sessions[payload.sid];
-    if (!row || row.exp <= Date.now() || !presented || presented !== row.jeton) {
+    if (!vivante(row) || !presented || presented !== row.jeton) {
       return reponse({ erreur: "Requête refusée." }, 403);
     }
     return Promise.resolve(fn(etat, payload.sid)).then((result) => {
@@ -132,7 +147,7 @@ export async function avecEcriture(
       delete etat.sessions[payload.sid];
       const sid = randomId();
       const jeton = randomId();
-      etat.sessions[sid] = { exp: row.exp, iat: row.iat, jeton };
+      etat.sessions[sid] = { exp: row.exp, iat: row.iat, jeton, vu: Date.now() };
       const token = signSession({ sid, iat: row.iat, exp: row.exp, k: kidDe(session), u: empreinteUa(req.headers.get("user-agent") ?? "", session) }, session);
       const maxAge = Math.max(1, Math.floor((row.exp - Date.now()) / 1000));
       return reponse({ ...(result.body as object), jeton }, status, sessionCookie(token, maxAge));
@@ -148,8 +163,8 @@ export async function lireSession(req: Request) {
   if (!payload) return reponse({ ok: false });
   const etat = await readEtat();
   const row = etat.sessions[payload.sid];
-  if (!row || row.exp <= Date.now()) return reponse({ ok: false });
-  return reponse({ ok: true, jeton: row.jeton });
+  if (!vivante(row)) return reponse({ ok: false });
+  return reponse({ ok: true, jeton: row.jeton, vu: row.vu ?? row.iat });
 }
 
 export async function fermerSession(req: Request) {
@@ -174,5 +189,24 @@ export async function sessionValide(cookieHeader: string | null, ua?: string) {
   if (!payload) return false;
   const etat = await readEtat();
   const row = etat.sessions[payload.sid];
-  return !!row && row.exp > Date.now();
+  return vivante(row);
+}
+
+/**
+ * Un signe de vie : Franck est là (un geste dans le site, ou « Je suis toujours là »). La session (cookie signé,
+ * lié au navigateur) et la même origine sont exigées ; rien n'est écrit d'autre que l'heure, le jeton ne change pas.
+ */
+export async function signeDeVie(req: Request) {
+  if (!origineOk(req)) return reponse({ erreur: "Requête refusée." }, 403);
+  const { session } = secrets();
+  if (!session) return reponse({ ok: false }, 503);
+  const { payload, forge } = sessionDe(req);
+  if (forge) return refusForge(req);
+  if (!payload) return reponse({ ok: false }, 401);
+  return updateEtat((etat) => {
+    const row = etat.sessions[payload.sid];
+    if (!vivante(row)) return reponse({ ok: false }, 401);
+    row.vu = Date.now();
+    return reponse({ ok: true, vu: row.vu });
+  });
 }

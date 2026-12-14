@@ -6,7 +6,8 @@ import { freshBucket } from "@/lib/edit/securite";
 import { semence, SIGNATURE, CITATIONS_AJOUTEES } from "@/lib/etoiles/semence";
 import type { Etoile, MediaKind, PublicEtoile } from "@/lib/etoiles/types";
 
-export type SessionRow = { exp: number; iat: number; jeton: string };
+/** vu : le dernier signe de vie de Franck (écriture, geste) ; sans lui depuis INACTIF_MS, la session est close. */
+export type SessionRow = { exp: number; iat: number; jeton: string; vu?: number };
 export type MediaRow = { kind: MediaKind; type: string; nom: string };
 
 /** Un avis client de Pulpys Shop : publié seulement après validation de Franck (mode édition). */

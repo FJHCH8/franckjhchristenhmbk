@@ -1,0 +1,182 @@
+/* ================= Mode édition · la page de connexion ================= */
+/* Plein écran, posée sur le site. Le fond : des tableaux qui glissent et passent en fondu ; dessus, une carte de
+   verre (flou, saturation, reflet). Tout entre en glissant et en fondu, sans rebond ; la sortie rejoue l'entrée à
+   l'envers. */
+.cx {
+  --cx-verre: rgba(14, 20, 40, .34);
+  --cx-trait: rgba(255, 255, 255, .2);
+  --cx-texte: #f5f7ff;
+  --cx-doux: rgba(235, 240, 255, .7);
+  --cx-vert: #6dffb0;
+  --cx-rouge: #ff5f6d;
+  --cx-net: cubic-bezier(.16, 1, .3, 1);
+  --cx-sans: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  position: fixed; inset: 0; z-index: 2147483300; display: grid; place-items: center; overflow: hidden;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: #000; color: var(--cx-texte); font: 400 14px/1.45 var(--cx-sans); -webkit-font-smoothing: antialiased;
+  animation: cx-noir .5s ease both;
+}
+@keyframes cx-noir { from { background-color: #000; } }
+
+/* la page montre le tableau net : le filtre analogique du site (lignes de balayage) se retire le temps de la connexion */
+body:has(.cx) .filtre-vhs { display: none; }
+
+/* ---------- le fond : les tableaux glissent lentement, d'un bord à l'autre, et se relaient en fondu ---------- */
+.cx-fonds { position: absolute; inset: 0; animation: cx-fonds 1.2s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes cx-fonds { from { opacity: 0; transform: scale(1.08); filter: blur(10px); } }
+.cx-fond {
+  position: absolute; inset: -2%; background-size: cover; background-position: 0% 50%; opacity: 0;
+  transition: opacity 1.8s ease; animation: cx-glisse 40s linear infinite alternate;
+}
+.cx-fond.on { opacity: 1; }
+@keyframes cx-glisse { from { background-position: 0% 50%; transform: scale(1.04); } to { background-position: 100% 50%; transform: scale(1.1); } }
+.cx-fond-voiles { background-image: image-set(url("/connexion/voiles-1200.webp") 1x, url("/connexion/voiles.webp") 2x); }
+.cx-fond-nuees { background-image: image-set(url("/connexion/nuees-1200.webp") 1x, url("/connexion/nuees.webp") 2x); }
+.cx-fond-pont { background-image: image-set(url("/connexion/pont-1200.webp") 1x, url("/connexion/pont.webp") 2x); }
+@media (min-width: 900px) {
+  .cx-fond-voiles { background-image: url("/connexion/voiles.webp"); }
+  .cx-fond-nuees { background-image: url("/connexion/nuees.webp"); }
+  .cx-fond-pont { background-image: url("/connexion/pont.webp"); }
+}
+/* un voile sombre au centre, pour que le verre se lise sur tous les tableaux */
+.cx-voile { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(3, 6, 18, .45), rgba(3, 6, 18, .1) 70%), linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 30%, transparent 70%, rgba(0, 0, 0, .45)); }
+
+/* ---------- la carte de verre ---------- */
+.cx-carte {
+  position: relative; z-index: 1; width: min(380px, 100%); box-sizing: border-box; padding: 26px 22px 18px;
+  display: grid; justify-items: center; gap: 12px; text-align: center;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 42%, rgba(255, 255, 255, .02)), var(--cx-verre);
+  border: 1px solid var(--cx-trait); border-radius: 30px;
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(255, 255, 255, .06);
+  animation: cx-carte .9s var(--cx-net) .25s both;
+}
+@keyframes cx-carte { from { opacity: 0; transform: translateY(26px); filter: blur(12px); } }
+/* le reflet : une lumière passe lentement sur le verre */
+.cx-carte::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .13) 45%, transparent 60%) no-repeat;
+  background-size: 250% 100%; animation: cx-reflet 7s ease-in-out 1.4s infinite;
+}
+@keyframes cx-reflet { 0% { background-position: 130% 0; } 45%, 100% { background-position: -60% 0; } }
+/* les lignes de la carte arrivent l'une après l'autre */
+.cx-carte > * { animation: cx-ligne .7s var(--cx-net) both; animation-delay: calc(.45s + var(--o, 0) * .07s); }
+.cx-carte > :nth-child(2) { --o: 1; } .cx-carte > :nth-child(3) { --o: 2; } .cx-carte > :nth-child(4) { --o: 3; }
+.cx-carte > :nth-child(5) { --o: 4; } .cx-carte > :nth-child(6) { --o: 5; } .cx-carte > :nth-child(7) { --o: 6; } .cx-carte > :nth-child(8) { --o: 7; }
+@keyframes cx-ligne { from { opacity: 0; transform: translateY(10px); } }
+
+/* le logo du site : le monogramme et la constellation se tracent, puis les étoiles s'allument */
+.cx-logo { display: flex; align-items: center; gap: 10px; height: 46px; }
+.cx-logo svg { height: 100%; width: auto; overflow: visible; }
+.cx-mono { height: 40px !important; }
+.cx-logo path { fill: none; stroke: #fff; stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 9000; stroke-dashoffset: 9000; animation: cx-trace 1.6s cubic-bezier(.45, 0, .2, 1) .6s forwards; filter: drop-shadow(0 0 8px rgba(255, 255, 255, .45)); }
+.cx-const path { stroke-width: 6; stroke-dasharray: 600; stroke-dashoffset: 600; }
+@keyframes cx-trace { to { stroke-dashoffset: 0; } }
+.cx-const circle { fill: #fff; opacity: 0; animation: cx-etoile .5s ease both; animation-delay: calc(1.3s + var(--i) * .08s); filter: drop-shadow(0 0 6px #fff); }
+@keyframes cx-etoile { from { opacity: 0; } to { opacity: 1; } }
+
+.cx h2 { margin: 2px 0 0; font: 600 22px/1.1 var(--cx-sans); letter-spacing: -.01em; }
+.cx-avert { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 10px 12px; border-radius: 16px; text-align: left;
+  background: rgba(255, 95, 109, .1); border: 1px solid rgba(255, 95, 109, .3); color: #ffd6db; font-size: 12.5px; line-height: 1.4; }
+.cx-avert .cx-ic { flex: none; width: 20px; height: 20px; stroke: var(--cx-rouge); }
+
+.cx-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* le chrono : un anneau qui se vide, le nombre au milieu */
+.cx-anneau { position: relative; display: grid; grid-template-columns: 48px auto; align-items: center; gap: 10px; }
+.cx-anneau svg { width: 48px; height: 48px; transform: rotate(-90deg); }
+.cx-anneau circle { fill: none; stroke-width: 3.5; }
+.cx-anneau-fond { stroke: rgba(255, 255, 255, .14); }
+.cx-anneau-plein { stroke: var(--cx-vert); stroke-linecap: round; transition: stroke-dashoffset .25s linear, stroke .3s; filter: drop-shadow(0 0 4px rgba(109, 255, 176, .6)); }
+.cx-anneau b { position: absolute; left: 0; top: 0; width: 48px; line-height: 48px; text-align: center; font: 600 15px/48px var(--cx-sans); font-variant-numeric: tabular-nums; }
+.cx-anneau span { font-size: 12px; color: var(--cx-doux); text-align: left; }
+.cx-anneau.bientot .cx-anneau-plein { stroke: var(--cx-rouge); filter: drop-shadow(0 0 4px rgba(255, 95, 109, .7)); }
+.cx-anneau.bientot b { color: var(--cx-rouge); }
+
+/* les six cases : des pastilles de verre ; la case à remplir respire */
+.cx-cases { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; margin-top: 2px; }
+.cx-cases i { height: 46px; border-radius: 14px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16); position: relative; transition: background-color .2s, border-color .2s, box-shadow .2s; }
+.cx-cases i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; opacity: 0; transform: scale(.4); transition: opacity .18s, transform .25s var(--cx-net); }
+.cx-cases i.plein::after { opacity: 1; transform: none; box-shadow: 0 0 10px rgba(255, 255, 255, .7); }
+.cx-cases i.ici { border-color: rgba(255, 255, 255, .55); animation: cx-ici 1.4s ease-in-out infinite; }
+@keyframes cx-ici { 50% { box-shadow: 0 0 0 4px rgba(255, 255, 255, .08); } }
+.cx-verif .cx-cases i { animation: cx-balaie 1s ease-in-out infinite; animation-delay: calc(var(--i) * .09s); }
+@keyframes cx-balaie { 40% { background: rgba(255, 255, 255, .3); border-color: rgba(255, 255, 255, .7); } }
+.cx-erreur .cx-cases i { background: rgba(255, 95, 109, .18); border-color: var(--cx-rouge); }
+.cx-erreur .cx-cases i::after, .cx-condamne .cx-cases i::after { background: var(--cx-rouge); box-shadow: 0 0 10px rgba(255, 95, 109, .8); }
+.cx-condamne .cx-cases i { background: rgba(255, 95, 109, .3); border-color: var(--cx-rouge); }
+.cx-ok .cx-cases i { background: rgba(109, 255, 176, .2); border-color: var(--cx-vert); transition-delay: calc(var(--i) * 50ms); }
+.cx-ok .cx-cases i::after { opacity: 0; }
+/* la coche : elle se trace sur les cases allumées */
+.cx-coche { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.cx-coche .cx-ic { width: 34px; height: 34px; stroke: var(--cx-vert); stroke-width: 2.6; stroke-dasharray: 30; stroke-dashoffset: 30; animation: cx-trace .5s ease .35s forwards; filter: drop-shadow(0 0 8px rgba(109, 255, 176, .8)); }
+
+/* le pavé : des touches rondes de verre ; à l'appui, elles s'éclairent (sans grossir) */
+.cx-pave { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 4px; }
+.cx-pave > span { height: 54px; }
+.cx-pave button {
+  all: unset; box-sizing: border-box; height: 54px; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  border-radius: 18px; background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); font: 500 22px/1 var(--cx-sans); color: #fff; font-variant-numeric: tabular-nums;
+  transition: background-color .15s, border-color .15s, box-shadow .2s;
+  animation: cx-touche .5s var(--cx-net) both; animation-delay: calc(.8s + var(--i) * .035s);
+}
+@keyframes cx-touche { from { opacity: 0; transform: translateY(8px); } }
+.cx-pave button:last-child { background: transparent; border-color: transparent; box-shadow: none; }
+.cx-pave button .cx-ic { width: 24px; height: 24px; }
+@media (hover: hover) { .cx-pave button:hover:not(:disabled) { background: rgba(255, 255, 255, .16); } }
+.cx-pave button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.cx-pave button.presse:not(:disabled), .cx-pave button:active:not(:disabled) { background: rgba(255, 255, 255, .34); border-color: rgba(255, 255, 255, .6); box-shadow: 0 0 18px rgba(255, 255, 255, .3); }
+.cx-pave button:disabled { cursor: default; opacity: .55; }
+
+.cx-msg { min-height: 1.4em; margin: 2px 0 0; font-size: 12.5px; color: var(--cx-doux); }
+.cx-erreur .cx-msg, .cx-condamne .cx-msg { color: #ffb3bb; }
+.cx-ok .cx-msg { color: var(--cx-vert); }
+.cx-pied { display: flex; align-items: flex-start; gap: 8px; margin: 2px 0 0; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .1); text-align: left; font-size: 11px; line-height: 1.4; color: rgba(235, 240, 255, .55); }
+.cx-pied .cx-ic { flex: none; width: 15px; height: 15px; }
+
+/* bon code : la carte s'allume en vert */
+.cx-ok .cx-carte { border-color: rgba(109, 255, 176, .55); box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 50px rgba(109, 255, 176, .25), inset 0 1px 0 rgba(255, 255, 255, .28); transition: border-color .4s, box-shadow .6s; }
+.cx-condamne .cx-carte { border-color: rgba(255, 95, 109, .7); box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 60px rgba(255, 95, 109, .35); }
+
+/* ---------- retour (en haut à gauche) et choix du fond (en bas) ---------- */
+.cx-retour {
+  all: unset; position: absolute; z-index: 2; top: max(16px, env(safe-area-inset-top)); left: 16px; display: inline-flex; align-items: center; gap: 6px;
+  height: 40px; padding: 0 14px 0 10px; border-radius: 20px; cursor: pointer; color: #fff; font: 500 13px var(--cx-sans);
+  background: rgba(14, 20, 40, .35); border: 1px solid var(--cx-trait); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  animation: cx-ligne .6s var(--cx-net) .5s both; transition: background-color .15s;
+}
+.cx-retour:hover, .cx-retour:focus-visible { background: rgba(255, 255, 255, .18); }
+.cx-points {
+  position: absolute; z-index: 2; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px; padding: 6px 12px 6px 8px; border-radius: 20px;
+  background: rgba(14, 20, 40, .3); border: 1px solid rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  font-size: 11px; color: var(--cx-doux); white-space: nowrap; animation: cx-points .6s var(--cx-net) 1.2s both;
+}
+@keyframes cx-points { from { opacity: 0; transform: translate(-50%, 8px); } }
+.cx-points button { all: unset; display: grid; place-items: center; width: 22px; height: 22px; cursor: pointer; }
+.cx-points i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .4); transition: width .35s var(--cx-net), background-color .2s; }
+.cx-points button.on i { width: 18px; background: #fff; }
+.cx-points span { margin-left: 4px; }
+
+/* ---------- la sortie : l'entrée rejouée à l'envers ---------- */
+.cx.part { animation: cx-part .62s ease .1s forwards; pointer-events: none; }
+@keyframes cx-part { to { opacity: 0; } }
+.cx.part .cx-carte { animation: cx-carte .5s cubic-bezier(.7, 0, .84, 0) reverse both; }
+.cx.part .cx-fonds { animation: cx-fonds .6s ease reverse both; }
+
+/* petits écrans en hauteur : la carte se resserre pour tenir sans défiler */
+@media (max-height: 740px) {
+  .cx-carte { gap: 8px; padding: 18px 18px 12px; }
+  .cx-pave > span, .cx-pave button { height: 46px; }
+  .cx-cases i { height: 40px; }
+  .cx-pied { display: none; }
+}
+@media (max-height: 620px) { .cx-avert { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cx, .cx *, .cx *::before, .cx *::after { animation: none !important; transition: none !important; }
+  .cx-logo path { stroke-dashoffset: 0; }
+  .cx-const circle { opacity: 1; }
+  .cx-coche .cx-ic { stroke-dashoffset: 0; }
+}
