@@ -147,7 +147,7 @@ html:root .c34 .ps-cherche input:focus-visible { outline: none; }
 .c34 .ps-vign.grand { background: none; box-shadow: none; overflow: visible; }
 .c34 .ps-vign.grand::after { display: none; }
 .c34 .ps-vign.grand::before { background: radial-gradient(42% 52% at 50% 54%, rgba(255, 59, 48, .24), transparent 72%); }
-.c34 .ps-vign.grand .ps-vign-ic { width: auto; height: min(140px, 18svh); max-height: none; filter: drop-shadow(0 0 2px var(--nn)) drop-shadow(0 0 14px rgba(255, 59, 48, .55)) drop-shadow(0 0 40px rgba(255, 59, 48, .22)); }
+.c34 .ps-vign.grand .ps-vign-ic { width: auto; height: min(140px, 18svh); max-height: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .7)) drop-shadow(0 0 18px rgba(255, 59, 48, .38)) drop-shadow(0 0 44px rgba(255, 59, 48, .16)); }
 
 /* ---------- la marge du haut : noire depuis le haut de l'écran, le logo posé à gauche, les onglets en verre ---------- */
 /* (elle est dans la page, sous le logo ; le flou du haut du site passerait par-dessus le logo : sur la boutique,
@@ -299,7 +299,7 @@ html:has(.c34 .pu-livraison) .c-bord.haut { display: none; }
   box-shadow: 0 0 0 1.5px rgba(255, 59, 48, .9), 0 0 24px rgba(255, 59, 48, .5); animation: ps-onde .8s cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes ps-onde { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.9); } }
 /* rangée : la lueur rouge se resserre autour de la petite icône */
-.c34 .ps-feuille[data-range] .ps-f-img .ps-vign-ic { filter: drop-shadow(0 0 1px var(--nn)) drop-shadow(0 0 8px rgba(255, 59, 48, .6)); transition: filter .3s; }
+.c34 .ps-feuille[data-range] .ps-f-img .ps-vign-ic { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .7)) drop-shadow(0 0 8px rgba(255, 59, 48, .45)); transition: filter .3s; }
 .c34 .ps-fig { display: block; margin: 16px 16px 0; text-align: center; font-size: 10px !important; letter-spacing: .14em !important; text-transform: uppercase; color: var(--ps-gris2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   animation: ps-tape .7s steps(24) .9s both; }
 .c34 .ps-poignee { position: absolute; z-index: 6; top: 6px; left: 50%; width: 34px; height: 3px; margin-left: -17px; background: rgba(255, 255, 255, .35); pointer-events: none; }

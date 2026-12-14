@@ -12,7 +12,7 @@ export const policeBoutique = { variable: "ps-police" };
 export function Vignette({ id, className, rond, grand, joue }: { id: string; className?: string; rond?: boolean; grand?: boolean; joue?: boolean }) {
   return (
     <span className={["ps-vign", rond ? "rond" : "", grand ? "grand" : "", className].filter(Boolean).join(" ")}>
-      <IconeNeon id={id} simple className="ps-vign-ic" echos={!rond} joue={joue || grand} />
+      <IconeNeon id={id} simple vrai className="ps-vign-ic" echos={!rond} joue={joue || grand} />
     </span>
   );
 }

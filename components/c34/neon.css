@@ -55,7 +55,12 @@
    venir se caler en diagonale. Jamais de rebond ni de grossissement : des tracés, des glissés, des fondus.
    --nn-d : le départ (la liste le cale sur la révélation de l'article). */
 .c34 .nn-joue { --nn-d: 0s; }
-.c34 .nn-joue path { stroke-dasharray: 1; }
+.c34 .nn-joue :is(.nn-t, .nn-p, .nn-e1, .nn-e2) path { stroke-dasharray: 1; }
+/* l'objet (façon Windows 7) se remplit de bas en haut une fois ses tubes tracés, puis son reflet s'allume */
+.c34 .nn-joue :is(.nn-c, .nn-om) { animation: nn-remplit .7s cubic-bezier(.22, 1, .36, 1) calc(var(--nn-d) + .45s) backwards; }
+.c34 .nn-joue .nn-v { animation: nn-reflet .6s ease calc(var(--nn-d) + .85s) backwards; }
+@keyframes nn-remplit { from { opacity: 0; clip-path: inset(100% 0 0 0); } to { opacity: 1; clip-path: inset(-25%); } }
+@keyframes nn-reflet { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(-25%); } }
 .c34 .nn-joue .nn-t path { animation: nn-dessin .7s cubic-bezier(.6, 0, .3, 1) calc(var(--nn-d) + var(--k) * .12s) both; }
 .c34 .nn-joue .nn-p path { animation: nn-dessin .45s cubic-bezier(.6, 0, .3, 1) calc(var(--nn-d) + .6s + var(--k) * .07s) both; }
 .c34 .nn-joue .nn-e1 { animation: nn-echo1 .75s cubic-bezier(.22, 1, .36, 1) calc(var(--nn-d) + .55s) both; }
@@ -125,6 +130,34 @@
 .c34 .nn-joue.nn-id-discussion .nn-t path:nth-child(5) { animation: nn-glisse .45s cubic-bezier(.22, 1, .36, 1) calc(var(--nn-d) + .35s) both; }
 .c34 .nn-joue.nn-id-discussion .nn-t path:nth-child(6) { animation: nn-dessin .6s cubic-bezier(.6, 0, .3, 1) calc(var(--nn-d) + .3s) both; }
 
+
+/* ---------------- le rendu « objet » façon Windows 7 (.nn-vrai) ----------------
+   les tubes deviennent laqués : une tranche sombre dessous (.nn-x), le dégradé rouge (.nn-w), un fil de lumière
+   dessus (.nn-h) ; les détails prennent la couleur de leur matière (encre, gravure, or…) */
+.c34 .nn-ic.nn-vrai { filter: drop-shadow(0 0 5px rgba(255, 59, 48, .3)); }
+.c34 .nn-vrai .nn-w { stroke: var(--nn-tube); stroke-width: 3; }
+.c34 .nn-vrai .nn-x { stroke: #3a0503; stroke-width: 3; transform: translate(.6px, 1px); }
+.c34 .nn-vrai .nn-h { stroke: #fff; stroke-opacity: .62; stroke-width: .7; transform: translate(-.45px, -.55px); }
+.c34 .nn-ic.nn-vrai .nn-p { stroke: var(--nn-creme); stroke-width: 1.4; }
+.c34 .nn-vrai .nn-e1 { stroke-width: 1.3; }
+.c34 .nn-vrai .nn-e2 { stroke-width: 1; }
+.c34 .nn-ic.nn-vrai.nn-id-lettre .nn-p path { fill: var(--nn-creme); stroke-width: .8; }
+.c34 .nn-ic.nn-vrai.nn-id-audio .nn-p { stroke: #33353b; stroke-opacity: .7; stroke-width: .8; }
+.c34 .nn-ic.nn-vrai.nn-id-video .nn-p path:nth-child(-n + 2) { stroke: #ff8a80; stroke-opacity: .75; stroke-width: .7; }
+.c34 .nn-ic.nn-vrai.nn-id-video .nn-p path:nth-child(n + 3) { stroke: #3a3a40; stroke-width: 1.8; }
+.c34 .nn-ic.nn-vrai.nn-id-montage .nn-p path { fill: #ffe7a6; stroke: #ffe7a6; stroke-width: .5; }
+.c34 .nn-ic.nn-vrai.nn-id-autographe .nn-p path:nth-child(-n + 2) { stroke: #5e3a04; stroke-width: .9; }
+.c34 .nn-ic.nn-vrai.nn-id-autographe .nn-p path:nth-child(3) { stroke: #e3261b; stroke-width: 1.7; }
+.c34 .nn-ic.nn-vrai.nn-id-document .nn-p { stroke: #a08e68; stroke-width: 1.1; }
+.c34 .nn-ic.nn-vrai.nn-id-coaching .nn-p path { fill: #fff3c2; stroke: #fff3c2; stroke-width: .5; }
+.c34 .nn-ic.nn-vrai.nn-id-dlc .nn-p { stroke: #ffdcb0; stroke-width: .9; }
+.c34 .nn-ic.nn-vrai.nn-id-conlang .nn-p path { fill: var(--nn-creme); }
+/* les génériques qui déplacent l'objet entier l'emmènent avec ses matières */
+.c34 .nn-joue.nn-id-coaching :is(.nn-c, .nn-v) { animation: nn-comete .9s cubic-bezier(.3, 0, .2, 1) var(--nn-d) both; }
+.c34 .nn-joue.nn-id-coaching .nn-om { animation: nn-fond-in .4s ease calc(var(--nn-d) + .6s) backwards; }
+.c34 .nn-joue.nn-id-dlc :is(.nn-c, .nn-v) { animation: nn-glisse .6s cubic-bezier(.22, 1, .36, 1) var(--nn-d) both; }
+.c34 .nn-joue.nn-id-conlang .nn-c { animation: nn-fond-in .35s ease var(--nn-d) backwards; }
+
 @media (prefers-reduced-motion: reduce) {
-  .c34 :is(.nn-trace, .nn-trace path, .nn-logo path, .nn-mot, .nn-joue path, .nn-joue g) { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
+  .c34 :is(.nn-trace, .nn-trace path, .nn-logo path, .nn-mot, .nn-joue path, .nn-joue g, .nn-joue ellipse) { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
 }
