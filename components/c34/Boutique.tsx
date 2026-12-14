@@ -730,7 +730,7 @@ function Barre({ fermer }: { fermer: () => void }) {
  *  La vignette, le nom, le prix qui suit les choix, la description, les choix (durée, formule), les infos utiles ;
  *  en bas, la quantité et « Ajouter ». On la ferme par la croix, le fond, Échap, ou en la tirant vers le bas :
  *  elle redescend par le chemin qu'elle a pris pour monter. */
-// la fiche : la hauteur de sa marge du haut, l'icône rangée dedans, et l'écart entre les deux
+// la fiche : la hauteur de sa marge du haut, le numéro rangé dedans, et l'écart entre les deux
 const FICHE_MARGE = 56;
 const FICHE_ICONE = 30;
 const FICHE_HAUT = (FICHE_MARGE - FICHE_ICONE) / 2;
@@ -744,6 +744,7 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
   const [q, setQ] = useState(1);
   const [fait, setFait] = useState(false);
   const [partage, setPartage] = useState(false);
+  const [rejoue, setRejoue] = useState(0);
   const ligne = (): Ligne => (a.duree ? { id: a.id, min } : F ? { id: a.id, f: F.id, n } : { id: a.id });
   const unite = prixLigne(ligne());
   const prix = unite === null ? t(a.prix) : euros(unite);
@@ -789,7 +790,7 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
       f.style.transform = "";
     }
   };
-  // l'icône qui se range : collée en haut du défilement, elle rapetisse au rythme du texte qui monte
+  // le numéro qui se range : collé en haut du défilement, il rapetisse au rythme du texte qui monte
   // (son bas suit le contenu), jusqu'à tenir dans la marge entre les deux boutons
   const defile = useRef<HTMLDivElement>(null);
   const colle = useRef<HTMLDivElement>(null);
@@ -844,14 +845,12 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
         <div ref={defile} className="ps-f-defile" onScroll={suit}>
           {/* la marge du haut : du verre noir qui se pose quand on descend, sous les deux boutons */}
           <div className="ps-f-marge" aria-hidden="true" />
-          {/* l'icône, sans cadre, au centre ; en descendant elle rapetisse et se range dans la marge */}
-          <div ref={colle} className="ps-f-colle" onPointerDown={appui} onPointerMove={glisse} onPointerUp={lache} onPointerCancel={lache}>
-            <Vignette id={a.id} className="ps-f-img" grand />
+          {/* le numéro de l'article, en grand, au centre ; en descendant il rapetisse et se range dans la marge */}
+          {/* le toucher le fait remonter dans ses fentes, et une onde rouge part de lui */}
+          <div ref={colle} className="ps-f-colle" onPointerDown={appui} onPointerMove={glisse} onPointerUp={lache} onPointerCancel={lache} onClick={() => setRejoue((v) => v + 1)}>
+            <Vignette key={rejoue} num={numeroArticle(a.id)} className="ps-f-img" grand />
+            {rejoue ? <i key={`o${rejoue}`} className="ps-onde" aria-hidden="true" /> : null}
           </div>
-          {/* la vignette est légendée comme les figures du site */}
-          <span className="ps-fig" aria-hidden="true">
-            FIG. {numeroArticle(a.id)} — {t(a.nom)}
-          </span>
           <div className="ps-f-corps">
             <h2 className="ps-tape" style={{ "--n": [...t(a.nom)].length } as CSSProperties}>
               {t(a.nom)}
@@ -1216,7 +1215,7 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
           {etape !== "pret" ? (
             panier.length === 0 ? (
               <div className="ps-vide">
-                <Vignette id="lettre" rond className="ps-vide-img" />
+                <Vignette num="00" className="ps-vide-img" />
                 <p>{t("Votre panier est vide.")}</p>
               </div>
             ) : (
@@ -1226,7 +1225,7 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
                   const p = prixLigne(l);
                   return (
                     <li key={k[0]} className={sort !== null && k.length === 1 && k[0] === sort ? "sort" : undefined} style={{ "--i": i } as CSSProperties}>
-                      <Vignette id={a.id} className="ps-p-img" />
+                      <Vignette num={numeroArticle(a.id)} className="ps-p-img" />
                       <span className="ps-p-texte">
                         <b>{t(a.nom)}</b>
                         <small>{choixLigne(l, t).replace(/^ · /, "") || t(a.pay)}</small>

@@ -9,7 +9,6 @@
  * est longue.
  */
 
-import { NEON } from "./Icones";
 import { ARCHES } from "./Neon";
 
 export type LigneBon = { id: string; ref: string; nom: string; detail: string; qte: number; pu: string; prix: string };
@@ -82,26 +81,6 @@ function espace(ctx: CanvasRenderingContext2D, texte: string, x: number, y: numb
   }
   ctx.textAlign = align;
   return w;
-}
-
-/** une icône d'article, au trait (les tubes en rouge, les détails en gris), dans un carré de `t` px */
-function icone(ctx: CanvasRenderingContext2D, id: string, x: number, y: number, t: number) {
-  const ic = NEON[id];
-  if (!ic) return;
-  const [vx, vy, vw, vh] = (ic.v ?? "0 0 48 48").split(" ").map(Number) as [number, number, number, number];
-  const k = t / Math.max(vw, vh);
-  ctx.save();
-  ctx.translate(x + (t - vw * k) / 2 - vx * k, y + (t - vh * k) / 2 - vy * k);
-  ctx.scale(k, k);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.strokeStyle = ROUGE;
-  ctx.lineWidth = 2.6;
-  for (const d of ic.l) ctx.stroke(new Path2D(d));
-  ctx.strokeStyle = NOIR;
-  ctx.lineWidth = 1.5;
-  for (const d of ic.p) ctx.stroke(new Path2D(d));
-  ctx.restore();
 }
 
 /** le logo Pulpys : les 8 arches emboîtées et leur sol, `h` px de haut */
@@ -259,13 +238,12 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { marque: stri
     ctx.fillStyle = GRIS;
     ctx.font = T(15, 600);
     ctx.fillText(l.ref, cRef, y + 48);
-    icone(ctx, l.id, cDes, y + 17, 52);
     ctx.fillStyle = NOIR;
     ctx.font = T(20, 600);
-    ctx.fillText(l.nom, cDes + 72, y + 38);
+    ctx.fillText(l.nom, cDes, y + 38);
     ctx.fillStyle = GRIS;
     ctx.font = T(15);
-    ctx.fillText(l.detail, cDes + 72, y + 64);
+    ctx.fillText(l.detail, cDes, y + 64);
     ctx.fillStyle = NOIR;
     ctx.font = T(19);
     ctx.textAlign = "center";

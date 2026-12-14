@@ -20,7 +20,7 @@ import { createPortal } from "react-dom";
 import { useTraduire } from "@/components/Locale";
 import type { Article } from "./Boutique";
 import { policeBoutique, Vignette } from "./Vignette";
-import { IconeNeon, LogoArches } from "./Neon";
+import { LogoArches, police80 } from "./Neon";
 import "./livraison.css";
 
 type Props = {
@@ -224,11 +224,11 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
     return () => io.disconnect();
   }, [cherche]);
 
-  /** le « + » d'un article simple : l'icône de l'article s'envole en arc jusqu'au panier, et le panier la reçoit.
-   *  (Panier vide : la barre monte pendant le vol, l'icône s'y pose quand elle arrive.) */
+  /** le « + » d'un article simple : la plaque de l'article (son numéro) s'envole en arc jusqu'au panier, qui la reçoit.
+   *  (Panier vide : la barre monte pendant le vol, la plaque s'y pose quand elle arrive.) */
   const voler = (de: HTMLElement, id: string) => {
     const bt = barre.current?.querySelector("button");
-    const ic = de.closest("li")?.querySelector(".ps-img svg");
+    const ic = de.closest("li")?.querySelector(".ps-img .ps-num");
     if (calme() || !bt || !ic || !barre.current) return ajouter(id);
     const vide = !nb;
     if (vide) ajouter(id);
@@ -240,11 +240,11 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
     const x1 = rb.left + 12 + 17,
       y1 = rb.top - decale + rb.height / 2;
     const vol = document.createElement("div");
-    vol.className = `ps-vol ${policeBoutique.variable}`;
+    vol.className = `ps-vol ${policeBoutique.variable} ${police80.variable}`;
     vol.style.left = `${x0 - 17}px`;
     vol.style.top = `${y0 - 17}px`;
     const objet = document.createElement("i");
-    objet.appendChild(ic.cloneNode(true));
+    objet.textContent = ic.textContent;
     vol.appendChild(objet);
     (document.querySelector(".c34") ?? document.body).appendChild(vol);
     const d = 640;
@@ -351,14 +351,12 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
                   <li key={a.id} className="ps-revele" data-plein={n ? "" : undefined} style={{ "--i": i } as CSSProperties}>
                     <button type="button" className="ps-article" onClick={() => ouvrir(a.id)}>
                       <span className="ps-texte">
-                        <small className="ps-ref">
-                          N° <span className="ps-dec">{numeroArticle(a.id)}</span>
-                        </small>
                         <strong>{t(a.nom)}</strong>
                         <span className="ps-desc">{t(a.detail)}</span>
                         <span className="ps-prix ps-dec">{t(a.prix)}</span>
                       </span>
-                      <Vignette id={a.id} className="ps-img" />
+                      {/* à chaque ajout au panier, le numéro remonte dans sa fente (la clé change) */}
+                      <Vignette key={n} num={numeroArticle(a.id)} className="ps-img" />
                     </button>
                     <button
                       type="button"
@@ -391,24 +389,22 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
           <p className="ps-aide ps-revele">{t("Avis, suivi, conditions et panier.")}</p>
           <div className="ps-carte ps-revele">
             <button type="button" className="ps-ligne" onClick={voirAvis}>
-              <i className="ps-pic">
-                <IconeNeon id="coaching" simple />
+              <i className={`ps-pic ${police80.variable}`}>
+                <b>01</b>
               </i>
               <span>{t("Avis clients")}</span>
               <Chevron />
             </button>
             <button type="button" className="ps-ligne" onClick={voirSuivi}>
-              <i className="ps-pic">
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="ps-trait">
-                  <path d="M12 2.8 20.5 7.4v9.2L12 21.2 3.5 16.6V7.4z M3.8 7.6 12 12l8.2-4.4 M12 12v9" />
-                </svg>
+              <i className={`ps-pic ${police80.variable}`}>
+                <b>02</b>
               </i>
               <span>{t("Suivi de commande")}</span>
               <Chevron />
             </button>
             <button type="button" className={`ps-ligne${lois ? " ouvert" : ""}`} onClick={() => setLois((v) => !v)} aria-expanded={lois}>
-              <i className="ps-pic">
-                <IconeNeon id="document" simple />
+              <i className={`ps-pic ${police80.variable}`}>
+                <b>03</b>
               </i>
               <span>{t("Conditions")}</span>
               <Chevron />

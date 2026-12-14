@@ -1,10 +1,6 @@
 /**
- * Le Pulpys Store façon années 80 : le logo aux 8 arches (Pulpy vu comme une enseigne au néon) et les icônes
- * des articles en tubes de néon.
- *  - les icônes sont tracées au « triple trait » : chaque tube est dessiné trois fois (large et rouge, moyen et de la
- *    couleur du fond, fin et rouge), ce qui donne deux contours et un fil au milieu, comme le logo ;
- *    les détails (le code, les lignes d'une lettre…) sont d'un seul trait crème ;
- *  - les icônes (Icones.tsx) sont immobiles partout : l'objet seul, net.
+ * Le Pulpys Store façon années 80 : le logo aux 8 arches (Pulpy vu comme une enseigne au néon) et le mot « pulpys »
+ * en Michroma, qui sert aussi aux numéros des articles (Vignette.tsx).
  * Pas de rebond ni de grossissement : des tracés et des fondus.
  */
 import { Michroma } from "next/font/google";
@@ -13,8 +9,6 @@ import "./neon.css";
 
 /** la police du mot « pulpys » et des titres néon */
 export const police80 = Michroma({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--f-80", display: "swap" });
-
-export { IconeNeon } from "./Icones";
 
 /** les 8 arches emboîtées, de la plus grande à la plus petite : des jambes droites et un sommet en demi-ellipse */
 export const ARCHES = Array.from({ length: 8 }, (_, k) => {

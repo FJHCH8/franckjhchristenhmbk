@@ -5,19 +5,6 @@
 
 .c34 { --nn: #ff3b30; --nn-creme: #fff0c2; }
 
-/* ---------------- les icônes ---------------- */
-.c34 .nn-ic { display: block; overflow: visible; --nn-fond: #060607;
-  filter: drop-shadow(0 0 1.4px var(--nn)) drop-shadow(0 0 9px color-mix(in srgb, var(--nn) 50%, transparent)); }
-.c34 .nn-ic g { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-/* le triple trait : un tube large, son creux de la couleur du fond, et le fil du milieu */
-.c34 .nn-ic .nn-w { stroke: var(--nn); stroke-width: 5.4; }
-.c34 .nn-ic .nn-g { stroke: var(--nn-fond); stroke-width: 3.3; }
-.c34 .nn-ic .nn-f { stroke: #ff6a5f; stroke-width: 1.3; }
-.c34 .nn-ic .nn-p { stroke: var(--nn-creme); stroke-width: 1.7; }
-.c34 .nn-ic.nn-simple .nn-w { stroke-width: 3; }
-.c34 .nn-ic.nn-simple .nn-p { stroke-width: 2.4; }
-.c34 .nn-ic.nn-simple { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--nn) 70%, transparent)); }
-
 @keyframes nn-trace { to { stroke-dashoffset: 0; } }
 
 /* ---------------- le logo aux 8 arches ---------------- */
@@ -37,34 +24,6 @@
 .c34 .nn-logo.nn-pose path { stroke-dashoffset: 0; animation: none; }
 
 
-/* ---------------- les échos : deux copies des tubes, décalées en diagonale vers le bas à droite ----------------
-   comme les logos peints des années 80 (le relief en tranches) ; rouge sombre puis plus sombre, d'un trait fin */
-.c34 .nn-ic .nn-e1 { stroke: #c4170e; stroke-width: 1.5; transform: translate(var(--nn-o1, 2.3px), var(--nn-o1, 2.3px)); }
-.c34 .nn-ic .nn-e2 { stroke: #6e0b07; stroke-width: 1.2; transform: translate(var(--nn-o2, 4.6px), var(--nn-o2, 4.6px)); }
-.c34 .nn-ic:not(.nn-simple) .nn-e1 { stroke-width: 2.2; }
-.c34 .nn-ic:not(.nn-simple) .nn-e2 { stroke-width: 1.8; }
-
-/* ---------------- le rendu « objet » façon Windows 7 (.nn-vrai) ----------------
-   les tubes deviennent laqués : une tranche sombre dessous (.nn-x), le dégradé rouge (.nn-w), un fil de lumière
-   dessus (.nn-h) ; les détails prennent la couleur de leur matière (encre, gravure, or…) */
-.c34 .nn-ic.nn-vrai { filter: drop-shadow(0 0 5px rgba(255, 59, 48, .3)); }
-.c34 .nn-vrai .nn-w { stroke: var(--nn-tube); stroke-width: 3; }
-.c34 .nn-vrai .nn-x { stroke: #3a0503; stroke-width: 3; transform: translate(.6px, 1px); }
-.c34 .nn-vrai .nn-h { stroke: #fff; stroke-opacity: .62; stroke-width: .7; transform: translate(-.45px, -.55px); }
-.c34 .nn-ic.nn-vrai .nn-p { stroke: var(--nn-creme); stroke-width: 1.4; }
-.c34 .nn-vrai .nn-e1 { stroke-width: 1.3; }
-.c34 .nn-vrai .nn-e2 { stroke-width: 1; }
-.c34 .nn-ic.nn-vrai.nn-id-lettre .nn-p path { fill: var(--nn-creme); stroke-width: .8; }
-.c34 .nn-ic.nn-vrai.nn-id-audio .nn-p { stroke: #33353b; stroke-opacity: .7; stroke-width: .8; }
-.c34 .nn-ic.nn-vrai.nn-id-video .nn-p path:nth-child(-n + 2) { stroke: #ff8a80; stroke-opacity: .75; stroke-width: .7; }
-.c34 .nn-ic.nn-vrai.nn-id-video .nn-p path:nth-child(n + 3) { stroke: #3a3a40; stroke-width: 1.8; }
-.c34 .nn-ic.nn-vrai.nn-id-montage .nn-p path { fill: #ffe7a6; stroke: #ffe7a6; stroke-width: .5; }
-.c34 .nn-ic.nn-vrai.nn-id-autographe .nn-p path:nth-child(-n + 2) { stroke: #5e3a04; stroke-width: .9; }
-.c34 .nn-ic.nn-vrai.nn-id-autographe .nn-p path:nth-child(3) { stroke: #e3261b; stroke-width: 1.7; }
-.c34 .nn-ic.nn-vrai.nn-id-document .nn-p { stroke: #a08e68; stroke-width: 1.1; }
-.c34 .nn-ic.nn-vrai.nn-id-coaching .nn-p path { fill: #fff3c2; stroke: #fff3c2; stroke-width: .5; }
-.c34 .nn-ic.nn-vrai.nn-id-dlc .nn-p { stroke: #ffdcb0; stroke-width: .9; }
-.c34 .nn-ic.nn-vrai.nn-id-conlang .nn-p path { fill: var(--nn-creme); }
 @media (prefers-reduced-motion: reduce) {
   .c34 :is(.nn-logo path, .nn-mot) { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
 }
