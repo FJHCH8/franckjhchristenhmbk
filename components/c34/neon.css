@@ -18,12 +18,7 @@
 .c34 .nn-ic.nn-simple .nn-p { stroke-width: 2.4; }
 .c34 .nn-ic.nn-simple { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--nn) 70%, transparent)); }
 
-/* dans la fiche : les tubes se dessinent, puis les détails, puis l'enseigne grésille de temps en temps */
-.c34 .nn-trace path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: nn-trace 1.15s cubic-bezier(.6, 0, .3, 1) .45s forwards; }
-.c34 .nn-trace .nn-p path { animation-duration: .7s; animation-delay: 1.45s; }
-.c34 .nn-trace { animation: nn-gresille 5.2s steps(1) 2.4s infinite; }
 @keyframes nn-trace { to { stroke-dashoffset: 0; } }
-@keyframes nn-gresille { 0%, 100% { opacity: 1; } 2% { opacity: .55; } 3% { opacity: 1; } 4.5% { opacity: .7; } 5.5% { opacity: 1; } }
 
 /* ---------------- le logo aux 8 arches ---------------- */
 .c34 .nn-logo { display: inline-grid; justify-items: center; gap: .9em; font-size: var(--nn-taille, 16px); }
@@ -49,88 +44,6 @@
 .c34 .nn-ic:not(.nn-simple) .nn-e1 { stroke-width: 2.2; }
 .c34 .nn-ic:not(.nn-simple) .nn-e2 { stroke-width: 1.8; }
 
-/* ---------------- le générique d'apparition (.nn-joue) ----------------
-   Chaque icône a le sien, à la manière des idents de studios des années 80 : les tubes se tracent, arrivent,
-   tombent ou filent en comète, les détails crème s'allument ensuite, et les deux échos glissent de loin pour
-   venir se caler en diagonale. Jamais de rebond ni de grossissement : des tracés, des glissés, des fondus.
-   --nn-d : le départ (la liste le cale sur la révélation de l'article). */
-.c34 .nn-joue { --nn-d: 0s; }
-.c34 .nn-joue :is(.nn-t, .nn-p, .nn-e1, .nn-e2) path { stroke-dasharray: 1; }
-/* l'objet (façon Windows 7) se remplit de bas en haut une fois ses tubes tracés, puis son reflet s'allume */
-.c34 .nn-joue :is(.nn-c, .nn-om) { animation: nn-remplit .7s cubic-bezier(.22, 1, .36, 1) calc(var(--nn-d) + .45s) backwards; }
-.c34 .nn-joue .nn-v { animation: nn-reflet .6s ease calc(var(--nn-d) + .85s) backwards; }
-@keyframes nn-remplit { from { opacity: 0; clip-path: inset(100% 0 0 0); } to { opacity: 1; clip-path: inset(-25%); } }
-@keyframes nn-reflet { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(-25%); } }
-.c34 .nn-joue .nn-t path { animation: nn-dessin .7s cubic-bezier(.6, 0, .3, 1) calc(var(--nn-d) + var(--k) * .12s) both; }
-.c34 .nn-joue .nn-p path { animation: nn-dessin .45s cubic-bezier(.6, 0, .3, 1) calc(var(--nn-d) + .6s + var(--k) * .07s) both; }
-.c34 .nn-joue .nn-e1 { animation: nn-echo1 .75s cubic-bezier(.22, 1, .36, 1) calc(var(--nn-d) + .55s) both; }
-.c34 .nn-joue .nn-e2 { animation: nn-echo2 .85s cubic-bezier(.22, 1, .36, 1) calc(var(--nn-d) + .65s) both; }
-@keyframes nn-dessin { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes nn-dessin-r { from { stroke-dashoffset: -1; } to { stroke-dashoffset: 0; } }
-@keyframes nn-echo1 { from { opacity: 0; transform: translate(14px, 14px); } }
-@keyframes nn-echo2 { from { opacity: 0; transform: translate(24px, 24px); } }
-@keyframes nn-fond-in { from { opacity: 0; } }
-@keyframes nn-monte { from { opacity: 0; transform: translate(0, 9px); } }
-@keyframes nn-tombe { from { opacity: 0; transform: translate(0, -11px); } }
-@keyframes nn-glisse { from { opacity: 0; transform: translate(-14px, 0); } }
-@keyframes nn-clignote { 0% { opacity: 0; } 18% { opacity: 1; } 30% { opacity: .1; } 46% { opacity: 1; } 58% { opacity: .3; } 70%, 100% { opacity: 1; } }
-@keyframes nn-tourne { from { opacity: 0; transform: rotate(-200deg); } }
-/* la comète : un arc qui part d'en bas à gauche, monte et retombe se poser (sans dépasser) */
-@keyframes nn-comete { 0% { opacity: 0; transform: translate(-30px, 22px); } 12% { opacity: 1; } 45% { transform: translate(-15px, -7px); } 75% { transform: translate(-4px, -3px); } 100% { opacity: 1; transform: none; } }
-@keyframes nn-comete-e1 { 0% { opacity: 0; transform: translate(-30px, 22px); } 12% { opacity: .9; } 45% { transform: translate(-15px, -7px); } 75% { transform: translate(-2px, 0); } }
-@keyframes nn-comete-e2 { 0% { opacity: 0; transform: translate(-30px, 22px); } 12% { opacity: .9; } 45% { transform: translate(-15px, -7px); } 75% { transform: translate(0, 2px); } }
-
-/* la lettre : l'enveloppe se trace, le rabat se referme des deux coins, puis le cœur clignote comme un néon qui s'allume */
-.c34 .nn-joue.nn-id-lettre .nn-t path:nth-child(2) { animation: nn-dessin-r .55s cubic-bezier(.6, 0, .3, 1) calc(var(--nn-d) + .45s) both; }
-.c34 .nn-joue.nn-id-lettre .nn-p path { animation: nn-dessin .35s ease calc(var(--nn-d) + .9s) both, nn-clignote .7s steps(1) calc(var(--nn-d) + .9s) both; }
-
-/* l'audio : le micro monte de son pied, l'arceau se trace, puis la grille s'allume barre après barre comme un VU-mètre */
-.c34 .nn-joue.nn-id-audio .nn-t path { animation: nn-monte .5s cubic-bezier(.22, 1, .36, 1) calc(var(--nn-d) + (3 - var(--k)) * .1s) both, nn-dessin .6s cubic-bezier(.6, 0, .3, 1) calc(var(--nn-d) + (3 - var(--k)) * .1s) both; }
-.c34 .nn-joue.nn-id-audio .nn-p path { animation: nn-glisse .3s steps(3) calc(var(--nn-d) + .7s + (2 - var(--k)) * .12s) both; }
-
-/* la vidéo : l'objectif d'abord (à rebours), puis le boîtier, le viseur ; le flash crépite ; l'iris se ferme sur la pupille */
-.c34 .nn-joue.nn-id-video .nn-t path:nth-child(4) { animation: nn-dessin-r .6s cubic-bezier(.6, 0, .3, 1) var(--nn-d) both; }
-.c34 .nn-joue.nn-id-video .nn-t path:nth-child(1) { animation-delay: calc(var(--nn-d) + .25s); }
-.c34 .nn-joue.nn-id-video .nn-t path:nth-child(2) { animation-delay: calc(var(--nn-d) + .45s); }
-.c34 .nn-joue.nn-id-video .nn-t path:nth-child(3) { animation: nn-clignote .6s steps(1) calc(var(--nn-d) + .75s) both; }
-.c34 .nn-joue.nn-id-video .nn-p path:nth-child(-n + 2) { transform-box: fill-box; transform-origin: center; animation: nn-tourne .6s cubic-bezier(.22, 1, .36, 1) calc(var(--nn-d) + .55s) both, nn-dessin .6s ease calc(var(--nn-d) + .55s) both; }
-
-/* le montage : l'œil se trace depuis le coin, l'iris à rebours, et l'étoile y entre en tournant */
-.c34 .nn-joue.nn-id-montage .nn-t path:nth-child(2) { animation: nn-dessin-r .6s cubic-bezier(.6, 0, .3, 1) calc(var(--nn-d) + .35s) both; }
-.c34 .nn-joue.nn-id-montage .nn-p path { transform-box: fill-box; transform-origin: center; animation: nn-tourne .8s cubic-bezier(.22, 1, .36, 1) calc(var(--nn-d) + .6s) both; }
-
-/* l'autographe : la plume tombe en place, puis la signature s'écrit lentement de gauche à droite */
-.c34 .nn-joue.nn-id-autographe .nn-t path { animation: nn-tombe .55s cubic-bezier(.22, 1, .36, 1) var(--nn-d) both, nn-dessin .7s cubic-bezier(.6, 0, .3, 1) var(--nn-d) both; }
-.c34 .nn-joue.nn-id-autographe .nn-p path:nth-child(3) { animation: nn-dessin 1s cubic-bezier(.45, 0, .55, 1) calc(var(--nn-d) + .75s) both; }
-
-/* le document : la page se trace, le coin se corne, puis les lignes se tapent à la machine (par crans) */
-.c34 .nn-joue.nn-id-document .nn-p path { animation: nn-dessin .5s steps(7) calc(var(--nn-d) + .7s + var(--k) * .22s) both; }
-
-/* le coaching : l'étoile arrive en comète, ses échos traînent derrière comme une queue, puis l'étincelle s'allume */
-.c34 .nn-joue.nn-id-coaching .nn-t { animation: nn-comete .9s cubic-bezier(.3, 0, .2, 1) var(--nn-d) both; }
-.c34 .nn-joue.nn-id-coaching .nn-t path { animation: none; }
-.c34 .nn-joue.nn-id-coaching .nn-e1 { animation: nn-comete-e1 .9s cubic-bezier(.3, 0, .2, 1) calc(var(--nn-d) + .07s) both; }
-.c34 .nn-joue.nn-id-coaching .nn-e2 { animation: nn-comete-e2 .9s cubic-bezier(.3, 0, .2, 1) calc(var(--nn-d) + .14s) both; }
-.c34 .nn-joue.nn-id-coaching .nn-p path { animation: nn-clignote .6s steps(1) calc(var(--nn-d) + .9s) both; }
-
-/* la DLC : la carte glisse de la gauche, puis la constellation s'allume point par point et le monogramme se tape */
-.c34 .nn-joue.nn-id-dlc .nn-t path { animation: nn-glisse .6s cubic-bezier(.22, 1, .36, 1) var(--nn-d) both; }
-.c34 .nn-joue.nn-id-dlc .nn-p path { animation: nn-fond-in .12s steps(1) calc(var(--nn-d) + .5s + var(--k) * .06s) both; }
-
-/* la conlang : les lettres tombent l'une après l'autre comme un tableau d'affichage, les crochets se ferment en dernier */
-.c34 .nn-joue.nn-id-conlang .nn-t path { animation: nn-tombe .4s cubic-bezier(.22, 1, .36, 1) calc(var(--nn-d) + var(--k) * .09s) both; }
-.c34 .nn-joue.nn-id-conlang .nn-p path { animation: nn-clignote .5s steps(1) calc(var(--nn-d) + .65s) both; }
-
-/* le site : la sphère se trace, l'équateur à rebours, le grand cercle penché, puis le trait du V file vers le haut */
-.c34 .nn-joue.nn-id-site .nn-t path:nth-child(2) { animation: nn-dessin-r .5s cubic-bezier(.6, 0, .3, 1) calc(var(--nn-d) + .3s) both; }
-.c34 .nn-joue.nn-id-site .nn-t path:nth-child(4) { animation: nn-dessin .35s cubic-bezier(.7, 0, .2, 1) calc(var(--nn-d) + .7s) both; }
-
-/* la discussion : les doigts se lèvent un à un, le pouce vient se poser, la paume se referme, le sourire s'allume */
-.c34 .nn-joue.nn-id-discussion .nn-t path:nth-child(-n + 4) { animation: nn-monte .45s cubic-bezier(.22, 1, .36, 1) calc(var(--nn-d) + var(--k) * .08s) both; }
-.c34 .nn-joue.nn-id-discussion .nn-t path:nth-child(5) { animation: nn-glisse .45s cubic-bezier(.22, 1, .36, 1) calc(var(--nn-d) + .35s) both; }
-.c34 .nn-joue.nn-id-discussion .nn-t path:nth-child(6) { animation: nn-dessin .6s cubic-bezier(.6, 0, .3, 1) calc(var(--nn-d) + .3s) both; }
-
-
 /* ---------------- le rendu « objet » façon Windows 7 (.nn-vrai) ----------------
    les tubes deviennent laqués : une tranche sombre dessous (.nn-x), le dégradé rouge (.nn-w), un fil de lumière
    dessus (.nn-h) ; les détails prennent la couleur de leur matière (encre, gravure, or…) */
@@ -152,12 +65,6 @@
 .c34 .nn-ic.nn-vrai.nn-id-coaching .nn-p path { fill: #fff3c2; stroke: #fff3c2; stroke-width: .5; }
 .c34 .nn-ic.nn-vrai.nn-id-dlc .nn-p { stroke: #ffdcb0; stroke-width: .9; }
 .c34 .nn-ic.nn-vrai.nn-id-conlang .nn-p path { fill: var(--nn-creme); }
-/* les génériques qui déplacent l'objet entier l'emmènent avec ses matières */
-.c34 .nn-joue.nn-id-coaching :is(.nn-c, .nn-v) { animation: nn-comete .9s cubic-bezier(.3, 0, .2, 1) var(--nn-d) both; }
-.c34 .nn-joue.nn-id-coaching .nn-om { animation: nn-fond-in .4s ease calc(var(--nn-d) + .6s) backwards; }
-.c34 .nn-joue.nn-id-dlc :is(.nn-c, .nn-v) { animation: nn-glisse .6s cubic-bezier(.22, 1, .36, 1) var(--nn-d) both; }
-.c34 .nn-joue.nn-id-conlang .nn-c { animation: nn-fond-in .35s ease var(--nn-d) backwards; }
-
 @media (prefers-reduced-motion: reduce) {
-  .c34 :is(.nn-trace, .nn-trace path, .nn-logo path, .nn-mot, .nn-joue path, .nn-joue g, .nn-joue ellipse) { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
+  .c34 :is(.nn-logo path, .nn-mot) { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
 }

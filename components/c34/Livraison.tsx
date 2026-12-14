@@ -244,10 +244,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
     vol.style.left = `${x0 - 17}px`;
     vol.style.top = `${y0 - 17}px`;
     const objet = document.createElement("i");
-    // la copie qui vole est l'icône posée, entière : sans son générique (il la ferait repartir de rien)
-    const copie = ic.cloneNode(true) as SVGElement;
-    copie.classList.remove("nn-joue");
-    objet.appendChild(copie);
+    objet.appendChild(ic.cloneNode(true));
     vol.appendChild(objet);
     (document.querySelector(".c34") ?? document.body).appendChild(vol);
     const d = 640;
@@ -361,8 +358,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
                         <span className="ps-desc">{t(a.detail)}</span>
                         <span className="ps-prix ps-dec">{t(a.prix)}</span>
                       </span>
-                      {/* à chaque ajout au panier, l'icône rejoue son générique (la clé change) */}
-                      <Vignette key={n} id={a.id} className="ps-img" joue />
+                      <Vignette id={a.id} className="ps-img" />
                     </button>
                     <button
                       type="button"

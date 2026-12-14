@@ -4,7 +4,7 @@
  *  - les icônes sont tracées au « triple trait » : chaque tube est dessiné trois fois (large et rouge, moyen et de la
  *    couleur du fond, fin et rouge), ce qui donne deux contours et un fil au milieu, comme le logo ;
  *    les détails (le code, les lignes d'une lettre…) sont d'un seul trait crème ;
- *  - immobiles dans la vitrine ; dans la fiche, elles se tracent puis grésillent comme une vraie enseigne.
+ *  - les icônes (Icones.tsx) sont immobiles partout : l'objet seul, net.
  * Pas de rebond ni de grossissement : des tracés et des fondus.
  */
 import { Michroma } from "next/font/google";

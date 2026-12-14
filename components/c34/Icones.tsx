@@ -4,8 +4,7 @@
  *  - `vrai` : le rendu « objet » façon Windows 7 : de vraies matières (papier, chrome, verre, plastique noir laqué,
  *    or), un éclairage venu d'en haut à gauche, un reflet brillant, une ombre portée ; les tubes rouges deviennent
  *    des tubes laqués en relief (une tranche sombre dessous, un reflet blanc dessus) ;
- *  - `echos` : deux échos décalés en diagonale (les logos peints des années 80) ;
- *  - `joue` : le générique d'apparition (neon.css).
+ *  - `echos` : deux échos décalés en diagonale (les logos peints des années 80).
  * Chaque icône a ses dégradés à elle (identifiants uniques) : une icône cachée ne prive pas les autres des leurs.
  */
 import { useId, type CSSProperties, type ReactNode } from "react";
@@ -282,10 +281,10 @@ const OMBRE: Record<string, [number, number, number]> = {
 };
 
 /**
- * L'icône d'un article. `trace` : elle se dessine (ancienne fiche) ; `simple` : un seul trait, pour les petites
- * tailles ; `vrai` : l'objet façon Windows 7 ; `echos` : deux échos décalés ; `joue` : son générique d'apparition.
+ * L'icône d'un article, immobile. `simple` : un seul trait, pour les petites tailles ; `vrai` : l'objet façon
+ * Windows 7 ; `echos` : deux échos décalés.
  */
-export function IconeNeon({ id, className, trace, simple, echos, joue, vrai }: { id: string; className?: string; trace?: boolean; simple?: boolean; echos?: boolean; joue?: boolean; vrai?: boolean }) {
+export function IconeNeon({ id, className, simple, echos, vrai }: { id: string; className?: string; simple?: boolean; echos?: boolean; vrai?: boolean }) {
   const u = `nn${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const ic = NEON[id];
   if (!ic) return null;
@@ -299,7 +298,7 @@ export function IconeNeon({ id, className, trace, simple, echos, joue, vrai }: {
   const om = OMBRE[id];
   return (
     <svg
-      className={["nn-ic", `nn-id-${id}`, trace ? "nn-trace" : "", simple ? "nn-simple" : "", echos ? "nn-echos" : "", joue ? "nn-joue" : "", vrai ? "nn-vrai" : "", className].filter(Boolean).join(" ")}
+      className={["nn-ic", `nn-id-${id}`, simple ? "nn-simple" : "", echos ? "nn-echos" : "", vrai ? "nn-vrai" : "", className].filter(Boolean).join(" ")}
       viewBox={ic.v ?? "0 0 48 48"}
       style={vrai ? ({ "--nn-tube": `url(#${u}t)` } as CSSProperties) : undefined}
       aria-hidden="true"

@@ -42,7 +42,6 @@ html:root .c34 :is(.ps, .ps-fiche, .ps-barre, .pu-panneau) small { letter-spacin
 @keyframes ps-clignote { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes ps-chiffre { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
 /* un néon qui s'allume : il hésite deux fois, puis tient */
-@keyframes ps-allume { 0% { opacity: .08; } 8% { opacity: 1; } 12% { opacity: .25; } 20% { opacity: .95; } 24% { opacity: .45; } 34%, 100% { opacity: 1; } }
 /* le trait rouge qui descend avec le cadre qui se déplie, puis s'éteint */
 @keyframes ps-balaye { from { background-position: 0 0; opacity: 1; } 80% { opacity: 1; } to { background-position: 0 100%; opacity: 0; } }
 /* un montant qui change : l'ancien file vers le haut, le nouveau arrive d'en bas, par crans */
@@ -192,9 +191,6 @@ html:has(.c34 .pu-livraison) .c-bord.haut { display: none; }
 .c34 .ps-liste li.ps-revele .ps-article::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
   background: linear-gradient(var(--ps-rouge), var(--ps-rouge)) 0 0 / 100% 1px no-repeat; filter: drop-shadow(0 0 4px var(--ps-rouge)); }
 .c34 .ps-liste li.ps-revele.vu .ps-article::after { animation: ps-balaye .8s var(--ps-e) var(--d, 0ms) both; }
-/* l'icône joue son générique quand le cadre a fini de se déplier ; avant, il attend sur sa première image (rien) */
-.c34 .ps-liste li.ps-revele .ps-img .nn-joue { --nn-d: calc(var(--d, 0ms) + .45s); }
-.c34 .ps-liste li.ps-revele:not(.vu) .ps-img .nn-joue, .c34 .ps-liste li.ps-revele:not(.vu) .ps-img .nn-joue * { animation-play-state: paused !important; }
 /* dans le panier : un trait rouge sur le bord gauche */
 .c34 .ps-liste li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--ps-rouge); box-shadow: 0 0 10px var(--ps-lueur); transform: scaleY(0); transform-origin: top; transition: transform .5s var(--ps-e); }
 .c34 .ps-liste li[data-plein]::before { transform: none; }
@@ -293,11 +289,7 @@ html:has(.c34 .pu-livraison) .c-bord.haut { display: none; }
 /* l'icône : sans cadre ni grille, au centre ; collée en haut, elle rapetisse depuis son haut (le JS donne l'échelle) */
 .c34 .ps-f-colle { position: sticky; top: 13px; z-index: 4; width: max-content; margin: 30px auto 0; touch-action: none; cursor: grab; transform-origin: 50% 0; will-change: transform; }
 .c34 .ps-f-img { display: grid; overflow: visible; padding: 0 24px; }
-.c34 .ps-f-img .ps-vign-ic { --nn-d: .4s; --nn-o1: 2px; --nn-o2: 4px; animation: nn-gresille 5.2s steps(1) 2.6s infinite; }
-/* l'onde : toucher l'icône envoie un anneau de lumière qui s'éteint en s'éloignant */
-.c34 .ps-onde { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; border-radius: 50%;
-  box-shadow: 0 0 0 1.5px rgba(255, 59, 48, .9), 0 0 24px rgba(255, 59, 48, .5); animation: ps-onde .8s cubic-bezier(.22, 1, .36, 1) both; }
-@keyframes ps-onde { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.9); } }
+.c34 .ps-f-img .ps-vign-ic { --nn-o1: 2px; --nn-o2: 4px; }
 /* rangée : la lueur rouge se resserre autour de la petite icône */
 .c34 .ps-feuille[data-range] .ps-f-img .ps-vign-ic { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .7)) drop-shadow(0 0 8px rgba(255, 59, 48, .45)); transition: filter .3s; }
 .c34 .ps-fig { display: block; margin: 16px 16px 0; text-align: center; font-size: 10px !important; letter-spacing: .14em !important; text-transform: uppercase; color: var(--ps-gris2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
