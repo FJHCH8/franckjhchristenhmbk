@@ -10,7 +10,7 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 
 /** les icônes, sur une grille de 48 (ou v) : l = les tubes, p = les détails crème. D'après les dessins de Franck. */
-const NEON: Record<string, { v?: string; l: string[]; p: string[] }> = {
+export const NEON: Record<string, { v?: string; l: string[]; p: string[] }> = {
   // le logo de Franck en sphère : le carré devient une boule, la barre du milieu son équateur, la diagonale un grand
   // cercle penché, et le trait du V part du bas de la boule vers le haut à droite
   site: { l: ["M3.5 27 a16.5 16.5 0 1 0 33 0 a16.5 16.5 0 1 0 -33 0", "M3.5 27 Q20 31.5 36.5 27", "M8.33 38.67 Q21.6 28.6 31.67 15.33", "M31.67 38.67 L45.5 7.5"], p: [] },

@@ -28,7 +28,7 @@ export type Article = {
   prix: string;
   detail: string;
   pay: string;
-  ic: keyof typeof PX;
+  ic: "site" | "etiquette" | "langue" | "doc" | "plume" | "lettre" | "audio" | "video" | "etoile" | "discussion" | "colis" | "montage";
   /** la couleur de l'article, et celle des pixels qui clignotent */
   c: string;
   c2: string;
@@ -119,291 +119,6 @@ export const LOIS: [string, string][] = [
 const DUREES = [10, 20, 30, 40, 50, 60];
 const euros = (n: number) => `${new Intl.NumberFormat("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n)} €`;
 
-/* ---------------- les dessins en 8 bits ---------------- */
-
-// « # » : la couleur de l'article ; « o » : les pixels qui clignotent, dans la deuxième couleur
-const PX = {
-  site: ["############", "#.o.o.o....#", "############", "#..........#", "#.oooo.###.#", "#.oooo.....#", "#.oooo.###.#", "#..........#", "#.########.#", "#..........#", "############", "...######..."],
-  etiquette: ["....######..", "...#......#.", "..#..oo...#.", "..#..oo...#.", ".#.........#", "#..........#", "#..#####...#", "#..........#", "#..####....#", "#..........#", "############", "............"],
-  langue: ["############", "#..........#", "#.oo.o.ooo.#", "#..........#", "#.ooo.oo.o.#", "#..........#", "############", ".....##.....", "....#.......", "...#........", "............", "............"],
-  doc: ["..#######...", "..#.....##..", "..#.ooo..#..", "..#......#..", "..#.oooo.#..", "..#......#..", "..#.oooo.#..", "..#......#..", "..#.ooo..#..", "..#......#..", "..########..", "............"],
-  plume: [".........###", "........####", ".......####.", "......####..", ".....####...", "....####....", "...####.....", "..####......", "..oo........", ".o..........", "o...oooooo..", "............"],
-  lettre: ["############", "##........##", "#.#......#.#", "#..#....#..#", "#...#..#...#", "#....##....#", "#...o.o....#", "#...ooo....#", "#....o.....#", "############", "............", "............"],
-  audio: ["o..........#", "........####", ".....####..#", "....#......#", "..o.#......#", "....#......#", "....#....###", "....#...####", "..###....##.", ".####.....o.", "..##........", "............"],
-  video: ["############", "#..........#", "#...o......#", "#...oo.....#", "#...ooo....#", "#...oooo...#", "#...ooo....#", "#...oo.....#", "#...o......#", "#..........#", "############", "............"],
-  etoile: [".....##.....", ".....##.....", "....####....", "....####....", "############", ".####oo####.", "..###oo###..", "...######...", "...######...", "..###..###..", "..##....##..", ".##......##."],
-  discussion: ["............", ".##########.", "#..........#", "#.oo.oo.oo.#", "#..........#", ".##.#######.", "..#.#.......", "..##........", "..#.........", "............", "............", "............"],
-  colis: ["...######...", "..#..##..#..", ".#...##...#.", "############", "#....##....#", "#....##....#", "#..........#", "#..oooo....#", "#..........#", "#..........#", "############", "............"],
-  montage: ["##........##", "##.#....#.##", "...#....#...", "....#..#....", ".....##.....", ".....##.....", "....#..#....", "..ooo..ooo..", ".o...oo...o.", ".o...oo...o.", "..ooo..ooo..", "............"],
-};
-
-/** L'ordinateur, sur 24 × 21 : l'écran, le pied, le clavier, la souris. Lettres : # cadre (couleur de l'article),
- *  o voyants qui clignotent, s/S écran (lignes alternées), K touches. */
-/** Dans l'écran, une tête de lion (d'après le lionceau en pixels de Franck), à moitié présente : elle dépasse du bas
- *  de l'écran et monte et redescend d'une ligne. Dessinée à moitié puis retournée en miroir.
- *  k contour, M crinière, m h pelage, P oreilles, f face, c museau, e y yeux, p nez, w moustaches. */
-
-/* Les icônes dessinées par Franck, en grand (une case = un pixel). Lettres : # couleur de l'article, o pixels qui
-   clignotent (deuxième couleur), l trait de la constellation, W monogramme, B F contour et peau du pouce.
-   Tous redessinés au propre d'après les croquis de Franck : traits droits, symétriques quand l'objet l'est. */
-/** DLC : la carte microSD, « DLC », le logo de Franck (la constellation) au milieu, le monogramme FJHC dessous. */
-const DLC_CARTE = [
-  ".#####################......",
-  "#.....................#.....",
-  "#.....................#.....",
-  "#..####..#......####..#.....",
-  "#..#...#.#.....#......#.....",
-  "#..#...#.#.....#......#.....",
-  "#..#...#.#.....#......#.....",
-  "#..#...#.#.....#......#.....",
-  "#..#...#.#.....#......#.....",
-  "#..####..#####..####..#.....",
-  "#.....................#.....",
-  "#......................#....",
-  "#.......................#...",
-  "#........................#..",
-  "#................o........#.",
-  "#...............l..........#",
-  "#...............l..........#",
-  "#........olll..l...........#",
-  "#........o...lloo..........#",
-  "#.........l................#",
-  "#..........l...............#",
-  "#...........o..............#",
-  "#............l.............#",
-  "#.............ll...........#",
-  "#...............olo........#",
-  "#...WWWWWWWWWW..W..WWWW....#",
-  "#...W..W.WWW.W..W..W.W.....#",
-  "#...W..WW.W.WW..W..WW......#",
-  "#...W..W..W..W..W..W.......#",
-  "#...W..WW.W.WWW.W.WW.......#",
-  "#...W..W.WWW.W.WWW.W.......#",
-  "#...WWWWWWWWWWWWW..W.......#",
-  "#...W..WW.W..W..W...W......#",
-  "#...W..WW.W..W.WW...W......#",
-  "#...W..W.WW..W.WW....W.....#",
-  "#...W..W.WW..WW.W....W.....#",
-  "#...W..W..W..WW.W.....W....#",
-  "#...WWWW..W..W..W.....W....#",
-  "#..........................#",
-  ".##########################.",
-];
-/** Conlang : le jeu de mot [N:N] du croquis de Franck — le crochet, un N, deux traits sous le toit, un N, le crochet G. */
-const CONLANG = [
-  "#####...######.....#######",
-  "#.......#....#.....#......",
-  "#.#.....#.oo.#.....#.####.",
-  "#.#.....#....##....#....#.",
-  "#.##....#....##....#....#.",
-  "#.##....#....#.#...#....#.",
-  "#.#.#...#....#.#...#....#.",
-  "#.#.#...#....#.#...#....#.",
-  "#.#..#..#....#..#..#....#.",
-  "#.#..#..#....#..#..#....#.",
-  "#.#...#.#....#...#.#....#.",
-  "#.#...#.#....#...#.#....#.",
-  "#.#....##....#...#.#....#.",
-  "#.#....##.oo.#....##....#.",
-  "#.#.....#....#....##....#.",
-  "#####........#.....######.",
-];
-/** Autographe : le pouce levé, à la couleur de peau de Franck. */
-const POUCE = [
-  "......BBBB..........",
-  ".....BFFFFB....o....",
-  ".....BFFFFB...o.o...",
-  ".....BFFFFB....o....",
-  ".....BFFFFB.........",
-  ".....BFFFFB.........",
-  "....BFFFFFB.........",
-  "...BFFFFFFBBBBBBBB..",
-  "..BFFFFFFBFFFFFFFFB.",
-  ".BFFFFFFFBFFFFFFFFB.",
-  ".BFFFFFFFFBBBBBBBB..",
-  ".BFFFFFFFBFFFFFFFFB.",
-  ".BFFFFFFFBFFFFFFFFB.",
-  ".BFFFFFFFFBBBBBBBB..",
-  ".BFFFFFFFBFFFFFFFFB.",
-  ".BFFFFFFFBFFFFFFFFB.",
-  ".BFFFFFFFFBBBBBBBB..",
-  ".BFFFFFFFBFFFFFFFB..",
-  ".BFFFFFFFBFFFFFFFB..",
-  "..BBBBBBBBBBBBBBB...",
-  "....................",
-];
-/** Lettre : l'enveloppe fermée par un cœur (symétrique). */
-const ENVELOPPE = [
-  "########################",
-  "###..................###",
-  "#..##..............##..#",
-  "#....##..........##....#",
-  "#......##......##......#",
-  "#........oo..oo........#",
-  "#.......oooooooo.......#",
-  "#.......oooooooo.......#",
-  "#........oooooo........#",
-  "#.........oooo.........#",
-  "#..........oo..........#",
-  "#......................#",
-  "#......................#",
-  "#......................#",
-  "#......................#",
-  "########################",
-];
-/** Vidéo : l'appareil, son objectif rond et le voyant qui clignote. */
-const CAMERA = [
-  ".........######.........",
-  "........#......#........",
-  "..####..#......#........",
-  "..#..#.#........#.......",
-  "########################",
-  "#.......########.......#",
-  "#......#........#......#",
-  "#######..........#######",
-  "#....#....####....#....#",
-  "#....#...#....#...#....#",
-  "#....#..#......#..#....#",
-  "#....#..#..oo..#..#....#",
-  "#....#..#..oo..#..#....#",
-  "#....#..#......#..#....#",
-  "#....#...#....#...#....#",
-  "#....#....####....#....#",
-  "#.....#..........#.....#",
-  "########........########",
-  "#.......########.......#",
-  "########################",
-];
-/** Montage : l'œil en amande, une étoile dans l'iris. */
-const OEIL = [
-  "........................",
-  ".........######.........",
-  "......###......###......",
-  ".....#....####....#.....",
-  "....#...##....##...#....",
-  "..##....#..oo..#....##..",
-  ".#.....#...oo...#.....#.",
-  "#......#.oooooo.#......#",
-  "#......#..oooo..#......#",
-  ".#.....#..oooo..#.....#.",
-  "..#.....#oo..oo#.....#..",
-  "...#....##....##....#...",
-  "....##....####....##....",
-  "......###......###......",
-  ".........######.........",
-  "........................",
-];
-/** Audio : le micro, sa grille, son support et son pied. */
-const MICRO = [
-  "........########........",
-  "......##........##......",
-  ".....#............#.....",
-  ".....#..oooooooo..#.....",
-  ".....#............#.....",
-  ".....#..oooooooo..#.....",
-  ".....#............#.....",
-  ".....#..oooooooo..#.....",
-  "..#..#............#..#..",
-  "..#..#............#..#..",
-  "..#...#..........#...#..",
-  "..#....##########....#..",
-  "...#................#...",
-  "....#..............#....",
-  ".....##..........##.....",
-  ".......##########.......",
-  "...........##...........",
-  "...........##...........",
-  "...........##...........",
-  "...........##...........",
-  "......############......",
-  "........................",
-];
-/** Coaching : une grande étoile au trait, une étincelle au cœur (symétrique). */
-const ETOILE = [
-  "...........##...........",
-  "..........#..#..........",
-  "..........#..#..........",
-  ".........#....#.........",
-  ".........#....#.........",
-  "........#......#........",
-  "........#......#........",
-  "#########......#########",
-  ".#....................#.",
-  "..#..................#..",
-  "...#.......oo.......#...",
-  "....#.....oooo.....#....",
-  ".....#...oooooo...#.....",
-  "......#...oooo...#......",
-  "......#....oo....#......",
-  ".....#............#.....",
-  ".....#.....##.....#.....",
-  "....#.....#..#.....#....",
-  "....#....#....#....#....",
-  "...#...##......##...#...",
-  "...#.##..........##.#...",
-  "...##..............##...",
-];
-/** Document : la page cornée, ses lignes de texte et le petit tampon en bas. */
-const DOCUMENT = [
-  "...############.........",
-  "...#..........##........",
-  "...#..........#.#.......",
-  "...#..oooooo..#..#......",
-  "...#..........#...#.....",
-  "...#..........#....#....",
-  "...#..........#######...",
-  "...#................#...",
-  "...#................#...",
-  "...#..oooooooooooo..#...",
-  "...#................#...",
-  "...#................#...",
-  "...#..oooooooooooo..#...",
-  "...#................#...",
-  "...#................#...",
-  "...#..oooooooo......#...",
-  "...#................#...",
-  "...#................#...",
-  "...#................#...",
-  "...#..........oooo..#...",
-  "...#................#...",
-  "...#................#...",
-  "...##################...",
-];
-/** Discussion : la main levée (d'après le dessin de Franck), au trait, avec ses lignes et ses articulations. */
-const MAIN = [
-  "...............###.............",
-  "..............#...#............",
-  "..............#...#............",
-  ".........###..#...#............",
-  "........#...#.#...#..###.......",
-  "........#...#.#...#.#...#......",
-  "........#...#.#...#.#...#......",
-  "........#...#.#...#.#...#......",
-  "........#...#.#...#.#...#......",
-  "...###..#...#.#oo.#.#...#......",
-  "..#...#.#...#.#...#.#...#......",
-  "..#...#.#oo.#.#...#.#oo.#......",
-  "..#...#.#...#.#...#.#...#...#..",
-  "..#...#.#...#.#...#.#...#.##.#.",
-  "..#oo.#.#...#.#...#.#...#.#...#",
-  "..#...#.#...#.#...#.#....#....#",
-  "..#....#.....#.....#.........#.",
-  "..#.........................#..",
-  "..#.....oooo................#..",
-  "..#..ooo...................#...",
-  "..#.........ooo..o.........#...",
-  "...#....oooo.....o........#....",
-  "....#.oo.........o.......#.....",
-  ".....#..........o........#.....",
-  "......#.........o.....###......",
-  ".......#.........o...#.........",
-  "........#...........#..........",
-  "........#..oooo.....#..........",
-  "........#...........#..........",
-  "........#....ooooo..#..........",
-  "........#...........#..........",
-];
-const GRANDS: Partial<Record<keyof typeof PX, string[]>> = { etoile: ETOILE, doc: DOCUMENT, discussion: MAIN, etiquette: DLC_CARTE, langue: CONLANG, plume: POUCE, lettre: ENVELOPPE, video: CAMERA, montage: OEIL, audio: MICRO };
 
 /** Pulpy : le poulpe rouge qui tient le panier bleu. Deux images pour les tentacules, qui ondulent. */
 const PULPY = [
@@ -1349,9 +1064,11 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
     ].join("\n");
     return `mailto:${EMAIL_BOUTIQUE}?subject=${encodeURIComponent("Commande")}&body=${encodeURIComponent(court)}`;
   };
-  /** Le bon de commande : le style du site sur fond blanc, en PDF, à joindre à l'e-mail. */
-  const [bonEtat, setBonEtat] = useState<"" | "fait" | "erreur">("");
+  /** Le bon de commande : une pièce sérieuse sur fond blanc, avec le logo Pulpys, en PDF, à joindre à l'e-mail. */
+  const [bonEtat, setBonEtat] = useState<"" | "prep" | "fait" | "erreur">("");
   const fabriquerBon = async () => {
+    if (bonEtat === "prep") return;
+    setBonEtat("prep");
     const b: Bon = {
       numero: ticket.n,
       date,
@@ -1359,10 +1076,25 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
       mdp: motSuivi || undefined,
       nom: nom.trim(),
       demande: demande.trim(),
-      lignes: panier.map((l) => {
+      // les lignes identiques sont regroupées : une ligne par article et par choix, avec sa quantité
+      lignes: [...panier.reduce((m, l) => {
+        const k = JSON.stringify(l);
+        const g = m.get(k);
+        if (g) g.q += 1;
+        else m.set(k, { l, q: 1 });
+        return m;
+      }, new Map<string, { l: Ligne; q: number }>()).values()].map(({ l, q }) => {
         const a = article(l.id);
         const p = prixLigne(l);
-        return { nom: a.nom, detail: choixLigne(l).replace(/^ · /, "") || a.pay, prix: p === null ? a.prix : euros(p), grille: GRANDS[a.ic] ?? PX[a.ic], c: a.c, c2: a.c2 };
+        return {
+          id: a.id,
+          ref: `N° ${numeroArticle(a.id)}`,
+          nom: a.nom,
+          detail: choixLigne(l).replace(/^ · /, "") || a.pay,
+          qte: q,
+          pu: p === null ? a.prix : euros(p),
+          prix: p === null ? a.prix : euros(p * q),
+        };
       }),
       sousTotal: `${euros(base)}${devis ? " + devis" : ""}`,
       remise: remise ? `−${euros(remise)}` : undefined,
@@ -1384,7 +1116,10 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
           alerteEas(t("Bon de commande enregistré"), `N° ${b.numero}`, "PLP-CMD");
           return;
         } catch (e) {
-          if ((e as Error).name === "AbortError") return;
+          if ((e as Error).name === "AbortError") {
+            setBonEtat("");
+            return;
+          }
         }
       }
       const url = URL.createObjectURL(f);
@@ -1625,8 +1360,8 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
         <div className="ps-f-pied">
           {etape === "pret" ? (
             <div className="ps-p-final">
-              <button type="button" className={`ps-ajoute${bonEtat === "fait" ? " ps-second" : ""}`} onClick={fabriquerBon}>
-                <span>{bonEtat === "fait" ? t("Bon enregistré ✓") : bonEtat === "erreur" ? t("Réessayer le bon") : t("1. Bon de commande")}</span>
+              <button type="button" className={`ps-ajoute ps-bon${bonEtat === "fait" ? " ps-second" : ""}${bonEtat === "prep" ? " prep" : ""}`} onClick={fabriquerBon} aria-busy={bonEtat === "prep"}>
+                <span key={bonEtat}>{bonEtat === "fait" ? t("Bon enregistré ✓") : bonEtat === "prep" ? t("Préparation du bon…") : bonEtat === "erreur" ? t("Réessayer le bon") : t("1. Bon de commande")}</span>
               </button>
               <a className={`ps-ajoute${bonEtat === "fait" ? "" : " ps-second"}`} href={lienMail()} onClick={() => setEnvoye(true)}>
                 <span>{envoye ? t("Rouvrir l’e-mail") : t("2. Envoyer l’e-mail")}</span>

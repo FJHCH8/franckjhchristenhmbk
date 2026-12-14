@@ -17,7 +17,7 @@ export const police80 = Michroma({ subsets: ["latin", "latin-ext"], weight: "400
 export { IconeNeon } from "./Icones";
 
 /** les 8 arches emboîtées, de la plus grande à la plus petite : des jambes droites et un sommet en demi-ellipse */
-const ARCHES = Array.from({ length: 8 }, (_, k) => {
+export const ARCHES = Array.from({ length: 8 }, (_, k) => {
   const w = 58 - k * 6.7;
   const haut = 18 + k * 6.7 * 1.05;
   const ry = w * 1.12;

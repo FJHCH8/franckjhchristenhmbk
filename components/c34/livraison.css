@@ -476,3 +476,11 @@ html:root .c34 .ps-champ :is(input, textarea):focus-visible { outline: none; }
   .c34 :is(.ps-ajoute svg path, .ps-fini-coche rect, .ps-fini-coche path) { stroke-dashoffset: 0; }
   .c34 .ps-tape::after, .c34 .ps-statut-txt::after { display: none; }
 }
+
+/* le bon de commande : le libellé se tape à chaque état, et pendant la fabrication un filet rouge parcourt le bas du bouton */
+.c34 .ps-bon { position: relative; overflow: hidden; }
+.c34 .ps-bon > span { animation: ps-tape .32s steps(10) both; }
+.c34 .ps-bon.prep { cursor: progress; background: #000 !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+.c34 .ps-bon.prep::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ps-rouge); transform-origin: left; animation: ps-bon-file 1.1s cubic-bezier(.4, 0, .2, 1) infinite; }
+@keyframes ps-bon-file { 0% { transform: scaleX(0); transform-origin: left; } 50% { transform: scaleX(1); transform-origin: left; } 50.01% { transform-origin: right; } 100% { transform: scaleX(0); transform-origin: right; } }
+@media (prefers-reduced-motion: reduce) { .c34 .ps-bon > span, .c34 .ps-bon.prep::after { animation: none; } }
