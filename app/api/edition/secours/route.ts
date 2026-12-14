@@ -10,6 +10,7 @@ import {
   motDePasseAuHasard,
   motDePasseValide,
   normaliserIdentifiant,
+  photoValide,
   supprimerCode,
 } from "@/lib/secours";
 
@@ -69,8 +70,13 @@ export async function POST(req: Request) {
     motdepasse = b.motdepasse;
   }
   const actif = typeof b.actif === "boolean" ? b.actif : undefined;
+  // la photo de profil : une petite image encodée, ou « » pour revenir à la silhouette
+  if (b.photo !== undefined && b.photo !== "" && !photoValide(b.photo)) return refus("Photo trop lourde ou illisible.");
+  const photo = b.photo === undefined ? undefined : (b.photo as string);
+  const pardonner = b.pardonner === true;
+  const fermer = b.fermer === true;
   return avecEcriture(req, async () => {
-    const r = await changerCode(id, { pages: b.pages, duree, actif, nom, motdepasse });
+    const r = await changerCode(id, { pages: b.pages, duree, actif, nom, motdepasse, photo, pardonner, fermer });
     if (!r) return { body: { erreur: "Introuvable." }, status: 404 };
     if ("erreur" in r) return { body: { erreur: r.erreur }, status: 400 };
     return { body: { ok: true, code: r, ...(motdepasse ? { motdepasse } : {}) } };

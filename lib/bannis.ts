@@ -59,7 +59,7 @@ export function nouveauNumero() {
 }
 
 /** Ce qui est arrivé au dossier : ouvert, levé (pharmacie, édition, fin de la durée), modifié, rebanni. */
-export type Evenement = { t: number; a: "ouvert" | "pharmacie" | "edition" | "modifie" | "rebanni" | "piratage" | "secours" };
+export type Evenement = { t: number; a: "ouvert" | "pharmacie" | "edition" | "modifie" | "rebanni" | "piratage" | "secours" | "intrusion" };
 /**
  * Un dossier. Il n'est jamais effacé par une levée : seul Franck le supprime, en mode édition.
  *  — statut : « actif » (par défaut) ou « leve » ;
@@ -201,8 +201,11 @@ export function sanctionner(numero: string, choix: { motif?: Cause; duree?: numb
   });
 }
 
-/** Note un événement dans le dossier : une tentative de piratage, une entrée avec un code de secours. */
-export function noterEvenement(numero: string, a: "piratage" | "secours"): Promise<Dossier | null> {
+/**
+ * Note un événement dans le dossier : une tentative de piratage, une entrée avec un code de secours, une session
+ * de secours bannie (page interdite, deux fois).
+ */
+export function noterEvenement(numero: string, a: "piratage" | "secours" | "intrusion"): Promise<Dossier | null> {
   if (!FORMAT_NUMERO.test(numero)) return Promise.resolve(null);
   return modifier((r, now) => {
     const d = r[numero];

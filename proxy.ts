@@ -30,11 +30,14 @@ const sansCache = (res: NextResponse) => {
   return res;
 };
 
+/** La page qui remplace une page interdite pour un compte temporaire (code de secours). */
+const LIMITE = "/acces-limite";
+
 const introuvable = () => new NextResponse("Not Found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex" } });
 
 /** Le site ouvert (pas de ban) : l'écran d'entrée tant que l'accord manque, la maintenance, sinon la page. */
 async function pageOuverte(request: NextRequest, chemin: string, c: ReturnType<typeof connexionDe>) {
-  if (chemin === "/banni" || chemin.startsWith("/banni/")) return NextResponse.redirect(new URL("/", request.url), 307);
+  if (chemin === "/banni" || chemin.startsWith("/banni/") || chemin === LIMITE) return NextResponse.redirect(new URL("/", request.url), 307);
   // l'entrée : pas d'accord, pas de site
   const accord = accordValide(request.cookies.get(COOKIE_ACCORD)?.value);
   if (chemin === "/entree" || chemin.startsWith("/entree/")) return accord ? NextResponse.redirect(new URL("/", request.url), 307) : sansCache(NextResponse.next());
@@ -134,10 +137,18 @@ export async function proxy(request: NextRequest) {
   const numero = dossier || nouveauNumero();
   // la cause : celle qu'a choisie Franck (mode édition), sinon celle du ban
   const cause = sonde ? "piratage" : fiche?.motif ?? imposee ?? (s.ban?.c && estCause(s.ban.c) ? s.ban.c : estCause(causeLue) ? causeLue : "suspect");
-  // un code de secours (pharmacie) ouvre au banni les pages que Franck a permises ; les autres restent fermées
+  // un code de secours (pharmacie) ouvre au banni les pages que Franck a permises, le temps d'une session. Une autre
+  // page est bloquée : « Accès limité » s'ouvre à sa place (averti la première fois ; la suivante, la session est
+  // fermée et bannie). L'accueil interdit mène à la page de ban, qui propose les pages permises.
   const passe = !sonde && dossier ? await lirePasse(request.cookies.get(COOKIE_PASSE)?.value, numero).catch(() => null) : null;
-  const permise = !!passe && chemin !== "/banni" && pageAutorisee(passe.pages, chemin);
-  const res = chemin === "/banni" || permise ? NextResponse.next() : NextResponse.rewrite(new URL("/banni", request.url));
+  const permise = !!passe && chemin !== "/banni" && chemin !== LIMITE && pageAutorisee(passe.code.pages, chemin);
+  const hors = !!passe && !permise && chemin !== "/banni" && chemin !== "/";
+  const res =
+    chemin === "/banni" || permise
+      ? NextResponse.next()
+      : hors
+        ? sansCache(chemin === LIMITE ? NextResponse.next() : NextResponse.rewrite(new URL(LIMITE, request.url)))
+        : NextResponse.rewrite(new URL("/banni", request.url));
   if (sonde) for (const nom of [COOKIE_LEVE, COOKIE_GRACIE]) res.cookies.set(nom, "", { path: "/", maxAge: 0 });
   // tous les bans sont définitifs : les cookies sont reposés à chaque visite, pour 400 jours (le plus long permis).
   // Le n° et la cause sont lus par la page de ban (pas httpOnly) ; le sceau, lui, est hors de portée de la page.

@@ -57,3 +57,11 @@
 @media (prefers-reduced-motion: reduce) {
   .sec-carte, .sec-carte dd, .sec-carte-note, .sec .sec-copier.fait { animation: none; }
 }
+
+/* la photo de profil d'un code : un aperçu, « Choisir une photo » (le champ fichier caché dans le bouton), « Retirer » */
+.sec-photo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sec .sec-photo label.sec-generer { position: relative; display: inline-grid; place-items: center; cursor: pointer; }
+.sec .sec-photo label.sec-generer.occupe { opacity: .5; pointer-events: none; }
+.sec-photo input[type="file"] { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.sec-photo label:focus-within { outline: 2px solid #2fd27a; outline-offset: 2px; }
+.bans-ligne1 .sec-pp { margin-right: 2px; }

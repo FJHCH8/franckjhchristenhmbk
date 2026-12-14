@@ -21,6 +21,7 @@ import { Chiffre } from "@/components/Chiffres";
 import { oublierBan } from "@/components/Bannissement";
 import { ChronoCode } from "@/components/ChronoCode";
 import { PAGES_SECOURS } from "@/lib/pagesSecours";
+import { PhotoProfil } from "@/components/PhotoProfil";
 import { Teodor } from "./Teodor";
 import "./teodor.css";
 import "@/components/introuvable/introuvable.css";
@@ -174,7 +175,7 @@ function IconeVoie({ nom }: { nom: "secours" | "admin" }) {
   );
 }
 
-type Acces = { nom: string; pages: string[] };
+type Acces = { nom: string; pages: string[]; photo: string };
 
 /**
  * La pharmacie (Pharmakeía). Deux accès, au choix :
@@ -304,13 +305,13 @@ function Pharmacie({ visible }: { visible: boolean }) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ identifiant: identifiant.trim(), motdepasse }),
     })
-      .then(async (r) => ({ ok: r.ok, d: (await r.json().catch(() => ({}))) as { erreur?: string; reste?: number; nom?: string; pages?: string[] } }))
-      .catch(() => ({ ok: false, d: { erreur: "Pas de réseau." } as { erreur?: string; reste?: number; nom?: string; pages?: string[] } }))
+      .then(async (r) => ({ ok: r.ok, d: (await r.json().catch(() => ({}))) as { erreur?: string; reste?: number; nom?: string; pages?: string[]; photo?: string } }))
+      .catch(() => ({ ok: false, d: { erreur: "Pas de réseau." } as { erreur?: string; reste?: number; nom?: string; pages?: string[]; photo?: string } }))
       .then(({ ok, d }) => {
         window.setTimeout(() => {
           if (ok && d.pages?.length) {
             setMotdepasse("");
-            setAcces({ nom: d.nom ?? "", pages: d.pages });
+            setAcces({ nom: d.nom ?? "", pages: d.pages, photo: d.photo ?? "" });
             setEtat("passe");
             return;
           }
@@ -396,7 +397,7 @@ function Pharmacie({ visible }: { visible: boolean }) {
                 {(
                   [
                     ["secours", "J’ai un code de secours", "Identifiant et mot de passe donnés par Franck"],
-                    ["admin", "Je suis administrateur", "Code temporel de Google Authenticator"],
+                    ["admin", "Je suis administrateur", "Clé temporaire"],
                   ] as const
                 ).map(([v, titre, detail], i) => (
                   <button
@@ -519,6 +520,13 @@ function Pharmacie({ visible }: { visible: boolean }) {
 
             {etat === "passe" && acces ? (
               <div className="ban-ph-acces ban-ph-l" style={ligne(3)}>
+                <p className="ban-ph-profil">
+                  <PhotoProfil photo={acces.photo} taille={44} />
+                  <span>
+                    <b>{acces.nom || identifiant.trim()}</b>
+                    <small>{t("Session temporaire")}</small>
+                  </span>
+                </p>
                 <p>
                   <Tape texte={t("Les règles restent les mêmes pour vous : vous avez seulement accès à :")} debut={0.3} pas={0.012} />
                 </p>

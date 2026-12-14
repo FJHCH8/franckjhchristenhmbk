@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   // le motif, la durée et le message choisis par Franck (mode édition) s'affichent sur la page de ban
   // un code de secours en cours : les pages qu'il ouvre (la page de ban les propose)
   const passe = await lirePasse(jar.get(COOKIE_PASSE)?.value, numero).catch(() => null);
-  const acces = passe ? { nom: passe.nom, pages: passe.pages, fin: passe.expire } : null;
+  const acces = passe ? { nom: passe.code.nom, pages: passe.code.pages, fin: passe.code.expire } : null;
   const res = NextResponse.json(
     d ? { numero, premier: d.premier, tentatives: d.tentatives, deguise: d.deguise, motif: d.motif ?? d.cause, fin: d.fin ?? 0, message: d.message ?? "", acces } : { numero, acces },
   );

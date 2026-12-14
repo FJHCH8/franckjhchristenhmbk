@@ -14,6 +14,7 @@ import { useLocale, useTraduire } from "@/components/Locale";
 import { Icone } from "@/components/Icone";
 import { clic } from "@/lib/sons";
 import { DUREES_SECOURS, PAGES_SECOURS } from "@/lib/pagesSecours";
+import { PhotoProfil, reduirePhoto } from "@/components/PhotoProfil";
 import "./bans.css";
 import "./secours.css";
 
@@ -28,6 +29,12 @@ export type CodeSecours = {
   utilisations: number;
   dernier: number;
   echecs: number;
+  photo?: string;
+  /** sessions ouvertes en ce moment, et fermées (30 derniers jours) */
+  ouvertes: number;
+  fermees: number;
+  /** les dossiers dont la session a été bannie (page interdite, deux fois) */
+  refuses?: string[];
 };
 type Nouveau = { nom: string; identifiant: string; motdepasse: string; duree: string; pages: string[] };
 type Brouillon = { nom: string; pages: string[]; duree: string; motdepasse: string };
@@ -197,6 +204,32 @@ export function PageSecours({ jeton, majJeton, fermer }: { jeton: string; majJet
     setCopie(false);
     setBrouillon((b) => ({ ...b, motdepasse: "" }));
     await charger();
+  };
+  /** la photo de profil : choisie (réduite à 160 px dans le navigateur), ou retirée (silhouette) */
+  const choisirPhoto = async (c: CodeSecours, fichier: File | undefined) => {
+    if (!fichier) return;
+    let photo = "";
+    try {
+      photo = await reduirePhoto(fichier);
+    } catch {
+      return setAvis(t("Photo trop lourde ou illisible."));
+    }
+    if (await ecrire({ action: "changer", id: c.id, photo })) {
+      setAvis(t("Enregistré."));
+      await charger();
+    }
+  };
+  const retirerPhoto = async (c: CodeSecours) => {
+    clic();
+    if (await ecrire({ action: "changer", id: c.id, photo: "" })) await charger();
+  };
+  /** fermer les sessions ouvertes, ou pardonner les sessions bannies */
+  const sessions = async (c: CodeSecours, quoi: "fermer" | "pardonner") => {
+    clic();
+    if (await ecrire({ action: "changer", id: c.id, [quoi]: true })) {
+      setAvis(t("Enregistré."));
+      await charger();
+    }
   };
   const supprimer = async (c: CodeSecours) => {
     clic();
@@ -383,6 +416,7 @@ export function PageSecours({ jeton, majJeton, fermer }: { jeton: string; majJet
                   onClick={() => basculer(c.id, () => setBrouillon({ nom: c.nom, pages: c.pages, duree: "", motdepasse: "" }))}
                 >
                   <span className="bans-ligne1">
+                    <PhotoProfil photo={c.photo} taille={26} className="sec-pp" />
                     <b className="bans-n" translate="no">
                       {c.identifiant}
                     </b>
@@ -393,11 +427,39 @@ export function PageSecours({ jeton, majJeton, fermer }: { jeton: string; majJet
                     {c.pages.map((p) => t(NOM_PAGE[p] ?? p)).join(" · ")}
                     <br />
                     {validite(c)} · {t("Utilisations")} {c.utilisations}
+                    {c.ouvertes ? ` · ${t("Sessions ouvertes")} ${c.ouvertes}` : ""}
+                    {c.refuses?.length ? ` · ${t("Sessions bannies")} ${c.refuses.length}` : ""}
                   </small>
                 </button>
                 {ici ? (
                   <div className={`bans-edit${repli ? " repli" : ""}`}>
                     {montre ? carte(montre) : null}
+                    <fieldset>
+                      <legend>
+                        {t("Photo de profil")} <span>{c.photo ? "" : t("Inconnue")}</span>
+                      </legend>
+                      <div className="sec-photo">
+                        <PhotoProfil photo={c.photo} taille={64} />
+                        <label className={`sec-generer${occupe ? " occupe" : ""}`}>
+                          {t("Choisir une photo")}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={occupe}
+                            onChange={(e) => {
+                              clic();
+                              void choisirPhoto(c, e.target.files?.[0]);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                        {c.photo ? (
+                          <button type="button" className="sec-generer" disabled={occupe} onClick={() => void retirerPhoto(c)}>
+                            {t("Retirer")}
+                          </button>
+                        ) : null}
+                      </div>
+                    </fieldset>
                     <fieldset>
                       <legend>{t("Nom")}</legend>
                       <input className="sec-champ" value={brouillon.nom} maxLength={40} onChange={(e) => setBrouillon((b) => ({ ...b, nom: e.target.value }))} />
@@ -443,6 +505,20 @@ export function PageSecours({ jeton, majJeton, fermer }: { jeton: string; majJet
                         </button>
                       </div>
                     </fieldset>
+                    {c.ouvertes || c.refuses?.length ? (
+                      <div className="bans-actions">
+                        {c.ouvertes ? (
+                          <button type="button" className="bans-lever" disabled={occupe} onClick={() => void sessions(c, "fermer")}>
+                            {t("Fermer les sessions")} ({c.ouvertes})
+                          </button>
+                        ) : null}
+                        {c.refuses?.length ? (
+                          <button type="button" className="bans-lever" disabled={occupe} onClick={() => void sessions(c, "pardonner")}>
+                            {t("Pardonner les sessions bannies")} ({c.refuses.length})
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
                     <div className="bans-actions">
                       <button type="button" className={`bans-suppr${confirmer === c.id ? " sur" : ""}`} disabled={occupe} onClick={() => void supprimer(c)}>
                         {confirmer === c.id ? t("Toucher encore pour supprimer") : t("Supprimer le code")}
@@ -467,6 +543,14 @@ export function PageSecours({ jeton, majJeton, fermer }: { jeton: string; majJet
                       <div>
                         <dt>{t("Mots de passe faux")}</dt>
                         <dd>{c.echecs}</dd>
+                      </div>
+                      <div>
+                        <dt>{t("Sessions ouvertes")}</dt>
+                        <dd>{c.ouvertes}</dd>
+                      </div>
+                      <div>
+                        <dt>{t("Sessions bannies")}</dt>
+                        <dd>{c.refuses?.length ?? 0}</dd>
                       </div>
                     </dl>
                   </div>

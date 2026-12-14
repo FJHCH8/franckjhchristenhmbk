@@ -151,6 +151,15 @@ export function useLocale() {
   return useContext(LocaleContext);
 }
 
+/**
+ * La langue et la traduction pour un composant posé hors des pages (dans la disposition), sans LocaleProvider : il
+ * ne traduit que son propre texte (pas d'observateur de la page, qui gênerait l'hydratation des pages).
+ */
+export function useLangueSeule() {
+  const locale = useSyncExternalStore(subscribeLocale, readLocale, () => "fr" as LocaleName);
+  return { locale, t: (s: string) => versLangue(s, locale) };
+}
+
 export function titleLabel(locale: LocaleName, text: string, keep = false) {
   if (keep || locale !== "tavissiv") return text;
   return texteTavissiv(text);

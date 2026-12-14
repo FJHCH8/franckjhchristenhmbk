@@ -61,6 +61,7 @@ const EVENEMENTS: Record<string, string> = {
   rebanni: "Rebanni",
   piratage: "Tentative de piratage",
   secours: "Entrée avec un code de secours",
+  intrusion: "Session de secours bannie (page interdite)",
 };
 const MESSAGE_MAX = 280;
 type Filtre = "tous" | "actifs" | "leves";

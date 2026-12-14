@@ -21,22 +21,23 @@
 /* la page montre le tableau net : le filtre analogique du site (lignes de balayage) se retire le temps de la connexion */
 body:has(.cx) .filtre-vhs { display: none; }
 
-/* ---------- le fond : les tableaux glissent lentement, d'un bord à l'autre, et se relaient en fondu ---------- */
-.cx-fonds { position: absolute; inset: 0; animation: cx-fonds 1.2s cubic-bezier(.2, .7, .2, 1) both; }
+/* ---------- le fond : chaque tableau reste 30 s en s'approchant très lentement, puis passe au suivant en fondu ;
+   celui qui part garde son zoom (même animation) pendant le fondu, pour qu'il n'y ait aucun à-coup ---------- */
+.cx-fonds { position: absolute; inset: 0; overflow: hidden; animation: cx-fonds 1.2s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes cx-fonds { from { opacity: 0; transform: scale(1.08); filter: blur(10px); } }
 .cx-fond {
-  position: absolute; inset: -2%; background-size: cover; background-position: 0% 50%; opacity: 0;
-  transition: opacity 1.8s ease; animation: cx-glisse 40s linear infinite alternate;
+  position: absolute; inset: 0; background-size: cover; background-position: 50% 50%; opacity: 0;
+  transition: opacity 2.4s ease-in-out; will-change: transform, opacity;
 }
+.cx-fond.on, .cx-fond.sort { animation: cx-zoom 33s linear forwards; }
 .cx-fond.on { opacity: 1; }
-@keyframes cx-glisse { from { background-position: 0% 50%; transform: scale(1.04); } to { background-position: 100% 50%; transform: scale(1.1); } }
-.cx-fond-voiles { background-image: image-set(url("/connexion/voiles-1200.webp") 1x, url("/connexion/voiles.webp") 2x); }
-.cx-fond-nuees { background-image: image-set(url("/connexion/nuees-1200.webp") 1x, url("/connexion/nuees.webp") 2x); }
-.cx-fond-pont { background-image: image-set(url("/connexion/pont-1200.webp") 1x, url("/connexion/pont.webp") 2x); }
-@media (min-width: 900px) {
+@keyframes cx-zoom { from { transform: scale(1); } to { transform: scale(1.14); } }
+/* le viaduc s'approche des voiles (à droite), le champ de l'horizon */
+.cx-fond-voiles { transform-origin: 62% 48%; background-image: image-set(url("/connexion/voiles-1200.webp") 1x, url("/connexion/voiles.webp") 2x); }
+.cx-fond-ble { transform-origin: 50% 62%; background-image: image-set(url("/connexion/ble-1200.webp") 1x, url("/connexion/ble.webp") 2x); }
+@media (min-width: 1300px) {
   .cx-fond-voiles { background-image: url("/connexion/voiles.webp"); }
-  .cx-fond-nuees { background-image: url("/connexion/nuees.webp"); }
-  .cx-fond-pont { background-image: url("/connexion/pont.webp"); }
+  .cx-fond-ble { background-image: url("/connexion/ble.webp"); }
 }
 /* un voile sombre au centre, pour que le verre se lise sur tous les tableaux */
 .cx-voile { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(3, 6, 18, .45), rgba(3, 6, 18, .1) 70%), linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 30%, transparent 70%, rgba(0, 0, 0, .45)); }
@@ -147,17 +148,6 @@ body:has(.cx) .filtre-vhs { display: none; }
   animation: cx-ligne .6s var(--cx-net) .5s both; transition: background-color .15s;
 }
 .cx-retour:hover, .cx-retour:focus-visible { background: rgba(255, 255, 255, .18); }
-.cx-points {
-  position: absolute; z-index: 2; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 4px; padding: 6px 12px 6px 8px; border-radius: 20px;
-  background: rgba(14, 20, 40, .3); border: 1px solid rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  font-size: 11px; color: var(--cx-doux); white-space: nowrap; animation: cx-points .6s var(--cx-net) 1.2s both;
-}
-@keyframes cx-points { from { opacity: 0; transform: translate(-50%, 8px); } }
-.cx-points button { all: unset; display: grid; place-items: center; width: 22px; height: 22px; cursor: pointer; }
-.cx-points i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .4); transition: width .35s var(--cx-net), background-color .2s; }
-.cx-points button.on i { width: 18px; background: #fff; }
-.cx-points span { margin-left: 4px; }
 
 /* ---------- la sortie : l'entrée rejouée à l'envers ---------- */
 .cx.part { animation: cx-part .62s ease .1s forwards; pointer-events: none; }

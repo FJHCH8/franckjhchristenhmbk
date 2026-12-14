@@ -20,6 +20,7 @@ import { SansRebond } from "@/components/SansRebond";
 import { LimiteDefile } from "@/components/LimiteDefile";
 import { Bannissement } from "@/components/Bannissement";
 import { EnregistreSW } from "@/components/EnregistreSW";
+import { SessionTemporaire } from "@/components/SessionTemporaire";
 
 /* Le site Odyssée : interface « tactique » × Metro, fond noir, police Chakra Petch. */
 const titre = Chakra_Petch({ subsets: ["latin", "latin-ext"], weight: ["500", "600", "700"], variable: "--p2" });
@@ -79,6 +80,7 @@ export default function DispositionOdyssee({ children }: { children: ReactNode }
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()) }} />
         <Intro />
         {children}
+        <SessionTemporaire />
       </body>
     </html>
   );

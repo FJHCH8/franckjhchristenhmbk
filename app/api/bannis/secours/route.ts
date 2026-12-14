@@ -5,7 +5,7 @@ import { ESSAIS, clientIp, origineOk } from "@/lib/edit/http";
 import { blocked, freshBucket, noteFail, noteOk } from "@/lib/edit/securite";
 import { updateEtat } from "@/lib/etoiles/etat";
 import { COOKIE_SCEAU, connexionDe, lireSceau, marquerOmbre } from "@/lib/sanctions";
-import { COOKIE_PASSE, jetonPasse, normaliserIdentifiant, noterEntree, verifierCode } from "@/lib/secours";
+import { COOKIE_PASSE, COOKIE_SESSION, dossierRefuse, normaliserIdentifiant, noterEntree, ouvrirSession, verifierCode } from "@/lib/secours";
 
 export const dynamic = "force-dynamic";
 
@@ -69,10 +69,15 @@ export async function POST(req: Request) {
     }
     return json({ erreur: REFUS, reste: verdict.reste }, 401);
   }
-  const { valeur, fin } = jetonPasse(code, lu);
+  // une session de ce dossier a été bannie (page interdite, deux fois) : ce code ne lui ouvre plus rien
+  if (dossierRefuse(code, lu)) return json({ erreur: "Votre session a été bannie : ce code ne vous ouvre plus rien.", bannie: true }, 403);
+  const passe = await ouvrirSession(code.id, lu);
+  if (!passe) return json({ erreur: REFUS }, 401);
   await noterEvenement(lu, "secours").catch(() => null);
-  const res = json({ ok: true, nom: code.nom, pages: code.pages, fin: code.expire });
+  const res = json({ ok: true, nom: code.nom, pages: code.pages, fin: code.expire, photo: code.photo ?? "" });
   const secure = new URL(req.url).protocol === "https:" || req.headers.get("x-forwarded-proto") === "https";
-  res.cookies.set(COOKIE_PASSE, valeur, { path: "/", expires: new Date(fin), httpOnly: true, sameSite: "lax", secure });
+  res.cookies.set(COOKIE_PASSE, passe.valeur, { path: "/", expires: new Date(passe.fin), httpOnly: true, sameSite: "lax", secure });
+  res.cookies.set(COOKIE_SESSION, "1", { path: "/", expires: new Date(passe.fin), sameSite: "lax", secure });
   return res;
 }
+

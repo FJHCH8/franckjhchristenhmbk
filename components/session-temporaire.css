@@ -1,0 +1,67 @@
+/* ================= Le badge d'un compte temporaire (code de secours) ================= */
+/* En bas à gauche : une pastille de verre (photo + nom). Elle déplie vers le haut une carte de verre ; la carte se
+   replie en rejouant son dépli à l'envers. Pas de rebond : tout glisse et passe en fondu. */
+.st {
+  --st-net: cubic-bezier(.16, 1, .3, 1);
+  position: fixed; z-index: 2147482000; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom));
+  display: grid; justify-items: start; gap: 8px;
+  color: #f5f7ff; font: 400 13px/1.4 system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased;
+}
+.st-carte {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 50%), rgba(14, 18, 32, .55);
+  border: 1px solid rgba(255, 255, 255, .2); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.st-badge {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 14px 0 6px; border-radius: 22px; cursor: pointer;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 50%), rgba(14, 18, 32, .55);
+  border: 1px solid rgba(255, 255, 255, .2); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .22);
+  animation: st-entre .6s var(--st-net) .4s both; transition: background-color .2s;
+}
+@keyframes st-entre { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+.st-badge:hover, .st-badge:focus-visible { background-color: rgba(40, 48, 80, .6); }
+.st-badge:focus-visible { outline: 2px solid rgba(255, 255, 255, .7); outline-offset: 2px; }
+.st-badge span { display: grid; line-height: 1.15; max-width: 42vw; }
+.st-badge b { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-badge small { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: rgba(235, 240, 255, .62); }
+
+.st-carte {
+  width: min(300px, calc(100vw - 24px)); box-sizing: border-box; padding: 16px; border-radius: 22px; display: grid; gap: 12px;
+  transform-origin: 20px 100%; animation: st-carte .5s var(--st-net) both;
+}
+@keyframes st-carte { from { opacity: 0; transform: translateY(10px) scale(.97); filter: blur(8px); } }
+.st.repli .st-carte { animation: st-carte .26s cubic-bezier(.7, 0, .84, 0) reverse both; }
+.st-carte > * { animation: st-ligne .45s var(--st-net) both; }
+.st-carte > :nth-child(2) { animation-delay: .06s; } .st-carte > :nth-child(3) { animation-delay: .1s; }
+.st-carte > :nth-child(4) { animation-delay: .14s; } .st-carte > :nth-child(5) { animation-delay: .18s; }
+@keyframes st-ligne { from { opacity: 0; transform: translateY(6px); } }
+.st-tete { display: flex; align-items: center; gap: 12px; }
+.st-tete b { display: block; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+.st-tete small { font: 500 11px ui-monospace, "SF Mono", Menlo, monospace; color: rgba(235, 240, 255, .6); }
+.st-titre { margin: 0; font-size: 12px; color: rgba(235, 240, 255, .7); }
+.st-pages { display: grid; gap: 4px; }
+.st .st-pages a, .st .st-pages a:link, .st .st-pages a:visited {
+  display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-radius: 12px; color: #fff; text-decoration: none;
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .1); transition: background-color .15s;
+}
+.st-pages a:hover, .st-pages a:focus-visible { background: rgba(255, 255, 255, .16); }
+.st-pages svg, .st-sortir svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.st-fin { margin: 0; display: grid; gap: 3px; font-size: 12px; }
+.st-fin div { display: flex; justify-content: space-between; gap: 10px; }
+.st-fin dt { color: rgba(235, 240, 255, .6); }
+.st-fin dd { margin: 0; font-variant-numeric: tabular-nums; }
+.st-sortir {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 14px; cursor: pointer;
+  font-weight: 600; color: #ffd6d6; background: rgba(255, 70, 70, .16); border: 1px solid rgba(255, 110, 110, .4); transition: background-color .15s;
+}
+.st-sortir:hover, .st-sortir:focus-visible { background: rgba(255, 70, 70, .3); }
+.st-sortir:disabled { opacity: .7; cursor: default; }
+/* la déconnexion : la carte et le badge partent en fondu (leur entrée à l'envers) */
+.st.sortie { animation: st-sortie .6s ease .1s forwards; pointer-events: none; }
+@keyframes st-sortie { to { opacity: 0; transform: translateY(10px); filter: blur(6px); } }
+/* la page « Accès limité » a son propre bouton : le badge s'efface */
+body:has(.al) .st { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .st, .st * { animation: none !important; transition: none !important; }
+}

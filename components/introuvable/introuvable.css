@@ -332,6 +332,10 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-ph-passe .ban-ph-sous { color: #8dffc0; }
 .ban-ph-acces { display: grid; gap: 8px; width: 100%; }
 .ban-ph-acces p { margin: 0 0 2px; font: 500 9.5px/1.5 var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .1em; text-transform: uppercase; color: rgba(141, 255, 192, .75); text-align: center; }
+.ban-ph-acces .ban-ph-profil { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 4px; text-transform: none; letter-spacing: 0; }
+.ban-ph-profil span { display: grid; text-align: left; line-height: 1.25; }
+.ban-ph-profil b { font-size: 13px; color: #fff; }
+.ban-ph-profil small { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: rgba(141, 255, 192, .7); }
 .ban-ph-page {
   display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 14px; margin: 0; border: 1.5px solid rgba(47, 210, 122, .45); border-radius: 0;
   background: rgba(47, 210, 122, .06); color: #8dffc0; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent;

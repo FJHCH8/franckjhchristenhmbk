@@ -2,11 +2,11 @@
 
 /**
  * La page de connexion du mode édition : une page à part, plein écran, posée sur le site.
- *  — Le fond : trois tableaux où une chose devient une autre (les arches deviennent des voiles, les nuages des
- *    mouettes, les arches d'un viaduc des lunes). Ils glissent lentement d'un bord à l'autre et passent de l'un à
- *    l'autre en fondu ; les points en bas les choisissent.
+ *  — Le fond : les tableaux choisis par Franck (le viaduc dont les arches deviennent des voiles, le champ de blé
+ *    sous l'orage). Chacun reste 30 s en s'approchant très lentement, puis passe au suivant en fondu ; le zoom
+ *    continue pendant le fondu, sans à-coup.
  *  — Au milieu, une carte de verre : le logo du site se trace, puis le chrono du code (un anneau qui se vide en
- *    30 s, calé sur l'horloge comme Google Authenticator), le message réservé, les six cases et le pavé.
+ *    30 s, calé sur l'horloge comme la clé temporaire), le message réservé, les six cases et le pavé.
  *  — Bon code : la carte s'allume, une coche se trace, puis tout part en fondu (l'ouverture rejouée à l'envers).
  *    Code faux : les cases rougissent et le reste des essais s'affiche. Trop d'essais : la tentative est condamnée
  *    (ban « piratage », posé par le serveur) et la page de ban s'ouvre.
@@ -21,11 +21,9 @@ import { clic } from "@/lib/sons";
 import { MARQUE_EDITION } from "./VeilleEdition";
 import "./connexion.css";
 
-const FONDS = [
-  { id: "voiles", nom: "Voiles" },
-  { id: "nuees", nom: "Nuées" },
-  { id: "pont", nom: "Pont de lunes" },
-] as const;
+const FONDS = ["voiles", "ble"] as const;
+/** Chaque fond reste 30 s, puis passe au suivant en fondu (connexion.css : 2,4 s). */
+const DUREE_FOND = 30_000;
 const CHIFFRES = 6;
 const PERIODE = 30;
 const SORTIE = 620;
@@ -78,6 +76,7 @@ export function ConnexionEdition({ onOk, onFermer }: { onOk: () => void; onFerme
   const [etat, setEtat] = useState<Etat>("");
   const [message, setMessage] = useState("");
   const [fond, setFond] = useState(0);
+  const [avant, setAvant] = useState(-1);
   const [part, setPart] = useState(false);
   const [presse, setPresse] = useState("");
   const minuteurs = useRef<number[]>([]);
@@ -86,10 +85,13 @@ export function ConnexionEdition({ onOk, onFermer }: { onOk: () => void; onFerme
   const hote = typeof document === "undefined" ? null : document.body;
   const calme = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // les fonds changent toutes les 14 s (en fondu)
+  // les fonds changent toutes les 30 s : celui qui part continue de s'approcher pendant le fondu
   useEffect(() => {
-    const id = window.setInterval(() => setFond((f) => (f + 1) % FONDS.length), 14_000);
-    return () => window.clearInterval(id);
+    const id = window.setTimeout(() => {
+      setAvant(fond);
+      setFond((fond + 1) % FONDS.length);
+    }, DUREE_FOND);
+    return () => window.clearTimeout(id);
   }, [fond]);
 
   // la page empêche le site de défiler dessous
@@ -192,7 +194,7 @@ export function ConnexionEdition({ onOk, onFermer }: { onOk: () => void; onFerme
     <div className={`cx${part ? " part" : ""} cx-${etat || "attente"}`} role="dialog" aria-modal="true" aria-labelledby="cx-titre">
       <div className="cx-fonds" aria-hidden="true">
         {FONDS.map((f, i) => (
-          <div key={f.id} className={`cx-fond cx-fond-${f.id}${i === fond ? " on" : ""}`} />
+          <div key={f} className={`cx-fond cx-fond-${f}${i === fond ? " on" : i === avant ? " sort" : ""}`} />
         ))}
         <div className="cx-voile" />
       </div>
@@ -257,7 +259,7 @@ export function ConnexionEdition({ onOk, onFermer }: { onOk: () => void; onFerme
         </div>
 
         <p className="cx-msg" role="status" aria-live="polite">
-          {etat === "verif" ? t("Vérification…") : message || t("Code temporel de Google Authenticator")}
+          {etat === "verif" ? t("Vérification…") : message || t("Clé temporaire")}
         </p>
         <p className="cx-pied">
           <Ic nom="cadenas" />
@@ -265,14 +267,6 @@ export function ConnexionEdition({ onOk, onFermer }: { onOk: () => void; onFerme
         </p>
       </div>
 
-      <nav className="cx-points" aria-label={t("Fond d’écran")}>
-        {FONDS.map((f, i) => (
-          <button key={f.id} type="button" className={i === fond ? "on" : ""} onClick={() => setFond(i)} aria-label={f.nom} aria-pressed={i === fond}>
-            <i />
-          </button>
-        ))}
-        <span>{FONDS[fond]!.nom}</span>
-      </nav>
     </div>,
     hote,
   );
