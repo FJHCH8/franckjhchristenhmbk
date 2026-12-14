@@ -17,8 +17,12 @@ import { MONOGRAMME } from "@/components/LogoFjhc";
  *             qui se déploie (surFin).
  * Refs rendues : `toile` (le canvas), `logo` (le logo du DOM, sa place finale) et `ligne` (le cadre dont le trait
  * du haut est l'arrivée).
+ * Avec `jusqua` (en secondes), la lecture s'arrête là et garde sa dernière image : l'ouverture du site
+ * (components/Intro.tsx) s'arrête à T_CONSTELLATION, la constellation formée au milieu de l'écran.
  */
 const T_ORBITE = 4.4;
+/** La constellation est formée et reliée, au milieu de l'écran. */
+export const T_CONSTELLATION = 6.3;
 const T_LOGO = 7.2;
 const T_FIN = 8.2;
 const T_RETOUR = 2.5;
@@ -39,7 +43,7 @@ const centreR = (r: Rect) => [r.x + r.w / 2, r.y + r.h / 2] as const;
 /** du crème chauffé à blanc vers le crème : les ronds refroidissent en arrivant */
 const chaleur = (k: number) => `rgb(255,${Math.round(mix(252, 242, k))},${Math.round(mix(236, 200, k))})`;
 
-export function useIdent(surLogo: (pose: boolean) => void, surFin: () => void) {
+export function useIdent(surLogo: (pose: boolean) => void, surFin: () => void, options?: { jusqua?: number }) {
   const toile = useRef<HTMLCanvasElement>(null);
   const logo = useRef<HTMLDivElement>(null);
   const ligne = useRef<HTMLElement>(null);
@@ -48,13 +52,16 @@ export function useIdent(surLogo: (pose: boolean) => void, surFin: () => void) {
     rappels.current = { surLogo, surFin };
   });
   // l'état de la lecture : le temps de la ligne, son sens, sa vitesse, et ce qui reste à faire
-  const etat = useRef({ t: 0, sens: 1, vitesse: 1, libre: false, fini: false, pose: false, retourFini: null as null | (() => void), relance: () => {} });
+  const etat = useRef({ t: 0, sens: 1, vitesse: 1, libre: false, fini: false, pose: false, arrete: false, retourFini: null as null | (() => void), relance: () => {} });
+  const jusquaRef = useRef(options?.jusqua ?? T_FIN);
 
   useEffect(() => {
     const c = toile.current;
     const ctx = c?.getContext("2d");
     if (!c || !ctx) return;
     const e = etat.current;
+    const jusqua = jusquaRef.current;
+    const arretAvant = jusqua < T_FIN;
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const tranches = document.createElement("canvas");
     const tc = tranches.getContext("2d");
@@ -96,6 +103,7 @@ export function useIdent(surLogo: (pose: boolean) => void, surFin: () => void) {
     let rot = 0;
     let raf = 0;
     const image = (now: number) => {
+      if (e.arrete) return;
       // sans mouvement : rien ne se joue ; tout se pose d'un coup quand la page est prête (liberer)
       if (calme && !e.libre) {
         raf = requestAnimationFrame(image);
@@ -108,6 +116,7 @@ export function useIdent(surLogo: (pose: boolean) => void, surFin: () => void) {
       if (!e.fini) {
         e.t += dt * e.sens * e.vitesse;
         if (e.sens > 0 && !e.libre && e.t > T_ORBITE) e.t = T_ORBITE;
+        if (arretAvant && e.sens > 0 && e.t > jusqua) e.t = jusqua;
       }
       const t = e.t;
       if (e.sens > 0 && t >= T_LOGO && !e.pose) {
@@ -244,7 +253,7 @@ export function useIdent(surLogo: (pose: boolean) => void, surFin: () => void) {
       }
 
       // les arrivées : le tableau s'ouvre (aller), ou la page s'ouvre (retour)
-      if (e.sens > 0 && t >= T_FIN && !e.fini) {
+      if (e.sens > 0 && t >= jusqua && !e.fini) {
         e.fini = true;
         rappels.current.surFin();
       }
@@ -253,6 +262,8 @@ export function useIdent(surLogo: (pose: boolean) => void, surFin: () => void) {
         e.retourFini?.();
       }
       // une fois le trait remis au CSS, la toile s'arrête (elle tourne tant qu'il reste quelque chose à jouer)
+      // arrêtée avant la fin : la dernière image reste sur la toile
+      if (arretAvant && e.fini && e.sens > 0) return;
       if (!(e.fini && e.sens > 0 && t >= T_FIN + 0.1)) raf = requestAnimationFrame(image);
       else {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -275,7 +286,7 @@ export function useIdent(surLogo: (pose: boolean) => void, surFin: () => void) {
   /** la page est chargée : l'ouverture peut quitter le cercle */
   const liberer = useCallback(() => {
     etat.current.libre = true;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) etat.current.t = T_FIN;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) etat.current.t = jusquaRef.current;
   }, []);
   /** un appui pendant l'ouverture : elle file vers la fin */
   const accelerer = useCallback(() => {
@@ -293,5 +304,10 @@ export function useIdent(surLogo: (pose: boolean) => void, surFin: () => void) {
     e.relance();
   }, []);
 
-  return { toile, logo, ligne, liberer, accelerer, retour };
+  /** tout s'arrête (la toile garde son image) */
+  const arreter = useCallback(() => {
+    etat.current.arrete = true;
+  }, []);
+
+  return { toile, logo, ligne, liberer, accelerer, retour, arreter };
 }

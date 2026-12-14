@@ -1,81 +1,108 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Logo } from "@/components/Logo";
-import { AnneauPS2 } from "@/components/AnneauPS2";
+import { T_CONSTELLATION, useIdent } from "@/components/teodor/useIdent";
+import "./intro-logo.css";
 
-/** Le plus longtemps qu'on attend le chargement complet de la page avant de partir quand même (ms, depuis l'ouverture). */
+/** Le plus longtemps qu'on attend le chargement complet de la page avant de quitter le cercle (ms, depuis l'ouverture). */
 const ATTENTE_MAX = 6500;
-/** Filets de sécurité, si une animation ne se termine jamais (onglet en arrière-plan…). */
-const SECOURS_TRACE = 3200;
-const SECOURS_DETRACE = 1600;
-/** Le noir qui s'efface sur le site, une fois le logo défait (intro.css). */
-const FONDU = 650;
-
-const fin = (el: Element | null, secours: number) => {
-  const anims = el ? el.getAnimations({ subtree: true }) : [];
-  return Promise.race([Promise.all(anims.map((a) => a.finished.catch(() => undefined))), new Promise((r) => window.setTimeout(r, secours))]);
-};
+/** La constellation formée reste un instant au milieu de l'écran (ms). */
+const POSE = 450;
+/** Le noir qui s'efface sur le site, la constellation se brouillant avec lui (intro-logo.css). */
+const FONDU = 850;
+/** Filet de sécurité : si l'ouverture ne finit jamais (onglet en arrière-plan…), le site s'ouvre quand même (ms). */
+const SECOURS = 11_000;
 
 /**
- * Ouverture du site, à chaque chargement : le logo de Franck se trace en blanc sur le noir (la ligne du haut vers
- * le bas, chaque rond quand elle l'atteint), au-dessus du chargement. On n'entre qu'une fois le tracé entier fini
- * (et la page chargée) : alors tout se rejoue à l'envers — les ronds s'éteignent du bas vers le haut, la ligne
- * remonte jusqu'à son départ, le chargement s'éteint — puis le noir s'efface sur le site.
+ * L'ouverture du site, à chaque chargement (et avant l'écran d'entrée, celui des lois et des cookies) : l'animation
+ * du logo de Franck (components/teodor/useIdent.ts). Le monogramme arrive en tranches, les étoiles plongent en
+ * spirale et tournent autour de lui — tant que la page n'a pas fini de charger, elles continuent de tourner —, puis
+ * chacune se pose à sa place et la ligne les relie : la constellation. Elle reste un instant, puis le noir s'efface
+ * sur la page. Un appui accélère l'ouverture.
+ * Les pages qui ont leur propre ouverture (ban, maintenance, erreur…) retirent la classe html.intro-joue :
+ * l'ouverture s'efface alors tout de suite.
  */
 export function Intro() {
   const ref = useRef<HTMLDivElement>(null);
+  const finir = useRef<() => void>(() => {});
+  const { toile, liberer, accelerer, arreter } = useIdent(
+    () => {},
+    () => finir.current(),
+    { jusqua: T_CONSTELLATION },
+  );
 
   useEffect(() => {
     const root = document.documentElement;
     const node = ref.current;
     if (!node) return;
-    if (!root.classList.contains("intro-joue")) {
+    const cacher = () => {
+      arreter();
       node.style.display = "none";
+    };
+    if (!root.classList.contains("intro-joue")) {
+      cacher();
       return;
     }
-    let annule = false;
+    let fin = false;
     const minuteries: number[] = [];
-    const attendre = (ms: number) => new Promise<void>((r) => minuteries.push(window.setTimeout(r, ms)));
-    // la page entièrement chargée, sans attendre plus que ATTENTE_MAX depuis l'ouverture
-    const charge = new Promise<void>((r) => {
-      if (document.readyState === "complete") return r();
-      window.addEventListener("load", () => r(), { once: true });
-      minuteries.push(window.setTimeout(r, Math.max(0, ATTENTE_MAX - performance.now())));
-    });
-    const logo = node.querySelector(".intro-logo");
+    const plusTard = (ms: number, f: () => void) => minuteries.push(window.setTimeout(f, ms));
 
-    (async () => {
-      // 1. le tracé entier : la ligne et tous les ronds
-      await Promise.all([fin(logo, SECOURS_TRACE), charge]);
-      if (annule) return;
-      await attendre(220);
-      if (annule) return;
-      // 2. à l'envers : les ronds s'éteignent, la ligne remonte, le chargement s'éteint
-      node.classList.add("is-fin");
-      await attendre(30);
-      await fin(logo, SECOURS_DETRACE);
-      if (annule) return;
-      // 3. le noir s'efface ; le site fait son entrée
-      node.classList.add("is-ouvre");
-      root.classList.remove("intro-joue");
-      await attendre(FONDU + 80);
-      if (!annule) node.style.display = "none";
-    })();
+    // la fin : la constellation reste un instant, puis le noir s'efface sur le site
+    finir.current = () => {
+      if (fin) return;
+      fin = true;
+      plusTard(POSE, () => {
+        node.classList.add("part");
+        root.classList.remove("intro-joue");
+        window.dispatchEvent(new Event("fjhc-intro-fin"));
+        plusTard(FONDU + 60, cacher);
+      });
+    };
+    // la page chargée (ou trop longue à venir) : les étoiles quittent le cercle
+    if (document.readyState === "complete") liberer();
+    else {
+      window.addEventListener("load", liberer, { once: true });
+      plusTard(Math.max(0, ATTENTE_MAX - performance.now()), liberer);
+    }
+    plusTard(SECOURS, () => {
+      liberer();
+      finir.current();
+    });
+    // une page qui a sa propre ouverture retire la classe : l'ouverture s'efface sans attendre
+    const veille = new MutationObserver(() => {
+      if (!fin && !root.classList.contains("intro-joue")) {
+        fin = true;
+        cacher();
+        window.dispatchEvent(new Event("fjhc-intro-fin"));
+      }
+    });
+    veille.observe(root, { attributes: true, attributeFilter: ["class"] });
+    const vite = () => accelerer();
+    node.addEventListener("pointerdown", vite);
 
     return () => {
-      annule = true;
       minuteries.forEach((m) => window.clearTimeout(m));
+      window.removeEventListener("load", liberer);
+      veille.disconnect();
+      node.removeEventListener("pointerdown", vite);
       root.classList.remove("intro-joue");
     };
-  }, []);
+  }, [liberer, accelerer, arreter]);
 
   return (
-    <div className="intro" ref={ref} aria-hidden="true">
-      <div className="intro-scene">
-        <Logo className="intro-logo" anime />
-        <AnneauPS2 taille={96} className="intro-starload" />
-      </div>
+    <div className="intro-logo-ouv" ref={ref} aria-hidden="true">
+      <canvas ref={toile} />
     </div>
   );
+}
+
+/** Vrai tant que l'ouverture du site joue ; `apres` est appelé quand elle s'efface (tout de suite si elle est finie). */
+export function apresIntro(apres: () => void) {
+  if (!document.documentElement.classList.contains("intro-joue")) {
+    apres();
+    return () => {};
+  }
+  const f = () => apres();
+  window.addEventListener("fjhc-intro-fin", f, { once: true });
+  return () => window.removeEventListener("fjhc-intro-fin", f);
 }

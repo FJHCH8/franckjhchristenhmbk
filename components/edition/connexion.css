@@ -31,21 +31,48 @@ body:has(.cx) .filtre-vhs { display: none; }
 }
 .cx-fond.on, .cx-fond.sort { animation: cx-zoom 33s linear forwards; }
 .cx-fond.on { opacity: 1; }
+/* celui qui part se brouille un peu en s'effaçant : le suivant semble sortir de la brume */
+.cx-fond.sort { filter: blur(6px) saturate(.9); transition: opacity 2.4s ease-in-out, filter 2.4s ease-in; }
 @keyframes cx-zoom { from { transform: scale(1); } to { transform: scale(1.14); } }
-/* le viaduc s'approche des voiles (à droite), le champ de l'horizon */
+/* chaque tableau s'approche de son sujet : les voiles, l'horizon, le voyageur, la lumière, l'ours, les voiles blanches */
 .cx-fond-voiles { transform-origin: 62% 48%; background-image: image-set(url("/connexion/voiles-1200.webp") 1x, url("/connexion/voiles.webp") 2x); }
 .cx-fond-ble { transform-origin: 50% 62%; background-image: image-set(url("/connexion/ble-1200.webp") 1x, url("/connexion/ble.webp") 2x); }
+.cx-fond-voyageur { background-position: 50% 42%; transform-origin: 48% 40%; background-image: image-set(url("/connexion/voyageur-1200.webp") 1x, url("/connexion/voyageur.webp") 2x); }
+.cx-fond-vague { background-position: 55% 50%; transform-origin: 62% 42%; background-image: image-set(url("/connexion/vague-1200.webp") 1x, url("/connexion/vague.webp") 2x); }
+.cx-fond-ours { background-position: 32% 50%; transform-origin: 40% 45%; background-image: image-set(url("/connexion/ours-1200.webp") 1x, url("/connexion/ours.webp") 2x); }
+.cx-fond-forte { background-position: 55% 50%; transform-origin: 60% 42%; background-image: image-set(url("/connexion/forte-1200.webp") 1x, url("/connexion/forte.webp") 2x); }
 @media (min-width: 1300px) {
   .cx-fond-voiles { background-image: url("/connexion/voiles.webp"); }
   .cx-fond-ble { background-image: url("/connexion/ble.webp"); }
+  .cx-fond-voyageur { background-image: url("/connexion/voyageur.webp"); }
+  .cx-fond-vague { background-image: url("/connexion/vague.webp"); }
+  .cx-fond-ours { background-image: url("/connexion/ours.webp"); }
+  .cx-fond-forte { background-image: url("/connexion/forte.webp"); }
 }
+/* le crédit du tableau : le créateur et l'année, en bas ; il change avec le tableau (l'ancien part, puis le nouveau
+   s'écrit en glissant, pendant le fondu des tableaux) */
+.cx-credit {
+  position: absolute; z-index: 1; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); translate: -50% 0; margin: 0;
+  display: grid; justify-items: center; pointer-events: none; white-space: nowrap;
+  font: 500 11px/1 var(--cx-sans); letter-spacing: .08em; color: rgba(255, 255, 255, .72); text-shadow: 0 1px 8px rgba(0, 0, 0, .6);
+  animation: cx-ligne .8s var(--cx-net) 1.2s both;
+}
+.cx-credit > span {
+  grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px; opacity: 0; transform: translateY(6px); filter: blur(4px);
+  transition: opacity .6s ease, transform .6s ease, filter .6s ease;
+}
+.cx-credit > span::before { content: ""; width: 16px; height: 1px; background: currentColor; opacity: .6; }
+.cx-credit > span.on { opacity: 1; transform: none; filter: none; transition: opacity .9s ease 1.1s, transform 1.1s var(--cx-net) 1.1s, filter .9s ease 1.1s; }
+@media (max-height: 640px) { .cx-credit { display: none; } }
+.cx.part .cx-credit { animation: cx-ligne .4s ease reverse both; }
+
 /* un voile sombre au centre, pour que le verre se lise sur tous les tableaux */
 .cx-voile { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(3, 6, 18, .45), rgba(3, 6, 18, .1) 70%), linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 30%, transparent 70%, rgba(0, 0, 0, .45)); }
 
 /* ---------- la carte de verre ---------- */
 .cx-carte {
   position: relative; z-index: 1; width: min(380px, 100%); box-sizing: border-box; padding: 26px 22px 18px;
-  display: grid; justify-items: center; gap: 12px; text-align: center;
+  text-align: center;
   background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 42%, rgba(255, 255, 255, .02)), var(--cx-verre);
   border: 1px solid var(--cx-trait); border-radius: 30px;
   -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
@@ -54,9 +81,12 @@ body:has(.cx) .filtre-vhs { display: none; }
 }
 @keyframes cx-carte { from { opacity: 0; transform: translateY(26px); filter: blur(12px); } }
 /* les lignes de la carte arrivent l'une après l'autre */
-.cx-carte > * { animation: cx-ligne .7s var(--cx-net) both; animation-delay: calc(.45s + var(--o, 0) * .07s); }
-.cx-carte > :nth-child(2) { --o: 1; } .cx-carte > :nth-child(3) { --o: 2; } .cx-carte > :nth-child(4) { --o: 3; }
-.cx-carte > :nth-child(5) { --o: 4; } .cx-carte > :nth-child(6) { --o: 5; } .cx-carte > :nth-child(7) { --o: 6; } .cx-carte > :nth-child(8) { --o: 7; }
+.cx-carte-in { display: grid; justify-items: center; gap: 12px; }
+/* la hauteur de la carte glisse quand son contenu change (CarteVerre) */
+.cx-carte.souple { transition: height .5s var(--cx-net), border-color .4s, box-shadow .6s; }
+.cx-carte-in > * { animation: cx-ligne .7s var(--cx-net) both; animation-delay: calc(.45s + var(--o, 0) * .07s); }
+.cx-carte-in > :nth-child(2) { --o: 1; } .cx-carte-in > :nth-child(3) { --o: 2; } .cx-carte-in > :nth-child(4) { --o: 3; }
+.cx-carte-in > :nth-child(5) { --o: 4; } .cx-carte-in > :nth-child(6) { --o: 5; } .cx-carte-in > :nth-child(7) { --o: 6; } .cx-carte-in > :nth-child(8) { --o: 7; }
 @keyframes cx-ligne { from { opacity: 0; transform: translateY(10px); } }
 
 /* le logo du site : le monogramme et la constellation se tracent, puis les étoiles s'allument */
@@ -130,7 +160,7 @@ body:has(.cx) .filtre-vhs { display: none; }
 .cx-pied .cx-ic { flex: none; width: 15px; height: 15px; }
 
 /* bon code : la carte s'allume en vert */
-.cx-ok .cx-carte { border-color: rgba(109, 255, 176, .55); box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 50px rgba(109, 255, 176, .25), inset 0 1px 0 rgba(255, 255, 255, .28); transition: border-color .4s, box-shadow .6s; }
+.cx-ok .cx-carte { border-color: rgba(109, 255, 176, .55); box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 50px rgba(109, 255, 176, .25), inset 0 1px 0 rgba(255, 255, 255, .28); }
 .cx-condamne .cx-carte { border-color: rgba(255, 95, 109, .7); box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 60px rgba(255, 95, 109, .35); }
 
 /* ---------- retour (en haut à gauche) et choix du fond (en bas) ---------- */
@@ -150,7 +180,8 @@ body:has(.cx) .filtre-vhs { display: none; }
 
 /* petits écrans en hauteur : la carte se resserre pour tenir sans défiler */
 @media (max-height: 740px) {
-  .cx-carte { gap: 8px; padding: 18px 18px 12px; }
+  .cx-carte { padding: 18px 18px 12px; }
+  .cx-carte-in { gap: 8px; }
   .cx-pave > span, .cx-pave button { height: 46px; }
   .cx-cases i { height: 40px; }
   .cx-pied { display: none; }
@@ -172,7 +203,7 @@ body:has(.cx) .filtre-vhs { display: none; }
 .cx-pharmacie h2 .cx-ic { width: 20px; height: 20px; stroke: #8dffc0; fill: rgba(47, 210, 122, .18); filter: drop-shadow(0 0 6px rgba(47, 210, 122, .7)); }
 
 /* l'écran : ses lignes arrivent l'une après l'autre (au premier écran, après le logo et le titre) */
-.cx-carte > .cx-ecran { animation: none; display: grid; justify-items: center; gap: 12px; width: 100%; }
+.cx-carte-in > .cx-ecran { animation: none; display: grid; justify-items: center; gap: 12px; width: 100%; }
 .cx-ecran > * { animation: cx-ligne .6s var(--cx-net) both; animation-delay: calc(.62s + var(--o, 0) * .07s); }
 .cx-ecran.deja > * { animation-delay: calc(var(--o, 0) * .06s); }
 .cx-ecran > :nth-child(2) { --o: 1; } .cx-ecran > :nth-child(3) { --o: 2; } .cx-ecran > :nth-child(4) { --o: 3; }
@@ -259,3 +290,18 @@ body:has(.cx) .filtre-vhs { display: none; }
   .cx-entrer { height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) { .cx-profil > .cx-ic { stroke-dashoffset: 0; } }
+
+/* ================= Les gestes : un halo suit le doigt sur le verre (sans rien grossir) ================= */
+@property --la { syntax: "<number>"; inherits: false; initial-value: 0; }
+.cx :is(.cx-pave button, .cx-voie, .cx-entrer, .cx-saisie, .cx-retour, .cx-oeil) {
+  background-image: radial-gradient(circle 110px at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, calc(var(--la) * .2)), transparent 70%);
+  transition-property: background-color, border-color, box-shadow, filter, opacity, --la; transition-duration: .2s, .2s, .25s, .15s, .2s, .35s;
+}
+@media (hover: hover) { .cx :is(.cx-pave button, .cx-voie, .cx-entrer, .cx-saisie, .cx-retour, .cx-oeil):hover:not(:disabled) { --la: 1; } }
+.cx :is(.cx-pave button, .cx-voie, .cx-entrer, .cx-retour, .cx-oeil):active:not(:disabled), .cx .cx-saisie:focus-within { --la: 1.6; }
+/* chaque chiffre posé : une onde de lumière part de sa case */
+.cx-attente .cx-cases i.plein { animation: cx-onde .6s ease-out; }
+@keyframes cx-onde { from { box-shadow: 0 0 0 0 rgba(255, 255, 255, .35); } to { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); } }
+/* « Retour » : la flèche glisse vers où l'on va */
+.cx-retour .cx-ic { transition: transform .3s var(--cx-net); }
+@media (hover: hover) { .cx-retour:hover .cx-ic { transform: translateX(-3px); } }

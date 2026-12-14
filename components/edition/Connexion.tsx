@@ -26,8 +26,15 @@ import { clic } from "@/lib/sons";
 import { MARQUE_EDITION } from "./VeilleEdition";
 import "./connexion.css";
 
-const FONDS = ["voiles", "ble"] as const;
-/** Chaque fond reste 30 s, puis passe au suivant en fondu (connexion.css : 2,4 s). */
+/** Les tableaux du fond, et sous chacun le nom de son créateur et l'année (le crédit, en bas de la page). */
+export const FONDS = [
+  { id: "voiles", credit: "Rob Gonsalves · 2001" },
+  { id: "voyageur", credit: "Caspar David Friedrich · 1818" },
+  { id: "ble", credit: "Vincent van Gogh · 1890" },
+  { id: "vague", credit: "Ivan Aïvazovski · 1850" },
+  { id: "ours", credit: "C. S. Raleigh · 1889" },
+  { id: "forte", credit: "Forte dei Marmi" },
+] as const;
 const DUREE_FOND = 30_000;
 const CHIFFRES = 6;
 const PERIODE = 30;
@@ -37,8 +44,8 @@ const BASCULE = 300;
 const resteCode = () => PERIODE - (Math.floor(Date.now() / 1000) % PERIODE);
 
 /** Des icônes au trait, rondes et nettes (24 × 24). */
-type NomIc = "bouclier" | "horloge" | "efface" | "retour" | "coche" | "cadenas" | "alerte" | "cle" | "couronne" | "suite" | "croix" | "oeil" | "oeil-ferme" | "personne";
-function Ic({ nom }: { nom: NomIc }) {
+type NomIc = "bouclier" | "horloge" | "efface" | "retour" | "coche" | "cadenas" | "alerte" | "cle" | "couronne" | "suite" | "croix" | "oeil" | "oeil-ferme" | "personne" | "globe" | "bas" | "fermer" | "loi";
+export function Ic({ nom }: { nom: NomIc }) {
   const d: Record<NomIc, string> = {
     bouclier: "M12 3l7 3v5.5c0 4.3-2.9 8.1-7 9.5-4.1-1.4-7-5.2-7-9.5V6zM9.5 12.5l2 2 3.5-4",
     horloge: "M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM12 7.5V12l3 2",
@@ -54,6 +61,10 @@ function Ic({ nom }: { nom: NomIc }) {
     oeil: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.3a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4z",
     "oeil-ferme": "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM4.5 4.5l15 15",
     personne: "M12 4a3.8 3.8 0 1 1 0 7.6A3.8 3.8 0 0 1 12 4zM4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6",
+    globe: "M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM3.5 12h17M12 3.5c2.3 2.5 3.4 5.3 3.4 8.5s-1.1 6-3.4 8.5c-2.3-2.5-3.4-5.3-3.4-8.5s1.1-6 3.4-8.5z",
+    bas: "M6.5 9.5l5.5 5.5 5.5-5.5",
+    fermer: "M6.5 6.5l11 11M17.5 6.5l-11 11",
+    loi: "M7 3.5h7l4 4v13H7zM14 3.5v4h4M9.8 12h5.4M9.8 15.5h5.4",
   };
   return (
     <svg className={`cx-ic cx-ic-${nom}`} viewBox="0 0 24 24" aria-hidden="true">
@@ -63,7 +74,7 @@ function Ic({ nom }: { nom: NomIc }) {
 }
 
 /** Le chrono du code : un anneau qui se vide en 30 s ; les 5 dernières secondes, il rougit. */
-function Anneau() {
+export function Anneau() {
   const t = useTraduire();
   const [reste, setReste] = useState(resteCode);
   useEffect(() => {
@@ -112,9 +123,13 @@ function useMinuteurs() {
   }, []);
 }
 
-/** Les tableaux du fond : chacun reste 30 s ; celui qui part continue de s'approcher pendant le fondu. */
-function Fonds() {
-  const [fond, setFond] = useState(0);
+/**
+ * Les tableaux du fond : chacun reste 30 s en s'approchant très lentement, puis passe au suivant en fondu (celui qui
+ * part continue de s'approcher et se brouille un peu). Seuls le tableau affiché, celui qui part et le suivant sont
+ * posés dans la page : les autres ne se téléchargent pas avant leur tour. En bas, le crédit du tableau change avec lui.
+ */
+export function Fonds({ depart = 0 }: { depart?: number }) {
+  const [fond, setFond] = useState(depart % FONDS.length);
   const [avant, setAvant] = useState(-1);
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -123,12 +138,91 @@ function Fonds() {
     }, DUREE_FOND);
     return () => window.clearTimeout(id);
   }, [fond]);
+  const suivant = (fond + 1) % FONDS.length;
   return (
-    <div className="cx-fonds" aria-hidden="true">
-      {FONDS.map((f, i) => (
-        <div key={f} className={`cx-fond cx-fond-${f}${i === fond ? " on" : i === avant ? " sort" : ""}`} />
-      ))}
-      <div className="cx-voile" />
+    <>
+      <div className="cx-fonds" aria-hidden="true">
+        {FONDS.map((f, i) =>
+          i === fond || i === avant || i === suivant ? (
+            <div key={f.id} className={`cx-fond cx-fond-${f.id}${i === fond ? " on" : i === avant ? " sort" : ""}`} />
+          ) : null,
+        )}
+        <div className="cx-voile" />
+      </div>
+      <p className="cx-credit" translate="no">
+        {FONDS.map((f, i) => (
+          <span key={f.id} className={i === fond ? "on" : undefined} aria-hidden={i !== fond}>
+            {f.credit}
+          </span>
+        ))}
+      </p>
+    </>
+  );
+}
+
+/** Le logo du site : le monogramme et la constellation se tracent, puis les étoiles s'allument une à une. */
+export function LogoTrace({ className = "" }: { className?: string }) {
+  return (
+    <div className={`cx-logo${className ? ` ${className}` : ""}`} aria-hidden="true">
+      <svg className="cx-mono" viewBox="66 66 848 648">
+        <path d={MONOGRAMME} />
+      </svg>
+      <svg className="cx-const" viewBox="15 5 166 184">
+        <path d={LIGNE} />
+        {RONDS.map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={8} style={{ "--i": i } as CSSProperties} />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * La lumière sous le doigt : sur le verre (touches, choix, champs, boutons), un halo suit le pointeur ; il ne fait
+ * qu'éclairer (rien ne grossit). À poser sur le conteneur : onPointerMove={lumiere}.
+ */
+export function lumiere(e: { target: EventTarget | null; clientX: number; clientY: number }) {
+  const el = (e.target as Element | null)?.closest?.("button, .cx-saisie, .cx-lum");
+  if (!(el instanceof HTMLElement)) return;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty("--lx", `${e.clientX - r.left}px`);
+  el.style.setProperty("--ly", `${e.clientY - r.top}px`);
+}
+
+/**
+ * La carte de verre : sa hauteur suit son contenu en glissant (un écran plus court ou plus long ne la fait pas
+ * sauter). Le contenu est mesuré en continu ; la première mesure se pose sans transition.
+ */
+export function CarteVerre({ className = "", children }: { className?: string; children: ReactNode }) {
+  const carte = useRef<HTMLDivElement>(null);
+  const dedans = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const c = carte.current, d = dedans.current;
+    if (!c || !d) return;
+    let premiere = true;
+    const mesurer = () => {
+      const cs = getComputedStyle(c);
+      const bord = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+      c.style.height = `${Math.ceil(d.offsetHeight + bord)}px`;
+      if (premiere) {
+        premiere = false;
+        requestAnimationFrame(() => c.classList.add("souple"));
+      }
+    };
+    mesurer();
+    const ro = new ResizeObserver(mesurer);
+    ro.observe(d);
+    window.addEventListener("resize", mesurer);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", mesurer);
+    };
+  }, []);
+  return (
+    <div className={`cx-carte${className ? ` ${className}` : ""}`} ref={carte}>
+      <div className="cx-carte-in" ref={dedans}>
+        {children}
+      </div>
     </div>
   );
 }
@@ -140,6 +234,8 @@ function Fonds() {
 function PageConnexion({ classe, titre, onRetour, children }: { classe: string; titre: ReactNode; onRetour: () => void; children: ReactNode }) {
   const t = useTraduire();
   const hote = typeof document === "undefined" ? null : document.body;
+  // un tableau au hasard pour commencer (la page n'existe que dans le navigateur)
+  const [depart] = useState(() => Math.floor(Math.random() * FONDS.length));
   // la page empêche le site de défiler dessous
   useEffect(() => {
     const avant = document.documentElement.style.overflow;
@@ -150,27 +246,17 @@ function PageConnexion({ classe, titre, onRetour, children }: { classe: string; 
   }, []);
   if (!hote) return null;
   return createPortal(
-    <div className={`cx ${classe}`} role="dialog" aria-modal="true" aria-labelledby="cx-titre">
-      <Fonds />
+    <div className={`cx ${classe}`} role="dialog" aria-modal="true" aria-labelledby="cx-titre" onPointerMove={lumiere} onPointerDown={lumiere}>
+      <Fonds depart={depart} />
       <button type="button" className="cx-retour" onClick={() => (clic(), onRetour())} aria-label={t("Retour")}>
         <Ic nom="retour" />
         <span>{t("Retour")}</span>
       </button>
-      <div className="cx-carte">
-        <div className="cx-logo" aria-hidden="true">
-          <svg className="cx-mono" viewBox="66 66 848 648">
-            <path d={MONOGRAMME} />
-          </svg>
-          <svg className="cx-const" viewBox="15 5 166 184">
-            <path d={LIGNE} />
-            {RONDS.map(([x, y], i) => (
-              <circle key={i} cx={x} cy={y} r={8} style={{ "--i": i } as CSSProperties} />
-            ))}
-          </svg>
-        </div>
+      <CarteVerre>
+        <LogoTrace />
         <h2 id="cx-titre">{titre}</h2>
         {children}
-      </div>
+      </CarteVerre>
     </div>,
     hote,
   );

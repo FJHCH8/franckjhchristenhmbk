@@ -1,0 +1,15 @@
+/* ================= L'ouverture du site : l'animation du logo (components/Intro.tsx) =================
+   Le noir couvre tout dès la première image ; le logo se joue sur la toile ; à la fin, le noir s'efface sur la page
+   et la constellation se brouille avec lui. */
+.intro-logo-ouv {
+  position: fixed; inset: 0; z-index: 2147482500; background: #000; cursor: default;
+  transition: opacity .85s ease;
+  /* filet de sécurité, si rien ne se joue (script bloqué…) */
+  animation: intro-logo-secours .6s ease 11.5s forwards;
+}
+html.intro-vue .intro-logo-ouv { display: none; }
+.intro-logo-ouv canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter .85s ease, opacity .85s ease; }
+.intro-logo-ouv.part { opacity: 0; pointer-events: none; }
+.intro-logo-ouv.part canvas { filter: blur(8px); }
+@keyframes intro-logo-secours { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .intro-logo-ouv { display: none; } }

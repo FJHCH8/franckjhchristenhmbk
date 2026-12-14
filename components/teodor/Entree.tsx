@@ -2,31 +2,25 @@
 
 /**
  * L'écran d'entrée. Tant que le visiteur n'a pas accepté les lois et les cookies, le site ne s'ouvre pas :
- * proxy.ts sert cet écran à la place de n'importe quelle page (lib/accord.ts). Chaque étape naît de la précédente :
- *  1. L'ouverture, façon générique des années 80 (useIdent.ts) : le monogramme arrive en tranches, neuf ronds
- *     en font le tour, leur chemin s'arrondit en cercle, puis ils se posent dans la constellation.
- *  2. Le logo rejoint sa place en haut et s'allume en néon ; trois lignes vertes glissent et se fondent en un trait…
- *  3. …c'est le trait du haut du tableau, qui se déploie vers le bas.
- *  4. Les lois arrivent une par une : le carré prend la taille de chaque loi, le numéro se trace (Chiffres.tsx),
- *     le titre se découpe, le texte s'écrit. Les deux choix restent gris tant que toutes ne sont pas lues.
- *  5. Un choix se confirme : son bouton s'étend et recouvre l'autre (une croix pour revenir).
- *  — J'accepte : accord posé (cookie signé, 6 mois) ; tout se rejoue à l'envers jusqu'aux ronds sur le cercle, puis la page s'ouvre.
- *  — Je refuse : alerte rouge, puis ban définitif. Un Android nouveau voit lui aussi l'écran, puis il est banni.
- * Tout bouge par crans ou en glissant, sans rebond ; les fermetures rejouent les ouvertures à l'envers.
+ * proxy.ts sert cet écran à la place de n'importe quelle page (lib/accord.ts). Il a le style de la page de
+ * connexion (components/edition/Connexion.tsx) : les tableaux en fond, qui passent en fondu, avec leur crédit ; du
+ * verre dépoli ; des icônes au trait ; tout glisse et passe en fondu, sans rebond. Chaque étape naît de la précédente :
+ *  1. L'ouverture du site (components/Intro.tsx) : le logo, les étoiles qui tournent autour, la constellation ;
+ *  2. le noir s'efface sur les tableaux ; le logo se trace en haut, la carte de verre monte et s'écrit ligne à ligne ;
+ *  3. les lois arrivent une par une : la plaque prend la taille de chaque loi, le texte se dévoile de haut en bas.
+ *     Les deux choix restent gris tant que toutes ne sont pas lues ;
+ *  4. un choix se confirme : son bouton s'étend et recouvre l'autre (une croix pour revenir).
+ *  — J'accepte : accord posé (cookie signé, 6 mois) ; la carte redescend, tout s'efface, et la page demandée s'ouvre
+ *    (avec son ouverture) ;
+ *  — Je refuse : la carte passe au rouge, puis ban définitif. Un Android nouveau voit lui aussi l'écran, puis il est banni.
+ * Les fermetures rejouent les ouvertures à l'envers.
  */
-import { Cascadia_Mono, VT323 } from "next/font/google";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
-import { LIGNE, RONDS } from "@/components/Logo";
-import { MONOGRAMME } from "@/components/LogoFjhc";
-import { EcranDanger } from "@/components/PanneauDanger";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { LocaleProvider, useLocale, useTraduire, type LocaleName } from "@/components/Locale";
+import { Fonds, Ic, LogoTrace, lumiere } from "@/components/edition/Connexion";
+import { apresIntro } from "@/components/Intro";
 import { LOIS_SITE } from "@/lib/lois";
-import { Chiffres } from "./Chiffres";
-import { useIdent } from "./useIdent";
 import "./entree.css";
-
-const pixel = VT323({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--en-pixel" });
-const mono = Cascadia_Mono({ subsets: ["latin", "latin-ext", "greek", "cyrillic"], weight: ["400", "600"], variable: "--en-mono" });
 
 const LANGUES: [LocaleName, string][] = [
   ["fr", "Français"],
@@ -68,41 +62,10 @@ const LOI_TAILLE = 400;
 type Confirmation = { choix: "accepte" | "refuse"; etat: "ouvre" | "ouvert" | "ferme" };
 const CONF_MS = 420;
 
-/**
- * Le logo des marges du site : le monogramme à gauche, la constellation à droite (même dessin que Site34).
- * L'ouverture (useIdent.ts) le pose à cette place, puis il s'allume en néon des années 80, comme l'enseigne du
- * Pulpys Store : un tube, son creux noir et le fil du milieu ; le monogramme en rouge, la constellation en crème,
- * ses étoiles en ampoules. Il grésille de temps en temps, et s'éteint quand tout se rejoue à l'envers.
- */
-function LogoMarges({ refLogo }: { refLogo: Ref<HTMLDivElement> }) {
-  const tube = (d: string) => (
-    <g className="en-neon" aria-hidden="true">
-      <path className="nw" d={d} />
-      <path className="ng" d={d} />
-      <path className="nf" d={d} />
-    </g>
-  );
-  return (
-    <div className="en-logo" ref={refLogo} aria-hidden="true">
-      <span className="en-mono">
-        <svg viewBox="66 66 848 648" overflow="visible">
-          {tube(MONOGRAMME)}
-        </svg>
-      </span>
-      <svg className="en-const" viewBox="15 5 166 184" overflow="visible">
-        {tube(LIGNE)}
-        {RONDS.map(([x, y, t], i) => (
-          <circle key={i} cx={x} cy={y} r={8.5} style={{ "--t": t, transformOrigin: `${x}px ${y}px` } as CSSProperties} />
-        ))}
-      </svg>
-    </div>
-  );
-}
-
-/** De petits bips carrés, façon console : chaque geste répond. Créés au premier geste (jamais avant). */
+/** De petits sons doux (une onde sinusoïdale) : chaque geste répond. Créés au premier geste (jamais avant). */
 function useBip() {
   const ctx = useRef<AudioContext | null>(null);
-  return useCallback((notes: number[], duree = 0.05, volume = 0.03) => {
+  return useCallback((notes: number[], duree = 0.05, volume = 0.05) => {
     try {
       const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!C) return;
@@ -112,7 +75,7 @@ function useBip() {
         const o = a.createOscillator();
         const g = a.createGain();
         const t0 = a.currentTime + i * (duree + 0.015);
-        o.type = "square";
+        o.type = "sine";
         o.frequency.value = f;
         g.gain.setValueAtTime(volume, t0);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + duree);
@@ -124,33 +87,21 @@ function useBip() {
   }, []);
 }
 
-/** Le contenu d'une loi : numéro dans son carré rouge, titre dans sa bande rouge, texte (écrit jusqu'à `tape`). */
+/**
+ * Le contenu d'une loi : son numéro dans une pastille de verre, son titre, puis son texte, qui se dévoile de haut en
+ * bas en glissant (jusqu'à `tape`, de 0 à 1).
+ */
 function ContenuLoi({ i, tape, mesure = false, android = false }: { i: number; tape: number; mesure?: boolean; android?: boolean }) {
   const t = useTraduire();
   const [titre, texte] = LOIS_SITE[i]!;
-  const tr = t(texte);
-  const nb = Math.round(tr.length * tape);
   return (
     <div className={`en-loi-in${mesure ? " mesure" : ""}`} aria-hidden={mesure || undefined}>
       <div className="en-loi-tete">
-        <span className="en-num">
-          <Chiffres valeur={i + 1} trace={!mesure} />
-        </span>
+        <span className="en-num">{i + 1}</span>
         <b className={`en-loi-titre${android && i === 0 ? " vous" : ""}`}>{t(titre)}</b>
       </div>
-      <p className="en-loi-texte">
-        {mesure ? (
-          tr
-        ) : (
-          <>
-            <span className="en-cache">{tr}</span>
-            <span aria-hidden="true">
-              {tr.slice(0, nb)}
-              {tape < 1 ? <i className="en-curs" /> : null}
-              <span className="en-reste">{tr.slice(nb)}</span>
-            </span>
-          </>
-        )}
+      <p className="en-loi-texte" style={mesure ? undefined : ({ "--k": tape } as CSSProperties)}>
+        {t(texte)}
       </p>
     </div>
   );
@@ -163,11 +114,6 @@ function Ecran({ android }: { android: boolean }) {
   const [phase, setPhase] = useState<Phase>("charge");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState("");
-  const racine = useRef<HTMLElement>(null);
-  // l'ouverture : la toile, le logo du haut (sa place finale) et le cadre dont le trait du haut est l'arrivée
-  const [logoPose, setLogoPose] = useState(false);
-  const ouvrir = useCallback(() => setPhase("tableau"), []);
-  const { toile, logo: placeLogo, ligne: cadre, liberer, accelerer, retour } = useIdent(setLogoPose, ouvrir);
 
   // les lois, une par une
   const [n, setN] = useState(0);
@@ -198,29 +144,17 @@ function Ecran({ android }: { android: boolean }) {
     });
   const langueActive = locale === "tavissiv" ? "fr" : locale;
 
-  // l'ouverture du site (anneau PS2) n'a pas lieu ici : cet écran joue la sienne
+  // 1. l'ouverture du site (le logo, les étoiles, la constellation) se joue d'abord ; quand elle s'efface, l'écran s'ouvre
   useEffect(() => {
-    document.documentElement.classList.remove("intro-joue");
-    document.documentElement.classList.add("intro-vue");
-    document.querySelector(".intro")?.remove();
-  }, []);
-
-  // 1. le chargement : l'ouverture se joue ; ses ronds tournent sur le cercle tant que la page n'est pas chargée (8 s au plus)
-  useEffect(() => {
-    if (document.readyState === "complete") return liberer();
-    window.addEventListener("load", liberer, { once: true });
-    const id = window.setTimeout(liberer, 8000);
+    let id = 0;
+    const fin = apresIntro(() => {
+      id = window.setTimeout(() => setPhase((p) => (p === "charge" ? "tableau" : p)), 60);
+    });
     return () => {
+      fin();
       window.clearTimeout(id);
-      window.removeEventListener("load", liberer);
     };
-  }, [liberer]);
-  // une touche pendant l'ouverture : elle file vers la fin (comme un appui)
-  useEffect(() => {
-    if (phase !== "charge") return;
-    window.addEventListener("keydown", accelerer);
-    return () => window.removeEventListener("keydown", accelerer);
-  }, [phase, accelerer]);
+  }, []);
 
   // le carré de la loi suit la taille de la loi mesurée (même mise en page, hors de vue)
   useLayoutEffect(() => {
@@ -237,14 +171,14 @@ function Ecran({ android }: { android: boolean }) {
     return () => ro.disconnect();
   }, [mesure, locale]);
 
-  // 4. le tableau ouvert : la première loi naît du trait, sous l'en-tête
+  // 2. la carte ouverte : la première loi arrive sous l'en-tête
   const premiere = useRef(false);
   useEffect(() => {
     if (phase !== "tableau" || premiere.current) return;
     premiere.current = true;
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const a = window.setTimeout(() => setEtatLoi("taille"), calme ? 0 : 900);
-    const b = window.setTimeout(() => setEtatLoi("ecrit"), calme ? 0 : 900 + LOI_TAILLE);
+    const a = window.setTimeout(() => setEtatLoi("taille"), calme ? 0 : 1300);
+    const b = window.setTimeout(() => setEtatLoi("ecrit"), calme ? 0 : 1300 + LOI_TAILLE);
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(b);
@@ -255,7 +189,7 @@ function Ecran({ android }: { android: boolean }) {
   useEffect(() => {
     if (etatLoi !== "ecrit") return;
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duree = calme ? 0 : Math.min(900, 250 + t(LOIS_SITE[affiche]![1]).length * 4);
+    const duree = calme ? 0 : Math.min(1100, 350 + t(LOIS_SITE[affiche]![1]).length * 4);
     const t0 = performance.now();
     let raf = 0;
     const pas = (now: number) => {
@@ -317,19 +251,7 @@ function Ecran({ android }: { android: boolean }) {
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - g.y)) aller(dx < 0 ? n + 1 : n - 1);
   };
 
-  // la lumière suit le pointeur sur la grille du fond
-  const lumiere = useRef(0);
-  const bouge = (e: PointerEvent) => {
-    const x = e.clientX;
-    const y = e.clientY;
-    cancelAnimationFrame(lumiere.current);
-    lumiere.current = requestAnimationFrame(() => {
-      racine.current?.style.setProperty("--mx", `${x}px`);
-      racine.current?.style.setProperty("--my", `${y}px`);
-    });
-  };
-
-  // 5. la confirmation : le bouton s'étend sur l'autre ; la croix le ramène
+  // 4. la confirmation : le bouton s'étend sur l'autre ; la croix le ramène
   const ouvrirConf = (choix: Confirmation["choix"]) => {
     if (!lu || envoi || conf || phase !== "tableau") return;
     bip(choix === "accepte" ? [587, 880] : [330, 220], 0.05);
@@ -394,17 +316,14 @@ function Ecran({ android }: { android: boolean }) {
       return;
     }
     bip([784, 1047, 1568], 0.07);
-    try {
-      sessionStorage.setItem("fjhc-sans-intro", "1");
-    } catch {}
-    // tout se rejoue à l'envers : le tableau se replie en trait, le trait se défait en points, les points
-    // redeviennent l'anneau… et la page demandée s'ouvre
+    // tout se rejoue à l'envers : les lignes s'effacent, la carte redescend, le logo et les tableaux s'éteignent…
+    // et la page demandée s'ouvre (avec l'ouverture du site)
     setPhase("replie");
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (calme) return location.reload();
-    plusTard(950, () => {
+    plusTard(1150, () => {
       setPhase("delie");
-      retour(() => plusTard(380, () => location.reload()));
+      plusTard(200, () => location.reload());
     });
   };
 
@@ -466,29 +385,28 @@ function Ecran({ android }: { android: boolean }) {
   const styleLoi = taille && etatLoi !== "cache" ? ({ width: taille.w, height: taille.h } as CSSProperties) : taille ? ({ width: taille.w, height: 0 } as CSSProperties) : undefined;
   return (
     <main
-      ref={racine}
-      className={`en p-${phase}${logoPose ? " logo-pose" : ""}${lg && lg.etat !== "fin" ? " lg" : ""}${lu ? " tout-lu" : ""} ${pixel.variable} ${mono.variable}`}
-      onPointerMove={bouge}
-      onPointerDown={phase === "charge" ? accelerer : undefined}
+      className={`en p-${phase}${lg && lg.etat !== "fin" ? " lg" : ""}${lu ? " tout-lu" : ""}`}
+      onPointerMove={lumiere}
+      onPointerDown={lumiere}
     >
-      <div className="en-fond" aria-hidden="true" />
-      <canvas ref={toile} className="en-toile" aria-hidden="true" />
+      <Fonds />
 
+      {/* 1. le logo, en haut : il se trace quand l'écran s'ouvre */}
       <div className="en-haut">
-        <LogoMarges refLogo={placeLogo} />
+        {phase !== "charge" ? <LogoTrace className="en-logo" /> : null}
         <p className="en-cache" role="status">
           {phase === "charge" ? t("Chargement…") : ""}
         </p>
       </div>
 
-      <section ref={cadre} className="en-cadre" role="dialog" aria-modal="true" aria-labelledby="en-titre" aria-hidden={!ouvert && phase !== "replie"}>
+      {/* 2. la carte de verre */}
+      <section className="en-cadre" role="dialog" aria-modal="true" aria-labelledby="en-titre" aria-hidden={!ouvert && phase !== "replie"}>
         <div className="en-dedans">
           <header className="en-tete" style={{ "--o": 0 } as CSSProperties}>
-            <div className="en-pan" aria-hidden="true">
-              {ouvert || phase === "replie" ? <EcranDanger /> : null}
-            </div>
+            <span className="en-pan" aria-hidden="true">
+              <Ic nom={phase === "refus" ? "alerte" : "loi"} />
+            </span>
             <div className="en-titres">
-              <p className="en-prompt">{phase === "refus" ? "> BAN.EXE" : "> LOIS.TXT"}</p>
               <h1 id="en-titre">{phase === "refus" ? refusTitre : t("Les lois du site")}</h1>
             </div>
             <button
@@ -503,14 +421,16 @@ function Ecran({ android }: { android: boolean }) {
               translate="no"
               lang={langueActive}
             >
-              {nomLangue}
+              <Ic nom="globe" />
+              <span>{nomLangue}</span>
+              <Ic nom="bas" />
             </button>
           </header>
           <p className="en-intro" style={{ "--o": 1 } as CSSProperties}>
             {t("Le site s’ouvre quand vous acceptez ses lois. Les accepter, c’est aussi accepter ses cookies.")}
           </p>
 
-          {/* la progression : un carré par loi, et le compte */}
+          {/* 3. la progression : une barre par loi, et le compte */}
           <div className="en-nav" style={{ "--o": 2 } as CSSProperties}>
             <div className="en-pas">
               {LOIS_SITE.map(([titre], i) => (
@@ -528,25 +448,19 @@ function Ecran({ android }: { android: boolean }) {
             </div>
             <div className="en-fleches">
               <button type="button" className="en-fl" onClick={() => aller(n - 1)} disabled={n === 0 || phase !== "tableau"} aria-label={t("Précédent")}>
-                <svg viewBox="0 0 10 16" aria-hidden="true">
-                  <path d="M8 1L2 8l6 7" />
-                </svg>
+                <Ic nom="retour" />
               </button>
               <span className="en-compte" aria-hidden="true">
-                <Chiffres valeur={n + 1} />
-                <i>/</i>
-                <Chiffres valeur={NB} />
+                {n + 1} <i>/</i> {NB}
               </span>
               <button type="button" className={`en-fl en-suiv${n < NB - 1 && etatLoi === "ecrit" && tape >= 1 ? " appel" : ""}`} onClick={() => aller(n + 1)} disabled={n === NB - 1 || phase !== "tableau"}>
                 <span>{t("Suivant")}</span>
-                <svg viewBox="0 0 10 16" aria-hidden="true">
-                  <path d="M2 1l6 7-6 7" />
-                </svg>
+                <Ic nom="suite" />
               </button>
             </div>
           </div>
 
-          {/* la loi : le carré prend sa taille, puis elle s'écrit */}
+          {/* la loi : la plaque prend sa taille, puis le texte se dévoile */}
           <div className="en-loi-zone" style={{ "--o": 3 } as CSSProperties} onPointerDown={toucheLoi} onPointerUp={lacheLoi} onPointerCancel={() => (glisse.current = null)}>
             <div ref={mesureur} className="en-loi-mesureur" aria-hidden="true">
               <ContenuLoi i={mesure} tape={1} mesure android={android} />
@@ -556,10 +470,17 @@ function Ecran({ android }: { android: boolean }) {
             </div>
           </div>
 
-          {erreur ? <p className="en-erreur">{erreur}</p> : null}
+          {erreur ? (
+            <p className="en-erreur">
+              <Ic nom="alerte" />
+              <span>{erreur}</span>
+            </p>
+          ) : null}
           <p className={`en-lecture${lu ? " lu" : ""}`} style={{ "--o": 4 } as CSSProperties} aria-live="polite">
-            {lu ? t("Tout est lu : à vous de choisir.") : t("Lisez les lois une par une pour pouvoir choisir.")}
+            <Ic nom={lu ? "coche" : "suite"} />
+            <span>{lu ? t("Tout est lu : à vous de choisir.") : t("Lisez les lois une par une pour pouvoir choisir.")}</span>
           </p>
+          {/* 4. les choix, et leur confirmation */}
           <div className={`en-choix${lu ? "" : " verrou"}`} style={{ "--o": 5 } as CSSProperties}>
             <button type="button" className="en-bt" onClick={() => ouvrirConf("refuse")} disabled={phase !== "tableau" || envoi || !lu || !!conf}>
               {t("Je refuse")}
@@ -570,9 +491,7 @@ function Ecran({ android }: { android: boolean }) {
             {conf ? (
               <div className={`en-conf c-${conf.choix} e-${conf.etat}`}>
                 <button type="button" className="en-conf-x" onClick={fermerConf} aria-label={t("Retour")} disabled={conf.etat !== "ouvert" || envoi}>
-                  <svg viewBox="0 0 10 10" aria-hidden="true">
-                    <path d="M1 1l8 8M9 1L1 9" />
-                  </svg>
+                  <Ic nom="fermer" />
                 </button>
                 <button
                   type="button"
@@ -584,7 +503,10 @@ function Ecran({ android }: { android: boolean }) {
                   }}
                 >
                   <small>{t("Confirmer")}</small>
-                  <span>{conf.choix === "accepte" ? t("J’accepte") : t("Je refuse")}</span>
+                  <span>
+                    {conf.choix === "accepte" ? t("J’accepte") : t("Je refuse")}
+                    <Ic nom={conf.choix === "accepte" ? "coche" : "fermer"} />
+                  </span>
                 </button>
               </div>
             ) : null}
@@ -596,17 +518,19 @@ function Ecran({ android }: { android: boolean }) {
         <div className={`en-lg e-${lg.etat}`} onClick={() => fermerLangue()} onKeyDown={clavierLangue}>
           <div className="en-lg-boite" style={{ "--x": `${lg.x}px`, "--y": `${lg.y}px`, "--w": `${lg.w}px`, "--h": `${lg.h}px` } as CSSProperties} onClick={(e) => e.stopPropagation()} translate="no">
             <button type="button" className="en-lg-tete" onClick={() => fermerLangue()} aria-label="Langue · Language" tabIndex={-1} lang={langueActive}>
-              {nomLangue}
+              <Ic nom="globe" />
+              <span>{nomLangue}</span>
+              <Ic nom="bas" />
             </button>
             <div className="en-lg-liste">
               <div>
-                <p className="en-lg-titre">&gt; LANGUE · LANGUAGE</p>
+                <p className="en-lg-titre">Langue · Language</p>
                 <ul ref={lgListe} role="listbox" aria-label="Langue · Language">
                   {LANGUES.map(([id, nom], i) => (
                     <li key={id} style={{ "--i": i } as CSSProperties}>
                       <button type="button" role="option" aria-selected={id === langueActive} lang={id} onClick={() => fermerLangue(id)}>
                         <span>{nom}</span>
-                        <b>{id.toUpperCase()}</b>
+                        {id === langueActive ? <Ic nom="coche" /> : <b>{id.toUpperCase()}</b>}
                       </button>
                     </li>
                   ))}
