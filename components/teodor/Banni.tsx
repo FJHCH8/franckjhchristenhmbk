@@ -9,19 +9,18 @@
  *  4. le disque monte à sa place ; la marge s'allume (logo en haut, nom en bas) ;
  *  5. la fiche, en verre façon Mac : n° de dossier (en Tavissiv), cause, durée, date, tentatives (aussi en pastilles
  *     sur l'anneau du disque), recours, et le message de Franck s'il en a écrit un ; puis la pharmacie.
- * Pas de bouton retour : il n'y a nulle part où aller… sauf la pharmacie (Pharmakeía), en haut à droite : avec la clé
- * temporaire, Franck lève le ban (/api/bannis/lever, lib/levee.ts) ; avec un code de secours, un banni ouvre ses pages.
+ * Pas de bouton retour : il n'y a nulle part où aller… sauf la pharmacie (Pharmakeía), en haut à droite : la page de
+ * ban s'efface et la page de connexion s'ouvre, avec deux choix — la clé temporaire, avec laquelle Franck lève le ban
+ * (/api/bannis/lever, lib/levee.ts), ou un code de secours, avec lequel un banni ouvre ses pages.
  */
 import { MONOGRAMME, PiedLogo } from "@/components/LogoFjhc";
 import { LIGNE, RONDS } from "@/components/Logo";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
 import { Main } from "@/components/Colis";
 import { Chiffre } from "@/components/Chiffres";
-import { oublierBan } from "@/components/Bannissement";
-import { ChronoCode } from "@/components/ChronoCode";
 import { PAGES_SECOURS } from "@/lib/pagesSecours";
-import { PhotoProfil } from "@/components/PhotoProfil";
+import { ConnexionPharmacie } from "@/components/edition/Connexion";
 import { Teodor } from "./Teodor";
 import "./teodor.css";
 import "@/components/introuvable/introuvable.css";
@@ -34,6 +33,9 @@ const SECOURS = 5000;
 /** Teodor s'efface au milieu en FONDU ms, puis réapparaît en bas en FONDU ms ; le colis arrive ensuite. */
 const FONDU = 520;
 const DESCENTE = FONDU + 900;
+
+/** La page de ban s'efface avant que la pharmacie ne s'ouvre (ms ; ban-moderne.css). */
+const PASSE_PHARMACIE = 420;
 
 const FORMAT = /^FJ-([A-HJ-NP-Z]{4})-([1-9][0-9]{0,2})$/;
 
@@ -98,450 +100,22 @@ function Croix({ className }: { className?: string }) {
   );
 }
 
-/** Un texte tapé caractère par caractère : chaque lettre arrive en bloc plein, puis devient la lettre. */
-function Tape({ texte, debut = 0, pas = 0.032 }: { texte: string; debut?: number; pas?: number }) {
-  return (
-    <span className="ban-tape" aria-label={texte}>
-      {[...texte].map((c, i) => (
-        <span key={i} aria-hidden="true" style={{ "--t": `${(debut + i * pas).toFixed(3)}s` } as CSSProperties}>
-          {c}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** La touche « effacer », en pixels : une flèche vers la gauche. */
-function FlecheEfface() {
-  return (
-    <svg className="ban-ph-efface" viewBox="0 0 9 7" shapeRendering="crispEdges" aria-hidden="true">
-      <path d="M2 3h7v1H2zM3 2h1v3H3zM1 3h1v1H1zM3 1h1v1H3zM3 5h1v1H3zM2 2h1v1H2zM2 4h1v1H2z" fill="currentColor" />
-    </svg>
-  );
-}
-
-type Etat = "ferme" | "ouvert" | "verif" | "erreur" | "gueri" | "passe" | "sortie";
-/** Les deux accès de la pharmacie : un code de secours donné par Franck, ou le code de l'administrateur. */
-type Voie = "" | "secours" | "admin";
-const CHIFFRES = 6;
-/** Le temps que les lignes s'effacent, l'une après l'autre, quand on ferme (ms). */
-const SORTIE = 640;
-/** Le passage d'un écran à l'autre : le choix s'allume, le reste s'efface, puis le nouvel écran s'écrit (ms). */
-const BASCULE = 420;
-
-/** Les icônes des deux choix, en pixels (12 × 12), construites ligne par ligne comme la croix. */
-const ICONES: Record<"secours" | "admin", string[]> = {
-  // une clé : l'anneau, la tige, les dents
-  secours: [
-    "............",
-    "............",
-    "............",
-    ".####.......",
-    "#....#......",
-    "#.##.#######",
-    "#.##.#######",
-    "#....#..#.##",
-    ".####...#.##",
-    "............",
-    "............",
-    "............",
-  ],
-  // une couronne : le créateur et les administrateurs
-  admin: [
-    "............",
-    "............",
-    ".#...##...#.",
-    ".##..##..##.",
-    ".###.##.###.",
-    ".##########.",
-    ".##########.",
-    ".##.####.##.",
-    ".##########.",
-    "............",
-    ".##########.",
-    "............",
-  ],
-};
-function IconeVoie({ nom }: { nom: "secours" | "admin" }) {
-  return (
-    <svg className="ban-ph-voie-ic" viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-      {ICONES[nom].flatMap((ligne, y) =>
-        [...ligne].map((v, x) => (v === "#" ? <rect key={`${x}.${y}`} x={x} y={y} width={1.02} height={1.02} style={{ "--y": y } as CSSProperties} /> : null)),
-      )}
-    </svg>
-  );
-}
-
-type Acces = { nom: string; pages: string[]; photo: string };
-
 /**
- * La pharmacie (Pharmakeía). Deux accès, au choix :
- *  — « J'ai un code de secours » : l'identifiant et le mot de passe que Franck a donnés (mode édition, page « Codes
- *    de secours ») ouvrent une ou plusieurs pages du site ; le ban reste, les règles aussi ;
- *  — « Je suis administrateur » : le code de Google Authenticator lève le ban (le chrono dit quand il change).
- * Les choix s'écrivent comme l'écran d'entrée : le cadre se trace, l'icône se construit ligne par ligne, le texte
- * se tape. Choisir : la carte s'allume, l'autre s'efface ligne par ligne, puis l'écran du choix s'écrit ; « retour »
- * rejoue tout à l'envers.
+ * Le bouton de la pharmacie (Pharmakeía), en haut à droite : il ouvre la page de connexion de la pharmacie
+ * (components/edition/Connexion.tsx), où l'on choisit son accès — code de secours ou clé temporaire.
  */
-function Pharmacie({ visible }: { visible: boolean }) {
-  const t = useTraduire();
-  const [etat, setEtat] = useState<Etat>("ferme");
-  const [voie, setVoie] = useState<Voie>("");
-  const [change, setChange] = useState<"" | "secours" | "admin" | "retour">("");
-  // après la première ouverture, les écrans s'écrivent tout de suite (sans attendre la croix et le titre)
-  const [deja, setDeja] = useState(false);
-  const [code, setCode] = useState("");
-  const [message, setMessage] = useState("");
-  const [identifiant, setIdentifiant] = useState("");
-  const [motdepasse, setMotdepasse] = useState("");
-  const [voir, setVoir] = useState(false);
-  const [acces, setAcces] = useState<Acces | null>(null);
-  const ouvert = etat !== "ferme";
-  const fermer = useCallback(() => {
-    setEtat((e) => (e === "verif" || e === "gueri" || e === "ferme" ? e : "sortie"));
-  }, []);
-  useEffect(() => {
-    if (etat !== "sortie") return;
-    const id = window.setTimeout(() => {
-      setEtat("ferme");
-      setVoie("");
-      setChange("");
-      setDeja(false);
-      setCode("");
-      setMessage("");
-      setMotdepasse("");
-      setVoir(false);
-    }, SORTIE);
-    return () => window.clearTimeout(id);
-  }, [etat]);
-  /** Aller vers un écran (ou revenir aux choix) : la bascule se joue, puis le nouvel écran s'écrit. */
-  const aller = (v: Voie) => {
-    if (change || etat === "verif" || etat === "gueri" || etat === "passe") return;
-    setChange(v || "retour");
-    setMessage("");
-    window.setTimeout(
-      () => {
-        setVoie(v);
-        setChange("");
-        setDeja(true);
-        setCode("");
-        setEtat("ouvert");
-      },
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : BASCULE,
-    );
-  };
-  useEffect(() => {
-    if (!ouvert) return;
-    const touche = (e: KeyboardEvent) => {
-      if (e.key === "Escape") return fermer();
-      // le clavier de l'ordinateur marche aussi pour le code de l'administrateur (chiffres, effacer, coller)
-      if (voie !== "admin") return;
-      if (/^[0-9]$/.test(e.key)) appui.current(e.key);
-      else if (e.key === "Backspace") {
-        e.preventDefault();
-        appui.current("⌫");
-      }
-    };
-    const colle = (e: ClipboardEvent) => {
-      if (voie !== "admin") return;
-      const v = e.clipboardData?.getData("text").replace(/\D/g, "") ?? "";
-      if (v) appui.current(v);
-    };
-    window.addEventListener("keydown", touche);
-    window.addEventListener("paste", colle);
-    return () => {
-      window.removeEventListener("keydown", touche);
-      window.removeEventListener("paste", colle);
-    };
-  }, [ouvert, fermer, voie]);
-  /** Le refus : les cases (ou les champs) rougissent, la boîte dit non, puis on peut réessayer. */
-  const refuser = (d: { erreur?: string; reste?: number }, apres: () => void) => {
-    setEtat("erreur");
-    const reste = d.reste && d.reste < CHIFFRES ? ` ${t(`Encore ${d.reste} essais.`)}` : "";
-    setMessage(`${t(d.erreur ?? "Ce code n’est pas accepté.")}${reste}`);
-    window.setTimeout(() => {
-      apres();
-      setEtat((e) => (e === "erreur" ? "ouvert" : e));
-    }, 720);
-  };
-  const envoyer = (valeur: string) => {
-    setEtat("verif");
-    setMessage("");
-    const depart = Date.now();
-    fetch("/api/bannis/lever", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: valeur }) })
-      .then(async (r) => ({ ok: r.ok, d: (await r.json().catch(() => ({}))) as { erreur?: string; reste?: number } }))
-      .catch(() => ({ ok: false, d: { erreur: "Pas de réseau." } as { erreur?: string; reste?: number } }))
-      .then(({ ok, d }) => {
-        // la vérification se voit au moins un instant (le balayage des cases)
-        window.setTimeout(() => {
-          if (ok) {
-            setEtat("gueri");
-            // le ban part aussi du navigateur (localStorage, IndexedDB, fautes) : sinon sa copie le remettrait.
-            // Tout s'efface en fondu au noir, puis le site reprend son cours (son ouverture repart du noir).
-            const parti = oublierBan();
-            window.setTimeout(() => void parti.finally(() => location.replace("/")), 3000);
-            return;
-          }
-          refuser(d, () => setCode(""));
-        }, Math.max(0, 900 - (Date.now() - depart)));
-      });
-  };
-  /** Le code de secours : identifiant et mot de passe. */
-  const entrer = () => {
-    if (etat !== "ouvert" && etat !== "erreur") return;
-    if (!identifiant.trim() || !motdepasse) {
-      setMessage(t("Identifiant et mot de passe, s’il vous plaît."));
-      return;
-    }
-    setEtat("verif");
-    setMessage("");
-    const depart = Date.now();
-    fetch("/api/bannis/secours", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ identifiant: identifiant.trim(), motdepasse }),
-    })
-      .then(async (r) => ({ ok: r.ok, d: (await r.json().catch(() => ({}))) as { erreur?: string; reste?: number; nom?: string; pages?: string[]; photo?: string } }))
-      .catch(() => ({ ok: false, d: { erreur: "Pas de réseau." } as { erreur?: string; reste?: number; nom?: string; pages?: string[]; photo?: string } }))
-      .then(({ ok, d }) => {
-        window.setTimeout(() => {
-          if (ok && d.pages?.length) {
-            setMotdepasse("");
-            setAcces({ nom: d.nom ?? "", pages: d.pages, photo: d.photo ?? "" });
-            setEtat("passe");
-            return;
-          }
-          refuser(d, () => setMotdepasse(""));
-        }, Math.max(0, 900 - (Date.now() - depart)));
-      });
-  };
-  /** Une page permise : tout s'efface en fondu au noir, puis la page s'ouvre. */
-  const [part, setPart] = useState("");
-  const ouvrirPage = (chemin: string) => {
-    setPart(chemin);
-    window.setTimeout(() => location.assign(chemin), 900);
-  };
-  /** Une touche du clavier du site (ou de l'ordinateur) : un chiffre, plusieurs (collés), ou effacer. */
-  const taper = (k: string) => {
-    if (etat !== "ouvert" && etat !== "erreur") return;
-    const base = etat === "erreur" ? "" : code;
-    const chiffres = (k === "⌫" ? base.slice(0, -1) : base + k.replace(/\D/g, "")).slice(0, CHIFFRES);
-    setCode(chiffres);
-    if (etat === "erreur") setEtat("ouvert");
-    if (chiffres.length === CHIFFRES) envoyer(chiffres);
-  };
-  const appui = useRef(taper);
-  appui.current = taper;
-  const [presse, setPresse] = useState("");
-  const ligne = (l: number) => ({ "--l": l }) as CSSProperties;
-  const msg = etat === "verif" ? t("Vérification…") : message;
-  const occupe = etat === "verif" || etat === "gueri" || etat === "passe" || etat === "sortie" || !!change;
-  // sous le nom : ce que l'écran demande ; pour l'administrateur, le temps qu'il reste au code
-  const sous =
-    etat === "gueri" ? (
-      <Tape texte={t("Ban levé. Bon retour.")} pas={0.022} />
-    ) : etat === "passe" ? (
-      <Tape texte={acces?.nom ? `${t("Accès accordé")} · ${acces.nom}` : t("Accès accordé")} pas={0.022} />
-    ) : voie === "admin" ? (
-      <ChronoCode />
-    ) : voie === "secours" ? (
-      <Tape key="s" texte={t("Code de secours")} pas={0.03} />
-    ) : (
-      <Tape key="c" texte={t("Choisissez votre accès")} debut={deja ? 0 : 1.3} pas={0.026} />
-    );
+function BoutonPharmacie({ visible, actif, onOuvrir }: { visible: boolean; actif: boolean; onOuvrir: () => void }) {
   return (
-    <>
-      <button
-        type="button"
-        className={`ban-pharma${visible ? " vu" : ""}${ouvert ? " actif" : ""}`}
-        aria-label="Pharmakeía"
-        aria-haspopup="dialog"
-        tabIndex={visible ? 0 : -1}
-        onClick={() => setEtat("ouvert")}
-      >
-        <Croix />
-      </button>
-      {ouvert ? (
-        <div
-          className={`ban-ph ban-ph-${etat}${voie ? ` ban-ph-v-${voie}` : " ban-ph-v-choix"}${change ? ` ban-ph-va ban-ph-va-${change}` : ""}${part ? " ban-ph-part" : ""}`}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Pharmakeía"
-          onPointerDown={(e) => e.target === e.currentTarget && fermer()}
-        >
-          <div className={`ban-ph-boite${deja ? " deja" : ""}`}>
-            {voie && etat !== "gueri" && etat !== "passe" ? (
-              <button type="button" className="ban-ph-retour ban-ph-l" style={ligne(0)} onClick={() => aller("")} disabled={occupe}>
-                <span aria-hidden="true">‹</span> {t("Retour")}
-              </button>
-            ) : null}
-            <button type="button" className="ban-ph-x ban-ph-l" style={ligne(0)} aria-label={t("Fermer")} onClick={fermer}>
-              <span aria-hidden="true">×</span>
-            </button>
-            <div className="ban-ph-l" style={ligne(0)}>
-              <Croix className="ban-ph-croix" />
-            </div>
-            <h2 className="ban-ph-l" style={ligne(1)} translate="no">
-              <Tape texte="Pharmakeía" debut={0.86} pas={0.05} />
-            </h2>
-            <p className="ban-ph-sous ban-ph-l" style={ligne(2)} key={`${voie}-${etat === "gueri" || etat === "passe" ? etat : ""}`}>
-              {sous}
-            </p>
-
-            {voie === "" ? (
-              <div className="ban-ph-voies ban-ph-l" style={ligne(3)} role="group" aria-label={t("Choisissez votre accès")}>
-                {(
-                  [
-                    ["secours", "J’ai un code de secours", "Identifiant et mot de passe donnés par Franck"],
-                    ["admin", "Je suis administrateur", "Clé temporaire"],
-                  ] as const
-                ).map(([v, titre, detail], i) => (
-                  <button
-                    type="button"
-                    key={v}
-                    className={`ban-ph-voie${change === v ? " choisi" : ""}`}
-                    style={{ "--i": i } as CSSProperties}
-                    onClick={() => aller(v)}
-                    disabled={occupe}
-                  >
-                    <IconeVoie nom={v} />
-                    <span className="ban-ph-voie-txt">
-                      <b>
-                        <Tape texte={t(titre)} debut={(deja ? 0.22 : 1.72) + i * 0.3} pas={0.018} />
-                      </b>
-                      <small>
-                        <Tape texte={t(detail)} debut={(deja ? 0.4 : 1.9) + i * 0.3} pas={0.008} />
-                      </small>
-                    </span>
-                    <i className="ban-ph-voie-fl" aria-hidden="true">
-                      ›
-                    </i>
-                  </button>
-                ))}
-              </div>
-            ) : null}
-
-            {voie === "admin" ? (
-              <>
-                <p className="ban-ph-avert ban-ph-l" style={ligne(3)}>
-                  <IconeVoie nom="admin" />
-                  <Tape texte={t("Seuls le créateur et les administrateurs ont accès à cette partie du site.")} debut={0.15} pas={0.012} />
-                </p>
-                <div className="ban-ph-cases ban-ph-l" style={ligne(3)} aria-label={`${code.length} / ${CHIFFRES}`}>
-                  {Array.from({ length: CHIFFRES }, (_, i) => (
-                    <span
-                      key={i}
-                      className={`ban-ph-case${code[i] ? " plein" : ""}${i === code.length && (etat === "ouvert" || etat === "erreur") ? " ici" : ""}`}
-                      style={{ "--i": i } as CSSProperties}
-                      aria-hidden="true"
-                    >
-                      {code[i] ? <b key={code[i] + i}>{code[i]}</b> : null}
-                    </span>
-                  ))}
-                </div>
-                {/* le clavier du site : pas besoin du clavier du téléphone */}
-                <div className="ban-ph-pave ban-ph-l" style={ligne(4)}>
-                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((k, i) =>
-                    k ? (
-                      <button
-                        type="button"
-                        key={k}
-                        className={presse === k ? "presse" : undefined}
-                        style={{ "--i": i } as CSSProperties}
-                        aria-label={k === "⌫" ? t("Effacer") : k}
-                        disabled={occupe}
-                        onPointerDown={() => setPresse(k)}
-                        onPointerUp={() => setPresse("")}
-                        onPointerLeave={() => setPresse("")}
-                        onClick={() => taper(k)}
-                      >
-                        {k === "⌫" ? <FlecheEfface /> : k}
-                      </button>
-                    ) : (
-                      <span key={i} aria-hidden="true" />
-                    ),
-                  )}
-                </div>
-              </>
-            ) : null}
-
-            {voie === "secours" && etat !== "passe" ? (
-              <form
-                className="ban-ph-form ban-ph-l"
-                style={ligne(3)}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  entrer();
-                }}
-              >
-                <label className="ban-ph-champ" style={{ "--i": 0 } as CSSProperties}>
-                  <span>
-                    <Tape texte={t("Identifiant et nom")} debut={0.12} pas={0.02} />
-                  </span>
-                  <input
-                    value={identifiant}
-                    onChange={(e) => setIdentifiant(e.target.value)}
-                    autoComplete="username"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    maxLength={32}
-                    disabled={occupe}
-                  />
-                </label>
-                <label className="ban-ph-champ" style={{ "--i": 1 } as CSSProperties}>
-                  <span>
-                    <Tape texte={t("Mot de passe")} debut={0.3} pas={0.02} />
-                  </span>
-                  <input
-                    type={voir ? "text" : "password"}
-                    value={motdepasse}
-                    onChange={(e) => setMotdepasse(e.target.value)}
-                    autoComplete="current-password"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    maxLength={64}
-                    disabled={occupe}
-                  />
-                  <button type="button" className="ban-ph-oeil" onClick={() => setVoir((v) => !v)} aria-label={voir ? t("Cacher") : t("Voir")} aria-pressed={voir}>
-                    {voir ? t("Cacher") : t("Voir")}
-                  </button>
-                </label>
-                <button type="submit" className="ban-ph-entrer" disabled={occupe}>
-                  {t("Entrer")}
-                </button>
-              </form>
-            ) : null}
-
-            {etat === "passe" && acces ? (
-              <div className="ban-ph-acces ban-ph-l" style={ligne(3)}>
-                <p className="ban-ph-profil">
-                  <PhotoProfil photo={acces.photo} taille={44} />
-                  <span>
-                    <b>{acces.nom || identifiant.trim()}</b>
-                    <small>{t("Session temporaire")}</small>
-                  </span>
-                </p>
-                <p>
-                  <Tape texte={t("Les règles restent les mêmes pour vous : vous avez seulement accès à :")} debut={0.3} pas={0.012} />
-                </p>
-                {acces.pages.map((c, i) => (
-                  <button type="button" key={c} className={`ban-ph-page${part === c ? " va" : ""}`} style={{ "--i": i } as CSSProperties} onClick={() => ouvrirPage(c)} disabled={!!part}>
-                    <span aria-hidden="true">›</span> {t(PAGES_SECOURS.find((p) => p.chemin === c)?.nom ?? c)}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-
-            <p className="ban-ph-msg ban-ph-l" style={ligne(5)} role="status" aria-live="polite">
-              {msg ? <Tape key={msg} texte={msg} pas={0.02} /> : null}
-            </p>
-          </div>
-        </div>
-      ) : null}
-    </>
+    <button
+      type="button"
+      className={`ban-pharma${visible ? " vu" : ""}${actif ? " actif" : ""}`}
+      aria-label="Pharmakeía"
+      aria-haspopup="dialog"
+      tabIndex={visible ? 0 : -1}
+      onClick={onOuvrir}
+    >
+      <Croix />
+    </button>
   );
 }
 
@@ -693,6 +267,13 @@ function Contenu() {
   const t = useTraduire();
   const { locale } = useLocale();
   const [etape, setEtape] = useState<Etape>("charge");
+  // la pharmacie : la page de ban s'efface (« va »), puis la page de connexion s'ouvre par-dessus (« ouverte »)
+  const [pharmacie, setPharmacie] = useState<"" | "va" | "ouverte">("");
+  const ouvrirPharmacie = () => {
+    if (pharmacie) return;
+    setPharmacie("va");
+    window.setTimeout(() => setPharmacie("ouverte"), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : PASSE_PHARMACIE);
+  };
   const apres = (e: Etape) => ORDRE.indexOf(etape) >= ORDRE.indexOf(e);
   // le chargeur reste le temps de son départ en fondu
   const [chargeur, setChargeur] = useState(true);
@@ -834,7 +415,7 @@ function Contenu() {
       : []),
   ];
   return (
-    <main className={`teo-page ban bm bm-e-${etape}${descendu ? " part" : ""}${pose ? " descendu" : ""}`}>
+    <main className={`teo-page ban bm bm-e-${etape}${pharmacie ? " bm-pharmacie" : ""}${descendu ? " part" : ""}${pose ? " descendu" : ""}`}>
       {chargeur ? <Chargeur sort={etape !== "charge"} /> : null}
       <MargeLogo vu={apres("marge")} />
       <div className="ban-teodor-place" ref={place} style={place2}>
@@ -860,7 +441,8 @@ function Contenu() {
       </div>
       <div className="ban-sol" ref={sol} aria-hidden="true" />
       <PiedLogo vu={apres("marge")} />
-      <Pharmacie visible={apres("fini")} />
+      <BoutonPharmacie visible={apres("fini")} actif={!!pharmacie} onOuvrir={ouvrirPharmacie} />
+      {pharmacie === "ouverte" ? <ConnexionPharmacie onFermer={() => setPharmacie("")} /> : null}
     </main>
   );
 }

@@ -111,58 +111,10 @@
   .bm *, .bm *::before, .bm *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }
 
-/* ================= La pharmacie, en verre (même famille que la fiche) =================
-   La croix en pixels reste (c'est l'enseigne) ; tout le reste devient verre, police système, coins ronds, et les
-   ouvertures glissent au lieu de sauter par crans. */
-.bm .ban-ph { background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); animation: bm-voile .35s ease both; }
-@keyframes bm-voile { from { opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
-.bm .ban-ph-boite {
-  width: min(100%, 360px); padding: 28px 20px 18px; border-radius: 26px; border: 1px solid rgba(255, 255, 255, .18);
-  background: linear-gradient(160deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03) 50%), rgba(16, 24, 20, .62);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .2);
-  -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%);
-  animation: bm-boite .55s var(--bm-net) both;
+/* ================= La pharmacie : la page de ban s'efface, puis la page de connexion s'ouvre par-dessus =================
+   (components/edition/Connexion.tsx). Au retour, la page de ban revient en fondu : l'ouverture rejouée à l'envers. */
+.bm::after {
+  content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0; background: #000;
+  -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); transition: opacity .42s ease, backdrop-filter .42s ease, -webkit-backdrop-filter .42s ease;
 }
-@keyframes bm-boite { from { opacity: 0; transform: translateY(16px); filter: blur(8px); } }
-.bm .ban-ph-sortie .ban-ph-boite { animation: bm-boite .4s cubic-bezier(.7, 0, .84, 0) reverse both; }
-.bm .ban-ph h2 { font: 650 22px/1.1 var(--bm-sans); letter-spacing: .02em; text-transform: none; color: #fff; text-shadow: none; }
-.bm :is(.ban-ph-sous, .ban-ph-msg, .ban-ph-acces p, .ban-ph-champ > span) { font-family: var(--bm-sans); font-size: 12px; letter-spacing: .02em; text-transform: none; }
-.bm .ban-ph-sous { color: rgba(220, 255, 235, .7); }
-.bm :is(.ban-ph-x, .ban-ph-retour) { border-radius: 12px; font-family: var(--bm-sans); letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, .6); }
-.bm .ban-ph-retour { font-size: 12px; }
-.bm :is(.ban-ph-x, .ban-ph-retour):hover { color: #fff; background: rgba(255, 255, 255, .08); }
-
-/* les deux choix : des rangées de verre, l'icône en pixels comme une pastille */
-.bm .ban-ph-voie {
-  border-radius: 16px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .06); box-shadow: none; color: #fff;
-  animation: bm-ligne-v .55s var(--bm-net) var(--d) both; transition: background-color .2s, border-color .2s;
-}
-@keyframes bm-ligne-v { from { opacity: 0; transform: translateY(10px); } }
-.bm .ban-ph-voie::before { display: none; }
-.bm .ban-ph-voie:hover, .bm .ban-ph-voie:focus-visible { background: rgba(47, 210, 122, .12); border-color: rgba(47, 210, 122, .5); }
-.bm .ban-ph-voie:active:not(:disabled) { transform: none; }
-.bm .ban-ph-voie-ic { padding: 6px; box-sizing: border-box; border-radius: 12px; background: rgba(47, 210, 122, .12); }
-.bm .ban-ph-voie-txt b { font: 600 15px/1.2 var(--bm-sans); letter-spacing: 0; text-transform: none; color: #fff; }
-.bm .ban-ph-voie-txt small { font: 400 11.5px/1.35 var(--bm-sans); letter-spacing: 0; text-transform: none; color: rgba(235, 240, 245, .6); }
-.bm .ban-ph-voie-fl { font: 400 20px/1 var(--bm-sans); color: rgba(255, 255, 255, .5); }
-.bm .ban-ph-voie.choisi { animation: none; background: rgba(47, 210, 122, .22); border-color: rgba(141, 255, 192, .7); }
-.bm .ban-ph-voie.choisi :is(b, small, .ban-ph-voie-fl) { color: #fff; }
-.bm .ban-ph-voie.choisi .ban-ph-voie-ic { fill: #8dffc0; }
-.bm .ban-ph-va .ban-ph-voie:not(.choisi) { animation: bm-ligne-v .3s ease reverse both; }
-
-/* l'administrateur : l'avertissement en verre rouge, des cases et un pavé arrondis */
-.bm .ban-ph-avert { border: 1px solid rgba(255, 75, 92, .4); border-radius: 14px; background: rgba(255, 75, 92, .1); font: 500 12px/1.4 var(--bm-sans); letter-spacing: 0; text-transform: none; animation: bm-ligne-v .5s var(--bm-net) both; }
-.bm .ban-ph-case { border-radius: 12px; border-width: 1px; background: rgba(255, 255, 255, .06); }
-.bm .ban-ph-pave > button { border-radius: 14px; border-width: 1px; border-color: rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .07); color: #fff; box-shadow: none; font-family: var(--bm-sans); font-weight: 500; font-size: 22px; }
-.bm .ban-ph-pave > button:hover, .bm .ban-ph-pave > button:focus-visible { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .3); }
-.bm .ban-ph-pave > button.presse, .bm .ban-ph-pave > button:active { background: rgba(47, 210, 122, .85); color: #04210f; }
-
-/* le code de secours : des champs et un bouton de verre */
-.bm .ban-ph-champ input { border-radius: 12px; border-width: 1px; border-color: rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .06); font: 400 16px/1 var(--bm-sans); letter-spacing: .01em; animation: bm-ligne-v .5s var(--bm-net) calc(.16s + var(--i) * .1s) both; }
-.bm .ban-ph-champ input:focus { border-color: rgba(47, 210, 122, .8); box-shadow: 0 0 0 4px rgba(47, 210, 122, .16); background: rgba(255, 255, 255, .09); }
-.bm .ban-ph-oeil { border-left: 1px solid rgba(255, 255, 255, .14); font-family: var(--bm-sans); letter-spacing: .04em; text-transform: none; font-size: 11px; }
-.bm .ban-ph-entrer { border-radius: 14px; border: 0; background: #2fd27a; box-shadow: 0 10px 30px rgba(47, 210, 122, .3); font: 650 15px/1 var(--bm-sans); letter-spacing: .02em; text-transform: none; animation: bm-ligne-v .5s var(--bm-net) .5s both; }
-.bm .ban-ph-entrer::before { content: none; }
-.bm .ban-ph-entrer:active:not(:disabled) { transform: none; filter: brightness(.92); }
-.bm .ban-ph-page { border-radius: 14px; border-width: 1px; border-color: rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .07); box-shadow: none; font: 500 14px/1 var(--bm-sans); text-transform: none; letter-spacing: 0; color: #fff; animation: bm-ligne-v .5s var(--bm-net) calc(1s + var(--i) * .1s) both; }
-.bm .ban-ph-erreur .ban-ph-boite { animation: none; border-color: rgba(255, 75, 92, .55); }
+.bm.bm-pharmacie::after { opacity: 1; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); pointer-events: auto; }

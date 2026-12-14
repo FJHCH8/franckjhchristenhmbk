@@ -187,3 +187,98 @@ body:has(.cx) .filtre-vhs { display: none; }
 @keyframes cx-tourne { to { transform: rotate(360deg); } }
 .cx.part .cx-orbites { animation: cx-orbites .5s ease reverse both; }
 @media (prefers-reduced-motion: reduce) { .cx-orb-tourne { animation: none; } }
+
+/* ================= La pharmacie (Pharmakeía) : la même page, avec les deux choix =================
+   Une touche de vert (l'enseigne de la pharmacie) ; chaque écran s'écrit ligne après ligne et s'efface à l'envers. */
+.cx-pharmacie { --cx-pharma: #2fd27a; }
+.cx-pharmacie h2 { display: inline-flex; align-items: center; gap: 9px; }
+.cx-pharmacie h2 .cx-ic { width: 20px; height: 20px; stroke: #8dffc0; fill: rgba(47, 210, 122, .18); filter: drop-shadow(0 0 6px rgba(47, 210, 122, .7)); }
+
+/* l'écran : ses lignes arrivent l'une après l'autre (au premier écran, après le logo et le titre) */
+.cx-carte > .cx-ecran { animation: none; display: grid; justify-items: center; gap: 12px; width: 100%; }
+.cx-ecran > * { animation: cx-ligne .6s var(--cx-net) both; animation-delay: calc(.62s + var(--o, 0) * .07s); }
+.cx-ecran.deja > * { animation-delay: calc(var(--o, 0) * .06s); }
+.cx-ecran > :nth-child(2) { --o: 1; } .cx-ecran > :nth-child(3) { --o: 2; } .cx-ecran > :nth-child(4) { --o: 3; }
+.cx-ecran > :nth-child(5) { --o: 4; } .cx-ecran > :nth-child(6) { --o: 5; }
+/* on change d'écran : les lignes repartent à l'envers (la dernière d'abord), la ligne choisie reste allumée */
+.cx-ecran.va > * { animation: cx-ligne .28s cubic-bezier(.7, 0, .84, 0) reverse both; animation-delay: calc((5 - var(--o, 0)) * .02s); }
+.cx-ecran.va .cx-voie.choisi { animation: none; }
+.cx-ecran.va .cx-voies:has(.choisi) { animation: none; }
+.cx-ecran.va .cx-voies:has(.choisi) .cx-voie:not(.choisi) { animation: cx-ligne .28s cubic-bezier(.7, 0, .84, 0) reverse both; }
+
+.cx-sous { margin: -4px 0 0; font-size: 13px; color: var(--cx-doux); }
+
+/* les choix : des lignes de verre, l'icône dans sa pastille, une flèche ; la ligne s'éclaire au survol */
+.cx-voies { display: grid; gap: 10px; width: 100%; }
+.cx-voie {
+  all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+  padding: 12px 12px 12px 12px; border-radius: 20px; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent;
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .15); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+  transition: background-color .18s, border-color .18s, box-shadow .25s;
+  animation: cx-ligne .6s var(--cx-net) both; animation-delay: calc(.8s + var(--i) * .09s);
+}
+.cx-ecran.deja .cx-voie { animation-delay: calc(.12s + var(--i) * .08s); }
+.cx-voie-ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: rgba(47, 210, 122, .13); border: 1px solid rgba(47, 210, 122, .32); }
+.cx-voie-ic .cx-ic { width: 22px; height: 22px; stroke: #8dffc0; }
+.cx-voie-txt { display: grid; gap: 2px; min-width: 0; }
+.cx-voie-txt b { font: 600 15px/1.25 var(--cx-sans); color: #fff; }
+.cx-voie-txt small { font-size: 12px; line-height: 1.35; color: var(--cx-doux); }
+.cx-voie > .cx-ic { width: 18px; height: 18px; color: rgba(255, 255, 255, .5); transition: transform .25s var(--cx-net), color .18s; }
+@media (hover: hover) {
+  .cx-voie:hover:not(:disabled) { background: rgba(255, 255, 255, .13); border-color: rgba(141, 255, 192, .45); }
+  .cx-voie:hover:not(:disabled) > .cx-ic { transform: translateX(3px); color: #fff; }
+}
+.cx-voie:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.cx-voie.choisi { background: rgba(47, 210, 122, .2); border-color: rgba(141, 255, 192, .7); box-shadow: 0 0 30px rgba(47, 210, 122, .25), inset 0 1px 0 rgba(255, 255, 255, .2); }
+.cx-voie.choisi > .cx-ic { color: #fff; transform: translateX(3px); }
+.cx-voie:disabled { cursor: default; }
+
+/* le code de secours : deux champs de verre et le bouton Entrer */
+.cx-form { display: grid; gap: 10px; width: 100%; }
+.cx-champ { display: grid; gap: 5px; text-align: left; }
+.cx-champ > span:first-child { padding-left: 4px; font-size: 12px; color: var(--cx-doux); }
+.cx-saisie {
+  display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 6px 0 13px; box-sizing: border-box; border-radius: 16px;
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16); transition: border-color .18s, box-shadow .2s, background-color .18s;
+}
+.cx-saisie > .cx-ic { flex: none; width: 18px; height: 18px; color: rgba(255, 255, 255, .55); }
+.cx-saisie:focus-within { border-color: rgba(141, 255, 192, .75); background: rgba(255, 255, 255, .1); box-shadow: 0 0 0 4px rgba(47, 210, 122, .14); }
+.cx-saisie input { all: unset; flex: 1; min-width: 0; height: 100%; font: 400 16px/1 var(--cx-sans); color: #fff; letter-spacing: .01em; }
+.cx-oeil { all: unset; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; cursor: pointer; color: rgba(255, 255, 255, .6); transition: background-color .15s, color .15s; }
+.cx-oeil:hover, .cx-oeil:focus-visible { background: rgba(255, 255, 255, .1); color: #fff; }
+.cx-oeil .cx-ic { width: 19px; height: 19px; }
+.cx-entrer {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px; height: 50px; margin-top: 4px; border-radius: 16px; cursor: pointer;
+  background: var(--cx-pharma); color: #03210f; font: 650 15px/1 var(--cx-sans); box-shadow: 0 10px 30px rgba(47, 210, 122, .3), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: filter .15s, box-shadow .2s;
+}
+.cx-entrer .cx-ic { width: 18px; height: 18px; stroke-width: 2.2; }
+.cx-entrer:hover:not(:disabled) { filter: brightness(1.08); }
+.cx-entrer:active:not(:disabled) { filter: brightness(.92); }
+.cx-entrer:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.cx-entrer:disabled { cursor: default; opacity: .6; }
+.cx-verif .cx-entrer { animation: cx-attend 1s ease-in-out infinite; }
+@keyframes cx-attend { 50% { filter: brightness(.8); } }
+.cx-pharmacie.cx-erreur .cx-saisie { border-color: rgba(255, 95, 109, .75); background: rgba(255, 95, 109, .1); }
+
+/* l'accès accordé : la photo, le nom, une coche ; puis les pages permises */
+.cx-profil {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; margin: 0; padding: 10px 14px 10px 10px;
+  border-radius: 20px; background: rgba(47, 210, 122, .1); border: 1px solid rgba(141, 255, 192, .4); text-align: left;
+}
+.cx-profil > span { display: grid; gap: 2px; min-width: 0; }
+.cx-profil b { font: 600 15px/1.2 var(--cx-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-profil small { font-size: 12px; color: var(--cx-doux); }
+.cx-profil > .cx-ic { width: 22px; height: 22px; stroke: var(--cx-vert); stroke-width: 2.4; stroke-dasharray: 30; stroke-dashoffset: 30; animation: cx-trace .5s ease .5s forwards; }
+.cx-pages { max-height: min(42svh, 330px); overflow-y: auto; padding: 2px; margin: -2px; }
+.cx-page { grid-template-columns: 1fr auto; padding: 13px 14px 13px 16px; }
+.cx-page .cx-voie-txt b { font-weight: 500; }
+.cx-pharmacie.cx-ok .cx-carte { border-color: rgba(141, 255, 192, .5); }
+
+@media (max-height: 740px) {
+  .cx-voie { padding: 9px 10px; }
+  .cx-voie-ic { width: 36px; height: 36px; }
+  .cx-saisie { height: 44px; }
+  .cx-entrer { height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .cx-profil > .cx-ic { stroke-dashoffset: 0; } }
