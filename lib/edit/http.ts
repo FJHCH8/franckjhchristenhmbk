@@ -8,6 +8,9 @@ import {
   randomId,
   readCookie,
   readSessionToken,
+  examinerJeton,
+  empreinteUa,
+  kidDe,
   sameSiteFetch,
   sessionCookie,
   signSession,
@@ -16,6 +19,25 @@ import {
   blocked,
 } from "@/lib/edit/securite";
 import { readEtat, updateEtat, type Etat } from "@/lib/etoiles/etat";
+import { condamner } from "@/lib/edit/condamner";
+
+/** Les essais d'un code (édition, pharmacie) avant le blocage, puis le ban pour tentative de piratage. */
+export const ESSAIS = 5;
+
+/**
+ * La session d'édition de cette requête. Un cookie fabriqué ou modifié (forge) est une tentative de piratage :
+ * l'appelant condamne (condamnerSiForge). Une session ouverte sur un autre navigateur ne vaut rien ici.
+ */
+export function sessionDe(req: Request) {
+  const { session } = secrets();
+  if (!session) return { payload: null, forge: false };
+  return examinerJeton(readCookie(req.headers.get("cookie")), session, req.headers.get("user-agent") ?? "");
+}
+
+/** Refus d'une requête au cookie de session fabriqué : le visiteur est banni (cause « piratage »). */
+export async function refusForge(req: Request) {
+  return condamner(req, reponse({ erreur: "Requête refusée." }, 403, clearCookie()));
+}
 
 export function reponse(body: unknown, status = 200, cookie?: string) {
   const res = NextResponse.json(body, { status });
@@ -55,31 +77,37 @@ export async function ouvrirSession(req: Request, code: string) {
   const { totp, session } = secrets();
   if (!totp || !session) return reponse({ erreur: "Édition indisponible." }, 503);
   const ip = clientIp(req);
-  return updateEtat((etat) => {
+  const ua = req.headers.get("user-agent") ?? "";
+  const verdict = await updateEtat((etat) => {
     const now = Date.now();
     prune(etat, now);
     etat.ip[ip] ??= freshBucket();
     const mine = etat.ip[ip];
     const globe = etat.global;
-    const verdict = verifyTotp(totp, code, etat.totpStep, now);
+    const v = verifyTotp(totp, code, etat.totpStep, now);
     const locked = blocked(mine, now) || blocked(globe, now);
-    if (locked || !verdict.ok) {
+    if (locked || !v.ok) {
       if (!locked) {
-        noteFail(mine, now, 5);
+        noteFail(mine, now, ESSAIS);
         noteFail(globe, now, 20);
       }
-      const status = locked || blocked(mine, now) || blocked(globe, now) ? 429 : 401;
-      return reponse({ erreur: status === 429 ? "Trop de tentatives. Réessayez plus tard." : "Ce code n’est pas accepté." }, status);
+      // bloqué (ou déjà bloqué et il insiste) : c'est une tentative de forcer l'entrée
+      const bloque = locked || blocked(mine, now) || blocked(globe, now);
+      return { ok: false as const, bloque, reste: bloque ? 0 : Math.max(1, ESSAIS - mine.fails) };
     }
-    etat.totpStep = verdict.step;
+    etat.totpStep = v.step;
     noteOk(mine);
     noteOk(globe);
     const sid = randomId();
     const jeton = randomId();
     etat.sessions[sid] = { exp: now + SESSION_MS, iat: now, jeton };
-    const token = signSession({ sid, iat: now, exp: now + SESSION_MS }, session);
-    return reponse({ ok: true, jeton }, 200, sessionCookie(token));
+    // la session est signée avec l'empreinte du secret et celle du navigateur
+    const token = signSession({ sid, iat: now, exp: now + SESSION_MS, k: kidDe(session), u: empreinteUa(ua, session) }, session);
+    return { ok: true as const, jeton, token };
   });
+  if (verdict.ok) return reponse({ ok: true, jeton: verdict.jeton }, 200, sessionCookie(verdict.token));
+  if (verdict.bloque) return condamner(req, reponse({ erreur: "Trop de tentatives. Accès condamné.", condamne: true }, 429));
+  return reponse({ erreur: "Ce code n’est pas accepté.", reste: verdict.reste }, 401);
 }
 
 export async function avecEcriture(
@@ -89,7 +117,8 @@ export async function avecEcriture(
   if (!origineOk(req)) return reponse({ erreur: "Requête refusée." }, 403);
   const { session } = secrets();
   if (!session) return reponse({ erreur: "Édition indisponible." }, 503);
-  const payload = readSessionToken(readCookie(req.headers.get("cookie")), session);
+  const { payload, forge } = sessionDe(req);
+  if (forge) return refusForge(req);
   if (!payload) return reponse({ erreur: "Session absente." }, 401);
   const presented = req.headers.get("x-edition-jeton") || "";
   return updateEtat((etat) => {
@@ -104,7 +133,7 @@ export async function avecEcriture(
       const sid = randomId();
       const jeton = randomId();
       etat.sessions[sid] = { exp: row.exp, iat: row.iat, jeton };
-      const token = signSession({ sid, iat: row.iat, exp: row.exp }, session);
+      const token = signSession({ sid, iat: row.iat, exp: row.exp, k: kidDe(session), u: empreinteUa(req.headers.get("user-agent") ?? "", session) }, session);
       const maxAge = Math.max(1, Math.floor((row.exp - Date.now()) / 1000));
       return reponse({ ...(result.body as object), jeton }, status, sessionCookie(token, maxAge));
     });
@@ -114,7 +143,8 @@ export async function avecEcriture(
 export async function lireSession(req: Request) {
   const { session } = secrets();
   if (!session) return reponse({ ok: false });
-  const payload = readSessionToken(readCookie(req.headers.get("cookie")), session);
+  const { payload, forge } = sessionDe(req);
+  if (forge) return refusForge(req);
   if (!payload) return reponse({ ok: false });
   const etat = await readEtat();
   const row = etat.sessions[payload.sid];
@@ -125,7 +155,7 @@ export async function lireSession(req: Request) {
 export async function fermerSession(req: Request) {
   if (!origineOk(req)) return reponse({ erreur: "Requête refusée." }, 403);
   const { session } = secrets();
-  const payload = session ? readSessionToken(readCookie(req.headers.get("cookie")), session) : null;
+  const payload = session ? sessionDe(req).payload : null;
   const jeton = req.headers.get("x-edition-jeton") || "";
   if (payload) {
     await updateEtat((etat) => {
@@ -136,11 +166,11 @@ export async function fermerSession(req: Request) {
   return reponse({ ok: true }, 200, clearCookie());
 }
 
-/** Vrai si l'en-tête « cookie » porte une session d'édition valide (pour protéger une page côté serveur). */
-export async function sessionValide(cookieHeader: string | null) {
+/** Vrai si l'en-tête « cookie » porte une session d'édition valide (pour protéger une page côté serveur) ; ua : le navigateur, s'il est connu. */
+export async function sessionValide(cookieHeader: string | null, ua?: string) {
   const { session } = secrets();
   if (!session) return false;
-  const payload = readSessionToken(readCookie(cookieHeader), session);
+  const payload = readSessionToken(readCookie(cookieHeader), session, Date.now(), ua);
   if (!payload) return false;
   const etat = await readEtat();
   const row = etat.sessions[payload.sid];

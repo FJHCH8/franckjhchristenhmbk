@@ -1,5 +1,4 @@
-import { avecEcriture, reponse, secrets } from "@/lib/edit/http";
-import { readCookie, readSessionToken } from "@/lib/edit/securite";
+import { avecEcriture, refusForge, reponse, sessionDe } from "@/lib/edit/http";
 import { readEtat } from "@/lib/etoiles/etat";
 import { FORMAT_NUMERO, MESSAGE_MAX, estCause, estLeve, leverDossier, sanctionner, supprimerDossier, tousLesDossiers } from "@/lib/bannis";
 
@@ -11,8 +10,8 @@ const DUREES: Record<string, number> = { "1h": HEURE, "24h": 24 * HEURE, "7j": 7
 
 /** Mode édition : la liste des dossiers de ban (session de Franck seulement). */
 export async function GET(req: Request) {
-  const { session } = secrets();
-  const payload = session ? readSessionToken(readCookie(req.headers.get("cookie")), session) : null;
+  const { payload, forge } = sessionDe(req);
+  if (forge) return refusForge(req);
   if (!payload) return reponse({ ok: false }, 401);
   const etat = await readEtat();
   const row = etat.sessions[payload.sid];
@@ -31,6 +30,7 @@ export async function GET(req: Request) {
     leveLe: d.leveLe ?? (d.fin && d.fin <= now ? d.fin : 0),
     levePar: d.levePar ?? (d.fin && d.fin <= now ? "fin" : ""),
     histoire: d.histoire ?? [],
+    piratage: d.piratage ?? 0,
   }));
   return reponse({ ok: true, dossiers });
 }

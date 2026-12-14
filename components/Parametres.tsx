@@ -26,6 +26,8 @@ import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
 import { clic } from "@/lib/sons";
 import { PageBans } from "@/components/edition/Bans";
+import { PageSecours } from "@/components/edition/Secours";
+import { ChronoCode } from "@/components/ChronoCode";
 
 type Choix = "langue" | "contact" | "apropos" | "systeme" | "lois" | "edition" | "oeuf" | "mentions";
 
@@ -572,6 +574,7 @@ type Resume = {
   commandes?: { attente: number; actives: number; total: number };
   avis?: { attente: number; publies: number };
   bans?: { actifs: number; leves: number };
+  secours?: { actifs: number; total: number };
   etoiles?: { citations: number; projets: number };
 };
 
@@ -632,6 +635,7 @@ function TableauEdition({
 }) {
   const t = useTraduire();
   const [bans, setBans] = useState(false);
+  const [secours, setSecours] = useState(false);
   const [maintenant, setMaintenant] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setMaintenant(Date.now()), 15_000);
@@ -644,12 +648,14 @@ function TableauEdition({
   const a = resume.avis ?? { attente: 0, publies: 0 };
   const e = resume.etoiles ?? { citations: 0, projets: 0 };
   const b = resume.bans ?? { actifs: 0, leves: 0 };
+  const s = resume.secours ?? { actifs: 0, total: 0 };
   const lignes: { n: string; titre: string; detail: string; alerte: boolean; aller: () => void }[] = [
     { n: "01", titre: t("Commandes"), detail: `${c.attente} ${t("en attente")} · ${c.actives} ${t("en cours")}`, alerte: c.attente > 0, aller: () => allerPulpys("suivi") },
     { n: "02", titre: t("Avis"), detail: `${a.attente} ${t("à valider")} · ${a.publies} ${t("publiés")}`, alerte: a.attente > 0, aller: () => allerPulpys("avis") },
     { n: "03", titre: t("Citations et pensées"), detail: `${e.citations} · ${t("tirer l’accueil les fait apparaître")}`, alerte: false, aller: ouvrirEtoiles },
     { n: "04", titre: t("Projets"), detail: `${e.projets} ${t("projets")}`, alerte: false, aller: ouvrirEtoiles },
     { n: "05", titre: t("Bans"), detail: `${b.actifs} ${t("actifs")} · ${b.leves} ${t("levés")}`, alerte: false, aller: () => setBans(true) },
+    { n: "06", titre: t("Codes de secours"), detail: `${s.actifs} ${t("actifs")} · ${s.total} ${t("au total")}`, alerte: false, aller: () => setSecours(true) },
   ];
   const sortir = async () => {
     clic();
@@ -695,11 +701,22 @@ function TableauEdition({
           }}
         />
       ) : null}
+      {secours ? (
+        <PageSecours
+          jeton={resume.jeton ?? ""}
+          majJeton={majJeton}
+          fermer={() => {
+            setSecours(false);
+            relire();
+          }}
+        />
+      ) : null}
     </>
   );
 }
 
 function PaveEdition({ onOk }: { onOk: () => void }) {
+  const t = useTraduire();
   const [code, setCode] = useState("");
   const [etat, setEtat] = useState<"" | "verif" | "erreur" | "ok">("");
   const [msg, setMsg] = useState("AUTHENTIFICATION REQUISE");
@@ -713,8 +730,19 @@ function PaveEdition({ onOk }: { onOk: () => void }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ code: c }),
       });
-      const d = (await r.json()) as { ok?: boolean; jeton?: string; erreur?: string };
-      if (!r.ok || !d.ok || !d.jeton) throw new Error(d.erreur || "Ce code n’est pas accepté.");
+      const d = (await r.json().catch(() => ({}))) as { ok?: boolean; jeton?: string; erreur?: string; reste?: number; condamne?: boolean };
+      if (d.condamne) {
+        // trop de codes faux : la tentative est condamnée (ban « piratage », posé par le serveur) ; la page de ban
+        // s'ouvre après le message
+        setEtat("erreur");
+        setMsg(t("Trop de tentatives. Accès condamné.").toUpperCase());
+        window.setTimeout(() => location.replace("/"), 1600);
+        return;
+      }
+      if (!r.ok || !d.ok || !d.jeton) {
+        const reste = d.reste && d.reste < 5 ? ` ${t(`Encore ${d.reste} essais.`)}` : "";
+        throw new Error(`${t(d.erreur || "Ce code n’est pas accepté.")}${reste}`);
+      }
       setEtat("ok");
       setMsg("ACCÈS AUTORISÉ");
       clic();
@@ -752,9 +780,14 @@ function PaveEdition({ onOk }: { onOk: () => void }) {
   });
   return (
     <>
-      <h3>
-        <Decode texte="Code Google Authenticator" duree={500} />
-      </h3>
+      {/* le code change toutes les 30 s : le chrono dit combien de temps il vaut encore */}
+      <div className="p2-ed-chrono">
+        <ChronoCode />
+      </div>
+      <p className="p2-ed-avert">
+        <Icone nom="lock" />
+        <Decode texte="Seuls le créateur et les administrateurs ont accès à cette partie du site." duree={600} />
+      </p>
       <div className={`p2-code ${etat}`} aria-label={`${code.length} chiffres sur 6`}>
         {Array.from({ length: 6 }, (_, k) => (
           <i key={k} className={k < code.length ? "plein" : ""}>
@@ -765,7 +798,7 @@ function PaveEdition({ onOk }: { onOk: () => void }) {
       <div className="p2-pave">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((k, i) =>
           k ? (
-            <button type="button" key={i} onClick={() => appui(k)} aria-label={k === "⌫" ? "Effacer" : k}>
+            <button type="button" key={i} onClick={() => appui(k)} aria-label={k === "⌫" ? t("Effacer") : k}>
               {k === "⌫" ? <Icone nom="backspace" /> : k}
             </button>
           ) : (

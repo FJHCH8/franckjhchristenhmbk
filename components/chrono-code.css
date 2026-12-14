@@ -1,0 +1,21 @@
+/* Le chrono du code de Google Authenticator : 30 cases qui s'éteignent une par seconde, puis le nombre de secondes.
+   Les couleurs viennent de la page qui l'accueille (--cc-…) : vert à la pharmacie, blanc dans les paramètres. */
+.chrono-code {
+  --cc-on: #f4f5f9; --cc-off: rgba(255, 255, 255, .14); --cc-lueur: rgba(255, 255, 255, .5); --cc-flash: #fff; --cc-texte: #f4f5f9;
+  --cc-sous: rgba(255, 255, 255, .55); --cc-alerte: #ff6b78; --cc-alerte-lueur: rgba(255, 75, 92, .6); --cc-delai: .3s;
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+}
+.chrono-code-barre { flex: none; display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px; width: min(190px, 52vw); height: 8px; }
+.chrono-code-barre i { background: var(--cc-off); animation: cc-case .12s linear both; animation-delay: calc(var(--cc-delai) + var(--i) * .018s); transition: background-color .12s steps(1), box-shadow .12s steps(1); }
+.chrono-code-barre i.on { background: var(--cc-on); box-shadow: 0 0 6px var(--cc-lueur); transition-delay: calc(var(--i) * 14ms); }
+.chrono-code b { min-width: 3.2ch; font: 400 22px/1 "VT323", var(--c34-titre, monospace), monospace; letter-spacing: .04em; color: var(--cc-texte); text-shadow: 0 0 8px var(--cc-lueur); animation: cc-nb .2s linear both; animation-delay: calc(var(--cc-delai) + .58s); }
+.chrono-code b small { margin-left: 2px; font-size: 15px; color: var(--cc-sous); }
+@keyframes cc-nb { from { opacity: 0; } to { opacity: 1; } }
+/* (sans steps : à la fin d'une animation à paliers, un arrondi peut la laisser sur l'avant-dernier palier) */
+@keyframes cc-case { 0%, 40% { opacity: 0; } 41%, 98% { opacity: 1; background: var(--cc-flash); } 100% { opacity: 1; } }
+/* les 5 dernières secondes : le code va changer, tout passe au rouge et la dernière case clignote */
+.chrono-code.bientot .chrono-code-barre i.on { background: var(--cc-alerte); box-shadow: 0 0 6px var(--cc-alerte-lueur); }
+.chrono-code.bientot .chrono-code-barre i.on:nth-last-child(1 of .on) { animation: cc-clin .5s steps(1) infinite; }
+.chrono-code.bientot b { color: var(--cc-alerte); text-shadow: 0 0 8px var(--cc-alerte-lueur); }
+@keyframes cc-clin { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .chrono-code-barre i, .chrono-code b, .chrono-code.bientot .chrono-code-barre i.on { animation: none !important; } }

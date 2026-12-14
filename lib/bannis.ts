@@ -29,11 +29,13 @@ export const COOKIE_CAUSE = "fjhc-ban-cause";
  *  — regles  : « connerie humaine » : le visiteur a refusé les lois du site (message de Teodor à l'entrée) ;
  *  — copie   : 5 tentatives de copier du texte ;
  *  — capture : une capture d'écran (photo ou vidéo) repérée par le navigateur (touche Impr. écran, raccourcis de capture) ;
- *  — espion  : trois pages introuvables (404) en 24 h : le visiteur fouille le site.
+ *  — espion  : trois pages introuvables (404) en 24 h : le visiteur fouille le site ;
+ *  — piratage : une tentative de forcer le site (codes faux en série, cookie de session fabriqué, adresse
+ *               d'administration sondée) : posé par le serveur seul (lib/edit/condamner.ts, proxy.ts).
  * Tous les bans sont définitifs (seul Franck les lève, avec la pharmacie de la page de ban).
  * Les deux dernières sont repérées dans le navigateur (components/Bannissement.tsx) et posées par /api/bannis/signaler.
  */
-export const CAUSES = { android: null, ip: null, suspect: null, clics: null, regles: null, copie: null, capture: null, avis: null, espion: null } as const;
+export const CAUSES = { android: null, ip: null, suspect: null, clics: null, regles: null, copie: null, capture: null, avis: null, espion: null, piratage: null } as const;
 export type Cause = keyof typeof CAUSES;
 export const estCause = (c: unknown): c is Cause => typeof c === "string" && c in CAUSES;
 /** Les causes que le navigateur peut signaler lui-même. */
@@ -57,7 +59,7 @@ export function nouveauNumero() {
 }
 
 /** Ce qui est arrivé au dossier : ouvert, levé (pharmacie, édition, fin de la durée), modifié, rebanni. */
-export type Evenement = { t: number; a: "ouvert" | "pharmacie" | "edition" | "modifie" | "rebanni" };
+export type Evenement = { t: number; a: "ouvert" | "pharmacie" | "edition" | "modifie" | "rebanni" | "piratage" | "secours" };
 /**
  * Un dossier. Il n'est jamais effacé par une levée : seul Franck le supprime, en mode édition.
  *  — statut : « actif » (par défaut) ou « leve » ;
@@ -79,6 +81,8 @@ export type Dossier = {
   message?: string;
   rebanni?: number;
   histoire?: Evenement[];
+  /** les tentatives de forcer la pharmacie (codes de secours faux en série) */
+  piratage?: number;
 };
 type Registre = Record<string, Dossier>;
 
@@ -193,6 +197,18 @@ export function sanctionner(numero: string, choix: { motif?: Cause; duree?: numb
       if (d.fin && d.fin <= now) d.fin = 0;
       noter(d, "rebanni", now);
     } else noter(d, "modifie", now);
+    return d;
+  });
+}
+
+/** Note un événement dans le dossier : une tentative de piratage, une entrée avec un code de secours. */
+export function noterEvenement(numero: string, a: "piratage" | "secours"): Promise<Dossier | null> {
+  if (!FORMAT_NUMERO.test(numero)) return Promise.resolve(null);
+  return modifier((r, now) => {
+    const d = r[numero];
+    if (!d) return null;
+    if (a === "piratage") d.piratage = (d.piratage ?? 0) + 1;
+    noter(d, a, now);
     return d;
   });
 }

@@ -19,6 +19,8 @@ import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
 import { Colis } from "@/components/Colis";
 import { Chiffre } from "@/components/Chiffres";
 import { oublierBan } from "@/components/Bannissement";
+import { ChronoCode } from "@/components/ChronoCode";
+import { PAGES_SECOURS } from "@/lib/pagesSecours";
 import { Teodor } from "./Teodor";
 import "./teodor.css";
 import "@/components/introuvable/introuvable.css";
@@ -39,8 +41,8 @@ const FORMAT = /^FJ-([A-HJ-NP-Z]{4})-([1-9][0-9]{0,2})$/;
 
 const cookie = (nom: string) => document.cookie.split("; ").find((x) => x.startsWith(`${nom}=`))?.slice(nom.length + 1) ?? "";
 
-type Cause = "android" | "ip" | "suspect" | "clics" | "regles" | "copie" | "capture" | "avis" | "espion";
-const CAUSES: Cause[] = ["android", "ip", "suspect", "clics", "regles", "copie", "capture", "avis", "espion"];
+type Cause = "android" | "ip" | "suspect" | "clics" | "regles" | "copie" | "capture" | "avis" | "espion" | "piratage";
+const CAUSES: Cause[] = ["android", "ip", "suspect", "clics", "regles", "copie", "capture", "avis", "espion", "piratage"];
 
 /** La cause du ban (posée par proxy.ts ou /api/bannis/signaler) et, pour un ban à durée, sa fin. */
 function lireCause(): { cause: Cause; fin: number } {
@@ -120,45 +122,82 @@ function FlecheEfface() {
   );
 }
 
-type Etat = "ferme" | "ouvert" | "verif" | "erreur" | "gueri" | "sortie";
+type Etat = "ferme" | "ouvert" | "verif" | "erreur" | "gueri" | "passe" | "sortie";
+/** Les deux accès de la pharmacie : un code de secours donné par Franck, ou le code de l'administrateur. */
+type Voie = "" | "secours" | "admin";
 const CHIFFRES = 6;
 /** Le temps que les lignes s'effacent, l'une après l'autre, quand on ferme (ms). */
 const SORTIE = 640;
+/** Le passage d'un écran à l'autre : le choix s'allume, le reste s'efface, puis le nouvel écran s'écrit (ms). */
+const BASCULE = 420;
 
-/** Google Authenticator change de code toutes les 30 s, calées sur l'horloge (comme lib/edit/securite.ts). */
-const PERIODE = 30;
-const resteCode = () => PERIODE - (Math.floor(Date.now() / 1000) % PERIODE);
-
-/** Le chrono du code : 30 cases qui s'éteignent une par seconde, de droite à gauche, jusqu'au prochain code ;
- *  les 5 dernières secondes passent au rouge (le code va changer), puis les cases se rallument d'un trait. */
-function Chrono() {
-  const t = useTraduire();
-  const [reste, setReste] = useState(resteCode);
-  useEffect(() => {
-    const id = window.setInterval(() => setReste(resteCode()), 200);
-    return () => window.clearInterval(id);
-  }, []);
+/** Les icônes des deux choix, en pixels (12 × 12), construites ligne par ligne comme la croix. */
+const ICONES: Record<"secours" | "admin", string[]> = {
+  // une clé : l'anneau, la tige, les dents
+  secours: [
+    "............",
+    "............",
+    "............",
+    ".####.......",
+    "#....#......",
+    "#.##.#######",
+    "#.##.#######",
+    "#....#..#.##",
+    ".####...#.##",
+    "............",
+    "............",
+    "............",
+  ],
+  // une couronne : le créateur et les administrateurs
+  admin: [
+    "............",
+    "............",
+    ".#...##...#.",
+    ".##..##..##.",
+    ".###.##.###.",
+    ".##########.",
+    ".##########.",
+    ".##.####.##.",
+    ".##########.",
+    "............",
+    ".##########.",
+    "............",
+  ],
+};
+function IconeVoie({ nom }: { nom: "secours" | "admin" }) {
   return (
-    <span className={`ban-chrono${reste <= 5 ? " bientot" : ""}`} role="timer" aria-label={`${t("Nouveau code dans")} ${reste} s`}>
-      <span className="ban-chrono-barre" aria-hidden="true">
-        {Array.from({ length: PERIODE }, (_, i) => (
-          <i key={i} className={i < reste ? "on" : undefined} style={{ "--i": i } as CSSProperties} />
-        ))}
-      </span>
-      <b aria-hidden="true">
-        {String(reste).padStart(2, "0")}
-        <small>s</small>
-      </b>
-    </span>
+    <svg className="ban-ph-voie-ic" viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
+      {ICONES[nom].flatMap((ligne, y) =>
+        [...ligne].map((v, x) => (v === "#" ? <rect key={`${x}.${y}`} x={x} y={y} width={1.02} height={1.02} style={{ "--y": y } as CSSProperties} /> : null)),
+      )}
+    </svg>
   );
 }
 
-/** La pharmacie (Pharmakeía) : le code de Google Authenticator lève le ban. */
+type Acces = { nom: string; pages: string[] };
+
+/**
+ * La pharmacie (Pharmakeía). Deux accès, au choix :
+ *  — « J'ai un code de secours » : l'identifiant et le mot de passe que Franck a donnés (mode édition, page « Codes
+ *    de secours ») ouvrent une ou plusieurs pages du site ; le ban reste, les règles aussi ;
+ *  — « Je suis administrateur » : le code de Google Authenticator lève le ban (le chrono dit quand il change).
+ * Les choix s'écrivent comme l'écran d'entrée : le cadre se trace, l'icône se construit ligne par ligne, le texte
+ * se tape. Choisir : la carte s'allume, l'autre s'efface ligne par ligne, puis l'écran du choix s'écrit ; « retour »
+ * rejoue tout à l'envers.
+ */
 function Pharmacie({ visible }: { visible: boolean }) {
   const t = useTraduire();
   const [etat, setEtat] = useState<Etat>("ferme");
+  const [voie, setVoie] = useState<Voie>("");
+  const [change, setChange] = useState<"" | "secours" | "admin" | "retour">("");
+  // après la première ouverture, les écrans s'écrivent tout de suite (sans attendre la croix et le titre)
+  const [deja, setDeja] = useState(false);
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
+  const [identifiant, setIdentifiant] = useState("");
+  const [motdepasse, setMotdepasse] = useState("");
+  const [voir, setVoir] = useState(false);
+  const [acces, setAcces] = useState<Acces | null>(null);
   const ouvert = etat !== "ferme";
   const fermer = useCallback(() => {
     setEtat((e) => (e === "verif" || e === "gueri" || e === "ferme" ? e : "sortie"));
@@ -167,16 +206,38 @@ function Pharmacie({ visible }: { visible: boolean }) {
     if (etat !== "sortie") return;
     const id = window.setTimeout(() => {
       setEtat("ferme");
+      setVoie("");
+      setChange("");
+      setDeja(false);
       setCode("");
       setMessage("");
+      setMotdepasse("");
+      setVoir(false);
     }, SORTIE);
     return () => window.clearTimeout(id);
   }, [etat]);
+  /** Aller vers un écran (ou revenir aux choix) : la bascule se joue, puis le nouvel écran s'écrit. */
+  const aller = (v: Voie) => {
+    if (change || etat === "verif" || etat === "gueri" || etat === "passe") return;
+    setChange(v || "retour");
+    setMessage("");
+    window.setTimeout(
+      () => {
+        setVoie(v);
+        setChange("");
+        setDeja(true);
+        setCode("");
+        setEtat("ouvert");
+      },
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : BASCULE,
+    );
+  };
   useEffect(() => {
     if (!ouvert) return;
     const touche = (e: KeyboardEvent) => {
       if (e.key === "Escape") return fermer();
-      // le clavier de l'ordinateur marche aussi (chiffres, effacer, coller)
+      // le clavier de l'ordinateur marche aussi pour le code de l'administrateur (chiffres, effacer, coller)
+      if (voie !== "admin") return;
       if (/^[0-9]$/.test(e.key)) appui.current(e.key);
       else if (e.key === "Backspace") {
         e.preventDefault();
@@ -184,6 +245,7 @@ function Pharmacie({ visible }: { visible: boolean }) {
       }
     };
     const colle = (e: ClipboardEvent) => {
+      if (voie !== "admin") return;
       const v = e.clipboardData?.getData("text").replace(/\D/g, "") ?? "";
       if (v) appui.current(v);
     };
@@ -193,14 +255,24 @@ function Pharmacie({ visible }: { visible: boolean }) {
       window.removeEventListener("keydown", touche);
       window.removeEventListener("paste", colle);
     };
-  }, [ouvert, fermer]);
+  }, [ouvert, fermer, voie]);
+  /** Le refus : les cases (ou les champs) rougissent, la boîte dit non, puis on peut réessayer. */
+  const refuser = (d: { erreur?: string; reste?: number }, apres: () => void) => {
+    setEtat("erreur");
+    const reste = d.reste && d.reste < CHIFFRES ? ` ${t(`Encore ${d.reste} essais.`)}` : "";
+    setMessage(`${t(d.erreur ?? "Ce code n’est pas accepté.")}${reste}`);
+    window.setTimeout(() => {
+      apres();
+      setEtat((e) => (e === "erreur" ? "ouvert" : e));
+    }, 720);
+  };
   const envoyer = (valeur: string) => {
     setEtat("verif");
     setMessage("");
     const depart = Date.now();
     fetch("/api/bannis/lever", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: valeur }) })
-      .then(async (r) => ({ ok: r.ok, d: (await r.json().catch(() => ({}))) as { erreur?: string } }))
-      .catch(() => ({ ok: false, d: { erreur: "Pas de réseau." } }))
+      .then(async (r) => ({ ok: r.ok, d: (await r.json().catch(() => ({}))) as { erreur?: string; reste?: number } }))
+      .catch(() => ({ ok: false, d: { erreur: "Pas de réseau." } as { erreur?: string; reste?: number } }))
       .then(({ ok, d }) => {
         // la vérification se voit au moins un instant (le balayage des cases)
         window.setTimeout(() => {
@@ -212,14 +284,45 @@ function Pharmacie({ visible }: { visible: boolean }) {
             window.setTimeout(() => void parti.finally(() => location.replace("/")), 3000);
             return;
           }
-          setEtat("erreur");
-          setMessage(t(d.erreur ?? "Ce code n’est pas accepté."));
-          window.setTimeout(() => {
-            setCode("");
-            setEtat((e) => (e === "erreur" ? "ouvert" : e));
-          }, 720);
+          refuser(d, () => setCode(""));
         }, Math.max(0, 900 - (Date.now() - depart)));
       });
+  };
+  /** Le code de secours : identifiant et mot de passe. */
+  const entrer = () => {
+    if (etat !== "ouvert" && etat !== "erreur") return;
+    if (!identifiant.trim() || !motdepasse) {
+      setMessage(t("Identifiant et mot de passe, s’il vous plaît."));
+      return;
+    }
+    setEtat("verif");
+    setMessage("");
+    const depart = Date.now();
+    fetch("/api/bannis/secours", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ identifiant: identifiant.trim(), motdepasse }),
+    })
+      .then(async (r) => ({ ok: r.ok, d: (await r.json().catch(() => ({}))) as { erreur?: string; reste?: number; nom?: string; pages?: string[] } }))
+      .catch(() => ({ ok: false, d: { erreur: "Pas de réseau." } as { erreur?: string; reste?: number; nom?: string; pages?: string[] } }))
+      .then(({ ok, d }) => {
+        window.setTimeout(() => {
+          if (ok && d.pages?.length) {
+            setMotdepasse("");
+            setAcces({ nom: d.nom ?? "", pages: d.pages });
+            setEtat("passe");
+            return;
+          }
+          refuser(d, () => setMotdepasse(""));
+        }, Math.max(0, 900 - (Date.now() - depart)));
+      });
+  };
+  /** Une page permise : tout s'efface en fondu au noir, puis la page s'ouvre. */
+  const [part, setPart] = useState("");
+  const ouvrirPage = (chemin: string) => {
+    setPart(chemin);
+    window.setTimeout(() => location.assign(chemin), 900);
   };
   /** Une touche du clavier du site (ou de l'ordinateur) : un chiffre, plusieurs (collés), ou effacer. */
   const taper = (k: string) => {
@@ -235,6 +338,20 @@ function Pharmacie({ visible }: { visible: boolean }) {
   const [presse, setPresse] = useState("");
   const ligne = (l: number) => ({ "--l": l }) as CSSProperties;
   const msg = etat === "verif" ? t("Vérification…") : message;
+  const occupe = etat === "verif" || etat === "gueri" || etat === "passe" || etat === "sortie" || !!change;
+  // sous le nom : ce que l'écran demande ; pour l'administrateur, le temps qu'il reste au code
+  const sous =
+    etat === "gueri" ? (
+      <Tape texte={t("Ban levé. Bon retour.")} pas={0.022} />
+    ) : etat === "passe" ? (
+      <Tape texte={acces?.nom ? `${t("Accès accordé")} · ${acces.nom}` : t("Accès accordé")} pas={0.022} />
+    ) : voie === "admin" ? (
+      <ChronoCode />
+    ) : voie === "secours" ? (
+      <Tape key="s" texte={t("Code de secours")} pas={0.03} />
+    ) : (
+      <Tape key="c" texte={t("Choisissez votre accès")} debut={deja ? 0 : 1.3} pas={0.026} />
+    );
   return (
     <>
       <button
@@ -248,8 +365,19 @@ function Pharmacie({ visible }: { visible: boolean }) {
         <Croix />
       </button>
       {ouvert ? (
-        <div className={`ban-ph ban-ph-${etat}`} role="dialog" aria-modal="true" aria-label="Pharmakeía" onPointerDown={(e) => e.target === e.currentTarget && fermer()}>
-          <div className="ban-ph-boite">
+        <div
+          className={`ban-ph ban-ph-${etat}${voie ? ` ban-ph-v-${voie}` : " ban-ph-v-choix"}${change ? ` ban-ph-va ban-ph-va-${change}` : ""}${part ? " ban-ph-part" : ""}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pharmakeía"
+          onPointerDown={(e) => e.target === e.currentTarget && fermer()}
+        >
+          <div className={`ban-ph-boite${deja ? " deja" : ""}`}>
+            {voie && etat !== "gueri" && etat !== "passe" ? (
+              <button type="button" className="ban-ph-retour ban-ph-l" style={ligne(0)} onClick={() => aller("")} disabled={occupe}>
+                <span aria-hidden="true">‹</span> {t("Retour")}
+              </button>
+            ) : null}
             <button type="button" className="ban-ph-x ban-ph-l" style={ligne(0)} aria-label={t("Fermer")} onClick={fermer}>
               <span aria-hidden="true">×</span>
             </button>
@@ -259,45 +387,149 @@ function Pharmacie({ visible }: { visible: boolean }) {
             <h2 className="ban-ph-l" style={ligne(1)} translate="no">
               <Tape texte="Pharmakeía" debut={0.86} pas={0.05} />
             </h2>
-            {/* sous le nom : le temps qu'il reste au code de Google Authenticator ; le ban levé, le mot de la fin */}
-            <p className="ban-ph-sous ban-ph-l" style={ligne(2)}>
-              {etat === "gueri" ? <Tape texte={t("Ban levé. Bon retour.")} pas={0.022} /> : <Chrono />}
+            <p className="ban-ph-sous ban-ph-l" style={ligne(2)} key={`${voie}-${etat === "gueri" || etat === "passe" ? etat : ""}`}>
+              {sous}
             </p>
-            <div className="ban-ph-cases ban-ph-l" style={ligne(3)} aria-label={`${code.length} / ${CHIFFRES}`}>
-              {Array.from({ length: CHIFFRES }, (_, i) => (
-                <span
-                  key={i}
-                  className={`ban-ph-case${code[i] ? " plein" : ""}${i === code.length && (etat === "ouvert" || etat === "erreur") ? " ici" : ""}`}
-                  style={{ "--i": i } as CSSProperties}
-                  aria-hidden="true"
-                >
-                  {code[i] ? <b key={code[i] + i}>{code[i]}</b> : null}
-                </span>
-              ))}
-            </div>
-            {/* le clavier du site : pas besoin du clavier du téléphone */}
-            <div className="ban-ph-pave ban-ph-l" style={ligne(4)}>
-              {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((k, i) =>
-                k ? (
+
+            {voie === "" ? (
+              <div className="ban-ph-voies ban-ph-l" style={ligne(3)} role="group" aria-label={t("Choisissez votre accès")}>
+                {(
+                  [
+                    ["secours", "J’ai un code de secours", "Identifiant et mot de passe donnés par Franck"],
+                    ["admin", "Je suis administrateur", "Code temporel de Google Authenticator"],
+                  ] as const
+                ).map(([v, titre, detail], i) => (
                   <button
                     type="button"
-                    key={k}
-                    className={presse === k ? "presse" : undefined}
+                    key={v}
+                    className={`ban-ph-voie${change === v ? " choisi" : ""}`}
                     style={{ "--i": i } as CSSProperties}
-                    aria-label={k === "⌫" ? t("Effacer") : k}
-                    disabled={etat === "verif" || etat === "gueri" || etat === "sortie"}
-                    onPointerDown={() => setPresse(k)}
-                    onPointerUp={() => setPresse("")}
-                    onPointerLeave={() => setPresse("")}
-                    onClick={() => taper(k)}
+                    onClick={() => aller(v)}
+                    disabled={occupe}
                   >
-                    {k === "⌫" ? <FlecheEfface /> : k}
+                    <IconeVoie nom={v} />
+                    <span className="ban-ph-voie-txt">
+                      <b>
+                        <Tape texte={t(titre)} debut={(deja ? 0.22 : 1.72) + i * 0.3} pas={0.018} />
+                      </b>
+                      <small>
+                        <Tape texte={t(detail)} debut={(deja ? 0.4 : 1.9) + i * 0.3} pas={0.008} />
+                      </small>
+                    </span>
+                    <i className="ban-ph-voie-fl" aria-hidden="true">
+                      ›
+                    </i>
                   </button>
-                ) : (
-                  <span key={i} aria-hidden="true" />
-                ),
-              )}
-            </div>
+                ))}
+              </div>
+            ) : null}
+
+            {voie === "admin" ? (
+              <>
+                <p className="ban-ph-avert ban-ph-l" style={ligne(3)}>
+                  <IconeVoie nom="admin" />
+                  <Tape texte={t("Seuls le créateur et les administrateurs ont accès à cette partie du site.")} debut={0.15} pas={0.012} />
+                </p>
+                <div className="ban-ph-cases ban-ph-l" style={ligne(3)} aria-label={`${code.length} / ${CHIFFRES}`}>
+                  {Array.from({ length: CHIFFRES }, (_, i) => (
+                    <span
+                      key={i}
+                      className={`ban-ph-case${code[i] ? " plein" : ""}${i === code.length && (etat === "ouvert" || etat === "erreur") ? " ici" : ""}`}
+                      style={{ "--i": i } as CSSProperties}
+                      aria-hidden="true"
+                    >
+                      {code[i] ? <b key={code[i] + i}>{code[i]}</b> : null}
+                    </span>
+                  ))}
+                </div>
+                {/* le clavier du site : pas besoin du clavier du téléphone */}
+                <div className="ban-ph-pave ban-ph-l" style={ligne(4)}>
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((k, i) =>
+                    k ? (
+                      <button
+                        type="button"
+                        key={k}
+                        className={presse === k ? "presse" : undefined}
+                        style={{ "--i": i } as CSSProperties}
+                        aria-label={k === "⌫" ? t("Effacer") : k}
+                        disabled={occupe}
+                        onPointerDown={() => setPresse(k)}
+                        onPointerUp={() => setPresse("")}
+                        onPointerLeave={() => setPresse("")}
+                        onClick={() => taper(k)}
+                      >
+                        {k === "⌫" ? <FlecheEfface /> : k}
+                      </button>
+                    ) : (
+                      <span key={i} aria-hidden="true" />
+                    ),
+                  )}
+                </div>
+              </>
+            ) : null}
+
+            {voie === "secours" && etat !== "passe" ? (
+              <form
+                className="ban-ph-form ban-ph-l"
+                style={ligne(3)}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  entrer();
+                }}
+              >
+                <label className="ban-ph-champ" style={{ "--i": 0 } as CSSProperties}>
+                  <span>
+                    <Tape texte={t("Identifiant et nom")} debut={0.12} pas={0.02} />
+                  </span>
+                  <input
+                    value={identifiant}
+                    onChange={(e) => setIdentifiant(e.target.value)}
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    maxLength={32}
+                    disabled={occupe}
+                  />
+                </label>
+                <label className="ban-ph-champ" style={{ "--i": 1 } as CSSProperties}>
+                  <span>
+                    <Tape texte={t("Mot de passe")} debut={0.3} pas={0.02} />
+                  </span>
+                  <input
+                    type={voir ? "text" : "password"}
+                    value={motdepasse}
+                    onChange={(e) => setMotdepasse(e.target.value)}
+                    autoComplete="current-password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    maxLength={64}
+                    disabled={occupe}
+                  />
+                  <button type="button" className="ban-ph-oeil" onClick={() => setVoir((v) => !v)} aria-label={voir ? t("Cacher") : t("Voir")} aria-pressed={voir}>
+                    {voir ? t("Cacher") : t("Voir")}
+                  </button>
+                </label>
+                <button type="submit" className="ban-ph-entrer" disabled={occupe}>
+                  {t("Entrer")}
+                </button>
+              </form>
+            ) : null}
+
+            {etat === "passe" && acces ? (
+              <div className="ban-ph-acces ban-ph-l" style={ligne(3)}>
+                <p>
+                  <Tape texte={t("Les règles restent les mêmes pour vous : vous avez seulement accès à :")} debut={0.3} pas={0.012} />
+                </p>
+                {acces.pages.map((c, i) => (
+                  <button type="button" key={c} className={`ban-ph-page${part === c ? " va" : ""}`} style={{ "--i": i } as CSSProperties} onClick={() => ouvrirPage(c)} disabled={!!part}>
+                    <span aria-hidden="true">›</span> {t(PAGES_SECOURS.find((p) => p.chemin === c)?.nom ?? c)}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
             <p className="ban-ph-msg ban-ph-l" style={ligne(5)} role="status" aria-live="polite">
               {msg ? <Tape key={msg} texte={msg} pas={0.02} /> : null}
             </p>
@@ -308,7 +540,17 @@ function Pharmacie({ visible }: { visible: boolean }) {
   );
 }
 
-type Dossier = { numero: string; premier?: number; tentatives?: number; deguise?: boolean; motif?: string; fin?: number; message?: string };
+type Dossier = {
+  numero: string;
+  premier?: number;
+  tentatives?: number;
+  deguise?: boolean;
+  motif?: string;
+  fin?: number;
+  message?: string;
+  /** un code de secours en cours : les pages qu'il ouvre */
+  acces?: { nom: string; pages: string[]; fin: number } | null;
+};
 
 function Contenu() {
   const t = useTraduire();
@@ -406,6 +648,7 @@ function Contenu() {
   const texteCause = {
     android: dossier.deguise ? `${t("Téléphone Android")} · ${t("Retour déguisé")}` : t("Téléphone Android"),
     ip: t("Adresse IP bannie"),
+    piratage: t("Tentative de piratage"),
     suspect: t("Comportement suspect"),
     clics: t("Trop de double-clics"),
     regles: t("Connerie humaine"),
@@ -426,6 +669,21 @@ function Contenu() {
     [t("Recours"), recours],
     // le mot de Franck, tel qu'il l'a écrit (pas traduit)
     ...(dossier.message ? ([[t("Message"), <q key="m" className="ban-mot">{dossier.message}</q>]] as [string, ReactNode][]) : []),
+    // un code de secours en cours : les pages qu'il ouvre (les autres mènent ici)
+    ...(dossier.acces?.pages.length
+      ? ([
+          [
+            t("Accès"),
+            <span key="a" className="ban-acces">
+              {dossier.acces.pages.map((c) => (
+                <a key={c} href={c}>
+                  › {t(PAGES_SECOURS.find((p) => p.chemin === c)?.nom ?? c)}
+                </a>
+              ))}
+            </span>,
+          ],
+        ] as [string, ReactNode][])
+      : []),
   ];
   return (
     <main className={`teo-page e404 e4-eas ban est-pret${descendu ? " part" : ""}${pose ? " descendu" : ""}`}>

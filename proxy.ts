@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { enMaintenance } from "@/lib/maintenance";
 import { COOKIE_BAN, COOKIE_CAUSE, COOKIE_GRACIE, FORMAT_NUMERO, estCause, estLeve, lireDossier, nouveauNumero } from "@/lib/bannis";
 import { COOKIE_LEVE, DUREE_LEVEE, jetonLevee } from "@/lib/levee";
+import { COOKIE_PASSE, lirePasse } from "@/lib/secours";
+import { pageAutorisee } from "@/lib/pagesSecours";
 import { COOKIE_ACCORD, accordValide } from "@/lib/accord";
 import { moteurVerifie } from "@/lib/moteurs";
 import { estAndroid } from "@/lib/android";
@@ -9,6 +11,12 @@ import { COOKIE_SCEAU, PIEGE, SCANNER, connexionDe, effacer, estRobot, marquerBa
 
 /** Les pages fermées pendant la maintenance (elles renvoient vers l'accueil, où est Teodor). */
 const FERMEES = ["/projets", "/qui-suis-je", "/etoiles", "/bienvenue", "/edition", "/outils", "/pulpys"];
+
+/**
+ * Les adresses d'administration que seul un pirate essaie (le site n'en a aucune : le mode édition est dans les
+ * paramètres, derrière Google Authenticator). Les sonder est une tentative de piratage : ban.
+ */
+const SONDE = /^\/(?:admin|administrateur|administrator|administration|login|signin|connexion|backend|backoffice|dashboard|cpanel|panel|console|manager|user\/login|api\/admin|graphql|\.well-known\/(?:admin|login))(?:\/|$)/i;
 
 /** Les adresses IP bannies : variable d'environnement BAN_IPS sur Vercel, séparées par des virgules. */
 function ipBannie(ip: string) {
@@ -96,8 +104,10 @@ export async function proxy(request: NextRequest) {
       rebanni = true;
     }
   }
-  // les causes qui durent tant qu'elles sont là : l'adresse IP, l'Android (sauf si Franck a levé le ban)
-  const imposee = s.leve || leveIci ? null : ipBannie(c.ip) ? "ip" : estAndroid(request.headers) ? "android" : null;
+  // les causes qui durent tant qu'elles sont là : l'adresse IP, l'Android (sauf si Franck a levé le ban) ;
+  // et la sonde d'une adresse d'administration, qui condamne même un visiteur levé
+  const sonde = SONDE.test(chemin);
+  const imposee = sonde ? "piratage" : s.leve || leveIci ? null : ipBannie(c.ip) ? "ip" : estAndroid(request.headers) ? "android" : null;
   if (!imposee && !dossier) {
     const res = await pageOuverte(request, chemin, c);
     if (!gracier) return res;
@@ -123,8 +133,12 @@ export async function proxy(request: NextRequest) {
 
   const numero = dossier || nouveauNumero();
   // la cause : celle qu'a choisie Franck (mode édition), sinon celle du ban
-  const cause = fiche?.motif ?? imposee ?? (s.ban?.c && estCause(s.ban.c) ? s.ban.c : estCause(causeLue) ? causeLue : "suspect");
-  const res = chemin === "/banni" ? NextResponse.next() : NextResponse.rewrite(new URL("/banni", request.url));
+  const cause = sonde ? "piratage" : fiche?.motif ?? imposee ?? (s.ban?.c && estCause(s.ban.c) ? s.ban.c : estCause(causeLue) ? causeLue : "suspect");
+  // un code de secours (pharmacie) ouvre au banni les pages que Franck a permises ; les autres restent fermées
+  const passe = !sonde && dossier ? await lirePasse(request.cookies.get(COOKIE_PASSE)?.value, numero).catch(() => null) : null;
+  const permise = !!passe && chemin !== "/banni" && pageAutorisee(passe.pages, chemin);
+  const res = chemin === "/banni" || permise ? NextResponse.next() : NextResponse.rewrite(new URL("/banni", request.url));
+  if (sonde) for (const nom of [COOKIE_LEVE, COOKIE_GRACIE]) res.cookies.set(nom, "", { path: "/", maxAge: 0 });
   // tous les bans sont définitifs : les cookies sont reposés à chaque visite, pour 400 jours (le plus long permis).
   // Le n° et la cause sont lus par la page de ban (pas httpOnly) ; le sceau, lui, est hors de portée de la page.
   const options = { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax" as const, secure: request.nextUrl.protocol === "https:" };
@@ -134,7 +148,7 @@ export async function proxy(request: NextRequest) {
   // rebanni par Franck : la levée d'avant ne vaut plus
   if (rebanni) for (const nom of [COOKIE_LEVE, COOKIE_GRACIE]) res.cookies.set(nom, "", { path: "/", maxAge: 0 });
   // un ban de comportement s'attache aussi à l'appareil (Android et IP se repèrent seuls à chaque visite)
-  if (!imposee && (!s.ban || rebanni) && (!s.leve || rebanni)) await marquerBan(c, numero, cause);
+  if ((!imposee || sonde) && (!s.ban || rebanni || sonde) && (!s.leve || rebanni || sonde)) await marquerBan(c, numero, cause);
   return res;
 }
 

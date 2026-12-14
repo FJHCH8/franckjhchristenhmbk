@@ -1,0 +1,59 @@
+/* ================= Mode édition · la page « Codes de secours » ================= */
+/* La coque de la page « Bans » (bans.css), en vert : la couleur de la pharmacie, où les codes servent. */
+.bans.sec { --bans-rouge: #2fd27a; }
+.sec .bans-haut h2 { color: #2fd27a; }
+.sec-regle { margin: 8px 0 14px; padding-bottom: 12px; border-bottom: 1.5px solid var(--bans-trait); font: 500 10px/1.5 var(--bans-mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
+.sec .bans-n { overflow-wrap: anywhere; }
+.sec .bans-statut { color: #000; }
+.sec-expire .bans-statut, .sec-off .bans-statut { background: none; color: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); }
+.sec-off .bans-n, .sec-expire .bans-n { color: rgba(244, 245, 249, .55); }
+.sec-expire .bans-statut { color: #ff4b5c; box-shadow: inset 0 0 0 1.5px #ff4b5c; }
+.sec-nouveau .bans-n { color: #2fd27a; }
+
+/* les champs : un terminal ; le cadre s'allume quand on écrit */
+.sec-champ {
+  display: block; width: 100%; min-width: 0; box-sizing: border-box; height: 42px; padding: 0 11px; margin: 0; border: 0; border-radius: 0; outline: 0;
+  background: #0b0b0b; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .25); color: #f4f5f9; caret-color: #2fd27a;
+  font: 400 15px/1 var(--bans-mono); -webkit-appearance: none; appearance: none; transition: box-shadow .18s;
+}
+.sec-champ:focus { box-shadow: inset 0 0 0 1.5px #2fd27a; }
+.sec-champ::placeholder { color: rgba(255, 255, 255, .32); }
+.sec-ligne { display: flex; gap: 6px; }
+.sec .sec-generer {
+  flex: none; display: inline-flex; align-items: center; padding: 0 12px; height: 42px; font: 600 10px var(--bans-mono); letter-spacing: .14em; text-transform: uppercase;
+  box-shadow: inset 0 0 0 1.5px #2fd27a; color: #2fd27a; transition: background-color .15s steps(1), color .15s steps(1);
+}
+.sec .sec-generer:active:not(:disabled) { background: #2fd27a; color: #000; }
+
+/* les pages : des cases (plusieurs au choix), carrées */
+.sec-pages button { display: grid; grid-template-columns: 12px 1fr auto; }
+.sec-pages button small { font: 500 9px var(--bans-mono); letter-spacing: .06em; color: rgba(255, 255, 255, .35); }
+.sec-pages button.on i { box-shadow: inset 0 0 0 1.5px #2fd27a, inset 0 0 0 3px #000, inset 0 0 0 12px #2fd27a; }
+.sec .bans-durees button.on { background: #2fd27a; color: #000; box-shadow: inset 0 0 0 1.5px #2fd27a; }
+.sec .bans-appliquer { background: #2fd27a; }
+.sec-nouveau-mdp { margin-top: 14px !important; padding-top: 12px !important; border-top: 1px dashed var(--bans-trait) !important; }
+
+/* la carte : l'identifiant et le mot de passe en clair, une seule fois. Elle se trace comme un ticket, les
+   valeurs se tapent, la note clignote deux fois */
+.sec-carte {
+  margin: 2px 0 14px; padding: 14px 14px 12px; box-shadow: inset 0 0 0 1.5px #2fd27a; background: rgba(47, 210, 122, .07);
+  animation: sec-trace .32s steps(4, jump-none) both;
+}
+@keyframes sec-trace { from { clip-path: inset(0 100% 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.sec-carte-titre { margin: 0 0 10px; font: 400 24px/1 var(--bans-titre); letter-spacing: .04em; text-transform: uppercase; color: #2fd27a; }
+.sec-carte dl { margin: 0; }
+.sec-carte dl > div { display: grid; gap: 2px; padding: 6px 0; border-top: 1px dashed rgba(47, 210, 122, .3); }
+.sec-carte dt { font: 600 9px var(--bans-mono); letter-spacing: .18em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
+.sec-carte dd { margin: 0; font: 400 26px/1.05 var(--bans-titre); letter-spacing: .06em; color: #f4f5f9; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all;
+  animation: sec-tape .4s steps(14, jump-none) both; }
+.sec-carte dl > div + div dd { animation-delay: .25s; }
+@keyframes sec-tape { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.sec .sec-copier { display: block; width: 100%; margin-top: 10px; padding: 12px; text-align: center; font: 600 10.5px var(--bans-mono); letter-spacing: .18em; text-transform: uppercase; background: #2fd27a; color: #000; }
+.sec .sec-copier.fait { background: #f4f5f9; animation: sec-flash .3s linear both; }
+@keyframes sec-flash { 0%, 66% { background: #2fd27a; } 33%, 100% { background: #f4f5f9; } }
+.sec-carte-note { margin: 10px 0 0; font: 500 9.5px/1.4 var(--bans-mono); letter-spacing: .12em; text-transform: uppercase; color: #ff8a95; animation: sec-note .5s steps(1) .7s 2 both; }
+@keyframes sec-note { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sec-carte, .sec-carte dd, .sec-carte-note, .sec .sec-copier.fait { animation: none; }
+}

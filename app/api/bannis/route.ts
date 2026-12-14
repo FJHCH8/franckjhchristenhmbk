@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { COOKIE_BAN, COOKIE_CAUSE, FORMAT_NUMERO, estCause, noterVisite } from "@/lib/bannis";
 import { origineOk } from "@/lib/edit/http";
+import { COOKIE_PASSE, lirePasse } from "@/lib/secours";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +19,11 @@ export async function POST(req: Request) {
   const deguise = cause === "android" && !/android/i.test(ua) && !/android/i.test(req.headers.get("sec-ch-ua-platform") ?? "");
   const d = await noterVisite(numero, deguise, cause).catch(() => null);
   // le motif, la durée et le message choisis par Franck (mode édition) s'affichent sur la page de ban
+  // un code de secours en cours : les pages qu'il ouvre (la page de ban les propose)
+  const passe = await lirePasse(jar.get(COOKIE_PASSE)?.value, numero).catch(() => null);
+  const acces = passe ? { nom: passe.nom, pages: passe.pages, fin: passe.expire } : null;
   const res = NextResponse.json(
-    d ? { numero, premier: d.premier, tentatives: d.tentatives, deguise: d.deguise, motif: d.motif ?? d.cause, fin: d.fin ?? 0, message: d.message ?? "" } : { numero },
+    d ? { numero, premier: d.premier, tentatives: d.tentatives, deguise: d.deguise, motif: d.motif ?? d.cause, fin: d.fin ?? 0, message: d.message ?? "", acces } : { numero, acces },
   );
   res.headers.set("cache-control", "no-store");
   res.headers.set("x-robots-tag", "noindex, nofollow");

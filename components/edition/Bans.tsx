@@ -13,7 +13,7 @@ import { Icone } from "@/components/Icone";
 import { clic } from "@/lib/sons";
 import "./bans.css";
 
-type Cause = "android" | "ip" | "suspect" | "clics" | "regles" | "copie" | "capture" | "avis" | "espion";
+type Cause = "android" | "ip" | "suspect" | "clics" | "regles" | "copie" | "capture" | "avis" | "espion" | "piratage";
 type Evenement = { t: number; a: string };
 export type DossierBan = {
   numero: string;
@@ -28,6 +28,8 @@ export type DossierBan = {
   leveLe: number;
   levePar: "pharmacie" | "edition" | "fin" | "";
   histoire?: Evenement[];
+  /** les tentatives de piratage (faux codes en série, adresses d'administration) */
+  piratage?: number;
 };
 
 /** les causes, dans les mots de la page de ban */
@@ -37,6 +39,7 @@ const CAUSES: [Cause, string][] = [
   ["copie", "Tentative de copier du texte (5 fois)"],
   ["capture", "Capture d’écran (photo ou vidéo)"],
   ["espion", "Espionnage"],
+  ["piratage", "Tentative de piratage"],
   ["regles", "Connerie humaine"],
   ["avis", "Avis client abusif"],
   ["android", "Téléphone Android"],
@@ -56,6 +59,8 @@ const EVENEMENTS: Record<string, string> = {
   edition: "Levé en édition",
   modifie: "Modifié",
   rebanni: "Rebanni",
+  piratage: "Tentative de piratage",
+  secours: "Entrée avec un code de secours",
 };
 const MESSAGE_MAX = 280;
 type Filtre = "tous" | "actifs" | "leves";
@@ -249,7 +254,8 @@ export function PageBans({ jeton, majJeton, fermer }: { jeton: string; majJeton:
                   </span>
                   <strong>{t(LIBELLE[d.cause] ?? "Comportement suspect")}</strong>
                   <small>
-                    {date(d.premier)} · {t("Tentatives")} {d.tentatives} · {etat(d)}
+                    {date(d.premier)} · {t("Tentatives")} {d.tentatives}
+                    {d.piratage ? ` · ${t("Piratage")} ${d.piratage}` : ""} · {etat(d)}
                   </small>
                 </button>
                 {ici ? (

@@ -40,7 +40,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const etat = await readEtat();
   if (url.searchParams.get("tout") === "1") {
-    if (!(await sessionValide(req.headers.get("cookie")))) return reponse({ erreur: "Requête refusée." }, 403);
+    if (!(await sessionValide(req.headers.get("cookie"), req.headers.get("user-agent") ?? ""))) return reponse({ erreur: "Requête refusée." }, 403);
     return reponse({ edition: true, commandes: [...etat.commandes].sort((a, b) => b.t - a.t).map(publicDe) });
   }
   // l'ancien suivi par le seul code : seulement les commandes d'avant les mots de passe

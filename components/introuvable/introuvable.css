@@ -165,7 +165,7 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-ph-case {
   position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; border: 1.5px solid rgba(47, 210, 122, .3);
   background: rgba(47, 210, 122, .05); color: #f4f5f9; font: 400 34px/1 "VT323", monospace;
-  animation: ban-case .12s steps(1) both; animation-delay: calc(2s + var(--i) * .07s);
+  animation: ban-case .12s linear both; animation-delay: calc(2s + var(--i) * .07s);
   transition: border-color .15s steps(1), background-color .15s steps(1), color .15s steps(1);
 }
 /* chaque case s'allume d'un bloc, puis devient une case vide */
@@ -186,7 +186,7 @@ html, body { margin: 0; background: #000; color: #fff; }
   display: grid; place-items: center; height: 44px; padding: 0; margin: 0; border: 1.5px solid rgba(47, 210, 122, .45); border-radius: 0;
   background: rgba(47, 210, 122, .08); color: #8dffc0; font: 400 28px/1 "VT323", monospace; cursor: pointer;
   box-shadow: 3px 3px 0 #000, 3px 3px 0 1.5px rgba(47, 210, 122, .25); -webkit-tap-highlight-color: transparent; user-select: none;
-  animation: ban-case .12s steps(1) both; animation-delay: calc(2.45s + var(--i) * .035s);
+  animation: ban-case .12s linear both; animation-delay: calc(2.45s + var(--i) * .035s);
 }
 .ban-ph-pave > button:hover, .ban-ph-pave > button:focus-visible { background: rgba(47, 210, 122, .18); border-color: #2fd27a; outline: none; }
 .ban-ph-pave > button.presse, .ban-ph-pave > button:active { box-shadow: none; background: #2fd27a; color: #04210f; }
@@ -235,6 +235,138 @@ html, body { margin: 0; background: #000; color: #fff; }
   .ban-ph-gueri .ban-ph-case { animation-duration: 0s !important; animation-delay: 0s !important; }
 }
 
+/* ---------- la pharmacie à deux accès : code de secours, administrateur ---------- */
+/* retour aux choix, en haut à gauche (la croix de fermeture est à droite) */
+.ban-ph-retour {
+  position: absolute; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 6px; margin: 0;
+  border: 0; border-radius: 0; background: none; color: #6f8f7d; cursor: pointer; animation: ban-lig .01s steps(1) .12s both;
+  font: 500 9.5px var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .16em; text-transform: uppercase;
+}
+.ban-ph-retour span { font: 400 22px/1 "VT323", monospace; }
+.ban-ph-retour:hover, .ban-ph-retour:focus-visible { color: #8dffc0; outline: none; }
+.ban-ph-retour:disabled { cursor: default; }
+
+/* les deux choix : des cartes 8 bits ; le cadre se trace en 4 marches, l'icône se construit ligne par ligne,
+   le titre puis le détail se tapent, la flèche s'allume ; la seconde suit la première */
+.ban-ph-voies { display: grid; gap: 10px; width: 100%; margin-top: 6px; }
+.ban-ph-voie {
+  --d: calc(1.5s + var(--i) * .3s);
+  position: relative; display: grid; grid-template-columns: 38px 1fr 12px; align-items: center; gap: 12px; width: 100%; padding: 12px 12px 12px 10px;
+  margin: 0; border: 1.5px solid rgba(47, 210, 122, .45); border-radius: 0; background: rgba(47, 210, 122, .06); color: #8dffc0; text-align: left;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: 3px 3px 0 #000, 3px 3px 0 1.5px rgba(47, 210, 122, .25);
+  animation: ban-cadre .32s steps(4, jump-none) var(--d) both; transition: transform .12s steps(1), box-shadow .12s steps(1);
+}
+.ban-ph-boite.deja .ban-ph-voie { --d: calc(.04s + var(--i) * .3s); }
+/* au survol, une bande verte balaie la carte en 6 marches, la flèche avance d'un cran */
+.ban-ph-voie::before { content: ""; position: absolute; inset: 0; background: rgba(47, 210, 122, .16); transform: scaleX(0); transform-origin: left; transition: transform .24s steps(6, jump-none); pointer-events: none; }
+.ban-ph-voie:hover::before, .ban-ph-voie:focus-visible::before { transform: scaleX(1); }
+.ban-ph-voie:focus-visible { outline: none; border-color: #2fd27a; }
+.ban-ph-voie:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+.ban-ph-voie:disabled { cursor: default; }
+.ban-ph-voie-ic { width: 38px; height: 38px; fill: #2fd27a; filter: drop-shadow(0 0 6px rgba(47, 210, 122, .5)); }
+.ban-ph-voie-ic rect { animation: ban-px .09s steps(1) both; animation-delay: calc(var(--d) + .2s + var(--y) * .035s); }
+.ban-ph-voie-txt { position: relative; display: grid; gap: 4px; min-width: 0; }
+.ban-ph-voie-txt b { font: 400 21px/1 "VT323", "FJHC Unifont", var(--ecritures), monospace; letter-spacing: .04em; text-transform: uppercase; color: #8dffc0; }
+.ban-ph-voie-txt small { font: 500 9px/1.45 var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .1em; text-transform: uppercase; color: rgba(141, 255, 192, .58); }
+.ban-ph-voie-fl { position: relative; font: 400 28px/1 "VT323", monospace; font-style: normal; color: #2fd27a; animation: ban-lig .01s steps(1) both; animation-delay: calc(var(--d) + .9s); transition: transform .16s steps(2); }
+.ban-ph-voie:hover .ban-ph-voie-fl, .ban-ph-voie:focus-visible .ban-ph-voie-fl { transform: translateX(3px); animation: ban-curseur .7s steps(1) infinite; }
+/* le choix : la carte s'allume (blanc, vert, blanc, vert), l'autre s'efface en remontant son tracé */
+.ban-ph-voie.choisi { animation: ban-voie-choisi .36s linear both; }
+@keyframes ban-voie-choisi { 0%, 50% { background: #fff; color: #04210f; } 25%, 75%, 100% { background: #2fd27a; color: #04210f; border-color: #8dffc0; } }
+.ban-ph-voie.choisi :is(b, small, .ban-ph-voie-fl) { color: #04210f; }
+.ban-ph-voie.choisi .ban-ph-voie-ic { fill: #04210f; filter: none; }
+.ban-ph-va .ban-ph-voie:not(.choisi) { animation: ban-cadre .28s steps(4, jump-none) reverse both; }
+.ban-ph-va .ban-ph-sous, .ban-ph-va .ban-ph-msg { animation: ban-efface .01s steps(1) .08s both; }
+/* retour aux choix : l'écran s'efface ligne par ligne en partant du bas */
+.ban-ph-va-retour :is(.ban-ph-avert, .ban-ph-cases, .ban-ph-pave, .ban-ph-form, .ban-ph-retour) { animation: ban-efface .01s steps(1) both; animation-delay: calc((5 - var(--l)) * .07s); }
+
+/* l'administrateur : l'avertissement, puis les cases et le clavier (sans attendre la croix : l'écran vient d'un choix) */
+.ban-ph-v-admin .chrono-code { --cc-delai: .05s; }
+.ban-ph-v-admin .ban-ph-case { animation-delay: calc(.55s + var(--i) * .07s); }
+.ban-ph-v-admin .ban-ph-pave > button { animation-delay: calc(.85s + var(--i) * .035s); }
+.ban-ph-avert {
+  display: grid; grid-template-columns: 18px 1fr; align-items: center; gap: 9px; width: 100%; margin: 0; padding: 8px 10px; box-sizing: border-box;
+  border: 1.5px dashed rgba(255, 75, 92, .5); background: rgba(255, 75, 92, .06); color: #ff8a95;
+  font: 500 9.5px/1.45 var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase;
+  animation: ban-cadre .3s steps(4, jump-none) .02s both;
+}
+.ban-ph-avert .ban-ph-voie-ic { --d: 0s; width: 18px; height: 18px; fill: #ff4b5c; filter: drop-shadow(0 0 4px rgba(255, 75, 92, .5)); }
+.ban-ph-avert .ban-tape > span { --bloc: #ff8a95; }
+
+/* le code de secours : deux champs qui se tracent, le curseur vert, un bouton 8 bits */
+.ban-ph-form { display: grid; gap: 10px; width: 100%; margin-top: 2px; }
+.ban-ph-champ { position: relative; display: grid; gap: 5px; }
+.ban-ph-champ > span { min-height: 1.4em; font: 500 9.5px/1.4 var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .16em; text-transform: uppercase; color: rgba(141, 255, 192, .62); }
+.ban-ph-champ input {
+  width: 100%; height: 44px; box-sizing: border-box; padding: 0 12px; margin: 0; border: 1.5px solid rgba(47, 210, 122, .45); border-radius: 0; outline: 0;
+  background: rgba(47, 210, 122, .05); color: #f4f5f9; caret-color: #8dffc0; -webkit-appearance: none; appearance: none;
+  font: 400 23px/1 "VT323", "FJHC Unifont", var(--ecritures), monospace; letter-spacing: .06em;
+  animation: ban-cadre .32s steps(4, jump-none) both; animation-delay: calc(.16s + var(--i) * .2s);
+  transition: border-color .15s steps(1), box-shadow .15s steps(1), background-color .15s steps(1);
+}
+.ban-ph-champ input:focus { border-color: #2fd27a; box-shadow: 0 0 0 3px rgba(47, 210, 122, .16), 0 0 14px rgba(47, 210, 122, .2); background: rgba(47, 210, 122, .09); }
+.ban-ph-champ input[type="password"], .ban-ph-champ:has(.ban-ph-oeil) input { padding-right: 70px; }
+.ban-ph-oeil {
+  position: absolute; right: 4px; bottom: 7px; height: 30px; padding: 0 9px; margin: 0; border: 0; border-left: 1.5px solid rgba(47, 210, 122, .3); border-radius: 0;
+  background: none; color: #6fbf94; cursor: pointer; font: 600 9px var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase;
+  animation: ban-lig .01s steps(1) .62s both;
+}
+.ban-ph-oeil:hover, .ban-ph-oeil:focus-visible, .ban-ph-oeil[aria-pressed="true"] { color: #8dffc0; outline: none; }
+.ban-ph-entrer {
+  height: 46px; margin: 4px 0 0; padding: 0; border: 1.5px solid #8dffc0; border-radius: 0; background: #2fd27a; color: #04210f; cursor: pointer;
+  font: 400 25px/1 "VT323", monospace; letter-spacing: .16em; text-transform: uppercase; -webkit-tap-highlight-color: transparent;
+  box-shadow: 3px 3px 0 #000, 3px 3px 0 1.5px rgba(47, 210, 122, .25); animation: ban-case .12s linear .66s both;
+  transition: transform .12s steps(1), box-shadow .12s steps(1);
+}
+.ban-ph-entrer::before { content: "> "; }
+.ban-ph-entrer:hover, .ban-ph-entrer:focus-visible { background: #8dffc0; outline: none; }
+.ban-ph-entrer:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+.ban-ph-entrer:disabled { cursor: default; opacity: .55; }
+/* vérification : une lumière balaie les champs, l'un après l'autre */
+.ban-ph-verif .ban-ph-champ::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 44px; pointer-events: none; animation: ban-balaie .9s steps(1) infinite; animation-delay: calc(var(--i) * .2s); }
+.ban-ph-erreur .ban-ph-champ input { border-color: #ff4b5c; background: rgba(255, 75, 92, .08); color: #ff8a95; }
+.ban-ph-erreur .ban-ph-entrer { background: #ff4b5c; border-color: #ff8a95; }
+
+/* accès accordé : la croix clignote, la règle s'écrit, puis les pages permises, chacune dans son cadre */
+.ban-ph-passe .ban-ph-croix .ban-croix-neon { animation: ban-alerte .16s steps(1) 6; fill: #fff; }
+.ban-ph-passe .ban-ph-sous { color: #8dffc0; }
+.ban-ph-acces { display: grid; gap: 8px; width: 100%; }
+.ban-ph-acces p { margin: 0 0 2px; font: 500 9.5px/1.5 var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .1em; text-transform: uppercase; color: rgba(141, 255, 192, .75); text-align: center; }
+.ban-ph-page {
+  display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 14px; margin: 0; border: 1.5px solid rgba(47, 210, 122, .45); border-radius: 0;
+  background: rgba(47, 210, 122, .06); color: #8dffc0; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent;
+  font: 400 22px/1 "VT323", "FJHC Unifont", var(--ecritures), monospace; letter-spacing: .05em; text-transform: uppercase;
+  box-shadow: 3px 3px 0 #000, 3px 3px 0 1.5px rgba(47, 210, 122, .25);
+  animation: ban-cadre .3s steps(4, jump-none) both; animation-delay: calc(1.3s + var(--i) * .14s); transition: transform .12s steps(1), box-shadow .12s steps(1);
+}
+.ban-ph-page span { color: #2fd27a; }
+.ban-ph-page:hover, .ban-ph-page:focus-visible { background: rgba(47, 210, 122, .18); border-color: #2fd27a; outline: none; }
+.ban-ph-page:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+.ban-ph-page.va { animation: ban-voie-choisi .36s linear both; color: #04210f; }
+.ban-ph-page.va span { color: #04210f; }
+/* une page choisie : l'écran passe en fondu au noir, puis la page s'ouvre */
+.ban-ph-part::after { content: ""; position: fixed; inset: 0; z-index: 3; background: #000; pointer-events: none; animation: ban-noir .6s cubic-bezier(.4, 0, .6, 1) .3s both; }
+
+/* la fiche : les pages qu'ouvre un code de secours */
+.ban-acces { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.ban-acces a { color: #8dffc0; text-decoration: none; text-shadow: 0 0 8px rgba(47, 210, 122, .45); }
+.ban-acces a:hover, .ban-acces a:focus-visible { color: #fff; outline: none; }
+
+/* petits écrans : la boîte se resserre pour tenir sans défiler */
+@media (max-height: 720px) {
+  .ban-ph-boite { gap: 8px; padding-top: 20px; }
+  .ban-ph-croix { width: 46px; height: 46px; }
+  .ban-ph h2 { font-size: 28px; }
+  .ban-ph-pave > button { height: 38px; }
+  .ban-ph-case { aspect-ratio: 1; font-size: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ban-ph-retour, .ban-ph-voie, .ban-ph-voie-ic rect, .ban-ph-voie-fl, .ban-ph-avert, .ban-ph-champ input, .ban-ph-oeil, .ban-ph-entrer, .ban-ph-page,
+  .ban-ph-va .ban-ph-voie:not(.choisi), .ban-ph-va .ban-ph-sous, .ban-ph-va .ban-ph-msg, .ban-ph-verif .ban-ph-champ::after { animation: none !important; }
+  .ban-ph-voie::before { transition: none; }
+}
+
 /* le colis s'ouvre au milieu de l'écran, puis le doigt monte à sa place (en haut) pour laisser la place au verdict */
 .ban .ban-colis-place { transform: translateY(var(--cdy, 0px)) scale(1.2); }
 .ban .ban-colis-place.monte { transform: none; transition: transform .8s cubic-bezier(.1, .9, .2, 1); }
@@ -242,17 +374,5 @@ html, body { margin: 0; background: #000; color: #fff; }
 /* le blason en bas : de la place sous Teodor */
 .ban .ban-sol { margin-bottom: 52px; }
 
-/* le chrono du code (Banni.tsx) : 30 cases qui s'éteignent une par seconde, puis le nombre de secondes */
-.ban-chrono { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
-.ban-chrono-barre { flex: none; display: grid; grid-template-columns: repeat(30, 1fr); gap: 2px; width: min(190px, 52vw); height: 8px; }
-.ban-chrono-barre i { background: rgba(47, 210, 122, .14); animation: ban-chrono-case .12s linear both; animation-delay: calc(1.42s + var(--i) * .018s); transition: background-color .12s steps(1), box-shadow .12s steps(1); }
-.ban-chrono-barre i.on { background: #2fd27a; box-shadow: 0 0 6px rgba(47, 210, 122, .55); transition-delay: calc(var(--i) * 14ms); }
-.ban-chrono b { min-width: 3.2ch; font: 400 22px/1 "VT323", monospace; letter-spacing: .04em; color: #8dffc0; text-shadow: 0 0 8px rgba(47, 210, 122, .5); animation: ban-chrono-nb .2s linear 2s both; }
-@keyframes ban-chrono-nb { from { opacity: 0; } to { opacity: 1; } }
-.ban-chrono b small { margin-left: 2px; font-size: 15px; color: rgba(141, 255, 192, .6); }
-/* (sans steps : à la fin d'une animation à paliers, un arrondi peut la laisser sur l'avant-dernier palier) */
-@keyframes ban-chrono-case { 0%, 40% { opacity: 0; } 41%, 98% { opacity: 1; background: #8dffc0; } 100% { opacity: 1; } }
-/* les 5 dernières secondes : le code va changer, tout passe au rouge et la dernière case clignote */
-.ban-chrono.bientot .ban-chrono-barre i.on { background: #ff6b78; box-shadow: 0 0 6px rgba(255, 75, 92, .6); }
-.ban-chrono.bientot .ban-chrono-barre i.on:nth-last-child(1 of .on) { animation: ban-alerte .5s steps(1) infinite; }
-.ban-chrono.bientot b { color: #ff8a95; text-shadow: 0 0 8px rgba(255, 75, 92, .55); }
+/* le chrono du code (components/ChronoCode.tsx), aux couleurs de la pharmacie */
+.ban .chrono-code { --cc-on: #2fd27a; --cc-off: rgba(47, 210, 122, .14); --cc-lueur: rgba(47, 210, 122, .55); --cc-flash: #8dffc0; --cc-texte: #8dffc0; --cc-sous: rgba(141, 255, 192, .6); --cc-delai: 1.42s; }

@@ -10,7 +10,8 @@ const WINDOW_MS = 15 * 60 * 1000;
 const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 
 export type Bucket = { fails: number; until: number; level: number; window: number };
-export type SessionPayload = { sid: string; iat: number; exp: number };
+/** k : l'empreinte du secret qui a signé (un secret changé ≠ une falsification) ; u : l'empreinte du navigateur. */
+export type SessionPayload = { sid: string; iat: number; exp: number; k?: string; u?: string };
 
 export function freshBucket(): Bucket {
   return { fails: 0, until: 0, level: 0, window: 0 };
@@ -92,7 +93,44 @@ export function signSession(payload: SessionPayload, secret: string) {
   return `${body}.${mac}`;
 }
 
-export function readSessionToken(token: string, secret: string, now = Date.now()): SessionPayload | null {
+/** L'empreinte du secret de session (8 signes) : elle dit quel secret a signé un jeton, sans rien en révéler. */
+export function kidDe(secret: string) {
+  return createHmac("sha256", secret).update("kid").digest("base64url").slice(0, 8);
+}
+
+/** L'empreinte du navigateur qui a ouvert la session : un cookie volé ne sert à rien sur un autre appareil. */
+export function empreinteUa(ua: string, secret: string) {
+  return createHmac("sha256", secret).update(`ua|${ua}`).digest("base64url").slice(0, 12);
+}
+
+/**
+ * Examine le cookie de session. forge : la signature est fausse alors que le jeton se dit signé par le secret
+ * actuel (ou n'a ni forme ni empreinte) : quelqu'un l'a fabriqué ou modifié. Un jeton d'un ancien secret, expiré,
+ * ou d'un autre navigateur est seulement refusé.
+ */
+export function examinerJeton(token: string, secret: string, ua?: string, now = Date.now()): { payload: SessionPayload | null; forge: boolean } {
+  if (!token) return { payload: null, forge: false };
+  const parts = token.split(".");
+  const [body = "", mac = ""] = parts;
+  let lu: SessionPayload | null = null;
+  try {
+    lu = JSON.parse(Buffer.from(body, "base64url").toString()) as SessionPayload;
+  } catch {
+    lu = null;
+  }
+  const expected = createHmac("sha256", secret).update(body).digest("base64url");
+  const left = Buffer.from(mac);
+  const right = Buffer.from(expected);
+  const signe = parts.length === 2 && !!body && left.length === right.length && timingSafeEqual(left, right);
+  if (!signe) {
+    const autreSecret = !!lu && typeof lu === "object" && typeof lu.k === "string" && lu.k !== kidDe(secret);
+    return { payload: null, forge: !autreSecret };
+  }
+  const payload = readSessionToken(token, secret, now, ua);
+  return { payload, forge: false };
+}
+
+export function readSessionToken(token: string, secret: string, now = Date.now(), ua?: string): SessionPayload | null {
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [body, mac] = parts;
@@ -105,6 +143,8 @@ export function readSessionToken(token: string, secret: string, now = Date.now()
     const payload = JSON.parse(Buffer.from(body, "base64url").toString()) as SessionPayload;
     if (!payload || typeof payload.sid !== "string" || typeof payload.exp !== "number" || typeof payload.iat !== "number") return null;
     if (payload.exp <= now || payload.exp - payload.iat > SESSION_MS + 5_000) return null;
+    // la session appartient au navigateur qui l'a ouverte
+    if (ua !== undefined && payload.u && payload.u !== empreinteUa(ua, secret)) return null;
     return payload;
   } catch {
     return null;

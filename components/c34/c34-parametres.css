@@ -435,3 +435,12 @@ html.c34-actif .ptac .p2-ed-sortir { all: unset; box-sizing: border-box; cursor:
 @media (prefers-reduced-motion: reduce) { html.c34-actif .ptac .p2-ed-liste li, html.c34-actif .ptac .p2-ed-session span i, html.c34-actif .ptac .p2-ed-liste button.alerte > b { animation: none; } }
 html.c34-actif .ptac .p2-ed-liste button > .icone { flex: none; width: 18px; height: 18px; opacity: .7; }
 html.c34-actif .ptac .p2-ed-liste button.alerte > .icone { opacity: 1; }
+
+/* édition · la connexion : le chrono du code (blanc), puis l'avertissement, puis le code et le pavé */
+html.c34-actif .ptac .p2-ed-chrono { display: flex; justify-content: center; margin: 2px 0 10px; }
+html.c34-actif .ptac .p2-ed-chrono .chrono-code { --cc-delai: .15s; }
+html.c34-actif .ptac .p2-ed-avert { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 auto 4px; max-width: 300px; text-align: left;
+  font: 600 9px/1.5 var(--c-mono, var(--c-sans)); letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.62);
+  animation: p-tape-l .4s steps(10, jump-none) .35s both; }
+html.c34-actif .ptac .p2-ed-avert .icone { flex: none; width: 14px; height: 14px; fill: #f4f5f9; }
+@media (prefers-reduced-motion: reduce) { html.c34-actif .ptac .p2-ed-avert { animation: none; } }

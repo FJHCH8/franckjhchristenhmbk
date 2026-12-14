@@ -3,9 +3,9 @@ import { clientIp, origineOk, secrets } from "@/lib/edit/http";
 import { blocked, freshBucket, noteFail, noteOk, plainText, verifyTotp } from "@/lib/edit/securite";
 import { updateEtat } from "@/lib/etoiles/etat";
 import { cookies } from "next/headers";
-import { COOKIE_BAN, COOKIE_CAUSE, COOKIE_GRACIE, FORMAT_NUMERO, leverDossier } from "@/lib/bannis";
+import { COOKIE_BAN, COOKIE_CAUSE, COOKIE_GRACIE, FORMAT_NUMERO, leverDossier, noterEvenement } from "@/lib/bannis";
 import { COOKIE_LEVE, DUREE_LEVEE, jetonLevee } from "@/lib/levee";
-import { COOKIE_SCEAU, connexionDe, effacer, lireSceau } from "@/lib/sanctions";
+import { COOKIE_SCEAU, connexionDe, effacer, lireSceau, marquerOmbre } from "@/lib/sanctions";
 
 export const dynamic = "force-dynamic";
 
@@ -54,13 +54,17 @@ export async function POST(req: Request) {
     noteOk(globe);
     return 200;
   });
-  if (ok === 429) return json({ erreur: "Trop de tentatives. Réessayez plus tard." }, 429);
-  if (ok !== 200) return json({ erreur: "Ce code n’est pas accepté." }, 401);
-  const fin = Date.now() + DUREE_LEVEE;
-  const secure = new URL(req.url).protocol === "https:" || req.headers.get("x-forwarded-proto") === "https";
   const jar = await cookies();
   const lu = lireSceau(jar.get(COOKIE_SCEAU)?.value)?.n ?? jar.get(COOKIE_BAN)?.value ?? "";
   const numero = FORMAT_NUMERO.test(lu) ? lu : "";
+  if (ok === 429) {
+    // une série de codes faux : tentative de piratage, notée dans le dossier ; la connexion passe dans l'ombre
+    await Promise.all([numero ? noterEvenement(numero, "piratage").catch(() => null) : null, marquerOmbre(connexionDe(req.headers), "force-brute")]);
+    return json({ erreur: "Trop de tentatives. Accès condamné.", condamne: true }, 429);
+  }
+  if (ok !== 200) return json({ erreur: "Ce code n’est pas accepté." }, 401);
+  const fin = Date.now() + DUREE_LEVEE;
+  const secure = new URL(req.url).protocol === "https:" || req.headers.get("x-forwarded-proto") === "https";
   const res = json({ ok: true, numero });
   await Promise.all([effacer(connexionDe(req.headers)), numero ? leverDossier(numero, "pharmacie").catch(() => null) : null]);
   if (numero) res.cookies.set(COOKIE_GRACIE, numero, { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax", secure });

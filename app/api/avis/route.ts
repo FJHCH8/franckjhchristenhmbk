@@ -19,7 +19,7 @@ export async function GET(req: Request) {
   const appareil = new URL(req.url).searchParams.get("appareil") ?? "";
   const moi = APPAREIL.test(appareil) ? deviceHash(appareil, "avis") : "";
   const publies = etat.avis.filter((a) => a.etat === "publie").sort((a, b) => b.t - a.t);
-  const edition = await sessionValide(req.headers.get("cookie"));
+  const edition = await sessionValide(req.headers.get("cookie"), req.headers.get("user-agent") ?? "");
   return reponse({
     avis: publies.map(publicDe),
     // un avis dans l'ombre reste « en attente » aux yeux de son auteur, pour toujours
