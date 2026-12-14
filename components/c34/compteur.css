@@ -1,0 +1,33 @@
+/* ---------- le nombre à volets (Compteur.tsx) ---------- */
+.vt { font-variant-numeric: tabular-nums; }
+.vt-v { display: inline-flex; }
+.vt-c { position: relative; display: inline-block; }
+/* le chiffre qui bascule : le premier, invisible, donne la place ; les quatre moitiés se posent dessus */
+.vt-bascule { --vt-a: calc(var(--vt-r, 0) * 55ms); --vt-fin: calc(var(--vt-a) + .35s); }
+.vt-bascule > .vt-m { visibility: hidden; }
+.vt-bascule > :not(.vt-m) { position: absolute; inset: 0; display: block; text-align: center; background: var(--vt-fond, #000); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.vt-h { clip-path: inset(-1px -1px 50% -1px); }
+.vt-b { clip-path: inset(50% -1px -1px -1px); }
+/* la moitié haute de l'ancien tombe vers soi en s'assombrissant (elle passe dans l'ombre) ;
+   puis la moitié basse du nouveau, encore éclairée, se pose : pas de rebond, elle s'arrête net */
+.vt-tombe { transform-origin: 50% 50%; animation: vt-tombe .15s cubic-bezier(.55, 0, 1, .45) var(--vt-a) both, vt-efface 1ms linear var(--vt-fin) forwards; }
+.vt-pose { transform-origin: 50% 50%; animation: vt-pose .2s cubic-bezier(0, .55, .45, 1) calc(var(--vt-a) + .15s) both, vt-nu 1ms linear var(--vt-fin) forwards; }
+/* une fois posé, le chiffre redevient un simple texte : les moitiés perdent leur fond, l'ancien s'efface */
+.vt-h:not(.vt-tombe) { animation: vt-nu 1ms linear var(--vt-fin) forwards; }
+.vt-b:not(.vt-pose) { animation: vt-efface 1ms linear var(--vt-fin) forwards; }
+@keyframes vt-nu { to { background: transparent; } }
+@keyframes vt-efface { to { visibility: hidden; background: transparent; } }
+@keyframes vt-tombe { from { transform: perspective(4em) rotateX(0); } to { transform: perspective(4em) rotateX(-90deg); filter: brightness(.55); } }
+@keyframes vt-pose { from { transform: perspective(4em) rotateX(90deg); filter: brightness(1.7); } to { transform: perspective(4em) rotateX(0); } }
+/* la charnière : un filet sombre au milieu, le temps de la bascule */
+.vt-bascule::after { content: ""; position: absolute; z-index: 1; left: -1px; right: -1px; top: 50%; height: 1px; margin-top: -.5px; background: var(--vt-charniere, rgba(0, 0, 0, .55));
+  animation: vt-charniere .5s linear var(--vt-a) both; }
+@keyframes vt-charniere { 0%, 70% { opacity: 1; } to { opacity: 0; } }
+/* pour les lecteurs d'écran seulement */
+.vt-lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-tombe, .vt-b:not(.vt-pose) { display: none; }
+  .vt-bascule > *, .vt-bascule::after { animation: none !important; background: none !important; }
+  .vt-bascule::after { opacity: 0; }
+}

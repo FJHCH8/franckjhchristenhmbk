@@ -59,6 +59,9 @@ html:root .c34 :is(.ps, .ps-fiche, .ps-barre, .pu-panneau) small { letter-spacin
 .c34 .ps-sur > em { order: 3; flex: none; font-style: normal; font-size: 12px; letter-spacing: .1em !important; color: var(--ps-gris); }
 /* on arrive sur la partie (BleuIci, dans Site34, pose .bleu) : le numéro et le nom passent au rouge */
 .c34 .ps-sur.bleu > b { background-position: 0 0; color: #fff; }
+/* le compteur à volets du panier : ses moitiés prennent le fond du carré (blanc, rouge sur une rubrique lue) */
+.c34 .ps-sur > b.vt { --vt-fond: var(--ps-blanc); --vt-charniere: rgba(0, 0, 0, .3); }
+.c34 .ps-sur.bleu > b.vt { --vt-fond: var(--ps-rouge); --vt-charniere: rgba(80, 0, 0, .6); }
 .c34 .ps-sur.bleu > i { background: var(--ps-rouge); }
 .c34 .ps-sur.bleu > span { background-position: 0 0; }
 /* l'arrivée : le carré se remplit, le nom se tape, le filet file */
@@ -132,21 +135,22 @@ html:root .c34 .ps-cherche input:focus-visible { outline: none; }
 .c34 .ps-efface { width: 36px; height: 36px; flex: none; display: grid; place-items: center; animation: ps-carre .3s var(--ps-e) both; }
 .c34 .ps-efface svg { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: square; }
 
-/* ---------- les plaques : le numéro de l'article dans un cadre noir, avec ses quatre coins de visée ---------- */
+/* ---------- les vignettes : l'icône 8 bits de l'article dans un cadre noir, avec ses quatre coins de visée ---------- */
 .c34 .ps-vign { position: relative; display: grid; place-items: center; overflow: hidden; isolation: isolate; background: var(--ps-creux); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
 .c34 .ps-vign::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 55% at 50% 58%, rgba(255, 59, 48, .17), transparent 72%); }
-/* les coins de visée : ils se resserrent sur le numéro quand la carte arrive, et rougissent quand on la touche */
+/* les coins de visée : ils se resserrent sur l'icône quand la carte arrive, et rougissent quand on la touche */
 .c34 .ps-vign::after { content: ""; position: absolute; inset: var(--vise, 7px); pointer-events: none; --c: rgba(255, 255, 255, .55); --l: 9px;
   background: linear-gradient(var(--c), var(--c)) 0 0 / var(--l) 1px, linear-gradient(var(--c), var(--c)) 0 0 / 1px var(--l), linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) 1px, linear-gradient(var(--c), var(--c)) 100% 0 / 1px var(--l),
     linear-gradient(var(--c), var(--c)) 0 100% / var(--l) 1px, linear-gradient(var(--c), var(--c)) 0 100% / 1px var(--l), linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) 1px, linear-gradient(var(--c), var(--c)) 100% 100% / 1px var(--l);
   background-repeat: no-repeat; transition: inset .7s var(--ps-e), opacity .3s; }
-/* la plaque (sigle ou logo) : un peu en retrait dans son cadre */
-.c34 .ps-vign .pl { width: 74%; height: 74%; }
+/* l'icône : immobile, nette, à un multiple de sa grille de 24 (chaque pixel tombe sur des pixels entiers) */
+.c34 .ps-vign .px { width: 48px; height: 48px; color: var(--ps-blanc); filter: drop-shadow(0 0 7px rgba(255, 59, 48, .38)); }
 .c34 .ps-vign.grand { background: none; box-shadow: none; overflow: visible; }
 .c34 .ps-vign.grand::after { display: none; }
 .c34 .ps-vign.grand::before { background: radial-gradient(42% 52% at 50% 54%, rgba(255, 59, 48, .24), transparent 72%); }
-.c34 .ps-vign.grand .pl { --pl-d: .38s; width: min(150px, 19svh); height: min(150px, 19svh); filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .75)) drop-shadow(0 0 18px rgba(255, 59, 48, .4)); }
-.c34 .ps-vign.grand .pl-serre { width: min(230px, 58vw); height: auto; aspect-ratio: 100 / 60; }
+.c34 .ps-vign.grand .px { width: 144px; height: 144px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .75)) drop-shadow(0 0 18px rgba(255, 59, 48, .45)); }
+@media (max-height: 760px) { .c34 .ps-vign.grand .px { width: 120px; height: 120px; } }
+@media (max-height: 620px) { .c34 .ps-vign.grand .px { width: 96px; height: 96px; } }
 
 /* ---------- la marge du haut : noire depuis le haut de l'écran, le logo posé à gauche, les onglets en verre ---------- */
 /* (elle est dans la page, sous le logo ; le flou du haut du site passerait par-dessus le logo : sur la boutique,
@@ -187,10 +191,7 @@ html:has(.c34 .pu-livraison) .c-bord.haut { display: none; }
 .c34 .ps-liste li.ps-revele.vu { clip-path: inset(0 0 -2px 0); }
 .c34 .ps-liste li.ps-revele:not(.vu) .ps-vign { --vise: 18px; }
 .c34 .ps-liste li.ps-revele:not(.vu) .ps-vign::after { opacity: 0; }
-/* la plaque attend que le cadre ait fini de se déplier, puis apparaît */
-.c34 .ps-liste li.ps-revele .pl { --pl-d: calc(var(--d, 0ms) + .45s); }
-.c34 .ps-liste li.ps-revele:not(.vu) .pl * { animation-play-state: paused; }
-/* pendant qu'il se déplie, un trait rouge balaie le cadre de haut en bas ; puis la plaque apparaît */
+/* pendant qu'il se déplie, un trait rouge balaie le cadre de haut en bas */
 .c34 .ps-liste li.ps-revele .ps-article::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
   background: linear-gradient(var(--ps-rouge), var(--ps-rouge)) 0 0 / 100% 1px no-repeat; filter: drop-shadow(0 0 4px var(--ps-rouge)); }
 .c34 .ps-liste li.ps-revele.vu .ps-article::after { animation: ps-balaye .8s var(--ps-e) var(--d, 0ms) both; }
@@ -211,7 +212,6 @@ html:has(.c34 .pu-livraison) .c-bord.haut { display: none; }
 .c34 .ps-desc { font-size: 12.5px; line-height: 1.45; color: var(--ps-gris); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .c34 .ps-prix { font-size: 21px; line-height: 1; color: var(--ps-rouge-clair); margin-top: 3px; }
 .c34 .ps-img { width: 96px; height: 96px; flex: none; transition: filter .25s; }
-.c34 .ps-img .pl { margin-top: -8px; }
 .c34 .ps-article:active .ps-texte strong { color: var(--ps-rouge-clair); }
 
 /* le « + » posé sur le coin de la vignette ; une fois dans le panier, il devient le nombre, en rouge */
@@ -219,7 +219,7 @@ html:has(.c34 .pu-livraison) .c-bord.haut { display: none; }
 .c34 .ps-plus svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: square; animation: ps-fond .3s ease both; }
 .c34 .ps-plus.plein { background: var(--ps-rouge) !important; color: #fff !important; box-shadow: inset 0 0 0 1px #ff6a5f, inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 16px var(--ps-lueur) !important; }
 .c34 .ps-plus:active { filter: brightness(.85); }
-.c34 .ps-plus b { font-size: 15px; font-weight: 700; animation: ps-carre .35s var(--ps-e) both; }
+.c34 .ps-plus b { --vt-fond: var(--ps-rouge); --vt-charniere: rgba(80, 0, 0, .6); font-size: 15px; font-weight: 700; }
 
 /* ---------- les services ---------- */
 .c34 .ps-carte { margin-top: 0; background: var(--ps-fond); box-shadow: inset 0 0 0 1px var(--ps-cadre); overflow: hidden; }
@@ -227,10 +227,8 @@ html:has(.c34 .pu-livraison) .c-bord.haut { display: none; }
 .c34 .ps-ligne:first-child { border-top: 0 !important; }
 .c34 .ps-ligne:active { background: rgba(255, 59, 48, .06); }
 .c34 .ps-ligne > span { flex: 1; font-size: 13px; letter-spacing: .08em !important; text-transform: uppercase; }
-.c34 .ps-pic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; font-style: normal; background: var(--ps-creux); box-shadow: inset 0 0 0 1px rgba(255, 59, 48, .35); }
-/* (la règle des textes de la boutique impose la police mono aux b : ici, plus précis, le sigle reste dans la marque) */
-html:root .c34 .ps-pic > b { font-family: var(--f-80), "Michroma", sans-serif !important; }
-.c34 .ps-pic b { font: 400 11px/1 var(--f-80), "Michroma", sans-serif !important; letter-spacing: 0 !important; color: var(--ps-rouge-clair); text-shadow: 0 0 8px rgba(255, 59, 48, .7); }
+.c34 .ps-pic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; font-style: normal; background: var(--ps-creux); box-shadow: inset 0 0 0 1px rgba(255, 59, 48, .35); color: var(--ps-rouge-clair); }
+.c34 .ps-pic .px { width: 24px; height: 24px; filter: drop-shadow(0 0 5px rgba(255, 59, 48, .55)); }
 .c34 .ps-chevron { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ps-gris2); stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; transition: transform .35s var(--ps-e), stroke .3s; }
 .c34 .ps-ligne.ouvert .ps-chevron { transform: rotate(90deg); stroke: var(--ps-rouge); }
 .c34 .ps-lois { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ps-voyage); }
@@ -258,7 +256,7 @@ html:root .c34 .ps-pic > b { font-family: var(--f-80), "Michroma", sans-serif !i
 .c34 .ps-barre button { width: 100%; height: 56px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 0 16px 0 12px;
   position: relative; overflow: hidden; background: var(--ps-rouge) !important; color: #fff !important; box-shadow: 0 0 0 1px #ff6a5f inset, 0 10px 34px var(--ps-lueur); transition: filter .2s; }
 .c34 .ps-barre button:active { filter: brightness(.9); }
-.c34 .ps-barre b { min-width: 30px; height: 30px; padding: 0 6px; box-sizing: border-box; display: grid; place-items: center; background: #fff; color: #000; font-size: 14px; font-weight: 700; animation: ps-carre .35s var(--ps-e) both; }
+.c34 .ps-barre b { --vt-fond: #fff; --vt-charniere: rgba(0, 0, 0, .3); min-width: 30px; height: 30px; padding: 0 6px; box-sizing: border-box; display: grid; place-items: center; background: #fff; color: #000; font-size: 14px; font-weight: 700; }
 .c34 .ps-barre span { min-width: 0; font-size: 13px; font-weight: 700; letter-spacing: .12em !important; text-transform: uppercase; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .c34 .ps-barre em { font-style: normal; font-size: 26px; line-height: 1; white-space: nowrap; animation: ps-rafraichit .4s steps(4) both; }
 .c34 .ps-barre small { font-family: var(--ps-mono) !important; font-size: 11px; font-weight: 600; letter-spacing: .04em !important; opacity: .85; }
@@ -270,7 +268,7 @@ html:root .c34 .ps-pic > b { font-family: var(--f-80), "Michroma", sans-serif !i
 /* la plaque qui vole du « + » jusqu'au panier : un petit cadre noir à bord rouge, avec le sigle de l'article */
 .c34 .ps-vol { position: fixed; z-index: 46; width: 36px; height: 36px; pointer-events: none; will-change: transform; }
 .c34 .ps-vol > i { position: absolute; inset: 0; display: grid; place-items: center; background: #000; box-shadow: inset 0 0 0 1.5px var(--ps-rouge), 0 0 22px var(--ps-lueur); will-change: transform, opacity; }
-.c34 .ps-vol .pl { width: 26px; height: 26px; }
+.c34 .ps-vol .px { width: 24px; height: 24px; color: var(--ps-blanc); }
 
 /* ---------- la fiche : une feuille noire qui monte du bas ---------- */
 .c34 .ps-fiche { position: fixed; inset: 0; z-index: 60; }
@@ -291,16 +289,13 @@ html:root .c34 .ps-pic > b { font-family: var(--f-80), "Michroma", sans-serif !i
   background: linear-gradient(180deg, rgba(10, 10, 12, .9), rgba(4, 4, 5, .82)); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
   box-shadow: inset 0 -1px 0 var(--ps-filet), inset 0 1px 0 rgba(255, 255, 255, .06); }
 .c34 .ps-f-marge::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 18px; background: linear-gradient(180deg, rgba(0, 0, 0, .7), transparent); }
-/* la plaque : sans cadre ni grille, au centre ; collée en haut, elle rapetisse depuis son haut (le JS donne l'échelle) */
+/* l'icône : sans cadre ni grille, au centre ; collée en haut, elle rapetisse depuis son haut (le JS donne l'échelle) */
 .c34 .ps-f-colle { position: sticky; top: 13px; z-index: 4; width: max-content; margin: 30px auto 0; touch-action: none; cursor: grab; transform-origin: 50% 0; will-change: transform; }
 .c34 .ps-f-img { display: grid; overflow: visible; padding: 0 24px; }
 .c34 .ps-f-img { padding-bottom: 18px; }
-/* rangée : la lueur se resserre autour de la petite plaque */
-.c34 .ps-feuille[data-range] .ps-f-img .pl { filter: drop-shadow(0 0 8px rgba(255, 59, 48, .55)); transition: filter .3s; }
-/* l'onde : toucher la plaque envoie un anneau rouge qui s'éteint en s'éloignant */
-.c34 .ps-onde { position: absolute; left: 50%; top: 45%; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; border-radius: 50%;
-  box-shadow: 0 0 0 1.5px rgba(255, 59, 48, .9), 0 0 24px rgba(255, 59, 48, .5); animation: ps-onde .8s cubic-bezier(.22, 1, .36, 1) both; }
-@keyframes ps-onde { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.9); } }
+/* rangée : la lueur se resserre autour de la petite icône */
+.c34 .ps-f-img .px { transition: filter .3s; }
+.c34 .ps-feuille[data-range] .ps-f-img .px { filter: drop-shadow(0 0 10px rgba(255, 59, 48, .6)); }
 .c34 .ps-poignee { position: absolute; z-index: 6; top: 6px; left: 50%; width: 34px; height: 3px; margin-left: -17px; background: rgba(255, 255, 255, .35); pointer-events: none; }
 .c34 .ps-f-bt { position: absolute; z-index: 5; top: 10px; width: 36px; height: 36px; display: grid; place-items: center; animation: ps-carre .35s var(--ps-e) .5s both; }
 .c34 .ps-f-bt svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
@@ -342,7 +337,7 @@ html:root .c34 .ps-pic > b { font-family: var(--f-80), "Michroma", sans-serif !i
 .c34 .ps-pas button:active:not(:disabled) { background: rgba(255, 59, 48, .14); }
 .c34 .ps-pas button:disabled { opacity: .25; cursor: default; }
 .c34 .ps-pas svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; }
-.c34 .ps-pas b { font-variant-numeric: tabular-nums; min-width: 18px; text-align: center; font-size: 15px; font-weight: 700; animation: ps-carre .3s var(--ps-e) both; }
+.c34 .ps-pas b { --vt-fond: #131313; font-variant-numeric: tabular-nums; min-width: 18px; text-align: center; font-size: 15px; font-weight: 700; }
 /* le grand bouton rouge (Ajouter, Commander) ; .ps-second : le même, en cadre */
 .c34 .ps-ajoute { flex: 1; min-width: 0; height: 50px; padding: 0 16px; display: flex !important; align-items: center; justify-content: center; gap: 10px;
   background: var(--ps-rouge) !important; color: #fff !important; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; text-decoration: none !important; white-space: nowrap;
@@ -379,7 +374,7 @@ html.c34-actif .c34 a.ps-ajoute[href^="mailto:"] { color: #fff !important; }
   100% { opacity: 0; transform: translate3d(32px, 0, 0); max-height: 0; padding-top: 0; padding-bottom: 0; } }
 .c34 .ps-p-img { width: 54px; height: 54px; flex: none; --vise: 4px; }
 .c34 .ps-p-img::after { --l: 6px; }
-.c34 .ps-p-img .pl { --pl-d: calc(.45s + var(--i, 0) * .07s); }
+.c34 .ps-p-img .px { width: 24px; height: 24px; filter: drop-shadow(0 0 5px rgba(255, 59, 48, .35)); }
 .c34 .ps-p-texte { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .c34 .ps-p-texte b { font-size: 21px; line-height: .95; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .c34 .ps-p-texte small { font-size: 10.5px; letter-spacing: .08em !important; text-transform: uppercase; color: var(--ps-gris); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -489,4 +484,4 @@ html:root .c34 .ps-champ :is(input, textarea):focus-visible { outline: none; }
 .c34 .ps-bon.prep { cursor: progress; background: #000 !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
 .c34 .ps-bon.prep::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ps-rouge); transform-origin: left; animation: ps-bon-file 1.1s cubic-bezier(.4, 0, .2, 1) infinite; }
 @keyframes ps-bon-file { 0% { transform: scaleX(0); transform-origin: left; } 50% { transform: scaleX(1); transform-origin: left; } 50.01% { transform-origin: right; } 100% { transform: scaleX(0); transform-origin: right; } }
-@media (prefers-reduced-motion: reduce) { .c34 :is(.ps-bon > span, .ps-bon.prep::after, .ps-onde) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .c34 :is(.ps-bon > span, .ps-bon.prep::after) { animation: none; } }

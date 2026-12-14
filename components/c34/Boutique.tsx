@@ -13,8 +13,9 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Poin
 import { createPortal } from "react-dom";
 import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
-import { Livraison, numeroArticle, siglesDe } from "./Livraison";
+import { Livraison, numeroArticle } from "./Livraison";
 import { policeBoutique, Vignette } from "./Vignette";
+import { Compteur } from "./Compteur";
 import { useTraduire } from "@/components/Locale";
 import { ajouterSuivi, demanderSuivis, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, FORMAT_MDP, lireSuivis, normaliserCode, normaliserMdp, saisieEnPaquets, type SuiviPublic } from "@/lib/commandes";
 import "./boutique.css";
@@ -178,8 +179,6 @@ function lirePanier(): Ligne[] {
 }
 
 const article = (id: string) => ARTICLES.find((a) => a.id === id)!;
-/** les sigles des articles : LP, AP1, AP2… (sigles.ts) */
-const SIGLES = siglesDe(ARTICLES);
 /** Ce qu'on a choisi pour une ligne du panier : « 20 min », ou « Par téléphone · 18 min » (traduit par t). */
 const choixLigne = (l: Ligne, t: (s: string) => string = (s) => s) => {
   if (l.min) return ` · ${l.min} min`;
@@ -746,7 +745,6 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
   const [q, setQ] = useState(1);
   const [fait, setFait] = useState(false);
   const [partage, setPartage] = useState(false);
-  const [rejoue, setRejoue] = useState(0);
   const ligne = (): Ligne => (a.duree ? { id: a.id, min } : F ? { id: a.id, f: F.id, n } : { id: a.id });
   const unite = prixLigne(ligne());
   const prix = unite === null ? t(a.prix) : euros(unite);
@@ -847,11 +845,9 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
         <div ref={defile} className="ps-f-defile" onScroll={suit}>
           {/* la marge du haut : du verre noir qui se pose quand on descend, sous les deux boutons */}
           <div className="ps-f-marge" aria-hidden="true" />
-          {/* la plaque de l'article (son sigle), en grand, au centre ; en descendant elle rapetisse et se range dans la marge */}
-          {/* la toucher rejoue son apparition, et une onde rouge part d'elle */}
-          <div ref={colle} className="ps-f-colle" onPointerDown={appui} onPointerMove={glisse} onPointerUp={lache} onPointerCancel={lache} onClick={() => setRejoue((v) => v + 1)}>
-            <Vignette key={rejoue} id={a.id} sigle={SIGLES[a.id] ?? ""} className="ps-f-img" grand />
-            {rejoue ? <i key={`o${rejoue}`} className="ps-onde" aria-hidden="true" /> : null}
+          {/* l'icône de l'article, en grand, au centre ; en descendant elle rapetisse et se range dans la marge */}
+          <div ref={colle} className="ps-f-colle" onPointerDown={appui} onPointerMove={glisse} onPointerUp={lache} onPointerCancel={lache}>
+            <Vignette id={a.id} className="ps-f-img" grand />
           </div>
           <div className="ps-f-corps">
             <h2 className="ps-tape" style={{ "--n": [...t(a.nom)].length } as CSSProperties}>
@@ -905,7 +901,7 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
             <button type="button" onClick={() => setQ((v) => Math.max(1, v - 1))} disabled={q <= 1} aria-label="−1">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
             </button>
-            <b key={q} aria-live="polite">{q}</b>
+            <Compteur v={q} aria-live="polite" />
             <button type="button" onClick={() => setQ((v) => Math.min(9, v + 1))} disabled={q >= 9} aria-label="+1">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
             </button>
@@ -1089,7 +1085,7 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
         const p = prixLigne(l);
         return {
           id: a.id,
-          ref: SIGLES[a.id] ?? numeroArticle(a.id),
+          ref: numeroArticle(a.id),
           nom: a.nom,
           detail: choixLigne(l).replace(/^ · /, "") || a.pay,
           qte: q,
@@ -1174,7 +1170,7 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
         <div className="ps-p-tete">
           <span className="ps-poignee" aria-hidden="true" />
           <h2 className="ps-sur" style={{ "--n": [...(etape === "pret" ? t("Commande") : t("Panier"))].length } as CSSProperties}>
-            {panier.length && etape !== "pret" ? <b key={panier.length}>{String(panier.length).padStart(2, "0")}</b> : <i aria-hidden="true" />}
+            {panier.length && etape !== "pret" ? <Compteur v={String(panier.length).padStart(2, "0")} /> : <i aria-hidden="true" />}
             <span>{etape === "pret" ? t("Commande") : t("Panier")}</span>
           </h2>
           <button type="button" className="ps-carre ps-ferme" onClick={fermer} aria-label={t("Fermer")} title={t("Fermer")}>
@@ -1226,7 +1222,7 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
                   const p = prixLigne(l);
                   return (
                     <li key={k[0]} className={sort !== null && k.length === 1 && k[0] === sort ? "sort" : undefined} style={{ "--i": i } as CSSProperties}>
-                      <Vignette id={a.id} sigle={SIGLES[a.id] ?? ""} className="ps-p-img" />
+                      <Vignette id={a.id} className="ps-p-img" />
                       <span className="ps-p-texte">
                         <b>{t(a.nom)}</b>
                         <small>{choixLigne(l, t).replace(/^ · /, "") || t(a.pay)}</small>
@@ -1245,7 +1241,7 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
                               </svg>
                             )}
                           </button>
-                          <b key={k.length}>{k.length}</b>
+                          <Compteur v={k.length} />
                           <button type="button" onClick={() => ajouterUn(l)} disabled={k.length >= 9} aria-label="+1">
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                               <path d="M12 6v12M6 12h12" />
@@ -1306,7 +1302,7 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
                         <path d="M6 12h12" />
                       </svg>
                     </button>
-                    <b key={fois}>{fois}</b>
+                    <Compteur v={fois} />
                     <button type="button" aria-label={t("Un mois de plus")} disabled={fois >= FOIS_MAX} onClick={() => setFois((f) => Math.min(FOIS_MAX, f + 1))}>
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M12 6v12M6 12h12" />

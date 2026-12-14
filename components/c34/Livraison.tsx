@@ -19,9 +19,9 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSPro
 import { createPortal } from "react-dom";
 import { useTraduire } from "@/components/Locale";
 import type { Article } from "./Boutique";
-import { policeBoutique, Vignette } from "./Vignette";
-import { LogoArches, police80 } from "./Neon";
-import { faireSigles } from "./sigles";
+import { Pixel, policeBoutique, Vignette } from "./Vignette";
+import { LogoArches } from "./Neon";
+import { Compteur } from "./Compteur";
 import "./livraison.css";
 
 type Props = {
@@ -57,8 +57,6 @@ const deux = (n: number) => String(n).padStart(2, "0");
 /** le numéro d'un article dans le catalogue (N° 01, 02…, dans l'ordre des rubriques), le même partout */
 export const ORDRE_ARTICLES = RUBRIQUES.flatMap((r) => r.ids);
 export const numeroArticle = (id: string) => deux(ORDRE_ARTICLES.indexOf(id) + 1);
-/** les sigles des articles (LP, AP1, AP2…), calculés sur tout le catalogue dans l'ordre des rubriques (sigles.ts) */
-export const siglesDe = (articles: { id: string; nom: string }[]) => faireSigles(ORDRE_ARTICLES.map((id) => [id, articles.find((a) => a.id === id)?.nom ?? id]));
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Le décodage du terminal : les chiffres défilent au hasard puis se fixent un à un, de gauche à droite
  *  (le reste du texte ne bouge pas). Si quelqu'un d'autre réécrit le texte entre-temps, on s'arrête. */
@@ -99,7 +97,6 @@ const MARGE = 48;
 const LOGO_PETIT = 30;
 
 export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir, ajouter, voirPanier, voirSuivi, voirAvis, conditions, ouvert }: Props) {
-  const sigles = useMemo(() => siglesDe(articles), [articles]);
   const t = useTraduire();
   const [q, setQ] = useState("");
   const [actif, setActif] = useState(RUBRIQUES[0]!.id);
@@ -229,11 +226,11 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
     return () => io.disconnect();
   }, [cherche]);
 
-  /** le « + » d'un article simple : la plaque de l'article (son numéro) s'envole en arc jusqu'au panier, qui la reçoit.
-   *  (Panier vide : la barre monte pendant le vol, la plaque s'y pose quand elle arrive.) */
+  /** le « + » d'un article simple : une copie de son icône s'envole en arc jusqu'au panier, qui la reçoit.
+   *  (Panier vide : la barre monte pendant le vol, l'icône s'y pose quand elle arrive.) */
   const voler = (de: HTMLElement, id: string) => {
     const bt = barre.current?.querySelector("button");
-    const ic = de.closest("li")?.querySelector(".ps-img .pl");
+    const ic = de.closest("li")?.querySelector(".ps-img .px");
     if (calme() || !bt || !ic || !barre.current) return ajouter(id);
     const vide = !nb;
     if (vide) ajouter(id);
@@ -245,14 +242,11 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
     const x1 = rb.left + 12 + 17,
       y1 = rb.top - decale + rb.height / 2;
     const vol = document.createElement("div");
-    vol.className = `ps-vol ${policeBoutique.variable} ${police80.variable}`;
+    vol.className = `ps-vol ${policeBoutique.variable}`;
     vol.style.left = `${x0 - 17}px`;
     vol.style.top = `${y0 - 17}px`;
     const objet = document.createElement("i");
-    // la copie qui vole est la plaque posée, entière (sans son apparition, qui la ferait repartir de rien)
-    const copie = ic.cloneNode(true) as SVGElement;
-    copie.classList.add("pl-fixe");
-    objet.appendChild(copie);
+    objet.appendChild(ic.cloneNode(true));
     vol.appendChild(objet);
     (document.querySelector(".c34") ?? document.body).appendChild(vol);
     const d = 640;
@@ -363,8 +357,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
                         <span className="ps-desc">{t(a.detail)}</span>
                         <span className="ps-prix ps-dec">{t(a.prix)}</span>
                       </span>
-                      {/* à chaque ajout au panier, la plaque rejoue son apparition (la clé change) */}
-                      <Vignette key={n} id={a.id} sigle={sigles[a.id] ?? ""} className="ps-img" />
+                      <Vignette id={a.id} className="ps-img" />
                     </button>
                     <button
                       type="button"
@@ -373,7 +366,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
                       aria-label={n ? `${t(a.nom)} : ${n}` : `${t("Ajouter")} : ${t(a.nom)}`}
                     >
                       {n ? (
-                        <b key={n}>{n}</b>
+                        <Compteur v={n} entree />
                       ) : (
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                           <path d="M12 5v14M5 12h14" />
@@ -397,22 +390,22 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
           <p className="ps-aide ps-revele">{t("Avis, suivi, conditions et panier.")}</p>
           <div className="ps-carte ps-revele">
             <button type="button" className="ps-ligne" onClick={voirAvis}>
-              <i className={`ps-pic ${police80.variable}`}>
-                <b>AC</b>
+              <i className="ps-pic">
+                <Pixel nom="avis" />
               </i>
               <span>{t("Avis clients")}</span>
               <Chevron />
             </button>
             <button type="button" className="ps-ligne" onClick={voirSuivi}>
-              <i className={`ps-pic ${police80.variable}`}>
-                <b>SC</b>
+              <i className="ps-pic">
+                <Pixel nom="suivi" />
               </i>
               <span>{t("Suivi de commande")}</span>
               <Chevron />
             </button>
             <button type="button" className={`ps-ligne${lois ? " ouvert" : ""}`} onClick={() => setLois((v) => !v)} aria-expanded={lois}>
-              <i className={`ps-pic ${police80.variable}`}>
-                <b>CG</b>
+              <i className="ps-pic">
+                <Pixel nom="conditions" />
               </i>
               <span>{t("Conditions")}</span>
               <Chevron />
@@ -434,7 +427,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
           <button type="button" onClick={voirPanier} tabIndex={nb ? 0 : -1}>
             {/* à chaque arrivée dans le panier, un reflet traverse la barre */}
             <i className="ps-reflet" key={`r${nb}`} aria-hidden="true" />
-            <b key={nb}>{nb}</b>
+            <Compteur v={nb} />
             <span>{t("Voir le panier")}</span>
             <em key={total}>
               {total}
