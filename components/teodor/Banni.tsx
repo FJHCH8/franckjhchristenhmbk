@@ -7,7 +7,8 @@
  *  2. il s'efface en fondu, et réapparaît en fondu dans la marge du bas ;
  *  3. alors seulement, le colis en 8 bits se démonte tout seul, au milieu de l'écran… et un doigt d'honneur en sort ;
  *  4. le doigt monte à sa place, en haut, pour laisser la place au verdict ;
- *  5. le verdict arrive en fiche : n° de dossier (écrit en Tavissiv), cause, durée (toujours définitive), date, tentatives ;
+ *  5. le verdict arrive en fiche : n° de dossier (écrit en Tavissiv), cause, durée (définitive, ou la fin fixée par
+ *     Franck), date, tentatives, et le message de Franck s'il en a écrit un (mode édition, page « Bans ») ;
  *  6. le blason des Christen s'allume en dernier, en bas.
  * Pas de bouton retour : il n'y a nulle part où aller… sauf la pharmacie (Pharmakeía), en bas à droite : avec le code de
  * Google Authenticator, Franck lève le ban (/api/bannis/lever, lib/levee.ts).
@@ -17,6 +18,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
 import { Colis } from "@/components/Colis";
 import { Chiffre } from "@/components/Chiffres";
+import { oublierBan } from "@/components/Bannissement";
 import { Teodor } from "./Teodor";
 import "./teodor.css";
 import "@/components/introuvable/introuvable.css";
@@ -203,12 +205,11 @@ function Pharmacie({ visible }: { visible: boolean }) {
         // la vérification se voit au moins un instant (le balayage des cases)
         window.setTimeout(() => {
           if (ok) {
-            try {
-              localStorage.removeItem("fjhc-ban");
-            } catch {}
             setEtat("gueri");
-            // tout s'efface en fondu au noir, puis le site reprend son cours (son ouverture repart du noir)
-            window.setTimeout(() => location.replace("/"), 3000);
+            // le ban part aussi du navigateur (localStorage, IndexedDB, fautes) : sinon sa copie le remettrait.
+            // Tout s'efface en fondu au noir, puis le site reprend son cours (son ouverture repart du noir).
+            const parti = oublierBan();
+            window.setTimeout(() => void parti.finally(() => location.replace("/")), 3000);
             return;
           }
           setEtat("erreur");
@@ -307,7 +308,7 @@ function Pharmacie({ visible }: { visible: boolean }) {
   );
 }
 
-type Dossier = { numero: string; premier?: number; tentatives?: number; deguise?: boolean };
+type Dossier = { numero: string; premier?: number; tentatives?: number; deguise?: boolean; motif?: string; fin?: number; message?: string };
 
 function Contenu() {
   const t = useTraduire();
@@ -398,7 +399,9 @@ function Contenu() {
     }
   };
   const n = dossier.tentatives ?? 1;
-  const { cause, fin } = motif;
+  // le motif choisi par Franck (mode édition) passe avant celui du cookie
+  const cause: Cause = CAUSES.includes(dossier.motif as Cause) ? (dossier.motif as Cause) : motif.cause;
+  const fin = dossier.fin ?? 0;
   // ce que dit la fiche, selon la cause
   const texteCause = {
     android: dossier.deguise ? `${t("Téléphone Android")} · ${t("Retour déguisé")}` : t("Téléphone Android"),
@@ -411,9 +414,8 @@ function Contenu() {
     avis: t("Avis client abusif"),
     espion: t("Espionnage"),
   }[cause];
-  // tous les bans sont définitifs
-  void fin;
-  const duree = t("Définitive");
+  // définitive, sauf si Franck a fixé une durée (mode édition)
+  const duree = fin > 0 ? `${t("Jusqu’au")} ${date(fin, true)}` : t("Définitive");
   const recours = t("Aucun");
   const fiche: [string, ReactNode][] = [
     [t("N° de dossier"), <NumeroTavissiv key="n" numero={dossier.numero} />],
@@ -422,6 +424,8 @@ function Contenu() {
     [t("Date"), date(dossier.premier ?? Date.now())],
     [t("Tentatives"), n > 1 ? `${n} · ${t("Récidive")}` : String(n)],
     [t("Recours"), recours],
+    // le mot de Franck, tel qu'il l'a écrit (pas traduit)
+    ...(dossier.message ? ([[t("Message"), <q key="m" className="ban-mot">{dossier.message}</q>]] as [string, ReactNode][]) : []),
   ];
   return (
     <main className={`teo-page e404 e4-eas ban est-pret${descendu ? " part" : ""}${pose ? " descendu" : ""}`}>

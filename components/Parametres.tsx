@@ -25,6 +25,7 @@ import { LOIS_SITE } from "@/lib/lois";
 import { Teodor } from "@/components/teodor/Teodor";
 import "@/components/teodor/teodor.css";
 import { clic } from "@/lib/sons";
+import { PageBans } from "@/components/edition/Bans";
 
 type Choix = "langue" | "contact" | "apropos" | "systeme" | "lois" | "edition" | "oeuf" | "mentions";
 
@@ -570,13 +571,15 @@ type Resume = {
   expire?: number;
   commandes?: { attente: number; actives: number; total: number };
   avis?: { attente: number; publies: number };
+  bans?: { actifs: number; leves: number };
   etoiles?: { citations: number; projets: number };
 };
 
 /**
  * Le mode édition. Session fermée : le pavé à 6 chiffres (Google Authenticator). Session ouverte : le tableau de
  * bord — ce qui attend Franck (commandes à faire avancer, avis à valider), ses citations (qui sont aussi les
- * pensées que l'on découvre en tirant l'accueil) et ses projets, et la fin de la session.
+ * pensées que l'on découvre en tirant l'accueil), ses projets, les bans (page « Bans » : sanction, levée,
+ * suppression des dossiers), et la fin de la session.
  */
 function PanneauEdition({ onOk }: { onOk: () => void }) {
   const [resume, setResume] = useState<Resume | null>(null);
@@ -589,7 +592,17 @@ function PanneauEdition({ onOk }: { onOk: () => void }) {
     void charger();
   }, []);
   if (resume === null) return <p className="p2-decode centre">…</p>;
-  if (resume.ok) return <TableauEdition resume={resume} ouvrirEtoiles={onOk} fermer={() => setResume({ ok: false })} />;
+  if (resume.ok)
+    return (
+      <TableauEdition
+        resume={resume}
+        ouvrirEtoiles={onOk}
+        fermer={() => setResume({ ok: false })}
+        // le jeton change à chaque écriture (page Bans) : le tableau garde le dernier, pour fermer la session
+        majJeton={(jeton) => setResume((r) => (r ? { ...r, jeton } : r))}
+        relire={() => void charger()}
+      />
+    );
   return <PaveEdition onOk={() => void charger()} />;
 }
 
@@ -604,8 +617,21 @@ function allerPulpys(panneau: "suivi" | "avis") {
   }, 320);
 }
 
-function TableauEdition({ resume, ouvrirEtoiles, fermer }: { resume: Resume; ouvrirEtoiles: () => void; fermer: () => void }) {
+function TableauEdition({
+  resume,
+  ouvrirEtoiles,
+  fermer,
+  majJeton,
+  relire,
+}: {
+  resume: Resume;
+  ouvrirEtoiles: () => void;
+  fermer: () => void;
+  majJeton: (jeton: string) => void;
+  relire: () => void;
+}) {
   const t = useTraduire();
+  const [bans, setBans] = useState(false);
   const [maintenant, setMaintenant] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setMaintenant(Date.now()), 15_000);
@@ -617,11 +643,13 @@ function TableauEdition({ resume, ouvrirEtoiles, fermer }: { resume: Resume; ouv
   const c = resume.commandes ?? { attente: 0, actives: 0, total: 0 };
   const a = resume.avis ?? { attente: 0, publies: 0 };
   const e = resume.etoiles ?? { citations: 0, projets: 0 };
+  const b = resume.bans ?? { actifs: 0, leves: 0 };
   const lignes: { n: string; titre: string; detail: string; alerte: boolean; aller: () => void }[] = [
     { n: "01", titre: t("Commandes"), detail: `${c.attente} ${t("en attente")} · ${c.actives} ${t("en cours")}`, alerte: c.attente > 0, aller: () => allerPulpys("suivi") },
     { n: "02", titre: t("Avis"), detail: `${a.attente} ${t("à valider")} · ${a.publies} ${t("publiés")}`, alerte: a.attente > 0, aller: () => allerPulpys("avis") },
     { n: "03", titre: t("Citations et pensées"), detail: `${e.citations} · ${t("tirer l’accueil les fait apparaître")}`, alerte: false, aller: ouvrirEtoiles },
     { n: "04", titre: t("Projets"), detail: `${e.projets} ${t("projets")}`, alerte: false, aller: ouvrirEtoiles },
+    { n: "05", titre: t("Bans"), detail: `${b.actifs} ${t("actifs")} · ${b.leves} ${t("levés")}`, alerte: false, aller: () => setBans(true) },
   ];
   const sortir = async () => {
     clic();
@@ -657,6 +685,16 @@ function TableauEdition({ resume, ouvrirEtoiles, fermer }: { resume: Resume; ouv
       <button type="button" className="p2-ed-sortir" onClick={() => void sortir()}>
         {t("Fermer la session")}
       </button>
+      {bans ? (
+        <PageBans
+          jeton={resume.jeton ?? ""}
+          majJeton={majJeton}
+          fermer={() => {
+            setBans(false);
+            relire();
+          }}
+        />
+      ) : null}
     </>
   );
 }

@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import { clientIp, origineOk, secrets } from "@/lib/edit/http";
 import { blocked, freshBucket, noteFail, noteOk, plainText, verifyTotp } from "@/lib/edit/securite";
 import { updateEtat } from "@/lib/etoiles/etat";
-import { COOKIE_BAN, COOKIE_CAUSE } from "@/lib/bannis";
+import { cookies } from "next/headers";
+import { COOKIE_BAN, COOKIE_CAUSE, COOKIE_GRACIE, FORMAT_NUMERO, leverDossier } from "@/lib/bannis";
 import { COOKIE_LEVE, DUREE_LEVEE, jetonLevee } from "@/lib/levee";
-import { COOKIE_SCEAU, connexionDe, effacer } from "@/lib/sanctions";
+import { COOKIE_SCEAU, connexionDe, effacer, lireSceau } from "@/lib/sanctions";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,10 @@ function json(body: unknown, status = 200) {
 /**
  * Lever un ban avec le code de Google Authenticator (le même que l'espace d'édition, avec les mêmes limites :
  * 5 essais ratés par adresse, 20 en tout, puis blocage qui double à chaque fois ; un code ne sert qu'une fois).
- * Réussi : les cookies du ban (et le sceau) sont effacés, la marque de l'appareil et l'ombre aussi, et un cookie signé (lib/levee.ts) empêche proxy.ts de rebannir.
+ * Réussi : le ban est levé pour de bon (jamais une ombre à la place). Les cookies du ban (et le sceau) sont effacés,
+ * la marque de l'appareil et l'ombre aussi, un cookie signé (lib/levee.ts) empêche proxy.ts de rebannir, et le
+ * dossier est marqué levé dans le registre (gardé : seul Franck le supprime, en mode édition). Le cookie
+ * fjhc-gracie garde le n° levé : le garde du navigateur efface sa copie du ban au lieu de la remettre.
  */
 export async function POST(req: Request) {
   if (!origineOk(req)) return json({ erreur: "Requête refusée." }, 403);
@@ -54,8 +58,12 @@ export async function POST(req: Request) {
   if (ok !== 200) return json({ erreur: "Ce code n’est pas accepté." }, 401);
   const fin = Date.now() + DUREE_LEVEE;
   const secure = new URL(req.url).protocol === "https:" || req.headers.get("x-forwarded-proto") === "https";
-  const res = json({ ok: true });
-  await effacer(connexionDe(req.headers));
+  const jar = await cookies();
+  const lu = lireSceau(jar.get(COOKIE_SCEAU)?.value)?.n ?? jar.get(COOKIE_BAN)?.value ?? "";
+  const numero = FORMAT_NUMERO.test(lu) ? lu : "";
+  const res = json({ ok: true, numero });
+  await Promise.all([effacer(connexionDe(req.headers)), numero ? leverDossier(numero, "pharmacie").catch(() => null) : null]);
+  if (numero) res.cookies.set(COOKIE_GRACIE, numero, { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax", secure });
   for (const nom of [COOKIE_BAN, COOKIE_CAUSE, COOKIE_SCEAU]) res.cookies.set(nom, "", { path: "/", maxAge: 0, sameSite: "lax", secure });
   res.cookies.set(COOKIE_LEVE, await jetonLevee(fin, session), { path: "/", expires: new Date(fin), httpOnly: true, sameSite: "lax", secure });
   return res;

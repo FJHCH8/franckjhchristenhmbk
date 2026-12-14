@@ -1,0 +1,96 @@
+/* ================= Mode édition · la page « Bans » ================= */
+/* Fond noir, titres en pixel, texte de terminal. Elle s'ouvre en se déroulant de haut en bas ; elle se ferme en
+   rejouant la même animation à l'envers. Les lignes s'écrivent l'une après l'autre ; un dossier ouvert se déplie,
+   et se replie à l'envers. Pas de rebond. */
+.bans {
+  --bans-rouge: #ff4b5c;
+  --bans-trait: rgba(255, 255, 255, .16);
+  --bans-mono: var(--c-term, "Cascadia Mono"), var(--ecritures, ui-monospace), ui-monospace, monospace;
+  --bans-titre: var(--c34-titre, "VT323"), "VT323", ui-monospace, monospace;
+  --bans-net: cubic-bezier(.1, .9, .2, 1);
+  position: fixed; inset: 0; z-index: 2147483200; display: flex; flex-direction: column;
+  background: #000; color: #f4f5f9; font: 400 13px/1.45 var(--bans-mono);
+  -webkit-font-smoothing: antialiased; overscroll-behavior: contain;
+  animation: bans-ouvre .34s var(--bans-net) both;
+}
+.bans.ferme { animation: bans-ouvre .26s cubic-bezier(.5, 0, .75, 0) reverse both; pointer-events: none; }
+@keyframes bans-ouvre { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+
+/* :where : la remise à zéro ne pèse rien, chaque bouton garde son style */
+:where(.bans) :where(button) { all: unset; box-sizing: border-box; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bans button:focus-visible { outline: 1.5px solid #f4f5f9; outline-offset: 2px; }
+.bans button:disabled { cursor: default; opacity: .45; }
+
+.bans-haut { flex: none; width: 100%; max-width: 600px; margin: 0 auto; box-sizing: border-box;
+  padding: max(16px, env(safe-area-inset-top)) 16px 0; }
+.bans-retour { display: inline-flex; align-items: center; gap: 6px; padding: 8px 0; font: 500 10.5px var(--bans-mono); letter-spacing: .18em; text-transform: uppercase; color: rgba(255, 255, 255, .7); }
+.bans-retour .icone { width: 16px; height: 16px; }
+.bans-haut h2 { margin: 10px 0 0; font: 400 46px/.9 var(--bans-titre); letter-spacing: .02em; text-transform: uppercase; color: var(--bans-rouge); }
+.bans-compte { margin: 6px 0 0; font: 500 10px var(--bans-mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
+.bans-filtres { display: flex; gap: 18px; margin-top: 14px; border-bottom: 1.5px solid var(--bans-trait); }
+.bans-filtres button { position: relative; padding: 9px 0 10px; font: 500 10.5px var(--bans-mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .5); transition: color .2s; }
+.bans-filtres button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1.5px; height: 1.5px; background: #f4f5f9; transform: scaleX(0); transform-origin: left; transition: transform .35s var(--bans-net); }
+.bans-filtres button.on { color: #f4f5f9; }
+.bans-filtres button.on::after { transform: scaleX(1); }
+
+.bans-corps { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.bans-vide { max-width: 600px; margin: 0 auto; padding: 28px 16px; box-sizing: border-box; font: 500 11px var(--bans-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
+.bans-liste { list-style: none; max-width: 600px; margin: 0 auto; padding: 0 16px max(28px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+.bans-liste > li { border-bottom: 1.5px solid var(--bans-trait); animation: bans-tape .35s steps(10, jump-none) calc(var(--k) * 70ms + .2s) both; }
+@keyframes bans-tape { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+/* un dossier supprimé s'efface comme il s'est écrit, à l'envers */
+.bans-liste > li.part { animation: bans-tape .28s steps(10, jump-none) reverse both; }
+
+.bans-tete { display: grid; gap: 4px; width: 100%; padding: 14px 0 13px; }
+.bans-tete:active { background: rgba(255, 255, 255, .06); }
+.bans-ligne1 { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bans-n { font: 400 24px/1 var(--bans-titre); letter-spacing: .04em; color: #f4f5f9; }
+.bans-statut { flex: none; padding: 3px 7px 2px; font: 600 9px/1.2 var(--bans-mono); font-style: normal; letter-spacing: .18em; text-transform: uppercase; background: var(--bans-rouge); color: #000; }
+.bans-liste > li.leve .bans-statut { background: none; color: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); }
+.bans-liste > li.leve .bans-n { color: rgba(244, 245, 249, .6); }
+.bans-tete strong { font: 500 13px/1.3 var(--bans-mono); color: #f4f5f9; }
+.bans-tete small { font: 500 9.5px/1.5 var(--bans-mono); letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
+
+/* le dossier ouvert : il se déplie vers le bas, se replie à l'envers */
+.bans-edit { padding: 2px 0 18px; animation: bans-deplie .3s var(--bans-net) both; }
+.bans-edit.repli { animation: bans-deplie .22s cubic-bezier(.5, 0, .75, 0) reverse both; }
+@keyframes bans-deplie { from { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-6px); } to { opacity: 1; clip-path: inset(0 0 0 0); transform: none; } }
+.bans-edit fieldset { margin: 0 0 14px; padding: 0; border: 0; min-width: 0; }
+.bans-edit legend { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; padding: 0 0 8px; font: 600 9.5px var(--bans-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--bans-rouge); }
+.bans-edit legend span { text-align: right; color: rgba(255, 255, 255, .5); font-weight: 500; letter-spacing: .1em; }
+
+.bans-motifs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+@media (max-width: 420px) { .bans-motifs { grid-template-columns: 1fr; } }
+.bans-motifs button { display: flex; align-items: center; gap: 10px; padding: 7px 0; font: 500 12px/1.25 var(--bans-mono); color: rgba(255, 255, 255, .7); }
+.bans-motifs button i { flex: none; width: 12px; height: 12px; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .5); transition: box-shadow .18s; }
+.bans-motifs button.on { color: #f4f5f9; }
+.bans-motifs button.on i { box-shadow: inset 0 0 0 1.5px var(--bans-rouge), inset 0 0 0 4px #000, inset 0 0 0 12px var(--bans-rouge); }
+
+.bans-durees { display: flex; flex-wrap: wrap; gap: 6px; }
+.bans-durees button { padding: 8px 11px; font: 500 10.5px var(--bans-mono); letter-spacing: .12em; text-transform: uppercase; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .3); color: rgba(255, 255, 255, .75); transition: background-color .18s, color .18s, box-shadow .18s; }
+.bans-durees button.on { background: #f4f5f9; color: #000; box-shadow: inset 0 0 0 1.5px #f4f5f9; }
+
+.bans-edit textarea { display: block; width: 100%; box-sizing: border-box; resize: vertical; min-height: 70px; padding: 10px 11px; border: 0; border-radius: 0; outline: 0;
+  background: #0b0b0b; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .25); color: #f4f5f9; font: 400 14px/1.4 var(--bans-mono); transition: box-shadow .18s; }
+.bans-edit textarea:focus { box-shadow: inset 0 0 0 1.5px #f4f5f9; }
+.bans-edit textarea::placeholder { color: rgba(255, 255, 255, .35); }
+
+.bans-actions { display: grid; gap: 8px; margin-top: 4px; }
+.bans-actions button { position: relative; overflow: hidden; padding: 13px; text-align: center; font: 600 10.5px var(--bans-mono); letter-spacing: .18em; text-transform: uppercase; }
+.bans-appliquer { background: var(--bans-rouge); color: #000; }
+.bans-lever { color: #f4f5f9; box-shadow: inset 0 0 0 1.5px #f4f5f9; }
+.bans-suppr { color: var(--bans-rouge); box-shadow: inset 0 0 0 1.5px var(--bans-rouge); }
+.bans-suppr.sur { background: var(--bans-rouge); color: #000; animation: bans-voyant 1s steps(1) infinite; }
+@keyframes bans-voyant { 50% { background: #000; color: var(--bans-rouge); } }
+.bans-actions button:active:not(:disabled) { filter: brightness(.82); }
+.bans-avis { min-height: 1.5em; margin: 10px 0 0; font: 500 10px var(--bans-mono); letter-spacing: .14em; text-transform: uppercase; color: #f4f5f9; }
+
+.bans-histoire { margin: 8px 0 0; padding-top: 10px; border-top: 1px dashed var(--bans-trait); }
+.bans-histoire div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.bans-histoire dt, .bans-histoire dd { margin: 0; font: 500 9.5px/1.4 var(--bans-mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .5); }
+.bans-histoire dd { color: rgba(255, 255, 255, .75); text-align: right; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bans, .bans.ferme, .bans-liste > li, .bans-liste > li.part, .bans-edit, .bans-edit.repli, .bans-suppr.sur { animation: none; }
+  .bans-filtres button::after { transition: none; }
+}

@@ -14,7 +14,8 @@
  *       Les captures faites avec les boutons d'un téléphone ne sont visibles par aucun site : elles ne peuvent pas être repérées.
  *  Les fautes sont gardées dans le navigateur (localStorage) : recharger la page ne remet pas les compteurs à zéro.
  *  Le ban est gardé deux fois (localStorage et IndexedDB) : effacer l'un ne suffit pas. Le serveur garde en plus un
- *  sceau et la marque de l'appareil (lib/sanctions.ts).
+ *  sceau et la marque de l'appareil (lib/sanctions.ts). Un ban levé (cookie fjhc-gracie : le n° du dossier levé)
+ *  efface ces deux copies au lieu de les remettre.
  *  3. Un navigateur piloté par un programme (navigator.webdriver) passe dans l'ombre : rien ne change pour lui,
  *     mais ce qu'il envoie est ignoré. Un lien invisible (le piège, interdit aux robots par robots.txt) fait de même
  *     pour les robots qui aspirent le site sans respecter les règles.
@@ -86,6 +87,30 @@ async function ecrireSecours(g: Garde) {
     db?.transaction("garde", "readwrite").objectStore("garde").put(g, CLE);
   } catch {}
 }
+/**
+ * Le ban est levé (pharmacie ou mode édition) : sa copie part de partout — localStorage, IndexedDB — et les fautes
+ * déjà commises avec. Sans cela, la copie de secours remettrait le ban au retour sur le site.
+ */
+export async function oublierBan() {
+  try {
+    localStorage.removeItem(CLE);
+    localStorage.removeItem(CLE_FAUTES);
+  } catch {}
+  const db = await base();
+  await new Promise<void>((ok) => {
+    try {
+      if (!db) return ok();
+      const tx = db.transaction("garde", "readwrite");
+      tx.objectStore("garde").delete(CLE);
+      tx.oncomplete = () => ok();
+      tx.onerror = () => ok();
+      tx.onabort = () => ok();
+    } catch {
+      ok();
+    }
+  });
+}
+
 /** garde le ban partout où le navigateur le permet */
 function garder(g: Garde) {
   try {
@@ -118,7 +143,13 @@ function poser(nom: string, valeur: string) {
 export function Bannissement() {
   useEffect(() => {
     // 1. le ban gardé dans le navigateur (localStorage, sinon la copie IndexedDB)
+    // le n° d'un dossier levé (cookie posé à la levée) : sa copie ne doit plus rebannir
+    const gracie = document.cookie.split("; ").find((c) => c.startsWith("fjhc-gracie="))?.slice(12) ?? "";
     const retablir = (g: Garde) => {
+      if (g.n === gracie) {
+        void oublierBan();
+        return false;
+      }
       garder(g);
       // tous les bans sont définitifs : même un ancien ban « à durée » ne s'efface plus
       if (!document.cookie.split("; ").some((c) => c === `${CLE}=${g.n}`)) {

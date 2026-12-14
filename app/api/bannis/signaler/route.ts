@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { CAUSES_SIGNALEES, COOKIE_BAN, COOKIE_CAUSE, FORMAT_NUMERO, estCause, nouveauNumero, noterVisite } from "@/lib/bannis";
+import { CAUSES_SIGNALEES, COOKIE_BAN, COOKIE_CAUSE, FORMAT_NUMERO, estCause, estLeve, lireDossier, nouveauNumero, noterVisite } from "@/lib/bannis";
 import { origineOk } from "@/lib/edit/http";
 import { COOKIE_SCEAU, connexionDe, lireSceau, marquerBan, marquerOmbre, sceau } from "@/lib/sanctions";
 
@@ -32,7 +32,9 @@ export async function POST(req: Request) {
   const jar = await cookies();
   // le dossier existant : d'abord celui du sceau (signé), puis le cookie
   const scelle = lireSceau(jar.get(COOKIE_SCEAU)?.value);
-  const ancien = scelle?.n ?? jar.get(COOKIE_BAN)?.value ?? "";
+  const lu = scelle?.n ?? jar.get(COOKIE_BAN)?.value ?? "";
+  // un dossier levé reste fermé : un nouveau ban ouvre un nouveau dossier
+  const ancien = FORMAT_NUMERO.test(lu) && !estLeve(await lireDossier(lu, true).catch(() => null)) ? lu : "";
   const avant = scelle?.c ?? jar.get(COOKIE_CAUSE)?.value?.split(".")[0];
   // déjà banni pour une autre cause : on garde la première
   const garde = FORMAT_NUMERO.test(ancien) && estCause(avant) ? avant : cause;

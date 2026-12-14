@@ -5,7 +5,7 @@ import { origineOk } from "@/lib/edit/http";
 
 export const dynamic = "force-dynamic";
 
-/** La page de ban note la visite dans le registre et récupère le dossier (première visite, tentatives). */
+/** La page de ban note la visite dans le registre et récupère le dossier (première visite, tentatives, motif, durée, message). */
 export async function POST(req: Request) {
   if (!origineOk(req)) return NextResponse.json({ erreur: "Requête refusée." }, { status: 403 });
   const jar = await cookies();
@@ -17,7 +17,10 @@ export async function POST(req: Request) {
   // « déguisé » n'a de sens que pour un ban Android : revenir sans être un Android
   const deguise = cause === "android" && !/android/i.test(ua) && !/android/i.test(req.headers.get("sec-ch-ua-platform") ?? "");
   const d = await noterVisite(numero, deguise, cause).catch(() => null);
-  const res = NextResponse.json(d ? { numero, premier: d.premier, tentatives: d.tentatives, deguise: d.deguise } : { numero });
+  // le motif, la durée et le message choisis par Franck (mode édition) s'affichent sur la page de ban
+  const res = NextResponse.json(
+    d ? { numero, premier: d.premier, tentatives: d.tentatives, deguise: d.deguise, motif: d.motif ?? d.cause, fin: d.fin ?? 0, message: d.message ?? "" } : { numero },
+  );
   res.headers.set("cache-control", "no-store");
   res.headers.set("x-robots-tag", "noindex, nofollow");
   return res;

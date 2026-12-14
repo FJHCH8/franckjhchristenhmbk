@@ -7,6 +7,9 @@
  *  — dans ce registre, sur le site (Vercel Blob en ligne, .data/bannis.json en local) : date de la première
  *    visite, de la dernière, nombre de tentatives, et si la dernière venait d'un appareil déguisé.
  * Rien d'autre n'est gardé (pas d'adresse IP).
+ * Un ban levé (pharmacie de la page de ban, ou mode édition) ne supprime pas le dossier : il est marqué levé et
+ * gardé. Seul Franck supprime un dossier, en mode édition (page « Bans »), où il choisit aussi la sanction : motif,
+ * durée, message personnalisé, levée.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -53,8 +56,41 @@ export function nouveauNumero() {
   return `FJ-${l}-${(o[4]! % 99) + 1}`;
 }
 
-export type Dossier = { premier: number; dernier: number; tentatives: number; deguise: boolean; cause?: Cause };
+/** Ce qui est arrivé au dossier : ouvert, levé (pharmacie, édition, fin de la durée), modifié, rebanni. */
+export type Evenement = { t: number; a: "ouvert" | "pharmacie" | "edition" | "modifie" | "rebanni" };
+/**
+ * Un dossier. Il n'est jamais effacé par une levée : seul Franck le supprime, en mode édition.
+ *  — statut : « actif » (par défaut) ou « leve » ;
+ *  — fin : la fin du ban (0 ou absent : définitif) ; passée, le ban est levé de lui-même ;
+ *  — motif : la cause choisie par Franck (sinon, celle du ban) ; message : son mot, montré sur la page de ban ;
+ *  — rebanni : quand Franck a rebanni un dossier levé (le visiteur porte encore son n° dans fjhc-gracie).
+ */
+export type Dossier = {
+  premier: number;
+  dernier: number;
+  tentatives: number;
+  deguise: boolean;
+  cause?: Cause;
+  statut?: "actif" | "leve";
+  leveLe?: number;
+  levePar?: "pharmacie" | "edition";
+  fin?: number;
+  motif?: Cause;
+  message?: string;
+  rebanni?: number;
+  histoire?: Evenement[];
+};
 type Registre = Record<string, Dossier>;
+
+/** Le cookie lisible posé à la levée : le n° du dossier levé. Le garde du navigateur efface alors sa copie du ban. */
+export const COOKIE_GRACIE = "fjhc-gracie";
+export const MESSAGE_MAX = 280;
+
+/** Vrai si le ban de ce dossier ne tient plus : levé, ou sa durée est passée. */
+export const estLeve = (d: Dossier | null | undefined, maintenant = Date.now()) => !!d && (d.statut === "leve" || (!!d.fin && d.fin <= maintenant));
+const noter = (d: Dossier, a: Evenement["a"], t = Date.now()) => {
+  d.histoire = [...(d.histoire ?? []), { t, a }].slice(-12);
+};
 
 /** Le registre ne grossit pas sans fin. */
 const MAX = 50000;
@@ -85,6 +121,90 @@ async function ecrire(r: Registre) {
 }
 
 let file: Promise<unknown> = Promise.resolve();
+/** une copie en mémoire, pour proxy.ts (relue au plus toutes les 15 secondes, tenue à jour après chaque écriture) */
+let copie: { t: number; r: Registre } | null = null;
+
+function modifier<T>(fn: (r: Registre, maintenant: number) => T | Promise<T>): Promise<T> {
+  const tache = file.then(async () => {
+    const r = await lire();
+    const sortie = await fn(r, Date.now());
+    await ecrire(r);
+    copie = { t: Date.now(), r };
+    return sortie;
+  });
+  file = tache.catch(() => undefined);
+  return tache;
+}
+
+/**
+ * Un dossier (pour proxy.ts). frais : relu dans le registre (un banni : une levée en édition vaut tout de suite) ;
+ * sinon la copie en mémoire, relue au plus toutes les 5 secondes (un visiteur levé, à chaque page).
+ * proxy.ts a sa propre copie du module : ce que les routes d'API écrivent ne la met pas à jour.
+ */
+export async function lireDossier(numero: string, frais = false): Promise<Dossier | null> {
+  if (!FORMAT_NUMERO.test(numero)) return null;
+  const now = Date.now();
+  if (frais || !copie || now - copie.t > 5_000) copie = { t: now, r: await lire() };
+  return copie.r[numero] ?? null;
+}
+
+/** Tous les dossiers, du plus récent au plus ancien (mode édition). */
+export async function tousLesDossiers(): Promise<(Dossier & { numero: string })[]> {
+  const r = await lire();
+  copie = { t: Date.now(), r };
+  return Object.entries(r)
+    .map(([numero, d]) => ({ numero, ...d }))
+    .sort((a, b) => b.dernier - a.dernier);
+}
+
+/** La levée : le dossier reste, marqué levé (par la pharmacie ou en édition). */
+export function leverDossier(numero: string, par: "pharmacie" | "edition"): Promise<Dossier | null> {
+  if (!FORMAT_NUMERO.test(numero)) return Promise.resolve(null);
+  return modifier((r, now) => {
+    const d = r[numero];
+    if (!d) return null;
+    d.statut = "leve";
+    d.leveLe = now;
+    d.levePar = par;
+    delete d.rebanni;
+    noter(d, par, now);
+    return d;
+  });
+}
+
+/**
+ * Franck change la sanction : motif, durée (en ms à partir de maintenant ; 0 : définitive ; undefined : inchangée),
+ * message. Un dossier levé redevient actif (rebanni).
+ */
+export function sanctionner(numero: string, choix: { motif?: Cause; duree?: number; message?: string }): Promise<Dossier | null> {
+  if (!FORMAT_NUMERO.test(numero)) return Promise.resolve(null);
+  return modifier((r, now) => {
+    const d = r[numero];
+    if (!d) return null;
+    if (choix.motif) d.motif = choix.motif;
+    if (choix.duree !== undefined) d.fin = choix.duree > 0 ? now + choix.duree : 0;
+    if (choix.message !== undefined) d.message = choix.message.slice(0, MESSAGE_MAX) || undefined;
+    if (estLeve(d, now)) {
+      d.statut = "actif";
+      d.rebanni = now;
+      delete d.leveLe;
+      delete d.levePar;
+      // une durée déjà passée : le ban repart définitif
+      if (d.fin && d.fin <= now) d.fin = 0;
+      noter(d, "rebanni", now);
+    } else noter(d, "modifie", now);
+    return d;
+  });
+}
+
+/** Seul Franck supprime un dossier (mode édition). */
+export function supprimerDossier(numero: string): Promise<boolean> {
+  return modifier((r) => {
+    if (!r[numero]) return false;
+    delete r[numero];
+    return true;
+  });
+}
 
 /** Note une visite (compter = false : on ouvre seulement le dossier, la visite de la page de ban suivra). */
 export function noterVisite(numero: string, deguise: boolean, cause: Cause = "android", compter = true): Promise<Dossier | null> {
@@ -94,13 +214,16 @@ export function noterVisite(numero: string, deguise: boolean, cause: Cause = "an
     let d = r[numero];
     if (!d) {
       if (Object.keys(r).length >= MAX) return null;
-      d = r[numero] = { premier: maintenant, dernier: maintenant, tentatives: 0, deguise: false };
+      d = r[numero] = { premier: maintenant, dernier: maintenant, tentatives: 0, deguise: false, statut: "actif" };
+      noter(d, "ouvert", maintenant);
     }
     if (compter) d.tentatives += 1;
     d.dernier = maintenant;
     d.deguise = d.deguise || deguise;
-    d.cause = cause;
+    // la cause choisie par Franck ne bouge plus
+    if (!d.motif) d.cause = cause;
     await ecrire(r);
+    copie = { t: Date.now(), r };
     return d;
   });
   file = tache.catch(() => undefined);

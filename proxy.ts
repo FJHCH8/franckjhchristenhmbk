@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { enMaintenance } from "@/lib/maintenance";
-import { COOKIE_BAN, COOKIE_CAUSE, FORMAT_NUMERO, estCause, nouveauNumero } from "@/lib/bannis";
+import { COOKIE_BAN, COOKIE_CAUSE, COOKIE_GRACIE, FORMAT_NUMERO, estCause, estLeve, lireDossier, nouveauNumero } from "@/lib/bannis";
+import { COOKIE_LEVE, DUREE_LEVEE, jetonLevee } from "@/lib/levee";
 import { COOKIE_ACCORD, accordValide } from "@/lib/accord";
 import { moteurVerifie } from "@/lib/moteurs";
 import { estAndroid } from "@/lib/android";
-import { COOKIE_SCEAU, PIEGE, SCANNER, connexionDe, estRobot, marquerBan, marquerOmbre, sceau, statut } from "@/lib/sanctions";
+import { COOKIE_SCEAU, PIEGE, SCANNER, connexionDe, effacer, estRobot, marquerBan, marquerOmbre, sceau, statut } from "@/lib/sanctions";
 
 /** Les pages fermées pendant la maintenance (elles renvoient vers l'accueil, où est Teodor). */
 const FERMEES = ["/projets", "/qui-suis-je", "/etoiles", "/bienvenue", "/edition", "/outils", "/pulpys"];
@@ -23,6 +24,17 @@ const sansCache = (res: NextResponse) => {
 
 const introuvable = () => new NextResponse("Not Found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "x-robots-tag": "noindex" } });
 
+/** Le site ouvert (pas de ban) : l'écran d'entrée tant que l'accord manque, la maintenance, sinon la page. */
+async function pageOuverte(request: NextRequest, chemin: string, c: ReturnType<typeof connexionDe>) {
+  if (chemin === "/banni" || chemin.startsWith("/banni/")) return NextResponse.redirect(new URL("/", request.url), 307);
+  // l'entrée : pas d'accord, pas de site
+  const accord = accordValide(request.cookies.get(COOKIE_ACCORD)?.value);
+  if (chemin === "/entree" || chemin.startsWith("/entree/")) return accord ? NextResponse.redirect(new URL("/", request.url), 307) : sansCache(NextResponse.next());
+  if (!accord && !(await moteurVerifie(c.ip, c.ua))) return sansCache(NextResponse.rewrite(new URL("/entree", request.url)));
+  if (enMaintenance() && FERMEES.some((f) => chemin === f || chemin.startsWith(`${f}/`))) return NextResponse.redirect(new URL("/", request.url), 307);
+  return NextResponse.next();
+}
+
 /**
  * 1. Les scanners de failles (/.env, /wp-login.php…) et les robots qui suivent le lien piège passent dans l'ombre
  *    (lib/sanctions.ts) et reçoivent une page introuvable. Les aspirateurs et navigateurs pilotés aussi, mais ils
@@ -30,7 +42,11 @@ const introuvable = () => new NextResponse("Not Found", { status: 404, headers: 
  * 2. Un banni le reste. Il est reconnu par, au choix : son cookie de dossier, le sceau signé (cookie que la page ne
  *    peut ni lire ni effacer), ou la marque de son appareil dans le registre (s'il a tout effacé). Les cookies sont
  *    alors reposés pour 400 jours. Android et les adresses de BAN_IPS sont bannis d'office.
- *    Seule la pharmacie de la page de ban (code Google Authenticator de Franck) lève un ban.
+ *    Un ban se lève par la pharmacie de la page de ban (code Google Authenticator de Franck), en mode édition
+ *    (page « Bans »), ou quand sa durée est passée : le dossier (lib/bannis.ts) est alors marqué levé. Un visiteur
+ *    levé dont le navigateur remet un vieux cookie de ban n'est pas rebanni : ses cookies sont effacés, et le
+ *    cookie fjhc-gracie (n° du dossier levé) dit au garde du navigateur d'effacer sa copie. Si Franck rebannit
+ *    ce dossier, fjhc-gracie le ramène sur la page de ban.
  * 3. L'entrée : tant que le visiteur n'a pas accepté les lois et les cookies (cookie signé, lib/accord.ts), toute
  *    page est remplacée par l'écran d'entrée (/entree) — l'adresse ne change pas, la page demandée s'ouvre une fois
  *    l'accord donné. Seuls les moteurs de recherche vérifiés (lib/moteurs.ts) passent sans accord.
@@ -55,18 +71,47 @@ export async function proxy(request: NextRequest) {
 
   const lu = request.cookies.get(COOKIE_BAN)?.value ?? "";
   const causeLue = request.cookies.get(COOKIE_CAUSE)?.value?.split(".")[0];
-  // les causes qui durent tant qu'elles sont là : l'adresse IP, l'Android
-  const imposee = s.leve ? null : ipBannie(c.ip) ? "ip" : estAndroid(request.headers) ? "android" : null;
-  // le dossier : d'abord celui du sceau (signé), puis le cookie, puis la marque du registre
-  const dossier = s.ban?.n ?? (FORMAT_NUMERO.test(lu) ? lu : "");
+  const gracie = request.cookies.get(COOKIE_GRACIE)?.value ?? "";
+  const secure = request.nextUrl.protocol === "https:";
+  // le dossier : d'abord celui du sceau (signé), puis le cookie, puis la marque du registre.
+  // Après une levée, seul un nouveau sceau compte : un vieux cookie remis par le navigateur ne rebannit pas.
+  let dossier = s.ban?.n ?? (!s.leve && FORMAT_NUMERO.test(lu) ? lu : "");
+  let fiche = dossier ? await lireDossier(dossier, true).catch(() => null) : null;
+  // levé par Franck (pharmacie, édition) ou arrivé au bout de sa durée : le ban ne tient plus
+  let gracier = s.leve && FORMAT_NUMERO.test(lu) && lu !== s.ban?.n ? lu : "";
+  let leveIci = false;
+  if (dossier && estLeve(fiche)) {
+    gracier = dossier;
+    leveIci = true;
+    dossier = "";
+    fiche = null;
+  }
+  // Franck a rebanni un dossier levé : le visiteur porte encore son n° (fjhc-gracie)
+  let rebanni = false;
+  if (!dossier && FORMAT_NUMERO.test(gracie) && gracie !== gracier) {
+    const g = await lireDossier(gracie).catch(() => null);
+    if (g?.rebanni && !estLeve(g)) {
+      dossier = gracie;
+      fiche = g;
+      rebanni = true;
+    }
+  }
+  // les causes qui durent tant qu'elles sont là : l'adresse IP, l'Android (sauf si Franck a levé le ban)
+  const imposee = s.leve || leveIci ? null : ipBannie(c.ip) ? "ip" : estAndroid(request.headers) ? "android" : null;
   if (!imposee && !dossier) {
-    if (chemin === "/banni" || chemin.startsWith("/banni/")) return NextResponse.redirect(new URL("/", request.url), 307);
-    // l'entrée : pas d'accord, pas de site
-    const accord = accordValide(request.cookies.get(COOKIE_ACCORD)?.value);
-    if (chemin === "/entree" || chemin.startsWith("/entree/")) return accord ? NextResponse.redirect(new URL("/", request.url), 307) : sansCache(NextResponse.next());
-    if (!accord && !(await moteurVerifie(c.ip, c.ua))) return sansCache(NextResponse.rewrite(new URL("/entree", request.url)));
-    if (enMaintenance() && FERMEES.some((f) => chemin === f || chemin.startsWith(`${f}/`))) return NextResponse.redirect(new URL("/", request.url), 307);
-    return NextResponse.next();
+    const res = await pageOuverte(request, chemin, c);
+    if (!gracier) return res;
+    // la levée se termine ici : plus de cookies de ban, la marque de l'appareil s'efface, et le n° levé est gardé
+    const options = { path: "/", sameSite: "lax" as const, secure };
+    for (const nom of [COOKIE_BAN, COOKIE_CAUSE, COOKIE_SCEAU]) res.cookies.set(nom, "", { ...options, maxAge: 0 });
+    res.cookies.set(COOKIE_GRACIE, gracier, { ...options, maxAge: 400 * 24 * 3600 });
+    const secret = process.env.EDIT_SESSION_SECRET?.trim();
+    if (leveIci && !s.leve && secret) {
+      const fin = Date.now() + DUREE_LEVEE;
+      res.cookies.set(COOKIE_LEVE, await jetonLevee(fin, secret), { ...options, expires: new Date(fin), httpOnly: true });
+    }
+    if (leveIci) await effacer(c);
+    return res;
   }
 
   // un Android sans dossier (nouveau) n'est pas banni d'office : il voit d'abord l'écran d'entrée et ses lois,
@@ -77,7 +122,8 @@ export async function proxy(request: NextRequest) {
   }
 
   const numero = dossier || nouveauNumero();
-  const cause = imposee ?? (s.ban?.c && estCause(s.ban.c) ? s.ban.c : estCause(causeLue) ? causeLue : "suspect");
+  // la cause : celle qu'a choisie Franck (mode édition), sinon celle du ban
+  const cause = fiche?.motif ?? imposee ?? (s.ban?.c && estCause(s.ban.c) ? s.ban.c : estCause(causeLue) ? causeLue : "suspect");
   const res = chemin === "/banni" ? NextResponse.next() : NextResponse.rewrite(new URL("/banni", request.url));
   // tous les bans sont définitifs : les cookies sont reposés à chaque visite, pour 400 jours (le plus long permis).
   // Le n° et la cause sont lus par la page de ban (pas httpOnly) ; le sceau, lui, est hors de portée de la page.
@@ -85,8 +131,10 @@ export async function proxy(request: NextRequest) {
   res.cookies.set(COOKIE_BAN, numero, options);
   res.cookies.set(COOKIE_CAUSE, cause, options);
   res.cookies.set(COOKIE_SCEAU, sceau(numero, cause), { ...options, httpOnly: true });
+  // rebanni par Franck : la levée d'avant ne vaut plus
+  if (rebanni) for (const nom of [COOKIE_LEVE, COOKIE_GRACIE]) res.cookies.set(nom, "", { path: "/", maxAge: 0 });
   // un ban de comportement s'attache aussi à l'appareil (Android et IP se repèrent seuls à chaque visite)
-  if (!imposee && !s.ban && !s.leve) await marquerBan(c, numero, cause);
+  if (!imposee && (!s.ban || rebanni) && (!s.leve || rebanni)) await marquerBan(c, numero, cause);
   return res;
 }
 

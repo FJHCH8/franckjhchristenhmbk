@@ -82,6 +82,7 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-texte.vu .ban-fiche > div { opacity: 1; transition-delay: calc(.35s + var(--i) * .22s); }
 .ban-fiche dt { font: 500 11px var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); letter-spacing: .14em; text-transform: uppercase; color: #ff4b5c; }
 .ban-fiche dd { margin: 0; font: 400 20px/1.1 "VT323", "FJHC Unifont", var(--ecritures), monospace; text-transform: uppercase; color: #f4f5f9; }
+.ban-fiche dd .ban-mot { display: block; font: 400 15px/1.35 var(--c34-texte, "Cascadia Mono", ui-monospace, monospace); text-transform: none; color: rgba(244,245,249,.86); white-space: pre-line; overflow-wrap: anywhere; quotes: "«\00a0" "\00a0»"; }
 
 /* le n° de dossier en Tavissiv : lettres dans l'écriture Tavissiv, nombre avec les chiffres de Franck */
 /* même taille pour tout : les lettres Tavissiv ont un œil de .45 em, les chiffres sont tracés sur 20 unités de 23
