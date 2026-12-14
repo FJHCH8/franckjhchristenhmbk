@@ -1,0 +1,53 @@
+/* La plaque d'un article (components/c34/Plaque.tsx) : sigle ou logo unicolore, et ses quatre apparitions.
+   Règle : sans animation, tout est dans l'état final ; chaque animation part d'un état « avant » (remplissage both).
+   --pl-c : la couleur de la forme ; --pl-d : le moment où l'apparition commence. */
+.pl { display: block; width: 100%; height: 100%; overflow: visible; --pl-c: #f2f3f5; --pl-d: .1s; }
+.pl text { font-family: var(--f-80), "Michroma", sans-serif; font-weight: 400; }
+.pl-plein { fill: var(--pl-c); }
+.pl-trait { fill: none; stroke: var(--pl-c); stroke-width: 1.3; stroke-linejoin: round; stroke-dasharray: 340; opacity: 0; }
+.pl-sigle .pl-trait { stroke-width: .7; }
+.pl-raies, .pl-bande { opacity: 0; }
+.pl-bande { fill: #fff; }
+.pl-volet { transform: translateX(100px); }
+.pl-bars { opacity: 0; }
+.pl.pl-barres { overflow: hidden; }
+.pl-e1 { fill: #ff3b30; transform: translate(2.6px, 2.6px); }
+.pl-e2 { fill: #6e0b07; transform: translate(5.2px, 5.2px); }
+
+/* trace : le contour se dessine, la forme se remplit, des raies rouges la balaient puis s'effacent */
+.pl-trace .pl-trait { animation: pl-dessine 1s cubic-bezier(.6, 0, .3, 1) var(--pl-d) both; }
+@keyframes pl-dessine { 0% { opacity: 1; stroke-dashoffset: 340; } 70% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+.pl-trace .pl-plein { animation: pl-remplit .3s ease calc(var(--pl-d) + .65s) both; }
+@keyframes pl-remplit { from { fill-opacity: 0; } }
+.pl-trace .pl-raies { animation: pl-raies 1.1s cubic-bezier(.3, 0, .2, 1) calc(var(--pl-d) + .85s) both; }
+@keyframes pl-raies { 0% { opacity: 1; transform: translateX(-100px); } 35% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+
+/* barres : cinq barres obliques entrent une à une, puis filent à droite en découvrant la forme */
+.pl-barres .pl-bars { animation: pl-passe .62s cubic-bezier(.55, 0, .75, .45) calc(var(--pl-d) + .55s) both; }
+@keyframes pl-passe { 0% { opacity: 1; transform: none; } 99% { opacity: 1; transform: translateX(112px); } 100% { opacity: 0; transform: translateX(112px); } }
+.pl-barres .pl-bars path { animation: pl-barre .1s steps(1) calc(var(--pl-d) + var(--k, 0) * 90ms) both; }
+@keyframes pl-barre { from { opacity: 0; } }
+.pl-barres .pl-volet { animation: pl-volet .62s cubic-bezier(.55, 0, .75, .45) calc(var(--pl-d) + .55s) both; }
+@keyframes pl-volet { from { transform: translateX(0); } }
+
+/* echo : la forme se retourne en contour, se remplit, puis deux échos rouges glissent derrière elle */
+.pl-echo .pl-objet { transform-origin: 50px 50px; animation: pl-tourne .8s cubic-bezier(.4, 0, .2, 1) var(--pl-d) both; }
+@keyframes pl-tourne { 0% { opacity: 0; transform: scaleX(.02); } 8% { opacity: 1; } 38% { transform: scaleX(1); } 62% { transform: scaleX(.02); } 100% { transform: scaleX(1); } }
+.pl-echo .pl-trait { stroke-dasharray: none; animation: pl-contour 1s ease var(--pl-d) both; }
+@keyframes pl-contour { 0%, 78% { opacity: 1; } 100% { opacity: 0; } }
+.pl-echo .pl-plein { animation: pl-remplit .25s ease calc(var(--pl-d) + .78s) both; }
+.pl-echo .pl-e1 { animation: pl-glisse .45s cubic-bezier(.2, .8, .2, 1) calc(var(--pl-d) + .95s) both; }
+.pl-echo .pl-e2 { animation: pl-glisse .45s cubic-bezier(.2, .8, .2, 1) calc(var(--pl-d) + 1.05s) both; }
+@keyframes pl-glisse { from { opacity: 0; transform: none; } }
+
+/* balaye : la forme se lève, dorée, refroidit vers sa couleur, et une bande de lumière la traverse */
+.pl-balaye .pl-objet { transform-origin: 50px 92px; animation: pl-leve .55s cubic-bezier(.2, .7, .2, 1) var(--pl-d) both; }
+@keyframes pl-leve { 0% { opacity: 0; transform: scaleY(.06); } 30% { opacity: 1; } }
+.pl-balaye .pl-plein { animation: pl-refroidit 1.3s ease var(--pl-d) both; }
+@keyframes pl-refroidit { 0%, 30% { fill: #ffd27a; } 62% { fill: #ff3b30; } }
+.pl-balaye .pl-bande { animation: pl-bande .75s cubic-bezier(.45, 0, .55, 1) calc(var(--pl-d) + .6s) both; }
+@keyframes pl-bande { from { opacity: .9; transform: translateY(0); } to { opacity: .9; transform: translateY(160px); } }
+
+/* une plaque posée (la copie qui vole, le mouvement réduit) : directement dans son état final */
+.pl.pl-fixe *, .pl.pl-fixe { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .pl, .pl * { animation: none !important; } }

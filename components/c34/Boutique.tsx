@@ -13,7 +13,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Poin
 import { createPortal } from "react-dom";
 import { alerteEas } from "./AlerteEas";
 import { bonDeCommande, type Bon } from "./BonCommande";
-import { Livraison, numeroArticle } from "./Livraison";
+import { Livraison, numeroArticle, siglesDe } from "./Livraison";
 import { policeBoutique, Vignette } from "./Vignette";
 import { useTraduire } from "@/components/Locale";
 import { ajouterSuivi, demanderSuivis, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, FORMAT_MDP, lireSuivis, normaliserCode, normaliserMdp, saisieEnPaquets, type SuiviPublic } from "@/lib/commandes";
@@ -178,6 +178,8 @@ function lirePanier(): Ligne[] {
 }
 
 const article = (id: string) => ARTICLES.find((a) => a.id === id)!;
+/** les sigles des articles : LP, AP1, AP2… (sigles.ts) */
+const SIGLES = siglesDe(ARTICLES);
 /** Ce qu'on a choisi pour une ligne du panier : « 20 min », ou « Par téléphone · 18 min » (traduit par t). */
 const choixLigne = (l: Ligne, t: (s: string) => string = (s) => s) => {
   if (l.min) return ` · ${l.min} min`;
@@ -730,7 +732,7 @@ function Barre({ fermer }: { fermer: () => void }) {
  *  La vignette, le nom, le prix qui suit les choix, la description, les choix (durée, formule), les infos utiles ;
  *  en bas, la quantité et « Ajouter ». On la ferme par la croix, le fond, Échap, ou en la tirant vers le bas :
  *  elle redescend par le chemin qu'elle a pris pour monter. */
-// la fiche : la hauteur de sa marge du haut, le numéro rangé dedans, et l'écart entre les deux
+// la fiche : la hauteur de sa marge du haut, la plaque rangée dedans, et l'écart entre les deux
 const FICHE_MARGE = 56;
 const FICHE_ICONE = 30;
 const FICHE_HAUT = (FICHE_MARGE - FICHE_ICONE) / 2;
@@ -790,7 +792,7 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
       f.style.transform = "";
     }
   };
-  // le numéro qui se range : collé en haut du défilement, il rapetisse au rythme du texte qui monte
+  // la plaque qui se range : collée en haut du défilement, elle rapetisse au rythme du texte qui monte
   // (son bas suit le contenu), jusqu'à tenir dans la marge entre les deux boutons
   const defile = useRef<HTMLDivElement>(null);
   const colle = useRef<HTMLDivElement>(null);
@@ -845,10 +847,10 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
         <div ref={defile} className="ps-f-defile" onScroll={suit}>
           {/* la marge du haut : du verre noir qui se pose quand on descend, sous les deux boutons */}
           <div className="ps-f-marge" aria-hidden="true" />
-          {/* le numéro de l'article, en grand, au centre ; en descendant il rapetisse et se range dans la marge */}
-          {/* le toucher le fait remonter dans ses fentes, et une onde rouge part de lui */}
+          {/* la plaque de l'article (son sigle), en grand, au centre ; en descendant elle rapetisse et se range dans la marge */}
+          {/* la toucher rejoue son apparition, et une onde rouge part d'elle */}
           <div ref={colle} className="ps-f-colle" onPointerDown={appui} onPointerMove={glisse} onPointerUp={lache} onPointerCancel={lache} onClick={() => setRejoue((v) => v + 1)}>
-            <Vignette key={rejoue} num={numeroArticle(a.id)} className="ps-f-img" grand />
+            <Vignette key={rejoue} id={a.id} sigle={SIGLES[a.id] ?? ""} className="ps-f-img" grand />
             {rejoue ? <i key={`o${rejoue}`} className="ps-onde" aria-hidden="true" /> : null}
           </div>
           <div className="ps-f-corps">
@@ -1087,7 +1089,7 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
         const p = prixLigne(l);
         return {
           id: a.id,
-          ref: `N° ${numeroArticle(a.id)}`,
+          ref: SIGLES[a.id] ?? numeroArticle(a.id),
           nom: a.nom,
           detail: choixLigne(l).replace(/^ · /, "") || a.pay,
           qte: q,
@@ -1215,7 +1217,6 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
           {etape !== "pret" ? (
             panier.length === 0 ? (
               <div className="ps-vide">
-                <Vignette num="00" className="ps-vide-img" />
                 <p>{t("Votre panier est vide.")}</p>
               </div>
             ) : (
@@ -1225,7 +1226,7 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
                   const p = prixLigne(l);
                   return (
                     <li key={k[0]} className={sort !== null && k.length === 1 && k[0] === sort ? "sort" : undefined} style={{ "--i": i } as CSSProperties}>
-                      <Vignette num={numeroArticle(a.id)} className="ps-p-img" />
+                      <Vignette id={a.id} sigle={SIGLES[a.id] ?? ""} className="ps-p-img" />
                       <span className="ps-p-texte">
                         <b>{t(a.nom)}</b>
                         <small>{choixLigne(l, t).replace(/^ · /, "") || t(a.pay)}</small>

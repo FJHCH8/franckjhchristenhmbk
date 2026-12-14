@@ -21,6 +21,7 @@ import { useTraduire } from "@/components/Locale";
 import type { Article } from "./Boutique";
 import { policeBoutique, Vignette } from "./Vignette";
 import { LogoArches, police80 } from "./Neon";
+import { faireSigles } from "./sigles";
 import "./livraison.css";
 
 type Props = {
@@ -54,7 +55,10 @@ const RUBRIQUES: Rub[] = [
 /** 1 → « 01 » */
 const deux = (n: number) => String(n).padStart(2, "0");
 /** le numéro d'un article dans le catalogue (N° 01, 02…, dans l'ordre des rubriques), le même partout */
-export const numeroArticle = (id: string) => deux(RUBRIQUES.flatMap((r) => r.ids).indexOf(id) + 1);
+export const ORDRE_ARTICLES = RUBRIQUES.flatMap((r) => r.ids);
+export const numeroArticle = (id: string) => deux(ORDRE_ARTICLES.indexOf(id) + 1);
+/** les sigles des articles (LP, AP1, AP2…), calculés sur tout le catalogue dans l'ordre des rubriques (sigles.ts) */
+export const siglesDe = (articles: { id: string; nom: string }[]) => faireSigles(ORDRE_ARTICLES.map((id) => [id, articles.find((a) => a.id === id)?.nom ?? id]));
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Le décodage du terminal : les chiffres défilent au hasard puis se fixent un à un, de gauche à droite
  *  (le reste du texte ne bouge pas). Si quelqu'un d'autre réécrit le texte entre-temps, on s'arrête. */
@@ -95,6 +99,7 @@ const MARGE = 48;
 const LOGO_PETIT = 30;
 
 export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir, ajouter, voirPanier, voirSuivi, voirAvis, conditions, ouvert }: Props) {
+  const sigles = useMemo(() => siglesDe(articles), [articles]);
   const t = useTraduire();
   const [q, setQ] = useState("");
   const [actif, setActif] = useState(RUBRIQUES[0]!.id);
@@ -228,7 +233,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
    *  (Panier vide : la barre monte pendant le vol, la plaque s'y pose quand elle arrive.) */
   const voler = (de: HTMLElement, id: string) => {
     const bt = barre.current?.querySelector("button");
-    const ic = de.closest("li")?.querySelector(".ps-img .ps-num");
+    const ic = de.closest("li")?.querySelector(".ps-img .pl");
     if (calme() || !bt || !ic || !barre.current) return ajouter(id);
     const vide = !nb;
     if (vide) ajouter(id);
@@ -244,7 +249,10 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
     vol.style.left = `${x0 - 17}px`;
     vol.style.top = `${y0 - 17}px`;
     const objet = document.createElement("i");
-    objet.textContent = ic.textContent;
+    // la copie qui vole est la plaque posée, entière (sans son apparition, qui la ferait repartir de rien)
+    const copie = ic.cloneNode(true) as SVGElement;
+    copie.classList.add("pl-fixe");
+    objet.appendChild(copie);
     vol.appendChild(objet);
     (document.querySelector(".c34") ?? document.body).appendChild(vol);
     const d = 640;
@@ -355,8 +363,8 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
                         <span className="ps-desc">{t(a.detail)}</span>
                         <span className="ps-prix ps-dec">{t(a.prix)}</span>
                       </span>
-                      {/* à chaque ajout au panier, le numéro remonte dans sa fente (la clé change) */}
-                      <Vignette key={n} num={numeroArticle(a.id)} className="ps-img" />
+                      {/* à chaque ajout au panier, la plaque rejoue son apparition (la clé change) */}
+                      <Vignette key={n} id={a.id} sigle={sigles[a.id] ?? ""} className="ps-img" />
                     </button>
                     <button
                       type="button"
@@ -390,21 +398,21 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
           <div className="ps-carte ps-revele">
             <button type="button" className="ps-ligne" onClick={voirAvis}>
               <i className={`ps-pic ${police80.variable}`}>
-                <b>01</b>
+                <b>AC</b>
               </i>
               <span>{t("Avis clients")}</span>
               <Chevron />
             </button>
             <button type="button" className="ps-ligne" onClick={voirSuivi}>
               <i className={`ps-pic ${police80.variable}`}>
-                <b>02</b>
+                <b>SC</b>
               </i>
               <span>{t("Suivi de commande")}</span>
               <Chevron />
             </button>
             <button type="button" className={`ps-ligne${lois ? " ouvert" : ""}`} onClick={() => setLois((v) => !v)} aria-expanded={lois}>
               <i className={`ps-pic ${police80.variable}`}>
-                <b>03</b>
+                <b>CG</b>
               </i>
               <span>{t("Conditions")}</span>
               <Chevron />

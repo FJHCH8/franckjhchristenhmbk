@@ -1,0 +1,16 @@
+/* La page d'essais des plaques (/test/plaques) : noire, une planche par variante */
+.pe { min-height: 100svh; margin: 0 auto; padding: 28px 16px 80px; max-width: 46rem; box-sizing: border-box; background: #000; color: #f2f3f5;
+  font: 400 13px/1.5 ui-monospace, "Cascadia Mono", monospace; }
+.pe h1 { margin: 0 0 8px; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; }
+.pe-intro { margin: 0 0 28px; color: rgba(255, 255, 255, .6); }
+.pe-planche { margin-top: 34px; }
+.pe-planche header { display: flex; align-items: center; gap: 12px; }
+.pe-planche h2 { flex: 1; margin: 0; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #ff3b30; }
+.pe-planche header button { padding: 7px 12px; border: 0; background: rgba(255, 255, 255, .08); color: #fff; font: inherit; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); cursor: pointer; }
+.pe-planche > p { margin: 4px 0 12px; color: rgba(255, 255, 255, .5); font-size: 12px; }
+.pe-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; min-height: 120px; }
+.pe-case { display: grid; justify-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.pe-cadre { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; overflow: hidden; background: radial-gradient(60% 55% at 50% 58%, rgba(255, 59, 48, .15), transparent 72%), #050505; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.pe-cadre .pl { width: 72%; height: 72%; }
+.pe-case b { font-size: 12px; letter-spacing: .1em; }
+.pe-case small { font-size: 10px; line-height: 1.3; text-align: center; color: rgba(255, 255, 255, .45); }
