@@ -8,9 +8,9 @@ const ORBES = 7;
  * Le chargement de la PlayStation 2 : sept ronds blancs qui tournent sur un cercle.
  * Ils partent serrés en un amas, s'étirent en arc, s'écartent jusqu'à former l'anneau,
  * puis se resserrent ; le cercle bascule lentement en 3D. Des ronds blancs nets,
- * sans halo lumineux. Dessiné en 2D.
+ * sans halo lumineux. Dessiné en 2D. `teinte` (facultatif) : la couleur des ronds, lue à chaque image.
  */
-export function AnneauPS2({ taille = 120, className }: { taille?: number; className?: string }) {
+export function AnneauPS2({ taille = 120, className, teinte }: { taille?: number; className?: string; teinte?: { current: string } }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -60,7 +60,8 @@ export function AnneauPS2({ taille = 120, className }: { taille?: number; classN
         points.push([x, y, z]);
       }
       points.sort((p, q) => p[2] - q[2]);
-      ctx.fillStyle = "#fff";
+      // la couleur peut changer pendant qu'il tourne (le chargement plein écran passe du bleu au blanc)
+      ctx.fillStyle = teinte?.current ?? "#fff";
       for (const [x, y, z] of points) {
         const persp = 1 / (1 - z / (px * 1.4));
         const rayon = px * 0.028 * persp;
@@ -73,7 +74,7 @@ export function AnneauPS2({ taille = 120, className }: { taille?: number; classN
 
     frame = window.requestAnimationFrame(dessiner);
     return () => window.cancelAnimationFrame(frame);
-  }, [taille]);
+  }, [taille, teinte]);
 
   return <canvas ref={ref} className={className ? `anneau-ps2 ${className}` : "anneau-ps2"} style={{ width: taille, height: taille }} aria-hidden="true" />;
 }

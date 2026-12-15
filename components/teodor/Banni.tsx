@@ -5,10 +5,9 @@
  * double-clics (voir lib/bannis.ts). La fiche dit la cause, la durée et le recours de chacun.
  *  1. Le chargement : le monogramme se trace dans un anneau gradué, le pourcentage compte (ni nom ni logo de marge) ;
  *  2. Teodor, rouge, joue son ouverture au milieu, s'efface et réapparaît en fondu en bas ;
- *  3. un disque de verre : son anneau se remplit (le chargement du doigt), puis la main monte dedans, doigt levé ;
- *  4. le disque monte à sa place ; la marge s'allume (logo en haut, nom en bas) ;
- *  5. la fiche, en verre façon Mac : n° de dossier (en Tavissiv), cause, durée, date, tentatives (aussi en pastilles
- *     sur l'anneau du disque), recours, et le message de Franck s'il en a écrit un ; puis la pharmacie.
+ *  3. la marge s'allume (logo en haut, nom en bas) ;
+ *  4. la fiche, en verre façon Mac : n° de dossier (en Tavissiv), cause, durée, date, tentatives, recours, et le
+ *     message de Franck s'il en a écrit un ; puis la pharmacie. Le fond reste noir.
  * Pas de bouton retour : il n'y a nulle part où aller… sauf la pharmacie (Pharmakeía), en haut à droite : la page de
  * ban s'efface et la page de connexion s'ouvre, avec deux choix — la clé temporaire, avec laquelle Franck lève le ban
  * (/api/bannis/lever, lib/levee.ts), ou un code de secours, avec lequel un banni ouvre ses pages.
@@ -17,7 +16,6 @@ import { MONOGRAMME, PiedLogo } from "@/components/LogoFjhc";
 import { LIGNE, RONDS } from "@/components/Logo";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LocaleProvider, useLocale, useTraduire } from "@/components/Locale";
-import { Main } from "@/components/Colis";
 import { Chiffre } from "@/components/Chiffres";
 import { PAGES_SECOURS } from "@/lib/pagesSecours";
 import { ConnexionPharmacie } from "@/components/edition/Connexion";
@@ -136,12 +134,7 @@ type Dossier = {
 /** Le chargement avec le logo (ms), puis son départ en fondu. */
 const CHARGE = 2300;
 const CHARGE_SORT = 520;
-/** Le disque du doigt : l'anneau se remplit (chargement), puis la main monte par crans. */
-const DOIGT_CHARGE = 1400;
-const DOIGT_MONTE = 6;
-/** Après le doigt : il monte à sa place, la marge s'allume, puis la fiche, puis la pharmacie. */
-const DOIGT = DOIGT_CHARGE + DOIGT_MONTE * 90 + 700;
-const VERS_MARGE = 820;
+/** Après Teodor : la marge s'allume, puis la fiche, puis la pharmacie. */
 const VERS_FICHE = 650;
 const VERS_FIN = 1700;
 /** Les graduations des anneaux (géométrie radiale). */
@@ -183,47 +176,6 @@ function Chargeur({ sort }: { sort: boolean }) {
   );
 }
 
-/**
- * 3. Le doigt : un disque de verre au milieu ; son anneau se remplit (le chargement), puis la main monte dedans par
- *    crans. Il garde ensuite son anneau : la durée du ban (plein : définitif) et une pastille par tentative.
- */
-function Disque({ tentatives, fiche }: { tentatives: number; fiche: boolean }) {
-  // le disque ne naît que dans le navigateur (après le chargement) : la préférence se lit tout de suite
-  const [monte, setMonte] = useState(() => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? DOIGT_MONTE : 0));
-  useEffect(() => {
-    if (monte >= DOIGT_MONTE) return;
-    let id = 0;
-    const debut = window.setTimeout(() => {
-      id = window.setInterval(() => setMonte((m) => (m >= DOIGT_MONTE ? (window.clearInterval(id), m) : m + 1)), 90);
-    }, DOIGT_CHARGE);
-    return () => {
-      window.clearTimeout(debut);
-      window.clearInterval(id);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule montée, au premier rendu
-  }, []);
-  const n = Math.min(12, Math.max(1, tentatives));
-  return (
-    <div className={`bm-disque${monte >= DOIGT_MONTE ? " plein" : ""}${fiche ? " fiche" : ""}`}>
-      <svg className="bm-anneau" viewBox="0 0 200 200" aria-hidden="true">
-        <circle className="bm-piste" cx="100" cy="100" r="86" />
-        <circle className="bm-arc" cx="100" cy="100" r="86" pathLength={100} />
-        {Array.from({ length: GRADS }, (_, i) => (
-          <line key={i} style={{ "--k": i } as CSSProperties} x1="100" y1="2" x2="100" y2={i % 5 === 0 ? 9 : 6} transform={`rotate(${i * (360 / GRADS)} 100 100)`} />
-        ))}
-        {/* une pastille par tentative, posées sur l'orbite comme des heures */}
-        {Array.from({ length: n }, (_, i) => {
-          const a = ((-90 + i * 30) * Math.PI) / 180;
-          return <circle key={`t${i}`} className="bm-tentative" style={{ "--k": i } as CSSProperties} cx={100 + 86 * Math.cos(a)} cy={100 + 86 * Math.sin(a)} r="4.2" />;
-        })}
-      </svg>
-      <div className="bm-verre">
-        <Main monte={monte / DOIGT_MONTE} className="bm-main" />
-      </div>
-    </div>
-  );
-}
-
 /** Les icônes au trait de la fiche : des formes simples (hexagone, triangle, cercle, carré, losange…). */
 const ICONES_FICHE: Record<string, string> = {
   dossier: "M12 3.2l7.6 4.4v8.8L12 20.8l-7.6-4.4V7.6zM9 12h6",
@@ -260,8 +212,8 @@ function MargeLogo({ vu }: { vu: boolean }) {
   );
 }
 
-type Etape = "charge" | "teodor" | "doigt" | "monte" | "marge" | "fiche" | "fini";
-const ORDRE: Etape[] = ["charge", "teodor", "doigt", "monte", "marge", "fiche", "fini"];
+type Etape = "charge" | "teodor" | "marge" | "fiche" | "fini";
+const ORDRE: Etape[] = ["charge", "teodor", "marge", "fiche", "fini"];
 
 function Contenu() {
   const t = useTraduire();
@@ -280,23 +232,6 @@ function Contenu() {
   const [descendu, setDescendu] = useState(false);
   // Teodor ne glisse pas : il s'efface au milieu, puis réapparaît en fondu à sa place en bas
   const [pose, setPoseFaite] = useState(false);
-  // le disque s'ouvre au milieu de l'écran : l'écart entre sa place (en haut) et le milieu
-  const disquePlace = useRef<HTMLDivElement>(null);
-  const disqueNe = etape === "doigt";
-  const [centre, setCentre] = useState<CSSProperties>({});
-  useEffect(() => {
-    const mesurer = () => {
-      const el = disquePlace.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const ty = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0;
-      setCentre({ "--cdy": `${Math.round(window.innerHeight / 2 - (r.top - ty + r.height / 2))}px` } as CSSProperties);
-    };
-    mesurer();
-    window.addEventListener("resize", mesurer);
-    return () => window.removeEventListener("resize", mesurer);
-    // mesuré à nouveau quand le disque naît (la page a alors sa mise en place finale)
-  }, [disqueNe]);
   const [dossier, setDossier] = useState<Dossier>({ numero: "" });
   const [motif, setMotif] = useState<{ cause: Cause; fin: number }>({ cause: "android", fin: 0 });
   // où Teodor se pose : la place libre sous la fiche (mesurée, pour qu'il ne tombe jamais dans le texte)
@@ -345,15 +280,13 @@ function Contenu() {
     window.addEventListener("resize", mesurer);
     return () => window.removeEventListener("resize", mesurer);
   }, [descendu]);
-  // 2 → 5 : Teodor s'efface et se pose en bas ; le doigt (avec son chargement) ; il monte ; la marge ; la fiche
+  // 2 → 4 : Teodor s'efface et se pose en bas ; la marge ; la fiche
   useEffect(() => {
     if (!descendu) return;
     let t0 = DESCENTE;
     const suite: [number, () => void][] = [
       [FONDU, () => setPoseFaite(true)],
-      [(t0 = DESCENTE), () => setEtape("doigt")],
-      [(t0 += DOIGT), () => setEtape("monte")],
-      [(t0 += VERS_MARGE), () => setEtape("marge")],
+      [t0, () => setEtape("marge")],
       [(t0 += VERS_FICHE), () => setEtape("fiche")],
       [(t0 += VERS_FIN), () => setEtape("fini")],
     ];
@@ -420,9 +353,6 @@ function Contenu() {
       <MargeLogo vu={apres("marge")} />
       <div className="ban-teodor-place" ref={place} style={place2}>
         {etape !== "charge" ? <Teodor humeur="non" teinte={ROUGE} reflet={false} className="ban-teodor" onPret={() => setDescendu(true)} /> : null}
-      </div>
-      <div className={`bm-disque-place${apres("monte") ? " monte" : ""}`} ref={disquePlace} style={centre}>
-        {apres("doigt") ? <Disque tentatives={n} fiche={apres("fiche")} /> : null}
       </div>
       <div className={`bm-texte${apres("fiche") ? " vu" : ""}`}>
         <h1>{t("Vous avez été banni.")}</h1>

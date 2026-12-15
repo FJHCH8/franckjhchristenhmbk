@@ -666,6 +666,8 @@ function TableauEdition({
   const t = useTraduire();
   const [bans, setBans] = useState(false);
   const [secours, setSecours] = useState(false);
+  // la corbeille (l'ancien UI) : la connexion administrateur est redemandée avant d'y entrer
+  const [corbeille, setCorbeille] = useState(false);
   const [maintenant, setMaintenant] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setMaintenant(Date.now()), 15_000);
@@ -686,7 +688,16 @@ function TableauEdition({
     { n: "04", titre: t("Projets"), detail: `${e.projets} ${t("projets")}`, alerte: false, aller: ouvrirEtoiles },
     { n: "05", titre: t("Bans"), detail: `${b.actifs} ${t("actifs")} · ${b.leves} ${t("levés")}`, alerte: false, aller: () => setBans(true) },
     { n: "06", titre: t("Codes de secours"), detail: `${s.actifs} ${t("actifs")} · ${s.total} ${t("au total")}`, alerte: false, aller: () => setSecours(true) },
+    { n: "07", titre: t("Corbeille"), detail: t("Ancien UI"), alerte: false, aller: () => setCorbeille(true) },
   ];
+  // la connexion a réussi : le serveur pose le ticket de la corbeille (20 minutes), puis la corbeille s'ouvre
+  const ouvrirCorbeille = async (jeton: string) => {
+    const r = await fetch("/api/edition/corbeille", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", "x-edition-jeton": jeton }, body: "{}" }).catch(() => null);
+    const d = (await r?.json().catch(() => null)) as { ok?: boolean; jeton?: string } | null;
+    if (d?.jeton) majJeton(d.jeton);
+    if (r?.ok && d?.ok) window.location.assign("/corbeille");
+    else setCorbeille(false);
+  };
   const sortir = async () => {
     clic();
     await fetch("/api/edition/sortie", { method: "POST", credentials: "same-origin", headers: { "x-edition-jeton": resume.jeton ?? "" } }).catch(() => undefined);
@@ -732,6 +743,7 @@ function TableauEdition({
           }}
         />
       ) : null}
+      {corbeille ? <ConnexionEdition onOk={(jeton) => void ouvrirCorbeille(jeton)} onFermer={() => setCorbeille(false)} /> : null}
       {secours ? (
         <PageSecours
           jeton={resume.jeton ?? ""}

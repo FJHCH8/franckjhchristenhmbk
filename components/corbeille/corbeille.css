@@ -1,0 +1,42 @@
+/* La corbeille du mode édition (Corbeille.tsx) : la page de connexion, avec la liste des pièces et une visionneuse. */
+.cx.cx-corbeille { position: fixed; z-index: 50; }
+.cx-corbeille .cb-h { display: flex; align-items: center; gap: 9px; margin: 2px 0 0; font: 600 22px/1.1 var(--cx-sans); letter-spacing: -.01em; }
+.cx-corbeille .cb-h .cx-ic { width: 22px; height: 22px; color: rgba(255, 255, 255, .8); }
+.cx-corbeille .cb-sous { margin: -4px 0 4px; font-size: 13px; line-height: 1.4; color: var(--cx-doux); }
+.cx-corbeille .cx-voie { text-align: left; }
+
+/* la visionneuse : elle s'ouvre en verre depuis le bas, se referme à l'envers */
+.cb-vue {
+  position: fixed; inset: 0; z-index: 10; display: grid; grid-template-rows: auto 1fr; gap: 10px;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
+  animation: cb-vient .55s var(--cx-net) both;
+}
+@keyframes cb-vient { from { opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
+.cb-vue.part { animation: cb-vient .42s cubic-bezier(.7, 0, .84, 0) reverse both; }
+.cb-barre { display: flex; align-items: center; gap: 10px; min-width: 0; animation: cx-ligne .6s var(--cx-net) .1s both; }
+.cb-vue.part .cb-barre { animation: cx-ligne .3s cubic-bezier(.7, 0, .84, 0) reverse both; }
+.cb-fermer {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; color: #fff;
+  background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); transition: background .2s;
+}
+.cb-fermer:hover, .cb-fermer:focus-visible { background: rgba(255, 255, 255, .2); }
+.cb-fermer .cx-ic { width: 18px; height: 18px; }
+.cb-titre { font: 600 15px var(--cx-sans); color: #fff; }
+.cb-onglets { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.cb-onglets::-webkit-scrollbar { display: none; }
+.cb-onglets button {
+  flex: none; height: 34px; padding: 0 14px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  font: 500 13px var(--cx-sans); color: rgba(255, 255, 255, .75); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14);
+  transition: background .25s, color .25s, border-color .25s;
+}
+.cb-onglets button.on { color: #000; background: #fff; border-color: #fff; }
+.cb-cadre {
+  width: 100%; height: 100%; border: 1px solid rgba(255, 255, 255, .18); border-radius: 22px; background: #000;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .5); animation: cb-cadre .7s var(--cx-net) .12s both;
+}
+@keyframes cb-cadre { from { opacity: 0; transform: translateY(24px); filter: blur(10px); } }
+.cb-vue.part .cb-cadre { animation: cb-cadre .4s cubic-bezier(.7, 0, .84, 0) reverse both; }
+@media (prefers-reduced-motion: reduce) {
+  .cb-vue, .cb-barre, .cb-cadre { animation: none !important; }
+}

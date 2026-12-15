@@ -1,0 +1,354 @@
+/* L'écran d'entrée (components/teodor/Entree.tsx), en pur terminal : noir, grille de points qui s'allume sous le
+   pointeur, lignes de balayage, lueur de luminophore, police d'écran. Chaque étape naît de la précédente :
+   ouverture (logo en tranches, ronds en orbite, constellation) → lignes → trait → tableau → lois une par une →
+   choix → confirmation ; puis tout à l'envers.
+   Sans rebond : par crans (steps) ou en glissant. */
+body:has(.en) .intro { display: none !important; }
+
+.en {
+  --eb: #eef2fa; --ej: #ffd23f; --ev: #4be3a1; --er: #ff1f43; --eg: rgba(238, 242, 250, .42);
+  --ease: cubic-bezier(.1, .9, .2, 1);
+  --lueur: 0 0 6px rgba(190, 215, 255, .38);
+  position: fixed; inset: 0; z-index: 2147482000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: #000; color: var(--eb);
+  font: 400 13px/1.5 var(--en-mono, ui-monospace, monospace);
+  text-shadow: var(--lueur);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+/* le verre de l'écran : lignes de balayage, bords assombris, léger scintillement */
+.en::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, .34) 0 1px, transparent 1px 3px),
+    radial-gradient(130% 100% at 50% 50%, transparent 55%, rgba(0, 0, 0, .7) 100%);
+  animation: en-scintille 4s steps(1) infinite;
+}
+@keyframes en-scintille { 0%, 100% { opacity: 1; } 61% { opacity: .86; } 62% { opacity: 1; } 88% { opacity: .92; } 89% { opacity: 1; } }
+.en-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* la grille de points du fond : elle s'allume une fois le tableau ouvert, et brille en jaune sous le pointeur */
+.en-fond { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .6s steps(4); }
+.en-fond::before, .en-fond::after { content: ""; position: absolute; inset: 0; background-size: 22px 22px; background-position: center; }
+.en-fond::before { background-image: radial-gradient(circle, rgba(238, 242, 250, .5) 1px, transparent 1.6px); opacity: .14; }
+.en-fond::after {
+  background-image: radial-gradient(circle, rgba(255, 210, 63, .95) 1.2px, transparent 1.9px);
+  -webkit-mask-image: radial-gradient(170px circle at var(--mx, 50%) var(--my, 30%), #000, transparent);
+  mask-image: radial-gradient(170px circle at var(--mx, 50%) var(--my, 30%), #000, transparent);
+  opacity: .55;
+}
+.en:is(.p-tableau, .p-refus) .en-fond { opacity: 1; }
+.en.p-refus .en-fond::after { background-image: radial-gradient(circle, rgba(255, 31, 67, .95) 1.2px, transparent 1.9px); }
+
+/* la toile : l'ouverture façon générique des années 80 (useIdent.ts), puis les lignes qui deviennent le trait */
+.en-toile { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+.en-haut, .en .en-cadre { position: relative; z-index: 1; }
+
+/* ---------- 1. le logo du haut : sa place est fixe dès le départ (l'ouverture vient s'y poser) ---------- */
+.en-haut { display: grid; justify-items: center; transition: opacity .24s steps(3); }
+.en-logo { display: flex; align-items: center; opacity: 0; }
+.en-logo svg { display: block; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.en-mono { display: block; width: 54px; height: 41px; margin-right: 15px; }
+.en-mono svg { width: 54px; height: 41px; }
+.en-const { width: 48px; height: 45px; }
+.en-const circle { fill: currentColor; stroke: none; }
+@keyframes en-trace { to { stroke-dashoffset: 0; } }
+/* posé : le logo de la toile s'efface, celui du DOM s'allume par à-coups ; au retour, il s'éteint d'un coup */
+.en.logo-pose .en-logo { opacity: 1; }
+
+/* le néon des années 80 (comme l'enseigne du Pulpys Store) : tube, creux noir, fil du milieu.
+   Le monogramme en rouge, la constellation en crème ; il s'allume quand le tableau s'ouvre, par à-coups. */
+.en-logo { --tube: #ff3b30; --fil: #ff8a80; --creme: #fff0c2; transition: filter .3s steps(2); }
+.en-neon { opacity: 0; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.en-mono .nw { stroke: var(--tube); stroke-width: 34; }
+.en-mono .ng { stroke: #000; stroke-width: 17; }
+.en-mono .nf { stroke: var(--fil); stroke-width: 6; }
+.en-const .nw { stroke: var(--creme); stroke-width: 10; }
+.en-const .ng { stroke: #000; stroke-width: 5.6; }
+.en-const .nf { stroke: #fff; stroke-width: 2.2; }
+.en.logo-pose .en-neon { animation: en-neon 1s steps(1) both, en-gresille 6.5s steps(1) 3s infinite; }
+.en.logo-pose .en-mono svg { filter: drop-shadow(0 0 1.5px #ff2a2a) drop-shadow(0 0 8px rgba(255, 40, 40, .6)) drop-shadow(0 0 22px rgba(255, 40, 40, .25)); }
+.en.logo-pose .en-const { filter: drop-shadow(0 0 1.5px rgba(255, 228, 160, .9)) drop-shadow(0 0 8px rgba(255, 200, 120, .5)) drop-shadow(0 0 20px rgba(255, 190, 110, .22)); }
+/* les étoiles deviennent des ampoules */
+.en.logo-pose .en-const circle { fill: #fff; stroke: var(--creme); stroke-width: 4; paint-order: stroke; }
+/* l'allumage : trois à-coups, le dernier tient */
+@keyframes en-neon { 0% { opacity: 0; } 8% { opacity: 1; } 16% { opacity: .1; } 30% { opacity: .9; } 38% { opacity: .2; } 52%, 100% { opacity: 1; } }
+@keyframes en-gresille { 0%, 100% { opacity: 1; } 2% { opacity: .5; } 3% { opacity: 1; } 4.5% { opacity: .7; } 5.5% { opacity: 1; } }
+/* le ban : toute l'enseigne passe au rouge */
+.en.p-refus .en-const { --creme: #ff3b30; filter: drop-shadow(0 0 1.5px #ff2a2a) drop-shadow(0 0 8px rgba(255, 40, 40, .6)); }
+.en.p-refus .en-const .nf { stroke: var(--fil); }
+
+/* ---------- 3. le trait, puis le tableau ---------- */
+.en .en-cadre {
+  width: min(680px, 100%);
+  display: grid; grid-template-rows: auto 0fr; /* rien qu'un trait, tant qu'il n'est pas déplié */
+  transition: grid-template-rows .8s var(--ease), opacity .24s steps(3);
+}
+/* le trait du haut : c'est la toile qui le forme ; le CSS le reprend une fois formé, et le rend avant de le défaire */
+.en .en-cadre::before { content: ""; position: relative; z-index: 2; display: block; height: 2px; background: var(--eb); box-shadow: 0 0 12px rgba(238, 242, 250, .6); opacity: 0; }
+.en:is(.p-tableau, .p-refus, .p-replie) .en-cadre::before { opacity: 1; }
+.en.p-tableau .en-cadre, .en.p-refus .en-cadre { grid-template-rows: auto 1fr; }
+
+.en-dedans {
+  min-height: 0; overflow: hidden;
+  max-height: min(calc(100svh - 110px), 820px);
+  display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px;
+  border: 1.5px solid var(--eg); border-top: 0;
+  background: rgba(4, 6, 10, .74); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 6px 6px 0 rgba(238, 242, 250, .14);
+  transition: padding .8s var(--ease), border-color .3s ease, box-shadow .3s ease, background-color .3s ease;
+}
+/* replié : rien que le trait, ni bord ni marge qui dépasse */
+.en:not(.p-tableau):not(.p-refus) .en-dedans { padding-top: 0; padding-bottom: 0; border-bottom-width: 0; border-color: transparent; box-shadow: none; background-color: transparent; }
+.en.p-replie .en-dedans { transition-delay: .3s; }
+.en-dedans > * { flex: none; }
+
+.en-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+/* le panneau d'avertissement de la 404, dans son effet cathodique */
+.en-pan { flex: none; width: 70px; height: 56px; display: grid; place-items: center; }
+.en-pan .ecran-danger { width: 74px; }
+.en-titres { flex: 1 1 200px; min-width: 0; }
+.en-prompt { margin: 0; font: 400 16px/1 var(--en-pixel, monospace); letter-spacing: .08em; color: var(--ev); }
+.en-prompt::after { content: "_"; animation: en-curseur 1s steps(1) infinite; }
+@keyframes en-curseur { 50% { opacity: 0; } }
+/* le grand titre, en jaune */
+.en h1 { margin: 6px 0 0; font: 400 44px/.92 var(--en-pixel, monospace); letter-spacing: .05em; text-transform: uppercase; color: var(--ej); text-shadow: 0 0 12px rgba(255, 210, 63, .45); }
+
+/* ---------- le menu des langues ---------- */
+.en .en-lg-bt, .en .en-lg-tete {
+  display: block; flex: none; height: 36px; padding: 0 30px 0 10px; border: 1.5px solid var(--eg); border-radius: 0; text-align: left; white-space: nowrap;
+  background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23eef2fa'/%3E%3C/svg%3E") no-repeat right 10px center / 10px 6px;
+  color: var(--eb); font: 400 18px/1 var(--en-pixel, monospace); letter-spacing: .04em; text-shadow: inherit; cursor: pointer;
+}
+.en .en-lg-bt:disabled { cursor: default; }
+/* la police pixel n'a ni grec ni cyrillique : ces deux noms passent en mono */
+.en :is(.en-lg-bt, .en-lg-tete, .en-lg li button):is([lang="el"], [lang="ru"]) { font-family: var(--en-mono, monospace); font-size: 15px; }
+.en .en-lg-bt:focus-visible { outline: 2px solid var(--ej); outline-offset: 2px; }
+/* le reste s'efface par crans pendant que le menu est ouvert */
+.en.lg .en-haut, .en.lg .en-cadre { opacity: 0; pointer-events: none; }
+
+.en-lg { position: fixed; inset: 0; z-index: 4; }
+/* la boîte part de la place exacte du bouton… */
+.en-lg-boite {
+  position: absolute; left: var(--x); top: var(--y); width: var(--w); box-sizing: border-box;
+  border: 1.5px solid var(--eg); background: #000;
+  transition: left .48s var(--ease), top .48s var(--ease), width .48s var(--ease), border-color .3s ease, box-shadow .3s ease;
+}
+/* …vient au milieu, et ses traits s'étirent */
+.en-lg:is(.e-centre, .e-ouvert, .e-roule) .en-lg-boite {
+  left: calc(50% - min(150px, 50% - 16px)); top: max(24px, calc(50% - 290px)); width: min(300px, calc(100% - 32px));
+  border-color: var(--eb); box-shadow: 6px 6px 0 rgba(238, 242, 250, .14), 0 0 14px rgba(238, 242, 250, .2);
+}
+.en .en-lg-tete { width: 100%; height: calc(var(--h) - 3px); border: 0; background-color: transparent; }
+.en-lg:is(.e-ouvert, .e-roule) .en-lg-tete { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 6h10L5 0z' fill='%23ffd23f'/%3E%3C/svg%3E"); color: var(--ej); }
+/* le ruban : il se déroule vers le bas, puis s'enroule */
+.en-lg-liste { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .42s var(--ease); }
+.en-lg.e-ouvert .en-lg-liste { grid-template-rows: 1fr; }
+.en-lg-liste > div { min-height: 0; overflow: hidden; }
+.en-lg-titre { margin: 0; padding: 8px 10px 6px; border-top: 1.5px solid var(--eb); font: 400 15px/1 var(--en-pixel, monospace); letter-spacing: .08em; color: var(--ev); }
+.en-lg-titre::after { content: "_"; animation: en-curseur 1s steps(1) infinite; }
+.en-lg ul { list-style: none; margin: 0; padding: 0; max-height: calc(100svh - 48px - var(--h) - 40px); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--eg) transparent; }
+.en-lg li { position: relative; opacity: 0; }
+.en-lg li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: rgba(238, 242, 250, .22); transform: scaleX(0); transform-origin: left; }
+.en-lg.e-ouvert li { animation: en-ligne .2s steps(1) calc(.08s + var(--i) * .026s) both; }
+.en-lg.e-ouvert li::after { animation: en-etire .4s var(--ease) calc(.08s + var(--i) * .026s) both; }
+@keyframes en-etire { to { transform: scaleX(1); } }
+.en-lg.e-roule li { opacity: 1; animation: en-efface .2s steps(1) calc((14 - var(--i)) * .014s) both; }
+.en-lg.e-roule li::after { transform: scaleX(1); }
+.en .en-lg li button {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; padding: 0 10px;
+  border: 0; border-radius: 0; background: transparent; color: var(--eb); text-align: left; cursor: pointer;
+  font: 400 19px/1 var(--en-pixel, monospace); letter-spacing: .04em; text-shadow: inherit;
+}
+.en .en-lg li button b { font-weight: 400; font-size: 15px; color: var(--eg); }
+.en .en-lg li button[aria-selected="true"] span::before { content: "> "; color: var(--ev); }
+.en .en-lg li button[aria-selected="true"] { color: var(--ev); }
+.en .en-lg li button:focus-visible { outline: none; background: var(--eb); color: #000; text-shadow: none; }
+.en .en-lg li button:focus-visible b, .en .en-lg li button:focus-visible span::before { color: #000; }
+.en .en-lg li button:active { background: var(--ej); color: #000; }
+@media (hover: hover) { .en .en-lg li button:hover { background: rgba(238, 242, 250, .12); } }
+
+.en-intro { margin: 0; color: rgba(238, 242, 250, .82); }
+.en-intro::before { content: "$ "; color: var(--ev); }
+
+/* ---------- 4. la progression : un carré par loi ---------- */
+.en-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; }
+.en-pas { display: flex; gap: 6px; }
+.en .en-pas button {
+  width: 16px; height: 16px; padding: 0; border: 1.5px solid var(--eg); border-radius: 0; background: transparent; cursor: pointer;
+  transition: background-color .16s steps(2), border-color .16s steps(2), box-shadow .16s steps(2);
+}
+.en .en-pas button:disabled { cursor: default; }
+.en .en-pas button.vu { background: var(--eb); border-color: var(--eb); }
+.en .en-pas button.ici { background: var(--ej); border-color: var(--ej); box-shadow: 0 0 10px rgba(255, 210, 63, .65); }
+.en .en-pas button:focus-visible { outline: 2px solid var(--ej); outline-offset: 2px; }
+/* tout lu : une vague verte balaie les carrés */
+.en.tout-lu .en-pas button { animation: en-vague .6s steps(1) calc(var(--i) * .06s) both; }
+@keyframes en-vague { 0%, 45% { background: var(--ev); border-color: var(--ev); box-shadow: 0 0 12px rgba(75, 227, 161, .8); } }
+.en-fleches { display: flex; align-items: center; gap: 6px; }
+.en .en-fl {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; min-width: 36px; padding: 0 9px;
+  border: 1.5px solid var(--eg); border-radius: 0; background: #000; color: var(--eb); cursor: pointer;
+  font: 400 19px/1 var(--en-pixel, monospace); letter-spacing: .08em; text-transform: uppercase; text-shadow: inherit;
+  transition: border-color .16s steps(2), color .16s steps(2), background-color .16s steps(2);
+}
+.en .en-fl svg { width: 8px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; overflow: visible; }
+.en .en-fl:disabled { opacity: .28; cursor: default; }
+.en .en-fl:focus-visible { outline: 2px solid var(--ej); outline-offset: 2px; }
+.en .en-fl:active:not(:disabled) { background: var(--ej); border-color: var(--ej); color: #000; }
+@media (hover: hover) { .en .en-fl:hover:not(:disabled) { border-color: var(--eb); background: rgba(238, 242, 250, .1); } }
+/* la loi est écrite : « Suivant » appelle, sa flèche pousse par crans */
+.en .en-suiv.appel { border-color: var(--ej); color: var(--ej); box-shadow: 0 0 10px rgba(255, 210, 63, .3); }
+.en .en-suiv.appel svg { animation: en-pousse .9s steps(1) infinite; }
+@keyframes en-pousse { 50% { transform: translateX(3px); } }
+.en-compte { display: inline-flex; align-items: center; gap: 5px; padding: 0 4px; font-size: 19px; color: var(--eb); }
+.en-compte i { font: 400 19px/1 var(--en-pixel, monospace); font-style: normal; color: var(--eg); }
+
+/* les chiffres de Franck */
+.chiffres { display: block; flex: none; overflow: visible; }
+.chiffres path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: square; stroke-linejoin: miter; }
+.chiffres-trace path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: en-trace .34s cubic-bezier(.45, 0, .25, 1) calc(.1s + var(--k) * .12s) forwards; }
+
+/* ---------- 4. la loi : un carré qui prend la taille de chaque loi ---------- */
+.en-loi-zone { position: relative; touch-action: pan-y; }
+.en-loi-mesureur { position: absolute; left: 0; top: 0; width: max-content; max-width: 100%; visibility: hidden; pointer-events: none; }
+.en-loi {
+  position: relative; max-width: 100%; overflow: hidden;
+  background: rgba(238, 242, 250, .035);
+  box-shadow: inset 0 0 0 1.5px var(--eb), 5px 5px 0 rgba(238, 242, 250, .12);
+  transition: width .4s var(--ease), height .4s var(--ease), box-shadow .3s steps(2);
+}
+/* avant la première loi : un trait (le haut du carré), qui s'ouvre vers le bas */
+.en-loi.l-cache { box-shadow: inset 0 1.5px 0 var(--eb); }
+.en-loi-in { position: absolute; left: 0; top: 0; width: max-content; max-width: 100%; box-sizing: border-box; display: grid; gap: 10px; padding: 14px 16px 16px; }
+.en-loi-mesureur .en-loi-in { position: static; }
+.en-loi-tete { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* le numéro dans un carré rouge, le titre dans une bande rouge (carrés, pas de ronds) */
+.en-num { display: grid; place-items: center; width: 34px; height: 34px; flex: none; background: var(--er); color: #fff; font-size: 19px; text-shadow: none; box-shadow: 0 0 12px rgba(255, 31, 67, .45); }
+.en-loi-titre {
+  display: inline-block; padding: 6px 12px 5px; background: var(--er); color: #000; text-shadow: none;
+  font: 400 22px/1 var(--en-pixel, monospace); letter-spacing: .06em; text-transform: uppercase;
+  box-shadow: 0 0 12px rgba(255, 31, 67, .35);
+}
+.en-loi-texte { margin: 0; max-width: 60ch; color: rgba(238, 242, 250, .86); font-size: 13.5px; }
+.en-reste { visibility: hidden; }
+.en-curs { position: relative; display: inline-block; width: 0; }
+.en-curs::after { content: ""; position: absolute; left: 1px; bottom: -.25em; width: .55em; height: 1.15em; background: var(--ev); box-shadow: 0 0 8px rgba(75, 227, 161, .7); }
+/* la loi arrive : le carré du numéro s'allume, le chiffre se trace, la bande se découpe de gauche à droite */
+.en-loi:not(.l-efface) .en-num { animation: en-ligne .12s steps(1) both; }
+.en-loi:not(.l-efface) .en-loi-titre { animation: en-decoupe .3s steps(6) .12s both; }
+@keyframes en-decoupe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+/* un Android lit la première loi : sa bande clignote */
+.en-loi:not(.l-efface) .en-loi-titre.vous { animation: en-decoupe .3s steps(6) .12s both, en-alarme 1s steps(1) .5s infinite; }
+@keyframes en-alarme { 50% { background: #fff; } }
+/* elle s'en va : effacée d'un cran, avant que le carré change de taille */
+.en-loi.l-efface .en-loi-in { animation: en-efface .15s steps(1) both; }
+
+/* ---------- la lecture ---------- */
+.en-lecture { margin: 0; color: var(--eg); font-size: 12px; }
+.en-lecture::before { content: "← → "; color: var(--ej); letter-spacing: .1em; }
+.en-lecture.lu { color: var(--ev); }
+.en-lecture.lu::before { content: "✓ "; color: var(--ev); }
+.en-erreur { margin: 0; padding: 8px 10px; border: 1.5px solid var(--er); color: #fff; }
+.en-erreur::before { content: "ERR "; color: var(--er); }
+
+/* ---------- 5. les choix, et leur confirmation ---------- */
+.en-choix { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.en .en-bt {
+  min-height: 48px; padding: 0 10px; border: 1.5px solid var(--eb); border-radius: 0; background: #000; color: var(--eb);
+  font: 400 21px/1 var(--en-pixel, monospace); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; text-shadow: inherit;
+  transition: background-color .2s steps(2), color .2s steps(2), border-color .2s steps(2);
+}
+.en .en-bt::before { content: "[ "; }
+.en .en-bt::after { content: " ]"; }
+.en .en-bt.plein { background: var(--eb); color: #000; text-shadow: none; }
+.en .en-bt:disabled { cursor: default; }
+/* tant que tout n'est pas lu : les deux choix sont gris */
+.en .en-choix.verrou .en-bt { border-color: rgba(238, 242, 250, .22); background: #000; color: rgba(238, 242, 250, .3); text-shadow: none; cursor: not-allowed; }
+.en .en-choix.verrou .en-bt.plein { background: rgba(238, 242, 250, .14); }
+/* ils s'allument : un éclair, puis leurs couleurs */
+.en.tout-lu .en-choix .en-bt { animation: en-allume .5s steps(1) .45s both; }
+@keyframes en-allume { 0%, 30% { background: var(--ev); border-color: var(--ev); color: #000; } 31%, 55% { background: #000; } 56%, 75% { background: var(--ev); color: #000; } }
+.en .en-bt:focus-visible { outline: 2px solid var(--ej); outline-offset: 2px; }
+.en .en-bt:active:not(:disabled) { background: var(--ej); color: #000; border-color: var(--ej); }
+@media (hover: hover) { .en .en-bt:hover:not(:disabled):not(.plein) { background: rgba(238, 242, 250, .12); } }
+
+/* la confirmation : le carré du bouton s'étend jusqu'à recouvrir l'autre ; la croix le ramène */
+.en-conf {
+  position: absolute; inset: 0; z-index: 2; display: flex; align-items: stretch;
+  background: var(--eb); color: #000; text-shadow: none;
+  clip-path: inset(0 0 0 calc(50% + 4px)); transition: clip-path .42s var(--ease);
+}
+.en-conf.c-refuse { flex-direction: row-reverse; background: #000; color: var(--er); box-shadow: inset 0 0 0 1.5px var(--er), 0 0 16px rgba(255, 31, 67, .35); clip-path: inset(0 calc(50% + 4px) 0 0); }
+.en-conf.e-ouvert { clip-path: inset(0); }
+.en .en-conf button { border: 0; border-radius: 0; background: transparent; color: inherit; cursor: pointer; }
+.en .en-conf-x { flex: none; display: grid; place-items: center; width: 46px; border-right: 1.5px solid rgba(0, 0, 0, .22); }
+.en .en-conf.c-refuse .en-conf-x { border-right: 0; border-left: 1.5px solid rgba(255, 31, 67, .5); }
+.en .en-conf-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: square; }
+.en .en-conf-ok { flex: 1; display: grid; place-content: center; gap: 3px; text-align: center; }
+.en .en-conf-ok small { font: 600 10.5px/1 var(--en-mono, monospace); letter-spacing: .24em; text-transform: uppercase; opacity: .7; }
+.en .en-conf-ok span { font: 400 23px/1 var(--en-pixel, monospace); letter-spacing: .1em; text-transform: uppercase; }
+.en .en-conf-ok span::before { content: "> "; }
+.en .en-conf-ok span::after { content: "_"; animation: en-curseur 1s steps(1) infinite; }
+.en .en-conf-ok:focus-visible, .en .en-conf-x:focus-visible { outline: 2px solid var(--ej); outline-offset: -4px; }
+.en .en-conf-ok:active:not(:disabled) { background: var(--ej); color: #000; }
+/* le contenu n'apparaît qu'une fois le carré étendu, et part avant qu'il se rétracte */
+.en-conf > * { opacity: 0; transition: opacity .12s steps(2); }
+.en-conf.e-ouvert > * { opacity: 1; transition-delay: .3s; }
+
+/* les deux choix : jamais sur deux lignes ; la taille suit la largeur de l'écran (« [ ICH AKZEPTIERE ] ») */
+.en .en-bt { white-space: nowrap; overflow: hidden; font-size: clamp(15px, 4.6vw, 21px); }
+/* au survol (ou au clavier), les crochets clignotent comme un curseur et le texte avance d'un cran */
+@media (hover: hover) { .en .en-choix:not(.verrou) .en-bt:hover:not(:disabled)::before, .en .en-choix:not(.verrou) .en-bt:hover:not(:disabled)::after { animation: en-curseur .5s steps(1) infinite; } }
+.en .en-choix:not(.verrou) .en-bt:focus-visible::before, .en .en-choix:not(.verrou) .en-bt:focus-visible::after { animation: en-curseur .5s steps(1) infinite; }
+/* les choix arrivent : leur cadre se trace en 4 crans, de gauche à droite, l'un après l'autre */
+.en:is(.p-tableau, .p-refus) .en-choix .en-bt { animation: en-trace .28s steps(4, jump-none) calc(.95s + var(--b, 0) * .12s) both; }
+.en .en-choix .en-bt.plein { --b: 1; }
+@keyframes en-trace { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+/* tout est lu : un éclair, puis leurs couleurs ; ensuite « J'accepte » est balayé par une bande, de temps en temps */
+.en.tout-lu .en-choix .en-bt { animation: en-allume .5s steps(1) .45s both; }
+.en.tout-lu .en-choix .en-bt.plein { background-image: linear-gradient(100deg, transparent 0 40%, rgba(255, 255, 255, .55) 40% 52%, transparent 52%); background-size: 260% 100%; background-repeat: no-repeat;
+  animation: en-allume .5s steps(1) .45s both, en-balaie 3.2s steps(16, jump-none) 1.4s infinite; }
+@keyframes en-balaie { 0% { background-position: 130% 0; } 30%, 100% { background-position: -40% 0; } }
+/* la ligne de lecture s'écrit quand tout est lu */
+.en.tout-lu .en-lecture.lu { animation: en-trace .45s steps(18, jump-none) both; }
+/* les carrés de progression : celui de la loi lue se remplit en 3 crans */
+.en .en-pas button.ici { animation: en-remplit .24s steps(3, jump-none) both; }
+@keyframes en-remplit { from { clip-path: inset(100% 0 0 0); } }
+
+@media (max-width: 420px) {
+  .en .en-bt { padding: 0 6px; letter-spacing: .03em; }
+  .en h1 { font-size: 34px; }
+  .en-pan { width: 56px; height: 46px; }
+  .en-pan .ecran-danger { width: 60px; }
+  .en-loi-titre { font-size: 20px; }
+  .en .en-conf-ok span { font-size: 20px; }
+  .en .en-suiv span { display: none; }
+}
+
+/* ---------- les lignes du tableau s'écrivent l'une après l'autre ---------- */
+.en-dedans > * { opacity: 0; }
+.en:is(.p-tableau, .p-refus) .en-dedans > * { animation: en-ligne .3s steps(1) calc(.45s + var(--o, 0) * .09s) both; }
+@keyframes en-ligne { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes en-efface { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+/* ---------- l'accord : tout se replie à l'envers, jusqu'au trait (la toile le défait ensuite) ---------- */
+.en.p-replie .en-dedans > * { opacity: 1; animation: en-efface .25s steps(1) calc((5 - var(--o, 5)) * .05s) both; }
+.en.p-replie .en-cadre { transition-delay: .3s; }
+
+/* ---------- le refus : alerte rouge, façon écran EAS ---------- */
+.en.p-refus .en-cadre::before { background: var(--er); box-shadow: 0 0 14px rgba(255, 31, 67, .7); }
+.en.p-refus .en-dedans { border-color: var(--er); box-shadow: 6px 6px 0 rgba(255, 31, 67, .3); animation: en-alerte .6s steps(1) both; }
+.en.p-refus .en-prompt, .en.p-refus h1 { color: var(--er); text-shadow: 0 0 12px rgba(255, 31, 67, .5); }
+@keyframes en-alerte { 0%, 16% { filter: invert(1); } 17%, 33% { filter: none; } 34%, 50% { filter: invert(1); } 51%, 100% { filter: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .en *, .en *::before, .en *::after, .en::after, .en .en-cadre, .en .en-cadre::before { animation: none !important; transition: none !important; }
+  .en:is(.p-tableau, .p-refus) .en-dedans > *, .en-const circle { opacity: 1; }
+  .chiffres-trace path { stroke-dashoffset: 0; }
+  .en.logo-pose .en-neon { opacity: 1; }
+  .en-lg li { opacity: 1; }
+  .en-lg li::after { transform: none; }
+}

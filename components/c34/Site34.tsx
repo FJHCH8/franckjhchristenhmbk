@@ -6,6 +6,7 @@
  * repères en petites capitales espacées (Inter), filets d'or, boutons fantômes. Teodor n'apparaît pas ici :
  * il est réservé à la maintenance, à la page 404 et aux pages d'erreur.
  */
+import { pageChangee } from "@/components/ChargementPS2";
 import { createPortal } from "react-dom";
 import { Cascadia_Mono, Cormorant_Garamond, DM_Sans, Inter, VT323 } from "next/font/google";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -327,6 +328,9 @@ function Hero({ img, video, date, titre, bouton, onBouton, haut = false, childre
 
 const versAncre = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
+/** Vrai pendant une session de compte temporaire (témoin posé par le serveur avec la session). */
+const sessionTemporaire = () => document.cookie.split("; ").some((c) => c === "fjhc-session=1");
+
 export function Site34({ vue = "bienvenue", base = "/test" }: { vue?: Vue; base?: string }) {
   return (
     <LocaleProvider>
@@ -383,8 +387,13 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       .then((d: { etoiles?: Etoile[] }) => vivant && setEtoiles(d.etoiles ?? []))
       .catch(() => vivant && setEtoiles([]));
     const p = () => {
+      // compte temporaire : le serveur décide de chaque page (retour arrière compris)
+      if (sessionTemporaire()) return window.location.reload();
       const v = (Object.keys(CHEMIN) as Vue[]).find((k) => CHEMIN[k] === window.location.pathname);
-      if (v) setVue(v);
+      if (v) {
+        setVue(v);
+        pageChangee();
+      }
     };
     window.addEventListener("popstate", p);
     return () => {
@@ -401,6 +410,13 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         if (ancre) document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
+      // compte temporaire (code de secours) : la page est demandée au serveur, qui ouvre les pages permises et met
+      // « Accès limité » à la place des autres. Sans ça, le changement de page sur place passerait à côté du blocage.
+      if (sessionTemporaire()) {
+        setMenu(false);
+        window.location.assign(CHEMIN[v]);
+        return;
+      }
       if (window.location.pathname !== CHEMIN[v]) window.history.pushState(null, "", CHEMIN[v]);
       // la page change d'un coup : pas de transition
       const change = () => {
@@ -408,6 +424,8 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
         setRubrique(r);
         window.scrollTo({ top: 0 });
         if (ancre) window.setTimeout(() => document.getElementById(ancre)?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+        // le chargement PS2 regarde si la nouvelle page a fini de charger
+        pageChangee();
       };
       // depuis le menu : la nouvelle page se pose derrière lui et il se replie dans la même image, sur elle
       // (rien de la page, ni la barre du haut, ne change avant que le menu commence à se refermer)
@@ -796,16 +814,18 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
     const y = gy + (cy - gy) * et;
     const w = Math.max(h, d - g);
     const x0 = (g + d) / 2 - w / 2;
-    const rayon = Math.min(h / 2, w / 2) * (1 - ht) + 1 * ht;
+    // nouvel UI : la barre finit en verre arrondi (même geste, autre habit)
+    const verre = document.documentElement.classList.contains("ui-verre");
+    const rayon = Math.min(h / 2, w / 2) * (1 - ht) + (verre ? Math.min(16, h / 2) : 1) * ht;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.roundRect(x0, y - h / 2, w, h, rayon);
     if (et > 0) {
-      ctx.fillStyle = `rgba(13,14,17,${(0.92 * cl(et * 1.6)).toFixed(3)})`;
+      ctx.fillStyle = verre ? `rgba(14,20,40,${(0.82 * cl(et * 1.6)).toFixed(3)})` : `rgba(13,14,17,${(0.92 * cl(et * 1.6)).toFixed(3)})`;
       ctx.fill();
     }
-    ctx.strokeStyle = "#fff";
+    ctx.strokeStyle = verre ? `rgba(255,255,255,${(1 - 0.62 * ht).toFixed(3)})` : "#fff";
     ctx.lineWidth = 1.8 - 0.3 * ht;
     ctx.stroke();
     // le manche : il part du bord du verre, pivote, puis rentre dans la barre qui s'étire

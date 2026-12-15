@@ -8189,3 +8189,7 @@ html.jeu-ouvert .jeu-case {
 .chap-lien {
   transform: none;
 }
+
+/* Edge et IE ajoutent leur propre œil (et une croix) dans les champs : le site a déjà le sien. */
+input::-ms-reveal,
+input::-ms-clear { display: none; }

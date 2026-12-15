@@ -5,6 +5,7 @@ import { COOKIE_LEVE, DUREE_LEVEE, jetonLevee } from "@/lib/levee";
 import { COOKIE_PASSE, lirePasse } from "@/lib/secours";
 import { pageAutorisee } from "@/lib/pagesSecours";
 import { COOKIE_ACCORD, accordValide } from "@/lib/accord";
+import { COOKIE_CORBEILLE, UI_ANCIEN, ticketValide } from "@/lib/corbeille";
 import { moteurVerifie } from "@/lib/moteurs";
 import { estAndroid } from "@/lib/android";
 import { COOKIE_SCEAU, PIEGE, SCANNER, connexionDe, effacer, estRobot, marquerBan, marquerOmbre, sceau, statut } from "@/lib/sanctions";
@@ -43,6 +44,17 @@ async function pageOuverte(request: NextRequest, chemin: string, c: ReturnType<t
   if (chemin === "/entree" || chemin.startsWith("/entree/")) return accord ? NextResponse.redirect(new URL("/", request.url), 307) : sansCache(NextResponse.next());
   if (!accord && !(await moteurVerifie(c.ip, c.ua))) return sansCache(NextResponse.rewrite(new URL("/entree", request.url)));
   if (enMaintenance() && FERMEES.some((f) => chemin === f || chemin.startsWith(`${f}/`))) return NextResponse.redirect(new URL("/", request.url), 307);
+  // la corbeille du mode édition (l'ancien UI) : seulement avec le ticket posé après la connexion administrateur
+  const ancien = request.nextUrl.searchParams.get("ui") === UI_ANCIEN;
+  if (chemin === "/corbeille" || chemin.startsWith("/corbeille/") || ancien) {
+    const ok = await ticketValide(request.cookies.get(COOKIE_CORBEILLE)?.value, process.env.EDIT_SESSION_SECRET?.trim());
+    if (!ok) {
+      const sans = new URL(chemin.startsWith("/corbeille") ? "/" : request.url, request.url);
+      sans.searchParams.delete("ui");
+      return NextResponse.redirect(sans, 307);
+    }
+    return sansCache(NextResponse.next());
+  }
   return NextResponse.next();
 }
 

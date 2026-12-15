@@ -112,7 +112,8 @@ function Retour() {
   );
 }
 
-export function Page404() {
+/** demo : la corbeille du mode édition la montre sans compter de visite (ni avertissement, ni ban pour espionnage). */
+export function Page404({ demo = false }: { demo?: boolean }) {
   const t = useTraduire();
   const [pret, setPret] = useState(false);
   useSonAlerte();
@@ -122,7 +123,7 @@ export function Page404() {
     document.querySelector(".intro")?.remove();
     const id = window.setTimeout(() => setPret(true), TEXTE);
     // trois pages introuvables en 24 h : on fouille le site → banni pour espionnage
-    try {
+    if (!demo) try {
       const maintenant = Date.now();
       const fois = (JSON.parse(localStorage.getItem("fjhc-404") ?? "[]") as number[]).filter((x) => maintenant - x < 24 * 3600 * 1000);
       fois.push(maintenant);
@@ -145,7 +146,7 @@ export function Page404() {
         }, TEXTE + 1800);
     } catch {}
     return () => window.clearTimeout(id);
-  }, []);
+  }, [demo]);
   return (
     <main className="teo-page e404 e4 e4-v4 e4-eas est-pret">
       <EcranDanger className="e4-panneau" />

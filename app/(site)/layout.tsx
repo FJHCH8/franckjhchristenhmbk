@@ -21,7 +21,8 @@ import {
 } from "next/font/google";
 import Script from "next/script";
 import type { ReactNode } from "react";
-import { Chargement } from "@/components/Chargement";
+import { ChargementPS2 } from "@/components/ChargementPS2";
+import { HaloVerre } from "@/components/HaloVerre";
 import { Onde } from "@/components/Onde";
 import { Crests } from "@/components/Crests";
 import { Experience } from "@/components/Experience";
@@ -47,6 +48,8 @@ import "./metro.css";
 import "./metro-plus.css";
 import "./animations.css";
 import "./parametres-tactique.css";
+// le nouvel UI : en dernier, par-dessus tout le reste
+import "@/app/ui-verre.css";
 import { Protection } from "@/components/Protection";
 import { FiltreVhs } from "@/components/FiltreVhs";
 import { SansRebond } from "@/components/SansRebond";
@@ -241,7 +244,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <Kinetic />
           <Experience />
           <Intro />
-          <Chargement />
+          <ChargementPS2 />
+          <HaloVerre />
           <Onde />
           <SonBouton />
           <Tilt />

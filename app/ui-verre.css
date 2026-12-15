@@ -1,0 +1,282 @@
+/* ==========================================================================================================
+   Le nouvel UI, sur tout le site : le style de la page de connexion (verre dépoli, police du système, icônes au
+   trait, halo sous le doigt, animations douces). Rien ne bouge de place et aucun mécanisme ne change : cette
+   couche ne touche qu'à l'apparence. Elle ne vaut que sous html.ui-verre:not(#uv) (posé au chargement) ; sans elle
+   (html.ui-ancien, ?ui=ancien dans la corbeille du mode édition), le site garde son ancien UI, intact.
+   ========================================================================================================== */
+/* le halo sous le doigt : components/HaloVerre.tsx pose --lx / --ly sur la surface touchée, --la l'allume (au survol, à l'appui) */
+@property --la { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+html.ui-verre:not(#uv) {
+  --uv-sans: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", var(--ecritures), sans-serif;
+  --uv-titre: system-ui, -apple-system, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", var(--ecritures), sans-serif;
+  --uv-verre: rgba(14, 20, 40, .34);
+  --uv-verre-fort: rgba(12, 16, 30, .72);
+  --uv-reflet: linear-gradient(160deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .04) 42%, rgba(255, 255, 255, .015));
+  --uv-trait: rgba(255, 255, 255, .17);
+  --uv-trait-fort: rgba(255, 255, 255, .34);
+  --uv-ombre: 0 22px 60px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(255, 255, 255, .05);
+  --uv-flou: blur(22px) saturate(170%);
+  --uv-net: cubic-bezier(.16, 1, .3, 1);
+  --uv-texte: #f5f7ff;
+  --uv-doux: rgba(235, 240, 255, .68);
+  --uv-vert: #6dffb0;
+  --uv-rouge: #ff5f6d;
+  --uv-r: 20px;
+  --uv-r-bt: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------------------------------------------------------------- les écritures : la police du système partout */
+html.ui-verre:not(#uv), html.ui-verre:not(#uv) body, html.ui-verre:not(#uv) .c34, html.ui-verre:not(#uv) .c34.st-moderne, html.ui-verre:not(#uv) .ptac, html.ui-verre:not(#uv) .teo-page, html.ui-verre:not(#uv) .pd-scene {
+  --c34-titre: var(--uv-titre) !important; --c34-texte: var(--uv-sans) !important; --c34-sous: var(--uv-sans) !important;
+  --c-sans: var(--uv-sans) !important; --c-mono: var(--uv-sans) !important; --c-serif: var(--uv-titre) !important;
+  --serif: var(--uv-titre) !important; --c-moderne: var(--uv-sans) !important; --c-syne: var(--uv-sans) !important;
+  --c-term: var(--uv-sans) !important; --c-pixel: var(--uv-titre) !important; --f-mono: var(--uv-sans) !important;
+  --p2: var(--uv-titre) !important; --font-noto: var(--uv-sans) !important; --f-titre: var(--uv-titre) !important;
+  --font-text: var(--uv-sans) !important; --font-label: var(--uv-sans) !important; --ps-mono: var(--uv-sans) !important;
+  --ps-titre: var(--uv-titre) !important;
+}
+html.ui-verre:not(#uv) body { font-family: var(--uv-sans); }
+
+/* les titres : la police du système, grasse et serrée (les pixels de VT323 grandissaient d'un tiers : on revient à la taille juste) */
+html.ui-verre:not(#uv) .c34 :is(h1, h2, .x-titre, .x-titre-s, .c-sec, .c-int-titre, .c-detail h3, .c-ap-h b, .c-pt b, .c-t2 b, .x-ev b, .c-audio-txt b, .c-l-nom, .c-rech-liste .txt b, .c-menu-liste > *, .c-compte b, .x-marque),
+html.ui-verre:not(#uv).c34-actif .ptac :is(.ptac-titre h2, .ptac-logo, .pd-panneau h3, .p2-sys-nom),
+html.ui-verre:not(#uv).c34-actif .pd-scene .t-titre {
+  font-weight: 650 !important; letter-spacing: -.02em !important; font-synthesis: weight;
+}
+html.ui-verre:not(#uv) .c34.st-moderne .x-titre, html.ui-verre:not(#uv) .c34 .x-titre { font-size: clamp(40px, 11vw, 80px); line-height: 1; }
+html.ui-verre:not(#uv) .c34.st-moderne .x-titre-s, html.ui-verre:not(#uv) .c34 .x-titre-s { font-size: clamp(34px, 9vw, 60px); line-height: 1.02; }
+html.ui-verre:not(#uv) .c34.st-moderne .c-menu-liste > *, html.ui-verre:not(#uv) .c34 .c-menu-liste > * { font-size: 27px; }
+html.ui-verre:not(#uv) :is(.c-sec, .c-int-titre) { font-size: 1em; }
+html.ui-verre:not(#uv) :is(.x-ev b, .c-pt b, .c-t2 b, .c-l-nom, .c-rech-liste .txt b, .c-compte b, .c-audio-txt b, .c-ap-h b, .c-detail h3) { font-size: 1em; line-height: 1.15; }
+html.ui-verre:not(#uv).c34-actif .ptac .ptac-titre h2 { font-size: clamp(44px, 12vw, 76px); line-height: .98; }
+html.ui-verre:not(#uv).c34-actif .ptac .pd-panneau h3 { font-size: 22px; line-height: 1.15; }
+html.ui-verre:not(#uv).c34-actif .ptac .p2-sys-nom { font-size: 24px; letter-spacing: .04em !important; }
+html.ui-verre:not(#uv) .x-marque { font-size: 19px; letter-spacing: .02em !important; }
+/* les sous-textes (repères, étiquettes, boutons) : petits, nets, moins espacés */
+html.ui-verre:not(#uv) .c34 :is(small, .c-tag, .c-tabs button, .c-pt small, .x-ev small, .c-rech-liste .txt small, .c-pied, .c-meta small, .c-prog button, .c-ap-h small, .c-bt, .c-bv-descendre, .c-bv-nom, .c-cad-ou, .c-chif small, .c-coord, .c-dos-retour, .c-et em, .c-fig, .c-indice),
+html.ui-verre:not(#uv).c34-actif .ptac :is(.ptac-haut, .ptac-bas, .ptac-quitter, .p2-fermer, .ptac-titre small, .pd-rubrique, .p2-canal small, .p2-def small, .p2-h, .p2-trace, .p2-sys-v, .p2-ver, .p2-decode, .p2-aaka small) {
+  letter-spacing: .05em !important; font-weight: 500;
+}
+html.ui-verre:not(#uv) .c34 p { font-size: 1em; line-height: 1.55; }
+
+/* ---------------------------------------------------------------- les repères numérotés : pastilles arrondies */
+html.ui-verre:not(#uv) .c-menu-n, html.ui-verre:not(#uv) .c-radio-n, html.ui-verre:not(#uv).c34-actif .c-ap-num,
+html.ui-verre:not(#uv).c34-actif .c-bv-ecran .c-bv-h b, html.ui-verre:not(#uv) .q-tampon b {
+  border-radius: 9px !important; font-family: var(--uv-sans) !important; font-weight: 650 !important; font-size: 13px !important;
+  font-variant-numeric: tabular-nums; letter-spacing: 0 !important;
+  background: linear-gradient(160deg, #fff, #dfe5f5) !important; color: #05070d !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35), inset 0 -1px 0 rgba(0, 0, 0, .12);
+}
+html.ui-verre:not(#uv) .x-sur i, html.ui-verre:not(#uv) .x-h::before { border-radius: 50%; box-shadow: 0 0 10px rgba(255, 255, 255, .5); }
+html.ui-verre:not(#uv) .x-sur::after, html.ui-verre:not(#uv) .x-h::after { height: 1px; border-radius: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0)); }
+
+/* ---------------------------------------------------------------- les surfaces : des cartes de verre */
+html.ui-verre:not(#uv) :is(.c-tile, .c-pt, .c-ciel-carte, .c-note, .c-champ, .c-detail, .c-ap, .lc, .c-rech-res, .q-champs, .q-photo-cadre, .x-ev, .c-l, .c-carte),
+html.ui-verre:not(#uv) .c-menu .c-radio .lc {
+  border-radius: var(--uv-r) !important; border: 1px solid var(--uv-trait) !important;
+  background: radial-gradient(160px circle at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, calc(var(--la) * .16)), transparent 70%), var(--uv-reflet), var(--uv-verre) !important;
+  -webkit-backdrop-filter: var(--uv-flou); backdrop-filter: var(--uv-flou);
+  box-shadow: var(--uv-ombre) !important;
+  transition: border-color .35s var(--uv-net), box-shadow .5s var(--uv-net), --la .35s ease, transform .5s var(--uv-net) !important;
+}
+/* les cartes à photo gardent leur image : le verre ne fait que les border */
+html.ui-verre:not(#uv) .c-pt { background: #05070d !important; overflow: hidden; }
+html.ui-verre:not(#uv) .c-pt::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; background: radial-gradient(160px circle at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, calc(var(--la) * .16)), transparent 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); }
+html.ui-verre:not(#uv) :is(.c-vid, .c-voir img, .x-ev img, .c-rech-liste .ic, .c-audio-img, .c-ap-teo) { border-radius: calc(var(--uv-r) - 6px) !important; }
+html.ui-verre:not(#uv) .c-vid { border-radius: var(--uv-r) !important; }
+@media (hover: hover) {
+  html.ui-verre:not(#uv) :is(.c-tile, .c-pt, .c-note, .x-ev, .lc):hover { border-color: var(--uv-trait-fort) !important; --la: 1; }
+}
+
+/* ---------------------------------------------------------------- les boutons : du verre, sans remplissage blanc qui monte */
+html.ui-verre:not(#uv) :is(.x-bouton, .c-bt) {
+  border-radius: 999px !important; border: 1px solid var(--uv-trait-fort) !important; color: var(--uv-texte) !important;
+  background: radial-gradient(160px circle at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, calc(var(--la) * .16)), transparent 70%), var(--uv-reflet), rgba(255, 255, 255, .06) !important;
+  -webkit-backdrop-filter: var(--uv-flou) !important; backdrop-filter: var(--uv-flou) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .25);
+  font-family: var(--uv-sans) !important; font-weight: 600 !important; font-size: 14px !important; letter-spacing: .01em !important; text-transform: none !important;
+  transition: background-color .25s, border-color .25s, box-shadow .4s var(--uv-net), --la .3s ease !important;
+}
+html.ui-verre:not(#uv) :is(.x-bouton, .c-bt)::before { display: none !important; }
+@media (hover: hover) {
+  html.ui-verre:not(#uv) :is(.x-bouton, .c-bt):hover { color: #fff !important; border-color: rgba(255, 255, 255, .6) !important; --la: 1; box-shadow: 0 14px 40px rgba(0, 0, 0, .35), 0 0 0 4px rgba(255, 255, 255, .05), inset 0 1px 0 rgba(255, 255, 255, .3); }
+}
+html.ui-verre:not(#uv) :is(.x-bouton, .c-bt):active { --la: 1.4; }
+html.ui-verre:not(#uv) :is(.x-bouton, .c-bt):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* les petits boutons carrés (flèches, lecture, son, fermer, plus) : des pastilles de verre rondes */
+html.ui-verre:not(#uv) :is(.c-x, .c-play, .c-son-bt, .lc-bt, .c-pt-fl, .c-champ button, .c-rech-eff, .c-rech-x, .c-ajout, .c-plus) {
+  border-radius: 50% !important; border: 1px solid var(--uv-trait-fort) !important;
+  background: radial-gradient(160px circle at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, calc(var(--la) * .16)), transparent 70%), var(--uv-reflet), rgba(255, 255, 255, .08) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .25) !important;
+  color: #fff !important; transition: background-color .2s, border-color .2s, --la .3s ease !important;
+}
+html.ui-verre:not(#uv) :is(.c-play, .lc-bt)::before { display: none !important; }
+@media (hover: hover) {
+  html.ui-verre:not(#uv) :is(.c-x, .c-play, .c-son-bt, .lc-bt, .c-pt-fl, .c-champ button):hover { border-color: rgba(255, 255, 255, .65) !important; --la: 1; }
+}
+html.ui-verre:not(#uv) :is(.c-vid-seg, .c-indice, .c-tabs) {
+  border-radius: 999px !important; border: 1px solid var(--uv-trait) !important; overflow: hidden;
+  background: var(--uv-reflet), rgba(10, 14, 28, .45) !important; -webkit-backdrop-filter: var(--uv-flou); backdrop-filter: var(--uv-flou);
+}
+html.ui-verre:not(#uv) :is(.c-vid-seg, .c-tabs) button { border-radius: 999px !important; }
+html.ui-verre:not(#uv) :is(.c-vid-seg, .c-tabs) button.on { background: #fff !important; color: #05070d !important; }
+
+/* les champs de saisie */
+html.ui-verre:not(#uv) :is(input[type="text"], input[type="search"], input[type="email"], input[type="password"], textarea):not([class*="cx"]) { font-family: var(--uv-sans) !important; }
+html.ui-verre:not(#uv) .c-champ:focus-within { border-color: rgba(255, 255, 255, .55) !important; box-shadow: var(--uv-ombre), 0 0 0 4px rgba(255, 255, 255, .06) !important; }
+
+/* ---------------------------------------------------------------- le menu et la recherche : des palettes de verre */
+html.ui-verre:not(#uv).c34-actif .c-menu-liste > :is(button, a) { border-radius: 16px; border-bottom-color: transparent !important; }
+@media (hover: hover) { html.ui-verre:not(#uv).c34-actif .c-menu-liste > :is(button, a):hover { background-color: rgba(255, 255, 255, .08) !important; translate: 0 0 !important; } }
+html.ui-verre:not(#uv) .c-rech-res { background: var(--uv-reflet), var(--uv-verre-fort) !important; }
+html.ui-verre:not(#uv) .c-rech-liste > button { border-radius: 14px; }
+html.ui-verre:not(#uv) .c-rech-liste > button.sel { background: rgba(255, 255, 255, .1) !important; }
+
+/* ---------------------------------------------------------------- la barre de défilement du site : un fil arrondi */
+html.ui-verre:not(#uv) :is(.c-defile-bloc, .c-defile-pouce, .c-defile-trait) { border-radius: 999px; }
+
+/* ---------------------------------------------------------------- les tailles justes pour la police du système */
+html.ui-verre:not(#uv) .c-bv-titre { font-size: min(14.5vw, 96px) !important; letter-spacing: -.035em !important; }
+html.ui-verre:not(#uv) .c-bv-hero-t .c-js { font-size: clamp(17px, 5vw, 30px) !important; font-weight: 600 !important; letter-spacing: .02em !important; }
+html.ui-verre:not(#uv) .sb-t b { font-size: 17px !important; font-weight: 650 !important; letter-spacing: -.01em; }
+html.ui-verre:not(#uv) .sb-temps { font-size: 21px !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+html.ui-verre:not(#uv) .q-h { font-size: 22px !important; font-weight: 650 !important; letter-spacing: -.015em; line-height: 1.2 !important; }
+html.ui-verre:not(#uv) .q-id dd { font-size: 17px !important; font-weight: 600; }
+html.ui-verre:not(#uv) .c-proj-chif b { font-weight: 600 !important; font-variant-numeric: tabular-nums; font-size: clamp(26px, 8.4vw, 60px) !important; }
+html.ui-verre:not(#uv) :is(.c-radio-t b, .c-radio-liste b) { font-weight: 600 !important; font-size: 17px !important; }
+html.ui-verre:not(#uv) .c-radio-temps { font-size: 14px !important; font-variant-numeric: tabular-nums; }
+html.ui-verre:not(#uv) .c-pt-n { font-weight: 650 !important; }
+/* les repères qui passent au bleu en arrivant (BleuIci) : on arrondit, on garde leur dégradé */
+html.ui-verre:not(#uv) :is(.x-sur b, .q-entete b, .c-proj-ecran .c-pt-sur .c-pt-n) {
+  border-radius: 9px !important; font-family: var(--uv-sans) !important; font-weight: 650 !important; letter-spacing: 0 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35), inset 0 -1px 0 rgba(0, 0, 0, .12);
+}
+html.ui-verre:not(#uv) :is(.x-sur b, .q-entete b) { font-size: 13px !important; }
+/* la progression Windows 98 : le même sillon, en verre arrondi */
+html.ui-verre:not(#uv).c34-actif .c-proj-ecran .c-proj-pilule::before { border-radius: 11px; border: 1px solid var(--uv-trait-fort) !important;
+  background: var(--uv-verre) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .3) !important; }
+html.ui-verre:not(#uv).c34-actif .c-proj-ecran .c-proj-pilule > i { left: 5px; border-radius: 7px;
+  background: repeating-linear-gradient(90deg, var(--w98) 0 9px, transparent 9px 12px); -webkit-mask: linear-gradient(#000 0 0); }
+html.ui-verre:not(#uv).c34-actif .c-proj-ecran .c-proj-pilule b { font-family: var(--uv-sans) !important; font-weight: 650 !important; font-size: 18px !important; }
+html.ui-verre:not(#uv) .c-ou-sur b, html.ui-verre:not(#uv) .ps-sur > b:not(.vt) {
+  border-radius: 9px !important; font-family: var(--uv-sans) !important; font-weight: 650 !important; font-size: 13px !important; letter-spacing: 0 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35), inset 0 -1px 0 rgba(0, 0, 0, .12);
+}
+html.ui-verre:not(#uv) .ps-sur > i { border-radius: 50%; }
+html.ui-verre:not(#uv) .ps-sur::after { height: 1px; background: linear-gradient(90deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0)); }
+html.ui-verre:not(#uv) .ps-sur > b.vt { border-radius: 8px; overflow: hidden; }
+
+/* ---------------------------------------------------------------- Pulpys Shop : la même vitrine, en verre */
+html.ui-verre:not(#uv) .ps-article strong { font-size: 18px !important; font-weight: 650 !important; letter-spacing: -.01em !important; line-height: 1.2 !important; }
+html.ui-verre:not(#uv) .ps-prix { font-size: 16px !important; font-weight: 600 !important; }
+html.ui-verre:not(#uv) .ps-barre > button em { font-size: 19px !important; font-weight: 650 !important; }
+html.ui-verre:not(#uv) :is(.ps-liste > li, .ps-carte, .pu-panneau .pu-avis-carte, .pu-panneau .pu-form, .pu-panneau .pu-suivi-carte) {
+  border-radius: var(--uv-r) !important; overflow: hidden;
+  background: radial-gradient(160px circle at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, calc(var(--la) * .16)), transparent 70%), var(--uv-reflet), var(--uv-verre) !important;
+  -webkit-backdrop-filter: var(--uv-flou) !important; backdrop-filter: var(--uv-flou) !important;
+  box-shadow: inset 0 0 0 1px var(--uv-trait), 0 18px 48px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .2) !important;
+  transition: box-shadow .35s var(--uv-net), --la .35s ease !important;
+}
+@media (hover: hover) { html.ui-verre:not(#uv) .ps-liste > li:has(.ps-article:hover) { --la: 1; box-shadow: inset 0 0 0 1px var(--uv-trait-fort), 0 18px 48px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .24) !important; } }
+html.ui-verre:not(#uv) .ps-liste > li:has(.ps-article:active) { --la: 1.3; box-shadow: inset 0 0 0 1px rgba(255, 95, 109, .6), 0 18px 48px rgba(0, 0, 0, .4) !important; }
+html.ui-verre:not(#uv) :is(.ps-vign, .ps-pic, .pu-panneau .pu-carre) { border-radius: 14px !important; overflow: hidden; }
+html.ui-verre:not(#uv) .ps-pic { border-radius: 11px !important; }
+html.ui-verre:not(#uv) .ps-ligne { border-color: rgba(255, 255, 255, .08) !important; }
+html.ui-verre:not(#uv) :is(.ps-carre.ps-verre, .ps-plus.ps-verre, .pu-panneau .pu-carre) {
+  border-radius: 50% !important; background: var(--uv-reflet), rgba(255, 255, 255, .08) !important;
+  box-shadow: inset 0 0 0 1px var(--uv-trait-fort), 0 8px 22px rgba(0, 0, 0, .3) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+}
+html.ui-verre:not(#uv) .ps-cherche {
+  border-radius: 16px !important; background: var(--uv-reflet), rgba(10, 14, 28, .55) !important;
+  box-shadow: inset 0 0 0 1px var(--uv-trait), 0 12px 30px rgba(0, 0, 0, .35) !important;
+  -webkit-backdrop-filter: var(--uv-flou); backdrop-filter: var(--uv-flou);
+}
+html.ui-verre:not(#uv) .ps-cherche:focus-within { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), 0 0 0 4px rgba(255, 255, 255, .06), 0 12px 30px rgba(0, 0, 0, .35) !important; }
+html.ui-verre:not(#uv) .ps-onglets { border-radius: 999px; padding: 3px; background: var(--uv-reflet), rgba(10, 14, 28, .55); box-shadow: inset 0 0 0 1px var(--uv-trait); -webkit-backdrop-filter: var(--uv-flou); backdrop-filter: var(--uv-flou); }
+html.ui-verre:not(#uv) .ps-onglets > :is(button, .ps-ind) { border-radius: 999px !important; }
+html.ui-verre:not(#uv) .ps-onglets > .ps-ind { box-shadow: 0 6px 18px rgba(255, 59, 48, .45), inset 0 1px 0 rgba(255, 255, 255, .3); }
+html.ui-verre:not(#uv) .ps-barre { background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .85) 40%) !important; }
+html.ui-verre:not(#uv) .ps-barre > button {
+  border-radius: 18px !important; background: linear-gradient(160deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 50%), #ff3b30 !important;
+  box-shadow: 0 14px 34px rgba(255, 59, 48, .35), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
+}
+
+/* ---------------------------------------------------------------- les pilules (repères, retours, compteurs) : arrondies, en verre */
+html.ui-verre:not(#uv) :is(.c-proj-pilule, .c-dos-retour, .c-bv-descendre, .c-bv-nom, .c-rech-compte, .c-cad-rech, .c-cad-nb) {
+  border-radius: 999px !important; border: 1px solid var(--uv-trait-fort) !important;
+  background: radial-gradient(160px circle at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, calc(var(--la) * .16)), transparent 70%), var(--uv-reflet), rgba(10, 14, 28, .5) !important;
+  -webkit-backdrop-filter: var(--uv-flou) !important; backdrop-filter: var(--uv-flou) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+html.ui-verre:not(#uv) .c-rech-n { border-radius: 9px !important; border-width: 1px !important; }
+/* le verre trempé derrière les boutons suit leur forme */
+html.ui-verre:not(#uv) .vx-trempe > .vx-verre { border-radius: inherit; }
+
+/* ---------------------------------------------------------------- la recherche : un champ de verre */
+html.ui-verre:not(#uv) .c-rech-champ {
+  border-radius: 16px !important; border: 1px solid var(--uv-trait-fort) !important;
+  background: var(--uv-reflet), rgba(10, 14, 28, .62) !important;
+  -webkit-backdrop-filter: var(--uv-flou) !important; backdrop-filter: var(--uv-flou) !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .22) !important;
+}
+html.ui-verre:not(#uv) .c-rech-champ input { font-family: var(--uv-sans) !important; letter-spacing: 0 !important; }
+
+/* ---------------------------------------------------------------- les paramètres (le disque) */
+html.ui-verre:not(#uv).c34-actif .ptac-quitter, html.ui-verre:not(#uv) .ptac-quitter {
+  border-radius: 999px !important; border: 1px solid var(--uv-trait-fort) !important; color: #fff !important;
+  background: radial-gradient(160px circle at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, calc(var(--la) * .16)), transparent 70%), var(--uv-reflet), rgba(255, 255, 255, .06) !important;
+  -webkit-backdrop-filter: var(--uv-flou); backdrop-filter: var(--uv-flou);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .25);
+  font: 600 13px var(--uv-sans) !important; letter-spacing: .01em !important; text-transform: none !important;
+}
+html.ui-verre:not(#uv) .ptac-quitter::before { display: none !important; }
+@media (hover: hover) { html.ui-verre:not(#uv) .ptac-quitter:hover { --la: 1; border-color: rgba(255, 255, 255, .6) !important; } }
+html.ui-verre:not(#uv) .ptac .pd-scene rect { rx: 9px; ry: 9px; }
+html.ui-verre:not(#uv) .ptac :is(.p2-ligne, .p2-radio) { border-radius: 14px; }
+html.ui-verre:not(#uv) .ptac :is(.p2-saisie, .p2-ed-liste button, .p2-ed-sortir, .p2-ed-avert, .p2-ed-session) { border-radius: 16px !important; }
+html.ui-verre:not(#uv) .ptac .p2-ed-liste button {
+  background: radial-gradient(160px circle at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, calc(var(--la) * .16)), transparent 70%), var(--uv-reflet), var(--uv-verre) !important; border: 1px solid var(--uv-trait) !important;
+  -webkit-backdrop-filter: var(--uv-flou); backdrop-filter: var(--uv-flou);
+}
+html.ui-verre:not(#uv) .ptac .p2-ed-liste button > b { border-radius: 9px; }
+html.ui-verre:not(#uv) .ptac .p2-ed-sortir { border: 1px solid var(--uv-trait-fort) !important; background: var(--uv-reflet), rgba(255, 255, 255, .06) !important; }
+
+/* ---------------------------------------------------------------- les messages du site (alertes, lois, terminal de Teodor) : verre arrondi */
+html.ui-verre:not(#uv) body :is(.c-alerte, .lois, .teo-terminal, .teo-btn) {
+  border-radius: var(--uv-r) !important; border: 1px solid var(--uv-trait) !important;
+  background: var(--uv-reflet), rgba(12, 16, 30, .62) !important; box-shadow: var(--uv-ombre) !important;
+}
+html.ui-verre:not(#uv) body .teo-btn { border-radius: 999px !important; }
+html.ui-verre:not(#uv) body .c-alerte > i, html.ui-verre:not(#uv) body .teo-fenetre i { border-radius: 50%; }
+html.ui-verre:not(#uv) body .c34 :is(.pu-bt, .pu-carre):not(.plein, .on, .fait), html.ui-verre:not(#uv) body .c34 .pu-avis-note button { border-radius: 14px; }
+
+/* ---------------------------------------------------------------- la page 404 : même place, la police du système, un bouton de verre */
+html.ui-verre:not(#uv) .e4-eas { --eas: var(--uv-titre); }
+html.ui-verre:not(#uv) .e4-texte h1 { font-family: var(--uv-titre) !important; font-weight: 650 !important; letter-spacing: -.02em !important; text-transform: none !important; font-size: clamp(26px, 7.4vw, 40px) !important; line-height: 1.1 !important; }
+html.ui-verre:not(#uv) .e4-bt {
+  height: 48px; padding: 0 20px; border-radius: 999px !important; border: 1px solid var(--uv-trait-fort) !important; color: #fff !important;
+  background: radial-gradient(160px circle at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, calc(var(--la) * .16)), transparent 70%), var(--uv-reflet), rgba(255, 255, 255, .07) !important;
+  -webkit-backdrop-filter: var(--uv-flou) !important; backdrop-filter: var(--uv-flou) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .25);
+  font: 600 14px var(--uv-sans) !important; letter-spacing: .01em !important; text-transform: none !important;
+  transition: border-color .25s, --la .3s ease, box-shadow .4s var(--uv-net) !important;
+}
+@media (hover: hover) { html.ui-verre:not(#uv) .e4-bt:hover { --la: 1; border-color: rgba(255, 255, 255, .6) !important; } }
+
+/* ---------------------------------------------------------------- mouvements réduits */
+@media (prefers-reduced-motion: reduce) {
+  html.ui-verre:not(#uv) :is(.c-tile, .c-pt, .x-bouton, .c-bt, .lc) { transition: none !important; }
+}
+
+/* ---------------------------------------------------------------- /edition (ancien gabarit) : tuiles arrondies, liseré de verre */
+html.ui-verre:not(#uv) .pcase { border-radius: 18px; isolation: isolate; box-shadow: 0 12px 30px rgba(0, 0, 0, .4); }
+html.ui-verre:not(#uv) .pcase::after { content: ""; position: absolute; inset: 0; z-index: 9; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--uv-trait-fort), inset 0 1px 0 rgba(255, 255, 255, .22); }
+html.ui-verre:not(#uv) .pcase-fond { border-radius: inherit; }
+html.ui-verre:not(#uv) .son-bouton { background: var(--uv-verre) !important; border: 1px solid var(--uv-trait-fort) !important;
+  -webkit-backdrop-filter: var(--uv-flou); backdrop-filter: var(--uv-flou); }

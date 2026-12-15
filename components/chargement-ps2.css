@@ -1,0 +1,13 @@
+/* Le chargement PS2 plein écran (components/ChargementPS2.tsx) : fond noir, l'anneau bleu ; puis blanc, puis fondu
+   vers la page. Sous l'intro du logo (z-index plus bas), au-dessus de tout le site. */
+.cps2 {
+  position: fixed; inset: 0; z-index: 2147482400; display: grid; place-items: center; background: #000;
+  animation: cps2-vient .35s ease both; transition: opacity .7s cubic-bezier(.4, 0, .2, 1);
+}
+@keyframes cps2-vient { from { opacity: 0; } }
+.cps2 .anneau-ps2 { transition: opacity .6s ease, filter .6s ease; }
+.cps2.part { opacity: 0; pointer-events: none; }
+.cps2.part .anneau-ps2 { opacity: 0; filter: blur(6px); }
+@media (prefers-reduced-motion: reduce) {
+  .cps2, .cps2 .anneau-ps2 { animation: none; transition-duration: .01ms; }
+}

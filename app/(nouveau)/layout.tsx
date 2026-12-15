@@ -14,6 +14,8 @@ import "../(site)/parametres-tactique.css";
 import "./intro.css";
 import "./panorama.css";
 import "./nouveau.css";
+// le nouvel UI : en dernier, par-dessus tout le reste
+import "@/app/ui-verre.css";
 import { Protection } from "@/components/Protection";
 import { FiltreVhs } from "@/components/FiltreVhs";
 import { SansRebond } from "@/components/SansRebond";
@@ -21,6 +23,8 @@ import { LimiteDefile } from "@/components/LimiteDefile";
 import { Bannissement } from "@/components/Bannissement";
 import { EnregistreSW } from "@/components/EnregistreSW";
 import { SessionTemporaire } from "@/components/SessionTemporaire";
+import { ChargementPS2 } from "@/components/ChargementPS2";
+import { HaloVerre } from "@/components/HaloVerre";
 
 /* Le site Odyssée : interface « tactique » × Metro, fond noir, police Chakra Petch. */
 const titre = Chakra_Petch({ subsets: ["latin", "latin-ext"], weight: ["500", "600", "700"], variable: "--p2" });
@@ -55,9 +59,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: "#000000" };
 
-// Le chargement PS2 se joue à chaque ouverture (sauf mouvements réduits).
+// L'intro du logo se joue à chaque ouverture (sauf mouvements réduits). html.ui-verre : le nouvel UI (app/ui-verre.css) ;
+// ?ui=ancien (corbeille du mode édition, ticket exigé par proxy.ts) : l'ancien UI, sans intro.
 // Juste après l'écran d'entrée (accord donné), il ne se rejoue pas : l'écran avait déjà son logo et son chargement.
-const introScript = `(function(){var d=document.documentElement;d.classList.add("js");try{var sans=false;try{sans=sessionStorage.getItem("fjhc-sans-intro")==="1";sessionStorage.removeItem("fjhc-sans-intro");}catch(e){}var calme=sans||matchMedia("(prefers-reduced-motion: reduce)").matches;d.classList.add(calme?"intro-vue":"intro-joue");if(!calme)setTimeout(function(){d.classList.remove("intro-joue");},12000);}catch(e){d.classList.add("intro-vue");}})();`;
+const introScript = `(function(){var d=document.documentElement;d.classList.add("js");try{var sans=false;try{sans=sessionStorage.getItem("fjhc-sans-intro")==="1";sessionStorage.removeItem("fjhc-sans-intro");}catch(e){}var ancien=/[?&]ui=ancien(&|$)/.test(location.search);d.classList.add(ancien?"ui-ancien":"ui-verre");var calme=sans||ancien||matchMedia("(prefers-reduced-motion: reduce)").matches;d.classList.add(calme?"intro-vue":"intro-joue");if(!calme)setTimeout(function(){d.classList.remove("intro-joue");},12000);}catch(e){d.classList.add("intro-vue");}})();`;
 
 export default function DispositionOdyssee({ children }: { children: ReactNode }) {
   return (
@@ -79,6 +84,8 @@ export default function DispositionOdyssee({ children }: { children: ReactNode }
         </Script>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()) }} />
         <Intro />
+        <ChargementPS2 />
+        <HaloVerre />
         {children}
         <SessionTemporaire />
       </body>

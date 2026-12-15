@@ -44,7 +44,7 @@ const BASCULE = 300;
 const resteCode = () => PERIODE - (Math.floor(Date.now() / 1000) % PERIODE);
 
 /** Des icônes au trait, rondes et nettes (24 × 24). */
-type NomIc = "bouclier" | "horloge" | "efface" | "retour" | "coche" | "cadenas" | "alerte" | "cle" | "couronne" | "suite" | "croix" | "oeil" | "oeil-ferme" | "personne" | "globe" | "bas" | "fermer" | "loi";
+export type NomIc = "bouclier" | "horloge" | "efface" | "retour" | "coche" | "cadenas" | "alerte" | "cle" | "couronne" | "suite" | "croix" | "oeil" | "oeil-ferme" | "personne" | "globe" | "bas" | "fermer" | "loi" | "corbeille";
 export function Ic({ nom }: { nom: NomIc }) {
   const d: Record<NomIc, string> = {
     bouclier: "M12 3l7 3v5.5c0 4.3-2.9 8.1-7 9.5-4.1-1.4-7-5.2-7-9.5V6zM9.5 12.5l2 2 3.5-4",
@@ -65,6 +65,7 @@ export function Ic({ nom }: { nom: NomIc }) {
     bas: "M6.5 9.5l5.5 5.5 5.5-5.5",
     fermer: "M6.5 6.5l11 11M17.5 6.5l-11 11",
     loi: "M7 3.5h7l4 4v13H7zM14 3.5v4h4M9.8 12h5.4M9.8 15.5h5.4",
+    corbeille: "M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 10.5v6M14 10.5v6",
   };
   return (
     <svg className={`cx-ic cx-ic-${nom}`} viewBox="0 0 24 24" aria-hidden="true">
@@ -349,7 +350,7 @@ function saisir(k: string, code: string, etat: Etat, bloque: boolean, setCode: (
   if (suite.length === CHIFFRES) envoyer(suite);
 }
 
-export function ConnexionEdition({ onOk, onFermer }: { onOk: () => void; onFermer: () => void }) {
+export function ConnexionEdition({ onOk, onFermer }: { onOk: (jeton: string) => void; onFermer: () => void }) {
   const t = useTraduire();
   const [code, setCode] = useState("");
   const [etat, setEtat] = useState<Etat>("");
@@ -389,7 +390,8 @@ export function ConnexionEdition({ onOk, onFermer }: { onOk: () => void; onFerme
       localStorage.setItem(MARQUE_EDITION, "1");
     } catch {}
     window.dispatchEvent(new CustomEvent("fjch-edition-ok", { detail: d.jeton }));
-    plusTard(calme() ? 0 : 1100, () => partir(onOk));
+    const jeton = d.jeton;
+    plusTard(calme() ? 0 : 1100, () => partir(() => onOk(jeton)));
   };
 
   const taper = (k: string) => saisir(k, code, etat, part, setCode, setEtat, (c) => void verifier(c));

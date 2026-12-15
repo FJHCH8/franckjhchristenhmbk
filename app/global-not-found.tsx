@@ -1,5 +1,6 @@
 import "@/app/ecritures.css";
 import "@/app/verre.css";
+import "@/app/ui-verre.css";
 import { Ecritures } from "@/components/Ecritures";
 import { Surligneur } from "@/components/Surligneur";
 import type { Metadata, Viewport } from "next";
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html lang="de">
+    <html lang="de" className="ui-verre">
       <body className={`${chakra.variable} ${mono.variable} ${pixel.variable} ${cascadia.variable}`}>
         <Ecritures />
         <Surligneur />
