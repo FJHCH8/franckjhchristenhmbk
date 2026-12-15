@@ -147,7 +147,7 @@ function Chargeur({ sort }: { sort: boolean }) {
         ))}
       </svg>
       <svg className="bm-charge-logo" viewBox="66 66 848 648">
-        <path d={MONOGRAMME} pathLength={1} />
+        <path d={MONOGRAMME} />
       </svg>
       <span className="bm-pc">{pc}</span>
     </div>
@@ -178,7 +178,7 @@ function MargeLogo({ vu }: { vu: boolean }) {
   return (
     <div className={`bm-marge${vu ? " vu" : ""}`} aria-hidden="true">
       <svg className="bm-marge-mono" viewBox="66 66 848 648">
-        <path d={MONOGRAMME} pathLength={1} />
+        <path d={MONOGRAMME} />
       </svg>
       <svg className="bm-marge-const" viewBox="15 5 166 184">
         <path d={LIGNE} pathLength={1} />

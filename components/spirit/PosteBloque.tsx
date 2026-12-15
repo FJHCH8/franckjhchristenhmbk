@@ -171,7 +171,8 @@ function Contenu() {
                   </span>
                   <Ic nom="bas" />
                 </button>
-                {regles ? (
+                {/* le pli : il s'ouvre puis les règles s'écrivent une à une ; il se referme à l'envers */}
+                <div className={`cx-poste-pli${regles ? " ouvert" : ""}`} inert={!regles} style={{ "--n": LOIS_SITE.length } as CSSProperties}>
                   <ol id="poste-regles" className="cx-poste-regles">
                     {LOIS_SITE.map(([titre, texte], i) => (
                       <li key={titre} style={{ "--i": i } as CSSProperties}>
@@ -180,7 +181,7 @@ function Contenu() {
                       </li>
                     ))}
                   </ol>
-                ) : null}
+                </div>
                 <a
                   className="cx-voie"
                   style={{ "--i": 3 } as CSSProperties}

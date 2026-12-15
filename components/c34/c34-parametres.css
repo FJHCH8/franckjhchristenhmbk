@@ -369,7 +369,7 @@ html .ptac .pd-panneau .p2-sys-logo svg.logo-profil { width: auto !important; he
 
 /* Tout se trace l'un après l'autre : les formes du visage, puis le logo de Franck, puis chaque trait des chiffres romains */
 html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.p2-sys-fjhc { opacity: 1; animation: none; }
-html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.p2-sys-fjhc path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: romain-trace 1s cubic-bezier(.45, .05, .35, 1) calc(var(--fin-visage, 5.4s) + .15s) forwards; }
+html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.p2-sys-fjhc path { stroke-dasharray: 6750; stroke-dashoffset: 6750; animation: romain-trace 1s cubic-bezier(.45, .05, .35, 1) calc(var(--fin-visage, 5.4s) + .15s) forwards; }
 html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.romains { display: block; height: 22px; width: auto; margin: 2px auto 0; overflow: visible; }
 html.c34-actif .ptac .pd-panneau .p2-sys-logo svg.romains path { fill: none; stroke: #8fd0ff; stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 2px 0 #4f9fdc); animation: romain-trace .16s ease-in-out calc(var(--fin-visage, 5.4s) + 1.25s + var(--k) * .17s) forwards; }
 @keyframes romain-trace { to { stroke-dashoffset: 0; } }

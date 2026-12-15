@@ -89,6 +89,23 @@ export function Ic({ nom }: { nom: NomIc }) {
   );
 }
 
+/**
+ * L'œil du mot de passe : à chaque bascule, la paupière cligne (l'amande se ferme puis se rouvre),
+ * et pendant qu'elle est close, la barre se trace (caché → visible : elle s'efface à l'envers).
+ * La pupille se dilate quand le mot de passe se montre.
+ */
+function OeilAnime({ voit, bascule }: { voit: boolean; bascule: boolean }) {
+  return (
+    <svg className={`cx-ic cx-oeil-svg${voit ? " voit" : ""}`} viewBox="0 0 24 24" aria-hidden="true">
+      <g className={bascule ? "cx-paupiere cligne" : "cx-paupiere"} key={voit ? "a" : "b"}>
+        <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+        <circle className="cx-pupille" cx="12" cy="12" r="2.7" />
+      </g>
+      <path className="cx-oeil-barre" d="M4.5 4.5l15 15" pathLength={1} />
+    </svg>
+  );
+}
+
 /** Le chrono du code : un anneau qui se vide en 30 s ; les 5 dernières secondes, il rougit. */
 export function Anneau() {
   const t = useTraduire();
@@ -304,12 +321,34 @@ export function LogoTrace({ className = "" }: { className?: string }) {
  * La lumière sous le doigt : sur le verre (touches, choix, champs, boutons), un halo suit le pointeur ; il ne fait
  * qu'éclairer (rien ne grossit). À poser sur le conteneur : onPointerMove={lumiere}.
  */
-export function lumiere(e: { target: EventTarget | null; clientX: number; clientY: number }) {
-  const el = (e.target as Element | null)?.closest?.("button, .cx-saisie, .cx-lum");
+export function lumiere(e: { target: EventTarget | null; clientX: number; clientY: number; type?: string }) {
+  const el = (e.target as Element | null)?.closest?.("button, a, .cx-saisie, .cx-lum");
   if (!(el instanceof HTMLElement)) return;
   const r = el.getBoundingClientRect();
-  el.style.setProperty("--lx", `${e.clientX - r.left}px`);
-  el.style.setProperty("--ly", `${e.clientY - r.top}px`);
+  const x = e.clientX - r.left;
+  const y = e.clientY - r.top;
+  el.style.setProperty("--lx", `${x}px`);
+  el.style.setProperty("--ly", `${y}px`);
+  if (e.type === "pointerdown") onde(el, x, y, r);
+}
+
+/**
+ * L'onde d'appui : là où le doigt se pose, une nappe de lumière s'étend dans le verre et s'éteint
+ * (le bouton, lui, ne bouge pas). Elle vit dans une couche à part, rognée aux coins du bouton.
+ */
+function onde(el: HTMLElement, x: number, y: number, r: DOMRect) {
+  if (el.matches(":disabled, .cx-saisie") || calme()) return;
+  if (getComputedStyle(el).position === "static") el.style.position = "relative";
+  const couche = document.createElement("span");
+  couche.className = "cx-onde";
+  couche.setAttribute("aria-hidden", "true");
+  const disque = document.createElement("i");
+  const rayon = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+  disque.style.cssText = `left:${x}px;top:${y}px;width:${rayon * 2}px;height:${rayon * 2}px`;
+  couche.append(disque);
+  el.append(couche);
+  disque.addEventListener("animationend", () => couche.remove(), { once: true });
+  window.setTimeout(() => couche.remove(), 1200);
 }
 
 /**
@@ -392,13 +431,10 @@ function CodeSixChiffres({ code, etat, taper }: { code: string; etat: Etat; tape
     <>
       <div className="cx-cases" aria-label={`${code.length} / ${CHIFFRES}`}>
         {Array.from({ length: CHIFFRES }, (_, i) => (
-          <i key={i} className={`${i < code.length ? "plein" : ""}${i === code.length && !etat ? " ici" : ""}`} style={{ "--i": i } as CSSProperties} />
+          <i key={i} className={`${i < code.length ? "plein" : ""}${i === code.length && !etat ? " ici" : ""}`} style={{ "--i": i } as CSSProperties}>
+            {etat === "ok" ? <Ic nom="coche" /> : null}
+          </i>
         ))}
-        {etat === "ok" ? (
-          <span className="cx-coche">
-            <Ic nom="coche" />
-          </span>
-        ) : null}
       </div>
       <div className="cx-pave">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((k, i) =>
@@ -418,7 +454,7 @@ function CodeSixChiffres({ code, etat, taper }: { code: string; etat: Etat; tape
               {k === "⌫" ? <Ic nom="efface" /> : k}
             </button>
           ) : (
-            <span key={i} aria-hidden="true" />
+            <span key={`vide-${i}`} aria-hidden="true" />
           ),
         )}
       </div>
@@ -562,7 +598,8 @@ export function ConnexionPharmacie({ onFermer }: { onFermer: () => void }) {
   const [message, setMessage] = useState("");
   const [identifiant, setIdentifiant] = useState("");
   const [motdepasse, setMotdepasse] = useState("");
-  const [voir, setVoir] = useState(false);
+  /** null : jamais basculé (rien ne s'anime à l'ouverture) ; puis vrai / faux. */
+  const [voir, setVoir] = useState<boolean | null>(null);
   const [acces, setAcces] = useState<{ nom: string; pages: string[]; photo: string } | null>(null);
   const [part, setPart] = useState("");
   const plusTard = useMinuteurs();
@@ -597,7 +634,7 @@ export function ConnexionPharmacie({ onFermer }: { onFermer: () => void }) {
       setDeja(true);
       setCode("");
       setEtat("");
-      setVoir(false);
+      setVoir(null);
     });
   };
   const retour = () => {
@@ -742,6 +779,7 @@ export function ConnexionPharmacie({ onFermer }: { onFermer: () => void }) {
                   <Ic nom="cadenas" />
                   <input
                     type={voir ? "text" : "password"}
+                    className={voir === null ? undefined : voir ? "cx-mdp-a" : "cx-mdp-b"}
                     value={motdepasse}
                     onChange={(e) => setMotdepasse(e.target.value)}
                     autoComplete="current-password"
@@ -751,8 +789,8 @@ export function ConnexionPharmacie({ onFermer }: { onFermer: () => void }) {
                     maxLength={64}
                     disabled={occupe}
                   />
-                  <button type="button" className="cx-oeil" onClick={() => setVoir((v) => !v)} aria-label={voir ? t("Cacher") : t("Voir")} aria-pressed={voir}>
-                    <Ic nom={voir ? "oeil-ferme" : "oeil"} />
+                  <button type="button" className={`cx-oeil${voir ? " voit" : ""}`} onClick={() => setVoir((v) => !v)} aria-label={voir ? t("Cacher") : t("Voir")} aria-pressed={!!voir}>
+                    <OeilAnime voit={!!voir} bascule={voir !== null} />
                   </button>
                 </span>
               </label>

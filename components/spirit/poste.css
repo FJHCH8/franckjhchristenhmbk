@@ -23,8 +23,23 @@
 .cx-poste-texte .cx-avert { color: #ffd6db; font-size: 12.5px; }
 
 /* les règles : une liste qui se déroule sous leur bouton */
-.cx-poste-regles { margin: -2px 0 2px; padding: 6px 4px 6px 14px; display: grid; gap: 7px; list-style: none; counter-reset: loi; border-left: 1px solid rgba(var(--cx-acc-c), .35); }
-.cx-poste-regles li { display: grid; gap: 1px; counter-increment: loi; font-size: 12.5px; line-height: 1.4; color: var(--cx-doux); animation: cx-ligne .45s var(--cx-net) both; animation-delay: calc(var(--i) * .045s); }
+.cx-poste-regles { margin: 0; padding: 0 4px 0 14px; display: grid; gap: 7px; list-style: none; counter-reset: loi; border-left: 1px solid rgba(var(--cx-acc-c), .35); }
+.cx-poste .cx-voies { align-content: start; }
+/* fermé, le pli ne prend aucune place (sa marge négative mange l'écart de la grille) */
+.cx-poste-pli { display: grid; grid-template-rows: 0fr; margin-top: -10px; transition: grid-template-rows .42s var(--cx-net), margin-top .42s var(--cx-net); transition-delay: calc(var(--n, 8) * .02s + .08s); }
+.cx-poste-pli.ouvert { grid-template-rows: 1fr; margin-top: -2px; transition-delay: 0s; }
+.cx-poste-pli > ol { min-height: 0; overflow: hidden; }
+.cx-poste-regles li:first-child { padding-top: 6px; }
+.cx-poste-regles li:last-child { padding-bottom: 6px; }
+.cx-poste-regles li {
+  display: grid; gap: 1px; counter-increment: loi; font-size: 12.5px; line-height: 1.4; color: var(--cx-doux);
+  opacity: 0; transform: translateY(8px); filter: blur(3px);
+  transition: opacity .3s, transform .3s cubic-bezier(.7, 0, .84, 0), filter .3s; transition-delay: calc((var(--n, 8) - var(--i)) * .02s);
+}
+.cx-poste-pli.ouvert li { opacity: 1; transform: none; filter: none; transition-duration: .5s; transition-timing-function: ease, var(--cx-net), ease; transition-delay: calc(.16s + var(--i) * .05s); }
+/* la flèche du choix « règles » se retourne quand le pli est ouvert */
+.cx-poste .cx-voie > .cx-ic-bas { transition: transform .4s var(--cx-net); }
+.cx-poste .cx-voie.choisi > .cx-ic-bas { transform: rotate(180deg); }
 .cx-poste-regles b { color: #fff; font-weight: 600; }
 .cx-poste-regles b::before { content: counter(loi) ". "; color: rgb(var(--cx-acc-c)); }
 
@@ -39,5 +54,6 @@
   .cx-poste h1 { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cx-poste-g > *, .cx-poste-d > *, .cx-poste-regles li { animation: none; }
+  .cx-poste-g > *, .cx-poste-d > *, .cx-poste-regles li { animation: none; transition: none; }
+  .cx-poste-pli { transition: none; }
 }

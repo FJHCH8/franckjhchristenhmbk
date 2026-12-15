@@ -24,7 +24,7 @@
 .bm-piste { fill: none; stroke: rgba(255, 255, 255, .08); stroke-width: 1.2; }
 .bm-arc { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 100; transform: rotate(-90deg); transform-origin: 100px 100px; filter: drop-shadow(0 0 4px rgba(255, 255, 255, .55)); }
 .bm-charge-logo { width: 42%; height: auto; overflow: visible; }
-.bm-charge-logo path { fill: none; stroke: #fff; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: bm-trace 1.6s cubic-bezier(.45, 0, .2, 1) .2s forwards; }
+.bm-charge-logo path { fill: none; stroke: #fff; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6750; stroke-dashoffset: 6750; /* la longueur réelle du monogramme (pas de pathLength : Safari le rayait) */ animation: bm-trace 1.6s cubic-bezier(.45, 0, .2, 1) .2s forwards; }
 @keyframes bm-trace { to { stroke-dashoffset: 0; } }
 .bm-pc { position: absolute; bottom: 21%; font: 500 11px var(--bm-sans); font-variant-numeric: tabular-nums; letter-spacing: .2em; color: rgba(255, 255, 255, .55); }
 .bm-pc::after { content: " %"; }
@@ -36,7 +36,7 @@
 .bm-marge.vu { opacity: 1; }
 .bm-marge svg { height: 100%; width: auto; overflow: visible; }
 .bm-marge path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.bm-marge-mono path { stroke-width: 44; }
+.bm-marge-mono path { stroke-width: 44; stroke-dasharray: 6750; stroke-dashoffset: 6750; }
 .bm-marge-const path { stroke-width: 6; }
 .bm-marge-const circle { fill: #fff; opacity: 0; }
 .bm-marge.vu path { animation: bm-trace 1.1s cubic-bezier(.45, 0, .2, 1) .1s forwards; }
