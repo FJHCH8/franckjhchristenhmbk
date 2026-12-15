@@ -1,0 +1,58 @@
+/* Spirit Security : le logo au cheval (components/spirit/LogoSpirit.tsx).
+   De l'or champagne sur le noir. Ce qui bouge ne change que stroke-dashoffset et opacity (et un clip-path au mot) ;
+   la lueur est peinte sur le dessin, pas sur le souffle. */
+
+@keyframes sp-trace { to { stroke-dashoffset: 0; } }
+
+.sp-logo { display: inline-grid; justify-items: center; gap: 14px; }
+.sp-logo svg { width: var(--sp-taille-logo, 120px); height: auto; overflow: visible; filter: drop-shadow(0 0 5px rgba(230, 197, 125, .32)); }
+
+/* le dessin : des traits fins qui se tracent */
+.sp-trait { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.sp-anneau { stroke-width: 1.1; animation: sp-trace 1.6s cubic-bezier(.45, 0, .2, 1) .2s forwards; }
+.sp-pale { opacity: .42; animation-delay: .75s; animation-duration: .9s; }
+.sp-profil { animation: sp-trace 1.5s cubic-bezier(.45, 0, .2, 1) .45s forwards; }
+.sp-encolure { animation: sp-trace .8s cubic-bezier(.45, 0, .2, 1) 1.05s forwards; }
+.sp-detail { animation: sp-trace .5s ease calc(1.65s + var(--k) * .09s) forwards; }
+
+/* les mèches : un masque déroule chaque ruban de la racine à la pointe */
+.sp-meche { stroke-width: 0; }
+.sp-guide { fill: none; stroke: #fff; stroke-width: 11; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: sp-trace .95s cubic-bezier(.5, 0, .25, 1) calc(1.15s + var(--k) * .08s) forwards; }
+
+/* le vent : un éclat de lumière court le long de chaque mèche, l'une après l'autre, du haut vers le bas */
+.sp-vent { fill: none; stroke: #fffbef; stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: .1 2; stroke-dashoffset: .1; opacity: .9;
+  animation: sp-vent 5.4s cubic-bezier(.45, 0, .3, 1) calc(3s + var(--k) * .13s) infinite; }
+@keyframes sp-vent { 0% { stroke-dashoffset: .1; } 42%, 100% { stroke-dashoffset: -1; } }
+
+/* le nom : « SPIRIT » s'ouvre depuis le centre, puis « SECURITY » et ses deux filets */
+.sp-mot { display: grid; justify-items: center; gap: .55em; font-size: var(--sp-taille, 12px); line-height: 1; text-transform: uppercase; }
+.sp-mot b {
+  font: 500 2.15em/1 var(--sp-didone), "Bodoni Moda", "Didot", serif; letter-spacing: .32em; padding-left: .32em;
+  background: linear-gradient(100deg, #fff4d6, #e6c57d 38%, #b88b40 68%, #f2dda3); -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: sp-rideau 1.3s cubic-bezier(.45, 0, .2, 1) 1.85s both;
+}
+@keyframes sp-rideau { from { opacity: 0; clip-path: inset(0 50%); } 30% { opacity: 1; } to { clip-path: inset(0 -1em); } }
+.sp-mot small {
+  display: flex; align-items: center; gap: .9em; font: 400 .78em/1 var(--sp-lineale), "Jost", sans-serif; letter-spacing: .62em;
+  color: #dcc28a; animation: sp-fondu .9s ease 2.35s both;
+}
+.sp-mot small::before, .sp-mot small::after { content: ""; width: 2.4em; height: 1px; background: linear-gradient(to right, transparent, #c9a45c); animation: sp-filet .8s cubic-bezier(.45, 0, .2, 1) 2.5s both; }
+.sp-mot small::after { margin-left: -.62em; background: linear-gradient(to left, transparent, #c9a45c); animation-name: sp-filet-d; }
+@keyframes sp-fondu { from { opacity: 0; } }
+@keyframes sp-filet { from { clip-path: inset(0 0 0 100%); } }
+@keyframes sp-filet-d { from { clip-path: inset(0 100% 0 0); } }
+
+/* immobile (le petit bouton) : le dessin entier, des traits plus épais pour rester lisible en petit */
+.sp-pose .sp-trait { stroke-dashoffset: 0; animation: none; stroke-width: 5.5; }
+.sp-pose .sp-anneau { stroke-width: 4; }
+.sp-pose .sp-pale { opacity: .5; }
+.sp-pose .sp-detail { stroke-width: 4.5; }
+.sp-pose .sp-meche { stroke-width: 2.5; }
+.sp-pose svg { filter: drop-shadow(0 0 3px rgba(230, 197, 125, .45)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-trait, .sp-guide { animation: none !important; stroke-dashoffset: 0 !important; }
+  .sp-vent { display: none; }
+  .sp-mot b, .sp-mot small, .sp-mot small::before, .sp-mot small::after { animation: none !important; }
+}

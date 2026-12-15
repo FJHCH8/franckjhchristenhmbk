@@ -8,7 +8,7 @@
  *  3. la marge s'allume (logo en haut, nom en bas) ;
  *  4. la fiche, en verre façon Mac : n° de dossier (en Tavissiv), cause, durée, date, tentatives, recours, et le
  *     message de Franck s'il en a écrit un ; puis la pharmacie. Le fond reste noir.
- * Pas de bouton retour : il n'y a nulle part où aller… sauf la pharmacie (Pharmakeía), en haut à droite : la page de
+ * Pas de bouton retour : il n'y a nulle part où aller… sauf Spirit Security (l'ancienne pharmacie), en haut à droite : la page de
  * ban s'efface et la page de connexion s'ouvre, avec deux choix — la clé temporaire, avec laquelle Franck lève le ban
  * (/api/bannis/lever, lib/levee.ts), ou un code de secours, avec lequel un banni ouvre ses pages.
  */
@@ -20,6 +20,7 @@ import { Chiffre } from "@/components/Chiffres";
 import { PAGES_SECOURS } from "@/lib/pagesSecours";
 import { ConnexionPharmacie } from "@/components/edition/Connexion";
 import { Teodor } from "./Teodor";
+import { LogoSpirit } from "@/components/spirit/LogoSpirit";
 import "./teodor.css";
 import "@/components/introuvable/introuvable.css";
 import "./ban-moderne.css";
@@ -74,45 +75,22 @@ function NumeroTavissiv({ numero }: { numero: string }): ReactNode {
   );
 }
 
-/** La croix de pharmacie en 8 bits : le néon (o) clignote dans son tube (#), comme une vraie enseigne. */
-const CROIX = Array.from({ length: 12 }, (_, y) =>
-  Array.from({ length: 12 }, (_, x) => {
-    const bras = (x >= 4 && x <= 7) || (y >= 4 && y <= 7);
-    if (!bras) return ".";
-    const neon = ((x === 5 || x === 6) && y >= 1 && y <= 10) || ((y === 5 || y === 6) && x >= 1 && x <= 10);
-    return neon ? "o" : "#";
-  }).join(""),
-);
-
-/** Chaque pixel connaît sa ligne (--y) : la croix se construit ligne par ligne, de haut en bas. */
-function Croix({ className }: { className?: string }) {
-  const cases = (c: string) =>
-    CROIX.flatMap((ligne, y) =>
-      [...ligne].map((v, x) => (v === c ? <rect key={`${x}.${y}`} x={x} y={y} width={1.02} height={1.02} style={{ "--y": y } as CSSProperties} /> : null)),
-    );
-  return (
-    <svg className={`ban-croix${className ? ` ${className}` : ""}`} viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-      <g className="ban-croix-tube">{cases("#")}</g>
-      <g className="ban-croix-neon">{cases("o")}</g>
-    </svg>
-  );
-}
-
 /**
- * Le bouton de la pharmacie (Pharmakeía), en haut à droite : il ouvre la page de connexion de la pharmacie
- * (components/edition/Connexion.tsx), où l'on choisit son accès — code de secours ou clé temporaire.
+ * Le bouton de Spirit Security (l'ancienne pharmacie), en haut à droite : le cheval dans son anneau d'or. Il ouvre la
+ * page de connexion de Spirit Security (components/edition/Connexion.tsx), où l'on choisit son accès — code de
+ * secours ou clé temporaire.
  */
 function BoutonPharmacie({ visible, actif, onOuvrir }: { visible: boolean; actif: boolean; onOuvrir: () => void }) {
   return (
     <button
       type="button"
       className={`ban-pharma${visible ? " vu" : ""}${actif ? " actif" : ""}`}
-      aria-label="Pharmakeía"
+      aria-label="Spirit Security"
       aria-haspopup="dialog"
       tabIndex={visible ? 0 : -1}
       onClick={onOuvrir}
     >
-      <Croix />
+      <LogoSpirit pose mot={false} />
     </button>
   );
 }

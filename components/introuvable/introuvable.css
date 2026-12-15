@@ -109,19 +109,20 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-pharma {
   position: absolute; z-index: 3; right: max(16px, env(safe-area-inset-right)); top: max(16px, calc(env(safe-area-inset-top) + 10px));
   /* en haut à droite : en bas, il gênait la signature */
-  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; margin: 0; border: 1.5px solid rgba(47, 210, 122, .35);
-  border-radius: 0; background: rgba(47, 210, 122, .06); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; margin: 0; border: 1.5px solid rgba(216, 180, 106, .35);
+  border-radius: 0; background: rgba(216, 180, 106, .06); cursor: pointer; -webkit-tap-highlight-color: transparent;
   visibility: hidden; transition: visibility 0s 1.9s, border-color .2s steps(2), background-color .2s steps(2);
 }
 .ban-pharma.vu { visibility: visible; }
-/* le cadre se trace en 4 marches, puis la croix se construit ligne par ligne */
+/* le cadre se trace en 4 marches, puis le cheval de Spirit Security apparaît en fondu (components/spirit) */
 .ban-pharma.vu { animation: ban-cadre .32s steps(4, jump-none) 1.9s both; }
 @keyframes ban-cadre { from { clip-path: inset(0 100% 100% 0); } 50% { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
-.ban-pharma.vu .ban-croix rect { animation: ban-px .09s steps(1) both; animation-delay: calc(2.25s + var(--y) * .045s); }
-.ban-pharma .ban-croix { width: 22px; height: 22px; filter: drop-shadow(0 0 4px rgba(47, 210, 122, .55)); }
-.ban-pharma:hover, .ban-pharma:focus-visible, .ban-pharma.actif { border-color: #2fd27a; background: rgba(47, 210, 122, .14); outline: none; }
-.ban-pharma:hover .ban-croix { animation: ban-tic .5s steps(1) infinite; }
-@keyframes ban-tic { 50% { transform: translateY(-2px); } }
+.ban-pharma .sp-logo { --sp-taille-logo: 30px; }
+.ban-pharma.vu .sp-logo { animation: ban-spirit .6s ease 2.25s both; }
+@keyframes ban-spirit { from { opacity: 0; } }
+.ban-pharma .sp-logo svg { transition: filter .25s; }
+.ban-pharma:hover, .ban-pharma:focus-visible, .ban-pharma.actif { border-color: #d8b46a; background: rgba(216, 180, 106, .14); outline: none; }
+.ban-pharma:is(:hover, :focus-visible, .actif) .sp-logo svg { filter: drop-shadow(0 0 3px rgba(243, 222, 168, .8)) drop-shadow(0 0 10px rgba(216, 180, 106, .45)); }
 
 /* le comptoir : le fond se voile par marches, la boîte s'ouvre comme un vieil écran (une ligne, puis tout) */
 .ban-ph {
@@ -230,8 +231,8 @@ html, body { margin: 0; background: #000; color: #fff; }
 .ban-ph-sortie { animation: ban-noir .2s steps(2, jump-none) .44s reverse both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ban-croix-neon, .ban-ph, .ban-ph-boite, .ban-ph-croix rect, .ban-pharma, .ban-pharma .ban-croix rect, .ban-tape > span, .ban-ph-case, .ban-ph-case b, .ban-ph-pave > button,
-  .ban-pharma:hover .ban-croix, .ban-ph-verif .ban-ph-case::before, .ban-ph-erreur .ban-ph-boite { animation: none !important; }
+  .ban-croix-neon, .ban-ph, .ban-ph-boite, .ban-ph-croix rect, .ban-pharma, .ban-pharma .sp-logo, .ban-tape > span, .ban-ph-case, .ban-ph-case b, .ban-ph-pave > button,
+  .ban-ph-verif .ban-ph-case::before, .ban-ph-erreur .ban-ph-boite { animation: none !important; }
   .ban-ph-gueri .ban-ph-case { animation-duration: 0s !important; animation-delay: 0s !important; }
 }
 

@@ -10,7 +10,7 @@
  *  — Bon code : la carte s'allume, une coche se trace, puis tout part en fondu (l'ouverture rejouée à l'envers).
  *    Code faux : les cases rougissent et le reste des essais s'affiche. Trop d'essais : la tentative est condamnée
  *    (ban « piratage », posé par le serveur) et la page de ban s'ouvre.
- * La même page sert à la pharmacie de la page de ban (Pharmakeía) : on y choisit son accès — un code de secours
+ * La même page sert à Spirit Security, l'ancienne pharmacie de la page de ban : on y choisit son accès — un code de secours
  * (identifiant et mot de passe donnés par Franck) ou la clé temporaire de l'administrateur, qui lève le ban.
  * Pas de rebond : tout glisse, se trace ou passe en fondu ; la fermeture rejoue l'ouverture à l'envers.
  */
@@ -23,6 +23,7 @@ import { PAGES_SECOURS } from "@/lib/pagesSecours";
 import { LIGNE, RONDS } from "@/components/Logo";
 import { MONOGRAMME } from "@/components/LogoFjhc";
 import { clic } from "@/lib/sons";
+import { LogoSpirit, MotSpirit } from "@/components/spirit/LogoSpirit";
 import { MARQUE_EDITION } from "./VeilleEdition";
 import "./connexion.css";
 
@@ -353,7 +354,7 @@ export function CarteVerre({ className = "", children }: { className?: string; c
  * La page de connexion, commune au mode édition et à la pharmacie : plein écran, posée sur le site ; le fond, le
  * bouton retour, et la carte de verre où le logo du site se trace au-dessus du titre.
  */
-function PageConnexion({ classe, titre, onRetour, children }: { classe: string; titre: ReactNode; onRetour: () => void; children: ReactNode }) {
+function PageConnexion({ classe, logo, titre, onRetour, children }: { classe: string; logo?: ReactNode; titre: ReactNode; onRetour: () => void; children: ReactNode }) {
   const t = useTraduire();
   const hote = typeof document === "undefined" ? null : document.body;
   // la page empêche le site de défiler dessous
@@ -373,7 +374,7 @@ function PageConnexion({ classe, titre, onRetour, children }: { classe: string; 
         <span>{t("Retour")}</span>
       </button>
       <CarteVerre>
-        <LogoTrace />
+        {logo ?? <LogoTrace />}
         <h2 id="cx-titre">{titre}</h2>
         {children}
       </CarteVerre>
@@ -543,7 +544,8 @@ const VOIES = [
 ] as const;
 
 /**
- * La pharmacie (Pharmakeía), ouverte depuis la page de ban : la page de connexion, avec les deux choix.
+ * Spirit Security (l'ancienne pharmacie), ouverte depuis la page de ban : la page de connexion, avec son logo au
+ * cheval (components/spirit/LogoSpirit.tsx) et les deux choix.
  *  — « J'ai un code de secours » : l'identifiant et le mot de passe ouvrent une session temporaire sur une ou
  *    plusieurs pages (le ban reste, les règles aussi) ; la carte montre la photo, le nom et les pages permises ;
  *  — « Je suis administrateur » : la clé temporaire lève le ban, puis le site reprend son cours.
@@ -672,12 +674,8 @@ export function ConnexionPharmacie({ onFermer }: { onFermer: () => void }) {
   return (
     <PageConnexion
       classe={`cx-pharmacie${part ? " part" : ""} cx-${etat || "attente"}`}
-      titre={
-        <>
-          <Ic nom="croix" />
-          <span translate="no">Pharmakeía</span>
-        </>
-      }
+      logo={<LogoSpirit mot={false} className="cx-spirit" />}
+      titre={<MotSpirit />}
       onRetour={retour}
     >
       <div key={ecran} className={`cx-ecran cx-ecran-${ecran}${deja ? " deja" : ""}${va ? " va" : ""}`}>
