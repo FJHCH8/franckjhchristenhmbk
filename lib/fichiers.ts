@@ -4,7 +4,8 @@
  * Avant, proxy.ts laissait passer toute adresse qui contient un point : n'importe quel ordinateur, ou n'importe qui
  * sans accord, pouvait demander /media/franck.jpg ou /audio/nostalgia.mp3 en direct. Maintenant les dossiers de
  * FICHIERS passent par le proxy, qui applique les lois (« Pas d'ordinateur », « Pas de copie », ban, accord) :
- *  1. un moteur de recherche vérifié (DNS inverse : lib/moteurs.ts) passe ;
+ *  1. un moteur de recherche vérifié (DNS inverse : lib/moteurs.ts) passe ; un robot d'IA, un aspirateur ou un navigateur
+ *     piloté (estRobot : lib/sanctions.ts) n'a aucun fichier ;
  *  2. sinon la demande doit venir d'une page du site : Sec-Fetch-Site « same-origin » et une destination d'élément
  *     (image, son, vidéo, police, style, requête de la page). Une adresse tapée, un lien venu d'ailleurs, un
  *     « ouvrir dans un onglet » (destination « document ») : introuvable. Un navigateur trop ancien pour envoyer
@@ -23,7 +24,7 @@ import { estAndroid } from "@/lib/android";
 import { moteurVerifie } from "@/lib/moteurs";
 import { COOKIE_TACTILE, estOrdinateur } from "@/lib/ordinateur";
 import { COOKIE_PASSE, lirePasse } from "@/lib/secours";
-import type { Connexion, Statut } from "@/lib/sanctions";
+import { estRobot, type Connexion, type Statut } from "@/lib/sanctions";
 
 /** Les dossiers de public/ qui passent par la porte (voir aussi config.matcher de proxy.ts). */
 export const FICHIERS = /^\/(?:media|audio|radio|explorer|ecritures|connexion|fond|marks|spirit)\//;
@@ -74,6 +75,8 @@ export async function porteFichier(request: NextRequest, c: Connexion, s: Statut
   const chemin = request.nextUrl.pathname;
   const cookie = (nom: string) => request.cookies.get(nom)?.value;
   if (await moteurVerifie(c.ip, c.ua)) return marquer(NextResponse.next());
+  // les robots d'IA, les aspirateurs et les navigateurs pilotés (lib/sanctions.ts) n'ont aucun fichier
+  if (estRobot(c.ua)) return introuvable();
   if (!demandeDeLaPage(request.headers, request.nextUrl.host)) return introuvable();
   if (LIBRES.some((r) => r.test(chemin))) return marquer(NextResponse.next());
   if (await ouvertParFranck(s, cookie)) return marquer(NextResponse.next());

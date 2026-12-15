@@ -12,7 +12,7 @@ import { accordDans } from "@/lib/accord";
 import { sessionValide } from "@/lib/edit/http";
 import { demandeDeLaPage, ouvertParFranck } from "@/lib/fichiers";
 import { COOKIE_TACTILE, estOrdinateur } from "@/lib/ordinateur";
-import { statutRequete } from "@/lib/sanctions";
+import { estRobot, statutRequete } from "@/lib/sanctions";
 
 const introuvable = () =>
   new NextResponse("Not Found", {
@@ -38,6 +38,7 @@ export async function verrouLecture(req: Request, { fichier = false }: { fichier
     return undefined;
   };
   if (await sessionValide(h.get("cookie"), h.get("user-agent") ?? "").catch(() => false)) return null;
+  if (estRobot(h.get("user-agent") ?? "")) return introuvable();
   const hote = h.get("x-forwarded-host") ?? h.get("host") ?? new URL(req.url).host;
   const site = h.get("sec-fetch-site");
   if (site !== null && fichier === false) {
