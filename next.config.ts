@@ -6,8 +6,12 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    value:
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=(), display-capture=(), clipboard-read=(), serial=(), bluetooth=(), hid=(), midi=(), xr-spatial-tracking=(), browsing-topics=(), idle-detection=(), local-fonts=(), window-management=()",
   },
+  // le site ne s'ouvre pas en fenêtre liée à un autre site, et ne se laisse pas intégrer par un autre site
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
   {
     key: "Content-Security-Policy",
     value: [
@@ -39,6 +43,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // les pages : pas d'entraînement d'IA (les fichiers ont leur propre X-Robots-Tag, posé par lib/fichiers.ts)
+      { source: "/((?!media/|audio/|radio/|explorer/|ecritures/|connexion/|fond/|marks/|spirit/).*)", headers: [{ key: "X-Robots-Tag", value: "noai, noimageai" }] },
       // le service worker : toujours la dernière version (jamais gardé en cache par le navigateur)
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Content-Type", value: "application/javascript; charset=utf-8" }] },
     ];

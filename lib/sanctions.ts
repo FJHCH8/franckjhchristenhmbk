@@ -206,8 +206,8 @@ export function statutRequete(req: Request) {
 
 /** Les moteurs de recherche et les aperçus de liens : jamais dans l'ombre. */
 export const ROBOT_POLI = /googlebot|google-inspectiontool|bingbot|applebot|duckduckbot|yandex|baiduspider|qwantify|ecosia|facebookexternalhit|twitterbot|slackbot|discordbot|whatsapp|telegrambot|linkedinbot|embedly|skypeuripreview|pinterest|redditbot|vercel/i;
-/** Les outils d'aspiration et les navigateurs pilotés. */
-export const ROBOT = /headlesschrome|phantomjs|puppeteer|playwright|selenium|webdriver|curl\/|wget\/|python-requests|python-urllib|aiohttp|httpx|go-http-client|scrapy|node-fetch|axios\/|okhttp|libwww-perl|java\/|httpclient|masscan|zgrab|nikto|sqlmap|nuclei|nmap/i;
+/** Les outils d'aspiration, les navigateurs pilotés et les robots des intelligences artificielles (les mêmes que dans app/robots.ts). */
+export const ROBOT = /headlesschrome|phantomjs|puppeteer|playwright|selenium|webdriver|curl\/|wget\/|python-requests|python-urllib|aiohttp|httpx|go-http-client|scrapy|node-fetch|axios\/|okhttp|libwww-perl|java\/|httpclient|masscan|zgrab|nikto|sqlmap|nuclei|nmap|libcurl|httrack|webcopier|sitesucker|offline explorer|teleport pro|gptbot|chatgpt-user|oai-searchbot|claudebot|claude-web|claude-user|claude-searchbot|anthropic-ai|ccbot|perplexitybot|perplexity-user|bytespider|amazonbot|meta-externalagent|meta-externalfetcher|cohere-ai|cohere-training-data-crawler|diffbot|imagesiftbot|omgilibot|webzio|youbot|timpibot|ai2bot|friendlycrawler|img2dataset|mistralai-user|duckassistbot|petalbot|kangaroo bot/i;
 export const estRobot = (ua: string) => !ROBOT_POLI.test(ua) && (ROBOT.test(ua) || ua.trim().length < 12);
 
 /** Les adresses que seuls les scanners de failles visitent. */

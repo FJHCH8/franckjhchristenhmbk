@@ -4,6 +4,7 @@ import { blocked, deviceHash, freshBucket, noteFail, plainText } from "@/lib/edi
 import { clientIp, origineOk, reponse, sessionValide } from "@/lib/edit/http";
 import { readEtat, updateEtat, type CommandeRow } from "@/lib/etoiles/etat";
 import { enPaquets, FORMAT_CODE, FORMAT_MDP, type SuiviPublic } from "@/lib/commandes";
+import { verrouLecture } from "@/lib/lecture";
 import { connexionDe, marquerOmbre, statutRequete } from "@/lib/sanctions";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +44,10 @@ export async function GET(req: Request) {
     if (!(await sessionValide(req.headers.get("cookie"), req.headers.get("user-agent") ?? ""))) return reponse({ erreur: "Requête refusée." }, 403);
     return reponse({ edition: true, commandes: [...etat.commandes].sort((a, b) => b.t - a.t).map(publicDe) });
   }
-  // l'ancien suivi par le seul code : seulement les commandes d'avant les mots de passe
+  // l'ancien suivi par le seul code : seulement à une page du site (même origine, accord, pas un ordinateur fermé)
+  const refus = await verrouLecture(req);
+  if (refus) return refus;
+  // seulement les commandes d'avant les mots de passe
   const codes = (url.searchParams.get("codes") ?? "")
     .split(",")
     .map((c) => c.trim().toUpperCase())
