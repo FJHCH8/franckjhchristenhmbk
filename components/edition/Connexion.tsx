@@ -39,6 +39,14 @@ export const FONDS = [
   { id: "ile", credit: "Arnold Böcklin · 1880" },
   { id: "portique", credit: "Zdzisław Beksiński" },
   { id: "roses", credit: "Lawrence Alma-Tadema · 1888" },
+  { id: "remington", credit: "Frederic Remington · 1889" },
+  { id: "seigle", credit: "Ivan Chichkine · 1878" },
+  { id: "oculus", credit: "Andrea Mantegna · 1474" },
+  { id: "recrue", credit: "Ilia Répine · 1879" },
+  { id: "bogatyrs", credit: "Viktor Vasnetsov · 1898" },
+  { id: "venise", credit: "Canaletto · vers 1729" },
+  { id: "empire", credit: "Thomas Cole · 1836" },
+  { id: "athenes", credit: "Raphaël · 1511" },
 ] as const;
 const DUREE_FOND = 30_000;
 const CHIFFRES = 6;

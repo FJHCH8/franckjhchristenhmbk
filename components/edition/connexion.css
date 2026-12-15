@@ -46,6 +46,14 @@ body:has(.cx) .filtre-vhs { display: none; }
 .cx-fond-ile { background-position: 50% 50%; transform-origin: 50% 55%; background-image: image-set(url("/connexion/ile-1200.webp") 1x, url("/connexion/ile.webp") 2x); }
 .cx-fond-portique { background-position: 50% 45%; transform-origin: 50% 45%; background-image: image-set(url("/connexion/portique-1200.webp") 1x, url("/connexion/portique.webp") 2x); }
 .cx-fond-roses { background-position: 48% 50%; transform-origin: 52% 42%; background-image: image-set(url("/connexion/roses-1200.webp") 1x, url("/connexion/roses.webp") 2x); }
+.cx-fond-remington { background-position: 50% 55%; transform-origin: 50% 55%; background-image: image-set(url("/connexion/remington-1200.webp") 1x, url("/connexion/remington.webp") 2x); }
+.cx-fond-seigle { background-position: 50% 50%; transform-origin: 55% 50%; background-image: image-set(url("/connexion/seigle-1200.webp") 1x, url("/connexion/seigle.webp") 2x); }
+.cx-fond-oculus { background-position: 50% 50%; transform-origin: 50% 50%; background-image: image-set(url("/connexion/oculus-1200.webp") 1x, url("/connexion/oculus.webp") 2x); }
+.cx-fond-recrue { background-position: 50% 50%; transform-origin: 50% 45%; background-image: image-set(url("/connexion/recrue-1200.webp") 1x, url("/connexion/recrue.webp") 2x); }
+.cx-fond-bogatyrs { background-position: 50% 40%; transform-origin: 50% 35%; background-image: image-set(url("/connexion/bogatyrs-1200.webp") 1x, url("/connexion/bogatyrs.webp") 2x); }
+.cx-fond-venise { background-position: 55% 50%; transform-origin: 55% 45%; background-image: image-set(url("/connexion/venise-1200.webp") 1x, url("/connexion/venise.webp") 2x); }
+.cx-fond-empire { background-position: 50% 50%; transform-origin: 45% 45%; background-image: image-set(url("/connexion/empire-1200.webp") 1x, url("/connexion/empire.webp") 2x); }
+.cx-fond-athenes { background-position: 50% 55%; transform-origin: 50% 50%; background-image: image-set(url("/connexion/athenes-1200.webp") 1x, url("/connexion/athenes.webp") 2x); }
 @media (min-width: 1300px) {
   .cx-fond-voiles { background-image: url("/connexion/voiles.webp"); }
   .cx-fond-ble { background-image: url("/connexion/ble.webp"); }
@@ -58,6 +66,14 @@ body:has(.cx) .filtre-vhs { display: none; }
   .cx-fond-ile { background-image: url("/connexion/ile.webp"); }
   .cx-fond-portique { background-image: url("/connexion/portique.webp"); }
   .cx-fond-roses { background-image: url("/connexion/roses.webp"); }
+  .cx-fond-remington { background-image: url("/connexion/remington.webp"); }
+  .cx-fond-seigle { background-image: url("/connexion/seigle.webp"); }
+  .cx-fond-oculus { background-image: url("/connexion/oculus.webp"); }
+  .cx-fond-recrue { background-image: url("/connexion/recrue.webp"); }
+  .cx-fond-bogatyrs { background-image: url("/connexion/bogatyrs.webp"); }
+  .cx-fond-venise { background-image: url("/connexion/venise.webp"); }
+  .cx-fond-empire { background-image: url("/connexion/empire.webp"); }
+  .cx-fond-athenes { background-image: url("/connexion/athenes.webp"); }
 }
 /* le crédit du tableau : le créateur et l'année, en bas ; il change avec le tableau (l'ancien part, puis le nouveau
    s'écrit en glissant, pendant le fondu des tableaux) */
