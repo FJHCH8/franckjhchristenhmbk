@@ -186,7 +186,7 @@ export const metadata: Metadata = {
     shortcut: [{ url: "/favicon.ico?v=fjhc1", type: "image/x-icon" }],
   },
   robots: { index: true, follow: true },
-  other: { copyright: copyrightNotice() },
+  other: { copyright: copyrightNotice(), robots: "noai, noimageai" },
   ...(googleVerification ? { verification: { google: googleVerification } } : {}),
 };
 

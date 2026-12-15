@@ -2,6 +2,7 @@ import { accordDans } from "@/lib/accord";
 import { blocked, deviceHash, freshBucket, noteFail, plainText, randomId } from "@/lib/edit/securite";
 import { clientIp, origineOk, reponse, sessionValide } from "@/lib/edit/http";
 import { readEtat, updateEtat, type Avis } from "@/lib/etoiles/etat";
+import { verrouLecture } from "@/lib/lecture";
 import { connexionDe, marquerOmbre, statutRequete } from "@/lib/sanctions";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,8 @@ const publicDe = (a: Avis) => ({ id: a.id, nom: a.nom, note: a.note, texte: a.te
  * Franck reçoit aussi les avis en attente, pour les publier, les supprimer ou sanctionner leur auteur.
  */
 export async function GET(req: Request) {
+  const refus = await verrouLecture(req);
+  if (refus) return refus;
   const etat = await readEtat();
   const appareil = new URL(req.url).searchParams.get("appareil") ?? "";
   const moi = APPAREIL.test(appareil) ? deviceHash(appareil, "avis") : "";

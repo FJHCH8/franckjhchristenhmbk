@@ -9,6 +9,7 @@ import { COOKIE_CORBEILLE, UI_ANCIEN, ticketValide } from "@/lib/corbeille";
 import { moteurVerifie } from "@/lib/moteurs";
 import { estAndroid } from "@/lib/android";
 import { COOKIE_TACTILE, estOrdinateur } from "@/lib/ordinateur";
+import { FICHIERS, porteFichier } from "@/lib/fichiers";
 import { COOKIE_SCEAU, PIEGE, SCANNER, connexionDe, effacer, estRobot, marquerBan, marquerOmbre, sceau, statut } from "@/lib/sanctions";
 
 /** Les pages fermées pendant la maintenance (elles renvoient vers l'accueil, où est Teodor). */
@@ -76,6 +77,8 @@ async function pageOuverte(request: NextRequest, chemin: string, c: ReturnType<t
  *    page est remplacée par l'écran d'entrée (/entree) — l'adresse ne change pas, la page demandée s'ouvre une fois
  *    l'accord donné. Seuls les moteurs de recherche vérifiés (lib/moteurs.ts) passent sans accord.
  * 4. Pendant la maintenance, les pages du site renvoient vers l'accueil (Teodor).
+ * 5. Les fichiers de public/ (images, sons, vidéos) ne passent que pour une page du site, sans ordinateur fermé, sans
+ *    ban, et avec l'accord (lib/fichiers.ts).
  */
 export async function proxy(request: NextRequest) {
   const chemin = request.nextUrl.pathname;
@@ -93,6 +96,9 @@ export async function proxy(request: NextRequest) {
     }
     if (!s.ombre && estRobot(c.ua)) await marquerOmbre(c, "robot");
   } else if (SCANNER.test(chemin) || chemin === PIEGE) return introuvable();
+
+  // les fichiers du site (images, sons, vidéos…) : la porte de lib/fichiers.ts
+  if (FICHIERS.test(chemin)) return porteFichier(request, c, s, ipBannie(c.ip));
 
   const lu = request.cookies.get(COOKIE_BAN)?.value ?? "";
   const causeLue = request.cookies.get(COOKIE_CAUSE)?.value?.split(".")[0];
@@ -193,6 +199,8 @@ export const config = {
   // toutes les pages, sauf les fichiers du site (scripts, images, polices…) et l'API ; plus les adresses des scanners
   matcher: [
     "/((?!_next/|api/|.*\\..*).*)",
+    // les dossiers de fichiers de public/ (lib/fichiers.ts)
+    "/(media|audio|radio|explorer|ecritures|connexion|fond|marks|spirit)/:path*",
     "/((?:\\.env|\\.git|\\.aws|\\.ssh|\\.htaccess|wp-|xmlrpc|phpmyadmin|cgi-bin|vendor/phpunit|server-status|owa/|autodiscover|.*\\.(?:php\\d?|asp|aspx|jsp|cgi|sql|bak|env)$).*)",
   ],
 };
