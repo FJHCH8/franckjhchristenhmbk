@@ -41,6 +41,11 @@ body:has(.cx) .filtre-vhs { display: none; }
 .cx-fond-vague { background-position: 55% 50%; transform-origin: 62% 42%; background-image: image-set(url("/connexion/vague-1200.webp") 1x, url("/connexion/vague.webp") 2x); }
 .cx-fond-ours { background-position: 32% 50%; transform-origin: 40% 45%; background-image: image-set(url("/connexion/ours-1200.webp") 1x, url("/connexion/ours.webp") 2x); }
 .cx-fond-forte { background-position: 55% 50%; transform-origin: 60% 42%; background-image: image-set(url("/connexion/forte-1200.webp") 1x, url("/connexion/forte.webp") 2x); }
+.cx-fond-andes { background-position: 50% 50%; transform-origin: 55% 58%; background-image: image-set(url("/connexion/andes-1200.webp") 1x, url("/connexion/andes.webp") 2x); }
+.cx-fond-impression { background-position: 58% 50%; transform-origin: 62% 40%; background-image: image-set(url("/connexion/impression-1200.webp") 1x, url("/connexion/impression.webp") 2x); }
+.cx-fond-ile { background-position: 50% 50%; transform-origin: 50% 55%; background-image: image-set(url("/connexion/ile-1200.webp") 1x, url("/connexion/ile.webp") 2x); }
+.cx-fond-portique { background-position: 50% 45%; transform-origin: 50% 45%; background-image: image-set(url("/connexion/portique-1200.webp") 1x, url("/connexion/portique.webp") 2x); }
+.cx-fond-roses { background-position: 48% 50%; transform-origin: 52% 42%; background-image: image-set(url("/connexion/roses-1200.webp") 1x, url("/connexion/roses.webp") 2x); }
 @media (min-width: 1300px) {
   .cx-fond-voiles { background-image: url("/connexion/voiles.webp"); }
   .cx-fond-ble { background-image: url("/connexion/ble.webp"); }
@@ -48,6 +53,11 @@ body:has(.cx) .filtre-vhs { display: none; }
   .cx-fond-vague { background-image: url("/connexion/vague.webp"); }
   .cx-fond-ours { background-image: url("/connexion/ours.webp"); }
   .cx-fond-forte { background-image: url("/connexion/forte.webp"); }
+  .cx-fond-andes { background-image: url("/connexion/andes.webp"); }
+  .cx-fond-impression { background-image: url("/connexion/impression.webp"); }
+  .cx-fond-ile { background-image: url("/connexion/ile.webp"); }
+  .cx-fond-portique { background-image: url("/connexion/portique.webp"); }
+  .cx-fond-roses { background-image: url("/connexion/roses.webp"); }
 }
 /* le crédit du tableau : le créateur et l'année, en bas ; il change avec le tableau (l'ancien part, puis le nouveau
    s'écrit en glissant, pendant le fondu des tableaux) */
@@ -305,3 +315,26 @@ body:has(.cx) .filtre-vhs { display: none; }
 /* « Retour » : la flèche glisse vers où l'on va */
 .cx-retour .cx-ic { transition: transform .3s var(--cx-net); }
 @media (hover: hover) { .cx-retour:hover .cx-ic { transform: translateX(-3px); } }
+
+/* ================= La musique de fond : un petit bouton rond en haut à droite ================= */
+.cx-musique {
+  all: unset; position: absolute; z-index: 3; top: max(16px, env(safe-area-inset-top)); right: 16px; display: grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 50%; cursor: pointer; color: #fff; box-sizing: border-box;
+  background: rgba(14, 20, 40, .35); border: 1px solid var(--cx-trait, rgba(255, 255, 255, .2));
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  animation: cx-ligne .6s var(--cx-net, ease) .5s both; transition: background-color .15s, opacity .3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.cx-musique:hover, .cx-musique:focus-visible { background: rgba(255, 255, 255, .18); }
+.cx-musique:focus-visible { outline: 2px solid rgba(255, 255, 255, .7); outline-offset: 2px; }
+.cx-musique > svg { grid-area: 1 / 1; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cx-musique .cx-ic { transition: opacity .3s; }
+/* coupée : un trait barre la note (il se trace), la note pâlit ; remise : le trait s'efface à l'envers */
+.cx-musique-barre path { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .35s var(--cx-net, ease); }
+.cx-musique.joue .cx-musique-barre path { stroke-dashoffset: 1; }
+.cx-musique:not(.joue) .cx-ic { opacity: .6; }
+/* la page des cookies : le bouton attend la fin de l'ouverture, et part avec le reste */
+.en.p-charge .cx-musique { opacity: 0; pointer-events: none; animation: none; }
+.en:is(.p-replie, .p-delie) .cx-musique { animation: cx-ligne .4s ease .2s reverse both; }
+.cx.part .cx-musique { animation: cx-ligne .4s ease reverse both; }
+@media (prefers-reduced-motion: reduce) { .cx-musique-barre path { transition: none; } }

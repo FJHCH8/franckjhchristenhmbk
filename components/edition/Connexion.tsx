@@ -34,6 +34,11 @@ export const FONDS = [
   { id: "vague", credit: "Ivan Aïvazovski · 1850" },
   { id: "ours", credit: "C. S. Raleigh · 1889" },
   { id: "forte", credit: "Forte dei Marmi" },
+  { id: "andes", credit: "Frederic Edwin Church · 1859" },
+  { id: "impression", credit: "Claude Monet · 1872" },
+  { id: "ile", credit: "Arnold Böcklin · 1880" },
+  { id: "portique", credit: "Zdzisław Beksiński" },
+  { id: "roses", credit: "Lawrence Alma-Tadema · 1888" },
 ] as const;
 const DUREE_FOND = 30_000;
 const CHIFFRES = 6;
@@ -44,7 +49,7 @@ const BASCULE = 300;
 const resteCode = () => PERIODE - (Math.floor(Date.now() / 1000) % PERIODE);
 
 /** Des icônes au trait, rondes et nettes (24 × 24). */
-export type NomIc = "bouclier" | "horloge" | "efface" | "retour" | "coche" | "cadenas" | "alerte" | "cle" | "couronne" | "suite" | "croix" | "oeil" | "oeil-ferme" | "personne" | "globe" | "bas" | "fermer" | "loi" | "corbeille";
+export type NomIc = "bouclier" | "horloge" | "efface" | "retour" | "coche" | "cadenas" | "alerte" | "cle" | "couronne" | "suite" | "croix" | "oeil" | "oeil-ferme" | "personne" | "globe" | "bas" | "fermer" | "loi" | "corbeille" | "musique";
 export function Ic({ nom }: { nom: NomIc }) {
   const d: Record<NomIc, string> = {
     bouclier: "M12 3l7 3v5.5c0 4.3-2.9 8.1-7 9.5-4.1-1.4-7-5.2-7-9.5V6zM9.5 12.5l2 2 3.5-4",
@@ -66,6 +71,7 @@ export function Ic({ nom }: { nom: NomIc }) {
     fermer: "M6.5 6.5l11 11M17.5 6.5l-11 11",
     loi: "M7 3.5h7l4 4v13H7zM14 3.5v4h4M9.8 12h5.4M9.8 15.5h5.4",
     corbeille: "M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 10.5v6M14 10.5v6",
+    musique: "M9 17.5V6.5l10-2.5v11M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 15a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z",
   };
   return (
     <svg className={`cx-ic cx-ic-${nom}`} viewBox="0 0 24 24" aria-hidden="true">
@@ -129,6 +135,96 @@ function useMinuteurs() {
  * part continue de s'approcher et se brouille un peu). Seuls le tableau affiché, celui qui part et le suivant sont
  * posés dans la page : les autres ne se téléchargent pas avant leur tour. En bas, le crédit du tableau change avec lui.
  */
+/** La musique des pages au nouvel UI (cookies, connexion, pharmacie, corbeille). */
+const MUSIQUE = "/audio/helsalanis.mp3";
+const VOLUME = 0.55;
+/** Montée du son à l'arrivée, descente au départ (ms) : le départ rejoue l'arrivée à l'envers. */
+const FONDU_SON = 1200;
+
+/**
+ * La musique de fond : elle part toute seule à l'ouverture de la page et tourne en boucle. Le petit bouton la coupe
+ * ou la remet ; ce choix n'est pas gardé : à chaque chargement, la musique repart. Si le navigateur interdit le son
+ * avant un premier geste, elle part au premier toucher (ou à la première touche) sur la page. Elle s'arrête quand
+ * l'onglet est caché, et quand la page part (en fondu).
+ */
+function MusiqueFond() {
+  const t = useTraduire();
+  const bouton = useRef<HTMLButtonElement>(null);
+  const son = useRef<HTMLAudioElement | null>(null);
+  const voulu = useRef(true);
+  // ce que la personne veut (le bouton n'est barré que si elle a coupé) ; le son réel peut attendre un premier geste
+  const [joue, setJoue] = useState(true);
+  useEffect(() => {
+    const a = new Audio(MUSIQUE);
+    a.loop = true;
+    a.preload = "auto";
+    a.volume = 0;
+    son.current = a;
+    let raf = 0;
+    const fondu = (vers: number, duree: number, fin?: () => void) => {
+      cancelAnimationFrame(raf);
+      const de = a.volume, t0 = performance.now();
+      const pas = (now: number) => {
+        const k = Math.min(1, (now - t0) / duree);
+        try {
+          a.volume = de + (vers - de) * k;
+        } catch {}
+        if (k < 1) raf = requestAnimationFrame(pas);
+        else fin?.();
+      };
+      raf = requestAnimationFrame(pas);
+    };
+    const lancer = () => {
+      if (!voulu.current || document.hidden || !a.paused) return;
+      a.play().then(() => fondu(VOLUME, FONDU_SON), () => undefined);
+    };
+    // le premier geste débloque le son (sauf si c'est sur le bouton : il décide lui-même)
+    const geste = (e: Event) => {
+      if (bouton.current?.contains(e.target as Node)) return;
+      lancer();
+    };
+    const vue = () => (document.hidden ? a.pause() : lancer());
+
+    window.addEventListener("pointerdown", geste, true);
+    window.addEventListener("keydown", geste, true);
+    document.addEventListener("visibilitychange", vue);
+    lancer();
+    return () => {
+      window.removeEventListener("pointerdown", geste, true);
+      window.removeEventListener("keydown", geste, true);
+      document.removeEventListener("visibilitychange", vue);
+      // la page part : le son descend, puis s'arrête
+      fondu(0, FONDU_SON / 2, () => {
+        a.pause();
+        a.removeAttribute("src");
+        a.load();
+      });
+    };
+  }, []);
+  const basculer = () => {
+    const a = son.current;
+    if (!a) return;
+    if (!voulu.current || a.paused) {
+      voulu.current = true;
+      setJoue(true);
+      a.volume = VOLUME;
+      void a.play().catch(() => undefined);
+    } else {
+      voulu.current = false;
+      setJoue(false);
+      a.pause();
+    }
+  };
+  return (
+    <button ref={bouton} type="button" className={`cx-musique${joue ? " joue" : ""}`} onClick={basculer} aria-pressed={joue} aria-label={joue ? t("Couper la musique") : t("Remettre la musique")}>
+      <Ic nom="musique" />
+      <svg className="cx-musique-barre" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4.5 4.5l15 15" pathLength={1} />
+      </svg>
+    </button>
+  );
+}
+
 export function Fonds({ depart = 0 }: { depart?: number }) {
   const [fond, setFond] = useState(depart % FONDS.length);
   const [avant, setAvant] = useState(-1);
@@ -157,6 +253,7 @@ export function Fonds({ depart = 0 }: { depart?: number }) {
           </span>
         ))}
       </p>
+      <MusiqueFond />
     </>
   );
 }

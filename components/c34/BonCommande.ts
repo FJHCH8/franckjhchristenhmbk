@@ -2,7 +2,7 @@
  * Le bon de commande du Pulpys Store, en PDF : une pièce sérieuse et précise, sur fond blanc, à joindre à l'e-mail
  * « Commande ». En tête, le logo Pulpys (les 8 arches et le mot « pulpys ») ; puis les références de la commande
  * dans une grille, le client et le vendeur, la demande, le tableau des articles (réf., désignation, quantité, prix
- * unitaire, montant), les totaux, les conditions, le code-barres et la signature. Noir, gris et un seul rouge.
+ * unitaire, montant), les totaux, les conditions, le code-barres et le logo Franck. Noir, gris et un seul rouge.
  *
  * Tout se fait dans le navigateur, sans bibliothèque : la page est dessinée sur un canvas (avec les polices déjà
  * chargées par le site), puis enveloppée dans un PDF d'une page (une image JPEG). La page s'allonge si la demande
@@ -10,6 +10,7 @@
  */
 
 import { ARCHES } from "./Neon";
+import { MONOGRAMME } from "@/components/LogoFjhc";
 
 export type LigneBon = { id: string; ref: string; nom: string; detail: string; qte: number; pu: string; prix: string };
 export type Bon = {
@@ -59,15 +60,6 @@ function couper(ctx: CanvasRenderingContext2D, texte: string, largeur: number) {
   return lignes;
 }
 
-function charger(src: string) {
-  return new Promise<HTMLImageElement | null>((ok) => {
-    const im = new Image();
-    im.onload = () => ok(im);
-    im.onerror = () => ok(null);
-    im.src = src;
-  });
-}
-
 /** du texte espacé lettre par lettre (les petites capitales des étiquettes), aligné à gauche ou à droite */
 function espace(ctx: CanvasRenderingContext2D, texte: string, x: number, y: number, e: number, droite = false) {
   const lettres = [...texte];
@@ -100,7 +92,7 @@ function logo(ctx: CanvasRenderingContext2D, x: number, y: number, h: number) {
 }
 
 /** Le dessin de la page ; renvoie la hauteur utilisée. */
-function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { marque: string; texte: string }, signature: HTMLImageElement | null) {
+function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { marque: string; texte: string }) {
   const T = (taille: number, poids = 400) => `${poids} ${taille}px ${polices.texte}`;
   const P = (taille: number) => `400 ${taille}px ${polices.marque}`;
   const largeur = L - 2 * M;
@@ -369,7 +361,7 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { marque: stri
   });
   y = yMax + 26;
 
-  // ---- le bas : le code-barres et sa référence à gauche, la signature à droite
+  // ---- le bas : le code-barres et sa référence à gauche, le logo Franck à droite
   ctx.fillStyle = FILET;
   ctx.fillRect(M, y, largeur, 1.5);
   y += 34;
@@ -386,18 +378,26 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { marque: stri
   ctx.fillStyle = GRIS;
   const chiffres = b.date.replace(/\D/g, "");
   espace(ctx, `PLP ${String(b.numero).padStart(6, "0")} ${chiffres.slice(0, 8)}`, M, y + 102, 3);
-  if (signature) {
-    const sw = 210;
-    const sh = (sw * signature.height) / signature.width;
+  {
+    // à la place de la signature manuscrite : le logo Franck (le monogramme du site), tracé au trait
+    const sw = 132;
+    const k = sw / 848;
+    const sh = 648 * k;
     const zone = 300;
-    ctx.globalAlpha = 0.88;
-    ctx.drawImage(signature, L - M - zone / 2 - sw / 2, y + 2, sw, sh);
-    ctx.globalAlpha = 1;
+    ctx.save();
+    ctx.translate(L - M - zone / 2 - sw / 2 - 66 * k, y + 4 - 66 * k);
+    ctx.scale(k, k);
+    ctx.strokeStyle = NOIR;
+    ctx.lineWidth = 34;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke(new Path2D(MONOGRAMME));
+    ctx.restore();
     ctx.fillStyle = FILET;
-    ctx.fillRect(L - M - zone, y + sh + 8, zone, 1.5);
+    ctx.fillRect(L - M - zone, y + sh + 14, zone, 1.5);
     ctx.font = T(13, 600);
     ctx.fillStyle = GRIS;
-    espace(ctx, "POUR PULPYS STORE", L - M, y + sh + 32, 3, true);
+    espace(ctx, "POUR PULPYS STORE", L - M, y + sh + 38, 3, true);
   }
   y += 140;
 
@@ -459,11 +459,10 @@ export async function bonDeCommande(b: Bon): Promise<File> {
   // la marque : la police du mot « pulpys » du logo (Michroma) ; le texte : celle de la boutique
   const polices = { marque: lire(".nn-mot", "sans-serif"), texte: lire(".ps-f-desc, .ps-desc, .pu-panneau, body", "monospace") };
   await Promise.all([document.fonts?.load(`400 40px ${polices.marque}`), document.fonts?.load(`400 20px ${polices.texte}`), document.fonts?.load(`700 20px ${polices.texte}`)].map((p) => p?.catch(() => undefined)));
-  const signature = await charger("/media/signature.png");
   // une première passe pour mesurer la hauteur, puis le vrai dessin
   const essai = document.createElement("canvas").getContext("2d")!;
   // au moins une page A4 ; dessinée deux fois plus fin (300 dpi) pour une impression nette
-  const H = Math.max(Math.ceil(dessiner(essai, b, polices, signature)), Math.round(L * Math.SQRT2));
+  const H = Math.max(Math.ceil(dessiner(essai, b, polices)), Math.round(L * Math.SQRT2));
   const toile = document.createElement("canvas");
   toile.width = L * FIN;
   toile.height = H * FIN;
@@ -471,7 +470,7 @@ export async function bonDeCommande(b: Bon): Promise<File> {
   ctx.scale(FIN, FIN);
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, L, H);
-  dessiner(ctx, b, polices, signature);
+  dessiner(ctx, b, polices);
   const blob = await new Promise<Blob | null>((ok) => toile.toBlob(ok, "image/jpeg", 0.9));
   const jpeg = new Uint8Array(await blob!.arrayBuffer());
   return new File([pdfDepuisJpeg(jpeg, L * FIN, H * FIN, `Pulpys Store - Commande ${b.numero}`)], `Commande-Pulpys-${b.numero}.pdf`, { type: "application/pdf" });

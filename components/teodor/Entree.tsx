@@ -156,7 +156,8 @@ function Ecran({ android }: { android: boolean }) {
     };
   }, []);
 
-  // le carré de la loi suit la taille de la loi mesurée (même mise en page, hors de vue)
+  // le carré de la loi suit la taille de la loi mesurée (même mise en page, hors de vue) : toute la largeur de la carte,
+  // la hauteur de la loi ; on remesure quand les polices sont prêtes (une police tardive change les retours à la ligne)
   useLayoutEffect(() => {
     const m = mesureur.current;
     if (!m) return;
@@ -168,7 +169,12 @@ function Ecran({ android }: { android: boolean }) {
     lire();
     const ro = new ResizeObserver(lire);
     ro.observe(m);
-    return () => ro.disconnect();
+    let vivant = true;
+    void document.fonts?.ready.then(() => vivant && lire());
+    return () => {
+      vivant = false;
+      ro.disconnect();
+    };
   }, [mesure, locale]);
 
   // 2. la carte ouverte : la première loi arrive sous l'en-tête
