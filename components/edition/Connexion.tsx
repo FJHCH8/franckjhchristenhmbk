@@ -139,7 +139,7 @@ function useMinuteurs() {
 }
 
 /**
- * Les tableaux du fond : chacun reste 30 s en s'approchant très lentement, puis passe au suivant en fondu (celui qui
+ * Les tableaux du fond : chacun reste 30 s en s'approchant très lentement, puis passe au suivant en fondu ; l'ordre est tiré au hasard à chaque chargement (celui qui
  * part continue de s'approcher et se brouille un peu). Seuls le tableau affiché, celui qui part et le suivant sont
  * posés dans la page : les autres ne se téléchargent pas avant leur tour. En bas, le crédit du tableau change avec lui.
  */
@@ -233,17 +233,33 @@ function MusiqueFond() {
   );
 }
 
-export function Fonds({ depart = 0 }: { depart?: number }) {
-  const [fond, setFond] = useState(depart % FONDS.length);
-  const [avant, setAvant] = useState(-1);
+/** Les tableaux mélangés : un ordre tiré au hasard, sans répétition avant d'avoir vu tous les tableaux. */
+function melange() {
+  const o = FONDS.map((_, i) => i);
+  for (let i = o.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [o[i], o[j]] = [o[j]!, o[i]!];
+  }
+  return o;
+}
+
+export function Fonds() {
+  // l'ordre est tiré dans le navigateur, à chaque chargement (le rendu serveur ne pose aucun tableau)
+  const [ordre, setOrdre] = useState<number[] | null>(null);
+  const [pas, setPas] = useState(0);
   useEffect(() => {
-    const id = window.setTimeout(() => {
-      setAvant(fond);
-      setFond((fond + 1) % FONDS.length);
-    }, DUREE_FOND);
+    const id = requestAnimationFrame(() => setOrdre(melange()));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  useEffect(() => {
+    if (!ordre) return;
+    const id = window.setTimeout(() => setPas((p) => p + 1), DUREE_FOND);
     return () => window.clearTimeout(id);
-  }, [fond]);
-  const suivant = (fond + 1) % FONDS.length;
+  }, [ordre, pas]);
+  const n = FONDS.length;
+  const fond = ordre ? ordre[pas % n]! : -1;
+  const avant = ordre && pas > 0 ? ordre[(pas - 1) % n]! : -1;
+  const suivant = ordre ? ordre[(pas + 1) % n]! : -1;
   return (
     <>
       <div className="cx-fonds" aria-hidden="true">
@@ -340,8 +356,6 @@ export function CarteVerre({ className = "", children }: { className?: string; c
 function PageConnexion({ classe, titre, onRetour, children }: { classe: string; titre: ReactNode; onRetour: () => void; children: ReactNode }) {
   const t = useTraduire();
   const hote = typeof document === "undefined" ? null : document.body;
-  // un tableau au hasard pour commencer (la page n'existe que dans le navigateur)
-  const [depart] = useState(() => Math.floor(Math.random() * FONDS.length));
   // la page empêche le site de défiler dessous
   useEffect(() => {
     const avant = document.documentElement.style.overflow;
@@ -353,7 +367,7 @@ function PageConnexion({ classe, titre, onRetour, children }: { classe: string; 
   if (!hote) return null;
   return createPortal(
     <div className={`cx ${classe}`} role="dialog" aria-modal="true" aria-labelledby="cx-titre" onPointerMove={lumiere} onPointerDown={lumiere}>
-      <Fonds depart={depart} />
+      <Fonds />
       <button type="button" className="cx-retour" onClick={() => (clic(), onRetour())} aria-label={t("Retour")}>
         <Ic nom="retour" />
         <span>{t("Retour")}</span>

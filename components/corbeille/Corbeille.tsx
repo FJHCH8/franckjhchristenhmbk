@@ -8,7 +8,7 @@
  */
 import { useEffect, useState, type CSSProperties } from "react";
 import { LocaleProvider, useTraduire } from "@/components/Locale";
-import { CarteVerre, FONDS, Fonds, Ic, LogoTrace, lumiere, type NomIc } from "@/components/edition/Connexion";
+import { CarteVerre, Fonds, Ic, LogoTrace, lumiere, type NomIc } from "@/components/edition/Connexion";
 import { PAGES_SECOURS } from "@/lib/pagesSecours";
 import { clic } from "@/lib/sons";
 import "@/components/edition/connexion.css";
@@ -63,11 +63,10 @@ function Visionneuse({ piece, fermer }: { piece: Piece; fermer: () => void }) {
 
 function Contenu() {
   const t = useTraduire();
-  const [depart] = useState(() => Math.floor(Math.random() * FONDS.length));
   const [ouverte, setOuverte] = useState<Piece | null>(null);
   return (
     <div className="cx cx-corbeille" onPointerMove={lumiere} onPointerDown={lumiere}>
-      <Fonds depart={depart} />
+      <Fonds />
       <button type="button" className="cx-retour" onClick={() => (clic(), location.assign("/"))}>
         <Ic nom="retour" />
         <span>{t("Retour au site")}</span>
