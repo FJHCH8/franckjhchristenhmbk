@@ -206,7 +206,7 @@ body:has(.cx) .filtre-vhs { display: none; }
 
 /* petits écrans en hauteur : la carte se resserre pour tenir sans défiler */
 @media (max-height: 740px) {
-  .cx-spirit { --sp-taille-logo: 84px; }
+  .cx-spirit { --sp-largeur: 230px; }
   .cx-carte { padding: 18px 18px 12px; }
   .cx-carte-in { gap: 8px; }
   .cx-pave > span, .cx-pave button { height: 46px; }
@@ -228,9 +228,9 @@ body:has(.cx) .filtre-vhs { display: none; }
    (components/spirit/spirit.css). Chaque écran s'écrit ligne après ligne et s'efface à l'envers. */
 .cx { --cx-pharma: #2fd27a; --cx-acc: 47, 210, 122; --cx-acc-c: 141, 255, 192; --cx-acc-encre: #03210f; }
 .cx-pharmacie { --cx-pharma: #d8b46a; --cx-acc: 216, 180, 106; --cx-acc-c: 243, 222, 168; --cx-acc-encre: #2b1d06; }
-/* le logo prend la place du monogramme ; le titre, c'est le nom en or */
-.cx-spirit { --sp-taille-logo: 112px; }
-.cx-pharmacie h2 { margin-top: -4px; font-weight: 400; --sp-taille: 11px; }
+/* le logo (le cheval et son nom) prend la place du monogramme ; le titre reste pour les lecteurs d'écran */
+.cx-spirit { --sp-largeur: 300px; margin: -6px 0 -4px; }
+.cx-pharmacie h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* l'écran : ses lignes arrivent l'une après l'autre (au premier écran, après le logo et le titre) */
 .cx-carte-in > .cx-ecran { animation: none; display: grid; justify-items: center; gap: 12px; width: 100%; }

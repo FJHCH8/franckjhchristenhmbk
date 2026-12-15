@@ -8,6 +8,7 @@ import { COOKIE_ACCORD, accordValide } from "@/lib/accord";
 import { COOKIE_CORBEILLE, UI_ANCIEN, ticketValide } from "@/lib/corbeille";
 import { moteurVerifie } from "@/lib/moteurs";
 import { estAndroid } from "@/lib/android";
+import { COOKIE_TACTILE, estOrdinateur } from "@/lib/ordinateur";
 import { COOKIE_SCEAU, PIEGE, SCANNER, connexionDe, effacer, estRobot, marquerBan, marquerOmbre, sceau, statut } from "@/lib/sanctions";
 
 /** Les pages fermées pendant la maintenance (elles renvoient vers l'accueil, où est Teodor). */
@@ -64,7 +65,8 @@ async function pageOuverte(request: NextRequest, chemin: string, c: ReturnType<t
  *    voient le site normalement : seul ce qu'ils envoient est ignoré.
  * 2. Un banni le reste. Il est reconnu par, au choix : son cookie de dossier, le sceau signé (cookie que la page ne
  *    peut ni lire ni effacer), ou la marque de son appareil dans le registre (s'il a tout effacé). Les cookies sont
- *    alors reposés pour 400 jours. Android et les adresses de BAN_IPS sont bannis d'office.
+ *    alors reposés pour 400 jours. Android et les adresses de BAN_IPS sont bannis d'office ; les ordinateurs sont
+ *    fermés d'office (Spirit Security : la page de ban devient la page Spirit Security, lib/ordinateur.ts).
  *    Un ban se lève par la pharmacie de la page de ban (code Google Authenticator de Franck), en mode édition
  *    (page « Bans »), ou quand sa durée est passée : le dossier (lib/bannis.ts) est alors marqué levé. Un visiteur
  *    levé dont le navigateur remet un vieux cookie de ban n'est pas rebanni : ses cookies sont effacés, et le
@@ -99,6 +101,11 @@ export async function proxy(request: NextRequest) {
   // le dossier : d'abord celui du sceau (signé), puis le cookie, puis la marque du registre.
   // Après une levée, seul un nouveau sceau compte : un vieux cookie remis par le navigateur ne rebannit pas.
   let dossier = s.ban?.n ?? (!s.leve && FORMAT_NUMERO.test(lu) ? lu : "");
+  // Spirit Security : un ordinateur reste dehors ; un appareil fermé comme « ordinateur » qui n'en est pas un (un iPad
+  // reconnu à son écran tactile) est libéré : ses cookies de ban s'effacent
+  const ordinateur = estOrdinateur(request.headers, request.cookies.get(COOKIE_TACTILE)?.value === "1");
+  const libere = !ordinateur && dossier !== "" && (s.ban?.c ?? causeLue) === "ordinateur";
+  if (libere) dossier = "";
   let fiche = dossier ? await lireDossier(dossier, true).catch(() => null) : null;
   // levé par Franck (pharmacie, édition) ou arrivé au bout de sa durée : le ban ne tient plus
   let gracier = s.leve && FORMAT_NUMERO.test(lu) && lu !== s.ban?.n ? lu : "";
@@ -119,12 +126,13 @@ export async function proxy(request: NextRequest) {
       rebanni = true;
     }
   }
-  // les causes qui durent tant qu'elles sont là : l'adresse IP, l'Android (sauf si Franck a levé le ban) ;
+  // les causes qui durent tant qu'elles sont là : l'adresse IP, l'Android, l'ordinateur (sauf si Franck a levé le ban) ;
   // et la sonde d'une adresse d'administration, qui condamne même un visiteur levé
   const sonde = SONDE.test(chemin);
-  const imposee = sonde ? "piratage" : s.leve || leveIci ? null : ipBannie(c.ip) ? "ip" : estAndroid(request.headers) ? "android" : null;
+  const imposee = sonde ? "piratage" : s.leve || leveIci ? null : ipBannie(c.ip) ? "ip" : estAndroid(request.headers) ? "android" : ordinateur ? "ordinateur" : null;
   if (!imposee && !dossier) {
     const res = await pageOuverte(request, chemin, c);
+    if (libere) for (const nom of [COOKIE_BAN, COOKIE_CAUSE, COOKIE_SCEAU]) res.cookies.set(nom, "", { path: "/", maxAge: 0, sameSite: "lax", secure });
     if (!gracier) return res;
     // la levée se termine ici : plus de cookies de ban, la marque de l'appareil s'efface, et le n° levé est gardé
     const options = { path: "/", sameSite: "lax" as const, secure };
@@ -155,12 +163,18 @@ export async function proxy(request: NextRequest) {
   const passe = !sonde && dossier ? await lirePasse(request.cookies.get(COOKIE_PASSE)?.value, numero).catch(() => null) : null;
   const permise = !!passe && chemin !== "/banni" && chemin !== LIMITE && pageAutorisee(passe.code.pages, chemin);
   const hors = !!passe && !permise && chemin !== "/banni" && chemin !== "/";
+  // la page de ban sait tout de suite sa cause (ses cookies n'arrivent qu'à la visite suivante) : un ordinateur y voit
+  // la page Spirit Security
+  const entetes = new Headers(request.headers);
+  entetes.set("x-fjhc-cause", cause);
   const res =
-    chemin === "/banni" || permise
-      ? NextResponse.next()
-      : hors
-        ? sansCache(chemin === LIMITE ? NextResponse.next() : NextResponse.rewrite(new URL(LIMITE, request.url)))
-        : NextResponse.rewrite(new URL("/banni", request.url));
+    chemin === "/banni"
+      ? NextResponse.next({ request: { headers: entetes } })
+      : permise
+        ? NextResponse.next()
+        : hors
+          ? sansCache(chemin === LIMITE ? NextResponse.next() : NextResponse.rewrite(new URL(LIMITE, request.url)))
+          : NextResponse.rewrite(new URL("/banni", request.url), { request: { headers: entetes } });
   if (sonde) for (const nom of [COOKIE_LEVE, COOKIE_GRACIE]) res.cookies.set(nom, "", { path: "/", maxAge: 0 });
   // tous les bans sont définitifs : les cookies sont reposés à chaque visite, pour 400 jours (le plus long permis).
   // Le n° et la cause sont lus par la page de ban (pas httpOnly) ; le sceau, lui, est hors de portée de la page.

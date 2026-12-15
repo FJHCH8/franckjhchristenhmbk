@@ -22,6 +22,8 @@ export const COOKIE_CAUSE = "fjhc-ban-cause";
 /**
  * Les causes de ban, et combien de temps chacune dure (null : tant que la cause est là, ou définitif).
  *  — android : le téléphone est un Android (proxy.ts) ;
+ *  — ordinateur : le site est fermé aux ordinateurs (Spirit Security, lib/ordinateur.ts, proxy.ts) : la page de ban
+ *               devient la page Spirit Security, où l'on demande un accès et où l'on se connecte ;
  *  — ip      : l'adresse IP est dans la liste BAN_IPS (variable d'environnement sur Vercel, séparée par des virgules) ;
  *  — suspect : trop d'actions interdites coup sur coup (clic droit, copie, enregistrer, code source, outils de développement…) ;
  *  — clics   : trop de double-clics (ou double-tapes) coup sur coup ;
@@ -35,7 +37,7 @@ export const COOKIE_CAUSE = "fjhc-ban-cause";
  * Tous les bans sont définitifs (seul Franck les lève, avec la pharmacie de la page de ban).
  * Les deux dernières sont repérées dans le navigateur (components/Bannissement.tsx) et posées par /api/bannis/signaler.
  */
-export const CAUSES = { android: null, ip: null, suspect: null, clics: null, regles: null, copie: null, capture: null, avis: null, espion: null, piratage: null } as const;
+export const CAUSES = { android: null, ordinateur: null, ip: null, suspect: null, clics: null, regles: null, copie: null, capture: null, avis: null, espion: null, piratage: null } as const;
 export type Cause = keyof typeof CAUSES;
 export const estCause = (c: unknown): c is Cause => typeof c === "string" && c in CAUSES;
 /** Les causes que le navigateur peut signaler lui-même. */

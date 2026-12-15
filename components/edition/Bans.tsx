@@ -13,7 +13,7 @@ import { Icone } from "@/components/Icone";
 import { clic } from "@/lib/sons";
 import "./bans.css";
 
-type Cause = "android" | "ip" | "suspect" | "clics" | "regles" | "copie" | "capture" | "avis" | "espion" | "piratage";
+type Cause = "android" | "ordinateur" | "ip" | "suspect" | "clics" | "regles" | "copie" | "capture" | "avis" | "espion" | "piratage";
 type Evenement = { t: number; a: string };
 export type DossierBan = {
   numero: string;
@@ -43,6 +43,7 @@ const CAUSES: [Cause, string][] = [
   ["regles", "Connerie humaine"],
   ["avis", "Avis client abusif"],
   ["android", "Téléphone Android"],
+  ["ordinateur", "Ordinateur"],
   ["ip", "Adresse IP bannie"],
 ];
 const LIBELLE = Object.fromEntries(CAUSES) as Record<Cause, string>;

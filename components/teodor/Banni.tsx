@@ -40,8 +40,8 @@ const FORMAT = /^FJ-([A-HJ-NP-Z]{4})-([1-9][0-9]{0,2})$/;
 
 const cookie = (nom: string) => document.cookie.split("; ").find((x) => x.startsWith(`${nom}=`))?.slice(nom.length + 1) ?? "";
 
-type Cause = "android" | "ip" | "suspect" | "clics" | "regles" | "copie" | "capture" | "avis" | "espion" | "piratage";
-const CAUSES: Cause[] = ["android", "ip", "suspect", "clics", "regles", "copie", "capture", "avis", "espion", "piratage"];
+type Cause = "android" | "ordinateur" | "ip" | "suspect" | "clics" | "regles" | "copie" | "capture" | "avis" | "espion" | "piratage";
+const CAUSES: Cause[] = ["android", "ordinateur", "ip", "suspect", "clics", "regles", "copie", "capture", "avis", "espion", "piratage"];
 
 /** La cause du ban (posée par proxy.ts ou /api/bannis/signaler) et, pour un ban à durée, sa fin. */
 function lireCause(): { cause: Cause; fin: number } {
@@ -76,7 +76,7 @@ function NumeroTavissiv({ numero }: { numero: string }): ReactNode {
 }
 
 /**
- * Le bouton de Spirit Security (l'ancienne pharmacie), en haut à droite : le cheval dans son anneau d'or. Il ouvre la
+ * Le bouton de Spirit Security (l'ancienne pharmacie), en haut à droite : le cheval cabré. Il ouvre la
  * page de connexion de Spirit Security (components/edition/Connexion.tsx), où l'on choisit son accès — code de
  * secours ou clé temporaire.
  */
@@ -90,7 +90,7 @@ function BoutonPharmacie({ visible, actif, onOuvrir }: { visible: boolean; actif
       tabIndex={visible ? 0 : -1}
       onClick={onOuvrir}
     >
-      <LogoSpirit pose mot={false} />
+      <LogoSpirit pose />
     </button>
   );
 }
@@ -287,6 +287,7 @@ function Contenu() {
   // ce que dit la fiche, selon la cause
   const texteCause = {
     android: dossier.deguise ? `${t("Téléphone Android")} · ${t("Retour déguisé")}` : t("Téléphone Android"),
+    ordinateur: t("Ordinateur"),
     ip: t("Adresse IP bannie"),
     piratage: t("Tentative de piratage"),
     suspect: t("Comportement suspect"),

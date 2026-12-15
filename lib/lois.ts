@@ -4,6 +4,7 @@
  */
 export const LOIS_SITE: [string, string][] = [
   ["Pas d’Android", "Le site est fermé aux téléphones et tablettes Android."],
+  ["Pas d’ordinateur", "Le site est fermé aux ordinateurs (Spirit Security). Un accès se demande par e-mail."],
   ["Pas de copie", "Clic droit, copier, glisser une image, enregistrer, code source, outils de développement : interdits."],
   ["Pas de spam", "Pas de double-clics à la chaîne."],
   ["Pulpys Shop", "Les commandes suivent les conditions écrites dans le panier."],

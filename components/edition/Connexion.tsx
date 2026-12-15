@@ -23,7 +23,7 @@ import { PAGES_SECOURS } from "@/lib/pagesSecours";
 import { LIGNE, RONDS } from "@/components/Logo";
 import { MONOGRAMME } from "@/components/LogoFjhc";
 import { clic } from "@/lib/sons";
-import { LogoSpirit, MotSpirit } from "@/components/spirit/LogoSpirit";
+import { LogoSpirit } from "@/components/spirit/LogoSpirit";
 import { MARQUE_EDITION } from "./VeilleEdition";
 import "./connexion.css";
 
@@ -545,7 +545,7 @@ const VOIES = [
 
 /**
  * Spirit Security (l'ancienne pharmacie), ouverte depuis la page de ban : la page de connexion, avec son logo au
- * cheval (components/spirit/LogoSpirit.tsx) et les deux choix.
+ * cheval cabré (components/spirit/LogoSpirit.tsx) et les deux choix.
  *  — « J'ai un code de secours » : l'identifiant et le mot de passe ouvrent une session temporaire sur une ou
  *    plusieurs pages (le ban reste, les règles aussi) ; la carte montre la photo, le nom et les pages permises ;
  *  — « Je suis administrateur » : la clé temporaire lève le ban, puis le site reprend son cours.
@@ -674,8 +674,8 @@ export function ConnexionPharmacie({ onFermer }: { onFermer: () => void }) {
   return (
     <PageConnexion
       classe={`cx-pharmacie${part ? " part" : ""} cx-${etat || "attente"}`}
-      logo={<LogoSpirit mot={false} className="cx-spirit" />}
-      titre={<MotSpirit />}
+      logo={<LogoSpirit className="cx-spirit" />}
+      titre={<span translate="no">Spirit Security</span>}
       onRetour={retour}
     >
       <div key={ecran} className={`cx-ecran cx-ecran-${ecran}${deja ? " deja" : ""}${va ? " va" : ""}`}>
