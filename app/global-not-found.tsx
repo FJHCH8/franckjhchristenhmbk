@@ -2,6 +2,7 @@ import "@/app/ecritures.css";
 import "@/app/verre.css";
 import "@/app/ui-verre.css";
 import { Ecritures } from "@/components/Ecritures";
+import { UI_DU_SITE } from "@/lib/theme";
 import { Surligneur } from "@/components/Surligneur";
 import type { Metadata, Viewport } from "next";
 import { Cascadia_Mono, Chakra_Petch, Share_Tech_Mono, VT323 } from "next/font/google";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html lang="de" className="ui-verre">
+    <html lang="de" className={UI_DU_SITE}>
       <body className={`${chakra.variable} ${mono.variable} ${pixel.variable} ${cascadia.variable}`}>
         <Ecritures />
         <Surligneur />

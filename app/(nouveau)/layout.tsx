@@ -9,6 +9,7 @@ import Script from "next/script";
 import type { ReactNode } from "react";
 import { Intro } from "@/components/Intro";
 import { localeInitScript } from "@/lib/locale";
+import { UI_DU_SITE } from "@/lib/theme";
 import { copyrightNotice, DEFAULT_SITE_URL, googleSiteVerification, HOME_DESCRIPTION, PERSON_NAME, structuredData } from "@/lib/site";
 import "../(site)/parametres-tactique.css";
 import "./intro.css";
@@ -59,10 +60,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1, userScalable: false, viewportFit: "cover", themeColor: "#000000" };
 
-// L'intro du logo se joue à chaque ouverture (sauf mouvements réduits). html.ui-verre : le nouvel UI (app/ui-verre.css) ;
+// L'intro du logo se joue à chaque ouverture (sauf mouvements réduits). La classe d'interface vient de UI_DU_SITE (lib/theme.ts) ;
 // ?ui=ancien (corbeille du mode édition, ticket exigé par proxy.ts) : l'ancien UI, sans intro.
 // Juste après l'écran d'entrée (accord donné), il ne se rejoue pas : l'écran avait déjà son logo et son chargement.
-const introScript = `(function(){var d=document.documentElement;d.classList.add("js");try{var sans=false;try{sans=sessionStorage.getItem("fjhc-sans-intro")==="1";sessionStorage.removeItem("fjhc-sans-intro");}catch(e){}var ancien=/[?&]ui=ancien(&|$)/.test(location.search);d.classList.add(ancien?"ui-ancien":"ui-verre");var calme=sans||ancien||matchMedia("(prefers-reduced-motion: reduce)").matches;d.classList.add(calme?"intro-vue":"intro-joue");if(!calme)setTimeout(function(){d.classList.remove("intro-joue");},12000);}catch(e){d.classList.add("intro-vue");}})();`;
+const introScript = `(function(){var d=document.documentElement;d.classList.add("js");try{var sans=false;try{sans=sessionStorage.getItem("fjhc-sans-intro")==="1";sessionStorage.removeItem("fjhc-sans-intro");}catch(e){}var ancien=/[?&]ui=ancien(&|$)/.test(location.search);d.classList.add(ancien?"ui-ancien":${JSON.stringify(UI_DU_SITE)});var calme=sans||ancien||matchMedia("(prefers-reduced-motion: reduce)").matches;d.classList.add(calme?"intro-vue":"intro-joue");if(!calme)setTimeout(function(){d.classList.remove("intro-joue");},12000);}catch(e){d.classList.add("intro-vue");}})();`;
 
 export default function DispositionOdyssee({ children }: { children: ReactNode }) {
   return (
