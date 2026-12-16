@@ -535,3 +535,16 @@ body:has(.cx) .filtre-vhs { display: none; }
   52% { opacity: 1; transform: scale(1.22); fill: white; }
   to { opacity: 1; transform: scale(1); }
 }
+
+/* Sur un écran court, le clavier reste accessible même avec un texte agrandi. */
+.cx { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.cx .cx-carte, .cx .cx-ecran, .cx .cx-carte-in > * { min-width: 0; }
+.cx .cx-carte-in, .cx .cx-ecran { grid-template-columns: minmax(0, 1fr); }
+.cx .cx-carte {
+  max-height: 100%; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+}
+.cx .cx-carte::-webkit-scrollbar { display: none; }
+.cx .cx-carte::before { inset: 0; }
+@media (max-height: 740px) {
+  .cx .cx-carte-in:has(.cx-pave) .cx-spirit { --sp-largeur: 196px; }
+}
