@@ -368,3 +368,31 @@ body:has(.en) .filtre-vhs { display: none; }
   .en .en-pas button.ici { background: #ffffff30; box-shadow: none; }
   .en.tout-lu .en-pas::after { animation: en-vague .9s ease .56s; }
 }
+
+/* Le texte et la hauteur changent ensemble, même lors de gestes rapprochés. */
+@media (prefers-reduced-motion: no-preference) {
+  .en:is(.p-tableau,.p-refus):not(.lg) .en-cadre { animation-duration: .53s; animation-delay: .04s; }
+  .en:is(.p-tableau,.p-refus) .en-dedans > * { animation-duration: .4s; animation-delay: calc(.12s + var(--o,0) * 34ms); }
+  .en .en-loi { transition: height .37s cubic-bezier(.21,.72,.18,1),border-color .25s; }
+  .en .en-loi.l-ecrit .en-loi-in.sort { animation: en-page-sort .16s ease-in both; pointer-events: none; }
+  .en .en-loi.l-ecrit .en-loi-in:not(.sort) { animation: en-page .38s cubic-bezier(.19,.75,.22,1) both; }
+  .en .en-loi.l-ecrit .en-loi-in :is(.en-num,.en-loi-titre:not(.vous)) { animation: none; }
+  .en .en-loi.l-ecrit .en-loi-in:not(.sort) .en-num { animation: en-jeton .42s var(--cx-net) both; }
+  .en .en-loi.l-ecrit .en-loi-in:not(.sort) .en-loi-texte { animation: en-lecture .32s .05s var(--cx-net) backwards; }
+  .en .en-pas button { transition: width .36s cubic-bezier(.25,.68,.2,1), background-color .24s; }
+  .en .en-pas::after { transition: transform .36s cubic-bezier(.25,.68,.2,1); }
+  .en .en-suiv.appel { animation: none; box-shadow: inset 0 0 10px #ffdc9b0d; }
+  .en .en-fl:active:enabled .cx-ic { translate: -2px 0; }
+  .en .en-suiv:active:enabled .cx-ic { translate: 2px 0; }
+  .en .en-fl .cx-ic { transition: transform .24s var(--cx-net), translate .18s var(--cx-net); }
+  .en .en-lg.e-ouvert li { animation-delay: calc(var(--i) * 10ms); }
+  .en .en-conf.e-ouvert .en-conf-ok span { animation-delay: .07s; }
+}
+@keyframes en-page {
+  from { opacity: 0; transform: translateX(calc(24px * var(--sens,1))); }
+  18% { opacity: 0; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes en-page-sort { to { opacity: 0; transform: translateX(calc(-18px * var(--sens,1))); } }
+@keyframes en-jeton { from { transform: rotate(calc(28deg * var(--sens,1))) scale(.78); } }
+@keyframes en-lecture { from { opacity: 0; transform: translateY(4px); } }
