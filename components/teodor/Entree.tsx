@@ -48,19 +48,19 @@ const NB = LOIS_SITE.length;
  */
 type EtatLangue = "part" | "centre" | "ouvert" | "roule" | "retour" | "fin";
 type MenuLangue = { etat: EtatLangue; x: number; y: number; w: number; h: number };
-const LG_EFFACE = 240;
-const LG_VA = 480;
-const LG_ROULE = 420;
+const LG_EFFACE = 150;
+const LG_VA = 320;
+const LG_ROULE = 260;
 
 /** charge (l'ouverture se joue) → tableau ; puis replie → delie (accord) ou refus */
 type Phase = "charge" | "tableau" | "replie" | "delie" | "refus";
 /** une loi : l'ancienne s'efface, le carré prend la taille de la nouvelle, puis elle s'écrit */
 type EtatLoi = "cache" | "efface" | "taille" | "ecrit";
-const LOI_EFFACE = 150;
-const LOI_TAILLE = 400;
+const LOI_EFFACE = 100;
+const LOI_TAILLE = 220;
 /** la confirmation d'un choix : le bouton s'étend sur l'autre */
 type Confirmation = { choix: "accepte" | "refuse"; etat: "ouvre" | "ouvert" | "ferme" };
-const CONF_MS = 420;
+const CONF_MS = 320;
 
 /** De petits sons doux (une onde sinusoïdale) : chaque geste répond. Créés au premier geste (jamais avant). */
 function useBip() {
@@ -122,6 +122,7 @@ function Ecran({ android }: { android: boolean }) {
   const [mesure, setMesure] = useState(0);
   const [etatLoi, setEtatLoi] = useState<EtatLoi>("cache");
   const [tape, setTape] = useState(0);
+  const plaque = useRef<HTMLDivElement>(null);
   const [taille, setTaille] = useState<{ w: number; h: number } | null>(null);
   const [lu, setLu] = useState(false);
   const mesureur = useRef<HTMLDivElement>(null);
@@ -183,8 +184,8 @@ function Ecran({ android }: { android: boolean }) {
     if (phase !== "tableau" || premiere.current) return;
     premiere.current = true;
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const a = window.setTimeout(() => setEtatLoi("taille"), calme ? 0 : 1300);
-    const b = window.setTimeout(() => setEtatLoi("ecrit"), calme ? 0 : 1300 + LOI_TAILLE);
+    const a = window.setTimeout(() => setEtatLoi("taille"), calme ? 0 : 650);
+    const b = window.setTimeout(() => setEtatLoi("ecrit"), calme ? 0 : 650 + LOI_TAILLE);
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(b);
@@ -195,13 +196,16 @@ function Ecran({ android }: { android: boolean }) {
   useEffect(() => {
     if (etatLoi !== "ecrit") return;
     const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duree = calme ? 0 : Math.min(1100, 350 + t(LOIS_SITE[affiche]![1]).length * 4);
+    const duree = calme ? 0 : Math.min(680, 220 + t(LOIS_SITE[affiche]![1]).length * 3);
+    // Le masque progresse localement sans recalculer la page React à chaque image.
+    const texte = plaque.current?.querySelector<HTMLElement>(".en-loi-texte");
     const t0 = performance.now();
     let raf = 0;
     const pas = (now: number) => {
       const k = duree ? Math.min(1, (now - t0) / duree) : 1;
-      setTape(k);
+      texte?.style.setProperty("--k", String(1 - (1 - k) ** 2));
       if (k < 1) raf = requestAnimationFrame(pas);
+      else setTape(1);
     };
     raf = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(raf);
@@ -268,7 +272,7 @@ function Ecran({ android }: { android: boolean }) {
     if (conf?.etat !== "ouvert" || envoi) return;
     bip([440, 330], 0.04);
     setConf((c) => c && { ...c, etat: "ferme" });
-    plusTard(CONF_MS, () => setConf(null));
+    plusTard(matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : CONF_MS, () => setConf(null));
   };
 
   // le clavier : ← → pour les lois, Échap pour revenir d'une confirmation
@@ -471,7 +475,7 @@ function Ecran({ android }: { android: boolean }) {
             <div ref={mesureur} className="en-loi-mesureur" aria-hidden="true">
               <ContenuLoi i={mesure} tape={1} mesure android={android} />
             </div>
-            <div className={`en-loi l-${etatLoi}`} style={styleLoi} aria-live="polite">
+            <div ref={plaque} className={`en-loi l-${etatLoi}`} style={styleLoi} aria-live="polite">
               {etatLoi === "ecrit" || etatLoi === "efface" ? <ContenuLoi key={`${affiche}`} i={affiche} tape={etatLoi === "efface" ? 1 : tape} android={android} /> : null}
             </div>
           </div>
