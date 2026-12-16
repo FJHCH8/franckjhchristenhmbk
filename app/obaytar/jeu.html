@@ -145,6 +145,25 @@ header,footer{font-size:14px}.brand svg{width:22px}.brand{font-size:0}#tools but
 .volume{display:flex;align-items:center;justify-content:space-between;font-size:20px;margin:6px 0;color:var(--gold)}
 .volume button{min-width:50px;font-size:23px}
 @media(max-height:500px){.speakers{position:static}}
+#guide{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(max(9px,env(safe-area-inset-top)) + clamp(72px,10vw,119px) + 10px);color:var(--gold);background:#070b0eef;font-size:18px;padding:4px 8px;letter-spacing:0;min-height:32px}
+#trips{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}
+#trips button{font-size:clamp(16px,2.4vw,20px);padding:3px;letter-spacing:0}
+#trips button:nth-child(5){color:var(--gold)}
+#trips+#worldMap{height:min(45vh,410px);cursor:crosshair}
+@media(max-width:670px) and (orientation:portrait){
+ #guide{top:calc(max(10px,env(safe-area-inset-top)) + 68px);left:50%;transform:translateX(-50%);white-space:nowrap;min-height:28px;font-size:16px}
+ #guide:not([hidden])~#toast{top:calc(max(10px,env(safe-area-inset-top)) + 101px);font-size:15px}
+ #guide:not([hidden])~#talk{top:calc(max(10px,env(safe-area-inset-top)) + 135px)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #guide{top:calc(max(9px,env(safe-area-inset-top)) + 80px);max-width:23vw;font-size:16px}
+ #box:has(#trips){display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+ #box:has(#trips) .cap{grid-column:1/3}
+ #trips+#worldMap{grid-column:1;grid-row:2/6;height:min(60vh,290px)}
+ #box:has(#trips)>:not(.cap):not(canvas){grid-column:2}
+ #trips{grid-template-columns:repeat(2,1fr);margin:0}
+ #trips button{min-height:32px}
+}
 </style></head>
 <body>
 <div id="boot" class="layer"><div>OBAYTAR // KOUN <span id="pct">0 %</span><div id="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div><small id="phase">...</small><noscript>JavaScript requis</noscript></div></div>
@@ -153,11 +172,11 @@ header,footer{font-size:14px}.brand svg{width:22px}.brand{font-size:0}#tools but
 <header><div class="brand"><svg viewBox="0 0 16 16"><path d="M7 1H9V3H10V5H11V7H12V9H13V11H14V14H12V13H10V12H6V13H4V14H2V11H3V9H4V7H5V5H6V3H7ZM7 6V8H6V10H10V8H9V6Z" fill-rule="evenodd"/></svg> F.J.H. CHRISTEN</div>
 <div id="tools"><button id="lang"><span>FR</span> / <span>BR</span></button><button id="sound"></button><button id="full"></button></div></header>
 <div id="actions"><canvas id="title" width="82" height="14" aria-label="OBAYTAR"></canvas><div id="sector"></div><nav></nav></div>
-<footer><span id="online"></span><span>V. 0.5.0</span></footer></section>
+<footer><span id="online"></span><span>V. 0.5.1</span></footer></section>
 <div class="layer" id="hud" hidden>
 <div id="hitfx" class="layer"></div>
 <div id="hudTop"><button id="mini"><canvas id="radar" width="96" height="96"></canvas></button><div id="score"></div><button id="pause">II</button></div>
-<div id="vitals"><div id="life"><div id="player"></div><div id="hp"><div></div></div></div><button id="equip"></button></div>
+<button id="guide" data-act="map" hidden></button><div id="vitals"><div id="life"><div id="player"></div><div id="hp"><div></div></div></div><button id="equip"></button></div>
 <div id="touch"><div id="stick" role="group"><i></i></div><div id="fire"><i></i></div></div>
 <div id="helptext"></div><div id="toast" hidden></div><div id="talk" hidden></div><button id="context" hidden></button><button id="deploy" hidden></button>
 </div>
@@ -309,6 +328,7 @@ function prep(){
  for(let o of cover)for(let y=F((o.y-27)/64);y<=F((o.y+o.h+27)/64);y++)for(let x=F((o.x-27)/64);x<=F((o.x+o.w+27)/64);x++){
  let k=x+y*32;if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(o)}
  for(let i=0;i<navgrid.length;i++)navgrid[i]=+free(i%nx*8+4,F(i/nx)*8+4,7)
+ initTrip()
 }
 function clear(a,z,r=1){
  const n=max(1,Math.ceil(dist(a,z)/5));
@@ -354,7 +374,7 @@ function spawn(p,initial=false){
 }
 function resetInput(){keys.clear();trigger=mouseAim=false;joy.x=joy.y=shoot.x=shoot.y=0;for(let i of document.querySelectorAll('#touch i'))i.style.transform=''}
 function start(){
- waiting.length=0;said.clear();spokenAt={};lastSpeaker={};scanAt=0;group=false;footprints=[];spray=[];lookX=lookY=shock=nextDrop=0;beginRound();nextAward=1;
+ waiting.length=0;said.clear();resetTrip();spokenAt={};lastSpeaker={};scanAt=0;group=false;footprints=[];spray=[];lookX=lookY=shock=nextDrop=0;beginRound();nextAward=1;
  initSound();storePrefs();resetInput();matchEnd=false;flight=3.35;mode='match';isPaused=false;modal='';now=shake=hurt=toastEnd=talkEnd=speech=0;heard=false;
  scores=[0,0];particles=[];bolts=[];units=[];caches.length=motors.length=splats.length=0;
  for(let [x,y,kind] of crates)caches.push({...nearestFree(x,y),kind,wait:0});
@@ -377,14 +397,14 @@ function move(p,dx,dy,r=6,car=false){
 function exitCar(p){
  let m=p.car;if(!m)return;
  m.driver=null;m.speed=m.vx=m.vy=0;p.car=null;Object.assign(p,nearestFree(m.x+cos(m.angle+PI/2)*28,m.y+sin(m.angle+PI/2)*28));p.safe=.65;
- if(p===me)fx('door')
+ if(p===me){fx('door');if(autoTrip&&journey){pin=journey.target;autoTrip=false}refreshAt=0;waiting=waiting.filter(q=>q.i!==11)}
 }
 function use(){
  if(!playing()||me.dead||flight)return;
  if(me.car){exitCar(me);return}
  let t=closestAction();if(!t)return;
  if(t.dead){let at=cell(t.x,t.y);spawn(t);Object.assign(t,at,{hp:56,safe:1.55});fx('revive');toast(t.name+'  +');me.assists++;return}
- if('driver' in t){t.driver=me;me.car=t;me.x=t.x;me.y=t.y;fx('door');sayLater(6);
+ if('driver' in t){t.driver=me;me.car=t;me.x=t.x;me.y=t.y;fx('door');sayLater(11);if(!pin)autoTrip=true;refreshAt=0;
  if(t.trunk){pickup(me,{kind:t.trunk,drop:true,car:true});t.trunk=0}
  else toast(tr('Véhicule','Karr')+' 0'+(t.type+1));return}
  pickup(me,t)
@@ -451,7 +471,7 @@ function damage(o,d,p){
  if(index>0)caches.push({x:o.x,y:o.y,kind:index,drop:true,wait:0,load:o.ammo[index]});
  if(p===me){toast((rules?'':' +1  ·  ')+o.name);beep(660,.17);sayLater(3)}
  if(p!==me)sayLater(3,p);
- if(o===me){waiting=waiting.filter(q=>q.p!==me);resetInput();toast(p.name+(rules?'':'   +1'),1.25)}
+ if(o===me){resetTrip();waiting=waiting.filter(q=>q.p!==me);resetInput();toast(p.name+(rules?'':'   +1'),1.25)}
  if(scores[p.team]>=limit)matchEnd=true
 }
 function think(p,dt){
@@ -513,7 +533,7 @@ function tick(dt){
  bolts=bolts.filter(z=>z.left>0);
  for(let z of particles){z.t-=dt;z.x+=z.vx*dt;z.y+=z.vy*dt;z.vy+=95*dt}
  particles=particles.filter(p=>p.t>0);
- if(!matchEnd){worldStep(dt);animateWorld(dt)}
+ if(!matchEnd){worldStep(dt);animateWorld(dt);updateTrip()}
  if(matchEnd)finish()
 }
 function held(...a){return +a.some(k=>keys.has(k))}
@@ -806,14 +826,14 @@ const voices=[
  [1,1.12,.87,1100,2.5],[0,.91,.85,720,3.7],[1,1.04,.99,1840,3.8],
  [0,.965,.96,1940,3.2],[1,.84,1.12,630,4.8],[0,1.19,.8,3800,3.2],
  [1,.99,.88,810,4.5],[1,1.19,.93,1380,4.1],[0,1.065,.81,2420,4.2]
-],graveTimes=[[0.0, 1.4742], [1.5742, 1.4038], [3.078, 0.9812], [4.1592, 1.2629], [5.5221, 1.8968], [7.519, 3.8669], [11.4859, 1.1849], [12.7707, 1.3583], [14.229, 1.0873], [15.4163, 1.1956], [16.712, 3.1155]];
+],graveTimes=[[0.0, 1.4742], [1.5742, 1.4038], [3.078, 0.9812], [4.1592, 1.2629], [5.5221, 1.8968], [7.519, 3.8669], [11.4859, 1.1849], [12.7707, 1.3583], [14.229, 1.0873], [15.4163, 1.1956], [16.712, 3.1155],[0,2.72]];
 let previewIndex=0,levels=Array(12).fill(100),spokenAt={},lastSpeaker={},scanAt=0,group=false;
 function setMic(who,preview=false){
  let [base,rate,vol]=voices[who.id],d=preview||who===me||flight?0:dist(who,me),occluded=d>5&&(!clear(me,who)||spot(me.x,me.y)!==spot(who.x,who.y));
  return {rate,base,gain:vol*levels[who.id]/100*(occluded?.6:1)/(1+(d/145)**2),filter:occluded?1090:7400,pan:d?cl((who.x-me.x)/181,-.8,.8):0}
 }
 function speakClip(i,who,preview=false,done=()=>{}){
- let mic=setMic(who,preview),[,rate,,hz,boost]=voices[who.id],bank=mic.base&&bufs[11]?11:i;
+ let mic=setMic(who,preview),[,rate,,hz,boost]=voices[who.id],dark=i===11?13:12,bank=mic.base&&bufs[dark]?dark:i;
  if(!mic.gain){setTimeout(done,150);return {pause(){}}}
  if(!sfx||!bufs[bank]){
  let a=new Audio(sounds[i]);a.volume=cl(.78*mic.gain,0,1);a.preservesPitch=false;a.playbackRate=rate*(mic.base?.81:1);a.onended=done;a.play().catch(done);return a
@@ -829,7 +849,7 @@ function speakClip(i,who,preview=false,done=()=>{}){
  low.frequency.setTargetAtTime(m.filter,t,.06);pan?.pan.setTargetAtTime(m.pan,t,.06)
  }
  v.gain.value=0;position(mic);src.onended=done;
- if(bank===11)src.start(0,...graveTimes[i]);else src.start();
+ if(bank===12)src.start(0,...graveTimes[i]);else src.start();
  return {pause(){try{src.stop()}catch{}},update(){position(setMic(who))}}
 }
 function voice(id,p){
@@ -839,7 +859,7 @@ function voice(id,p){
 }
 function sayLater(i,p=me){
  if(!p||p.dead||i===4&&p.team||p!==me&&dist(p,me)>211)return;
- let cool=[9,6,6,12,25,90,6,9,10,9,17][i],rank=(p===me?6:p===gypsy?3:1)+([8,10,7].includes(i)?4:i===9?1:0);
+ let cool=[9,6,6,12,25,90,6,9,10,9,17,12][i],rank=(p===me?6:p===gypsy?3:1)+(i===11?7:[8,10,7].includes(i)?4:i===9?1:0);
  if(now-(spokenAt[i]??-100)<cool||p!==me&&now-(lastSpeaker[p.id]??-100)<5)return;
  let q=waiting.find(a=>a.i===i);if(q&&q.rank>=rank)return;
  if(q)waiting.splice(waiting.indexOf(q),1);
@@ -857,7 +877,7 @@ function voicesTick(){
  }
  if(!side&&now>3.7&&!said.has(4))sayLater(4);
  if(now<speech)return;
- waiting=waiting.filter(q=>q.expires>now&&!q.p.dead&&(q.p===me||dist(q.p,me)<230)).sort((a,b)=>b.rank-a.rank);
+ waiting=waiting.filter(q=>q.expires>now&&(q.i!==11||q.p.car)&&!q.p.dead&&(q.p===me||dist(q.p,me)<230)).sort((a,b)=>b.rank-a.rank);
  if(waiting.length){let q=waiting.shift();voice(q.i,q.p)}
 }
 function speakerSelection(){
@@ -931,6 +951,126 @@ function landing(x,y){
  b(X,Y,2+F(f*4),1,'#d7e6df66')
  }
  oval(x+42*a*a,y-28*a*a,23+F(a*6),15+F(a*4),'#0d151c86');helicopter(x+90*a*a,y-117*a*a)
+}
+
+const fixes=()=>[
+ {...cell(537,448),label:tr('Radio','Skingomz')},
+ {...clinic,label:tr('Infirmerie','Klañvdi')},
+ {...cell(754,958),label:tr('Bureaux','Burevioù')},
+ {...cell(615,803),label:tr('Passage','Treuzell')}
+];
+let pin=null,autoTrip=false,journey=null,refreshAt=0,parked=false;
+const driveGrid=new Uint8Array(navgrid.length),distFoot=new Int32Array(navgrid.length),fromFoot=new Int32Array(navgrid.length),fromCar=new Int32Array(navgrid.length),distCar=new Int32Array(navgrid.length);
+const centre=i=>cell(i%nx*8+4,F(i/nx)*8+4);
+function initTrip(){
+ for(let k=0;k<driveGrid.length;k++){let a=centre(k);driveGrid[k]=+free(a.x,a.y,21,true)}
+}
+function resetTrip(){pin=null;autoTrip=false;journey=null;refreshAt=0;parked=false}
+function routeOrigin(pos,board){
+ let a=F(pos.x/8)+F(pos.y/8)*nx;
+ if(board[a])return a;
+ for(let r=1;r<14;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){
+ let k=a+j*nx+i;if(board[k])return k}
+ return -1
+}
+function flood(origin,board,parents,lengths){
+ let start=routeOrigin(origin,board);
+ parents.fill(-1);lengths.fill(100000);if(start<0)return -1;
+ let end=1;routeQ[0]=start;parents[start]=start;lengths[start]=0;
+ for(let i=0;i<end;i++){
+ let k=routeQ[i];
+ for(let n=0;n<4;n++){
+ let l=n===0?k+1:n===1?k-1:n===2?k+nx:k-nx;
+ if(!board[l]||parents[l]!==-1)continue;
+ parents[l]=k;lengths[l]=lengths[k]+1;routeQ[end++]=l
+ }}
+ return start
+}
+function collectRoute(i,parents){
+ let list=[];
+ while(i>=0&&parents[i]>=0){list.push(centre(i));if(parents[i]===i)break;i=parents[i]}
+ return list
+}
+function suggest(){
+ if(!rules)return me.hp<=50?fixes()[1]:fixes()[3];
+ let sites=objectives(),available=sites.filter(z=>z.busy||z.owner!==side);
+ let target=(available.length?available:sites).slice().sort((a,b)=>dist(a,me)-dist(b,me))[0];
+ return {...target,label:tr(rules===2?'Relais ':'Secteur ',rules===2?'Eilskemm ':'Tachad ')+target.name}
+}
+function plotRoute(target){
+ let dest=flood(target,navgrid,fromFoot,distFoot);
+ if(dest<0)return null;
+ let stop=routeOrigin(me,navgrid),road=[];
+ if(me.car){
+ let board=driveGrid.slice();
+ for(let m of motors)if(!m.driver&&!m.repair){
+ for(let j=F(m.y/8)-5;j<=F(m.y/8)+5;j++)for(let i=F(m.x/8)-5;i<=F(m.x/8)+5;i++){
+ if((i*8+4-m.x)**2+(j*8+4-m.y)**2<41**2)board[i+j*nx]=0}}
+ let index=flood(me,board,fromCar,distCar),best=Infinity;
+ if(index>=0)for(let k=0;k<board.length;k++){
+ if(distCar[k]===100000||distFoot[k]===100000)continue;
+ let cost=distFoot[k]*2.5+distCar[k];
+ if(cost<best){best=cost;stop=k}
+ }
+ if(best<Infinity)road=collectRoute(stop,fromCar).reverse()
+ }
+ let walk=collectRoute(stop,fromFoot);if(!walk.length)return null;
+ let end=centre(dest),parking=walk[0];
+ return {target,end,walk,road,parking,needsWalk:walk.length>4}
+}
+function updateTrip(force=false){
+ if(me.dead||flight){journey=null;return}
+ if(!pin&&!autoTrip){journey=null;return}
+ if(!force&&now<refreshAt)return;
+ refreshAt=now+.36;
+ let goal=pin||suggest();
+ journey=plotRoute(goal);
+ if(!journey)return;
+ if(dist(me,journey.end)<(goal.i!==undefined?32:17)&&(!spot(goal.x,goal.y)||spot(me.x,me.y)===spot(goal.x,goal.y))){
+ if(!parked){fx('box');toast(tr('Arrivée · ','Degouezhet · ')+goal.label);parked=true}
+ if(!me.car){resetTrip();return}
+ }else parked=false
+}
+function routeLabel(){
+ if(!journey)return '';
+ let {road,walk,needsWalk,target,parking}=journey;
+ let meters=Math.ceil(max(0,(road.length+walk.length-2)*.8));
+ let tip=parked?'✓':me.car&&needsWalk&&dist(me,parking)<29?tr('À pied','War-droad'):meters+' m';
+ return target.label+' · '+tip
+}
+function paintRoute(map=false){
+ if(!journey||me.dead||flight)return;
+ const {road,walk,needsWalk,parking,end}=journey;
+ const path=(points,color)=>{
+ if(points.length<2)return;
+ c.save();c.beginPath();c.moveTo(points[0].x,points[0].y);
+ for(let k=1;k<points.length;k++)c.lineTo(points[k].x,points[k].y);
+ c.lineJoin='round';c.lineWidth=map?12:5;c.strokeStyle='#071315df';c.stroke();
+ c.lineWidth=map?7:2;c.strokeStyle=color;
+ if(!map&&c.setLineDash){c.setLineDash([6,5]);c.lineDashOffset=-now*17}c.stroke();c.restore()
+ };
+ path(road,gold);path(walk,paper);
+ function markAt(p,glyph,col){
+ let r=map?23:9;
+ box(p.x-r,p.y-r,2*r+1,2*r+1,ink,col);word(glyph,p.x,p.y+R(r*.51),col,map?39:16)
+ }
+ if(needsWalk&&me.car)markAt(parking,'P',gold);
+ if(map||!spot(end.x,end.y)||spot(me.x,me.y)===spot(end.x,end.y))markAt(end,'+',paper)
+}
+function tripPanel(){
+ return '<p>'+tr('Touche la carte ou choisis une destination.','Stok ouzh ar gartenn pe dibab ul lec’h.')+'</p><div id="trips">'+fixes().map((p,i)=>btn('trip'+i,p.label)).join('')+btn('tripauto',tr('Auto','Emgefreek'))+btn('tripoff',tr('Effacer','Diverkañ'))+'</div>'
+}
+function setTrip(place){
+ resetTrip();if(place==='auto')autoTrip=true;else if(place!=='off')pin=typeof place==='string'?fixes()[+place]:place;
+ backTo='';panel('');updateTrip(true);nextRadar=0;
+ if(place==='off')toast(tr('Guidage arrêté','Heñchañ echu'));
+ else if(!flight&&!me.dead&&!journey)toast(tr('Point inaccessible','Lec’h diziraezus'));
+ else if(!parked)beep(480,.08);
+}
+function pickOnMap(e){
+ let r=e.currentTarget.getBoundingClientRect(),s=min(r.width/W,r.height/L),x=(e.clientX-r.left-r.width/2)/s+W/2,y=(e.clientY-r.top-r.height/2)/s+L/2;
+ if(x<0||y<0||x>=W||y>=L||!land(x,y))return;
+ let k=gridNear(x,y);if(k>=0)setTrip({...centre(k),label:tr('Repère','Merk')})
 }
 
 function drawVehicle(m){
@@ -1030,7 +1170,7 @@ function render(t){
  for(let [x,y,s] of splats)if(blood){oval(x,y,s,2,'#5e211cb8');b(x-7,y+3,2,1,'#792823')}
 
 
- marks();drawMotion();insideLights();drawSites();
+ marks();drawMotion();insideLights();drawSites();paintRoute();
  for(let z of caches)if(visible(z))drawBox(z);
 
  for(let m of motors)if(visible(m))drawVehicle(m);
@@ -1060,7 +1200,7 @@ function render(t){
  drawSpray();if(flight>0)landing(x,y);
  c.restore();
  if(shock>0)b(0,0,viewW,viewH,'rgba(248,180,118,'+shock*.39+')');
- if(!indoor){drizzle(t,viewW,viewH,false);weather()}arrows();
+ if(!indoor){drizzle(t,viewW,viewH,false);weather()}if(!journey)arrows();
  if(mouseAim){let a=aimX,d=aimY;for(let i of [-1,1]){b(a+5*i-1,d,3,1,paper);b(a,d+5*i-1,1,3,paper)}}
  if(flight>0)b(0,0,viewW,viewH,'rgba(0,0,0,'+cl((flight-2.85)*2,0,1)+')');
  updateHUD()
@@ -1078,7 +1218,7 @@ function mapOn(el,small=false){
  if(!small)for(let o of rooms)word('0'+o.id,o.x+o.w/2,o.y+o.h/2+10,paper,54);
  for(let m of (mode==='match'?motors:cars.map(([x,y])=>({x,y}))))if(!m.repair)box(m.x-16,m.y-11,32,22,'#d1d6c6','#fbf7da');
  for(let q of (mode==='match'?caches:crates.map(([x,y])=>({x,y}))))if(!q.wait)b(q.x-5,q.y-5,10,10,gold);
- if(mode==='match')drawSites(true);if(mode==='match')for(let p of units)if(!p.dead){
+ if(mode==='match'){drawSites(true);paintRoute(true)}if(mode==='match')for(let p of units)if(!p.dead){
  let r=p===me?13:9;oval(R(p.x),R(p.y),r+4,r+4,ink);oval(R(p.x),R(p.y),r,r,p===me?paper:colors[p.team]);
  if(!small&&(p===me||p===gypsy)){word(p.name.toUpperCase(),p.x,p.y-22,paper,36)}
  }
@@ -1087,7 +1227,7 @@ function mapOn(el,small=false){
 }
 
 let sfx,master,voiceAudio,bg,said=new Set(),waiting=[],tClock=0,lastText={},backTo='';
-const sounds=["/audio/obaytar-04-line0.mp3", "/audio/obaytar-04-line1.mp3", "/audio/obaytar-04-line2.mp3", "/audio/obaytar-04-line3.mp3", "/audio/obaytar-04-line4.mp3", "/audio/obaytar-04-line5.mp3", "/audio/obaytar-05-line6.mp3", "/audio/obaytar-05-line7.mp3", "/audio/obaytar-05-line8.mp3", "/audio/obaytar-05-line9.mp3", "/audio/obaytar-05-line10.mp3", "/audio/obaytar-05-grave.mp3"];
+const sounds=["/audio/obaytar-04-line0.mp3", "/audio/obaytar-04-line1.mp3", "/audio/obaytar-04-line2.mp3", "/audio/obaytar-04-line3.mp3", "/audio/obaytar-04-line4.mp3", "/audio/obaytar-04-line5.mp3", "/audio/obaytar-05-line6.mp3", "/audio/obaytar-05-line7.mp3", "/audio/obaytar-05-line8.mp3", "/audio/obaytar-05-line9.mp3", "/audio/obaytar-05-line10.mp3", "/audio/obaytar-051-line11.mp3", "/audio/obaytar-05-grave.mp3", "/audio/obaytar-051-low11.mp3"];
 const speechList=[
 ['Ezay pallitásh','J’entends quelque chose.','Klevout a ran un dra bennak.'],
 ['Ezay tyánis.','Je viens de trouver quelque chose.','O paouez kavout un dra bennak emaon.'],
@@ -1099,7 +1239,8 @@ const speechList=[
 ['Semáyikayet','Je perds mon sang.','O koll ma gwad emaon.'],
 ['PÁNIY!!','Mon cœur !!','Ma c’halon !!'],
 ['Tayisslá!','Plusieurs personnes !','Meur a zen !'],
-['Tammaslannabiy albanán ash obaytán e paa apasht.','Ma deuxième vie commencera quand je comprendrai que je n’en ai qu’une.','Kregiñ a raio ma eil buhez pa gomprenin n’em eus nemet unan.']];
+['Tammaslannabiy albanán ash obaytán e paa apasht.','Ma deuxième vie commencera quand je comprendrai que je n’en ai qu’une.','Kregiñ a raio ma eil buhez pa gomprenin n’em eus nemet unan.'],
+['Gishkat ez áltálp’akal?','Je conduis, mais pour aller où ?','O vleinañ emaon, met da vont da belec’h ?']];
 const getPref=(key,d)=>{try{return JSON.parse(localStorage.getItem('obaytar.2.'+key)??'null')??d}catch{return d}};
 function storePrefs(){try{localStorage.setItem('obaytar.lang',br?'br':'fr');for(let [k,v] of Object.entries({prefs,side,blood,muted,record,rules,levels}))localStorage.setItem('obaytar.2.'+k,JSON.stringify(v))}catch{}}
 try{br=localStorage.getItem('obaytar.lang')==='br'}catch{}
@@ -1173,9 +1314,9 @@ function panel(id){
  q='<div class="inline">'+tags.map((v,i)=>btn('side'+i,v,side===i?'sel':'')).join('')+'</div><div id="wardrobe"><div><canvas id="portrait" width="52" height="43"></canvas>'+pilots[side][0]+'</div><div>'+
  (br?['Liv','Uhelder','Korf','Dilhad','Penn']:['Couleur','Taille','Carrure','Tenue','Tête']).map((v,i)=>'<div class="row">'+v+'<div class="inline">'+btn('less'+i,'‹')+'<b>'+opts[i][prefs[side][i]+(i===1||i===2?1:0)]+'</b>'+btn('more'+i,'›')+'</div></div>').join('')+'</div></div>'+btn('team',tr('Choisir mon équipe','Dibab ma skipailh'),'primary')
  }else if(id==='map'){
- q='<canvas width="448" height="560" id="worldMap"></canvas><p>'+tr('01 Station radio · 02 Infirmerie · 03 Bureaux','01 Skingomz · 02 Klañvdi · 03 Burevioù')+'</p><div class="inline"><span class="b0">● BKUTT</span> <span class="b1">● PU</span> ▪ '+tr('Cache','Kuzh')+' ▬ '+tr('Véhicule','Karr')+'</div>'
+ q=(during?tripPanel():'')+'<canvas width="448" height="560" id="worldMap"></canvas><p>'+tr('01 Station radio · 02 Infirmerie · 03 Bureaux','01 Skingomz · 02 Klañvdi · 03 Burevioù')+'</p><div class="inline"><span class="b0">● BKUTT</span> <span class="b1">● PU</span> ▪ '+tr('Cache','Kuzh')+' ▬ '+tr('Véhicule','Karr')+'</div>'
  }else if(id==='help'){
- q=btn('lines',ico('sound')+titleOf('lines')+' · 12 '+tr('voix','mouezh'),'radio')+'<p>'+rulesText()+' '+tr('Relève un allié à terre en t’approchant de lui. Le 4×4 et le pick-up ont de l’inertie. Relâche pour freiner. Le « + » du bâtiment 02 rend de la santé.','Sikour da gamaladed da sevel. Dilez evit frenañ. Evit bezañ pareet, kae war ar « + » er savadur 02.')+'</p>'+
+ q=btn('lines',ico('sound')+titleOf('lines')+' · 12 '+tr('voix','mouezh'),'radio')+'<p>'+rulesText()+' '+tr('Carte (M) · Choisis ta destination. Suis le tracé doré en voiture, puis le blanc à pied. P indique le stationnement. Relève un allié à terre en t’approchant de lui. Le 4×4 et le pick-up ont de l’inertie. Relâche pour freiner. Le « + » du bâtiment 02 rend de la santé.','Kartenn (M) · Heuilh al linenn alaouret gant ar c’harr hag al linenn wenn war-droad. P evit parkañ. Sikour da gamaladed da sevel. Dilez evit frenañ. Evit bezañ pareet, kae war ar « + » er savadur 02.')+'</p>'+
  row(tr('Marcher','Kerzhout'),'ZQSD / WASD / ↑↓←→')+row(tr('Courir','Redek'),tr('Maj','Shift'))+row(tr('Attaquer','Tagañ'),tr('Clic ou Espace','Klik pe esaouiñ'))+row(tr('Fouiller · Monter · Sortir','Furchal · Pignat · Diskenn'),'E')+row(tr('Changer d’objet','Cheñch tra'),'V / 1–7')+row(titleOf('map')+' · '+titleOf('pause'),'M / Esc')+
  '<p>'+tr('Sur mobile, déplace-toi avec le disque gauche. Touche le disque droit pour attaquer automatiquement la cible la plus proche ou fais glisser pour viser. Touche ton équipement pour le changer.','War ar pellgomzer, fiñv gant ar bladenn gleiz. Stok ouzh an hini dehou evit tagañ an enebour tostañ pe rikl da viz evit bukañ. Stok ouzh an dafar evit cheñch.')+'</p>'+
  '<p>'+tr('Cherche les caisses et les coffres des véhicules. Les caisses rouges soignent. Les caisses claires contiennent des munitions.','Klask ar c’hestoù ha koufroù ar c’hirri. Ar c’hestoù ruz a barea. Munisionoù zo er c’hestoù sklaer.')+'</p>'+btn('blood',tr('Sang','Gwad')+'  /  '+(blood?tr('Visible','War wel'):tr('Masqué','Kuzhet')))
@@ -1190,7 +1331,7 @@ function panel(id){
  }
  $('#box').innerHTML='<div class="cap"><h2>'+name+'</h2>'+btn('back','×')+'</div>'+q;$('#shade').hidden=false;$('#box').scrollTop=0;
  $('#box').setAttribute('aria-label',name);
- if(id==='map')mapOn($('#worldMap'));
+ if(id==='map'){mapOn($('#worldMap'));if(during)$('#worldMap').onclick=pickOnMap}
  if(id==='team')document.querySelectorAll('.team canvas').forEach(portrait);
  if(id==='ward')portrait($('#portrait'),side)
 }
@@ -1207,6 +1348,7 @@ function home(){
 }
 function ui(a){
  if(!a)return;
+ if(a.startsWith('trip')){setTrip(a.slice(4));return}
  if(a==='louder'||a==='quieter'){levels[previewIndex]=cl(levels[previewIndex]+(a==='louder'?10:-10),0,130);storePrefs();panel('lines');return}
  if(a.startsWith('actor')){previewIndex=+a.slice(5);panel('lines');return}
  if(a.startsWith('listen')){playSample(+a.slice(6));return}
@@ -1226,6 +1368,8 @@ function updateHUD(){
  let car=me.car,hp=car?car.hp:me.hp;
  $('#hitfx').style.opacity=hurt;$('#hitfx').style.filter=blood?'none':'grayscale(1)';
  $('#radar').parentNode.hidden=flight>0;
+ $('#guide').hidden=!journey||!!me.dead||flight>0;
+ if(journey)write('#guide',routeLabel());
  write('#score','<span class="b0">'+tags[0]+' '+scores[0]+'</span> · <span class="b1">'+scores[1]+' '+tags[1]+'</span><small>'+siteHUD()+'</small>');
  write('#player',(car?(car.type?'PICK-UP':'4×4'):me.name.toUpperCase())+'  '+hp);
  $('#hp div').style.width=100*hp/(car?145:100)+'%';
