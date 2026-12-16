@@ -285,3 +285,81 @@ body:has(.en) .filtre-vhs { display: none; }
   .en:is(.p-tableau, .p-refus) .en-cadre, .en:is(.p-tableau, .p-refus) .en-dedans > *, .en-lg li { opacity: 1; }
   .en-loi .en-loi-texte { -webkit-mask-image: none; mask-image: none; }
 }
+
+/* Même verre et même filet que la connexion. La progression et les deux choix gardent leur place. */
+.en:where(:not(.p-refus)) .en-cadre {
+  background: var(--seuil-verre, var(--cx-verre));
+  border-color: rgba(var(--seuil-or, 238, 209, 157), .25);
+  box-shadow: 0 24px 75px rgba(0, 0, 0, .53), inset 0 1px 0 rgba(255, 255, 255, .13);
+}
+.en .en-pan {
+  background: linear-gradient(145deg, rgba(238, 209, 157, .20), rgba(136, 166, 236, .07));
+  border-color: rgba(238, 209, 157, .32);
+  color: #f4dfb9;
+}
+.en .en-loi {
+  background: linear-gradient(140deg, rgba(240, 224, 193, .065), rgba(144, 168, 218, .04)), rgba(3, 8, 19, .29);
+  border-color: rgba(223, 225, 238, .21);
+}
+.en .en-loi-texte, .en .en-intro { color: #e0e5ef; }
+.en .en-num { color: #fae7c2; background: rgba(238, 209, 157, .11); border-color: rgba(238, 209, 157, .28); }
+.en .en-pas button.ici { background: #fae5bb; box-shadow: 0 0 11px rgba(250, 229, 187, .5); }
+.en .en-suiv.appel { border-color: rgba(250, 229, 187, .58); }
+.en .en-choix:not(.verrou) .en-bt:not(.plein) { border-color: rgba(255, 255, 255, .34); }
+.en :is(.en-bt, .en-fl, .en-lg-bt, .en-pas button):focus-visible { outline-color: #fae5bb; }
+.en .en-choix.verrou .en-bt { color: rgba(239, 243, 255, .63); }
+.en.p-refus .en-cadre { background: var(--seuil-verre); }
+.en.p-refus .en-pan { background: rgba(255, 95, 109, .18); border-color: rgba(255, 95, 109, .55); color: var(--cx-rouge); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .en .en-suiv.appel { animation-iteration-count: 2; }
+  .en .en-loi:not(.l-efface) .en-loi-titre:not(.vous) { animation-name: seuil-loi; }
+}
+@keyframes seuil-loi {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* La barre active capte le reflet à chaque changement de loi. */
+@media (prefers-reduced-motion: no-preference) {
+  .en:not(.tout-lu) .en-pas button.ici {
+    background-image: linear-gradient(105deg, transparent 38%, white 50%, transparent 62%);
+    background-size: 300% 100%;
+    animation: en-reflet .65s ease-out both;
+  }
+}
+@keyframes en-reflet { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Durées synchronisées avec les phases de Entree.tsx. */
+.en .en-lg:is(.e-centre, .e-ouvert, .e-roule) .en-lg-boite {
+  background: var(--seuil-verre);
+  border-color: rgba(var(--seuil-or), .32);
+  box-shadow: 0 24px 75px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.12);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .en:is(.p-tableau,.p-refus):not(.lg) .en-cadre {
+    opacity: 1; animation-duration: .72s; animation-delay: .1s; animation-fill-mode: backwards;
+  }
+  .en:is(.p-replie,.p-delie) .en-cadre { opacity: 1; animation-name: seuil-carte; }
+  .en:is(.p-tableau,.p-refus) .en-dedans > * {
+    animation-duration: .5s; animation-delay: calc(.22s + var(--o,0) * 52ms);
+  }
+  .en.lg .en-haut, .en.lg .en-cadre { filter: none; transition: opacity .15s ease-out; }
+  .en .en-lg-boite { transition-duration: .32s; }
+  .en .en-lg-liste { transition-duration: .26s; }
+  .en .en-lg.e-ouvert li { animation: seuil-option .28s var(--cx-net) calc(.03s + var(--i) * 15ms) backwards; }
+  .en .en-lg.e-roule li { animation: seuil-option .14s ease-in calc((14 - var(--i)) * 7ms) reverse both; }
+  .en .en-loi { transition-duration: .22s; }
+  .en .en-loi.l-efface .en-loi-in { animation: en-sortie-texte .1s ease-in both; }
+  .en .en-loi.l-ecrit .en-num { animation: en-numero .38s var(--cx-net) backwards; }
+  .en .en-loi.l-ecrit .en-loi-titre:not(.vous) { animation-duration: .36s; animation-delay: 35ms; }
+  .en .en-conf { transition-duration: .32s; }
+  .en .en-conf.e-ouvert > button { transition: opacity .18s ease .12s, background-color .16s ease, scale .2s ease, --la .22s ease; }
+  .en .en-conf.e-ouvert .en-conf-x svg { animation: en-croix .38s var(--cx-net) .12s backwards; }
+  .en .en-conf.e-ouvert .en-conf-ok span { animation: cx-ligne .35s var(--cx-net) .14s backwards; }
+  .en.tout-lu .en-choix .en-bt { animation: en-disponible .42s var(--cx-net) .08s backwards; }
+}
+@keyframes en-sortie-texte { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes en-numero { from { opacity: 0; transform: scale(.8); } }
+@keyframes en-croix { from { opacity: 0; transform: rotate(-45deg); } }
+@keyframes en-disponible { from { opacity: .55; } }
