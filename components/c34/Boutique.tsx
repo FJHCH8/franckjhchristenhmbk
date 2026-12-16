@@ -269,7 +269,9 @@ export function Boutique() {
   const prix = panier.map(prixLigne);
   const somme = prix.reduce<number>((s, p) => s + (p ?? 0), 0);
   const devis = prix.some((p) => p === null);
-  const noel = noelEnCours() && somme > 0 && somme < NOEL.seuil ? euros(NOEL.seuil - somme) : null;
+  const promotion = noelEnCours();
+  const net = promotion && somme >= NOEL.seuil ? somme - somme * NOEL.remise : somme;
+  const noel = promotion && somme > 0 && somme < NOEL.seuil ? euros(NOEL.seuil - somme) : null;
   const quantites: Record<string, number> = {};
   for (const l of panier) quantites[l.id] = (quantites[l.id] ?? 0) + 1;
   const ajouter = (lignes: Ligne[]) => {
@@ -283,7 +285,7 @@ export function Boutique() {
         articles={ARTICLES}
         quantites={quantites}
         nb={nb}
-        total={somme || !devis ? euros(somme) : t("Sur devis")}
+        total={somme || !devis ? euros(net) : t("Sur devis")}
         devis={devis && somme > 0}
         noel={noel}
         ouvrir={(id) => ouvrirFiche(id)}
@@ -838,7 +840,7 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
   );
   const unit = (f: Formule) => (f.unite === "réponses" ? t("rép.") : f.unite);
   return (
-    <div data-sans-lueur="" className={`ps-fiche ${policeBoutique.variable}${part ? " part" : ""}`}>
+    <div data-sans-lueur="" className={`ps-fiche ${policeBoutique.variable}${part ? " part" : ""}`} style={{ "--encre": a.c } as CSSProperties}>
       <div className="ps-f-fond" onClick={fermer} aria-hidden="true" />
       <div ref={feuille} className={`ps-feuille${pose ? " pose" : ""}`} role="dialog" aria-modal="true" aria-label={t(a.nom)} onAnimationEnd={(e) => e.target === e.currentTarget && !part && setPose(true)}>
         <span className="ps-poignee" aria-hidden="true" />
@@ -909,13 +911,11 @@ function Fiche({ a, part, formule, fermer, fermerSec, ajouter }: { a: Article; p
           <button
             type="button"
             className={`ps-ajoute${fait ? " fait" : ""}`}
-            disabled={fait}
+            disabled={fait || part}
             onClick={() => {
-              // le bouton confirme d'abord (✓ Ajouté), puis la feuille redescend et le panier reçoit l'article
-              const l = Array.from({ length: q }, ligne);
-              if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return ajouter(l);
+              // Le panier reçoit les choix dès l’appui, la coche accompagne la fermeture.
               setFait(true);
-              window.setTimeout(() => ajouter(l), 420);
+              ajouter(Array.from({ length: q }, ligne));
             }}
           >
             {fait ? (
