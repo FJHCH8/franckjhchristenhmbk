@@ -630,3 +630,8 @@ html:root .c34 .ps-champ :is(input, textarea):focus-visible { outline: none; }
   to { opacity: 0; transform: translateX(82%); }
 }
 @keyframes ps-selection { from { transform: scale(.6); } }
+.c34 .ps .ps-acces span { letter-spacing: 0 !important; }
+@media (max-width: 360px) {
+  .c34 .ps .ps-acces button { gap: 6px; padding-inline: 7px; }
+  .c34 .ps .ps-acces span { font-size: 11px; }
+}
