@@ -14,7 +14,7 @@
  * (identifiant et mot de passe donnés par Franck) ou la clé temporaire de l'administrateur, qui lève le ban.
  * Pas de rebond : tout glisse, se trace ou passe en fondu ; la fermeture rejoue l'ouverture à l'envers.
  */
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTraduire } from "@/components/Locale";
 import { oublierBan } from "@/components/Bannissement";
@@ -89,15 +89,11 @@ export function Ic({ nom }: { nom: NomIc }) {
   );
 }
 
-/**
- * L'œil du mot de passe : à chaque bascule, la paupière cligne (l'amande se ferme puis se rouvre),
- * et pendant qu'elle est close, la barre se trace (caché → visible : elle s'efface à l'envers).
- * La pupille se dilate quand le mot de passe se montre.
- */
-function OeilAnime({ voit, bascule }: { voit: boolean; bascule: boolean }) {
+/** Le SVG reste monté pour qu’un second geste inverse la transition en cours. */
+function OeilAnime({ voit }: { voit: boolean }) {
   return (
     <svg className={`cx-ic cx-oeil-svg${voit ? " voit" : ""}`} viewBox="0 0 24 24" aria-hidden="true">
-      <g className={bascule ? "cx-paupiere cligne" : "cx-paupiere"} key={voit ? "a" : "b"}>
+      <g className="cx-paupiere">
         <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
         <circle className="cx-pupille" cx="12" cy="12" r="2.7" />
       </g>
@@ -598,8 +594,22 @@ export function ConnexionPharmacie({ onFermer }: { onFermer: () => void }) {
   const [message, setMessage] = useState("");
   const [identifiant, setIdentifiant] = useState("");
   const [motdepasse, setMotdepasse] = useState("");
-  /** null : jamais basculé (rien ne s'anime à l'ouverture) ; puis vrai / faux. */
-  const [voir, setVoir] = useState<boolean | null>(null);
+  const [voir, setVoir] = useState(false);
+  const champSecret = useRef<HTMLInputElement>(null);
+  const selection = useRef<[number, number, "forward" | "backward" | "none"] | null>(null);
+  const basculerSecret = () => {
+    const champ = champSecret.current;
+    if (champ && document.activeElement === champ) {
+      selection.current = [champ.selectionStart ?? 0, champ.selectionEnd ?? 0, champ.selectionDirection ?? "none"];
+    }
+    setVoir((v) => !v);
+  };
+  useLayoutEffect(() => {
+    const champ = champSecret.current;
+    const plage = selection.current;
+    selection.current = null;
+    if (champ && plage && document.activeElement === champ) champ.setSelectionRange(...plage);
+  }, [voir]);
   const [acces, setAcces] = useState<{ nom: string; pages: string[]; photo: string } | null>(null);
   const [part, setPart] = useState("");
   const plusTard = useMinuteurs();
@@ -634,7 +644,7 @@ export function ConnexionPharmacie({ onFermer }: { onFermer: () => void }) {
       setDeja(true);
       setCode("");
       setEtat("");
-      setVoir(null);
+      setVoir(false);
     });
   };
   const retour = () => {
@@ -779,7 +789,7 @@ export function ConnexionPharmacie({ onFermer }: { onFermer: () => void }) {
                   <Ic nom="cadenas" />
                   <input
                     type={voir ? "text" : "password"}
-                    className={voir === null ? undefined : voir ? "cx-mdp-a" : "cx-mdp-b"}
+                    ref={champSecret}
                     value={motdepasse}
                     onChange={(e) => setMotdepasse(e.target.value)}
                     autoComplete="current-password"
@@ -789,8 +799,16 @@ export function ConnexionPharmacie({ onFermer }: { onFermer: () => void }) {
                     maxLength={64}
                     disabled={occupe}
                   />
-                  <button type="button" className={`cx-oeil${voir ? " voit" : ""}`} onClick={() => setVoir((v) => !v)} aria-label={voir ? t("Cacher") : t("Voir")} aria-pressed={!!voir}>
-                    <OeilAnime voit={!!voir} bascule={voir !== null} />
+                  <button
+                    type="button"
+                    className={`cx-oeil${voir ? " voit" : ""}`}
+                    onPointerDown={(e) => {
+                      if (document.activeElement === champSecret.current) e.preventDefault();
+                    }}
+                    onClick={basculerSecret}
+                    aria-label={voir ? t("Cacher") : t("Voir")}
+                  >
+                    <OeilAnime voit={voir} />
                   </button>
                 </span>
               </label>
