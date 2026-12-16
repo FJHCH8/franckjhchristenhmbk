@@ -58,29 +58,15 @@ const deux = (n: number) => String(n).padStart(2, "0");
 export const ORDRE_ARTICLES = RUBRIQUES.flatMap((r) => r.ids);
 export const numeroArticle = (id: string) => deux(ORDRE_ARTICLES.indexOf(id) + 1);
 const calme = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-/** Le décodage du terminal : les chiffres défilent au hasard puis se fixent un à un, de gauche à droite
- *  (le reste du texte ne bouge pas). Si quelqu'un d'autre réécrit le texte entre-temps, on s'arrête. */
-function decoder(el: Element, retard = 0, duree = 560) {
-  const fin = el.textContent ?? "";
-  if (!/\d/.test(fin)) return;
-  let ecrit = fin;
-  let t0 = 0;
-  let avant = 0;
-  const pas = (now: number) => {
-    if (el.textContent !== ecrit) return;
-    t0 ||= now;
-    const k = Math.min(1, (now - t0) / duree);
-    if (k < 1 && now - avant < 48) return void requestAnimationFrame(pas);
-    avant = now;
-    const fixes = Math.floor(k * fin.length);
-    ecrit = k >= 1 ? fin : [...fin].map((c, i) => (i < fixes || !/\d/.test(c) ? c : String((Math.random() * 10) | 0))).join("");
-    el.textContent = ecrit;
-    if (k < 1) requestAnimationFrame(pas);
-  };
-  window.setTimeout(() => requestAnimationFrame(pas), retard);
-}
+// Les pictogrammes gardent la géométrie des arches Pulpys.
+const SIGNES = [
+  "M4 20l5-1 12-12-4-4L5 15z M14 6l4 4 M4 8V2 M1 5h6",
+  "M3 4h15v11H9l-5 4v-4H3z M8 8h6 M8 11h3 M21 9v11h-7",
+  "M12 6Q8 3 2 4v14q6-1 10 2 4-3 10-2V4q-6-1-10 2v14",
+  "M12 2l2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8z M19 2v5 M16.5 4.5h5",
+];
 /** pour chercher sans se soucier des accents ni des majuscules */
-const plat = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const plat = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 /** la barre rouge et les onglets sont posés à la racine .c34 : rien ne les déplace pendant les passages entre pages */
 const sansAbonnement = () => () => {};
 function Racine({ children }: { children: ReactNode }) {
@@ -105,13 +91,25 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
   const colle = useRef<HTMLDivElement>(null);
   const bandeau = useRef<HTMLDivElement>(null);
   const racine = useRef<HTMLDivElement>(null);
+  const recherche = useRef<HTMLInputElement>(null);
   const barre = useRef<HTMLDivElement>(null);
 
   const parId = useMemo(() => Object.fromEntries(articles.map((a) => [a.id, a])), [articles]);
   const cherche = plat(q.trim());
-  const garde = (a: Article) => !cherche || plat(`${t(a.nom)} ${t(a.detail)} ${a.nom}`).includes(cherche);
-  const sections = RUBRIQUES.map((r) => ({ ...r, liste: r.ids.map((id) => parId[id]).filter((a): a is Article => !!a && garde(a)) }));
-  const rien = sections.every((s) => !s.liste.length);
+  const mots = cherche.split(" ");
+  const sections = RUBRIQUES.map((r) => ({
+    ...r,
+    liste: r.ids.map((id) => parId[id]).filter((a): a is Article => {
+      if (!a || !cherche) return !!a;
+      const texte = plat([t(r.nom), r.nom, t(a.nom), a.nom, t(a.detail), t(a.prix), ...(a.formules ?? []).map(f => t(f.nom))].join(" "));
+      return mots.every(mot => texte.includes(mot));
+    }),
+  }));
+  const nombre = sections.reduce((n, s) => n + s.liste.length, 0);
+  const effacer = () => {
+    setQ("");
+    recherche.current?.focus({ preventScroll: true });
+  };
 
   // Le logo qui se range. Il est collé en haut de la page par le navigateur lui-même (position: sticky : il ne
   // tremble jamais, même quand le doigt lance la page) ; en descendant, la page le pousse par en dessous : il
@@ -213,14 +211,13 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
         for (const e of es) {
           if (!e.isIntersecting) continue;
           const el = e.target as HTMLElement;
-          const d = Math.min(k++, 6) * 70;
+          const d = cherche ? 0 : Math.min(k++, 4) * 38;
           el.style.setProperty("--d", `${d}ms`);
           el.classList.add("vu");
-          el.querySelectorAll(".ps-dec").forEach((x, j) => decoder(x, d + 260 + j * 90));
           io.unobserve(el);
         }
       },
-      { rootMargin: "0px 0px -4% 0px" },
+      { rootMargin: "0px 0px 80px 0px" },
     );
     tous.forEach((e) => io.observe(e));
     return () => io.disconnect();
@@ -231,9 +228,8 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
   const voler = (de: HTMLElement, id: string) => {
     const bt = barre.current?.querySelector("button");
     const ic = de.closest("li")?.querySelector(".ps-img .px");
-    if (calme() || !bt || !ic || !barre.current) return ajouter(id);
-    const vide = !nb;
-    if (vide) ajouter(id);
+    ajouter(id);
+    if (calme() || !bt || !ic || !barre.current) return;
     const r0 = de.getBoundingClientRect();
     const rb = bt.getBoundingClientRect();
     const decale = new DOMMatrix(getComputedStyle(barre.current).transform).m42;
@@ -249,15 +245,12 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
     objet.appendChild(ic.cloneNode(true));
     vol.appendChild(objet);
     (document.querySelector(".c34") ?? document.body).appendChild(vol);
-    const d = 640;
+    const d = 460;
     // l'horizontale part et arrive en douceur, la verticale tombe en accélérant : le chemin est une courbe
     vol.animate([{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(${x1 - x0}px,0,0)` }], { duration: d, easing: "cubic-bezier(.4, 0, .4, 1)", fill: "forwards" });
     objet.animate([{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(0,${y1 - y0}px,0)` }], { duration: d, easing: "cubic-bezier(.6, -0.02, .9, .55)", fill: "forwards" });
     const fin = objet.animate([{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }], { duration: d, fill: "forwards" });
-    fin.onfinish = () => {
-      vol.remove();
-      if (!vide) ajouter(id);
-    };
+    fin.onfinish = fin.oncancel = () => vol.remove();
   };
 
   const aller = (id: string) => {
@@ -276,7 +269,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
           <div ref={bandeau} className={`ps-onglets${cherche ? " cache" : ""}`}>
             <span className="ps-ind" aria-hidden="true" />
             {RUBRIQUES.map((r, i) => (
-              <button key={r.id} type="button" data-r={r.id} tabIndex={onglets && !cherche ? 0 : -1} className={`ps-verre${actif === r.id ? " on" : ""}`} onClick={() => aller(r.id)} style={{ "--i": i } as CSSProperties}>
+              <button key={r.id} type="button" data-r={r.id} aria-current={actif === r.id ? "location" : undefined} tabIndex={onglets && !cherche ? 0 : -1} className={`ps-verre${actif === r.id ? " on" : ""}`} onClick={() => aller(r.id)} style={{ "--i": i } as CSSProperties}>
                 <b>{deux(i + 1)}</b>
                 {t(r.nom)}
               </button>
@@ -305,34 +298,41 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
         <b>06</b>
         <span>Pulpys Store</span>
       </p>
-      {/* la ligne d'état du terminal : ce qu'il faut savoir avant tout, tapé puis le curseur clignote */}
+      {/* Les conditions restent visibles dès l’ouverture. */}
       <p className="ps-statut" style={{ "--n": [...statut].length } as CSSProperties}>
         <span aria-hidden="true">&gt;</span>
         <span className="ps-statut-txt">{statut}</span>
       </p>
 
-      <label className="ps-cherche">
+      <div className="ps-cherche" role="search">
         <span className="ps-invite" aria-hidden="true">
           &gt;
         </span>
         {!q ? <i className="ps-curseur" aria-hidden="true" /> : null}
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Rechercher un article…")} aria-label={t("Rechercher un article…")} enterKeyHint="search" />
+        <input ref={recherche} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Rechercher un article…")} aria-label={t("Rechercher un article…")} enterKeyHint="search" />
         {q ? (
-          <button type="button" className="ps-efface" onClick={() => setQ("")} aria-label={t("Effacer")}>
+          <button type="button" className="ps-efface" onClick={effacer} aria-label={t("Effacer")}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m7 7 10 10M17 7 7 17" />
             </svg>
           </button>
         ) : null}
-      </label>
-
-
-      {rien ? (
-        <p className="ps-rien">
-          <span aria-hidden="true">&gt; </span>
-          {t("Aucun article ne correspond.")}
-        </p>
-      ) : null}
+      </div>
+      {!cherche && (
+        <nav className="ps-acces" aria-label="Pulpys Store">
+          {RUBRIQUES.map((r, i) => (
+            <button type="button" key={r.id} onClick={() => aller(r.id)} style={{ "--i": i, "--encre": parId[r.image]?.c } as CSSProperties}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={SIGNES[i]} /></svg>
+              <span>{t(r.nom)}</span>
+            </button>
+          ))}
+        </nav>
+      )}
+      <div role="status" aria-atomic="true" className="ps-resultat">
+        {cherche && (nombre ? <span>{nombre} / {articles.length} · {t("articles")}</span> : (
+          <><span>{t("Aucun article ne correspond.")}</span><button type="button" onClick={effacer}>{t("Effacer")}</button></>
+        ))}
+      </div>
 
       {sections.map((s, k) =>
         s.liste.length ? (
@@ -340,7 +340,7 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
             <h2 id={`ps-t-${s.id}`} className="ps-sur ps-revele" style={{ "--n": [...t(s.nom)].length } as CSSProperties}>
               <b>{deux(RUBRIQUES.findIndex((r) => r.id === s.id) + 1 || k + 1)}</b>
               <span>{t(s.nom)}</span>
-              <em className="ps-dec">{deux(s.liste.length)}</em>
+              <em>{deux(s.liste.length)}</em>
             </h2>
             <p className="ps-aide ps-revele">{t(s.aide)}</p>
             <ul className="ps-liste">
@@ -350,12 +350,12 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
                 return (
                   // « plein » passe par un attribut : si React réécrivait la classe, il effacerait le « vu » posé par
                   // la révélation, et l'article ajouté au panier se replierait (il disparaissait de la liste)
-                  <li key={a.id} className="ps-revele" data-plein={n ? "" : undefined} style={{ "--i": i } as CSSProperties}>
+                  <li key={a.id} className="ps-revele" data-plein={n ? "" : undefined} style={{ "--i": i, "--encre": a.c } as CSSProperties}>
                     <button type="button" className="ps-article" onClick={() => ouvrir(a.id)}>
                       <span className="ps-texte">
                         <strong>{t(a.nom)}</strong>
                         <span className="ps-desc">{t(a.detail)}</span>
-                        <span className="ps-prix ps-dec">{t(a.prix)}</span>
+                        <span className="ps-prix">{t(a.prix)}</span>
                       </span>
                       <Vignette id={a.id} className="ps-img" />
                     </button>
@@ -363,10 +363,12 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
                       type="button"
                       className={`ps-plus ps-verre${n ? " plein" : ""}`}
                       onClick={(e) => (choix || n ? ouvrir(a.id) : voler(e.currentTarget, a.id))}
-                      aria-label={n ? `${t(a.nom)} : ${n}` : `${t("Ajouter")} : ${t(a.nom)}`}
+                      aria-label={n ? `${t(a.nom)} : ${n}` : choix ? t(a.nom) : `${t("Ajouter")} : ${t(a.nom)}`}
                     >
                       {n ? (
                         <Compteur v={n} entree />
+                      ) : choix ? (
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h3m5 0h6M5 16h6m5 0h3"/><circle cx="10.5" cy="8" r="2.5"/><circle cx="13.5" cy="16" r="2.5"/></svg>
                       ) : (
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                           <path d="M12 5v14M5 12h14" />
@@ -418,13 +420,13 @@ export function Livraison({ articles, quantites, nb, total, devis, noel, ouvrir,
       ) : null}
 
       <Racine>
-        <div ref={barre} data-sans-lueur="" className={`ps-barre ${policeBoutique.variable}${nb && !ouvert ? " vu" : ""}`} aria-hidden={!nb}>
+        <div ref={barre} data-sans-lueur="" className={`ps-barre ${policeBoutique.variable}${nb && !ouvert ? " vu" : ""}`} aria-hidden={!nb || ouvert}>
           {noel ? (
             <p className="ps-noel">
               {t("Plus que")} {noel} {t("pour −10 % (Noël)")}
             </p>
           ) : null}
-          <button type="button" onClick={voirPanier} tabIndex={nb ? 0 : -1}>
+          <button type="button" onClick={voirPanier} tabIndex={nb && !ouvert ? 0 : -1}>
             {/* à chaque arrivée dans le panier, un reflet traverse la barre */}
             <i className="ps-reflet" key={`r${nb}`} aria-hidden="true" />
             <Compteur v={nb} />
