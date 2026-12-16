@@ -442,7 +442,7 @@ function Ecran({ android }: { android: boolean }) {
 
           {/* 3. la progression : une barre par loi, et le compte */}
           <div className="en-nav" style={{ "--o": 2 } as CSSProperties}>
-            <div className="en-pas">
+            <div className="en-pas" style={{ "--pas": n } as CSSProperties}>
               {LOIS_SITE.map(([titre], i) => (
                 <button
                   key={titre}
