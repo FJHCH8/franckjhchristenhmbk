@@ -320,15 +320,6 @@ body:has(.en) .filtre-vhs { display: none; }
   to { opacity: 1; transform: none; }
 }
 
-/* La barre active capte le reflet à chaque changement de loi. */
-@media (prefers-reduced-motion: no-preference) {
-  .en:not(.tout-lu) .en-pas button.ici {
-    background-image: linear-gradient(105deg, transparent 38%, white 50%, transparent 62%);
-    background-size: 300% 100%;
-    animation: en-reflet .65s ease-out both;
-  }
-}
-@keyframes en-reflet { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 /* Durées synchronisées avec les phases de Entree.tsx. */
 .en .en-lg:is(.e-centre, .e-ouvert, .e-roule) .en-lg-boite {
@@ -363,3 +354,17 @@ body:has(.en) .filtre-vhs { display: none; }
 @keyframes en-numero { from { opacity: 0; transform: scale(.8); } }
 @keyframes en-croix { from { opacity: 0; transform: rotate(-45deg); } }
 @keyframes en-disponible { from { opacity: .55; } }
+
+/* Le repère parcourt un pas de 14 + 6 px par loi, même en marche arrière. */
+@media (prefers-reduced-motion: no-preference) {
+  .en-pas { position: relative; }
+  .en-pas::after {
+    content: ""; pointer-events: none; position: absolute; inset: 0 auto 0 0;
+    width: 30px; border-radius: 6px; background: linear-gradient(90deg,#ebbf82,#fff7df 50%,#ebbf82);
+    box-shadow: 0 0 10px #ffd39799;
+    transform: translateX(calc(var(--pas, 0) * 20px));
+    transition: transform .45s var(--cx-net);
+  }
+  .en .en-pas button.ici { background: #ffffff30; box-shadow: none; }
+  .en.tout-lu .en-pas::after { animation: en-vague .9s ease .56s; }
+}
