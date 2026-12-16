@@ -549,3 +549,70 @@ body:has(.cx) .filtre-vhs { display: none; }
 @media (max-height: 740px) {
   .cx .cx-carte-in:has(.cx-pave) .cx-spirit { --sp-largeur: 196px; }
 }
+
+/* Les six points restent dans la hauteur du champ. Chaque paire forme une colonne. */
+@property --cx-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cx .cx-cases i {
+    --centre: calc(2.5 - var(--i));
+    --col: 0;
+    --ligne: -27%;
+    transition: transform .36s var(--cx-net), background-color .2s, border-color .2s, opacity .2s;
+  }
+  .cx-cases i:nth-child(-n+2) { --col: -.68; }
+  .cx-cases i:nth-child(n+5) { --col: .68; }
+  .cx-cases i:nth-child(even) { --ligne: 27%; }
+  .cx.cx-verif .cx-cases i {
+    animation: none;
+    transform: translate(calc((var(--centre) + var(--col)) * (100% + 8px)), var(--ligne)) scale(.43);
+    background-color: #23232a;
+    border-color: #ffffff59;
+  }
+  .cx-verif .cx-cases i::before {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 3px;
+    background: conic-gradient(from var(--cx-angle), transparent 58%, #eea351, #fff4d0 99%, transparent);
+    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    mask-composite: exclude;
+    animation: cx-fil .93s linear infinite;
+  }
+  .cx-verif .cx-cases::before {
+    content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+    width: calc((100% + 8px) * 1.36 / 6); height: 54%;
+    border: 1px solid #ffdc9eb3; background: linear-gradient(#ffdc9eb3,#ffdc9eb3) center / 1px 100% no-repeat;
+    animation: cx-lien .34s .23s ease-out both;
+  }
+  .cx.cx-ok .cx-cases i {
+    animation: none; opacity: 0;
+    transform: translateX(calc(var(--centre) * (100% + 8px))) scale(.25);
+  }
+  .cx.cx-ok .cx-cases i:first-child {
+    opacity: 1; background: #173a30;
+    transform: translateX(calc(250% + 20px)) scale(.94);
+    animation: cx-sceau .54s .2s both;
+  }
+  .cx.cx-ok .cx-cases i:first-child > .cx-ic { animation-delay: .22s; }
+  .cx.cx-ok .cx-cases i::after { transition-delay: 0s; }
+  .cx-ok .cx-cases::after {
+    content: ""; position: absolute; left: 50%; top: 50%; margin: -2px; width: 4px; height: 4px;
+    color: var(--cx-vert); border-radius: 1px; pointer-events: none;
+    box-shadow: -32px -19px, 42px 12px, -60px 4px, 28px -27px, 52px -11px,
+      -48px 21px, -68px -15px #b8ffcf, 67px 19px #b8ffcf, -26px 26px, 35px 25px;
+    animation: cx-eclats .68s .24s both;
+  }
+}
+@keyframes cx-fil { to { --cx-angle: 360deg; } }
+@keyframes cx-lien { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
+@keyframes cx-sceau {
+  0% { scale: .68; }
+  42% { scale: 1.09; box-shadow: 0 0 22px #6dffb077; }
+  100% { scale: 1; box-shadow: 0 0 10px #6dffb033; }
+}
+@keyframes cx-eclats {
+  0% { opacity: 0; transform: scale(.2); }
+  32% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(6px) scale(1.45) rotate(9deg); }
+}
