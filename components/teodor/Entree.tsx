@@ -7,7 +7,7 @@
  * verre dépoli ; des icônes au trait ; tout glisse et passe en fondu, sans rebond. Chaque étape naît de la précédente :
  *  1. L'ouverture du site (components/Intro.tsx) : le logo, les étoiles qui tournent autour, la constellation ;
  *  2. le noir s'efface sur les tableaux ; le logo se trace en haut, la carte de verre monte et s'écrit ligne à ligne ;
- *  3. les lois arrivent une par une : la plaque prend la taille de chaque loi, le texte se dévoile de haut en bas.
+ *  3. les lois arrivent une par une : la plaque suit la hauteur du texte pendant le glissement.
  *     Les deux choix restent gris tant que toutes ne sont pas lues ;
  *  4. un choix se confirme : son bouton s'étend et recouvre l'autre (une croix pour revenir).
  *  — J'accepte : accord posé (cookie signé, 6 mois) ; la carte redescend, tout s'efface, et la page demandée s'ouvre
@@ -48,19 +48,15 @@ const NB = LOIS_SITE.length;
  */
 type EtatLangue = "part" | "centre" | "ouvert" | "roule" | "retour" | "fin";
 type MenuLangue = { etat: EtatLangue; x: number; y: number; w: number; h: number };
-const LG_EFFACE = 240;
-const LG_VA = 480;
-const LG_ROULE = 420;
+const LG_EFFACE = 150;
+const LG_VA = 320;
+const LG_ROULE = 260;
 
 /** charge (l'ouverture se joue) → tableau ; puis replie → delie (accord) ou refus */
 type Phase = "charge" | "tableau" | "replie" | "delie" | "refus";
-/** une loi : l'ancienne s'efface, le carré prend la taille de la nouvelle, puis elle s'écrit */
-type EtatLoi = "cache" | "efface" | "taille" | "ecrit";
-const LOI_EFFACE = 150;
-const LOI_TAILLE = 400;
 /** la confirmation d'un choix : le bouton s'étend sur l'autre */
 type Confirmation = { choix: "accepte" | "refuse"; etat: "ouvre" | "ouvert" | "ferme" };
-const CONF_MS = 420;
+const CONF_MS = 320;
 
 /** De petits sons doux (une onde sinusoïdale) : chaque geste répond. Créés au premier geste (jamais avant). */
 function useBip() {
@@ -87,20 +83,16 @@ function useBip() {
   }, []);
 }
 
-/**
- * Le contenu d'une loi : son numéro dans une pastille de verre, son titre, puis son texte, qui se dévoile de haut en
- * bas en glissant (jusqu'à `tape`, de 0 à 1).
- */
-function ContenuLoi({ i, tape, mesure = false, android = false }: { i: number; tape: number; mesure?: boolean; android?: boolean }) {
+function ContenuLoi({ i, mesure = false, sort = false, android = false }: { i: number; mesure?: boolean; sort?: boolean; android?: boolean }) {
   const t = useTraduire();
   const [titre, texte] = LOIS_SITE[i]!;
   return (
-    <div className={`en-loi-in${mesure ? " mesure" : ""}`} aria-hidden={mesure || undefined}>
+    <div className={`en-loi-in${mesure ? " mesure" : sort ? " sort" : ""}`} aria-hidden={mesure || sort || undefined}>
       <div className="en-loi-tete">
         <span className="en-num">{i + 1}</span>
         <b className={`en-loi-titre${android && i === 0 ? " vous" : ""}`}>{t(titre)}</b>
       </div>
-      <p className="en-loi-texte" style={mesure ? undefined : ({ "--k": tape } as CSSProperties)}>
+      <p className="en-loi-texte">
         {t(texte)}
       </p>
     </div>
@@ -118,10 +110,8 @@ function Ecran({ android }: { android: boolean }) {
   // les lois, une par une
   const [n, setN] = useState(0);
   const [vu, setVu] = useState(0);
-  const [affiche, setAffiche] = useState(0);
-  const [mesure, setMesure] = useState(0);
-  const [etatLoi, setEtatLoi] = useState<EtatLoi>("cache");
-  const [tape, setTape] = useState(0);
+  const [precedente, setPrecedente] = useState<number | null>(null);
+  const [sens, setSens] = useState(1);
   const [taille, setTaille] = useState<{ w: number; h: number } | null>(null);
   const [lu, setLu] = useState(false);
   const mesureur = useRef<HTMLDivElement>(null);
@@ -175,75 +165,34 @@ function Ecran({ android }: { android: boolean }) {
       vivant = false;
       ro.disconnect();
     };
-  }, [mesure, locale]);
+  }, [n, locale]);
 
-  // 2. la carte ouverte : la première loi arrive sous l'en-tête
-  const premiere = useRef(false);
+  // Le nouveau texte apparaît dès le geste. Une seule loi peut encore sortir.
   useEffect(() => {
-    if (phase !== "tableau" || premiere.current) return;
-    premiere.current = true;
-    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const a = window.setTimeout(() => setEtatLoi("taille"), calme ? 0 : 1300);
-    const b = window.setTimeout(() => setEtatLoi("ecrit"), calme ? 0 : 1300 + LOI_TAILLE);
-    return () => {
-      window.clearTimeout(a);
-      window.clearTimeout(b);
-    };
-  }, [phase]);
+    if (precedente === null) return;
+    const id = window.setTimeout(() => setPrecedente(null), 170);
+    return () => window.clearTimeout(id);
+  }, [precedente, n]);
 
-  // le texte s'écrit (vite : moins d'une seconde, quelle que soit sa longueur)
   useEffect(() => {
-    if (etatLoi !== "ecrit") return;
-    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duree = calme ? 0 : Math.min(1100, 350 + t(LOIS_SITE[affiche]![1]).length * 4);
-    const t0 = performance.now();
-    let raf = 0;
-    const pas = (now: number) => {
-      const k = duree ? Math.min(1, (now - t0) / duree) : 1;
-      setTape(k);
-      if (k < 1) raf = requestAnimationFrame(pas);
-    };
-    raf = requestAnimationFrame(pas);
-    return () => cancelAnimationFrame(raf);
-    // la langue change le texte, pas la loi : on ne réécrit pas
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [etatLoi, affiche]);
-
-  // la dernière loi écrite : tout est lu, les choix s'allument
-  useEffect(() => {
-    if (lu || etatLoi !== "ecrit" || tape < 1 || affiche !== NB - 1) return;
+    if (lu || phase !== "tableau" || n !== NB - 1) return;
     const id = window.setTimeout(() => {
       setLu(true);
       bip([523, 659, 784, 1047], 0.06);
-    }, 200);
+    }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 200 : 550);
     return () => window.clearTimeout(id);
-  }, [lu, etatLoi, tape, affiche, bip]);
+  }, [lu, phase, n, bip]);
 
   const aller = useCallback(
     (k: number) => {
-      if (k < 0 || k >= NB || k === n || etatLoi !== "ecrit" || conf || lg) return;
+      if (k < 0 || k >= NB || k === n || phase !== "tableau" || conf || lg) return;
       bip([k > n ? 660 : 440], 0.04);
+      setSens(k > n ? 1 : -1);
+      setPrecedente(matchMedia("(prefers-reduced-motion: reduce)").matches ? null : n);
       setN(k);
       setVu((v) => Math.max(v, k));
-      const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (calme) {
-        setMesure(k);
-        setAffiche(k);
-        setTape(1);
-        return;
-      }
-      setEtatLoi("efface");
-      plusTard(LOI_EFFACE, () => {
-        setMesure(k);
-        setEtatLoi("taille");
-      });
-      plusTard(LOI_EFFACE + LOI_TAILLE, () => {
-        setAffiche(k);
-        setTape(0);
-        setEtatLoi("ecrit");
-      });
     },
-    [n, etatLoi, conf, lg, bip],
+    [n, phase, conf, lg, bip],
   );
 
   // le doigt : glisser vers la gauche, loi suivante ; vers la droite, loi précédente
@@ -268,7 +217,7 @@ function Ecran({ android }: { android: boolean }) {
     if (conf?.etat !== "ouvert" || envoi) return;
     bip([440, 330], 0.04);
     setConf((c) => c && { ...c, etat: "ferme" });
-    plusTard(CONF_MS, () => setConf(null));
+    plusTard(matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : CONF_MS, () => setConf(null));
   };
 
   // le clavier : ← → pour les lois, Échap pour revenir d'une confirmation
@@ -388,7 +337,7 @@ function Ecran({ android }: { android: boolean }) {
   const ouvert = phase === "tableau" || phase === "refus";
   const nomLangue = LANGUES.find(([id]) => id === langueActive)?.[1];
   const refusTitre = android ? t("Le site est fermé aux téléphones et tablettes Android.") : t("Connerie humaine. Ban définitif.");
-  const styleLoi = taille && etatLoi !== "cache" ? ({ width: taille.w, height: taille.h } as CSSProperties) : taille ? ({ width: taille.w, height: 0 } as CSSProperties) : undefined;
+  const styleLoi = { "--sens": sens, width: taille?.w, height: taille?.h } as CSSProperties;
   return (
     <main
       className={`en p-${phase}${lg && lg.etat !== "fin" ? " lg" : ""}${lu ? " tout-lu" : ""}`}
@@ -438,7 +387,7 @@ function Ecran({ android }: { android: boolean }) {
 
           {/* 3. la progression : une barre par loi, et le compte */}
           <div className="en-nav" style={{ "--o": 2 } as CSSProperties}>
-            <div className="en-pas">
+            <div className="en-pas" style={{ "--pas": n } as CSSProperties}>
               {LOIS_SITE.map(([titre], i) => (
                 <button
                   key={titre}
@@ -459,7 +408,7 @@ function Ecran({ android }: { android: boolean }) {
               <span className="en-compte" aria-hidden="true">
                 {n + 1} <i>/</i> {NB}
               </span>
-              <button type="button" className={`en-fl en-suiv${n < NB - 1 && etatLoi === "ecrit" && tape >= 1 ? " appel" : ""}`} onClick={() => aller(n + 1)} disabled={n === NB - 1 || phase !== "tableau"}>
+              <button type="button" className={`en-fl en-suiv${n < NB - 1 ? " appel" : ""}`} onClick={() => aller(n + 1)} disabled={n === NB - 1 || phase !== "tableau"}>
                 <span>{t("Suivant")}</span>
                 <Ic nom="suite" />
               </button>
@@ -469,10 +418,11 @@ function Ecran({ android }: { android: boolean }) {
           {/* la loi : la plaque prend sa taille, puis le texte se dévoile */}
           <div className="en-loi-zone" style={{ "--o": 3 } as CSSProperties} onPointerDown={toucheLoi} onPointerUp={lacheLoi} onPointerCancel={() => (glisse.current = null)}>
             <div ref={mesureur} className="en-loi-mesureur" aria-hidden="true">
-              <ContenuLoi i={mesure} tape={1} mesure android={android} />
+              <ContenuLoi i={n} mesure android={android} />
             </div>
-            <div className={`en-loi l-${etatLoi}`} style={styleLoi} aria-live="polite">
-              {etatLoi === "ecrit" || etatLoi === "efface" ? <ContenuLoi key={`${affiche}`} i={affiche} tape={etatLoi === "efface" ? 1 : tape} android={android} /> : null}
+            <div className="en-loi l-ecrit" style={styleLoi} aria-live="polite">
+              {precedente !== null && <ContenuLoi key={precedente} i={precedente} sort android={android} />}
+              <ContenuLoi key={n} i={n} android={android} />
             </div>
           </div>
 
