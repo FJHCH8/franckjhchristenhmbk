@@ -305,7 +305,9 @@ body:has(.cx) .filtre-vhs { display: none; }
 @keyframes cx-cligne { 45% { transform: scaleY(.08); } }
 .cx-pupille { fill: none; transform-origin: 12px 12px; transform-box: view-box; transition: transform .35s var(--cx-net, ease) .15s, fill .3s .15s; }
 .cx-oeil-svg.voit .cx-pupille { transform: scale(.7); fill: currentColor; }
-.cx-oeil-barre { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .3s cubic-bezier(.5, 0, .2, 1) .12s; }
+/* barre cachée : le motif « 1 2 » décalé de 1,01 ne laisse aucun bout de trait (sinon le bout arrondi d'un trait
+   de longueur nulle dessine un point à côté de l'icône) */
+.cx-oeil-barre { stroke-dasharray: 1 2; stroke-dashoffset: 1.01; transition: stroke-dashoffset .3s cubic-bezier(.5, 0, .2, 1) .12s; }
 .cx-oeil-svg.voit .cx-oeil-barre { stroke-dashoffset: 0; }
 /* le texte du mot de passe : il se dévoile en sortant d'un flou (et s'y renfonce quand on le cache) */
 .cx-saisie input.cx-mdp-a { animation: cx-devoile .45s var(--cx-net, ease); }
@@ -361,11 +363,12 @@ body:has(.cx) .filtre-vhs { display: none; }
 @media (hover: hover) { .cx :is(.cx-pave button, .cx-voie, .cx-entrer, .cx-saisie, .cx-retour, .cx-oeil):hover:not(:disabled) { --la: 1; } }
 .cx :is(.cx-pave button, .cx-voie, .cx-entrer, .cx-retour, .cx-oeil):active:not(:disabled), .cx .cx-saisie:focus-within { --la: 1.6; }
 /* l'onde d'appui (posée par lumiere()) : une nappe de lumière part du doigt et s'éteint en s'étalant */
-.cx-onde { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; }
+/* le masque force Safari à rogner la nappe aux coins arrondis (sans lui, un carré apparaît derrière la touche) */
+.cx-onde { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; isolation: isolate; -webkit-mask-image: linear-gradient(#000, #000); mask-image: linear-gradient(#000, #000); }
 .cx-onde > i {
   position: absolute; border-radius: 50%; translate: -50% -50%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 255, 255, .3), rgba(var(--cx-acc-c, 255, 255, 255), .14) 60%, transparent);
-  mix-blend-mode: screen; animation: cx-nappe .7s cubic-bezier(.2, .6, .3, 1) forwards;
+  animation: cx-nappe .7s cubic-bezier(.2, .6, .3, 1) forwards;
 }
 @keyframes cx-nappe { from { transform: scale(.08); opacity: 1; } 55% { opacity: .9; } to { transform: scale(1); opacity: 0; } }
 /* chaque chiffre posé : une onde de lumière part de sa case */
@@ -389,8 +392,8 @@ body:has(.cx) .filtre-vhs { display: none; }
 .cx-musique > svg { grid-area: 1 / 1; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .cx-musique .cx-ic { transition: opacity .3s; }
 /* coupée : un trait barre la note (il se trace), la note pâlit ; remise : le trait s'efface à l'envers */
-.cx-musique-barre path { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .35s var(--cx-net, ease); }
-.cx-musique.joue .cx-musique-barre path { stroke-dashoffset: 1; }
+.cx-musique-barre path { stroke-dasharray: 1 2; stroke-dashoffset: 0; transition: stroke-dashoffset .35s var(--cx-net, ease); }
+.cx-musique.joue .cx-musique-barre path { stroke-dashoffset: 1.01; }
 .cx-musique:not(.joue) .cx-ic { opacity: .6; }
 /* la page des cookies : le bouton attend la fin de l'ouverture, et part avec le reste */
 .en.p-charge .cx-musique { opacity: 0; pointer-events: none; animation: none; }

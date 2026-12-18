@@ -436,7 +436,7 @@ html:root .c34 .ps-champ :is(input, textarea):focus-visible { outline: none; }
 .c34 .ps-coche input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .c34 .ps-coche > i { width: 22px; height: 22px; flex: none; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); transition: background .2s steps(3), box-shadow .2s steps(3); }
 .c34 .ps-coche > i svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: square; stroke-linejoin: miter; }
-.c34 .ps-coche > i path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .3s cubic-bezier(.6, 0, .3, 1); }
+.c34 .ps-coche > i path { stroke-dasharray: 1 2; stroke-dashoffset: 1.01; transition: stroke-dashoffset .3s cubic-bezier(.6, 0, .3, 1); }
 .c34 .ps-coche.on > i { background: var(--ps-rouge); box-shadow: inset 0 0 0 1.5px var(--ps-rouge), 0 0 12px var(--ps-lueur); }
 .c34 .ps-coche.on > i path { stroke-dashoffset: 0; transition-delay: .1s; }
 .c34 .ps-coche input:focus-visible + i { outline: 1.5px solid var(--ps-rouge); outline-offset: 3px; }
