@@ -114,15 +114,15 @@ html, body { margin: 0; background: #000; color: #fff; }
   visibility: hidden; transition: visibility 0s 1.9s, border-color .2s steps(2), background-color .2s steps(2);
 }
 .ban-pharma.vu { visibility: visible; }
-/* le cadre se trace en 4 marches, puis le cheval de Spirit Security apparaît en fondu (components/spirit) */
+/* le cadre se trace en 4 marches, puis l'écu de Spirit Security apparaît en fondu (components/spirit) */
 .ban-pharma.vu { animation: ban-cadre .32s steps(4, jump-none) 1.9s both; }
 @keyframes ban-cadre { from { clip-path: inset(0 100% 100% 0); } 50% { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 .ban-pharma .sp-logo { --sp-hauteur: 32px; }
 .ban-pharma.vu .sp-logo { animation: ban-spirit .6s ease 2.25s both; }
 @keyframes ban-spirit { from { opacity: 0; } }
-.ban-pharma .sp-logo img { transition: filter .25s; }
+.ban-pharma .sp-logo svg { transition: filter .25s; }
 .ban-pharma:hover, .ban-pharma:focus-visible, .ban-pharma.actif { border-color: #d8b46a; background: rgba(216, 180, 106, .14); outline: none; }
-.ban-pharma:is(:hover, :focus-visible, .actif) .sp-logo img { filter: drop-shadow(0 0 3px rgba(243, 222, 168, .8)) drop-shadow(0 0 10px rgba(216, 180, 106, .45)); }
+.ban-pharma:is(:hover, :focus-visible, .actif) .sp-logo svg { filter: drop-shadow(0 0 3px rgba(243, 222, 168, .8)) drop-shadow(0 0 10px rgba(216, 180, 106, .45)); }
 
 /* le comptoir : le fond se voile par marches, la boîte s'ouvre comme un vieil écran (une ligne, puis tout) */
 .ban-ph {
