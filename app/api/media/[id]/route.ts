@@ -1,8 +1,11 @@
 import { readEtat, readMedia } from "@/lib/etoiles/etat";
+import { verrouLecture } from "@/lib/lecture";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(_req: Request, context: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, context: { params: Promise<{ id: string }> }) {
+  const refus = await verrouLecture(req, { fichier: true });
+  if (refus) return refus;
   const { id } = await context.params;
   const etat = await readEtat();
   const meta = etat.medias[id];
