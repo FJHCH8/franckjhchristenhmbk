@@ -18,8 +18,9 @@ import "./spirit.css";
 const western = Sancreek({ subsets: ["latin"], weight: "400", variable: "--sp-western", display: "swap" });
 
 /** L'écu (pointe en bas), dans le repère du logo, et son filet intérieur. */
-const ECU = "M20 40H190V155C190 230 142 265 105 290C68 265 20 230 20 155Z";
-const FILET = "M33 53H177V153C177 221 134 252 105 274C76 252 33 221 33 153Z";
+// les deux partent du milieu du bord du haut : la jonction du tracé tombe sur une ligne droite, invisible
+const ECU = "M105 40H190V155C190 230 142 265 105 290C68 265 20 230 20 155V40Z";
+const FILET = "M105 53H177V153C177 221 134 252 105 274C76 252 33 221 33 153V53Z";
 /** Deux étoiles à quatre branches, dans le coin de ciel à droite de la tête du cheval. */
 const ETOILES = [
   "M171 88Q171.6 93.4 177 94Q171.6 94.6 171 100Q170.4 94.6 165 94Q170.4 93.4 171 88Z",
@@ -80,24 +81,33 @@ function Ecu({ id, anime }: { id: string; anime: boolean }) {
         {anime ? <rect className="sp-lueur" x="-70" y="30" width="44" height="270" fill={u("reflet")} /> : null}
         <path className="sp-filet" d={FILET} fill="none" stroke="url(#sp-or)" strokeWidth="1.3" opacity=".7" />
       </g>
-      {/* la corde : un trait d'or, puis ses torsades par-dessus */}
-      <path className="sp-corde" d={ECU} pathLength={1} fill="none" stroke="url(#sp-or)" strokeWidth="9" />
-      <path className="sp-torsade" d={ECU} fill="none" stroke="#5a3b12" strokeWidth="9" strokeDasharray="2.5 7" opacity=".55" />
+      {/* la corde : un liseré sombre, puis la torsade d'or (un motif en biais : nette dans les angles) */}
+      <path className="sp-corde" d={ECU} pathLength={1} fill="none" stroke="#1c1207" strokeWidth="12.5" />
+      <path className="sp-corde" d={ECU} pathLength={1} fill="none" stroke="url(#sp-tresse)" strokeWidth="9.5" />
       <g transform={CHEVAL}>
-        <path className="sp-bord" d={SILHOUETTE} pathLength={1} fill="none" stroke="#ffbf6b" strokeWidth="33" strokeLinejoin="round" />
+        <path className="sp-bord" d={SILHOUETTE} pathLength={1} fill="none" stroke="#ffbf6b" strokeWidth="33" strokeLinejoin="round" strokeLinecap="round" />
         <path className="sp-ombre" d={SILHOUETTE} fill="#000" />
       </g>
     </g>
   );
 }
 
-/** Le dégradé d'or de la corde : un seul par page suffit, il ne dépend pas de l'instance. */
+/** L'or et la torsade de la corde : identiques d'une instance à l'autre, un même nom suffit. */
 const OR = (
-  <linearGradient id="sp-or" x1="0" y1="0" x2=".4" y2="1">
-    <stop offset="0" stopColor="#fff4d6" />
-    <stop offset=".45" stopColor="#ecc983" />
-    <stop offset="1" stopColor="#b98238" />
-  </linearGradient>
+  <>
+    <linearGradient id="sp-or" x1="0" y1="0" x2=".4" y2="1">
+      <stop offset="0" stopColor="#fff4d6" />
+      <stop offset=".45" stopColor="#ecc983" />
+      <stop offset="1" stopColor="#b98238" />
+    </linearGradient>
+    {/* un brin clair, un brin d'or, un creux sombre, en biais : la corde torsadée */}
+    <pattern id="sp-tresse" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <rect width="6" height="6" fill="#dcae5f" />
+      <rect width="2.2" height="6" fill="#fff0c8" />
+      <rect x="2.2" width="1.4" height="6" fill="#efcd88" />
+      <rect x="4.6" width="1.4" height="6" fill="#7a4d1c" />
+    </pattern>
+  </>
 );
 
 export function LogoSpirit({ className, pose = false }: { className?: string; pose?: boolean }) {
@@ -120,17 +130,30 @@ export function LogoSpirit({ className, pose = false }: { className?: string; po
             <stop offset=".1" stopColor="#ffe3a0" />
             <stop offset="1" stopColor="#ff7a45" />
           </linearGradient>
-          <path id={`${id}-courbe`} d="M3 268Q105 236 207 268" />
+          <path id={`${id}-courbe`} d="M3 267Q105 235 207 267" />
+          <linearGradient id={`${id}-rouge`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#8a1d1d" />
+            <stop offset=".55" stopColor="#6b1515" />
+            <stop offset="1" stopColor="#4a0d0d" />
+          </linearGradient>
+          <filter id={`${id}-flou`} x="-10%" y="-30%" width="120%" height="160%">
+            <feGaussianBlur stdDeviation="3" />
+          </filter>
         </defs>
         <Ecu id={id} anime />
         {/* la bannière traverse le bas de l'écu : deux pans, puis la bande qui se déroule depuis le centre */}
         <g className="sp-banniere">
-          <path className="sp-pan sp-pan-g" d="M1 244L-55 252-41 276-57 300 1 294Z" fill="#3d0d0d" stroke="url(#sp-or)" strokeWidth="2" />
-          <path className="sp-pan sp-pan-d" d="M209 244L265 252 251 276 267 300 209 294Z" fill="#3d0d0d" stroke="url(#sp-or)" strokeWidth="2" />
-          <path className="sp-bande" d="M-13 234Q105 202 223 234V284Q105 252-13 284Z" fill="#6b1515" stroke="url(#sp-or)" strokeWidth="2.5" />
+          <path className="sp-pan sp-pan-g" d="M1 244L-55 252-41 276-57 300 1 294Z" fill="#3d0d0d" stroke="url(#sp-or)" strokeWidth="2" strokeLinejoin="round" />
+          <path className="sp-pan sp-pan-d" d="M209 244L265 252 251 276 267 300 209 294Z" fill="#3d0d0d" stroke="url(#sp-or)" strokeWidth="2" strokeLinejoin="round" />
+          {/* les plis : là où la bande passe devant ses pans */}
+          <path className="sp-pli" d="M-13 284L1 294V284Z" fill="#1e0505" />
+          <path className="sp-pli" d="M223 284L209 294V284Z" fill="#1e0505" />
+          {/* l'ombre de la bande sur l'écu */}
+          <path className="sp-ombre-bande" d="M-13 238Q105 206 223 238V290Q105 258-13 290Z" fill="#000" opacity=".45" filter={`url(#${id}-flou)`} />
+          <path className="sp-bande" d="M-13 234Q105 202 223 234V284Q105 252-13 284Z" fill={`url(#${id}-rouge)`} stroke="url(#sp-or)" strokeWidth="2.5" strokeLinejoin="round" />
           <text className="sp-devise" fill={`url(#${id}-texte)`}>
             <textPath href={`#${id}-courbe`} startOffset="50%" textAnchor="middle">
-              Spirit Security
+              SPIRIT SECURITY
             </textPath>
           </text>
         </g>

@@ -5,9 +5,8 @@
 .sp-dessin { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 
 /* ---------- l'écu ---------- */
-/* la corde fait le tour, ses torsades paraissent ensuite */
+/* la corde fait le tour depuis le milieu du haut */
 .sp-ecu .sp-corde { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: sp-trace 1.2s cubic-bezier(.45, 0, .2, 1) .1s forwards; }
-.sp-ecu .sp-torsade { opacity: 0; animation: sp-torsade .6s ease 1.1s forwards; }
 /* la nuit se pose, le soleil monte derrière l'horizon, ses raies le traversent l'une après l'autre */
 .sp-ecu .sp-nuit { opacity: 0; animation: sp-fondu-in .7s ease .25s forwards; }
 .sp-ecu .sp-soleil { animation: sp-leve 1.2s cubic-bezier(.2, .7, .2, 1) .4s both; }
@@ -24,7 +23,6 @@
 
 @keyframes sp-trace { to { stroke-dashoffset: 0; } }
 @keyframes sp-fondu-in { to { opacity: 1; } }
-@keyframes sp-torsade { to { opacity: .55; } }
 @keyframes sp-filet { to { opacity: .7; } }
 @keyframes sp-leve { from { transform: translateY(46px); } }
 @keyframes sp-raie { from { transform: scaleX(0); } }
@@ -36,8 +34,10 @@
 .sp-bande { transform-box: fill-box; transform-origin: 50% 50%; animation: sp-deroule .6s cubic-bezier(.45, 0, .2, 1) 2.35s both; }
 .sp-pan { animation: sp-pan-g .45s cubic-bezier(.2, .7, .2, 1) 2.8s both; }
 .sp-pan-d { animation-name: sp-pan-d; }
+.sp-pli { animation: sp-fondu .3s ease 3.1s both; }
+.sp-ombre-bande { transform-box: fill-box; transform-origin: 50% 50%; animation: sp-deroule .6s cubic-bezier(.45, 0, .2, 1) 2.35s both; }
 /* la devise en lettres western (la police est posée ici : une variable CSS ne passe pas dans un attribut SVG) */
-.sp-devise { font: 400 25px var(--sp-western), "Sancreek", serif; animation: sp-fondu .5s ease 2.95s both; }
+.sp-devise { font: 400 20px var(--sp-western), "Sancreek", serif; letter-spacing: 1.5px; animation: sp-fondu .5s ease 2.95s both; }
 @keyframes sp-deroule { from { transform: scaleX(0); } }
 @keyframes sp-pan-g { from { opacity: 0; transform: translateX(40px); } }
 @keyframes sp-pan-d { from { opacity: 0; transform: translateX(-40px); } }
@@ -52,6 +52,5 @@
   .sp-ecu .sp-corde, .sp-ecu .sp-bord { stroke-dashoffset: 0; }
   .sp-ecu .sp-nuit, .sp-ecu .sp-ombre, .sp-ecu .sp-etoile { opacity: 1; }
   .sp-ecu .sp-filet { opacity: .7; }
-  .sp-ecu .sp-torsade { opacity: .55; }
   .sp-ecu .sp-lueur { display: none; }
 }
