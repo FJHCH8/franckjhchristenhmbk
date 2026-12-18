@@ -230,17 +230,20 @@ body:has(.en) .filtre-vhs { display: none; }
 }
 .en .en-bt.plein:active:not(:disabled) { filter: brightness(.93); }
 
-/* la confirmation : le bouton choisi s'étend jusqu'à recouvrir l'autre ; la croix le ramène */
+/* la confirmation : le bouton choisi s'étend jusqu'à recouvrir l'autre ; la croix le ramène.
+   Le bord intérieur glisse (left / right) : Safari laissait le clip-path figé à mi-chemin, le texte coupé. */
 .en-conf {
-  position: absolute; inset: 0; z-index: 2; display: flex; align-items: stretch; border-radius: 16px; overflow: hidden;
+  position: absolute; top: 0; bottom: 0; left: calc(50% + 5px); right: 0; z-index: 2; display: flex; align-items: stretch;
+  border-radius: 16px; overflow: hidden; isolation: isolate; -webkit-mask-image: linear-gradient(#000, #000);
   background: var(--en-ok); color: #03210f; box-shadow: 0 10px 34px rgba(52, 209, 127, .4);
-  clip-path: inset(0 0 0 calc(50% + 5px) round 16px); transition: clip-path .45s var(--cx-net);
+  transition: left .45s var(--cx-net), right .45s var(--cx-net);
 }
 .en-conf.c-refuse {
-  flex-direction: row-reverse; color: #fff; clip-path: inset(0 calc(50% + 5px) 0 0 round 16px);
+  flex-direction: row-reverse; color: #fff; left: 0; right: calc(50% + 5px);
   background: linear-gradient(160deg, #8a1c2b, #5c0f1a); border: 1px solid rgba(255, 95, 109, .6); box-shadow: 0 10px 34px rgba(255, 95, 109, .3), inset 0 1px 0 rgba(255, 255, 255, .18);
 }
-.en-conf.e-ouvert { clip-path: inset(0 round 16px); }
+.en-conf.e-ouvert { left: 0; right: 0; }
+.en-conf > button { min-width: 0; white-space: nowrap; }
 .en .en-conf button { all: unset; box-sizing: border-box; cursor: pointer; color: inherit; transition: background-color .15s ease, --la .35s ease; }
 .en .en-conf .en-conf-x { flex: none; display: grid; place-items: center; width: 50px; border-right: 1px solid rgba(0, 0, 0, .15); }
 .en .en-conf.c-refuse .en-conf-x { border-right: 0; border-left: 1px solid rgba(255, 95, 109, .4); }
