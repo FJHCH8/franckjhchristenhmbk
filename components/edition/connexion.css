@@ -322,7 +322,10 @@ body:has(.cx) .filtre-vhs { display: none; }
 .cx-entrer:active:not(:disabled) { filter: brightness(.92); }
 .cx-entrer:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .cx-entrer:disabled { cursor: default; opacity: .6; }
-.cx-verif .cx-entrer { animation: cx-attend 1s ease-in-out infinite; }
+/* la vérification : le bouton devient sa barre (components/gestes) ; elle va au bout quand l'accès est donné */
+.cx-entrer.ge-progres { --ge-barre: var(--cx-acc-encre, #000); position: relative; overflow: hidden; isolation: isolate; }
+.cx-entrer.ge-progres:disabled { opacity: 1; }
+.cx-ok .cx-entrer.fini { background: var(--cx-vert); }
 @keyframes cx-attend { 50% { filter: brightness(.8); } }
 .cx-pharmacie.cx-erreur .cx-saisie { border-color: rgba(255, 95, 109, .75); background: rgba(255, 95, 109, .1); }
 
@@ -352,7 +355,8 @@ body:has(.cx) .filtre-vhs { display: none; }
 @property --la { syntax: "<number>"; inherits: false; initial-value: 0; }
 .cx :is(.cx-pave button, .cx-voie, .cx-entrer, .cx-saisie, .cx-retour, .cx-oeil) {
   background-image: radial-gradient(circle 110px at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, calc(var(--la) * .2)), transparent 70%);
-  transition-property: background-color, border-color, box-shadow, filter, opacity, --la; transition-duration: .2s, .2s, .25s, .15s, .2s, .35s;
+  transition-property: background-color, border-color, box-shadow, filter, opacity, --la, translate; transition-duration: .2s, .2s, .25s, .15s, .2s, .35s, .45s;
+  transition-timing-function: ease, ease, ease, ease, ease, ease, cubic-bezier(.2, .8, .2, 1);
 }
 @media (hover: hover) { .cx :is(.cx-pave button, .cx-voie, .cx-entrer, .cx-saisie, .cx-retour, .cx-oeil):hover:not(:disabled) { --la: 1; } }
 .cx :is(.cx-pave button, .cx-voie, .cx-entrer, .cx-retour, .cx-oeil):active:not(:disabled), .cx .cx-saisie:focus-within { --la: 1.6; }

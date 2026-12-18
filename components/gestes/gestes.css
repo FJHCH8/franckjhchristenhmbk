@@ -1,0 +1,173 @@
+/* Les gestes du site (components/gestes/Gestes.tsx). Pas de rebond, pas de grossissement ; les fermetures rejouent
+   les ouvertures à l'envers. Les couleurs se règlent par variables (--ge-…) pour vivre sur le verre comme sur le noir. */
+
+:root { --ge-net: cubic-bezier(.2, .8, .2, 1); --ge-sortie: cubic-bezier(.6, 0, .8, .2); }
+
+/* ---------- 1. la bascule : la pastille s'étire vers où elle va (son bord avant part le premier), puis se rattrape ---------- */
+.ge-bascule {
+  --ge-l: 34px; --ge-h: 20px; --ge-p: 2px; --ge-d: calc(var(--ge-h) - 2 * var(--ge-p));
+  position: relative; flex: none; display: inline-block; width: var(--ge-l); height: var(--ge-h); border-radius: 999px; box-sizing: border-box;
+  background: var(--ge-bascule-fond, rgba(255, 255, 255, .16)); box-shadow: inset 0 0 0 1.5px var(--ge-bascule-trait, rgba(255, 255, 255, .28));
+  transition: background-color .3s, box-shadow .3s;
+}
+.ge-bascule::after {
+  content: ""; position: absolute; top: var(--ge-p); bottom: var(--ge-p); border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+  left: var(--ge-p); right: calc(var(--ge-l) - var(--ge-p) - var(--ge-d));
+  /* vers la gauche : le bord gauche part d'abord, le droit suit */
+  transition: left .28s var(--ge-net), right .28s var(--ge-net) .07s;
+}
+.ge-bascule.on, [aria-checked="true"] > .ge-bascule { background: var(--ge-bascule-on, #ff4b5c); box-shadow: inset 0 0 0 1.5px var(--ge-bascule-on, #ff4b5c); }
+.ge-bascule.on::after, [aria-checked="true"] > .ge-bascule::after {
+  left: calc(var(--ge-l) - var(--ge-p) - var(--ge-d)); right: var(--ge-p);
+  /* vers la droite : le bord droit part d'abord, le gauche suit */
+  transition: right .28s var(--ge-net), left .28s var(--ge-net) .07s;
+}
+/* le doigt posé : la pastille s'élargit un peu (elle s'écrase sous le doigt), du côté où elle ira */
+:active > .ge-bascule::after { right: calc(var(--ge-l) - var(--ge-p) - var(--ge-d) - 6px); }
+[aria-checked="true"]:active > .ge-bascule::after { left: calc(var(--ge-l) - var(--ge-p) - var(--ge-d) - 6px); right: var(--ge-p); }
+
+/* ---------- 2. maintenir pour confirmer : le bouton se remplit ; lâché trop tôt, il se vide à l'envers ---------- */
+.ge-maintenir { position: relative; overflow: hidden; isolation: isolate; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ge-remplit {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--ge-remplit, currentColor);
+  clip-path: inset(0 100% 0 0); transition: clip-path .32s var(--ge-sortie);
+}
+.ge-maintenir.tient .ge-remplit, .ge-maintenir.fait .ge-remplit { clip-path: inset(0 0 0 0); transition: clip-path var(--ge-duree, 1.1s) linear; }
+.ge-maintenir.fait .ge-remplit { transition-duration: .1s; }
+/* le texte s'inverse exactement là où le remplissage est passé (sa couleur est celle du remplissage) */
+.ge-maintenir-txt { position: relative; mix-blend-mode: difference; }
+.ge-maintenir.fait { animation: ge-fait .65s ease; }
+@keyframes ge-fait { 40% { filter: brightness(1.35); } }
+
+/* ---------- 3. l'aimant : à la souris, le bouton se décale vers le pointeur (aucune taille ne change) ---------- */
+.ge-aimant, .cx :is(.cx-voie, .cx-entrer, .cx-retour, .cx-musique, .cx-pave button, .en-bt, .en-fl) { translate: var(--ge-mx, 0) var(--ge-my, 0); }
+
+/* ---------- 4. la pastille qui glisse derrière le choix ---------- */
+.ge-pilule { position: relative; isolation: isolate; }
+.ge-pilule::before {
+  content: ""; position: absolute; z-index: -1; left: 0; top: 0; pointer-events: none;
+  width: var(--ge-pw, 0); height: var(--ge-ph, 0); translate: var(--ge-px, 0) var(--ge-py, 0); opacity: var(--ge-pv, 0);
+  border-radius: var(--ge-pl-rayon, 999px); background: var(--ge-pl-fond, #f4f5f9); box-shadow: var(--ge-pl-ombre, none);
+  transition: translate .42s var(--ge-net), width .42s var(--ge-net), height .42s var(--ge-net), opacity .25s;
+}
+.ge-pilule.ge-net::before { transition: opacity .25s; }
+
+/* ---------- 5. le squelette : des lignes grises qui scintillent, puis cèdent la place au contenu, ligne par ligne ---------- */
+.ge-squelette-ligne {
+  display: block; height: var(--ge-sq-h, 10px); width: var(--ge-sq-l, 60%); border-radius: 3px;
+  background: linear-gradient(100deg, rgba(255, 255, 255, .07) 30%, rgba(255, 255, 255, .16) 50%, rgba(255, 255, 255, .07) 70%) 0 0 / 300% 100%;
+  animation: ge-scintille 1.4s linear infinite;
+}
+@keyframes ge-scintille { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+/* la relève : le squelette posé sur la vraie ligne s'efface pendant que le contenu s'écrit dessous */
+.ge-releve > * { position: relative; }
+.ge-releve > *::after {
+  content: ""; position: absolute; inset: var(--ge-rl-inset, 14px 0 13px); pointer-events: none; background:
+    linear-gradient(100deg, rgba(255, 255, 255, .07) 30%, rgba(255, 255, 255, .16) 50%, rgba(255, 255, 255, .07) 70%) 0 0 / 300% 100% no-repeat;
+  -webkit-mask: linear-gradient(#000 0 0) 0 0 / 34% 12px no-repeat, linear-gradient(#000 0 0) 0 22px / 78% 10px no-repeat, linear-gradient(#000 0 0) 0 40px / 52% 8px no-repeat;
+  mask: linear-gradient(#000 0 0) 0 0 / 34% 12px no-repeat, linear-gradient(#000 0 0) 0 22px / 78% 10px no-repeat, linear-gradient(#000 0 0) 0 40px / 52% 8px no-repeat;
+  animation: ge-scintille 1.4s linear infinite, ge-cede .45s ease calc(.12s + var(--k, 0) * 70ms) forwards;
+}
+@keyframes ge-cede { to { opacity: 0; visibility: hidden; } }
+/* le vrai contenu prend la place du squelette au même rythme : il apparaît pendant que les barres s'effacent */
+.ge-releve > * > * { animation: ge-montre .45s ease calc(.12s + var(--k, 0) * 70ms) both; }
+@keyframes ge-montre { from { opacity: 0; } }
+
+/* ---------- 6. le bouton qui devient sa barre de progression ---------- */
+.ge-progres { position: relative; overflow: hidden; isolation: isolate; }
+.ge-progres::after {
+  content: ""; position: absolute; left: 0; bottom: 0; z-index: 1; height: 3px; width: 100%; pointer-events: none;
+  background: var(--ge-barre, currentColor); transform-origin: left; transform: scaleX(0); opacity: 0;
+  transition: transform .3s var(--ge-sortie), opacity .3s, height .35s var(--ge-net);
+}
+.ge-progres > * { transition: opacity .25s, translate .35s var(--ge-net), filter .25s; }
+/* en cours : le texte s'efface vers le haut, le bouton se fait mince barre qui avance vers 90 % sans jamais finir seule */
+.ge-progres.en-cours > * { opacity: 0; translate: 0 -40%; filter: blur(3px); }
+.ge-progres.en-cours::after { height: 100%; opacity: .32; animation: ge-avance 2.4s cubic-bezier(.1, .7, .3, 1) forwards; }
+@keyframes ge-avance { from { transform: scaleX(.04); } to { transform: scaleX(.9); } }
+/* fini : la barre va au bout, puis le bouton revient */
+.ge-progres.fini::after { opacity: .32; height: 100%; transform: scaleX(1); transition: transform .25s ease, opacity .4s .3s, height .35s var(--ge-net) .3s; animation: none; }
+
+/* ---------- 7. le menu qui naît du bouton ---------- */
+.ge-menu-voile { position: fixed; inset: 0; z-index: 2147483400; }
+.ge-menu {
+  position: fixed; display: grid; padding: 6px; box-sizing: border-box; border-radius: 16px;
+  background: rgba(18, 18, 22, .94); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 18px 50px rgba(0, 0, 0, .6);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  font: 500 13px/1.3 var(--ge-police, inherit); color: #f4f5f9;
+  animation: ge-menu-ouvre .36s var(--ge-net) both;
+}
+.ge-menu.ferme { animation: ge-menu-ouvre .22s var(--ge-sortie) reverse both; }
+@keyframes ge-menu-ouvre { from { clip-path: circle(0 at var(--ge-ox) var(--ge-oy)); opacity: .2; } to { clip-path: circle(150% at var(--ge-ox) var(--ge-oy)); opacity: 1; } }
+.ge-menu button {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: background-color .15s;
+  animation: ge-menu-ligne .32s var(--ge-net) calc(.06s + var(--i) * .04s) both;
+}
+.ge-menu.ferme button { animation: ge-menu-ligne .16s var(--ge-sortie) calc((var(--n) - 1 - var(--i)) * .025s) reverse both; }
+@keyframes ge-menu-ligne { from { opacity: 0; translate: 0 6px; } }
+.ge-menu button:hover, .ge-menu button:focus-visible { background: rgba(255, 255, 255, .09); }
+.ge-menu button:focus-visible { outline: 1.5px solid rgba(255, 255, 255, .6); outline-offset: -1.5px; }
+.ge-menu button.danger { color: #ff7a86; }
+.ge-menu button svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ge-menu-bt.actif { background: rgba(255, 255, 255, .12); }
+
+/* ---------- 8. la loupe qui s'étire en champ ---------- */
+.ge-recherche {
+  --ge-r-h: 34px; position: relative; display: flex; align-items: center; height: var(--ge-r-h); width: var(--ge-r-h); box-sizing: border-box;
+  border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--ge-r-trait, rgba(255, 255, 255, .3)); background: var(--ge-r-fond, transparent);
+  transition: width .45s var(--ge-net), background-color .3s, box-shadow .3s; overflow: hidden;
+}
+.ge-recherche.ouvert { width: var(--ge-r-large, min(260px, 100%)); background: var(--ge-r-fond-ouvert, rgba(255, 255, 255, .08)); box-shadow: inset 0 0 0 1.5px var(--ge-r-trait-ouvert, rgba(255, 255, 255, .6)); transition-timing-function: var(--ge-net); }
+.ge-recherche:not(.ouvert) { transition: width .32s var(--ge-sortie) .08s, background-color .3s, box-shadow .3s; }
+.ge-recherche button { all: unset; flex: none; display: grid; place-items: center; width: var(--ge-r-h); height: var(--ge-r-h); cursor: pointer; color: inherit; -webkit-tap-highlight-color: transparent; }
+.ge-recherche svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.ge-recherche-loupe svg { transition: rotate .45s var(--ge-net); }
+.ge-recherche.ouvert .ge-recherche-loupe svg { rotate: 90deg; }
+.ge-recherche input {
+  all: unset; flex: 1; min-width: 0; height: 100%; font: inherit; color: inherit; opacity: 0; translate: 8px 0;
+  transition: opacity .2s, translate .3s var(--ge-net);
+}
+.ge-recherche input::-webkit-search-cancel-button { display: none; }
+.ge-recherche input::placeholder { color: currentColor; opacity: .45; }
+.ge-recherche.ouvert input { opacity: 1; translate: 0 0; transition-delay: .15s; }
+.ge-recherche-x { opacity: 0; transition: opacity .2s; }
+.ge-recherche.ouvert .ge-recherche-x { opacity: .75; transition-delay: .25s; }
+.ge-recherche button:focus-visible { outline: 1.5px solid currentColor; outline-offset: -4px; border-radius: 999px; }
+
+/* ---------- 9. pencher selon la vitesse du défilement ---------- */
+.ge-penche { transform: perspective(700px) rotateX(calc(var(--ge-v, 0) * -9deg)) translateY(calc(var(--ge-v, 0) * 4px)); transform-origin: 50% calc(50% - var(--ge-v, 0) * 200%); will-change: transform; }
+
+/* ---------- 10. le cœur liquide ---------- */
+.ge-coeur {
+  all: unset; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font: inherit; font-variant-numeric: tabular-nums; color: inherit; padding: 4px 8px 4px 4px; border-radius: 999px; transition: background-color .2s;
+}
+.ge-coeur:focus-visible { outline: 1.5px solid currentColor; outline-offset: 2px; }
+@media (hover: hover) { .ge-coeur:not(.plein):hover { background: rgba(255, 75, 92, .1); } }
+.ge-coeur svg { width: 22px; height: 22px; overflow: visible; }
+.ge-coeur-trait { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; transition: stroke .4s; }
+.ge-coeur.plein .ge-coeur-trait { stroke: #ff4b5c; }
+.ge-coeur-vague { fill: #ff4b5c; }
+.ge-coeur-vague.arriere { fill: #ff8a95; opacity: .7; }
+/* le niveau : vide (sous le cœur), plein (au-dessus) */
+.ge-coeur-niveau { transform: translateY(18px); }
+.ge-coeur.plein .ge-coeur-niveau { transform: translateY(-1px); }
+.ge-coeur.verse .ge-coeur-niveau { transition: transform 1.1s cubic-bezier(.3, .1, .3, 1); }
+.ge-coeur.verse .ge-coeur-vague { animation: ge-vague 1.1s linear 2; }
+.ge-coeur.verse .ge-coeur-vague.arriere { animation-duration: 1.5s; animation-direction: reverse; }
+@keyframes ge-vague { from { translate: 0 0; } to { translate: 12px 0; } }
+/* une fois rempli, une petite lueur monte du verre */
+.ge-coeur.verse svg { animation: ge-lueur 1.6s ease .7s; }
+@keyframes ge-lueur { 40% { filter: drop-shadow(0 0 6px rgba(255, 75, 92, .8)); } }
+.ge-coeur.pas-vu .ge-coeur-niveau { visibility: hidden; }
+/* le compte : l'ancien chiffre monte et s'efface, le nouveau arrive d'en dessous */
+.ge-coeur.verse .ge-coeur-n { animation: ge-chiffre .45s var(--ge-net) .35s both; }
+@keyframes ge-chiffre { from { opacity: 0; translate: 0 8px; filter: blur(3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ge-bascule::after, .ge-pilule::before, .ge-recherche, .ge-recherche input, .ge-remplit, .ge-progres > *, .ge-progres::after { transition: none !important; }
+  .ge-menu, .ge-menu button, .ge-coeur *, .ge-releve > *::after, .ge-releve > * > *, .ge-squelette-ligne { animation: none !important; }
+  .ge-releve > *::after { display: none; }
+  .ge-penche { transform: none; }
+}

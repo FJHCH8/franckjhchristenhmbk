@@ -39,7 +39,7 @@
 @keyframes sp-monte { from { opacity: 0; filter: blur(.8cqw) drop-shadow(0 1.4cqw 3cqw rgba(0, 0, 0, .7)); } }
 .sp-contour { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 /* le voile : l'intérieur du contour s'assombrit, le mot « Spirit » passe derrière le cheval */
-.sp-ombre { fill: rgba(6, 9, 16, .5); stroke: none; opacity: 0; animation: sp-fondu-in 1s ease 1.2s forwards; }
+.sp-ombre { fill: rgba(226, 183, 108, .13); stroke: none; opacity: 0; animation: sp-fondu-in 1s ease 1.2s forwards; }
 .sp-trait { stroke: url(#sp-cerne); stroke-width: 13; stroke-dasharray: var(--l) var(--l); stroke-dashoffset: var(--l); filter: drop-shadow(0 0 6px rgba(226, 183, 108, .45)); animation: sp-trace 1.9s cubic-bezier(.45, 0, .2, 1) .55s forwards; }
 /* le reflet : une courte lumière blanche court une fois tout le tour, l'ouverture finie */
 .sp-reflet { stroke: #fff8e6; stroke-width: 10; stroke-dasharray: 220 var(--l); stroke-dashoffset: 220; opacity: 0; filter: drop-shadow(0 0 8px #fff1cf); animation: sp-reflet 2.6s cubic-bezier(.45, 0, .3, 1) 2.7s; }

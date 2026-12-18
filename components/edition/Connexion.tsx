@@ -24,6 +24,7 @@ import { LIGNE, RONDS } from "@/components/Logo";
 import { MONOGRAMME } from "@/components/LogoFjhc";
 import { clic } from "@/lib/sons";
 import { LogoSpirit } from "@/components/spirit/LogoSpirit";
+import { aimant } from "@/components/gestes/Gestes";
 import { MARQUE_EDITION } from "./VeilleEdition";
 import "./connexion.css";
 
@@ -321,7 +322,9 @@ export function LogoTrace({ className = "" }: { className?: string }) {
  * La lumière sous le doigt : sur le verre (touches, choix, champs, boutons), un halo suit le pointeur ; il ne fait
  * qu'éclairer (rien ne grossit). À poser sur le conteneur : onPointerMove={lumiere}.
  */
-export function lumiere(e: { target: EventTarget | null; clientX: number; clientY: number; type?: string }) {
+export function lumiere(e: { target: EventTarget | null; clientX: number; clientY: number; type?: string; pointerType?: string }) {
+  // à la souris, le bouton survolé se penche aussi un peu vers le pointeur (l'aimant)
+  if (e.type === "pointermove") aimant(e);
   const el = (e.target as Element | null)?.closest?.("button, a, .cx-saisie, .cx-lum");
   if (!(el instanceof HTMLElement)) return;
   const r = el.getBoundingClientRect();
@@ -794,7 +797,8 @@ export function ConnexionPharmacie({ onFermer }: { onFermer: () => void }) {
                   </button>
                 </span>
               </label>
-              <button type="submit" className="cx-entrer" disabled={occupe}>
+              {/* le bouton devient la barre de la vérification, qui va au bout quand l'accès est donné */}
+              <button type="submit" className={`cx-entrer ge-progres${etat === "verif" ? " en-cours" : ""}${etat === "ok" ? " fini" : ""}`} disabled={occupe} aria-busy={etat === "verif"}>
                 <span>{t("Entrer")}</span>
                 <Ic nom="suite" />
               </button>

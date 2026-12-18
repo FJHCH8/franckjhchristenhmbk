@@ -2,7 +2,7 @@
    Le noir couvre tout dès la première image ; le logo se joue sur la toile ; à la fin, le noir s'efface sur la page
    et la constellation se brouille avec lui. */
 .intro-logo-ouv {
-  position: fixed; inset: 0; z-index: 2147482500; background: #000; cursor: default;
+  position: fixed; inset: 0; z-index: 2147483050; /* au-dessus de la page de ban (.teo-page), qui se joue après elle */ background: #000; cursor: default;
   transition: opacity .85s ease;
   /* filet de sécurité, si rien ne se joue (script bloqué…) */
   animation: intro-logo-secours .6s ease 11.5s forwards;

@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { useLocale, useTraduire } from "@/components/Locale";
 import { Icone } from "@/components/Icone";
 import { clic } from "@/lib/sons";
+import { aimant, Maintenir, MenuOrigine, RechercheDepliee, usePilule, useVitesse } from "@/components/gestes/Gestes";
 import "./bans.css";
 
 type Cause = "android" | "ordinateur" | "ip" | "suspect" | "clics" | "regles" | "copie" | "capture" | "avis" | "espion" | "piratage";
@@ -79,7 +80,12 @@ export function PageBans({ jeton, majJeton, fermer }: { jeton: string; majJeton:
   const [brouillon, setBrouillon] = useState<Brouillon>({ motif: "suspect", duree: "", message: "" });
   const [occupe, setOccupe] = useState(false);
   const [avis, setAvis] = useState("");
-  const [confirmer, setConfirmer] = useState("");
+  // la recherche (n° de dossier, motif ou message), l'action en cours (le bouton devient sa barre), la relève du squelette
+  const [cherche, setCherche] = useState("");
+  const [enCours, setEnCours] = useState<"" | "appliquer" | "lever">("");
+  const [fini, setFini] = useState("");
+  const [releve, setReleve] = useState(false);
+  const premiere = useRef(false);
   const [part, setPart] = useState("");
   const [fermant, setFermant] = useState(false);
   const jetonActuel = useRef(jeton);
@@ -93,6 +99,12 @@ export function PageBans({ jeton, majJeton, fermer }: { jeton: string; majJeton:
         .then(async (r) => ({ ok: r.ok, d: (await r.json().catch(() => ({}))) as { dossiers?: DossierBan[] } }))
         .then(({ ok, d }) => {
           if (!ok || !d.dossiers) return setErreur("Session absente.");
+          // la première lecture : chaque ligne du squelette cède la place à son dossier
+          if (!premiere.current) {
+            premiere.current = true;
+            setReleve(true);
+            window.setTimeout(() => setReleve(false), 1800);
+          }
           setListe(d.dossiers);
         })
         .catch(() => setErreur("Pas de réseau.")),
@@ -111,6 +123,8 @@ export function PageBans({ jeton, majJeton, fermer }: { jeton: string; majJeton:
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // un menu ⋯ ouvert ou la recherche dépliée se ferment d'abord : Échap ne quitte la page qu'ensuite
+        if (document.querySelector(".ge-menu-voile.ouvert, .ge-recherche.ouvert")) return;
         e.stopPropagation();
         partir();
       }
@@ -141,7 +155,6 @@ export function PageBans({ jeton, majJeton, fermer }: { jeton: string; majJeton:
   const basculer = (d: DossierBan) => {
     clic();
     setAvis("");
-    setConfirmer("");
     if (ouvert === d.numero) {
       setRepli(true);
       window.setTimeout(() => {
@@ -184,23 +197,39 @@ export function PageBans({ jeton, majJeton, fermer }: { jeton: string; majJeton:
     }
   };
 
-  const appliquer = async (d: DossierBan) => {
-    clic();
-    const corps: Record<string, unknown> = { numero: d.numero, action: "sanctionner", motif: brouillon.motif, message: brouillon.message };
-    if (brouillon.duree) corps.duree = brouillon.duree;
-    if (await ecrire(corps, "Enregistré.")) {
-      setBrouillon((b) => ({ ...b, duree: "" }));
-      await charger();
-    }
+  /** le bouton devient sa barre pendant l'écriture ; elle va au bout, puis le bouton revient */
+  const enBarre = async (quoi: "appliquer" | "lever", faire: () => Promise<void>) => {
+    setEnCours(quoi);
+    await faire();
+    setEnCours("");
+    setFini(quoi);
+    window.setTimeout(() => setFini(""), 700);
   };
-  const lever = async (d: DossierBan) => {
+  const appliquer = (d: DossierBan) =>
+    enBarre("appliquer", async () => {
+      clic();
+      const corps: Record<string, unknown> = { numero: d.numero, action: "sanctionner", motif: brouillon.motif, message: brouillon.message };
+      if (brouillon.duree) corps.duree = brouillon.duree;
+      if (await ecrire(corps, "Enregistré.")) {
+        setBrouillon((b) => ({ ...b, duree: "" }));
+        await charger();
+      }
+    });
+  const lever = (d: DossierBan) =>
+    enBarre("lever", async () => {
+      clic();
+      if (await ecrire({ numero: d.numero, action: "lever" }, "Ban levé.")) await charger();
+    });
+  const copier = (d: DossierBan) => {
     clic();
-    if (await ecrire({ numero: d.numero, action: "lever" }, "Ban levé.")) await charger();
+    void navigator.clipboard
+      ?.writeText(d.numero)
+      .then(() => setAvis(t("Numéro copié.")))
+      .catch(() => undefined);
   };
+  /** supprimer se fait en maintenant le bouton : il se remplit ; lâché trop tôt, il se vide */
   const supprimer = async (d: DossierBan) => {
     clic();
-    if (confirmer !== d.numero) return setConfirmer(d.numero);
-    setConfirmer("");
     if (!(await ecrire({ numero: d.numero, action: "supprimer" }, "Dossier supprimé."))) return;
     // la ligne se replie, puis la liste se relit
     setPart(d.numero);
@@ -213,11 +242,20 @@ export function PageBans({ jeton, majJeton, fermer }: { jeton: string; majJeton:
 
   const actifs = liste?.filter((d) => !d.leve).length ?? 0;
   const leves = (liste?.length ?? 0) - actifs;
-  const vus = (liste ?? []).filter((d) => (filtre === "tous" ? true : filtre === "actifs" ? !d.leve : d.leve));
+  const mot = cherche.trim().toLowerCase();
+  const vus = (liste ?? []).filter(
+    (d) =>
+      (filtre === "tous" ? true : filtre === "actifs" ? !d.leve : d.leve) &&
+      (!mot || d.numero.toLowerCase().includes(mot) || t(LIBELLE[d.cause] ?? "").toLowerCase().includes(mot) || d.message.toLowerCase().includes(mot)),
+  );
+  const pilFiltres = usePilule<HTMLDivElement>(filtre);
+  const pilMotifs = usePilule<HTMLDivElement>(`${ouvert}.${brouillon.motif}`);
+  const pilDurees = usePilule<HTMLDivElement>(`${ouvert}.${brouillon.duree}`);
+  const corpsRef = useVitesse<HTMLDivElement>();
 
   if (!hote) return null;
   return createPortal(
-    <div className={`bans${fermant ? " ferme" : ""}`} role="dialog" aria-modal="true" aria-label={t("Bans")}>
+    <div className={`bans${fermant ? " ferme" : ""}`} role="dialog" aria-modal="true" aria-label={t("Bans")} onPointerMove={aimant} onPointerLeave={aimant}>
       <header className="bans-haut">
         <button type="button" ref={retour} className="bans-retour" onClick={partir}>
           <Icone nom="arrow_back" /> {t("Retour")}
@@ -226,7 +264,8 @@ export function PageBans({ jeton, majJeton, fermer }: { jeton: string; majJeton:
         <p className="bans-compte">
           {actifs} {t("actifs")} · {leves} {t("levés")}
         </p>
-        <div className="bans-filtres" role="tablist">
+        <div className="bans-outils">
+        <div className="bans-filtres ge-pilule" role="tablist" ref={pilFiltres}>
           {(
             [
               ["tous", "Tous"],
@@ -239,17 +278,30 @@ export function PageBans({ jeton, majJeton, fermer }: { jeton: string; majJeton:
             </button>
           ))}
         </div>
+        <RechercheDepliee className="bans-cherche" valeur={cherche} changer={setCherche} etiquette={t("Rechercher un dossier")} fermerLabel={t("Fermer la recherche")} />
+        </div>
       </header>
-      <div className="bans-corps">
+      <div className="bans-corps" ref={corpsRef}>
         {erreur ? <p className="bans-vide">{t(erreur)}</p> : null}
-        {!erreur && liste === null ? <p className="bans-vide">…</p> : null}
-        {liste && !vus.length ? <p className="bans-vide">{t("Aucun dossier.")}</p> : null}
-        <ul className="bans-liste" key={filtre}>
+        {!erreur && liste === null ? (
+          // le squelette : la forme des dossiers à venir, qui scintille
+          <ul className="bans-liste bans-squelette" aria-label={t("Chargement")}>
+            {[0, 1, 2, 3, 4].map((k) => (
+              <li key={k} style={{ "--k": k } as CSSProperties}>
+                <i className="ge-squelette-ligne" style={{ "--ge-sq-l": "34%", "--ge-sq-h": "12px" } as CSSProperties} />
+                <i className="ge-squelette-ligne" style={{ "--ge-sq-l": `${78 - k * 6}%` } as CSSProperties} />
+                <i className="ge-squelette-ligne" style={{ "--ge-sq-l": "52%", "--ge-sq-h": "8px" } as CSSProperties} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {liste && !vus.length ? <p className="bans-vide">{t(mot ? "Aucun résultat." : "Aucun dossier.")}</p> : null}
+        <ul className={`bans-liste${releve ? " ge-releve" : ""}`} key={filtre}>
           {vus.map((d, k) => {
             const ici = ouvert === d.numero;
             return (
               <li key={d.numero} className={`${d.leve ? "leve" : ""}${ici ? " ouvert" : ""}${part === d.numero ? " part" : ""}`} style={{ "--k": Math.min(k, 14) } as CSSProperties}>
-                <button type="button" className="bans-tete" aria-expanded={ici} onClick={() => basculer(d)}>
+                <button type="button" className="bans-tete ge-penche" aria-expanded={ici} onClick={() => basculer(d)}>
                   <span className="bans-ligne1">
                     <b className="bans-n">{d.numero}</b>
                     <i className="bans-statut">{d.leve ? t("Levé") : t("Actif")}</i>
@@ -260,11 +312,26 @@ export function PageBans({ jeton, majJeton, fermer }: { jeton: string; majJeton:
                     {d.piratage ? ` · ${t("Piratage")} ${d.piratage}` : ""} · {etat(d)}
                   </small>
                 </button>
+                <MenuOrigine
+                  className="bans-plus"
+                  etiquette={`${t("Actions")} · ${d.numero}`}
+                  choix={[
+                    { nom: t(ici ? "Fermer le dossier" : "Ouvrir le dossier"), agir: () => basculer(d) },
+                    { nom: t("Copier le numéro"), agir: () => copier(d) },
+                    ...(!d.leve ? [{ nom: t("Lever le ban"), agir: () => void lever(d) }] : []),
+                  ]}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="6" cy="12" r="1.4" />
+                    <circle cx="12" cy="12" r="1.4" />
+                    <circle cx="18" cy="12" r="1.4" />
+                  </svg>
+                </MenuOrigine>
                 {ici ? (
                   <div className={`bans-edit${repli ? " repli" : ""}`}>
                     <fieldset>
                       <legend>{t("Motif")}</legend>
-                      <div className="bans-motifs" role="radiogroup">
+                      <div className="bans-motifs ge-pilule" role="radiogroup" ref={pilMotifs}>
                         {CAUSES.map(([c, nom]) => (
                           <button key={c} type="button" role="radio" aria-checked={brouillon.motif === c} className={brouillon.motif === c ? "on" : ""} onClick={() => (clic(), setBrouillon((b) => ({ ...b, motif: c })))}>
                             <i aria-hidden="true" />
@@ -280,7 +347,7 @@ export function PageBans({ jeton, majJeton, fermer }: { jeton: string; majJeton:
                           {t("Actuellement")} : {etat(d)}
                         </span>
                       </legend>
-                      <div className="bans-durees" role="radiogroup">
+                      <div className="bans-durees ge-pilule" role="radiogroup" ref={pilDurees}>
                         {DUREES.map(([v, nom]) => (
                           <button
                             key={v}
@@ -309,17 +376,29 @@ export function PageBans({ jeton, majJeton, fermer }: { jeton: string; majJeton:
                       />
                     </fieldset>
                     <div className="bans-actions">
-                      <button type="button" className="bans-appliquer" disabled={occupe} onClick={() => void appliquer(d)}>
-                        {d.leve ? t("Bannir à nouveau") : t("Appliquer")}
+                      <button
+                        type="button"
+                        className={`bans-appliquer ge-progres ge-aimant${enCours === "appliquer" ? " en-cours" : ""}${fini === "appliquer" ? " fini" : ""}`}
+                        disabled={occupe}
+                        aria-busy={enCours === "appliquer"}
+                        onClick={() => void appliquer(d)}
+                      >
+                        <span>{d.leve ? t("Bannir à nouveau") : t("Appliquer")}</span>
                       </button>
                       {!d.leve ? (
-                        <button type="button" className="bans-lever" disabled={occupe} onClick={() => void lever(d)}>
-                          {t("Lever le ban")}
+                        <button
+                          type="button"
+                          className={`bans-lever ge-progres ge-aimant${enCours === "lever" ? " en-cours" : ""}${fini === "lever" ? " fini" : ""}`}
+                          disabled={occupe}
+                          aria-busy={enCours === "lever"}
+                          onClick={() => void lever(d)}
+                        >
+                          <span>{t("Lever le ban")}</span>
                         </button>
                       ) : null}
-                      <button type="button" className={`bans-suppr${confirmer === d.numero ? " sur" : ""}`} disabled={occupe} onClick={() => void supprimer(d)}>
-                        {confirmer === d.numero ? t("Toucher encore pour supprimer") : t("Supprimer le dossier")}
-                      </button>
+                      <Maintenir className="bans-suppr ge-aimant" disabled={occupe} onFin={() => void supprimer(d)} aide={t("Maintenir pour supprimer")}>
+                        {t("Maintenir pour supprimer")}
+                      </Maintenir>
                     </div>
                     <p className="bans-avis" aria-live="polite">
                       {avis}

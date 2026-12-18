@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 import { useLocale, useTraduire } from "@/components/Locale";
 import { Icone } from "@/components/Icone";
 import { clic } from "@/lib/sons";
+import { Bascule, Maintenir } from "@/components/gestes/Gestes";
 import { DUREES_SECOURS, PAGES_SECOURS } from "@/lib/pagesSecours";
 import { PhotoProfil, reduirePhoto } from "@/components/PhotoProfil";
 import "./bans.css";
@@ -66,7 +67,6 @@ export function PageSecours({ jeton, majJeton, fermer }: { jeton: string; majJet
   const [copie, setCopie] = useState(false);
   const [occupe, setOccupe] = useState(false);
   const [avis, setAvis] = useState("");
-  const [confirmer, setConfirmer] = useState("");
   const [part, setPart] = useState("");
   const [fermant, setFermant] = useState(false);
   const [maintenant, setMaintenant] = useState(() => Date.now());
@@ -123,7 +123,6 @@ export function PageSecours({ jeton, majJeton, fermer }: { jeton: string; majJet
   const basculer = (id: string, apres?: () => void) => {
     clic();
     setAvis("");
-    setConfirmer("");
     if (ouvert === id) {
       setRepli(true);
       window.setTimeout(() => {
@@ -233,8 +232,6 @@ export function PageSecours({ jeton, majJeton, fermer }: { jeton: string; majJet
   };
   const supprimer = async (c: CodeSecours) => {
     clic();
-    if (confirmer !== c.id) return setConfirmer(c.id);
-    setConfirmer("");
     if (!(await ecrire({ action: "supprimer", id: c.id }))) return;
     setPart(c.id);
     window.setTimeout(() => {
@@ -261,12 +258,12 @@ export function PageSecours({ jeton, majJeton, fermer }: { jeton: string; majJet
           <button
             key={p.chemin}
             type="button"
-            role="checkbox"
+            role="switch"
             aria-checked={on}
             className={on ? "on" : ""}
             onClick={() => (clic(), changer(on ? choisies.filter((x) => x !== p.chemin) : [...choisies, p.chemin]))}
           >
-            <i aria-hidden="true" />
+            <Bascule on={on} />
             {t(p.nom)}
             <small>{p.chemin}</small>
           </button>
@@ -520,9 +517,9 @@ export function PageSecours({ jeton, majJeton, fermer }: { jeton: string; majJet
                       </div>
                     ) : null}
                     <div className="bans-actions">
-                      <button type="button" className={`bans-suppr${confirmer === c.id ? " sur" : ""}`} disabled={occupe} onClick={() => void supprimer(c)}>
-                        {confirmer === c.id ? t("Toucher encore pour supprimer") : t("Supprimer le code")}
-                      </button>
+                      <Maintenir className="bans-suppr" disabled={occupe} onFin={() => void supprimer(c)} aide={t("Maintenir pour supprimer")}>
+                        {t("Maintenir pour supprimer")}
+                      </Maintenir>
                     </div>
                     <p className="bans-avis" aria-live="polite">
                       {avis}

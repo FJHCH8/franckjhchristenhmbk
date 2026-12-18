@@ -14,6 +14,7 @@ import { Icone, type NomIcone } from "@/components/Icone";
 import { LocaleProvider, estEtrangere, useLocale, useTraduire } from "@/components/Locale";
 import { LIGNE, RONDS } from "@/components/Logo";
 import { MONOGRAMME } from "@/components/LogoFjhc";
+import { CoeurLiquide } from "@/components/gestes/Gestes";
 import { Signature } from "@/components/Signature";
 import "@/components/teodor/teodor.css";
 import { Parametres } from "@/components/Parametres";
@@ -2508,9 +2509,8 @@ function Interieur({ t, rubrique, citations, projets }: { t: number | null; rubr
               </span>
             ) : null}
             {typeof e.coeurs === "number" ? (
-              <span>
-                <small>♥</small>
-                {e.coeurs}
+              <span className="c-coeur">
+                <CoeurLiquide id={e.id} n={e.coeurs} etiquette={tr("J’aime")} />
               </span>
             ) : null}
           </div>

@@ -247,11 +247,41 @@ function Ecran({ android }: { android: boolean }) {
   );
 
   // le doigt : glisser vers la gauche, loi suivante ; vers la droite, loi précédente
+  // pendant le glissé, la plaque suit un peu le doigt et penche selon sa vitesse (puis se redresse quand il s'arrête)
   const glisse = useRef<{ x: number; y: number } | null>(null);
-  const toucheLoi = (e: PointerEvent) => (glisse.current = { x: e.clientX, y: e.clientY });
+  const plaque = useRef<HTMLDivElement>(null);
+  const suivi = useRef({ x: 0, t: 0, v: 0, repos: 0 });
+  const toucheLoi = (e: PointerEvent) => {
+    glisse.current = { x: e.clientX, y: e.clientY };
+    suivi.current = { x: e.clientX, t: performance.now(), v: 0, repos: 0 };
+    plaque.current?.classList.add("tient");
+  };
+  const redresser = () => {
+    const p = plaque.current;
+    p?.classList.remove("tient");
+    p?.style.removeProperty("--ge-dx");
+    p?.style.removeProperty("--ge-vt");
+  };
+  const bougeLoi = (e: PointerEvent) => {
+    const g = glisse.current;
+    const p = plaque.current;
+    if (!g || !p || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const s = suivi.current;
+    const t = performance.now();
+    s.v = s.v * 0.6 + ((e.clientX - s.x) / Math.max(8, t - s.t)) * 0.4;
+    s.x = e.clientX;
+    s.t = t;
+    const dx = e.clientX - g.x;
+    p.style.setProperty("--ge-dx", `${(Math.sign(dx) * Math.min(60, Math.abs(dx) * 0.28)).toFixed(1)}px`);
+    p.style.setProperty("--ge-vt", Math.max(-1, Math.min(1, s.v / 2.2)).toFixed(3));
+    window.clearTimeout(s.repos);
+    s.repos = window.setTimeout(() => plaque.current?.style.setProperty("--ge-vt", "0"), 70);
+  };
   const lacheLoi = (e: PointerEvent) => {
     const g = glisse.current;
     glisse.current = null;
+    window.clearTimeout(suivi.current.repos);
+    redresser();
     if (!g) return;
     const dx = e.clientX - g.x;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - g.y)) aller(dx < 0 ? n + 1 : n - 1);
@@ -467,11 +497,11 @@ function Ecran({ android }: { android: boolean }) {
           </div>
 
           {/* la loi : la plaque prend sa taille, puis le texte se dévoile */}
-          <div className="en-loi-zone" style={{ "--o": 3 } as CSSProperties} onPointerDown={toucheLoi} onPointerUp={lacheLoi} onPointerCancel={() => (glisse.current = null)}>
+          <div className="en-loi-zone" style={{ "--o": 3 } as CSSProperties} onPointerDown={toucheLoi} onPointerMove={bougeLoi} onPointerUp={lacheLoi} onPointerCancel={() => ((glisse.current = null), redresser())}>
             <div ref={mesureur} className="en-loi-mesureur" aria-hidden="true">
               <ContenuLoi i={mesure} tape={1} mesure android={android} />
             </div>
-            <div className={`en-loi l-${etatLoi}`} style={styleLoi} aria-live="polite">
+            <div ref={plaque} className={`en-loi l-${etatLoi}`} style={styleLoi} aria-live="polite">
               {etatLoi === "ecrit" || etatLoi === "efface" ? <ContenuLoi key={`${affiche}`} i={affiche} tape={etatLoi === "efface" ? 1 : tape} android={android} /> : null}
             </div>
           </div>
@@ -501,7 +531,8 @@ function Ecran({ android }: { android: boolean }) {
                 </button>
                 <button
                   type="button"
-                  className="en-conf-ok"
+                  className={`en-conf-ok ge-progres${envoi ? " en-cours" : ""}`}
+                  aria-busy={envoi}
                   onClick={() => (conf.choix === "accepte" ? void oui() : non())}
                   disabled={conf.etat !== "ouvert" || envoi}
                   ref={(b) => {

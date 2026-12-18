@@ -19,7 +19,7 @@ const SECOURS = 11_000;
  * spirale et tournent autour de lui — tant que la page n'a pas fini de charger, elles continuent de tourner —, puis
  * chacune se pose à sa place et la ligne les relie : la constellation. Elle reste un instant, puis le noir s'efface
  * sur la page. Un appui accélère l'ouverture.
- * Les pages qui ont leur propre ouverture (ban, maintenance, erreur…) retirent la classe html.intro-joue :
+ * Les pages qui ont leur propre ouverture (maintenance, erreur…) retirent la classe html.intro-joue :
  * l'ouverture s'efface alors tout de suite.
  */
 export function Intro() {

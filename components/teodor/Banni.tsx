@@ -12,6 +12,7 @@
  * ban s'efface et la page de connexion s'ouvre, avec deux choix — la clé temporaire, avec laquelle Franck lève le ban
  * (/api/bannis/lever, lib/levee.ts), ou un code de secours, avec lequel un banni ouvre ses pages.
  */
+import { apresIntro } from "@/components/Intro";
 import { MONOGRAMME, PiedLogo } from "@/components/LogoFjhc";
 import { LIGNE, RONDS } from "@/components/Logo";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -109,50 +110,11 @@ type Dossier = {
 
 /* ---------------- la mise en scène ---------------- */
 
-/** Le chargement avec le logo (ms), puis son départ en fondu. */
-const CHARGE = 2300;
-const CHARGE_SORT = 520;
+/** Filet de sécurité : si l'ouverture du site ne prévient jamais de sa fin, Teodor arrive quand même (ms). */
+const ATTENTE_INTRO = 12_500;
 /** Après Teodor : la marge s'allume, puis la fiche, puis la pharmacie. */
 const VERS_FICHE = 650;
 const VERS_FIN = 1700;
-/** Les graduations des anneaux (géométrie radiale). */
-const GRADS = 60;
-const ease = (k: number) => 1 - Math.pow(1 - k, 3);
-
-/**
- * 1. Le chargement : le monogramme se trace au milieu d'un anneau de graduations qui s'allument une à une, le
- *    pourcentage compte. Ni le nom ni le logo de la marge ne sont encore là. Il part en fondu (son entrée à l'envers).
- */
-function Chargeur({ sort }: { sort: boolean }) {
-  const [pc, setPc] = useState(0);
-  useEffect(() => {
-    const t0 = performance.now();
-    let raf = 0;
-    const pas = (n: number) => {
-      const k = Math.min(1, (n - t0) / (CHARGE - 250));
-      setPc(Math.round(ease(k) * 100));
-      if (k < 1) raf = requestAnimationFrame(pas);
-    };
-    raf = requestAnimationFrame(pas);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-  const allumees = Math.round((pc / 100) * GRADS);
-  return (
-    <div className={`bm-charge${sort ? " sort" : ""}`} aria-hidden="true">
-      <svg className="bm-anneau" viewBox="0 0 200 200">
-        <circle className="bm-piste" cx="100" cy="100" r="80" />
-        <circle className="bm-arc" cx="100" cy="100" r="80" pathLength={100} style={{ strokeDashoffset: 100 - pc }} />
-        {Array.from({ length: GRADS }, (_, i) => (
-          <line key={i} className={i < allumees ? "on" : ""} x1="100" y1="5" x2="100" y2={i % 5 === 0 ? 13 : 10} transform={`rotate(${i * (360 / GRADS)} 100 100)`} />
-        ))}
-      </svg>
-      <svg className="bm-charge-logo" viewBox="66 66 848 648">
-        <path d={MONOGRAMME} />
-      </svg>
-      <span className="bm-pc">{pc}</span>
-    </div>
-  );
-}
 
 /** Les icônes au trait de la fiche : des formes simples (hexagone, triangle, cercle, carré, losange…). */
 const ICONES_FICHE: Record<string, string> = {
@@ -205,8 +167,6 @@ function Contenu() {
     window.setTimeout(() => setPharmacie("ouverte"), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : PASSE_PHARMACIE);
   };
   const apres = (e: Etape) => ORDRE.indexOf(etape) >= ORDRE.indexOf(e);
-  // le chargeur reste le temps de son départ en fondu
-  const [chargeur, setChargeur] = useState(true);
   const [descendu, setDescendu] = useState(false);
   // Teodor ne glisse pas : il s'efface au milieu, puis réapparaît en fondu à sa place en bas
   const [pose, setPoseFaite] = useState(false);
@@ -217,9 +177,6 @@ function Contenu() {
   const sol = useRef<HTMLDivElement>(null);
   const [place2, setPose] = useState<CSSProperties>({});
   useEffect(() => {
-    // la page a sa propre ouverture : on retire celle du site
-    document.documentElement.classList.remove("intro-joue");
-    document.querySelector(".intro")?.remove();
     const numero = lireNumero();
     setDossier({ numero });
     setMotif(lireCause());
@@ -230,14 +187,22 @@ function Contenu() {
         .then((r) => (r.ok ? r.json() : null))
         .then((d: Dossier | null) => d && setDossier(d))
         .catch(() => undefined);
-    // 1. le chargement avec le logo, puis Teodor
-    const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const a = window.setTimeout(() => setEtape("teodor"), calme ? 0 : CHARGE);
-    const b = window.setTimeout(() => setChargeur(false), calme ? 0 : CHARGE + CHARGE_SORT);
-    // si l'ouverture de Teodor ne prévient pas
-    const c = window.setTimeout(() => setDescendu(true), (calme ? 0 : CHARGE) + SECOURS);
+    // 1. l'ouverture normale du site (components/Intro.tsx : le logo de Franck et sa constellation), puis Teodor
+    let c = 0;
+    let parti = false;
+    const commencer = () => {
+      if (parti) return;
+      parti = true;
+      setEtape("teodor");
+      // si l'ouverture de Teodor ne prévient pas
+      c = window.setTimeout(() => setDescendu(true), SECOURS);
+    };
+    const a = window.setTimeout(commencer, ATTENTE_INTRO);
+    const lacher = apresIntro(commencer);
     return () => {
-      for (const x of [a, b, c]) window.clearTimeout(x);
+      lacher();
+      window.clearTimeout(a);
+      window.clearTimeout(c);
     };
   }, []);
   // où Teodor se pose : au centre de la place libre sous la fiche, à la taille qui y tient
@@ -328,7 +293,6 @@ function Contenu() {
   ];
   return (
     <main className={`teo-page ban bm bm-e-${etape}${pharmacie ? " bm-pharmacie" : ""}${descendu ? " part" : ""}${pose ? " descendu" : ""}`}>
-      {chargeur ? <Chargeur sort={etape !== "charge"} /> : null}
       <MargeLogo vu={apres("marge")} />
       <div className="ban-teodor-place" ref={place} style={place2}>
         {etape !== "charge" ? <Teodor humeur="non" teinte={ROUGE} reflet={false} className="ban-teodor" onPret={() => setDescendu(true)} /> : null}

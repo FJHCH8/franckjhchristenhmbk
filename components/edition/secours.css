@@ -26,9 +26,11 @@
 .sec .sec-generer:active:not(:disabled) { background: #2fd27a; color: #000; }
 
 /* les pages : des cases (plusieurs au choix), carrées */
-.sec-pages button { display: grid; grid-template-columns: 12px 1fr auto; }
+.sec-pages button { display: grid; grid-template-columns: auto 1fr auto; }
+/* les pages permises : des interrupteurs (la pastille s'étire vers où elle va) */
+.sec-pages .ge-bascule { --ge-l: 30px; --ge-h: 18px; width: var(--ge-l); height: var(--ge-h); transition: background-color .3s, box-shadow .3s; --ge-bascule-on: #2fd27a; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .4); background: none; }
 .sec-pages button small { font: 500 9px var(--bans-mono); letter-spacing: .06em; color: rgba(255, 255, 255, .35); }
-.sec-pages button.on i { box-shadow: inset 0 0 0 1.5px #2fd27a, inset 0 0 0 3px #000, inset 0 0 0 12px #2fd27a; }
+.sec-pages button.on .ge-bascule { background: #2fd27a; box-shadow: inset 0 0 0 1.5px #2fd27a; }
 .sec .bans-durees button.on { background: #2fd27a; color: #000; box-shadow: inset 0 0 0 1.5px #2fd27a; }
 .sec .bans-appliquer { background: #2fd27a; }
 .sec-nouveau-mdp { margin-top: 14px !important; padding-top: 12px !important; border-top: 1px dashed var(--bans-trait) !important; }

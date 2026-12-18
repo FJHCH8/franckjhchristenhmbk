@@ -11,24 +11,6 @@
   background: #000;
 }
 
-/* ---------- 1. le chargement : le monogramme dans un anneau gradué ---------- */
-.bm-charge {
-  position: absolute; z-index: 5; left: 50%; top: 50%; width: min(64vw, 260px); aspect-ratio: 1; translate: -50% -50%;
-  display: grid; place-items: center; animation: bm-vient .7s var(--bm-net) both;
-}
-@keyframes bm-vient { from { opacity: 0; transform: scale(.96); filter: blur(8px); } }
-.bm-charge.sort { animation: bm-vient .5s cubic-bezier(.7, 0, .84, 0) reverse both; }
-.bm-anneau { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.bm-anneau line { stroke: rgba(255, 255, 255, .16); stroke-width: 1.6; stroke-linecap: round; transition: stroke .25s; }
-.bm-charge .bm-anneau line.on { stroke: rgba(255, 255, 255, .9); }
-.bm-piste { fill: none; stroke: rgba(255, 255, 255, .08); stroke-width: 1.2; }
-.bm-arc { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 100; transform: rotate(-90deg); transform-origin: 100px 100px; filter: drop-shadow(0 0 4px rgba(255, 255, 255, .55)); }
-.bm-charge-logo { width: 42%; height: auto; overflow: visible; }
-.bm-charge-logo path { fill: none; stroke: #fff; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6750; stroke-dashoffset: 6750; /* la longueur réelle du monogramme (pas de pathLength : Safari le rayait) */ animation: bm-trace 1.6s cubic-bezier(.45, 0, .2, 1) .2s forwards; }
-@keyframes bm-trace { to { stroke-dashoffset: 0; } }
-.bm-pc { position: absolute; bottom: 21%; font: 500 11px var(--bm-sans); font-variant-numeric: tabular-nums; letter-spacing: .2em; color: rgba(255, 255, 255, .55); }
-.bm-pc::after { content: " %"; }
-
 /* le nom et le logo de la marge n'apparaissent qu'après Teodor */
 .bm .teo-signature { opacity: 0 !important; transition: opacity .7s ease !important; }
 .bm .teo-signature.vu { opacity: 1 !important; transition-delay: .35s !important; }
