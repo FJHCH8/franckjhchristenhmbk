@@ -1,25 +1,30 @@
 /**
  * Spirit Security : le logo. Un écu cordé d'or où le soleil se couche derrière les montagnes, le cheval cabré en
- * ombre noire bordée d'orange devant lui ; à droite « Spirit » en lettres western dégradées, un filet de corde et
- * « SECURITY » ; dessous, la bannière rouge « Spirit Security ».
+ * ombre noire bordée d'orange devant lui ; une bannière rouge « Spirit Security » (lettres western) traverse le bas
+ * de l'écu, sous les sabots, et laisse dépasser sa pointe.
  * L'ouverture, dans l'ordre : la corde fait le tour de l'écu, la nuit s'y pose, le soleil monte, ses raies le
- * traversent, les montagnes se lèvent ; le bord orange du cheval se trace et l'ombre le remplit ; « Spirit »
- * s'écrit, la corde se tend, « SECURITY » paraît ; la bannière se déroule depuis son centre, ses pans sortent, puis
- * un reflet passe une fois sur le soleil. Pas de rebond ni de grossissement.
+ * traversent, les montagnes se lèvent, les étoiles s'allument ; le bord orange du cheval se trace et l'ombre le
+ * remplit ; la bannière se déroule depuis son centre, ses pans sortent, la devise paraît ; un reflet passe une fois
+ * sur le soleil. Pas de rebond ni de grossissement.
  * `pose` : l'écu seul, immobile (petit bouton).
  */
 "use client";
 
 import { useId, type CSSProperties } from "react";
-import { Rye, Sancreek } from "next/font/google";
+import { Sancreek } from "next/font/google";
 import { SILHOUETTE } from "./contour";
 import "./spirit.css";
 
 const western = Sancreek({ subsets: ["latin"], weight: "400", variable: "--sp-western", display: "swap" });
-const ranch = Rye({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--sp-ranch", display: "swap" });
 
-/** L'écu (pointe en bas), dans le repère du logo. */
-const ECU = "M20 40H190V141C190 207 142 238 105 260C68 238 20 207 20 141Z";
+/** L'écu (pointe en bas), dans le repère du logo, et son filet intérieur. */
+const ECU = "M20 40H190V155C190 230 142 265 105 290C68 265 20 230 20 155Z";
+const FILET = "M33 53H177V153C177 221 134 252 105 274C76 252 33 221 33 153Z";
+/** Deux étoiles à quatre branches, dans le coin de ciel à droite de la tête du cheval. */
+const ETOILES = [
+  "M171 88Q171.6 93.4 177 94Q171.6 94.6 171 100Q170.4 94.6 165 94Q170.4 93.4 171 88Z",
+  "M150 58Q150.4 61.6 154 62Q150.4 62.4 150 66Q149.6 62.4 146 62Q149.6 61.6 150 58Z",
+];
 /** Les montagnes, en ombres noires (repère 1600 × 1000, réduites dans l'écu). */
 const MONTS = [
   "M330 870L430 742 480 768 600 600 676 690 760 632 840 700 930 590 1030 728 1090 700 1250 870",
@@ -54,7 +59,10 @@ function Ecu({ id, anime }: { id: string; anime: boolean }) {
         </linearGradient>
       </defs>
       <g clipPath={u("ecu")}>
-        <rect className="sp-nuit" x="10" y="30" width="190" height="240" fill="#0e0a16" />
+        <rect className="sp-nuit" x="10" y="30" width="190" height="270" fill="#0e0a16" />
+        {ETOILES.map((d, i) => (
+          <path key={d} className="sp-etoile" d={d} fill="#f3dea8" style={{ "--i": i } as CSSProperties} />
+        ))}
         <g className="sp-soleil" clipPath={u("disque")}>
           <rect x="35" y="90" width="140" height="140" fill={u("soleil")} />
           {RAIES.map((r, i) => (
@@ -67,9 +75,10 @@ function Ecu({ id, anime }: { id: string; anime: boolean }) {
               <path key={d} d={d} />
             ))}
           </g>
-          <rect x="10" y="208" width="190" height="70" fill="#000" />
+          <rect x="10" y="208" width="190" height="100" fill="#000" />
         </g>
-        {anime ? <rect className="sp-lueur" x="-70" y="30" width="44" height="240" fill={u("reflet")} /> : null}
+        {anime ? <rect className="sp-lueur" x="-70" y="30" width="44" height="270" fill={u("reflet")} /> : null}
+        <path className="sp-filet" d={FILET} fill="none" stroke="url(#sp-or)" strokeWidth="1.3" opacity=".7" />
       </g>
       {/* la corde : un trait d'or, puis ses torsades par-dessus */}
       <path className="sp-corde" d={ECU} pathLength={1} fill="none" stroke="url(#sp-or)" strokeWidth="9" />
@@ -96,29 +105,29 @@ export function LogoSpirit({ className, pose = false }: { className?: string; po
   if (pose)
     return (
       <span className={["sp-logo sp-pose", className].filter(Boolean).join(" ")} role="img" aria-label="Spirit Security">
-        <svg viewBox="12 20 186 248" aria-hidden="true">
+        <svg viewBox="12 20 186 278" aria-hidden="true">
           <defs>{OR}</defs>
           <Ecu id={id} anime={false} />
         </svg>
       </span>
     );
   return (
-    <span className={["sp-logo", western.variable, ranch.variable, className].filter(Boolean).join(" ")} role="img" aria-label="Spirit Security">
-      <svg className="sp-dessin" viewBox="0 12 544 340" aria-hidden="true">
+    <span className={["sp-logo", western.variable, className].filter(Boolean).join(" ")} role="img" aria-label="Spirit Security">
+      <svg className="sp-dessin" viewBox="-64 16 338 290" aria-hidden="true">
         <defs>
           {OR}
           <linearGradient id={`${id}-texte`} x1="0" y1="0" x2="0" y2="1">
             <stop offset=".1" stopColor="#ffe3a0" />
             <stop offset="1" stopColor="#ff7a45" />
           </linearGradient>
-          <path id={`${id}-courbe`} d="M119 314Q268 282 417 314" />
+          <path id={`${id}-courbe`} d="M3 268Q105 236 207 268" />
         </defs>
         <Ecu id={id} anime />
-        {/* la bannière : deux pans, puis la bande qui se déroule depuis le centre */}
+        {/* la bannière traverse le bas de l'écu : deux pans, puis la bande qui se déroule depuis le centre */}
         <g className="sp-banniere">
-          <path className="sp-pan sp-pan-g" d="M117 290L61 298 75 322 59 346 117 340Z" fill="#3d0d0d" stroke="url(#sp-or)" strokeWidth="2" />
-          <path className="sp-pan sp-pan-d" d="M419 290L475 298 461 322 477 346 419 340Z" fill="#3d0d0d" stroke="url(#sp-or)" strokeWidth="2" />
-          <path className="sp-bande" d="M103 280Q268 248 433 280V330Q268 298 103 330Z" fill="#6b1515" stroke="url(#sp-or)" strokeWidth="2.5" />
+          <path className="sp-pan sp-pan-g" d="M1 244L-55 252-41 276-57 300 1 294Z" fill="#3d0d0d" stroke="url(#sp-or)" strokeWidth="2" />
+          <path className="sp-pan sp-pan-d" d="M209 244L265 252 251 276 267 300 209 294Z" fill="#3d0d0d" stroke="url(#sp-or)" strokeWidth="2" />
+          <path className="sp-bande" d="M-13 234Q105 202 223 234V284Q105 252-13 284Z" fill="#6b1515" stroke="url(#sp-or)" strokeWidth="2.5" />
           <text className="sp-devise" fill={`url(#${id}-texte)`}>
             <textPath href={`#${id}-courbe`} startOffset="50%" textAnchor="middle">
               Spirit Security
@@ -126,14 +135,6 @@ export function LogoSpirit({ className, pose = false }: { className?: string; po
           </text>
         </g>
       </svg>
-      {/* le nom, en HTML : il s'écrit de gauche à droite (un découpage qui marche aussi sur Safari) */}
-      <span className="sp-mot" aria-hidden="true" translate="no">
-        Spirit
-      </span>
-      <span className="sp-filet" aria-hidden="true" />
-      <span className="sp-sec" aria-hidden="true" translate="no">
-        Security
-      </span>
     </span>
   );
 }

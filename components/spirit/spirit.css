@@ -1,9 +1,7 @@
 /* Spirit Security : le logo (components/spirit/LogoSpirit.tsx).
-   Un dessin en largeur (544 × 340, soit 16:10) : l'écu au soleil couchant à gauche, « Spirit », la corde et
-   « SECURITY » à droite, la bannière dessous. Le nom est en HTML par-dessus le dessin ; ses tailles suivent la
-   largeur du logo (unités cqw : 1 unité du dessin = 0,18382 cqw), réglée par --sp-largeur. */
+   L'écu au soleil couchant, la bannière en travers de son bas (dessin de 338 × 290). La taille suit --sp-largeur. */
 
-.sp-logo { position: relative; display: block; width: var(--sp-largeur, 320px); max-width: 100%; aspect-ratio: 544 / 340; container-type: inline-size; user-select: none; -webkit-user-select: none; }
+.sp-logo { position: relative; display: block; width: var(--sp-largeur, 320px); max-width: 100%; aspect-ratio: 338 / 290; user-select: none; -webkit-user-select: none; }
 .sp-dessin { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 
 /* ---------- l'écu ---------- */
@@ -15,51 +13,31 @@
 .sp-ecu .sp-soleil { animation: sp-leve 1.2s cubic-bezier(.2, .7, .2, 1) .4s both; }
 .sp-ecu .sp-raie { transform-box: fill-box; transform-origin: 0 50%; animation: sp-raie .45s cubic-bezier(.45, 0, .2, 1) calc(1.05s + var(--i) * .06s) both; }
 .sp-ecu .sp-monts { animation: sp-monts .8s cubic-bezier(.2, .7, .2, 1) .8s both; }
+/* les étoiles s'allument, le filet intérieur se pose */
+.sp-ecu .sp-etoile { opacity: 0; animation: sp-fondu-in .6s ease calc(1.3s + var(--i) * .25s) forwards; }
+.sp-ecu .sp-filet { opacity: 0; animation: sp-filet .6s ease 1.2s forwards; }
 /* le cheval : son bord orange se trace, l'ombre le remplit */
 .sp-ecu .sp-bord { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: sp-trace 1.4s cubic-bezier(.45, 0, .2, 1) 1.15s forwards; }
 .sp-ecu .sp-ombre { opacity: 0; animation: sp-fondu-in .6s ease 2s forwards; }
 /* le reflet : une lueur traverse une fois le soleil, l'ouverture finie */
-.sp-ecu .sp-lueur { transform: skewX(-18deg); animation: sp-lueur 1.3s cubic-bezier(.45, 0, .3, 1) 4.2s both; }
+.sp-ecu .sp-lueur { transform: skewX(-18deg); animation: sp-lueur 1.3s cubic-bezier(.45, 0, .3, 1) 3.5s both; }
 
 @keyframes sp-trace { to { stroke-dashoffset: 0; } }
 @keyframes sp-fondu-in { to { opacity: 1; } }
 @keyframes sp-torsade { to { opacity: .55; } }
+@keyframes sp-filet { to { opacity: .7; } }
 @keyframes sp-leve { from { transform: translateY(46px); } }
 @keyframes sp-raie { from { transform: scaleX(0); } }
 @keyframes sp-monts { from { opacity: 0; transform: translateY(16px); } }
 @keyframes sp-lueur { from { transform: translateX(0) skewX(-18deg); } to { transform: translateX(300px) skewX(-18deg); } }
 
-/* ---------- le nom ---------- */
-/* « Spirit » : lettres western, du jaune du soleil à son orange, écrites de gauche à droite */
-.sp-mot {
-  position: absolute; left: 41.36cqw; top: calc(25.735cqw - .8em); white-space: nowrap;
-  font: 400 11.765cqw/1 var(--sp-western), "Sancreek", serif;
-  background: linear-gradient(#ffe3a0 10%, #ff7a45); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 .3cqw .8cqw rgba(0, 0, 0, .6));
-  animation: sp-ecrit 1.1s cubic-bezier(.45, 0, .2, 1) 2s both;
-}
-/* la corde se tend sous le nom */
-.sp-filet {
-  position: absolute; left: 41.73cqw; top: 29.69cqw; width: 52.94cqw; height: .919cqw;
-  background: repeating-linear-gradient(90deg, rgba(90, 59, 18, .55) 0 .46cqw, transparent .46cqw 1.75cqw), linear-gradient(#fff4d6, #ecc983 45%, #b98238);
-  animation: sp-ecrit .7s cubic-bezier(.45, 0, .2, 1) 2.55s both;
-}
-/* « SECURITY » : lettres de ranch */
-.sp-sec {
-  position: absolute; left: 42.1cqw; top: calc(37.5cqw - .8em); white-space: nowrap;
-  font: 400 5.147cqw/1 var(--sp-ranch), "Rye", serif; letter-spacing: 1.654cqw; text-transform: uppercase; color: #f3dea8;
-  animation: sp-sec .6s ease 2.85s both;
-}
-@keyframes sp-ecrit { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -10% -20% 0); } }
-@keyframes sp-sec { from { opacity: 0; transform: translateY(.6cqw); } }
-
 /* ---------- la bannière ---------- */
-/* la bande se déroule depuis son centre, les pans sortent de dessous, puis la devise paraît */
-.sp-bande { transform-box: fill-box; transform-origin: 50% 50%; animation: sp-deroule .6s cubic-bezier(.45, 0, .2, 1) 3.05s both; }
-.sp-pan { animation: sp-pan-g .45s cubic-bezier(.2, .7, .2, 1) 3.5s both; }
+/* elle arrive quand le cheval est là : la bande se déroule depuis son centre, les pans sortent de dessous, la devise paraît */
+.sp-bande { transform-box: fill-box; transform-origin: 50% 50%; animation: sp-deroule .6s cubic-bezier(.45, 0, .2, 1) 2.35s both; }
+.sp-pan { animation: sp-pan-g .45s cubic-bezier(.2, .7, .2, 1) 2.8s both; }
 .sp-pan-d { animation-name: sp-pan-d; }
-/* la devise reprend la police de « Spirit » (une variable CSS ne passe pas dans un attribut SVG) */
-.sp-devise { font: 400 26px var(--sp-western), "Sancreek", serif; animation: sp-fondu .5s ease 3.65s both; }
+/* la devise en lettres western (la police est posée ici : une variable CSS ne passe pas dans un attribut SVG) */
+.sp-devise { font: 400 25px var(--sp-western), "Sancreek", serif; animation: sp-fondu .5s ease 2.95s both; }
 @keyframes sp-deroule { from { transform: scaleX(0); } }
 @keyframes sp-pan-g { from { opacity: 0; transform: translateX(40px); } }
 @keyframes sp-pan-d { from { opacity: 0; transform: translateX(-40px); } }
@@ -70,9 +48,10 @@
 .sp-pose svg { display: block; height: var(--sp-hauteur, 30px); width: auto; overflow: visible; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sp-logo *, .sp-logo *::before, .sp-logo *::after { animation: none !important; }
+  .sp-logo * { animation: none !important; }
   .sp-ecu .sp-corde, .sp-ecu .sp-bord { stroke-dashoffset: 0; }
-  .sp-ecu .sp-nuit, .sp-ecu .sp-ombre { opacity: 1; }
+  .sp-ecu .sp-nuit, .sp-ecu .sp-ombre, .sp-ecu .sp-etoile { opacity: 1; }
+  .sp-ecu .sp-filet { opacity: .7; }
   .sp-ecu .sp-torsade { opacity: .55; }
   .sp-ecu .sp-lueur { display: none; }
 }

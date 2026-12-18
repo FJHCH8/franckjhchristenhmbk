@@ -14,7 +14,7 @@
 .cx-poste-d > :nth-child(1) { --o: 3; } .cx-poste-d > :nth-child(2) { --o: 4; }
 .cx-poste .cx-voies .cx-voie { animation-delay: calc(.95s + var(--i) * .09s); }
 
-.cx-poste .cx-spirit { --sp-largeur: 360px; margin: 0; }
+.cx-poste .cx-spirit { --sp-largeur: 280px; margin: 0; }
 .cx-poste h1 { margin: 0; font: 650 23px/1.2 var(--cx-sans); letter-spacing: -.01em; text-wrap: balance; }
 .cx-poste-intro { margin: 0; font-size: 14px; line-height: 1.55; color: var(--cx-doux); text-wrap: pretty; }
 .cx-poste-texte { display: grid; gap: 10px; }
@@ -50,7 +50,7 @@
 @media (max-width: 860px) {
   .cx-poste .cx-carte { width: min(460px, 100%); padding: 24px 18px 18px; }
   .cx-poste .cx-carte-in { grid-template-columns: 1fr; }
-  .cx-poste .cx-spirit { --sp-largeur: 290px; }
+  .cx-poste .cx-spirit { --sp-largeur: 230px; }
   .cx-poste h1 { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
