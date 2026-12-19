@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * La page Outils. Pour l'instant : la grue en 8 bits dans son écran cathodique, « Bientôt disponible »,
+ * La page Outils. Pour l'instant : la grue en 8 bits dans son écran cathodique, la pochette d'Obaytar (« Prochainement »), « Bientôt disponible »,
  * et le panneau d'avertissement FJHC à côté du titre de la page. La version de /test (base = "/test") est celle qu'on personnalisera
  * en premier ; elle montre la même chose tant qu'elle n'a pas son contenu.
  */
@@ -16,6 +16,14 @@ export function Outils({ base }: { base: string }) {
     <section className={`c-page c-outils-page${base === "/test" ? " essai" : ""}`}>
       {/* la grue en 8 bits, dans son écran cathodique */}
       <EcranGrue className="c-ou-ecran" />
+      {/* juste sous la grue : le jeu qui arrive, avec sa pochette */}
+      <figure className="c-ou-bientot">
+        <figcaption>
+          <b>{t("Prochainement")}&nbsp;:</b>
+          <span>Obaytar</span>
+        </figcaption>
+        <img src="/obaytar-pochette.webp" width={1280} height={720} alt={t("Pochette du jeu Obaytar : Gaël et Gypsy sous la pluie")} loading="lazy" decoding="async" draggable={false} />
+      </figure>
       <div className="c-ou-texte">
         <p className="c-ou-sur">
           <b>05</b>
