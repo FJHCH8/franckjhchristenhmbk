@@ -378,7 +378,7 @@ footer i{animation:glow 1.15s ease-in-out infinite alternate}
 #box :is(.picks,.durations) button{padding:5px 1px;letter-spacing:0;font-size:clamp(16px,2.4vw,21px)}
 .durLabel{margin:13px 0 7px;font-size:18px;letter-spacing:.1em;color:var(--gold)}
 .durations{margin:0 0 16px}
-#worldMap,#trips+#worldMap{width:100%;height:auto;max-height:none;aspect-ratio:1008/976}
+#worldMap,#trips+#worldMap{width:100%;height:auto;max-height:none;aspect-ratio:768/800}
 .taskList{font-size:19px}
 #hud{--safe:max(9px,env(safe-area-inset-top));--right:max(10px,env(safe-area-inset-right))}
 #orders,#commands,#siren,#confirmHit,#giveUp,#spectate{position:absolute;pointer-events:auto;font-size:18px;background:#0b0e13df}
@@ -670,7 +670,7 @@ function soldier(p,t,pose=false){if(p.horse&&!pose)return mustang(p,t);
  b(-1,1,3,3,animal);c.restore()}
  c.restore()
 }
-const W=4032,L=3904,terrain=cv(W,L),rooms=[],walls=[],cover=[],props=[],pines=[],caches=[],motors=[],lights=[],walks=[],asphalt=[],splats=[],south=802;
+const W=3072,L=3200,terrain=cv(W,L),rooms=[],walls=[],cover=[],props=[],pines=[],caches=[],motors=[],lights=[],walks=[],asphalt=[],splats=[],south=802;
 const coast=y=>91+18*sin(y*.02)+9*sin(y*.051)+max(0,y-1090)*.24;
 let land22=(x,y,m=0)=>x>=coast(y)+7+m&&x<W-42-m&&y>=48+m&&y<=2594-m+12*sin(x/59);const land=(x,y,m=0)=>land22(x,y,m);
 const rect=(x,y,w,h)=>({x,y,w,h}),inside=(o,x,y,p=0)=>x>o.x-p&&x<o.x+o.w+p&&y>o.y-p&&y<o.y+o.h+p;
@@ -2158,7 +2158,7 @@ function panel(id){
  q='<div class="inline">'+tags.map((v,i)=>btn('side'+i,v,side===i?'sel':'')).join('')+'</div><div id="wardrobe"><div><canvas id="portrait" width="52" height="43"></canvas>'+pilots[side][0]+'</div><div>'+
  (br?['Liv','Uhelder','Korf','Dilhad','Penn']:['Couleur','Taille','Carrure','Tenue','Tête']).map((v,i)=>!i&&!side?'<div class="row">'+v+'<div style="color:var(--gold)">'+tr('Blanc · Gaël','Gwenn · Gaël')+'</div></div>':'<div class="row">'+v+'<div class="inline">'+btn('less'+i,'‹')+'<b>'+opts[i][prefs[side][i]+(i===1||i===2?1:0)]+'</b>'+btn('more'+i,'›')+'</div></div>').join('')+'</div></div>'+btn('team',tr('Choisir mon équipe','Dibab ma skipailh'),'primary')
  }else if(id==='map'){
- q=(during?tripPanel():'')+'<canvas width="1008" height="976" id="worldMap"></canvas><p>'+tr('01 Station radio · 02 Infirmerie · 03 Flipör · 04–05 Gare · 06–07 Port · 08–09 Observatoire · + Hôpital · M Centre commercial · P Prison','01 Skingomz · 02 Klañvdi · 03 Flipör · 04–05 Gar · 06–07 Porzh · 08–09 Arsellva · + Ospital · M Kreizenn-genwerzh · P Toull-bac’h')+'</p><div class="inline"><span class="b0">● BKUTT</span> <span class="b1">● PU</span> ▪ '+tr('Cache','Kuzh')+' ▬ '+tr('Véhicule','Karr')+'</div>'
+ q=(during?tripPanel():'')+'<canvas width="768" height="800" id="worldMap"></canvas><p>'+tr('01 Station radio · 02 Infirmerie · 03 Flipör · 04–05 Gare · 06–07 Port · 08–09 Observatoire · + Hôpital · M Centre commercial · P Prison','01 Skingomz · 02 Klañvdi · 03 Flipör · 04–05 Gar · 06–07 Porzh · 08–09 Arsellva · + Ospital · M Kreizenn-genwerzh · P Toull-bac’h')+'</p><div class="inline"><span class="b0">● BKUTT</span> <span class="b1">● PU</span> ▪ '+tr('Cache','Kuzh')+' ▬ '+tr('Véhicule','Karr')+'</div>'
  }else if(id==='help'){
  q=btn('lines',ico('sound')+titleOf('lines')+' · '+speechList.length+' '+tr('voix','mouezh'),'radio')+'<p>'+rulesText()+' '+tr('Carte (M) · Choisis ta destination. Suis le tracé doré en voiture, puis le blanc à pied. P indique le stationnement. Relève un allié à terre en t’approchant de lui. Le 4×4 et le pick-up ont de l’inertie. Relâche pour freiner. Le « + » du bâtiment 02 rend de la santé.','Kartenn (M) · Heuilh al linenn alaouret gant ar c’harr hag al linenn wenn war-droad. P evit parkañ. Sikour da gamaladed da sevel. Dilez evit frenañ. Evit bezañ pareet, kae war ar « + » er savadur 02.')+'</p>'+
  row(tr('Recharger','Adkargañ'),'R')+row(tr('Sirène','C’hwitell'),'B')+row(tr('Ordres','Urzhioù'),'O')+row(tr('Spectateur','Arvester'),'← →')+'<p>'+tr('Face à un adversaire au couteau, ouvre Ordres et choisis Sommation. En prison, approche de la grille et agis trois fois ou cherche une lame au lit et prends la clé d’un garde. La zone H rapporte 5 points par extraction.','E-tal un enebour gant ur gontell, digor Urzhioù. En toull-bac’h, stok teir gwech ouzh ar gael pe kav ur gontell hag alc’hwez ur gward. 5 poent evit pep dizouiadenn e H.')+'</p>'+
@@ -2632,9 +2632,9 @@ const landingPairs=[
  [[297,508],[788,1009]],[[1518,455],[2376,915]],[[695,1765],[1464,2332]],[[1776,1259],[2538,1855]]
 ];
 const blocks=[
- [1730,96,326,335,10],[2190,70,441,379,11],[2660,164,162,210,12],
+ [1722,70,344,378,10],[2190,70,441,379,11],[2660,164,162,210,12],
  [1768,801,197,174,13],[2196,778,213,201,14],[2486,818,299,189,15],
- [1777,1280,212,182,16],[2212,1280,274,175,17],[2500,1192,332,306,18],
+ [1777,1280,212,182,16],[1500,2650,274,175,17],[2194,1190,638,312,18],
  [1784,1763,225,164,19],[2238,1740,206,176,20],[2556,1628,264,384,21],
  [808,2312,179,161,22],[1114,2325,183,140,23],[1504,2320,173,170,24],
  [1845,2281,191,174,25],[2224,2304,251,181,26],[2728,2280,156,163,27]
@@ -11526,23 +11526,15 @@ function yN22(x){let y=8+(vn22(x,3,170)*.68+vn22(x,9,43)*.32)*36;if(x>150&&x<530
 function nType22(x){return x<540?'granite':x<1330?'sand':x<1610?'quay':x<2140?'sand':x<2700?'granite':'sand'}
 // ------------------------------------------------ la forme de l'île
 // contour principal (sens horaire) après le coin nord-est de la ville ; f=1 : arête gardée droite
-const OUT22=[[3000,40],[3240,46],[3330,96],[3450,70],[3560,44],[3650,20],[3705,26],[3740,70],[3790,180],[3836,340],[3880,530],[3930,760],[3962,1010],[3948,1290],[3976,1590],[3958,1890],[3984,2190],[3968,2500],[3936,2790],[3860,2990],[3660,3066],[3420,3098],[3180,3112],[2950,3150],[2720,3236],[2560,3370],[2460,3510],[2320,3610],[2110,3660],[1900,3640],[1700,3684],[1450,3712],[1200,3668],[950,3606],[700,3546],[480,3484],[300,3420],[160,3330],[66,3214],[34,3084],[76,2964],[200,2922],[380,2948],[560,2962],[720,2950],[900,2936],[1060,2902],[1200,2846],[1290,2760],[1322,2676],[1316,2612,1]];
-const STRAIT22=[[2992,-60,1],[2992,1470],[3010,1600],[3062,1690],[3118,1660],[3160,1520],[3186,1300],[3168,1060],[3192,820],[3176,560],[3206,330],[3236,150],[3252,-60,1]];
-const FUN22=[[2700,3300],[2880,3262],[3100,3278],[3330,3254],[3560,3290],[3760,3380],[3790,3560],[3660,3716],[3420,3800],[3120,3824],[2860,3766],[2700,3640],[2648,3460]];
-const GULF22=[[1900,3380],[2050,3330],[2250,3350],[2420,3420],[2440,3530],[2300,3586],[2196,3570],[2176,3700,1],[2112,3700],[2104,3580],[1980,3560],[1880,3480]];
+// 2.2 (e) : la campagne est retirée — la ville et le quartier des casernes au sud ; le reste est fermé par des éboulements
+const OUT22=[[2992,36,1],[2992,3420,1],[1334,3420],[1340,3100],[1328,2860],[1334,2700],[1316,2612,1]];
+const STRAIT22=[];
+const FUN22=[];
+const GULF22=[];
 // fjords du Jutland et abers de Bretagne : axe + largeur
-const INLETS22=[
- [[4010,640,74],[3880,650,64],[3760,636,46],[3670,656,24],[3610,646,8]],
- [[4010,1460,66],[3880,1440,56],[3760,1470,36],[3660,1450,12]],
- [[4010,2240,62],[3900,2260,50],[3800,2236,30],[3740,2250,8]],
- [[300,2890,44],[312,2960,30],[292,3006,16],[300,3036,5]],
- [[640,2920,46],[630,2990,30],[650,3026,12]],
- [[990,2880,46],[1002,2950,30],[982,2996,10]],
- [[420,3520,46],[410,3420,30],[430,3340,14],[420,3292,5]],
- [[860,3660,52],[850,3540,36],[870,3440,18],[860,3384,6]],
- [[1380,3760,52],[1370,3640,34],[1390,3560,12]]];
+const INLETS22=[];
 const MOAT22={x:3196,y:3466,w:248,h:178,ix:3240,iy:3504,iw:160,ih:104};
-const BR22=[{x:2928,y:1104,w:262,h:60,k:'cable'},{x:3162,y:3060,w:76,h:250,k:'susp'},{x:3304,y:3452,w:32,h:60,k:'stone'}];
+const BR22=[];
 function onBridge22(x,y,m){for(const o of BR22)if(x>=o.x+m&&x<=o.x+o.w-m&&y>=o.y+m&&y<=o.y+o.h-m)return true;return false}
 const G22=8,GW22=W/G22,GH22=Math.ceil(L/G22);let sd22=null,mask22=null;
 function jag22(P,k=.2,closed=true){
@@ -11563,12 +11555,11 @@ function isle22(){
  const main=[...city,...OUT22];
  for(let x=1316;x>=470;x-=16){const y=2594+12*sin(x/59);if(x<coast(y))break;main.push([x,y,1])}
  for(let y=2590;y>=0;y-=16)main.push([coast(y),y,1]);
- poly(jag22(main,.16),'#fff');poly(jag22(FUN22,.16),'#fff');
+ poly(jag22(main,.16),'#fff');
  g.globalCompositeOperation='destination-out';
  poly(jag22(STRAIT22,.12),'#000');poly(jag22(GULF22,.18),'#000');
  for(const I of INLETS22)poly(jag22(inletPoly22(I),.1),'#000');
- g.fillRect(MOAT22.x,MOAT22.y,MOAT22.w,MOAT22.h);
- g.globalCompositeOperation='source-over';g.fillStyle='#fff';g.fillRect(MOAT22.ix,MOAT22.iy,MOAT22.iw,MOAT22.ih);
+ g.globalCompositeOperation='source-over';
  const d=g.getImageData(0,0,GW22,GH22).data,N=GW22*GH22;mask22=new Uint8Array(N);for(let i=0;i<N;i++)mask22[i]=d[i*4+3]>127?1:0;
  // distance exacte (Felzenszwalb) des deux côtés du rivage
  const edt=(target)=>{const INF=1e20,f=new Float64Array(N);for(let i=0;i<N;i++)f[i]=mask22[i]===target?0:INF;
@@ -11597,11 +11588,10 @@ land22=function(x,y,m=0){if(y<4+m)return false;if(onBridge22(x,y,min(m,8)))retur
 function ct22(x,y){
  if(y<200&&x<2990&&y-yN22(x)<x-coast(y))return nType22(x);
  if(x<1420&&y<2548||x>440&&x<1330&&y>2470&&y<2700)return 'city';
- if(x>2860&&x<3010&&y<1530)return 'quay';
- if(x>=MOAT22.x-12&&x<=MOAT22.x+MOAT22.w+12&&y>=MOAT22.y-12&&y<=MOAT22.y+MOAT22.h+12)return 'moat';
- if(x>1840&&x<2470&&y>3300&&y<3600)return 'marsh';
- if(x>3540&&(abs(y-650)<70||abs(y-1452)<62||abs(y-2246)<58)&&x<3900)return 'marsh';
- if(x<1580&&y>2560){if(x<250&&y>2990&&y<3400)return 'cliff';return 'granite'}
+ if(x>2860&&x<3002)return 'quay';
+ if(x>1840&&x<2470&&y>3119&&y<3341)return 'marsh';
+ if(x>3394&&(abs(y-650)<70||abs(y-1452)<62||abs(y-2246)<58)&&x<3660)return 'marsh';
+ if(x<1580&&y>2560){if(x<250&&y>2890&&y<3193)return 'cliff';return 'granite'}
  return 'sand'
 }
 const SEA22=['#3a5c64','#33525b','#2e4a53','#2a434d','#263d47','#233845'].map(C22),LAND22=C22('#4c5946');
@@ -11630,40 +11620,21 @@ function seaBase22(){
  for(let ty=0;ty<L;ty+=T)for(let tx=0;tx<W;tx+=T){
   const w=min(T,W-tx),h=min(T,L-ty);let mn=1e9,mx=-1e9;
   for(let j=F(ty/G22)-2;j<=F((ty+h)/G22)+2;j++)for(let i=F(tx/G22)-2;i<=F((tx+w)/G22)+2;i++){const v=sdG22(i,j);if(v<mn)mn=v;if(v>mx)mx=v}
-  const edge=tx<640&&ty<2720||ty+h>2440&&ty<2720&&tx<1340;if(mn>64&&!edge){b(tx,ty,w,h,'#4c5946');continue}
+  const edge=tx<640&&ty<2690||ty+h>2440&&ty<2690&&tx<1340;if(mn>64&&!edge){b(tx,ty,w,h,'#4c5946');continue}
   if(mx<-250){b(tx,ty,w,h,'#233845');continue}
   const img=c.createImageData(w,h),u=new Uint32Array(img.data.buffer);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=tx+x,Y=ty+y,s=sdAt22(X,Y);u[x+y*w]=s>=64?LAND22:s<-250?SEA22[5]:coastPix22(X,Y,s)}
   c.putImageData(img,tx,ty)
  }
  // l'herbe de la ville garde sa densité (la carte est plus grande)
- for(let i=0;i<8600;i++){const x=r22(3000),y=r22(2620);if(!land(x,y,15))continue;oval(x,y,3+F(r22(18)),2+F(r22(8)),['#465542','#596149','#404f42','#525b42'][F(r22(4))])}
- for(let i=0;i<104000;i++){const x=F(r22(3000)),y=F(r22(2620));if(!land(x,y,8))continue;b(x,y,1+F(r22(3)),1,r22()<.5?'#152d2670':'#b0a96777')}
+ for(let i=0;i<9400;i++){const x=r22(3000),y=r22(3140);if(!land(x,y,15))continue;oval(x,y,3+F(r22(18)),2+F(r22(8)),['#465542','#596149','#404f42','#525b42'][F(r22(4))])}
+ for(let i=0;i<114000;i++){const x=F(r22(3000)),y=F(r22(3140));if(!land(x,y,8))continue;b(x,y,1+F(r22(3)),1,r22()<.5?'#152d2670':'#b0a96777')}
 }
 // ------------------------------------------------ routes : autoroutes à 2×2 voies, routes de campagne qui serpentent
 const ROADS22=[
- {k:'hw',w:70,p:[[2900,2201],[3060,2206],[3250,2228],[3440,2290],[3520,2350]]},
- {k:'hw',w:70,p:[[3520,2350],[3560,2120],[3548,1820],[3500,1520],[3480,1220],[3520,920],[3530,640],[3470,400],[3480,230],[3560,170]]},
- {k:'hw',w:70,p:[[3520,2350],[3500,2600],[3420,2820],[3290,2980],[3200,3090],[3200,3310],[3214,3410]]},
- {k:'hw',w:64,p:[[2124,2560],[2124,2660],[2060,2800],[1880,2930],[1640,3000],[1380,3040],[1120,3070],[860,3110],[620,3140],[440,3160]]},
- {k:'rd',w:56,p:[[2930,1134],[3190,1134]]},
- {k:'rd',w:40,p:[[3170,1134],[3300,1150],[3480,1220]]},
- {k:'rd',w:36,p:[[2921,2068],[3060,2052],[3170,1900],[3232,1600],[3250,1300],[3300,1150]]},
- {k:'rd',w:34,p:[[3300,1150],[3330,1000],[3310,826]]},
- {k:'rd',w:32,p:[[3500,480],[3600,520],[3760,540],[3850,500]]},
- {k:'rd',w:32,p:[[3520,920],[3630,860],[3760,790]]},
- {k:'rd',w:32,p:[[3548,1820],[3700,1760],[3860,1700]]},
- {k:'rd',w:28,p:[[3380,150],[3470,196],[3640,150],[3700,104]]},
- {k:'rd',w:34,p:[[1423,2560],[1420,2720],[1470,2860],[1610,2996]]},
- {k:'rd',w:34,p:[[2600,2560],[2620,2720],[2660,2880],[2580,3060],[2460,3200],[2240,3262]]},
- {k:'rd',w:32,p:[[2620,2720],[2860,2760],[3100,2780],[3410,2830]]},
- {k:'rd',w:32,p:[[1120,3070],[1100,3250],[1060,3420],[1030,3500]]},
- {k:'rd',w:32,p:[[440,3160],[300,3200],[160,3170],[100,3122]]},
- {k:'rd',w:30,p:[[620,3140],[560,3112],[480,3096]]},
- {k:'rd',w:30,p:[[860,3110],[876,3210]]},
- {k:'rd',w:32,p:[[3214,3410],[3320,3446]]},
- {k:'rd',w:32,p:[[3214,3410],[3420,3392],[3600,3420],[3700,3520]]},
- {k:'rd',w:32,p:[[3214,3410],[3000,3450],[2860,3550]]}];
+ {k:'rd',w:72,p:[[1423,2544],[1423,3100]]},{k:'rd',w:84,p:[[2124,2544],[2124,3100]]},{k:'rd',w:72,p:[[2600,2544],[2600,3100]]},
+ {k:'rd',w:64,p:[[1423,3100],[2124,3100]]},{k:'rd',w:64,p:[[2124,3100],[2600,3100]]},{k:'rd',w:64,p:[[2600,3100],[2946,3100]]}];
+const Y_END22=3134;
 function smooth22(P,step=4){
  const out=[];const n=P.length;const g=i=>P[max(0,min(n-1,i))];
  for(let i=0;i<n-1;i++){const p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2),l=H(p2[0]-p1[0],p2[1]-p1[1]),m=max(1,Math.ceil(l/step));
@@ -11674,20 +11645,17 @@ function smooth22(P,step=4){
  return out
 }
 // ------------------------------------------------ lieux : villages, fermes, châteaux, forêts, phares, éoliennes
-const VIL22=[
- {x:3500,y:190,r:160,st:'skagen',n:16,fr:'SØLVHAVN',br:'SØLVHAVN'},{x:3760,y:540,r:110,st:'dk',n:8,fr:'RAVNSBY',br:'RAVNSBY'},{x:3740,y:800,r:100,st:'dk',n:7,fr:'LINDVIG',br:'LINDVIG'},
- {x:2660,y:2880,r:120,st:'dk',n:9,fr:'BØGELY',br:'BØGELY'},{x:2290,y:3250,r:110,st:'bzh',n:8,fr:'PORZH-GWENN',br:'PORZH-GWENN'},{x:1040,y:3460,r:110,st:'bzh',n:8,fr:'LANVEUR',br:'LANVEUR'},
- {x:400,y:3170,r:150,st:'bzh',n:14,fr:'KERDENEZ',br:'KERDENEZ'},{x:3600,y:3420,r:110,st:'thatch',n:8,fr:'EGEBY',br:'EGEBY'},{x:880,y:3180,r:80,st:'bzh',n:6,fr:'PLOUZEN',br:'PLOUZEN'}];
-const FARM22=[[3730,1850,'dk'],[3380,1900,'dk'],[3700,2440,'dk'],[2980,2690,'dk'],[3640,1000,'dk'],[3640,360,'dk'],[2880,3600,'thatch'],[3560,3660,'dk'],[1300,3160,'bzh'],[720,3420,'bzh'],[1200,3560,'bzh'],[1730,3120,'bzh'],[3280,2560,'dk']];
-const FOR22=[{x:3740,y:2020,rx:140,ry:110,k:'beech'},{x:1520,y:3360,rx:210,ry:140,k:'beech',fr:'BOIS DE BREKILIEN',br:'KOAD BREKILIEN'},{x:3010,y:3690,rx:110,ry:70,k:'beech'},{x:3640,y:1200,rx:90,ry:80,k:'conifer'},{x:3060,y:2920,rx:90,ry:55,k:'beech'},{x:250,y:3320,rx:70,ry:70,k:'conifer'},{x:3420,y:3700,rx:80,ry:50,k:'beech'},{x:3860,y:2560,rx:70,ry:90,k:'conifer'}];
+const VIL22=[];
+const FARM22=[];
+const FOR22=[];
 const KRON22={x:3310,y:700},KERR22={x:480,y:3020},EGE22={x:3320,y:3555},MAZE22={x:3044,y:3474,n:8,c:15};
-const TURB22=[[3866,980],[3884,1080],[3872,1180],[3890,1290],[2930,2440],[3040,2470],[3150,2500],[3690,2780],[3790,2760]];
-const MILL22=[[2800,2900,'dk'],[990,3230,'bzh']];
-const LIGHT22=[{x:3600,y:84,k:'dk'},{x:104,y:3110,k:'bzh'}];
+const TURB22=[];
+const MILL22=[];
+const LIGHT22=[];
 let occ22=[],fields22=[],houses22=[],anim22=[],roads22=[],bales22=[],stones22=[],labels22=[],mini22=null,traffic22=[],boats22=[],tractors22=[],smoke22=[];
 const RES22=()=>[...VIL22.map(v=>({x:v.x-v.r,y:v.y-v.r,w:2*v.r,h:2*v.r})),...FARM22.map(([x,y])=>({x:x-80,y:y-70,w:160,h:140})),
  {x:KRON22.x-170,y:KRON22.y-170,w:340,h:340},{x:KERR22.x-110,y:KERR22.y-90,w:220,h:200},{x:MOAT22.x-20,y:MOAT22.y-20,w:MOAT22.w+40,h:MOAT22.h+40},{x:MAZE22.x-16,y:MAZE22.y-16,w:152,h:152},
- ...FOR22.map(f=>({x:f.x-f.rx,y:f.y-f.ry,w:2*f.rx,h:2*f.ry})),{x:580,y:3240,w:300,h:110},...MILL22.map(([x,y])=>({x:x-40,y:y-40,w:80,h:70})),...TURB22.map(([x,y])=>({x:x-20,y:y-20,w:40,h:40})),...BR22.map(o=>({x:o.x-30,y:o.y-30,w:o.w+60,h:o.h+60})),...LIGHT22.map(l=>({x:l.x-50,y:l.y-50,w:100,h:100}))];
+ ...FOR22.map(f=>({x:f.x-f.rx,y:f.y-f.ry,w:2*f.rx,h:2*f.ry})),{x:580,y:3075,w:300,h:110},...MILL22.map(([x,y])=>({x:x-40,y:y-40,w:80,h:70})),...TURB22.map(([x,y])=>({x:x-20,y:y-20,w:40,h:40})),...BR22.map(o=>({x:o.x-30,y:o.y-30,w:o.w+60,h:o.h+60})),...LIGHT22.map(l=>({x:l.x-50,y:l.y-50,w:100,h:100}))];
 const hit22=(a,b2,m=0)=>a.x<b2.x+b2.w+m&&b2.x<a.x+a.w+m&&a.y<b2.y+b2.h+m&&b2.y<a.y+a.h+m;
 function solid22(x,y,w,h,tag){const o=rect(R(x),R(y),R(w),R(h));o.type='wall';o.country22=tag||1;cover.push(o);occ22.push(o);return o}
 function freeSpot22(x,y,w,h,m=6){const o={x,y,w,h};if(occ22.some(q=>hit22(o,q,m)))return false;if(asphalt.some(q=>q.road22&&hit22(o,q,4)))return false;
@@ -11707,9 +11675,10 @@ const CT22=h=>C22(tn22(h));
 const CROPC22={};for(const [k,v] of Object.entries(CROP22))CROPC22[k]=v.map(CT22);
 const FZ22=[{x0:3180,y0:150,x1:3970,y1:2580,cs:124,a:.07,pal:'dk'},{x0:2950,y0:1700,x1:3180,y1:2580,cs:112,a:.04,pal:'dk'},{x0:1330,y0:2580,x1:2300,y1:3100,cs:104,a:-.08,pal:'bzh'},{x0:2300,y0:2580,x1:3970,y1:3100,cs:118,a:-.05,pal:'dk'},
  {x0:40,y0:2880,x1:1330,y1:3720,cs:96,a:-.12,pal:'bzh'},{x0:1330,y0:3100,x1:2640,y1:3720,cs:98,a:.14,pal:'bzh'},{x0:2640,y0:3100,x1:3830,y1:3840,cs:108,a:.1,pal:'dk'}];
+const MDX22=0,MDY22=0;function mx22(x){return x}function my22(y){return y}
 // ce que les champs contournent : villages et fermes (ronds), châteaux, menhirs, phares, ponts (rectangles)
 function CUT22(){return [...VIL22.map(v=>({c:1,x:v.x,y:v.y,r:v.r*.78})),...FARM22.map(([x,y])=>({c:1,x,y,r:84})),...LIGHT22.map(l=>({c:1,x:l.x,y:l.y,r:56})),
- {x:KRON22.x-176,y:KRON22.y-176,w:352,h:352},{x:KERR22.x-100,y:KERR22.y-84,w:200,h:190},{x:MOAT22.x-14,y:MOAT22.y-14,w:MOAT22.w+28,h:MOAT22.h+28},{x:MAZE22.x-14,y:MAZE22.y-14,w:166,h:166},{x:580,y:3240,w:300,h:110},
+ {x:KRON22.x-176,y:KRON22.y-176,w:352,h:352},{x:KERR22.x-100,y:KERR22.y-84,w:200,h:190},{x:MOAT22.x-14,y:MOAT22.y-14,w:MOAT22.w+28,h:MOAT22.h+28},{x:MAZE22.x-14,y:MAZE22.y-14,w:166,h:166},{x:580,y:3075,w:300,h:110},
  ...MILL22.map(([x,y])=>({c:1,x,y:y-4,r:30})),...BR22.map(o=>({x:o.x-20,y:o.y-20,w:o.w+40,h:o.h+40}))]}
 function cutD22(o,x,y){if(o.c)return H(x-o.x,y-o.y)-o.r;return max(o.x-x,x-o.x-o.w,o.y-y,y-o.y-o.h)}
 function pickCrop22(pal){const r=r22();if(pal==='dk')return r<.3?'wheat':r<.45?'barley':r<.57?'rape':r<.7?'plow':r<.86?'pasture':r<.94?'stubble':'cabbage';return r<.34?'pasture':r<.52?'wheat':r<.66?'plow':r<.78?'maize':r<.88?'cabbage':'heath'}
@@ -11832,7 +11801,7 @@ function farm22(cx,cy,st){
  const w1=gable22(x,y+29,22,40,roof,wall,{hz:false,chim:false}),w2=gable22(x+98,y+29,22,40,roof,wall,{hz:false,chim:false});solid22(w1.x,w1.y,w1.w,w1.h,'farm');solid22(w2.x,w2.y,w2.w,w2.h,'farm');
  // grange moderne et silos
  if(freeSpot22(x+132,y,60,34,4)){const g=gable22(x+132,y,60,30,'steel','#7a7e84',{chim:false,fh:8});solid22(g.x,g.y,g.w,g.h,'barn');
-  for(let k=0;k<2;k++){const sx=x+144+k*20,sy=y+52;if(freeSpot22(sx-9,sy-9,18,20,2)){round22(sx,sy,8,'#b8bcc0','#9aa0a6');solid22(sx-8,sy-8,16,16,'silo')}}}
+  for(let k=0;k<2;k++){const sx=x+146+k*32,sy=y+56;if(freeSpot22(sx-15,sy-15,30,32,2)){round22(sx,sy,14,'#b8bcc0','#9aa0a6');b(sx-3,sy+9,6,5,'#3a3e42');solid22(sx-14,sy-14,28,28,'silo')}}}
  tractors22.push({x:cx,y:cy+90,ph:r22(9)})
 }
 function poly22(P,col){c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=col;c.fill()}
@@ -11884,7 +11853,7 @@ function C2_22(x0,y0,x1,y1){return [[x0+4,y0+4],[x1-4,y0+4],[x1-4,y1-4],[x0+4,y1
 function ege22(){
  const M=MOAT22;cobble22(M.ix,M.iy,M.iw,M.ih,'#4f7a44','#46703e');
  pix22(M.ix,M.iy,M.iw,M.ih,(X,Y)=>{const e=min(X-M.ix,M.ix+M.iw-1-X,Y-M.iy,M.iy+M.ih-1-Y);return e<3?C22('#8e8470'):e<5?C22('#a89a80'):hn22(X,Y)>.9?C22('#5a8a4c'):C22('#4f7a44')});
- const x=3262,y=3520;b(x+5,y+6,118,82,'#0a121866');
+ const x=R(3262+MDX22),y=R(3520+MDY22);b(x+5,y+6,118,82,'#0a121866');
  gable22(x,y,116,26,'red','#a84a3a',{fh:8,chim2:1,trim:'#f4f0e4',win:'#2a3a48',dormer:1});gable22(x,y+42,116,26,'red','#a84a3a',{fh:8,chim2:1,trim:'#f4f0e4',win:'#2a3a48'});
  b(x,y+34,116,8,'#7a3024');for(let i=x;i<x+116;i+=6)b(i,y+35,3,2,'#94402f');
  for(const [a,b2] of [[x-2,y-2],[x+118,y-2],[x-2,y+74],[x+118,y+74]]){round22(a,b2,9,'#3a3a42','#a84a3a');line(a,b2-12,a,b2-26,'#2a2a30',2);dot(a,b2-27,'#e8c46a')}
@@ -11911,33 +11880,33 @@ function maze22(){
 }
 // ------------------------------------------------ alignements de menhirs + dolmen
 function menhirs22(){
- for(let r=0;r<4;r++)for(let x=600;x<860;x+=20+F(r22(8))){const y=3262+r*18+sin(x/40)*4;if(vn22(x,y,30)<.28||sdAt22(x,y)<26)continue;const h=5+F(r22(7))+(r<2?3:0),w=4+F(r22(3));
+ for(let r=0;r<4;r++)for(let x=600;x<860;x+=20+F(r22(8))){const y=my22(3262)+r*18+sin(x/40)*4;if(vn22(x,y,30)<.28||sdAt22(x,y)<26)continue;const h=5+F(r22(7))+(r<2?3:0),w=4+F(r22(3));
   oval(x+3,y+1,w,2,'#0a121866');b(x-w/2,y-h,w,h,'#8e8a80');b(x-w/2,y-h,1,h,'#a8a498');b(x+w/2-1,y-h+1,1,h-1,'#6e6a60');dot(x,y-h+2,'#a8b070');solid22(x-w/2,y-4,w,4,'menhir');stones22.push({x,y})}
- const dx=866,dy=3330;b(dx-12,dy-3,26,6,'#0a121866');b(dx-11,dy-8,4,8,'#7a766c');b(dx+7,dy-8,4,8,'#7a766c');b(dx-14,dy-14,28,8,'#8e8a80');b(dx-14,dy-14,28,2,'#a8a498');solid22(dx-14,dy-8,28,8,'dolmen');
- labels22.push({x:730,y:3244,fr:'ALIGNEMENTS DE KERVEN',br:'STEUDADOÙ KERVEN'})
+ const dx=866,dy=R(my22(3330));b(dx-12,dy-3,26,6,'#0a121866');b(dx-11,dy-8,4,8,'#7a766c');b(dx+7,dy-8,4,8,'#7a766c');b(dx-14,dy-14,28,8,'#8e8a80');b(dx-14,dy-14,28,2,'#a8a498');solid22(dx-14,dy-8,28,8,'dolmen');
+ labels22.push({x:730,y:R(my22(3244)),fr:'ALIGNEMENTS DE KERVEN',br:'STEUDADOÙ KERVEN'})
 }
 // ------------------------------------------------ moulins, éoliennes, phares (les parties fixes ; ce qui tourne est animé)
 function mill22(x,y,k){
- if(k==='bzh'){oval(x+5,y+3,12,5,'#0a121866');round22(x,y-4,10,'#4a5468','#8e8a80');b(x-10,y-4,20,12,'#8e8a80');b(x-3,y+2,6,6,'#3a2a20')}
- else{oval(x+5,y+3,13,5,'#0a121866');b(x-11,y-6,22,14,'#3a3a3a');b(x-12,y+6,24,3,'#6a5a48');round22(x,y-8,10,'#bca060','#ece8dc');b(x-3,y+2,6,6,'#5a3a24')}
- solid22(x-11,y-12,22,20,'mill');anim22.push({k:'mill',x,y:y-14,r:k==='bzh'?28:30,sp:k==='bzh'?.7:.9})
+ if(k==='bzh'){oval(x+6,y+5,18,7,'#0a121866');b(x-16,y-6,32,16,'#8e8a80');b(x-16,y+9,32,1,'#5e5a50');round22(x,y-8,16,'#4a5468','#8e8a80');b(x-4,y+3,8,7,'#3a2a20')}
+ else{oval(x+6,y+5,19,7,'#0a121866');b(x-17,y-8,34,18,'#3a3a3a');b(x-18,y+8,36,3,'#6a5a48');round22(x,y-10,16,'#bca060','#ece8dc');b(x-4,y+3,8,7,'#5a3a24')}
+ solid22(x-16,y-24,32,34,'mill');anim22.push({k:'mill',x,y:y-14,r:k==='bzh'?28:30,sp:k==='bzh'?.7:.9})
 }
-function turb22(x,y){line(x,y,x+46,y+20,'#0a121840',3);oval(x,y,4,2,'#8e949a');b(x-1,y-4,3,5,'#d8dcdc');solid22(x-4,y-3,8,6,'turbine');anim22.push({k:'turb',x,y:y-4,ph:r22(T),sp:1.6+r22(.5)})}
+function turb22(x,y){line(x,y,x+46,y+20,'#0a121840',3);oval(x+3,y+4,15,6,'#0a121855');oval(x,y,14,12,'#8e949a');oval(x,y-1,12,10,'#c8ccd0');oval(x,y-2,6,5,'#e8ecec');b(x-1,y-6,3,8,'#d8dcdc');b(x-3,y+8,6,4,'#4a5058');solid22(x-14,y-12,28,26,'turbine');anim22.push({k:'turb',x,y:y-4,ph:r22(T),sp:1.6+r22(.5)})}
 function light22(L){
- const {x,y,k}=L;oval(x+6,y+4,12,5,'#0a121866');b(x-12,y-4,24,12,'#d8d4c8');b(x-12,y+6,24,2,'#8e8a80');
- if(k==='dk'){b(x-6,y-40,12,40,'#f4f0e6');b(x-6,y-40,4,40,'#ffffff');b(x-7,y-44,14,5,'#c43a3a');b(x-5,y-50,10,6,'#2a2f33');b(x-4,y-49,8,4,'#fff2b0');b(x-6,y-52,12,2,'#1a1f24')}
- else{for(let j=0;j<6;j++)b(x-6,y-42+j*7,12,7,j%2?'#1a1a1a':'#f4f0e6');b(x-6,y-42,3,42,'#ffffff44');b(x-7,y-46,14,4,'#1a1a1a');b(x-5,y-52,10,6,'#2a2f33');b(x-4,y-51,8,4,'#fff2b0');b(x-6,y-54,12,2,'#1a1f24')}
- solid22(x-7,y-8,14,12,'light');anim22.push({k:'beam',x,y:y-48});labels22.push({x,y:y+24,fr:k==='dk'?'SØLVHAVN FYR':'PHARE DE KERDENEZ',br:k==='dk'?'SØLVHAVN FYR':'TOUR-TAN KERDENEZ'})
+ const {x,y,k}=L;oval(x+8,y+8,24,8,'#0a121866');b(x-20,y-12,40,22,'#d8d4c8');b(x-20,y-12,40,2,'#e8e4d8');b(x-20,y+10,40,6,'#b8b4a8');b(x-20,y+15,40,1,'#6e6a60');for(const wx of [x-15,x+10])b(wx,y+11,5,3,'#2a3a48');b(x-3,y+10,6,6,'#3a4a5a');
+ if(k==='dk'){b(x-8,y-46,16,46,'#f4f0e6');b(x-8,y-46,5,46,'#ffffff');b(x-9,y-50,18,5,'#c43a3a');b(x-6,y-57,12,7,'#2a2f33');b(x-5,y-56,10,5,'#fff2b0');b(x-8,y-59,16,2,'#1a1f24')}
+ else{for(let j=0;j<6;j++)b(x-8,y-48+j*8,16,8,j%2?'#1a1a1a':'#f4f0e6');b(x-8,y-48,4,48,'#ffffff44');b(x-9,y-52,18,4,'#1a1a1a');b(x-6,y-59,12,7,'#2a2f33');b(x-5,y-58,10,5,'#fff2b0');b(x-8,y-61,16,2,'#1a1f24')}
+ solid22(x-20,y-12,40,28,'light');anim22.push({k:'beam',x,y:y-55});labels22.push({x,y:y+24,fr:k==='dk'?'SØLVHAVN FYR':'PHARE DE KERDENEZ',br:k==='dk'?'SØLVHAVN FYR':'TOUR-TAN KERDENEZ'})
 }
 // ------------------------------------------------ ponts : haubans, suspendu
 function bridges22(){
  const A=BR22[0];b(A.x+4,A.y+A.h,A.w-8,6,'#0a121855');b(A.x,A.y,A.w,3,'#b8bcc0');b(A.x,A.y+A.h-3,A.w,3,'#b8bcc0');for(let i=A.x;i<A.x+A.w;i+=6){dot(i,A.y+1,'#5a5e62');dot(i,A.y+A.h-2,'#5a5e62')}
  for(const px of [A.x+80,A.x+182]){for(const py of [A.y-2,A.y+A.h-4]){b(px-4,py,8,6,'#d8dcdc');b(px-3,py+1,6,4,'#eef0f0')}
   for(let k=1;k<=6;k++){line(px,A.y,px-k*12,A.y+1,'#e8ecec88',1);line(px,A.y,px+k*12,A.y+1,'#e8ecec88',1);line(px,A.y+A.h-2,px-k*12,A.y+A.h-2,'#e8ecec88',1);line(px,A.y+A.h-2,px+k*12,A.y+A.h-2,'#e8ecec88',1)}}
- const B=BR22[1];b(B.x+B.w,B.y+6,6,B.h-12,'#0a121855');b(B.x,B.y,3,B.h,'#c43a3a');b(B.x+B.w-3,B.y,3,B.h,'#c43a3a');
+ labels22.push({x:A.x+A.w/2,y:A.y-12,fr:'PONT DE L’ØRESUND',br:'PONT AN ØRESUND'});const B=BR22[1];if(!B)return;b(B.x+B.w,B.y+6,6,B.h-12,'#0a121855');b(B.x,B.y,3,B.h,'#c43a3a');b(B.x+B.w-3,B.y,3,B.h,'#c43a3a');
  for(const py of [B.y+50,B.y+B.h-50]){for(const px of [B.x-3,B.x+B.w-4]){b(px,py-5,7,10,'#c43a3a');b(px+1,py-4,5,8,'#e05a4a')}b(B.x,py-2,B.w,4,'#a8302a')}
  for(let j=B.y;j<B.y+B.h;j+=8){dot(B.x+1,j,'#ffd0c0');dot(B.x+B.w-2,j,'#ffd0c0')}
- labels22.push({x:A.x+A.w/2,y:A.y-12,fr:'PONT DE L’ØRESUND',br:'PONT AN ØRESUND'});labels22.push({x:B.x+B.w+60,y:B.y+B.h/2,fr:'PONT DU BÆLT',br:'PONT AR BÆLT'})
+ labels22.push({x:B.x+B.w+60,y:B.y+B.h/2,fr:'PONT DU BÆLT',br:'PONT AR BÆLT'})
 }
 // ------------------------------------------------ villages : maisons le long des routes, église, lampadaires
 function hsz22(st){return st==='bzh'?[58+F(r22(26)),20+F(r22(5))]:st==='thatch'?[56+F(r22(30)),22+F(r22(4))]:st==='skagen'?[38+F(r22(24)),18+F(r22(5))]:[40+F(r22(28)),20+F(r22(6))]}
@@ -12004,13 +11973,11 @@ function beaches22(){
 // les bateaux qui vivent : voiliers en route, chalutiers au port
 function boatsInit22(){
  boats22=[];
- const route=(pts,k,sp,col)=>boats22.push({pts,k,sp,col,u:r22(),dir:1,x:pts[0][0],y:pts[0][1],a:0});
- route([[3086,180],[3090,600],[3080,1000],[3078,1400],[3070,1600]],'sail',14,'#f4f0e4');
- route([[3070,1500],[3084,1100],[3092,700],[3096,260]],'motor',22,'#c43a3a');
- route([[2060,3420],[2250,3420],[2330,3500],[2200,3520],[2060,3470]],'sail',10,'#e8c46a');
- route([[300,3840],[900,3830],[1600,3850],[2300,3820],[2700,3880]],'sail',16,'#f4f0e4');
- route([[3300,14],[3460,18],[3620,10]],'motor',12,'#2e6db0');
- route([[3020,3200],[2860,3220],[2700,3300]],'motor',15,'#f4f0e4');
+ const route=(p0,k,sp,col)=>{const pts=p0.map(q=>[q[0],q[1]]);boats22.push({pts,k,sp,col,u:r22(),dir:1,x:pts[0][0],y:pts[0][1],a:0})};
+ route([[3040,180],[3044,600],[3036,1000],[3040,1400],[3036,1900],[3040,2400]],'sail',14,'#f4f0e4');
+ route([[3046,2300],[3040,1700],[3048,1100],[3044,500],[3050,140]],'motor',22,'#c43a3a');
+ route([[60,300],[40,900],[56,1500],[36,2100],[120,2560]],'sail',12,'#e8c46a');
+ route([[200,2640],[600,2650],[1000,2640],[1250,2660]],'motor',15,'#f4f0e4');
  for(let x=1350;x<1600;x+=50){const y0=R(yN22(x));for(let y=y0-2;y>-6;y-=3){b(x-2,y,5,2,'#5a4a38');dot(x-1,y,'#7a6a52')}if(x<1580)boats22.push({k:'moor',x:x+24,y:R(y0/2),a:-PI/2+(x%100?.08:-.08),col:['#e8e2d2','#2e6db0','#c43a3a','#f4f0e4','#3a8a4a'][(x/50)%5|0],ph:r22(9)})}
  labels22.push({x:1470,y:60,fr:'MARINA DE KOUN',br:'PORZH-BAGOÙ KOUN',town:1});
  for(const v of VIL22){if(!['SØLVHAVN','PORZH-GWENN','KERDENEZ','EGEBY'].includes(v.fr))continue;let best=null;
@@ -12145,26 +12112,126 @@ function cityGreen22(){
  pines.sort((a,b2)=>a.y-b2.y);decor.sort((a,b2)=>a.y-b2.y);return [m,n]
 }
 // ------------------------------------------------ assemblage
+// ------------------------------------------------ 2.2 (e) : les rues de la ville deviennent des voies que les secours savent suivre
+function cityRoads22(){
+ const A=asphalt.filter(r=>!r.road22&&max(r.w,r.h)>=100&&min(r.w,r.h)>=56&&min(r.w,r.h)<=140),hs=[],vs=[];
+ for(const r of A){if(r.w>=r.h*1.6)hs.push({c:r.y+r.h/2,a:r.x,b:r.x+r.w,w:r.h,x:[]});else if(r.h>=r.w*1.6)vs.push({c:r.x+r.w/2,a:r.y,b:r.y+r.h,w:r.w,x:[]})}
+ const merge=L2=>{L2.sort((p,q)=>p.a-q.a);const M=[];for(const s of L2){const m=M.find(q=>abs(q.c-s.c)<14&&s.a<=q.b+20&&s.b>=q.a-20);
+  if(m){const la=m.b-m.a,lb=s.b-s.a;m.c=(m.c*la+s.c*lb)/(la+lb);m.a=min(m.a,s.a);m.b=max(m.b,s.b);m.w=min(m.w,s.w)}else M.push(s)}return M};
+ const HS=merge(hs),VS=merge(vs);
+ for(const h of HS)for(const v of VS){const t=v.w/2+24,u=h.w/2+24;if(v.c<h.a-t||v.c>h.b+t||h.c<v.a-u||h.c>v.b+u)continue;
+  h.x.push(v.c);v.x.push(h.c);h.a=min(h.a,v.c);h.b=max(h.b,v.c);v.a=min(v.a,h.c);v.b=max(v.b,h.c)}
+ const out=[];
+ for(const [L2,hz] of [[HS,1],[VS,0]])for(const s of L2){const X=[...s.x].sort((p,q)=>p-q),P=[];
+  if(!X.length||X[0]-s.a>60)P.push(s.a+8);P.push(...X);if(!X.length||s.b-X[X.length-1]>60)P.push(s.b-8);
+  for(let k=0;k<P.length-1;k++){if(P[k+1]-P[k]<40)continue;const w=min(96,s.w-4),c2=R(s.c);
+   out.push({k:'rd',w,city:1,p:hz?[[P[k],c2],[P[k+1],c2]]:[[c2,P[k]],[c2,P[k+1]]]})}}
+ return out.map(R2=>({...R2,pts:smooth22(R2.p,4)}))
+}
+// ------------------------------------------------ le quartier des casernes : trottoirs, lampadaires, terrain vague
+function district22(){
+ c.save();c.beginPath();c.rect(1330,2582,1670,600);c.clip();
+ for(const R2 of roads22)if(!R2.city){stroke22(R2.pts,R2.w+30,'#4a4e4c');stroke22(R2.pts,R2.w+26,'#6b6f6c');
+  for(const p of R2.pts)if(F(p.s)%6===0)for(const sd of [-1,1]){const d=sd*(R2.w/2+8+F(r22(6)));b(p.x-p.ty*d,p.y+p.tx*d,2,1,'#5e625f')}}
+ c.restore();
+ // terrain vague : herbes folles, gravats, une carcasse
+ const V={x:2176,y:2930,w:384,h:130};pix22(V.x,V.y,V.w,V.h,(X,Y)=>{const n=vn22(X,Y,7);return n>.7?C22('#5a5848'):n>.5?C22('#4a5238'):hn22(X,Y)>.93?C22('#7a766a'):C22('#3e4a34')});
+ for(let i=0;i<90;i++){const x=V.x+8+r22(V.w-16),y=V.y+8+r22(V.h-16);b(x,y,2+F(r22(5)),1+F(r22(3)),['#8a8a86','#6e6a62','#a09a8e','#5a4a3a'][F(r22(4))])}
+ labels22.push({x:2010,y:2596,fr:'QUARTIER DES CASERNES',br:'KARTER AR C’HAZARNIOÙ',town:1,big:1});
+}
+// ------------------------------------------------ les éboulements ferment la carte : immeubles effondrés, ponts tombés, barrières
+let rubble22=[];
+function rubbleRect22(x,y,w,h){const o=rect(R(x),R(y),R(w),R(h));o.type='wall';o.rubble22=1;cover.push(o);rubble22.push(o);return o}
+function debris22(x0,y0,w,h,dens=1){
+ // poussière et gravats fins
+ pix22(R(x0),R(y0),R(w),R(h),(X,Y)=>{const n=vn22(X,Y,5),m=hn22(X,Y);return m>.96?C22('#b8b2a4'):n>.66?C22('#7e7a70'):n>.45?C22('#6a665e'):m<.05?C22('#3a3632'):C22('#57534c')});
+ const n=R(w*h/260*dens);
+ for(let i=0;i<n;i++){const x=x0+r22(w),y=y0+r22(h),k=r22();
+  if(k<.28){const a=r22(T),L2=10+r22(26),W2=6+r22(12);c.save();c.translate(x,y);c.rotate(a);c.globalAlpha=.45;c.fillStyle='#0a0c0e';c.fillRect(-L2/2+3,-W2/2+3,L2,W2);c.globalAlpha=1;
+   c.fillStyle=['#8e8a80','#9a968c','#7e7a72','#a8a49a'][F(r22(4))];c.fillRect(-L2/2,-W2/2,L2,W2);c.fillStyle='#c8c4b866';c.fillRect(-L2/2,-W2/2,L2,1);c.fillStyle='#4a464066';c.fillRect(-L2/2,W2/2-1,L2,1);
+   if(r22()<.5){c.strokeStyle='#5a3a2a';c.lineWidth=1;c.beginPath();c.moveTo(-L2/2+2,0);c.lineTo(L2/2+6+r22(6),r22(6)-3);c.stroke()}c.restore()}
+  else if(k<.5){const W2=3+r22(5),H2=2+r22(3);b(x,y,W2,H2,['#a84c3c','#8a3e30','#c8604e'][F(r22(3))]);b(x,y,W2,1,'#d8806e88')}
+  else if(k<.62){c.strokeStyle='#4a2e22';c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+r22(18)-9,y+r22(18)-9);c.stroke()}
+  else if(k<.7){oval(x,y,2+r22(3),1+r22(2),'#2a2622')}
+  else if(k<.74){b(x,y,5,3,'#e8e4d8');b(x+1,y+1,3,1,'#9ec3cf')}
+  else oval(x,y,1+r22(3),1+r22(2),['#8e8a80','#6a665e','#b0aa9c'][F(r22(3))])}
+}
+function barrier22(x,y,w,vert){for(let i=0;i<w;i+=4){const red=((i>>2)&1)===0;vert?b(x,y+i,4,4,red?'#c8202a':'#f4f0e4'):b(x+i,y,4,4,red?'#c8202a':'#f4f0e4')}
+ const L2=vert?{x:x+2,y:y-4}:{x:x-4,y:y+2};dot(L2.x,L2.y,'#ffb21a');anim22.push({k:'blink',x:L2.x,y:L2.y})}
+function slabWall22(x,y,w,h){ // un pan d'immeuble tombé : dalles en biais, fenêtres, ferraille
+ c.save();c.translate(x+w/2,y+h/2);c.rotate((r22()-.5)*.5);c.globalAlpha=.5;c.fillStyle='#05080d';c.fillRect(-w/2+5,-h/2+6,w,h);c.globalAlpha=1;
+ c.fillStyle='#8a867c';c.fillRect(-w/2,-h/2,w,h);c.fillStyle='#a8a49a';c.fillRect(-w/2,-h/2,w,3);
+ for(let i=-w/2+6;i<w/2-8;i+=12)for(let j=-h/2+7;j<h/2-6;j+=10){if(r22()<.25)continue;c.fillStyle=r22()<.3?'#1a1e22':'#3a4a52';c.fillRect(i,j,7,5);if(r22()<.4){c.fillStyle='#9ec3cf88';c.fillRect(i+1,j+1,3,2)}}
+ c.strokeStyle='#3a2a22';c.lineWidth=1;for(let k=0;k<5;k++){c.beginPath();const sx=-w/2+r22(w);c.moveTo(sx,h/2);c.lineTo(sx+r22(10)-5,h/2+6+r22(8));c.stroke()}
+ c.fillStyle='#2a2622';c.beginPath();c.moveTo(-w/2+r22(w*.3),-h/2);c.lineTo(-w/2+w*.4+r22(w*.2),-h/2+h*.6);c.lineTo(-w/2+w*.5+r22(w*.2),-h/2);c.closePath();c.fill();c.restore()}
+function wreck22(x,y,a,col){c.save();c.translate(x,y);c.rotate(a);c.globalAlpha=.45;c.fillStyle='#05080d';c.fillRect(-9,-4,22,11);c.globalAlpha=1;b(-11,-5,22,10,'#1a1714');b(-10,-4,20,8,mix(col,-60));b(-4,-4,6,8,'#2a2622');b(5,-3,3,6,'#0a0c0e');dot(-8,-5,'#3a3632');dot(8,4,'#3a3632');c.restore();rubbleRect22(x-10,y-6,20,12)}
+function rubble22Build(){
+ rubble22=[];const yB=Y_END22;
+ // 1. au sud : la ceinture d'immeubles effondrés, d'une côte à l'autre
+ debris22(1330,yB,1670,L-yB,1.3);
+ for(let x=1340;x<2990;x+=60+F(r22(50))){slabWall22(x,yB+10+r22(20),40+r22(50),22+r22(18))}
+ for(let x=1330;x<2992;x+=120)rubbleRect22(x,yB+2,min(120,2992-x),L-yB);
+ // bords irréguliers de l'éboulement qui débordent sur le trottoir
+ for(let x=1340;x<2980;x+=26+F(r22(30))){const h=6+r22(14);debris22(x,yB-h,18+r22(20),h,1.6)}
+ // les trois rues finissent dans les gravats : barrières, feux clignotants
+ for(const [x,w] of [[1423,72],[2124,84],[2600,72]]){barrier22(x-w/2,yB-12,w,0)}
+ // l'avenue s'arrête sur le quai effondré
+ debris22(2950,3060,40,80,1.8);rubbleRect22(2952,3064,40,72);barrier22(2944,3068,64,1);
+ // 2. à l'est : le pont à haubans tombé dans le détroit, les rues fermées au bord du quai
+ const by=1134;debris22(2936,by-48,58,96,1.6);rubbleRect22(2938,by-44,56,88);
+ c.save();c.translate(2992,by);c.rotate(.09);b(0,-30,60,60,'#6a6e72');b(0,-30,60,3,'#a8acb0');b(0,27,60,3,'#3a3e42');for(let i=4;i<60;i+=8)b(i,-30,2,60,'#5a5e62');
+ c.strokeStyle='#4a2e22';for(let k=0;k<9;k++){c.beginPath();c.moveTo(56,-26+k*6.5);c.lineTo(66+r22(14),-24+k*6.5+r22(6));c.stroke()}c.restore();
+ for(let k=0;k<6;k++)oval(3010+r22(50),by-40+r22(80),3+r22(5),2+r22(3),'#dfeee6aa');
+ barrier22(2932,by-44,88,1);
+ // les anciennes sorties vers la campagne : gravats et barrières au bord du quai
+ for(const y of [2068,2201]){debris22(2936,y-50,56,100,1.4);rubbleRect22(2938,y-46,54,92);barrier22(2932,y-44,88,1)}
+ labels22.push({x:2700,y:yB+40,fr:'ZONE EFFONDRÉE',br:'TACHENN DISKAR',town:1});
+}
+// ------------------------------------------------ les voies de la ville restent libres ; aucune voiture garée dans une cour de caserne
+function inLane22(x,y,m=6){for(const R2 of roads22){if(!R2.city)continue;const A=R2.p[0],Z=R2.p[1];
+ if(A[1]===Z[1]){if(x>min(A[0],Z[0])&&x<max(A[0],Z[0])&&abs(y-A[1])<R2.w/2-m)return R2}else if(y>min(A[1],Z[1])&&y<max(A[1],Z[1])&&abs(x-A[0])<R2.w/2-m)return R2}return null}
+function laneClear22(){let n=0;
+ for(let i=cover.length-1;i>=0;i--){const o=cover[i];if(o.type||o.w*o.h>1500||walls.includes(o)||o.post24||o.rubble22)continue;const R2=inLane22(o.x+o.w/2,o.y+o.h/2,4);if(!R2)continue;
+  cover.splice(i,1);n++;const hz=R2.p[0][1]===R2.p[1][1],d=hz?max(o.w,o.h)*2+40:0,e=hz?0:max(o.w,o.h)*2+40,X=o.x-10,Y=o.y-10,w=o.w+20,h=o.h+20;
+  // on rebouche avec un morceau de la même rue, un peu plus loin (le marquage reste aligné)
+  const sx=X-d>R2.p[0][0]||!hz?X-d:X+d,sy=Y-e>min(R2.p[0][1],R2.p[1][1])||hz?Y-e:Y+e;c.drawImage(terrain,sx,sy,w,h,X,Y,w,h)}
+ clearArea21((x,y)=>!!inLane22(x,y,4));return n}
+function relocCars22(){
+ const inLot=(x,y,m)=>posts24.find(P=>{const [a,b2,w,h]=P.lot;return x>a-m&&x<a+w+m&&y>b2-m&&y<b2+h+m});
+ const bad=(x,y)=>inLot(x,y,16)||rubble22.some(o=>inside(o,x,y,14))||rooms.some(o=>inside(o,x,y,14))||inLane22(x,y,-6)||!land(x,y,20);let n=0;
+ for(const q of cars){const P=inLot(q[0],q[1],16);if(!P)continue;const [a,b2,w,h]=P.lot;
+  for(const [x,y] of [[q[0],b2+h+34],[q[0],b2-34],[a+w+34,q[1]],[a-34,q[1]]])if(!bad(x,y)){q[0]=x;q[1]=y;n++;break}}
+ return n}
+// ------------------------------------------------ le square des sapeurs : pelouse, allées, fontaine, arbres
+function square22(x,y,w,h){lawn24(x,y,w,h);slab24(x+w/2-8,y,16,h,'#9a968c');slab24(x,y+h/2-8,w,16,'#9a968c');
+ const fx=R(x+w/2),fy=R(y+h/2);oval(fx+2,fy+3,17,9,'#0a121855');oval(fx,fy,16,9,'#8e8a80');oval(fx,fy,13,7,'#3f6f72');oval(fx-2,fy-1,6,3,'#5a8a8a');anim22.push({k:'fount',x:fx,y:fy});
+ const o=rect(fx-15,fy-8,30,16);o.type='wall';cover.push(o);
+ for(const [bx,by] of [[fx-44,fy-20],[fx+30,fy-20],[fx-44,fy+14],[fx+30,fy+14]]){b(bx+1,by+3,16,3,'#0a121855');b(bx,by,16,4,'#7a5a3a');b(bx,by,16,1,'#a07a52')}
+ pineOK22=true;for(const [tx,ty] of [[x+18,y+18],[x+w-18,y+18],[x+18,y+h-18],[x+w-18,y+h-18],[x+54,y+28],[x+w-54,y+h-28]]){pine(R(tx),R(ty));const t=pines[pines.length-1];if(t&&t.x===R(tx)&&t.y===R(ty)){oval(t.x+5,t.y,14,6,'#08151e63');tree(t)}}pineOK22=false;
+ labels22.push({x:fx-36,y:y+h+12,fr:'SQUARE DES SAPEURS',br:'LIORZH AR POMPERIEN'})}
+// ------------------------------------------------ des arbres dans le quartier sud, entre les lots
+function districtTrees22(){let n=0;pineOK22=true;
+ for(let k=0;k<900&&n<34;k++){const x=F(1470+r22(1500)),y=F(2600+r22(460));
+  if(!land(x,y,16)||asphalt.some(o=>inside(o,x,y,20))||rooms.some(o=>inside(o,x,y,20))||occ22.some(o=>inside(o,x,y,14))||rubble22.some(o=>inside(o,x,y,30))||cover.some(o=>inside(o,x,y,10))||pines.some(t=>H(t.x-x,t.y-y)<34)||inside({x:2176,y:2930,w:384,h:130},x,y,6))continue;
+  pine(x,y);const t=pines[pines.length-1];if(t&&t.x===x&&t.y===y){oval(t.x+5,t.y,14,6,'#08151e63');tree(t);n++}}
+ pineOK22=false;return n}
 let stat22={};
 function country22(){
  const t0=performance.now();s22=0x2b1d9e3;
  occ22=[];fields22=[];houses22=[];anim22=[];bales22=[];stones22=[];labels22=[];traffic22=[];boats22=[];tractors22=[];smoke22=[];herds22=[];
+ // le quartier sud : ses rues prolongent celles de la ville
  roads22=ROADS22.map(R2=>({...R2,pts:smooth22(R2.p,4)}));
- makeFields22();for(const f of fields22)paintField22(f);const t1=performance.now();
- for(const f of FOR22)paintForest22(f);
- paintRoads22();roadsReg22();bridges22();
- kron22();kerr22();ege22();maze22();menhirs22();
- for(const v of VIL22)village22(v);
- for(const [x,y,st] of FARM22)farm22(x,y,st);
- for(const [x,y,k] of MILL22)mill22(x,y,k);
- for(const [x,y] of TURB22)turb22(x,y);
- for(const L2 of LIGHT22)light22(L2);
- plains22();bales22Paint();
- for(const f of FOR22)if(f.fr)labels22.push({x:f.x,y:f.y-f.ry*.4,fr:f.fr,br:f.br});
- clearArea21((x,y)=>asphalt.some(o=>o.road22&&inside(o,x,y,12))||occ22.some(o=>inside(o,x,y,8)));
+ district22();c.save();c.beginPath();c.rect(1330,2582,1670,600);c.clip();paintRoads22();c.restore();roadsReg22();
+ // puis les rues de la ville rejoignent le réseau (sans être repeintes)
+ roads22=[...roads22,...cityRoads22()];
+ posts24Build();square22(2200,2606,348,222);
+ rubble22Build();
+ const lc=laneClear22(),rc=relocCars22();
+ const dt22=districtTrees22();
+ clearArea21((x,y)=>asphalt.some(o=>o.road22&&inside(o,x,y,12))||occ22.some(o=>inside(o,x,y,8))||rubble22.some(o=>inside(o,x,y,10)));
  const cg=cityGreen22();
- const nc=coastPts22();beaches22();boatsInit22();trafficInit22();herdsInit22();tractorsInit22();miniBuild22();
- stat22={ms:R(performance.now()-t0),fieldsMs:R(t1-t0),fields:fields22.length,houses:houses22.length,coast:nc,traffic:traffic22.length,herds:herds22.length,tractors:tractors22.length,cityPines:cg[0],cityDecor:cg[1],solids:occ22.length}
+ const nc=coastPts22();beaches22();boatsInit22();trafficInit22();miniBuild22();
+ stat22={ms:R(performance.now()-t0),roads:roads22.length,city:roads22.filter(r=>r.city).length,coast:nc,cityPines:cg[0],cityDecor:cg[1],solids:occ22.length,rubble:rubble22.length,lane:lc,cars:rc,trees:dt22}
 }
 // ------------------------------------------------ ce qui bouge à chaque image
 const WAVE22={wheat:'#fff0b0',barley:'#fff6cc',rape:'#fff27a',maize:'#b8e08a'};
@@ -12210,6 +12277,7 @@ function drawCountry22(){
   else if(o.k==='turb'){b(o.x-1,o.y-62,3,62,'#d8dcdc');b(o.x,o.y-62,1,62,'#ffffff');b(o.x-4,o.y-67,9,5,'#e8ecec');const a0=now*o.sp+o.ph;c.save();c.translate(o.x,o.y-65);c.fillStyle='#f4f6f6';for(let k=0;k<3;k++){c.save();c.rotate(a0+k*T/3);c.beginPath();c.moveTo(-1.5,0);c.lineTo(1.5,0);c.lineTo(.6,-32);c.lineTo(-.6,-32);c.closePath();c.fill();c.restore()}c.fillStyle='#c8ccd0';c.fillRect(-2,-2,4,4);c.restore();if((now+o.ph)%2<.25){c.globalAlpha=.9;dot(o.x,o.y-68,'#ff3a3a');c.globalAlpha=1;glow(o.x,o.y-68,6,'#ff2020')}}
   else if(o.k==='beam'){const a=now*.8+o.x;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.16;c.beginPath();c.moveTo(o.x,o.y);c.arc(o.x,o.y,200,a-.11,a+.11);c.closePath();c.fillStyle='#fff2b0';c.fill();c.restore();glow(o.x,o.y,10,'#fff2b0')}
   else if(o.k==='flag')flag22(o.x,o.y,o.f);
+  else if(o.k==='blink'){if((now*1.3+o.x*.013)%1<.5){dot(o.x,o.y,'#ffd25a');glow(o.x,o.y,9,'#ffb21a')}}
   else if(o.k==='fount'){for(let k=0;k<6;k++){const ph=(now*1.5+k/6)%1,a=k*1.05;c.globalAlpha=.7*(1-ph);dot(o.x+cos(a)*ph*5,o.y-4+ph*ph*8-ph*8+sin(a)*ph*2,'#cfe6ee')}c.globalAlpha=1}}
  // noms des lieux
  for(const l of labels22){if(!visible(l,140))continue;const s=tr(l.fr,l.br),sz=l.big?13:l.town?12:9;c.globalAlpha=.75;word(s,l.x+1,l.y+1,'#05080d',sz);c.globalAlpha=1;word(s,l.x,l.y,l.big?gold:l.town?'#f4f0e4':'#c8c4b0',sz)}
@@ -12231,9 +12299,9 @@ const _v22bEmpty=emptyAt16;emptyAt16=function(x,y,r){if(newLand22(x-r,y-r)||newL
 const _v22bNet=roadNet17;
 roadNet17=function(){if(net17)return net17;const N=_v22bNet();try{
  const mk=(x,y)=>{const n={x,y,nb:new Set(),i:N.length,c22:1};N.push(n);return n};
- for(const R2 of roads22){const len=R2.pts[R2.pts.length-1].s,k=max(1,Math.round(len/60));let prev=null;R2.nodes=[];
+ for(const R2 of roads22){if(R2.city)continue;const len=R2.pts[R2.pts.length-1].s,k=max(1,Math.round(len/60));let prev=null;R2.nodes=[];
   for(let i=0;i<=k;i++){const p=at22(R2.pts,len*i/k);const n=N.find(q=>q.c22&&H(q.x-p.x,q.y-p.y)<24)||mk(p.x,p.y);R2.nodes.push(n);if(prev&&prev!==n){prev.nb.add(n);n.nb.add(prev)}prev=n}}
- for(const R2 of roads22)for(const n of [R2.nodes[0],R2.nodes[R2.nodes.length-1]]){
+ for(const R2 of roads22)if(!R2.city)for(const n of [R2.nodes[0],R2.nodes[R2.nodes.length-1]]){
   let bc=null,dc=170,br=null,dr=64;for(const q of N){if(q===n)continue;const d=H(q.x-n.x,q.y-n.y);if(!q.c22&&d<dc){dc=d;bc=q}if(q.c22&&!R2.nodes.includes(q)&&d<dr){dr=d;br=q}}
   for(const q of [bc,br])if(q){q.nb.add(n);n.nb.add(q)}}
 }catch(e){console.warn(e)}return net17=N};
@@ -12452,8 +12520,10 @@ start=function(...a){const out=_v22cStart(...a);panic23=0;for(const m of crowd23
 window.__obaytarV22c={get rounds(){return rd23},get crowd(){return crowd23},get city(){return city23},SCR23,LYS23,rounds23};
 // ---------------------------------------------------------------- Obaytar 2.1 • (c) palais de justice et prison, grand hôpital, casernes et postes de secours, hôtel, motel, stations-service, une sirène par corps
 let s24=0x5eed24;function r24(n=1){s24=(Math.imul(s24,1664525)+1013904223)>>>0;return s24/4294967296*n}
-const LOT24={prison:[2176,2624,360,300],hosp:[1504,2624,300,230],army:[1840,3008,300,230],fire:[3216,2000,240,170],police:[3264,1632,200,140],samu:[2992,2272,200,140],
- sf:[3568,1520,200,140],secu:[2720,2976,200,140],militia:[3472,2832,200,140],hotel:[3568,2544,200,140],motel:[1248,2848,170,110],gas1:[3232,336,170,110],gas2:[3248,2336,170,110],gas3:[1408,3088,170,110]};
+// 2.2 (e) : la campagne n'existe plus — quatre postes occupent le grand parking ouest, une station le parking du port, le reste le quartier des casernes au sud
+// 2.2 (f) : une seule prison et un seul hôpital, les anciens de la ville (agrandis) ; le palais de justice est supprimé
+const LOT24={army:[2660,2600,300,230],fire:[1838,2600,240,170],police:[686,1552,200,140],samu:[484,1552,200,140],
+ sf:[484,1790,200,140],secu:[686,1790,200,140],militia:[1470,2924,200,140],hotel:[1872,2924,200,140],motel:[1904,2800,170,110],gas1:[1688,2944,170,110],gas2:[234,496,170,110],gas3:[2660,2944,170,110]};
 // chaque corps a sa sirène (forme du balayage, fréquence, profondeur, vitesse, timbre) ; chaque véhicule la joue à sa propre hauteur
 const CORPS24={
  police:{fr:'POLICE',br:'POLIS',light:['#3a7bff','#3a7bff'],siren:['wail',990,420,.27,'square'],body:'#f4f4f0',stripe:'#2e5db0',len:22,wid:10,vm:1.25},
@@ -12502,50 +12572,6 @@ function civCar24(P,x,y,a,col,type='car'){(P.cars||(P.cars=[])).push({x,y,hx:cos
 function post24(key,fr,br,corps){const L=LOT24[key],P={key,fr,br,corps,lot:L,c:{x:L[0]+L[2]/2,y:L[1]+L[3]/2},doors:[],fx:[]};posts24.push(P);occ22.push({x:L[0],y:L[1],w:L[2],h:L[3],post24:key});
  clearLot23(...L);return P}
 function label24(P,x,y,big){labels22.push({x,y,fr:P.fr,br:P.br,town:1,big:big?1:0})}
-function prison24(){
- const P=post24('prison','PALAIS DE JUSTICE ET PRISON DE KOUN','LEZ-VARN HA TOULL-BAC’H KOUN','police'),[x,y,w,h]=P.lot;
- lawn24(x,y,w,h);asph24(x+8,y+112,134,182);slab24(x+14,y+100,200,16,'#a8a49a');attach24(P);
- stalls24(x+64,y+124,5,14,20);stalls24(x+64,y+266,5,14,20);
- // le palais de justice : fronton, colonnes, coupole, marches
- const J=[[x+24,y+18],[x+194,y+18],[x+194,y+78],[x+24,y+78]];bld23(J,22,PAL23.white,{lit:.3,floor:7});solidPoly23(J,22,'court24');
- c.fillStyle='#e8e6de';c.beginPath();c.moveTo(x+58,y+78);c.lineTo(x+160,y+78);c.lineTo(x+109,y+62);c.closePath();c.fill();c.strokeStyle='#a8a69e';c.lineWidth=1;c.stroke();
- oval(x+109,y+40,20,13,'#4f8a76');oval(x+106,y+37,12,7,'#7fbfa6');b(x+108,y+24,2,6,'#c9a43a');
- for(let i=0;i<10;i++){const cx=x+60+i*10.6;b(cx,y+80,4,19,'#f2f0e8');b(cx+4,y+80,1,19,'#9a988e')}b(x+56,y+79,106,2,'#d8d6ce');
- for(let k=0;k<3;k++)b(x+52-k*3,y+101+k*3,114+k*6,3,['#d8d6ce','#c8c6be','#b8b6ae'][k]);
- pole24(x+44,y+110,'dk');pole24(x+174,y+110,'bzh');
- // la galerie couverte : du tribunal on passe directement en détention
- const G=[[x+194,y+38],[x+240,y+38],[x+240,y+124],[x+226,y+124],[x+226,y+54],[x+194,y+54]];bld23(G,10,PAL23.concrete,{lit:.1});solidPoly23(G,10,'court24');
- // l'enceinte, les miradors
- const X0=x+150,Y0=y+122,X1=x+354,Y1=y+296;slab24(X0,Y0,X1-X0,Y1-Y0,'#7a7c76');
- fence24(X0,Y0,X1-X0,Y1-Y0,{s:'w',a:Y0+132,b:Y0+162},'wall');for(const [tx,ty] of [[X0,Y0],[X1,Y0],[X0,Y1],[X1,Y1]])tower24(tx,ty);P.towers=[[X0,Y0],[X1,Y0],[X0,Y1],[X1,Y1]];
- // la cour de promenade (basket) et le terrain de foot
- const Y={x:x+160,y:y+228,w:84,h:58};slab24(Y.x,Y.y,Y.w,Y.h,'#8e8a80');c.strokeStyle='#e8e4d8aa';c.lineWidth=1;c.strokeRect(Y.x+6,Y.y+6,Y.w-12,Y.h-12);c.beginPath();c.arc(Y.x+Y.w/2,Y.y+Y.h/2,8,0,T);c.stroke();
- for(let i=Y.x;i<=Y.x+Y.w;i+=6){b(i,Y.y-2,1,4,'#9aa3aa');b(i,Y.y+Y.h-2,1,4,'#9aa3aa')}b(Y.x,Y.y,Y.w,1,'#c9ced2aa');b(Y.x,Y.y+Y.h,Y.w,1,'#c9ced2aa');P.yard=Y;
- lawn24(x+282,y+226,62,60);b(x+286,y+250,2,12,'#e8e4d8');b(x+338,y+250,2,12,'#e8e4d8');b(x+312,y+228,1,56,'#e8e4d899');
- // la détention en étoile : rotonde de surveillance et quatre ailes
- const wing=(P2,hg)=>{bld23(P2,hg,PAL23.concrete,{lit:.14,step:5,floor:6});solidPoly23(P2,hg,'jail24')},cx=x+262,cy=y+196;
- wing([[cx-7,y+136],[cx+7,y+136],[cx+7,cy-10],[cx-7,cy-10]],16);wing([[x+196,cy-7],[cx-14,cy-7],[cx-14,cy+7],[x+196,cy+7]],16);wing([[cx+14,cy-7],[x+340,cy-7],[x+340,cy+7],[cx+14,cy+7]],16);
- wing(circ23(cx,cy,20,24),22);oval(cx,cy-2,8,8,'#5a6066');oval(cx,cy-3,5,5,'#7ab0c8');wing([[cx-7,cy+12],[cx+7,cy+12],[cx+7,y+266],[cx-7,y+266]],16);
- for(let i=0;i<4;i++)addVeh24(P,'police',x+36,y+140+i*36,PI,26);
- for(let i=0;i<3;i++)civCar24(P,x+71+i*14,y+276,-PI/2);civCar24(P,x+99,y+132,PI/2);civCar24(P,x+113,y+132,PI/2);
- P.release={x:x+100,y:y+200};gate24=P;label24(P,x+109,y+10,1);
- // les détenus en combinaison orange marchent dans la cour
- yard24=[];for(let i=0;i<8;i++)yard24.push({x:Y.x+10+r24(Y.w-20),y:Y.y+12+r24(Y.h-16),tx:0,ty:0,sp:SP22[F(r24(6))],t:0,guard:i>=7});
-}
-function hosp24(){
- const P=post24('hosp','CENTRE HOSPITALIER DE KOUN','OSPITAL-KREIZ KOUN','samu'),[x,y,w,h]=P.lot;
- lawn24(x,y,w,h);asph24(x+90,y+132,82,92);asph24(x+176,y+152,116,70);stalls24(x+180,y+160,7,15,22);slab24(x+18,y+150,64,70,'#8e8a80');attach24(P);
- const M=[[x+84,y+44],[x+216,y+44],[x+216,y+96],[x+84,y+96]],Lw=[[x+20,y+20],[x+84,y+20],[x+84,y+116],[x+20,y+116]],Rw=[[x+216,y+20],[x+280,y+20],[x+280,y+116],[x+216,y+116]];
- bld23(M,22,PAL23.white,{lit:.5,floor:6});bld23(Lw,28,PAL23.white,{lit:.55,floor:6});bld23(Rw,28,PAL23.white,{lit:.55,floor:6});for(const Q of [M,Lw,Rw])solidPoly23(Q,Q===M?22:28,'hosp24');
- b(x+44,y+54,16,4,'#c43a3a');b(x+50,y+48,4,16,'#c43a3a');roofKit23(x+248,y+66,'heli');roofKit23(x+150,y+64,'ac');
- // auvent rouge des urgences
- c.save();c.globalAlpha=.4;c.fillStyle='#05080d';c.fillRect(x+108,y+124,92,16);c.restore();b(x+104,y+118,92,14,'#9a2a2a');b(x+104,y+118,92,2,'#e85a5a');word(tr('URGENCES','PRIM-SIKOUR'),x+150,y+129,'#fff2f2',8);
- for(const px of [x+106,x+192])b(px,y+132,2,10,'#c9ced2');
- for(let i=0;i<3;i++)addVeh24(P,'samu',x+112+i*24,y+160,PI/2,26);
- for(let i=0;i<5;i++)civCar24(P,x+187+i*15,y+172,PI/2);for(let i=0;i<3;i++)civCar24(P,x+202+i*15,y+206,-PI/2);
- for(let i=0;i<6;i++){const px=x+26+(i%3)*22,py=y+164+F(i/3)*28;oval(px,py,5,5,'#2f6030');oval(px-1,py-1,3,3,'#4f8a44')}
- chu24={x:x+100,y:y+114,w:100,h:40};label24(P,x+150,y+12,1)
-}
 function army24(){
  const P=post24('army','CASERNE DE KOUN · ARMÉE','KAZARN KOUN · ARME','army'),[x,y,w,h]=P.lot;
  lawn24(x,y,w,h);asph24(x+150,y+110,140,110);slab24(x+16,y+124,120,92,'#7a7a6a');const g=attach24(P);
@@ -12608,7 +12634,7 @@ function gas24(key,fr,col){
 }
 function posts24Build(){
  const t0=performance.now();posts24=[];emv24=[];s24=0x5eed24;
- prison24();hosp24();army24();fire24();police24();samu24();sf24();secu24();militia24();hotel24();motel24();
+ army24();fire24();police24();samu24();sf24();secu24();militia24();hotel24();motel24();
  gas24('gas1','NORDOIL','#2e6db0');gas24('gas2','PETRO-KOUN','#e8742a');gas24('gas3','GAZ AR MOR','#3a9a4a');
  for(const P of posts24)for(const o of P.cars||[])solidCar24(o);
  for(const v of emv24)v.carBody=solidCar24(v.slot,v.len||CORPS24[v.corps].len);
@@ -12712,75 +12738,6 @@ function drawPosts24(){
  }
  for(const v of emv24)if(v.st!=='park'&&visible(v,40))veh24(v)
 }
-// ------------------------------------------------ la prison : libération et évasion à la sortie du nouveau centre pénitentiaire
-const _v24Release=release16;release16=function(p){const nf=nearestFree;if(gate24){const R2=gate24.release;nearestFree=(x,y,r,v)=>x===2657&&y===1508?nf(R2.x,R2.y,10):nf(x,y,r,v)}try{return _v24Release(p)}finally{nearestFree=nf}};
-const _v24Escape=escapeJail;escapeJail=function(p){const nf=nearestFree;if(gate24){const [x,y]=gate24.lot;nearestFree=(X,Y,r,v)=>X===2657&&Y===1508?nf(x+300,y+316,10):nf(X,Y,r,v)}try{return _v24Escape(p)}finally{nearestFree=nf}};
-// ------------------------------------------------ le procès : greffier, procureur, avocat, jury, juge ; verdict puis la détention, juste derrière la porte
-const TRIAL24=11.6;
-const DEF24=[['Mon client était sous l’emprise de la musique de l’hélicoptère.','Va c’hliant a oa dindan levezon sonerezh an nijerez.'],['Mon client plaide la légitime défense… et la fatigue.','Va c’hliant a bled an difenn reizh… hag ar skuizhder.'],['Mon client n’a tiré que sur ceux qui tiraient. C’est presque de la politesse.','Ne denne va c’hliant nemet war ar re a denne.'],['Votre Honneur, regardez ces oreilles. Est-ce le visage d’un criminel ?','Aotrou barner, sellit ouzh an divskouarn-se.']];
-function trialLines24(q){const T2=q.tr24,n=me?.name||'Gaël',k=me?.kills||0,s=T2.sent,mm=F(s/60)+':'+String(s%60).padStart(2,'0');return [
- [.4,'GREFFIER','SKRIVAGNER','frog',tr('Affaire n° '+T2.no+' : le ministère public contre '+n+'.','Afer niv. '+T2.no+' : ar ministrerezh foran a-enep '+n+'.')],
- [2.7,'PROCUREUR','PROKULER','fish',tr(k+(k>1?' éliminations':' élimination')+', port d’arme, rébellion. Je requiers '+mm+'.',k+' lazhadeg, armoù, dispac’h. Goulenn a ran '+mm+'.')],
- [5.1,'AVOCAT','ALVOKAD','rabbit',tr(...DEF24[T2.def])],
- [7.5,'JUGE','BARNER','horse',tr('Le tribunal vous déclare COUPABLE.','Ar varnerezh a ziskler ac’hanoc’h KABLUS.')],
- [8.9,'JUGE','BARNER','horse',tr('Peine : '+mm+'. Exécution immédiate : la détention est derrière cette porte.','Kastiz : '+mm+'. Diouzhtu : an toull-bac’h a zo a-dreñv an nor-mañ.')]]}
-function gavel24(){if(!canSound())return;const t=sfx.currentTime,s={v:1,lp:5000,bus:null,wet:.2,pan:0};os(s,t,{type:'square',f:180,f2:90,dur:.07,v:.12});nz(s,t,{type:'bandpass',f:1400,q:2,dur:.05,v:.1})}
-const _v24JailTick=jailTick;
-jailTick=function(p,dt){
- const q=p&&p.prison;
- if(q&&q.v16&&p===me&&q.age>=2.1&&!q.tr24done){
-  if(!q.tr24){const s=cl(35+(me.kills||0)*7,40,110);q.tr24={t:0,sent:s,no:2100+F(Math.random()*899),def:F(Math.random()*DEF24.length),g:0,m:0};q.release=s;q.rel24=s}
-  const T2=q.tr24;T2.t+=dt;p.walking=T2.t>9.9;p.phase+=dt*(p.walking?9:0);
-  if(T2.t>7.75&&T2.g<3&&T2.t>7.75+T2.g*.24){T2.g++;gavel24()}
-  if(T2.t>7.9&&!T2.m&&canSound()){T2.m=1;const t=sfx.currentTime;nz({v:1,lp:2400,bus:null,wet:.3,pan:0},t,{type:'bandpass',f:700,q:.8,dur:1.6,v:.05})}
-  if(T2.t>=TRIAL24){q.tr24done=true;q.age=2.1;fx('door')}
-  return}
- return _v24JailTick(p,dt)
-};
-const _v24Use=prisonUse;prisonUse=function(){const q=me&&me.prison;if(q&&q.tr24&&!q.tr24done){const T2=q.tr24;T2.t=T2.t<7.4?7.4:T2.t<9.6?9.6:T2.t;return}return _v24Use()};
-function seat24(x,y,sp,o={}){person21(x,y,{sp,face:o.face||1,body:o.body,top:o.top,bottom:o.bottom,fur:o.fur,pose:o.pose,raise:o.raise})}
-function courtRoom24(q){
- const T2=q.tr24,t=T2.t;c.save();b(0,0,viewW,viewH,'#05080d');
- let k=min(2,(viewW-8)/340,viewH*.64/222);if(k>1)k=F(k*2)/2;c.translate(F(viewW/2-170*k),F(viewH/2-111*k));c.scale(k,k);
- const half=min(170,(viewW/k-340)/2-6),X0=-half,X1=340+half;
- c.save();c.beginPath();c.rect(X0,14,X1-X0,180);c.clip();
- b(X0,14,X1-X0,74,'#3a2418');for(let i=X0;i<X1;i+=24){b(i,14,1,74,'#2a1a10');b(i+3,20,18,60,'#4a3020');b(i+3,20,18,1,'#5a3a26')}
- b(X0,86,X1-X0,108,'#5a3a26');for(let j=90;j<194;j+=8)for(let i=X0+((j>>3)&1)*12;i<X1;i+=24)b(i,j,1,8,'#4a2e1e');for(let j=90;j<194;j+=8)b(X0,j,X1-X0,1,'#4a2e1e');
- // balance de la justice, drapeaux
- oval(170,28,11,11,'#8a6a2a');oval(170,28,9,9,'#c9a43a');b(169,21,2,12,'#3a2410');b(162,23,16,1,'#3a2410');oval(163,28,3,1,'#3a2410');oval(177,28,3,1,'#3a2410');
- b(96,20,1,34,'#3a3a3a');flag22(97,20,'dk');b(243,20,1,34,'#3a3a3a');flag22(229,20,'bzh');
- // le juge (cheval à perruque) derrière l'estrade
- const jr=t>7.5&&t<8.3;seat24(170,64,'horse',{body:'#15151a',top:'#e8e4d8',fur:'#8a5a3a',raise:jr});for(let i=0;i<5;i++)oval(166+i*2-2,40+(i%2),2,2,'#f4f0e4');
- box(108,54,124,30,'#6a4228','#8a5a38');b(108,54,124,3,'#a06a40');b(150,60,40,14,'#5a3820');word(tr('TRIBUNAL','LEZ-VARN'),170,70,'#c9a43a',7);
- const gy=jr?(sin((t-7.5)*26)>0?-4:0):0;b(196,56+gy,7,3,'#4a2a14');b(199,59+gy,1,5,'#4a2a14');
- // greffier (grenouille) et sa machine
- seat24(78,92,'frog',{body:'#2a3a4a'});box(62,88,34,12,'#5a3820','#7a4a2a');b(70,84,12,5,'#2a2e32');if(t<2.6&&sin(now*30)>0)dot(74+((now*40)|0)%8,86,'#c9ced2');
- // procureur (poisson) et avocat (lapin)
- seat24(70,128,'fish',{body:'#1a1a22',top:'#c43a3a',raise:t>2.7&&t<5});box(40,126,64,12,'#5a3820','#7a4a2a');
- seat24(270,128,'rabbit',{body:'#1a1a22',top:'#e8e4d8',raise:t>5.1&&t<7.3,face:-1});box(238,126,64,12,'#5a3820','#7a4a2a');
- // le box des accusés, les gardiens (ours), l'accusé
- const walk=max(0,t-9.9),ax=170+min(1,walk/1.5)*150;
- b(132,150,76,2,'#8a5a38');b(132,150,2,22,'#8a5a38');b(206,150,2,22,'#8a5a38');for(let i=136;i<206;i+=6)b(i,152,1,18,'#6a4228');
- c.save();c.translate(R(ax),170);soldier({...me,walking:walk>0,phase:now*9,face:walk>0?1:me.face||1,slot:-1,fx:0},now);c.restore();
- seat24(ax-24,172,'bear',{body:'#2a3a5a',bottom:'#1a2438'});seat24(ax+24,172,'bear',{body:'#2a3a5a',bottom:'#1a2438',face:-1});
- // la porte de la détention, à droite
- box(316,50,22,38,'#2e3236','#6b7074');b(318,52,18,34,walk>.5?'#05080d':'#3a3f45');b(320,44,14,5,'#15191d');word('→',327,48,walk>0?'#64b893':'#ad4e40',6);
- // jury à droite, public à gauche (si l'écran est assez large)
- if(half>40){b(350,98,min(96,half-12),66,'#4a2e1e');b(350,98,min(96,half-12),3,'#6a4228');const J=['frog','bear','tri','fish','horse','rabbit'];
-  for(let i=0;i<6;i++){const jx=362+(i%3)*28,jy=118+F(i/3)*30;if(jx<X1-8)seat24(jx,jy,J[i],{body:['#5a3a6a','#3a5a6a','#6a5a3a','#3a6a4a','#6a3a3a','#4a4a6a'][i],pose:'sit',face:-1})}
-  word(tr('JURY','KUZUL-BARN'),390,94,'#c9a43a',7);
-  for(let r=0;r<3;r++){b(-min(150,half-6),110+r*28,min(140,half-14),6,'#4a2e1e');for(let i=0;i<4;i++){const px=-24-i*30-(r%2)*12;if(px>X0+6)seat24(px,112+r*28,SP22[(i+r*2)%6],{body:['#3a5a6a','#6a5a3a','#5a3a6a','#3a6a4a'][(i+r)%4],pose:'sit',face:1})}}}
- c.restore();
- // la ligne de dialogue en cours, tapée comme sur un terminal
- const L2=trialLines24(q);let cur=null;for(const l of L2)if(t>=l[0])cur=l;
- word(tr('TRIBUNAL DE KOUN  ·  AUDIENCE','LEZ-VARN KOUN  ·  HOAL'),170,8,gold,13);
- if(cur){const txt=cur[4],n=min(txt.length,F((t-cur[0])*46));b(-6,194,352,40,'#05080de6');b(-6,194,352,1,'#3a4652');word('> '+tr(cur[1],cur[2]),0,205,cur[3]==='horse'?gold:'#9fb4c4',11,'left');
-  const sh=txt.slice(0,n),cut=sh.length>46?sh.lastIndexOf(' ',46):-1;if(cut>0){word(sh.slice(0,cut),0,218,paper,11,'left');word(sh.slice(cut+1),0,230,paper,11,'left')}else word(sh+(sin(now*12)>0&&n<txt.length?'_':''),0,218,paper,11,'left')}
- if(t>7.5&&t<9.2){c.globalAlpha=min(1,(t-7.5)*3)*(1-max(0,t-8.6)*1.6);b(110,104,120,26,'#05080dcc');word(tr('COUPABLE','KABLUS'),170,124,'#ff6a5a',22);c.globalAlpha=1}
- if(t>TRIAL24-.6){c.globalAlpha=min(1,(t-(TRIAL24-.6))/.6);b(-400,-100,1200,500,'#05080d');c.globalAlpha=1}
- if(t<.4){c.globalAlpha=1-t/.4;b(-400,-100,1200,500,'#05080d');c.globalAlpha=1}
- c.restore()
-}
 // ------------------------------------------------ la détention est plus grande : ailes de cellules, réfectoire, galerie de l'étage
 function wings24(q){
  let k=min(2,(viewW-8)/340,viewH*.64/222);if(k>1)k=F(k*2)/2;const half=(viewW/k-340)/2-4;if(half<30)return;
@@ -12803,7 +12760,7 @@ function wings24(q){
  c.restore()
 }
 const _v24JailView=jailView;
-jailView=function(){const q=me&&me.prison;if(q&&q.v16&&q.tr24&&!q.tr24done&&q.age>=2.1)return courtRoom24(q);_v24JailView();
+jailView=function(){_v24JailView();
  if(q&&q.v16&&q.age>=2.1&&!q.yard)try{wings24(q)}catch(e){}
  if(q&&q.rel24&&q.in16&&!q.yard){let k=min(2,(viewW-8)/340,viewH*.64/222);if(k>1)k=F(k*2)/2;c.save();c.translate(F(viewW/2-170*k),F(viewH/2-111*k));c.scale(k,k);b(101,195,138,3,ink);b(101,195,F(138*cl(1-q.release/q.rel24,0,1)),3,'#64b893');c.restore()}};
 // ------------------------------------------------ l'hôpital est plus grand : accueil, salle d'attente, bloc opératoire
@@ -12829,8 +12786,8 @@ const _v24HUD=fieldHUD;fieldHUD=function(){_v24HUD();if(me&&!me.prison&&!hosp17&
 const _v24Tick=tick;tick=function(dt){_v24Tick(dt);if(mode==='match'&&!isPaused&&!matchEnd)try{posts24Tick(dt)}catch(e){}};
 const _v24Details=battleDetails;battleDetails=function(...a){const r=_v24Details(...a);try{drawPosts24()}catch(e){}return r};
 const _v24Start=start;start=function(...a){const r=_v24Start(...a);for(const v of emv24)park24(v);next24=0;for(const [v,n] of voices24){sirenStop(v,n)}voices24.clear();return r};
-const _v24Build=buildTerrain;buildTerrain=function(...a){const r=_v24Build(...a);if(gate24){const [x,y,w,h]=gate24.lot;Object.assign(PRISON18,{x:x+w/2,y:y+h/2})}return r};
-window.__obaytarV22d={get posts(){return posts24},get emv(){return emv24},get stat(){return stat24},LOT24,CORPS24,dispatch24,get voices(){return voices24.size},trialLines24}
+const _v24Build=buildTerrain;buildTerrain=function(...a){const r=_v24Build(...a);const o=rooms.find(q=>q.id===18);if(o)Object.assign(PRISON18,{x:o.x+o.w/2,y:o.y+o.h/2});return r};
+window.__obaytarV22d={get posts(){return posts24},get emv(){return emv24},get stat(){return stat24},LOT24,CORPS24,dispatch24,get voices(){return voices24.size}}
 // ---------------------------------------------------------------- Obaytar 2.2 • (a) véhicules solides (boîtes orientées), freinage des conducteurs, textes qui ne se chevauchent plus, plus de fausses voitures
 // ------------------------------------------------ boîte orientée d'un véhicule (demi-longueur, demi-largeur)
 function box22e(m){const t=m.type|0,a=m.angle||0;return {x:m.x,y:m.y,c:cos(a),s:sin(a),hx:m.tank?31:m.moto?14:CAR_HX[t]||24,hy:m.tank?20:m.moto?7:CAR_HY[t]||14}}
@@ -12920,6 +12877,264 @@ let hud22eAt=0;
 const _v22eTick=tick;
 tick=function(dt){_v22eTick(dt);if(performance.now()>hud22eAt){hud22eAt=performance.now()+90;try{hudLayout22e()}catch(e){console.warn(e)}}};
 window.__obaytarV22e={sat22e,box22e,ovl22e,ahead22e,hudLayout22e};
+// ---------------------------------------------------------------- Obaytar 2.2 • (e) un intérieur pour chaque bâtiment, même les petites tours : murs, portes, pièces, meubles, histoires
+// ------------------------------------------------ grille de 4 px : 0 dehors, 1 mur, 2 sol, 3 porte extérieure, 4 cloison, 5 porte intérieure, 6 meuble
+const GX22f=Math.ceil(W/4),GY22f=Math.ceil(L/4),N22f=GX22f*GY22f;
+let lab22f=null,knd22f=null,rid22f=null,sh22f=[],stat22f={},in22f=null,err22f=0,built22fAt=0;
+function rng22f(seed){let a=(seed>>>0)||1;return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+const BT22f={house:'house',farm:'farm',barn:'barn',church:'church',hut:'hut',kerr:'castle',kron:'castle',ege:'castle',light:'light',mill:'mill',silo:'silo',turbine:'turbine'};
+const CT22f={tower:'office',crescent:'flats',zig:'museum',wave:'school',flat:'bistro',twin:'lab',oct:'tenement',dome:'concert',L:'clinic',hex:'xlab',row:'row',court24:'court',hosp24:'hospital',army24:'army',post24:'post',jail24:'jail'};
+function tag22f(o){
+ if(o.broken||o.f22f||o.sh22f)return null;
+ if(o.country22){const t=BT22f[o.country22];if(!t)return null;
+  if(o.country22==='kron'){const X0=KRON22.x-68,Y0=KRON22.y-68;if(o.x<X0-2||o.y<Y0-2||o.x+o.w>X0+138||o.y+o.h>Y0+138)return null}
+  return t}
+ if(o.city23)return CT22f[o.city23]||null;
+ if(o.post24===1&&o.w===40&&o.h===22)return 'tent';
+ return null
+}
+const at22f=(x,y)=>{const i=x>>2,j=y>>2;return i<0||j<0||i>=GX22f||j>=GY22f?-1:i+j*GX22f};
+// le bâtiment dont on foule le sol (les portes comptent si door)
+function shellAt22f(x,y,door){if(!lab22f)return null;const k=at22f(F(x),F(y));if(k<0)return null;const id=lab22f[k],t=knd22f[k];if(!id||!t||t===1||t===4||(t===3&&!door))return null;return sh22f[id-1]||null}
+// ------------------------------------------------ programme des pièces par type de bâtiment (la première est celle de l'entrée ; '+' = porte sur l'extérieur)
+const PROG22f={
+ house:['salon','cuisine','chambre','sdb','chambre2','bureau','cellier','buanderie'],
+ farm:['salle','cuisine','etable','chambre','grange','sellerie','laiterie','chambre2'],
+ barn:['grange','atelier','foin','etable'],hut:['cabane'],
+ church:['nef','sacristie','crypte','clocher'],
+ castle:['grandsalle','armurerie','bibliotheque','chapelle','cuisine','oubliette','chambre','tresor','cave'],
+ light:['phare','gardien'],mill:['moulin'],silo:['silo'],turbine:['eolienne'],tent:['tente'],
+ office:['hall','openspace','reunion','serveurs','cafet','bureau','archives','wc','openspace','bureau'],
+ flats:['hall','appart','appart','appart','appart','appart','local','appart','appart'],
+ tenement:['hall','appart','squat','appart','loge','appart'],
+ museum:['accueil','galerie','sculpture','galerie','reserve','galerie','momies'],
+ school:['preau','classe','cantine','classe','bibli','classe','infirmerie','classe'],
+ bistro:['bar','salle','cuisine','reserve','bureau'],
+ lab:['accueil','labo','serveurs','labo','salleblanche','bureau','labo'],
+ concert:['salle','scene','loges','bar','regie'],
+ clinic:['accueil','attente','consult','consult','radio','pharma','consult'],
+ xlab:['sas','confinement','labo','incinerateur','confinement'],
+ row:['maison+'],
+ court:['hall','audience','greffe','juge','depot','audience'],
+ hospital:['urgences','chambres','bloc','chambres','morgue','pharma','labo','attente','chambres'],
+ jail:['controle','cellules','cellules','cellules','cellules','parloir'],
+ barracks:['dortoir','vestiaire','dortoir','douches'],mess:['refectoire','cuisine','reserve'],hq:['etatmajor','radio','armurerie','bureau','cachot'],
+ fire:['remise','vestiaire','dortoir','cuisine'],drill:['tourexo'],police:['accueil','bureaux','cellules','preuves','interro'],
+ samu:['remise','regulation','reserve','repos'],sf:['armurerie','briefing','remise','salleop'],secu:['pcsecu','remise','vestiaire'],
+ militia:['planque'],hotel:['lobby','chambreh','chambreh','restaurant','chambreh','chambreh','chambreh'],motel:['reception','motel+','motel+','motel+','motel+','motel+','motel+','motel+','motel+'],
+ gas:['boutique','reserve','wc'],army:['dortoir']
+};
+// taille maximale d'une pièce avant qu'on la recoupe (px), épaisseur des murs (cases)
+const SZ22f={house:60,farm:70,barn:120,hut:200,church:150,castle:84,light:80,mill:200,silo:200,turbine:200,tent:200,office:96,flats:64,tenement:64,museum:110,school:84,bistro:84,lab:84,concert:400,clinic:66,xlab:80,row:44,court:100,hospital:80,jail:56,barracks:90,mess:110,hq:66,fire:110,drill:200,police:64,samu:90,sf:76,secu:70,militia:200,hotel:60,motel:46,gas:84,army:90};
+function postKind22f(cx,cy){for(const P of posts24||[]){const [x,y,w,h]=P.lot;if(cx>=x&&cx<x+w&&cy>=y&&cy<y+h)return P}return null}
+// ------------------------------------------------ construction : rastériser, regrouper, creuser
+function shells22fBuild(){
+ const t0=performance.now(),N=N22f,GX=GX22f;
+ lab22f=new Int16Array(N);knd22f=new Uint8Array(N);rid22f=new Int16Array(N);sh22f=[];
+ const B=new Uint8Array(N),O=new Uint8Array(N),TAGS=[],src=[];
+ const mark=(o,arr,v)=>{const i0=max(0,Math.ceil((o.x-2)/4)),i1=min(GX-1,Math.ceil((o.x+o.w-2)/4)-1),j0=max(0,Math.ceil((o.y-2)/4)),j1=min(GY22f-1,Math.ceil((o.y+o.h-2)/4)-1);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*GX;if(!arr[k])arr[k]=v}};
+ for(const o of cover){const t=tag22f(o);if(t){let ti=TAGS.indexOf(t);if(ti<0){TAGS.push(t);ti=TAGS.length-1}mark(o,B,ti+1);src.push(o)}else if(!o.broken&&o.w*o.h<60000)mark(o,O,1)}
+ // routes : distance grossière (cases de 32 px) pour orienter les portes
+ const RW=Math.ceil(W/32),RH=Math.ceil(L/32),RD=new Uint16Array(RW*RH).fill(999),RQ=[];
+ const seed=(x,y)=>{const i=F(x/32),j=F(y/32);if(i<0||j<0||i>=RW||j>=RH)return;const k=i+j*RW;if(RD[k]){RD[k]=0;RQ.push(k)}};
+ for(const a of asphalt){for(let x=a.x;x<=a.x+a.w;x+=24)for(let y=a.y;y<=a.y+a.h;y+=24)seed(x,y)}
+ for(const R2 of roads22||[])for(let i=0;i<R2.pts.length;i+=3)seed(R2.pts[i].x,R2.pts[i].y);
+ for(let h=0;h<RQ.length;h++){const k=RQ[h],i=k%RW,d=RD[k]+1;for(const n of [i>0?k-1:-1,i<RW-1?k+1:-1,k-RW,k+RW])if(n>=0&&n<RD.length&&RD[n]>d){RD[n]=d;RQ.push(n)}}
+ const road=(x,y)=>{const i=cl(F(x/32),0,RW-1),j=cl(F(y/32),0,RH-1);return RD[i+j*RW]*32};
+ // composantes connexes : un bâtiment = un bloc de cases bâties qui se touchent
+ const comp=new Int32Array(N),Q=new Int32Array(N),D=new Uint8Array(N);let nc=0;const groups=[];
+ for(let k0=0;k0<N;k0++){if(!B[k0]||comp[k0])continue;nc++;let h=0,t=0;Q[t++]=k0;comp[k0]=nc;const cells=[],cnt={};let i0=1e9,j0=1e9,i1=-1,j1=-1;
+  while(h<t){const k=Q[h++];cells.push(k);const i=k%GX,j=(k-i)/GX;cnt[B[k]]=(cnt[B[k]]||0)+1;if(i<i0)i0=i;if(i>i1)i1=i;if(j<j0)j0=j;if(j>j1)j1=j;
+   if(i>0&&B[k-1]&&!comp[k-1]){comp[k-1]=nc;Q[t++]=k-1}if(i<GX-1&&B[k+1]&&!comp[k+1]){comp[k+1]=nc;Q[t++]=k+1}
+   if(k>=GX&&B[k-GX]&&!comp[k-GX]){comp[k-GX]=nc;Q[t++]=k-GX}if(k+GX<N&&B[k+GX]&&!comp[k+GX]){comp[k+GX]=nc;Q[t++]=k+GX}}
+  let best=0,tg=0;for(const [a,v] of Object.entries(cnt))if(v>best){best=v;tg=+a}
+  groups.push({c:nc,cells,i0,j0,i1,j1,tag:TAGS[tg-1]})}
+ const outside=k=>k>=0&&k<N&&!B[k]&&!O[k];
+ let solid=0;
+ for(const g of groups){
+  const S={id:sh22f.length+1,c:g.c,kind:g.tag,cells:g.cells,i0:g.i0,j0:g.j0,i1:g.i1,j1:g.j1,x0:g.i0*4,y0:g.j0*4,w:(g.i1-g.i0+1)*4,h:(g.j1-g.j0+1)*4,doors:[],rooms:[],gaps:[],furn:[],walls:[],cv:null,a:0,used:0};
+  const cx=S.x0+S.w/2,cy=S.y0+S.h/2;S.cx=cx;S.cy=cy;
+  // les casernes et services : le type vient du lot
+  if(S.kind==='post'||S.kind==='army'){const P=postKind22f(cx,cy);S.post=P;
+   if(P){const k=P.key;S.kind=k.startsWith('gas')?'gas':k==='fire'&&S.w<60?'drill':k==='army'?(cx>P.lot[0]+P.lot[2]/2?'hq':cy<P.lot[1]+P.lot[3]*.25?'barracks':'mess'):PROG22f[k]?k:S.kind}}
+  if(S.kind==='hut'&&S.w<40)S.kind='hut';
+  S.seed=(g.i0*7919+g.j0*104729+g.cells.length*31)>>>0;S.r=rng22f(S.seed);
+  if(!shell22f(S,B,O,D,Q,comp,outside,road)){solid++;continue}
+  sh22f.push(S)}
+ // les anciens blocs pleins disparaissent, remplacés par les murs, cloisons et meubles
+ const done=new Set(sh22f.map(S=>S.c)),drop=new Set();
+ for(const o of src){const k=at22f(F(o.x+min(2,o.w/2)),F(o.y+min(2,o.h/2)));if(k>=0&&done.has(comp[k]))drop.add(o)}
+ for(let i=cover.length-1;i>=0;i--)if(drop.has(cover[i]))cover.splice(i,1);
+ for(let i=occ22.length-1;i>=0;i--)if(drop.has(occ22[i]))occ22.splice(i,1);
+ let nw=0,nf=0;
+ for(const S of sh22f){for(const o of S.walls){cover.push(o);walls.push(o);nw++}for(const f of S.furn)if(f.solid){cover.push(f.body);nf++}doorMarks22f(S)}
+ stat22f={ms:R(performance.now()-t0),shells:sh22f.length,solid,walls:nw,furn:nf,rooms:sh22f.reduce((a,S)=>a+S.rooms.length,0),doors:sh22f.reduce((a,S)=>a+S.doors.length,0)};
+ built22fAt=performance.now()
+}
+// ------------------------------------------------ un bâtiment : murs (distance au bord), portes, cloisons, pièces, meubles
+function shell22f(S,B,O,D,Q,comp,outside,road){
+ const GX=GX22f,N=N22f,id=S.id,C=S.cells,r=S.r,big=min(S.w,S.h)>=64&&C.length*16>=3000;
+ const stone=['castle','church','jail','court','light'].includes(S.kind);
+ S.wt=big||stone&&min(S.w,S.h)>=48?2:1;
+ // distance au bord (4-voisins)
+ let h=0,t=0;
+ for(const k of C){D[k]=0;const i=k%GX;const ed=(i===0||comp[k-1]!==S.c)||(i===GX-1||comp[k+1]!==S.c)||comp[k-GX]!==S.c||comp[k+GX]!==S.c;if(ed){D[k]=1;Q[t++]=k}}
+ while(h<t){const k=Q[h++],d=D[k]+1;if(d>250)continue;for(const n of [k-1,k+1,k-GX,k+GX])if(n>=0&&n<N&&comp[n]===S.c&&!D[n]){D[n]=d;Q[t++]=n}}
+ let dm=0;for(const k of C)if(D[k]>dm)dm=D[k];
+ if(dm<S.wt+2){if(S.wt===2&&dm>=3)S.wt=1;else return false}
+ for(const k of C){lab22f[k]=id;knd22f[k]=D[k]<=S.wt?1:2}
+ // îlots de sol trop petits : murs
+ const reg=floodRegions22f(S,k=>knd22f[k]===2);
+ for(const R0 of reg)if(R0.length<40)for(const k of R0)knd22f[k]=1;
+ const regs=reg.filter(R0=>R0.length>=40);if(!regs.length){for(const k of C){lab22f[k]=0;knd22f[k]=0}return false}
+ const gw=S.wt===2?6:5;
+ // une porte par îlot (au moins), la principale vers la route, côté façade de préférence
+ for(const R0 of regs){const set=new Set(R0),d=door22f(S,k=>set.has(k),gw,outside,road,null);if(d)S.doors.push(d)}
+ if(!S.doors.length){for(const k of C){lab22f[k]=0;knd22f[k]=0}return false}
+ if(C.length*16>9000&&!['silo','turbine','mill','tent','drill'].includes(S.kind)){const d=door22f(S,k=>knd22f[k]===2,gw,outside,road,S.doors[0]);if(d)S.doors.push(d)}
+ // cloisons (découpage binaire), toujours avec une porte, jamais devant une porte
+ const mxs=SZ22f[S.kind]||80,mc=F(mxs/4),minc=S.kind==='row'||S.kind==='motel'?6:9;
+ const split=(i0,j0,i1,j1,dep)=>{const w=i1-i0+1,hh=j1-j0+1;if(dep>7||w<=mc&&hh<=mc)return;
+  const vert=w>hh?true:w<hh?false:r()<.5,len=vert?w:hh;if(len<minc*2+1)return;
+  const p=(vert?i0:j0)+minc+F(r()*(len-2*minc));
+  const line=[];for(let q=vert?j0:i0;q<=(vert?j1:i1);q++){const i=vert?p:q,j=vert?q:p,k=i+j*GX;line.push(k)}
+  let seg=[];const flush=()=>{if(seg.length>=gw+2){for(const k of seg)knd22f[k]=4;const a=1+F(r()*(seg.length-gw-1));for(let q=0;q<gw;q++)knd22f[seg[a+q]]=5;S.gaps.push({k:seg[a+F(gw/2)],vert})}seg=[]};
+  for(const k of line){const ok=lab22f[k]===id&&knd22f[k]===2&&!near22f(k,3,2);if(ok)seg.push(k);else flush()}flush();
+  if(vert){split(i0,j0,p-1,j1,dep+1);split(p+1,j0,i1,j1,dep+1)}else{split(i0,j0,i1,p-1,dep+1);split(i0,p+1,i1,j1,dep+1)}};
+ for(const R0 of regs){let i0=1e9,j0=1e9,i1=-1,j1=-1;for(const k of R0){const i=k%GX,j=(k-i)/GX;if(i<i0)i0=i;if(i>i1)i1=i;if(j<j0)j0=j;if(j>j1)j1=j}split(i0,j0,i1,j1,0)}
+ connect22f(S,gw);
+ rooms22f(S);
+ // chaque pièce marquée '+' (maisons en rangée, chambres de motel) a sa propre porte sur l'extérieur
+ for(const Rm of S.rooms)if(Rm.ext&&!S.doors.some(d=>Rm.set.has(d.inner))){const d=door22f(S,k=>Rm.set.has(k),gw,outside,road,null,true);if(d)S.doors.push(d)}
+ furnish22f(S);
+ S.walls=rects22f(S,k=>knd22f[k]===1||knd22f[k]===4).map(o=>{o.type='wall';o.sh22f=id;o.fragile=false;return o});
+ return true
+}
+function near22f(k,v,rad){const GX=GX22f,i=k%GX;for(let dj=-rad;dj<=rad;dj++)for(let di=-rad;di<=rad;di++){const n=k+di+dj*GX;if(n<0||n>=N22f||abs((n%GX)-i)>rad)continue;if(knd22f[n]===v)return true}return false}
+function floodRegions22f(S,ok){const GX=GX22f,seen=new Set(),out=[];for(const k0 of S.cells){if(!ok(k0)||seen.has(k0))continue;const R0=[k0];seen.add(k0);for(let h=0;h<R0.length;h++){const k=R0[h],i=k%GX;for(const n of [i>0?k-1:-1,i<GX-1?k+1:-1,k-GX,k+GX])if(n>=0&&n<N22f&&!seen.has(n)&&lab22f[n]===S.id&&ok(n)){seen.add(n);R0.push(n)}}out.push(R0)}return out}
+// porte : un tunnel de gw cases à travers le mur, du dehors jusqu'au sol de la région voulue
+function door22f(S,inR,gw,outside,road,avoid,roomOnly){
+ const GX=GX22f,id=S.id,cands=[];
+ const sides=[[0,1,'s'],[1,0,'e'],[-1,0,'w'],[0,-1,'n']];
+ for(const [dx,dy,sd] of sides){
+  const lines=dx?S.j1-S.j0+1:S.i1-S.i0+1,run=[];
+  const ok=[];
+  for(let q=0;q<lines;q++){
+   // le long d'une ligne perpendiculaire au côté : du dehors vers l'intérieur
+   const fixed=dx?S.j0+q:S.i0+q;let res=null;
+   // on part du bord extrême de la ligne côté (dx,dy)
+   if(dx){const j=fixed;let i=dx>0?S.i1:S.i0;while(i>=S.i0&&i<=S.i1&&lab22f[i+j*GX]!==id)i-=dx;if(i<S.i0||i>S.i1){ok.push(null);continue}
+    const ko=i+dx+j*GX;if(!outside(ko)||!land((i+dx)*4+2,j*4+2,6)){ok.push(null);continue}
+    let n=0,ii=i;while(n<=S.wt+1&&lab22f[ii+j*GX]===id&&knd22f[ii+j*GX]===1){n++;ii-=dx}
+    const kin=ii+j*GX;if(n>=1&&n<=S.wt+1&&lab22f[kin]===id&&knd22f[kin]===2&&inR(kin))res={edge:i,n,kin};ok.push(res)}
+   else{const i=fixed;let j=dy>0?S.j1:S.j0;while(j>=S.j0&&j<=S.j1&&lab22f[i+j*GX]!==id)j-=dy;if(j<S.j0||j>S.j1){ok.push(null);continue}
+    const ko=i+(j+dy)*GX;if(!outside(ko)||!land(i*4+2,(j+dy)*4+2,6)){ok.push(null);continue}
+    let n=0,jj=j;while(n<=S.wt+1&&lab22f[i+jj*GX]===id&&knd22f[i+jj*GX]===1){n++;jj-=dy}
+    const kin=i+jj*GX;if(n>=1&&n<=S.wt+1&&lab22f[kin]===id&&knd22f[kin]===2&&inR(kin))res={edge:j,n,kin};ok.push(res)}
+  }
+  // fenêtres de gw lignes consécutives, bord régulier, et dehors dégagé sur 3 cases
+  for(let q=0;q+gw<=lines;q++){let good=true;for(let u=0;u<gw;u++){const a=ok[q+u];if(!a||u&&abs(a.edge-ok[q+u-1].edge)>1){good=false;break}}if(!good)continue;
+   const mid=ok[q+(gw>>1)],fx=dx?mid.edge+dx:S.i0+q+(gw>>1),fy=dx?S.j0+q+(gw>>1):mid.edge+dy;
+   let clear=true;for(let s=1;s<=4&&clear;s++)for(let u=-1;u<=gw;u++){const i=dx?mid.edge+dx*s:S.i0+q+u,j=dx?S.j0+q+u:mid.edge+dy*s;const k=i+j*GX;if(k<0||k>=N22f||!outside(k)&&lab22f[k]!==id){clear=false;break}}
+   if(!clear)continue;
+   const wx=fx*4+2+dx*8,wy=fy*4+2+dy*8;
+   let sc=(sd==='s'?110:sd==='n'?0:35)-road(wx,wy)/6-abs(q+gw/2-lines/2)*.4+S.r()*6;
+   if(avoid){if(avoid.sd===sd)sc-=200;if(H(avoid.x-wx,avoid.y-wy)<90)sc-=300}
+   cands.push({q,sd,dx,dy,sc,ok:ok.slice(q,q+gw),x:wx,y:wy})}
+ }
+ if(!cands.length)return null;cands.sort((a,b2)=>b2.sc-a.sc);const c0=cands[0];if(avoid&&c0.sc<-150)return null;
+ // creuser
+ const cells=[];
+ for(let u=0;u<gw;u++){const a=c0.ok[u],fixed=(c0.dx?S.j0:S.i0)+c0.q+u;for(let s=0;s<a.n;s++){const i=c0.dx?a.edge-c0.dx*s:fixed,j=c0.dx?fixed:a.edge-c0.dy*s,k=i+j*GX22f;knd22f[k]=3;cells.push(k)}}
+ const mid=c0.ok[gw>>1];
+ return {sd:c0.sd,dx:c0.dx,dy:c0.dy,x:c0.x,y:c0.y,cells,inner:mid.kin,gw}
+}
+// toutes les pièces reliées à une porte : on rouvre des passages, sinon on abat la cloison
+function connect22f(S,gw){
+ const GX=GX22f;
+ for(let it=0;it<24;it++){
+  const reach=new Set(),q=[];for(const d of S.doors)for(const k of d.cells){reach.add(k);q.push(k)}
+  for(let h=0;h<q.length;h++){const k=q[h],i=k%GX;for(const n of [i>0?k-1:-1,i<GX-1?k+1:-1,k-GX,k+GX])if(n>=0&&n<N22f&&lab22f[n]===S.id&&!reach.has(n)&&(knd22f[n]===2||knd22f[n]===3||knd22f[n]===5)){reach.add(n);q.push(n)}}
+  const lost=S.cells.filter(k=>knd22f[k]===2&&!reach.has(k));if(!lost.length)break;
+  const L0=new Set(floodRegions22f(S,k=>knd22f[k]===2&&!reach.has(k)).sort((a,b2)=>b2.length-a.length)[0]);
+  // cloisons entre cette région et la partie atteinte
+  const cand=[];for(const k of S.cells){if(knd22f[k]!==4)continue;const i=k%GX;
+   if(reach.has(k-1)&&L0.has(k+1)||reach.has(k+1)&&L0.has(k-1))cand.push([k,1]);else if(reach.has(k-GX)&&L0.has(k+GX)||reach.has(k+GX)&&L0.has(k-GX))cand.push([k,0])}
+  let opened=false;
+  for(const [k,vert] of cand){const st=vert?GX:1,run=[k];let a=k-st;while(knd22f[a]===4&&lab22f[a]===S.id&&run.length<40){run.unshift(a);a-=st}a=k+st;while(knd22f[a]===4&&lab22f[a]===S.id&&run.length<40){run.push(a);a+=st}
+   if(run.length>=gw+2){const s0=max(1,min(run.length-gw-1,run.indexOf(k)-(gw>>1)));for(let u=0;u<gw;u++)knd22f[run[s0+u]]=5;S.gaps.push({k:run[s0+(gw>>1)],vert:!!vert});opened=true;break}}
+  if(!opened){if(cand.length)for(const [k] of cand)knd22f[k]=2;else{let any=false;for(const k of S.cells)if(knd22f[k]===4||knd22f[k]===5){knd22f[k]=2;any=true}S.gaps=[];if(!any)break}}
+ }
+ // ce qui reste inaccessible est muré (pas de pièce scellée où quelqu'un pourrait apparaître)
+ const reach=new Set(),q=[];for(const d of S.doors)for(const k of d.cells){reach.add(k);q.push(k)}
+ for(let h=0;h<q.length;h++){const k=q[h],i=k%GX;for(const n of [i>0?k-1:-1,i<GX-1?k+1:-1,k-GX,k+GX])if(n>=0&&n<N22f&&lab22f[n]===S.id&&!reach.has(n)&&(knd22f[n]===2||knd22f[n]===3||knd22f[n]===5)){reach.add(n);q.push(n)}}
+ for(const k of S.cells)if((knd22f[k]===2||knd22f[k]===5)&&!reach.has(k))knd22f[k]=1;
+}
+// pièces : régions de sol séparées par les cloisons et les portes
+function rooms22f(S){
+ const regs=floodRegions22f(S,k=>knd22f[k]===2).sort((a,b2)=>b2.length-a.length),GX=GX22f;
+ const prog=PROG22f[S.kind]||['piece'],entry=new Set(S.doors.map(d=>d.inner));
+ let ei=regs.findIndex(R0=>R0.some(k=>entry.has(k)));if(ei>0){const e=regs.splice(ei,1)[0];regs.unshift(e)}
+ let pi=0;
+ for(const R0 of regs){const Rm={id:S.rooms.length+1,cells:R0,set:new Set(R0)};let i0=1e9,j0=1e9,i1=-1,j1=-1;for(const k of R0){rid22f[k]=Rm.id;const i=k%GX,j=(k-i)/GX;if(i<i0)i0=i;if(i>i1)i1=i;if(j<j0)j0=j;if(j>j1)j1=j}
+  Object.assign(Rm,{i0,j0,i1,j1,x:i0*4,y:j0*4,w:(i1-i0+1)*4,h:(j1-j0+1)*4});
+  if(R0.length<24)Rm.type='recoin';else{let ty=prog[min(pi,prog.length-1)];if(pi>=prog.length)ty=prog[1+F(S.r()*(prog.length-1))]||prog[0];pi++;Rm.ext=ty.endsWith('+');Rm.type=ty.replace('+','')}
+  S.rooms.push(Rm)}
+}
+// rectangles fusionnés (lignes puis colonnes) pour la collision
+function rects22f(S,ok){
+ const GX=GX22f,rows=new Map();
+ for(let j=S.j0;j<=S.j1;j++){let s=-1;for(let i=S.i0;i<=S.i1+1;i++){const k=i+j*GX,on=i<=S.i1&&lab22f[k]===S.id&&ok(k);if(on&&s<0)s=i;if(!on&&s>=0){const key=s+','+(i-1);(rows.get(j)||rows.set(j,[]).get(j)).push({i0:s,i1:i-1});s=-1}}}
+ const out=[],open=new Map();
+ for(let j=S.j0;j<=S.j1+1;j++){const cur=rows.get(j)||[],next=new Map();
+  for(const s of cur){const key=s.i0+','+s.i1,o=open.get(key);if(o){o.h+=4;next.set(key,o);open.delete(key)}else{const n={x:s.i0*4,y:j*4,w:(s.i1-s.i0+1)*4,h:4};next.set(key,n)}}
+  for(const o of open.values())out.push(rect(o.x,o.y,o.w,o.h));open.clear();for(const [k,v] of next)open.set(k,v)}
+ for(const o of open.values())out.push(rect(o.x,o.y,o.w,o.h));
+ return out
+}
+function furnish22f(S){}
+function doorMarks22f(S){}
+let shells22fTick=null;
+const _v22fBuild=buildTerrain;
+let ON22f=false; // activé quand le rendu des intérieurs est prêt
+buildTerrain=function(...a){const out=_v22fBuild(...a);if(ON22f)try{shells22fBuild()}catch(e){console.warn('shells22f',e)}return out};
+window.__obaytarV22f={get shells(){return sh22f},get stat(){return stat22f},shellAt22f,get knd(){return knd22f},get lab(){return lab22f}};
+// ---------------------------------------------------------------- Obaytar 2.2 • (f) l'alarme nucléaire enregistrée retentit des tours de sirènes à chaque alerte
+const ALARM22g={url:'/audio/obaytar-22-alarme-nucleaire.mp3',buf:null,load:null,fail:0};
+function alarmLoad22g(){if(ALARM22g.load||!sfx)return;ALARM22g.load=fetch(ALARM22g.url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ko)=>sfx.decodeAudioData(a,ok,ko))).then(b=>{ALARM22g.buf=b}).catch(()=>{ALARM22g.fail=1})}
+// chaque tour joue l'enregistrement, décalé dans le temps : on entend la plus proche, les autres arrivent en retard et étouffées
+const _v22gSiren=sirenStart21;
+sirenStart21=function(sec){
+ alarmLoad22g();
+ if(mode!=='match')return;
+ if(!ALARM22g.buf)return _v22gSiren(sec); // tant que le fichier charge : la sirène synthétique
+ towers21=towers21||towerSpots21();
+ siren21.until=max(siren21.until,now+sec);
+ if(siren21.live||!canSound())return;
+ siren21.live=true;siren21.start=now;siren21.nodes=[];siren21.rec=1;
+ const t=sfx.currentTime,B=ALARM22g.buf,end=max(4,min(B.duration-2.2,42.4));
+ for(const [i,tw] of towers21.entries()){try{
+  const src=sfx.createBufferSource(),lp=sfx.createBiquadFilter(),dl=sfx.createDelay(2.5),g=sfx.createGain(),wet=sfx.createGain(),pan=sfx.createStereoPanner?.();
+  src.buffer=B;src.loop=true;src.loopStart=0;src.loopEnd=end;src.playbackRate.value=1+(i%3-1)*.006;
+  lp.type='lowpass';lp.frequency.value=9000;g.gain.value=0;wet.gain.value=.45;
+  src.connect(lp);lp.connect(dl);dl.connect(g);if(pan){g.connect(pan);pan.connect(master)}else g.connect(master);g.connect(wet);wet.connect(distantBus||master);
+  src.start(t,(i*3.7)%end);siren21.nodes.push({tw,a:src,b2:null,lp,dl,g,pan,rec:1})}catch{}}
+};
+const _v22gSirenTick=sirenTick21;
+sirenTick21=function(){
+ if(!siren21.live||!siren21.rec)return _v22gSirenTick();
+ if(!sfx||muted||mode!=='match'){sirenKill21();return}
+ const t=sfx.currentTime,o=observer(),inRoom=o&&spot(o.x,o.y),el=now-siren21.start,left=siren21.until-now;
+ const fade=left>0?min(1,el/.8):max(0,1+left/4);if(fade<=0){sirenKill21();return}
+ for(const n of siren21.nodes){const d=o?H(n.tw.x-o.x,n.tw.y-o.y):1500;let v=.2/(1+(d/520)**1.35)*fade;if(inRoom)v*=.5;
+  n.g.gain.setTargetAtTime(v,t,.15);n.lp.frequency.setTargetAtTime(cl(9000-d*3.6,700,9000)*(inRoom?.4:1),t,.15);
+  n.dl.delayTime.setTargetAtTime(min(2.2,d/950),t,.4);n.pan?.pan.setTargetAtTime(o?cl((n.tw.x-o.x)/700,-.85,.85):0,t,.2);
+  // à l'arrêt, le moteur de la sirène ralentit : le son glisse vers le grave
+  if(left<0)n.a.playbackRate.setTargetAtTime(.55+.45*fade,t,.3)}
+};
+const _v22gSirenKill=sirenKill21;sirenKill21=function(){_v22gSirenKill();siren21.rec=0};
+const _v22gStart=start;start=function(...a){const r=_v22gStart(...a);try{alarmLoad22g()}catch(e){}return r};
+window.__obaytarV22g={get alarm(){return {ok:!!ALARM22g.buf,fail:ALARM22g.fail,dur:ALARM22g.buf?.duration||0}},get siren(){return {live:siren21.live,rec:!!siren21.rec,n:siren21.nodes.length}}};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
