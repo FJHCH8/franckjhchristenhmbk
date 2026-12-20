@@ -322,10 +322,14 @@ export function reprendreAuPremierGeste() {
     musiqueVoulue = true;
     lancerMusique();
   };
-  window.addEventListener("pointerdown", reprendre, { once: true });
-  window.addEventListener("keydown", reprendre, { once: true });
+  // iPhone : un appui seul ne débloque pas le son ; le toucher relâché et le clic, si
+  const gestes = ["pointerup", "touchend", "click", "keydown"] as const;
+  const une = () => {
+    reprendre();
+    for (const ev of gestes) window.removeEventListener(ev, une, true);
+  };
+  for (const ev of gestes) window.addEventListener(ev, une, true);
   return () => {
-    window.removeEventListener("pointerdown", reprendre);
-    window.removeEventListener("keydown", reprendre);
+    for (const ev of gestes) window.removeEventListener(ev, une, true);
   };
 }

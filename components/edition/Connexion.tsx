@@ -167,6 +167,17 @@ const MUSIQUE = "/audio/helsalanis.mp3";
 const VOLUME = 0.55;
 /** Montée du son à l'arrivée, descente au départ (ms) : le départ rejoue l'arrivée à l'envers. */
 const FONDU_SON = 1200;
+/** Les gestes qui débloquent le son partout, iPhone compris (« pointerdown » ne suffit pas au toucher). */
+const GESTES = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
+/** iPhone : le son du site passe même quand le bouton silencieux est activé (comme une vidéo). */
+function sessionLecture() {
+  try {
+    const s = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (s && s.type !== "playback") s.type = "playback";
+  } catch {
+    /* navigateur sans session audio */
+  }
+}
 
 /**
  * La musique de fond : elle part toute seule à l'ouverture de la page et tourne en boucle. Le petit bouton la coupe
@@ -182,6 +193,7 @@ function MusiqueFond() {
   // ce que la personne veut (le bouton n'est barré que si elle a coupé) ; le son réel peut attendre un premier geste
   const [joue, setJoue] = useState(true);
   useEffect(() => {
+    sessionLecture();
     const a = new Audio(MUSIQUE);
     a.loop = true;
     a.preload = "auto";
@@ -212,13 +224,14 @@ function MusiqueFond() {
     };
     const vue = () => (document.hidden ? a.pause() : lancer());
 
-    window.addEventListener("pointerdown", geste, true);
-    window.addEventListener("keydown", geste, true);
+    // iPhone : seuls un toucher relâché, un clic ou une touche comptent comme geste (pas le simple appui)
+    for (const ev of GESTES) window.addEventListener(ev, geste, true);
     document.addEventListener("visibilitychange", vue);
     lancer();
+    // le fichier arrive : on retente tout de suite (certains navigateurs laissent jouer sans geste)
+    a.addEventListener("canplay", lancer, { once: true });
     return () => {
-      window.removeEventListener("pointerdown", geste, true);
-      window.removeEventListener("keydown", geste, true);
+      for (const ev of GESTES) window.removeEventListener(ev, geste, true);
       document.removeEventListener("visibilitychange", vue);
       // la page part : le son descend, puis s'arrête
       fondu(0, FONDU_SON / 2, () => {
