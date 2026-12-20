@@ -12473,7 +12473,7 @@ function drawLys23(){
   word(s,1556-o,1270,'#ffd25a',9,'left');word(s,1556-o+tw,1270,'#ffd25a',9,'left');c.restore()}
  // la foule
  for(const m of crowd23){if(m.gone>now||m.alpha<=0||!visible(m,20))continue;c.globalAlpha=m.alpha;const bob=m.mode==='walk'||m.mode==='flee'?F(now*9+m.ph)%2:0;
-  person21(m.x,m.y-bob,{sp:m.sp,top:m.top,bottom:m.bottom,face:m.face,raise:m.mode==='photo',kick:bob&&m.mode==='flee',blink:true,pose:m.mode==='sit'?'sit':undefined});
+  person21(m.x,m.y-bob,{sp:m.sp,walk:m.mode==='walk'||m.mode==='flee',ph:m.ph*3,top:m.top,bottom:m.bottom,face:m.face,raise:m.mode==='photo',kick:bob&&m.mode==='flee',blink:true,pose:m.mode==='sit'?'sit':undefined});
   if(m.mode==='photo'&&(now+m.ph)%2.4<.07){c.globalAlpha=1;glow(m.x+m.face*4,m.y-15,16,'#ffffff')}c.globalAlpha=1}
  for(const l of blink23)if(visible(l,30)&&(now+l.x*.01)%1.6<.3){dot(l.x,l.y,'#ff3a3a');glow(l.x,l.y,7,'#ff2020')}
 }
@@ -12738,6 +12738,8 @@ function drawPosts24(){
  }
  for(const v of emv24)if(v.st!=='park'&&visible(v,40))veh24(v)
 }
+// les figurants des vues prison / hôpital : même gabarit que les PNJ de la carte
+function seat24(x,y,sp,o={}){person21(x,y,{sc:.62,...o,sp,blink:true})}
 // ------------------------------------------------ la détention est plus grande : ailes de cellules, réfectoire, galerie de l'étage
 function wings24(q){
  let k=min(2,(viewW-8)/340,viewH*.64/222);if(k>1)k=F(k*2)/2;const half=(viewW/k-340)/2-4;if(half<30)return;
@@ -12760,7 +12762,7 @@ function wings24(q){
  c.restore()
 }
 const _v24JailView=jailView;
-jailView=function(){_v24JailView();
+jailView=function(){_v24JailView();const q=me&&me.prison;
  if(q&&q.v16&&q.age>=2.1&&!q.yard)try{wings24(q)}catch(e){}
  if(q&&q.rel24&&q.in16&&!q.yard){let k=min(2,(viewW-8)/340,viewH*.64/222);if(k>1)k=F(k*2)/2;c.save();c.translate(F(viewW/2-170*k),F(viewH/2-111*k));c.scale(k,k);b(101,195,138,3,ink);b(101,195,F(138*cl(1-q.release/q.rel24,0,1)),3,'#64b893');c.restore()}};
 // ------------------------------------------------ l'hôpital est plus grand : accueil, salle d'attente, bloc opératoire
@@ -13568,6 +13570,94 @@ drawVehicle=function(m){
 const _v22hTick=tick;tick=function(dt){_v22hTick(dt);if(mode==='match'&&!isPaused&&me)try{tow22h(dt)}catch(e){console.warn('tow22h',e)}};
 const _v22hStart=start;start=function(...a){G22h=null;return _v22hStart(...a)};
 window.__obaytarV22h={get garages(){return garages22h()},breachShell22h,breachRooms22h,get wrecks(){return motors.filter(m=>m.wreck22h).length}};
+// ---------------------------------------------------------------- Obaytar 2.2 • (i) les PNJ civils ont le gabarit des soldats ; les triangles sont des Teodor de toutes les couleurs
+const TEOC22i=['#3550ff','#e04848','#38c070','#b46bff','#ffb02e','#ff5fa8','#2ec8d8','#f4f0e4','#1d1d26','#8a5a3a'];
+FUR22.tri=TEOC22i;
+// Teodor : même dessin que celui du site, avec une couleur, un contour et une bande de vêtement au choix
+drawTeo21=function(g,x,y,sc,o={}){
+ g.save();g.translate(x,y);if(o.tilt)g.rotate(o.tilt);g.scale(sc*(o.face<0?-1:1),sc);g.translate(-98,-176);
+ const path=()=>{g.beginPath();TEO_PTS21.forEach(([px,py],i)=>i?g.lineTo(px,py):g.moveTo(px,py));g.closePath()};
+ path();g.fillStyle=o.col||'#3550ff';g.fill();
+ if(o.band){g.save();path();g.clip();g.fillStyle=o.band;g.fillRect(0,128,200,22);if(o.band2){g.fillStyle=o.band2;g.fillRect(0,128,200,6)}g.restore()}
+ if(o.shade){g.save();path();g.clip();g.fillStyle='#00000030';g.beginPath();g.moveTo(148.7,17.6);g.lineTo(168.1,176.5);g.lineTo(123.8,171.7);g.closePath();g.fill();g.restore()}
+ path();g.lineWidth=7;g.strokeStyle=o.edge||'#ffffff';g.lineJoin='round';g.stroke();
+ const blink=o.blink,lx=o.look||0,ink2=o.eye||'#0a0a0a';g.fillStyle=ink2;
+ for(const [ex,ey] of [[112.1,80.8],[128,89.6]]){if(blink)g.fillRect(ex-6+lx,ey-1.5,12,3);else{g.beginPath();g.arc(ex+lx,ey,6.5,0,T);g.fill()}}
+ g.beginPath();if(o.mood>0){g.arc(118+lx,90,7,.2,PI-.2);g.lineWidth=4;g.strokeStyle=ink2;g.stroke()}else if(o.mood<0){g.arc(118+lx,100,7,PI+.3,-.3);g.lineWidth=4;g.strokeStyle=ink2;g.stroke()}else{g.arc(116.8+lx,91.6+6,4.5,0,T);g.fill()}
+ if(o.blush){g.fillStyle='#ff7ab855';g.beginPath();g.arc(100,98,9,0,T);g.arc(140,106,9,0,T);g.fill()}
+ g.restore()
+};
+function teoNpc22i(x,y,o,fur){
+ const walk=!!(o.walk||o.kick),sit=o.pose==='sit',crouch=o.pose==='crouch',k=x*.37+y*.11;
+ const tilt=crouch?-.18:walk?sin(now*10+k)*.12:sin(now*1.3+k)*.03,hop=walk?abs(sin(now*10+k))*2:o.raise?abs(sin(now*6+k))*2:0;
+ oval(R(x),R(y)+1,crouch?7:9,3,'#05080d66');
+ const light=fur==='#f4f0e4';
+ drawTeo21(c,R(x),R(y)-1-hop+(sit?1:0)+(crouch?2:0),crouch?.1:sit?.12:.135,{col:fur,edge:light?'#1a1a1a':'#ffffff',eye:light?'#1a1a1a':'#0a0a0a',face:(o.face||1)<0?-1:1,tilt,
+  blink:o.blink&&F(now*2.7+k)%11===0,mood:crouch?-1:o.raise||o.drink?1:0,band:o.body||o.top||null,band2:o.top&&o.body&&o.top!==o.body?o.top:null,shade:true});
+ if(o.drink&&!crouch){const s=(o.face||1);b(R(x)+s*9-1,R(y)-12-hop,3,4,'#cfeefa');b(R(x)+s*9-1,R(y)-12-hop,3,1,'#e8c46a')}
+}
+// tête au gabarit du soldat (centre vers y = -21), une par espèce
+function civHead22i(sp,fur,o,k){
+ const lit=mix(fur,35),dark=mix(fur,-50),mid=mix(fur,-21),blink=o.blink&&(now+k)%3.7<.09;
+ if(sp==='rabbit'){
+  const pink='#f2cfc8';
+  c.save();c.translate(-3,-27);c.rotate(-.18);oval(0,-8,3,9,ink);oval(0,-8,2,8,fur);b(0,-13,1,9,pink);c.restore();
+  c.save();c.translate(3,-27);c.rotate(.75+sin(now*1.7+k)*.06);oval(0,-8,3,9,ink);oval(0,-8,2,8,fur);b(0,-13,1,9,pink);c.restore();
+  oval(0,-21,9,8,ink);oval(0,-21,8,7,fur);b(-5,-27,8,1,lit);b(-7,-24,2,3,lit);oval(5,-19,4,3,mix(fur,25));
+  if(blink)b(1,-23,3,1,'#4a2a1a');else{oval(2,-23,2,2,'#4a2a1a');dot(2,-24,paper)}
+  b(7,-21,2,2,'#5a3020');b(5,-16,3,1,'#5a3020')}
+ else if(sp==='bear'||sp==='cat'){
+  for(let d of [-7,6]){oval(d,-25,4,4,ink);oval(d,-25,3,3,fur);oval(d,-24,2,2,dark);b(d-1,-28,3,1,lit)}
+  oval(0,-20,10,9,ink);oval(0,-20,9,8,dark);oval(0,-21,9,7,fur);oval(-1,-23,7,5,fur);b(-4,-28,8,1,lit);b(-7,-26,3,1,lit);
+  oval(2,-17,5,3,lit);b(1,-19,4,2,'#2c201d');b(2,-17,1,2,ink);b(1,-15,3,1,dark);
+  for(let d of [-4,6]){if(blink)b(d,-20,2,1,ink);else{b(d,-21,2,3,ink);dot(d,-21,paper)}}}
+ else if(sp==='horse'){
+  const mane=o.mane||mix(fur,-45);
+  line(-6,-24,-7,-30,ink,4);b(-6,-29,2,6,mid);b(-4,-28,2,4,fur);
+  oval(-1,-20,10,8,ink);oval(-1,-20,9,7,mid);oval(-1,-21,8,6,fur);b(-5,-27,7,1,lit);
+  oval(5,-17,8,4,ink);oval(5,-17,7,3,lit);b(3,-20,9,3,fur);b(4,-17,9,1,dark);b(10,-18,1,1,ink);
+  for(let j=0;j<5;j++)b(-9+j%2,-27+j*3,3,3,mane);
+  if(blink)b(1,-21,3,1,ink);else{b(1,-22,3,3,ink);dot(1,-22,paper)}}
+ else if(sp==='fish'){
+  const sh=mix(fur,-35);b(-4,-32,7,3,sh);b(-2,-34,4,2,sh);b(-12,-25,3,8,sh);b(-13,-24,2,6,mix(sh,-15));
+  oval(1,-21,10,8,ink);oval(1,-21,9,7,fur);oval(0,-24,7,3,lit);line(-3,-26,-4,-16,dark);line(-5,-25,-6,-17,mix(fur,-20));
+  for(let i=0;i<3;i++)b(-1+i*3,-17,2,1,mix(fur,-15));
+  oval(4,-23,3,3,ink);oval(4,-23,2,2,paper);if(!blink)dot(5,-23,ink);b(9,-19,3,2,'#e86a6a');b(9,-18,3,1,'#b04040')}
+ else if(sp==='frog'){
+  oval(1,-20,11,7,ink);oval(1,-20,10,6,fur);oval(2,-17,8,3,mix(fur,35));
+  for(let d of [-5,5]){oval(d,-26,4,4,ink);oval(d,-26,3,3,fur);oval(d+1,-26,2,2,paper);if(blink)b(d,-26,3,1,dark);else dot(d+1,-26,ink)}
+  line(-5,-18,9,-18,dark);b(8,-19,2,1,'#f0a8b8');b(-6,-22,2,1,lit)}
+ else if(sp==='dog'){try{head17({sp17:'dog',id:k,dead:false},fur,lit,dark,mid)}catch{}}
+}
+person21=function(x,y,o={}){
+ let sp=sp22(o);const fur=fur22(o,sp);
+ if(sp==='tri')return teoNpc22i(x,y,o,fur);
+ const k=(x*.37+y*.11)%9,face=o.face||1,sit=o.pose==='sit',crouch=o.pose==='crouch',walk=!!(o.walk||o.kick),ph=now*9+(o.ph||k);
+ const sc=o.sc||.8,top=o.body||o.top||'#5a5f66',leg=o.leg||o.bottom||mix(top,-30),shoe=o.shoe||'#231f1e';
+ oval(R(x),R(y)+1,crouch?6:8,3,'#05080d55');
+ c.save();c.translate(R(x),R(y));c.scale(face*sc,sc);if(crouch)c.scale(1,.74);
+ const bob=walk?R(1.2*sin(ph*2)):sit?0:R(.6*sin(now*3+k));c.translate(0,bob);
+ // jambes : pantalon et chaussures, comme les jambes d'un soldat
+ if(sit){for(let d of [-1,1]){box(d*4-3,-7,9,5,mix(leg,-25),leg);box(d*4+4,-5,4,6,mix(leg,-25),leg);b(d*4+4,0,5,2,shoe)}}
+ else for(let d of [-1,1]){const lx=d*4+(walk?R(d*sin(ph)*2):0),ly=walk?R(d*cos(ph)*2):0;box(lx-3,-8+ly,6,8,mix(leg,-25),leg);box(lx-3,-3+ly,7,4,shoe,mix(shoe,30));b(lx-2,ly,5,1,'#141210')}
+ // buste : vêtement, col ou gilet, ceinture
+ c.save();if(sit)c.translate(0,2);
+ box(-9,-16,16,13,mix(top,-24),mix(top,18));b(-6,-15,11,9,top);
+ if(o.top&&o.body&&o.top!==o.body){b(-6,-16,11,3,o.top);b(-1,-14,2,8,o.top)}
+ b(-7,-5,13,2,mix(leg,-35));b(-1,-5,2,2,'#b3a27d');
+ // bras : manches et mains
+ for(let i=-1;i<=1;i+=2){
+  if(crouch){box(i*5-2,-26,5,10,mix(top,-17),mix(top,22));b(i*5-1,-28,3,3,fur);continue}
+  if(i===1&&o.raise){line(5,-12,10,-24,mix(top,-17),5);line(5,-12,10,-24,top,3);oval(10,-26,2,2,fur);continue}
+  box(i*7-2,-14,5,9,mix(top,-17),mix(top,22));b(i*7-1,-6,3,3,fur)}
+ if(o.drink&&!crouch){box(7,-13,4,6,'#9fc4d0','#e8f6fa');b(8,-12,2,2,'#e8c46a')}
+ civHead22i(sp==='cat'?'bear':sp,fur,o,k);
+ c.restore();c.restore()
+};
+// le médecin des urgences (écran de soins) suit le même gabarit
+const _v22iCiv17=drawCiv17;
+drawCiv17=function(v){if(!v||v.dead||v.inside)return _v22iCiv17(v);person21(v.x,v.y,{sp:v.sp,fur:v.fur,body:v.shirt,walk:!!v.walking,ph:v.phase,face:v.face||1,pose:v.state==='cower'?'crouch':v.state==='sit'?'sit':undefined,blink:true})};
+window.__obaytarV22i={TEOC22i};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
