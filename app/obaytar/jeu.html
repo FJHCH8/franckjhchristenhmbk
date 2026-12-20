@@ -13806,6 +13806,163 @@ battleDetails=function(){_v22jBattle();if(mode!=='match'||!me)return;try{flies22
 const _v22jStart=start;
 start=function(...a){puffs22j=[];spew22j=[];wall22j=null;wallAt22j=0;radio22j=0;eyes22j=null;return _v22jStart(...a)};
 window.__obaytarV22j={get wall(){return wall22j},get spew(){return spew22j},rot22j,RADIO22j,walls22j,radio22jTick,reset(){wallAt22j=0;radio22j=0}};
+// ---------------------------------------------------------------- Obaytar 2.2 • (h) interface terminal et aperçu du personnage en direct
+// Les fenêtres (menu, pause, classes, vestiaire…) prennent le style terminal du site : verre noir carré, invite C:\KOUN>,
+// commande tapée, trait dessiné sous le titre, lignes qui s'impriment l'une après l'autre. Le vestiaire, les classes et
+// le choix d'équipe montrent le même soldat que dans la partie, en grand et animé, qui change dès qu'on touche un réglage.
+const LV22k={raf:0,last:0,pose:0,focus:null,flash:-9,fresh:0};
+const RM22k=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const off22k=cv(96,80);
+const st22k=document.createElement('style');st22k.id='st22k';
+st22k.textContent=
+ '#box{background:#000000a8 repeating-linear-gradient(#0000 0 3px,#ffffff05 3px 4px);border:1px solid #ffffff38;box-shadow:inset 0 1px 0 #ffffff1a,0 16px 40px #0000008c,0 0 0 4px #0000004d}'+
+ '#box .cap{border-bottom:0;position:relative}'+
+ '#box .cap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:repeating-linear-gradient(90deg,#ffffff52 0 6px,transparent 6px 10px);transform-origin:0 50%}'+
+ '#box h2 .tp22k{display:block;font-size:13px;line-height:1.15;letter-spacing:.06em;color:#9fb3ad;margin:0 0 7px;white-space:nowrap;overflow:hidden;text-transform:none}'+
+ '#box h2 .tp22k span{color:var(--gold)}#box h2 .tp22k b{font-weight:400;display:inline-block;vertical-align:top}'+
+ '#box h2 .tp22k i{display:inline-block;width:.62em;height:1.05em;background:#e9efe9;vertical-align:top;margin-left:4px;animation:blink22k 1.06s linear infinite}'+
+ '#box h2 .tt22k{display:inline-block}'+
+ '.lv22k{position:relative;display:block;width:100%;margin:0 auto 7px;cursor:pointer;border:1px solid #ffffff30;background:#04070a;line-height:0;touch-action:manipulation}'+
+ '.lv22k::before{content:"";position:absolute;inset:5px;pointer-events:none;background:linear-gradient(#ffcc84,#ffcc84) 0 0/9px 1px,linear-gradient(#ffcc84,#ffcc84) 0 0/1px 9px,linear-gradient(#ffcc84,#ffcc84) 100% 0/9px 1px,linear-gradient(#ffcc84,#ffcc84) 100% 0/1px 9px,linear-gradient(#ffcc84,#ffcc84) 0 100%/9px 1px,linear-gradient(#ffcc84,#ffcc84) 0 100%/1px 9px,linear-gradient(#ffcc84,#ffcc84) 100% 100%/9px 1px,linear-gradient(#ffcc84,#ffcc84) 100% 100%/1px 9px;background-repeat:no-repeat;opacity:.75}'+
+ '.lv22k canvas,#wardrobe .lv22k #portrait,.kitBanner .lv22k #kitPic{display:block;width:100%;height:auto;max-height:none;image-rendering:pixelated;animation:none}'+
+ '.lv22k em,.lv22k u{position:absolute;font:12px/1 Pix,monospace;font-style:normal;text-decoration:none;letter-spacing:.08em;pointer-events:none;white-space:nowrap}'+
+ '.lv22k em{left:9px;top:9px;color:#ff6a5a}.lv22k em i{font-style:normal;animation:blink22k 1.2s linear infinite}'+
+ '.lv22k u{right:9px;bottom:9px;color:#ffcc84c4}'+
+ '#wardrobe{align-items:flex-start}#wardrobe>div:first-child{width:40%;font-size:18px;letter-spacing:.06em;color:#cfd6d2}'+
+ '.kitBanner .lv22k{width:min(30vw,176px);flex:none;margin:0;border:0;border-right:1px solid #ffffff1f}.kitBanner .lv22k::before{inset:4px}'+
+ '#box.k22fresh .cap::after{animation:ln22k .55s cubic-bezier(.45,.05,.35,1) .06s both}'+
+ '#box.k22fresh h2 .tp22k b{animation:type22k .4s steps(var(--n,10)) .04s both}'+
+ '#box.k22fresh h2 .tt22k{animation:type22k .34s steps(var(--n,8)) .22s both}'+
+ '#box.k22fresh .k22r{animation:row22k .24s steps(6) calc(.12s + var(--i,0)*.032s) both}'+
+ '#box .lv22k.k22swap{animation:swap22k .3s steps(5)}'+
+ '@keyframes ln22k{from{transform:scaleX(0)}}'+
+ '@keyframes type22k{from{clip-path:inset(0 100% 0 0)}}'+
+ '@keyframes row22k{from{clip-path:inset(0 100% 0 0);opacity:.35}}'+
+ '@keyframes swap22k{30%{border-color:#ffcc84}}'+
+ '@keyframes blink22k{0%,49%{opacity:1}50%,100%{opacity:0}}'+
+ '@media(max-width:600px) and (orientation:portrait){#wardrobe{flex-direction:column;align-items:stretch}#wardrobe>div:first-child{width:min(76%,300px);margin:0 auto;text-align:center}}'+
+ '@media(max-height:550px) and (orientation:landscape){#wardrobe{margin:8px 0}#wardrobe>div:first-child{width:34%;font-size:16px}#wardrobe .row{min-height:34px}.kitBanner .lv22k{width:min(18vw,160px)}#box h2 .tp22k{font-size:12px;margin-bottom:4px}}'+
+ '@media(prefers-reduced-motion:reduce){#box.k22fresh *,#box.k22fresh .cap::after,.lv22k *{animation:none!important}}';
+document.head.append(st22k);
+// ------------------------------------------------ la commande tapée dans l'invite, selon la fenêtre
+function cmd22k(id){
+ const fr={kits:'classes',team:'partie',ward:'vestiaire',map:'carte',help:'aide',pause:'pause',score:'scores',end:'rapport',leave:'quitter',lines:'repliques',squad:'escouade'};
+ const bz={kits:'klasoù',team:'krogad',ward:'gwiskamant',map:'kartenn',help:'skoazell',pause:'ehan',score:'poentoù',end:'disoc’h',leave:'kuitaat',lines:'komzoù',squad:'skipailh'};
+ return (br?bz:fr)[id]||String(id||'').toLowerCase()
+}
+const POSES22k=()=>br?['EMGEFREEK','DISKUIZH','KERZHOUT','BUKAÑ']:['AUTO','REPOS','MARCHE','VISÉE'];
+// ------------------------------------------------ l'attitude du soldat à l'instant t (0 auto, 1 repos, 2 marche, 3 visée, 4 dos tourné)
+function pose22k(t,own){
+ let m=own?LV22k.pose:1;const f=LV22k.focus;
+ if(RM22k)m=1;else if(own&&f&&t<f.until)m=f.kind==='aim'?3:1;
+ else if(m===0){const T=t%9.2;m=T<2.6?1:T<5.4?2:T<7.4?3:4}
+ const o={walking:false,phase:0,aim:-.13+sin(t*1.65)*.08,flash:0,swing:0,face:1};
+ if(m===2){o.walking=true;o.phase=t*9}
+ if(m===3){const k=t%.55;o.aim=-.05+sin(t*2.1)*.045;o.flash=k<.07?.08:0;o.swing=max(0,.23-k*1.1)}
+ if(m===4)o.face=-1;
+ return [m,o]
+}
+// ------------------------------------------------ dessin d'un aperçu (le même soldier() que dans la partie)
+function paint22k(el,t){
+ const w=el.width,h=el.height,kind=el.dataset.kind||'big',team=el.dataset.team!=null&&el.dataset.team!==''?+el.dataset.team:side,own=team===side;
+ const [m,o]=pose22k(t,kind==='team'?own:true);
+ const slot=own||kind!=='team'?(kit===4?0:kitChoice[kit]):0;
+ const face=kind==='team'&&team?-o.face:o.face;
+ const P={id:team*6,team,style:prefs[team],face,slot,walking:o.walking,phase:o.phase,fx:0,flash:o.flash,swing:o.swing,talking:0,aim:o.aim,hp:100};
+ const cx=R(w/2)-(kind==='team'?0:3),fy=h-(kind==='team'?6:7);
+ const sw=RM22k?2:(t-LV22k.flash)/.34;
+ drawIn(off22k,()=>{
+  c.clearRect(0,0,off22k.width,off22k.height);c.save();c.translate(cx,fy);soldier(P,t);c.restore();
+  if(sw>=0&&sw<1&&(own||kind!=='team')){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(255,232,186,.62)';c.fillRect(0,0,w,R(sw*h));c.globalCompositeOperation='source-over'}
+ });
+ drawIn(el,()=>{
+  c.clearRect(0,0,w,h);
+  if(kind!=='team'){
+   c.fillStyle='#05090c';c.fillRect(0,0,w,h);
+   for(let x=4;x<w;x+=8)b(x,0,1,fy,'#9fc8b40b');for(let y=fy-4;y>0;y-=8)b(0,y,w,1,'#9fc8b40b');
+   for(let y=0;y<fy;y+=2)b(0,y,w,1,'#00000030');
+   b(0,fy+1,w,h-fy-1,'#0b1216');b(0,fy+1,w,1,'#ffcc8438');
+   const sc=o.walking?(t*22*(o.face||1))%8:0;
+   for(let x=-8;x<w+8;x+=8)b(R(x-sc),fy+3,3,1,'#ffcc8424');
+  }
+  oval(cx,fy+1,12,3,kind==='team'?'#070d1182':'#000000a8');
+  c.drawImage(off22k,0,0);
+  if(sw>=0&&sw<1){b(0,R(sw*h),w,1,'#ffe3b0c0');b(0,R(sw*h)-1,w,1,'#ffe3b040')}
+ });
+ if(kind!=='team'){const u=el.parentNode&&el.parentNode.querySelector('u'),n=POSES22k()[m===4?0:(LV22k.focus&&t<LV22k.focus.until?m:LV22k.pose)];if(u&&u.textContent!==n)u.textContent=n}
+}
+function live22kLoop(ms){
+ LV22k.raf=0;const box=$('#box');if(!modal||!box||$('#shade').hidden)return;
+ const els=box.querySelectorAll('canvas.live22k');if(!els.length)return;
+ const t=ms/1000;if(t-LV22k.last>=1/30-.002){LV22k.last=t;els.forEach(el=>{try{paint22k(el,t)}catch{}})}
+ LV22k.raf=requestAnimationFrame(live22kLoop)
+}
+function live22kStart(){if(!LV22k.raf)LV22k.raf=requestAnimationFrame(live22kLoop)}
+function live22kPing(kind){
+ const t=performance.now()/1000;LV22k.flash=t;LV22k.focus=kind?{kind,until:t+1.7}:null;
+ const f=$('#box .lv22k');if(f){f.classList.remove('k22swap');void f.offsetWidth;f.classList.add('k22swap')}
+}
+// les classes peignaient leur petit portrait à chaque image : c'est maintenant l'aperçu qui s'en charge
+kitPaint=function(){};
+// ------------------------------------------------ habillage de la fenêtre qui vient de s'afficher
+function frame22k(id,fresh){
+ const box=$('#box');if(!box)return;
+ const h2=box.querySelector('.cap h2');
+ if(h2&&!h2.querySelector('.tp22k')){
+  const title=h2.textContent,cmd=cmd22k(id);
+  h2.innerHTML='<small class="tp22k"><span>C:\\KOUN\\'+tags[side]+'&gt;</span> <b style="--n:'+max(1,cmd.length)+'">'+cmd+'</b><i></i></small><span class="tt22k" style="--n:'+max(1,title.length)+'">'+title+'</span>'
+ }
+ if(id==='ward'){
+  const old=$('#portrait');
+  if(old&&!old.classList.contains('live22k')){
+   const s=document.createElement('span');s.className='lv22k';s.dataset.act='pose22k';s.setAttribute('role','button');s.setAttribute('aria-label',tr('Changer l’attitude','Cheñch an doare'));
+   s.innerHTML='<canvas id="portrait" class="live22k" width="60" height="50"></canvas><em><i>●</i> '+tr('DIRECT','WAR-EEUN')+'</em><u>'+POSES22k()[LV22k.pose]+'</u>';old.replaceWith(s)
+  }
+  const col=box.querySelector('#wardrobe>div+div');
+  if(col&&!col.querySelector('[data-act="less5"]')&&!col.querySelector('.arm22k')){
+   const w=gearName(kit===4?0:kitChoice[kit]);
+   col.insertAdjacentHTML('beforeend',kit===4?'<div class="row arm22k">'+tr('Arme','Arm')+'<div class="inline"><b>'+w+'</b></div></div>':'<div class="row arm22k">'+tr('Arme','Arm')+'<div class="inline">'+btn('less5','‹')+'<b>'+w+'</b>'+btn('more5','›')+'</div></div>')
+  }
+ }
+ if(id==='kits'){
+  const old=$('#kitPic');
+  if(old&&!old.classList.contains('live22k')){
+   const s=document.createElement('span');s.className='lv22k kit';s.dataset.act='pose22k';s.setAttribute('role','button');s.setAttribute('aria-label',tr('Changer l’attitude','Cheñch an doare'));
+   s.innerHTML='<canvas id="kitPic" class="live22k" width="60" height="50"></canvas><em><i>●</i> '+tr('DIRECT','WAR-EEUN')+'</em><u>'+POSES22k()[LV22k.pose]+'</u>';old.replaceWith(s)
+  }
+ }
+ if(id==='team')box.querySelectorAll('.team canvas').forEach((el,i)=>{el.classList.add('live22k');el.dataset.kind='team';el.dataset.team=i});
+ if(fresh&&!RM22k){
+  let i=0;box.querySelectorAll('#wardrobe .row,.kitList>button,.toolsGrid>button,.row3>button,.places>button,.picks>button,.durations>button,.split>*,.inline>button,.xp14 .row,#trips>button').forEach(el=>{el.classList.add('k22r');el.style.setProperty('--i',min(i++,14))});
+  box.classList.remove('k22fresh');void box.offsetWidth;box.classList.add('k22fresh');
+  clearTimeout(LV22k.fresh);LV22k.fresh=setTimeout(()=>box.classList.remove('k22fresh'),1100)
+ }
+ const t=performance.now()/1000;box.querySelectorAll('canvas.live22k').forEach(el=>{try{paint22k(el,t)}catch{}});
+ live22kStart()
+}
+const _v22kPanel=panel;
+panel=function(id,...a){
+ const was=modal,open=!$('#shade').hidden;
+ const r=_v22kPanel(id,...a);
+ if(id&&modal===id){try{frame22k(id,was!==id||!open)}catch(e){console.warn('22k',e&&e.message)}}
+ return r
+};
+const _v22kUi=ui;
+ui=function(a){
+ if(a==='pose22k'){LV22k.pose=(LV22k.pose+1)%4;LV22k.focus=null;const u=$('#box .lv22k u');if(u)u.textContent=POSES22k()[LV22k.pose];beep(500+LV22k.pose*90,.035,.03);return}
+ if((a==='less5'||a==='more5')&&modal==='ward'){
+  if(kit===4)return;const n=slots.length,y=$('#box').scrollTop;
+  kitChoice[kit]=(kitChoice[kit]+(a[0]==='l'?-1:1)+n)%n;storePrefs();refreshArm();panel('ward');$('#box').scrollTop=y;live22kPing('aim');beep(620,.03,.03);return
+ }
+ const keep=modal==='ward'&&(/^(less|more)[0-4]$/.test(a)||/^side\d$/.test(a)),y=keep?$('#box').scrollTop:0;
+ const r=_v22kUi(a);
+ if(keep){$('#box').scrollTop=y;live22kPing('look')}
+ else if(/^side\d$/.test(a))live22kPing('look');
+ else if(/^(kit|tool)\d$/.test(a))live22kPing('aim');
+ else if(/^bonus\d$/.test(a))live22kPing('look');
+ return r
+};
+window.__obaytarV22k={LV22k,pose22k,paint22k,frame22k,cmd22k,live22kPing};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
