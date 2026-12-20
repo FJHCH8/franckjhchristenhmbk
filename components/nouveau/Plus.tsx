@@ -58,7 +58,7 @@ export const PAGES_PLUS: { id: VuePlus; nom: string; couleur: string; rgb: strin
     rgb: "200, 205, 220",
     etoile: 6,
     accroche: "« Apprendre, décider, tout. »",
-    contenu: ["Des outils pour apprendre et décider", "Des mini-jeux", "Bientôt disponible"],
+    contenu: ["Obaytar, le jeu", "Des outils pour apprendre et décider", "Bientôt disponible"],
   },
   {
     id: "boutique",

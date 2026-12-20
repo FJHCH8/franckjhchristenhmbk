@@ -7,6 +7,20 @@ export const CITATION =
 
 export const CITATIONS_AJOUTEES: Etoile[] = [
   {
+    id: "citation-2026-12-20",
+    titre: "",
+    texte: "Káyga dráni Eztayronna da,\nSába palayi da u tayredab palayi da,\nDespo vet palaymá anbol da,\nU tibelateztaytán z tipalaya vákazu da.\n\nEztay, daydótidess,\nEztay, di dayó edessi.\n\nErua Tayseruabad,\nA.D dastayum vöd dayeztay vöd,\nGansábada yoskosumá u palayumá,\nDassuatá vegansábamu u mudagyáldashközaná.\n\nDagostitar ötsaney u habammira,\nApossiy déstaytar u öbyokiy leda.\nHakira u edyezati hakazeyda,\nVedmaze loranigan da.",
+    auteur: SIGNATURE,
+    date: "2026-12-20",
+    police: "georgia",
+    style: "italic",
+    ra: 337.6,
+    dec: 17.8,
+    seuil: 0,
+    genre: "citation",
+    medias: [],
+  },
+  {
     id: "citation-2026-11-05",
     titre: "Ex Nihilo Nihil",
     titreAffiche: "Ex Nihilo Nihil",

@@ -2535,6 +2535,7 @@ html.c34-actif .c34 :is(.x-hero-fond, .c-proj-ecran .c-proj-img)::before { conte
 .c34 .lv-cit { margin: 0; font-size: 22px; line-height: 1.38; font-style: italic; text-wrap: pretty; hyphens: auto; }
 .c34 .lv-cit.long { font-size: 18px; line-height: 1.42; }
 .c34 .lv-cit.tres-long { font-size: 15.5px; line-height: 1.45; }
+.c34 .lv-cit.poeme { font-size: 14px; line-height: 1.36; }
 .c34 .lv-pied { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; margin-top: 12px; border-top: 1px solid rgb(27 24 19 / .12);
   font-size: 13px; font-style: italic; color: rgb(27 24 19 / .7); padding-right: 34px; }
 .c34 .lv-folio { position: absolute; bottom: 7px; left: 0; right: 0; text-align: center; font-size: 10.5px; color: rgb(27 24 19 / .45); }

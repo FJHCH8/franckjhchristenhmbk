@@ -1,4 +1,4 @@
-/* La page Outils (components/c34/Outils.tsx) : « Bientôt disponible ». */
+/* La page Outils (components/c34/Outils.tsx) : Obaytar est sorti, les autres outils arrivent. */
 .c-outils-page { --b: #f4f5f9; --e: cubic-bezier(.22, 1, .36, 1); min-height: calc(100svh - 120px); display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 28px; padding: calc(var(--haut, 64px) + 24px) var(--gout, 16px) 48px; text-align: left; }
 @keyframes c-ou-vient { from { opacity: 0; transform: translateY(12px); } }
@@ -29,3 +29,16 @@
 .c-ou-bientot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; image-rendering: pixelated; background: #000; border: 1.5px solid rgba(255,255,255,.16);
   clip-path: inset(0 0 100% 0); animation: c-ou-devoile .9s .25s var(--e) forwards; user-select: none; -webkit-user-drag: none; }
 @keyframes c-ou-devoile { to { clip-path: inset(0); } }
+
+/* Obaytar est sorti : la pochette ouvre le jeu ; le bouton « Jouer » en carré blanc, comme le numéro du surtitre */
+.c-ou-sorti figcaption em { order: 3; font-style: normal; color: rgba(255,255,255,.45); letter-spacing: .12em; }
+.c-ou-sorti figcaption::after { order: 2; }
+.c-ou-pochette { display: block; position: relative; outline-offset: 3px; }
+.c-ou-pochette::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s var(--e);
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+.c-ou-pochette:hover::after, .c-ou-pochette:focus-visible::after { opacity: 1; }
+.c-ou-jouer { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0 0; height: 46px; background: var(--b); color: #000;
+  font: 400 22px/1 var(--c34-titre, monospace); letter-spacing: .06em; text-transform: uppercase; text-decoration: none;
+  animation: c-ou-vient .6s .9s var(--e) both; }
+.c-ou-jouer span { font-size: 13px; }
+.c-ou-jouer:focus-visible { outline: 2px solid var(--b); outline-offset: 3px; }

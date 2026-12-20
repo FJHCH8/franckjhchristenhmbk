@@ -2158,10 +2158,26 @@ function Dossier({ r, fermer, t, citations, projets }: { r: RubriquePlus; fermer
 
 type Element = { id: string; titre: string; texte: string; titreAffiche?: string; date?: string; auteur?: string; medias?: Media[]; coeurs?: number; compte?: { cible: number; avant: string }; hanck?: boolean; dossiers?: string[]; image?: string };
 
-/** Une citation en plusieurs paragraphes garde ses sauts de ligne (une ligne vide entre deux paragraphes). */
+/** Les vers d'un poème : chaque retour à la ligne simple reste un retour à la ligne. */
+function Lignes({ texte }: { texte: string }) {
+  const lignes = texte.split("\n");
+  if (lignes.length < 2) return <>{texte}</>;
+  return (
+    <>
+      {lignes.map((ligne, k) => (
+        <Fragment key={k}>
+          {k ? <br /> : null}
+          {ligne}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** Une citation en plusieurs paragraphes garde ses sauts de ligne (une ligne vide entre deux paragraphes, un retour simple entre deux vers). */
 function Paragraphes({ texte }: { texte: string }) {
   const paragraphes = texte.split(/\n\s*\n/);
-  if (paragraphes.length < 2) return <>{texte}</>;
+  if (paragraphes.length < 2) return <Lignes texte={texte} />;
   return (
     <>
       {paragraphes.map((paragraphe, k) => (
@@ -2172,7 +2188,7 @@ function Paragraphes({ texte }: { texte: string }) {
               <br />
             </>
           ) : null}
-          {paragraphe}
+          <Lignes texte={paragraphe} />
         </Fragment>
       ))}
     </>
@@ -2191,6 +2207,9 @@ const TOUR_MS = 780;
 function PageLivre({ p, k, n }: { p: Element; k: number; n: number }) {
   const tr = useTraduire();
   const l = p.texte.length;
+  // un poème compte aussi par ses vers : plus il a de lignes, plus la police se resserre pour tenir sur la page
+  const vers = p.texte.split("\n").length;
+  const taille = vers > 13 ? " tres-long poeme" : l > 900 ? " tres-long" : l > 380 || vers > 7 ? " long" : "";
   return (
     <div className="lv-page">
       <div className="lv-tete">
@@ -2201,7 +2220,7 @@ function PageLivre({ p, k, n }: { p: Element; k: number; n: number }) {
       </div>
       <div className="lv-corps" data-lenis-prevent="">
         {p.titreAffiche ? <h3 className="lv-titre">{p.titreAffiche}</h3> : null}
-        <blockquote className={`lv-cit${l > 900 ? " tres-long" : l > 380 ? " long" : ""}`}>
+        <blockquote className={`lv-cit${taille}`}>
           « <Paragraphes texte={p.texte} /> »
         </blockquote>
       </div>
