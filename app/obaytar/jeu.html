@@ -12280,7 +12280,7 @@ function drawCountry22(){
   else if(o.k==='blink'){if((now*1.3+o.x*.013)%1<.5){dot(o.x,o.y,'#ffd25a');glow(o.x,o.y,9,'#ffb21a')}}
   else if(o.k==='fount'){for(let k=0;k<6;k++){const ph=(now*1.5+k/6)%1,a=k*1.05;c.globalAlpha=.7*(1-ph);dot(o.x+cos(a)*ph*5,o.y-4+ph*ph*8-ph*8+sin(a)*ph*2,'#cfe6ee')}c.globalAlpha=1}}
  // noms des lieux
- for(const l of labels22){if(!visible(l,140))continue;const s=tr(l.fr,l.br),sz=l.big?13:l.town?12:9;c.globalAlpha=.75;word(s,l.x+1,l.y+1,'#05080d',sz);c.globalAlpha=1;word(s,l.x,l.y,l.big?gold:l.town?'#f4f0e4':'#c8c4b0',sz)}
+ for(const l of labels22){if(!GROUND26||!visible(l,140))continue;const s=tr(l.fr,l.br),sz=l.big?13:l.town?12:9;c.globalAlpha=.75;word(s,l.x+1,l.y+1,'#05080d',sz);c.globalAlpha=1;word(s,l.x,l.y,l.big?gold:l.town?'#f4f0e4':'#c8c4b0',sz)}
 }
 // oiseaux des champs, vent dans les blés
 let bird22=0;
@@ -14950,6 +14950,18 @@ tick=function(dt){
  try{agonyTick25(dt)}catch(e){if(err25++<3)console.warn('25 agony',e)}
 };
 window.__obaytarV25a={walls25,TIRS25,AGO25,AG25,G25,GAIN25,RADIO25,LIVE25,EDGE25,get tidy(){return tidy25},get src(){return srcN25},gun25,has25,play25,agSay25,agScream25,reach25,tidyHouses25,edgeNeed25,radioPos25,real25,sheetLoad25,get err(){return err25}};
+// ---------------------------------------------------------------- Obaytar 2.6 • drapeau d'Obaytar à la place du drapeau danois, plus de noms peints au sol
+// les noms des lieux ne sont plus écrits par terre : ils restent sur la grande carte (touche carte), là où ils servent à s'orienter
+const GROUND26=false;
+// le drapeau danois des châteaux, casernes et bases devient celui d'Obaytar : le viseur blanc sur fond noir, bande d'or au mât
+const _v26Flag=flag22;
+flag22=function(x,y,f){
+ if(f!=='dk')return _v26Flag(x,y,f);
+ const {W:FW,H:FH,px}=FLAG24a;
+ for(let i=0;i<FW;i++){const amp=(i/FW)*1.2,dy=R(sin(now*6-i*.55)*amp);
+  for(let j=0;j<FH;j++)b(x+i,y+j+dy,1,1,i<2?'#c9a43a':px[j*FW+i]?'#f4f0e4':'#14181c')}
+};
+window.__obaytarV26a={GROUND26};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
