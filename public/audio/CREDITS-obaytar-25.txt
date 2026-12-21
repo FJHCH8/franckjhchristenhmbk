@@ -1,0 +1,20 @@
+Obaytar 2.5 — sons enregistrés
+
+obaytar-25-tirs.mp3
+  Tirs réels (1911, pistolet-mitrailleur, fusil à pompe, fusil à verrou, AK-47, fusil à pompe ancien),
+  versions proches et lointaines, plus douilles.
+  Source : The Free Firearm Sound Library — domaine public (CC0).
+  Découpés, normalisés et assemblés en une seule planche sonore.
+
+obaytar-25-agonie.mp3
+  Cris, râles, souffles, chuchotements, craquements et nappes de l'agonie.
+  Source : Oculus Audio Pack 01, Oculus VR, LLC
+  https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/
+  Licence : Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+  Modifications : extraits découpés, normalisés et assemblés ; dans le jeu ils sont
+  ralentis, inversés, saturés et filtrés.
+
+obaytar-25-signorina.mp3
+  « La Signorina di Sarajevo », fichier fourni par Franck J. H. Christen pour la radio des véhicules.
+  Réencodé en 128 kb/s, métadonnées retirées.
