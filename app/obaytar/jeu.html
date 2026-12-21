@@ -8473,7 +8473,7 @@ finish=function(){
    if(t>2.1){const sl=cl((t-2.1)/.5,0,1),x=-140+sl*200;box(x,126,170,90,'#0b1115','#3a4652');word('MVP',x+85,140,gold,11);
     c.save();c.translate(x+40,206);c.scale(1.5,1.5);soldier({...e.best,walking:false,face:1,fx:0,heli17:null,dead:0,down:false,prison:null},t,true);c.restore();
     word(e.best.name,x+115,170,paper,11);word(e.best.kills+' / '+e.best.deaths,x+115,190,'#9fb4c4',10)}
-   if(t>2.8){const rows=[[tr('Éliminations','Trec’hioù'),me.kills],[tr('Morts','Kouezhoù'),me.deaths],[tr('Captures','Prizonidi'),matchStats.captures],[tr('Soins à l’hôpital','Pareet'),matchStats17.heals],[tr('Dégâts infligés','Gaou graet'),R(matchStats.dmg||0)]];
+   if(t>2.8){const rows=[[tr('Éliminations','Trec’hioù'),me.kills],[tr('Morts','Kouezhoù'),me.deaths],[tr('Captures','Prizonidi'),matchStats.captures],[tr('Drapeaux hissés','Bannieloù savet'),Q26.stat.me],[tr('Soins à l’hôpital','Pareet'),matchStats17.heals],[tr('Dégâts infligés','Gaou graet'),R(matchStats.dmg||0)]];
     rows.forEach((r,i)=>{const sl=cl((t-2.8-i*.15)/.4,0,1);if(sl<=0)return;const y=136+i*16;b(260,y,R(190*sl),12,'#0b1115');word(r[0],262+60,y+10,'#9fb4c4',9);word(String(r[1]),440,y+10,paper,10)})}
    if(t>4.2&&sin(t*5)>-.2)word(tr('Touchez pour continuer','Stokit evit kenderc’hel'),240,250,'#9fb4c4',9);
   });
@@ -15462,6 +15462,192 @@ tick=function(dt){const out=_v26dTick.apply(this,arguments);if(mode==='match'&&!
 const _v26dStart=start;
 start=function(...a){TOW26.door=null;TOW26.truck=null;TOW26.jobs=[];TOW26.bays=null;TOW26.home=null;TOW26.walkers=[];TOW26.log=[];return _v26dStart(...a)};
 window.__obaytarV26d={TOW26,REPAIR26,bays26,home26,towTick26,move26};
+// ---------------------------------------------------------------- Obaytar 2.6 (e) • prise de quartier : un drapeau hissé rapporte des points, l'IA va reprendre les drapeaux ennemis
+// ------------------------------------------------ règle : on abaisse l'étoffe adverse, on hisse la sienne ; deux camps au pied du mât, il se fige
+const Q26={pay:60,t:0,flash:0,last:[0,0],stat:{me:0},pops:[],feed:0,ai:0,err:0,pill:null,pillK:'',pillTop:0,done:0,doneF:null,hint:false};
+const RATE26=n=>1+.35*min(3,max(0,n-1));
+function att26(F2){return !F2.n||F2.busy?-1:F2.n[0]?0:F2.n[1]?1:-1}
+function prog26(F2,a){return F2.team===a?.5+.5*F2.h:.5*(1-F2.h)}
+function held26(F2,t){return F2.team===t&&F2.h>=1}
+function arrow26(x,y){if(!me)return '';const k=((Math.round(atan2(y-me.y,x-me.x)/(PI/4))%8)+8)%8;return ['→','↘','↓','↙','←','↖','↑','↗'][k]}
+function feed26(txt,col){killFeed.unshift({txt,col,t:now});if(killFeed.length>4)killFeed.pop()}
+function lost26(o,F2,was,by){
+ if(!me||was<0||was!==me.team)return;
+ const d=H(me.x-F2.cx,me.y-F2.cy);
+ if(d<900||F2.by===me){if(now>Q26.feed||F2.by===me){Q26.feed=now+3;feed26(tr('Drapeau perdu','Banniel kollet')+'  '+arrow26(F2.cx,F2.cy),colors[by])}beep(205,.29)}
+}
+function won26(o,F2,a){
+ F2.by=F2.me?me:null;if(!me)return;
+ if(a===me.team){
+  if(F2.me){Q26.stat.me++;Q26.done=now+2.6;Q26.doneF=F2;fx('capture');feed26(tr('Drapeau hissé  ✦  quartier tenu · +1/min','Banniel savet  ✦  karter dalc’het · +1/mun'),colors[a])}
+  else if(H(me.x-F2.cx,me.y-F2.cy)<700&&now>Q26.feed){Q26.feed=now+3;feed26(tr('Quartier pris par ton équipe','Karter kemeret gant da skipailh')+'  '+arrow26(F2.cx,F2.cy),colors[a])}
+ }else if(H(me.x-F2.cx,me.y-F2.cy)<500&&now>Q26.feed){Q26.feed=now+3;feed26(tr('Quartier pris par l’ennemi','Karter kemeret gant an enebour')+'  '+arrow26(F2.cx,F2.cy),colors[a]);beep(205,.29)}
+}
+flagsTick24a=function(dt){
+ for(const o of rooms){const F2=flagSpots24a(o);if(!F2)continue;
+  if(now>=F2.chk){F2.chk=now+.4+Math.random()*.2;
+   const n=[0,0];let mi=false;
+   for(const u of units)if(!u.dead&&!u.prison&&!u.down&&!u.heli17&&(u.team===0||u.team===1)&&H(u.x-F2.cx,u.y-F2.cy)<F2.rad){n[u.team]++;if(u===me)mi=true}
+   F2.n=n;F2.me=mi;F2.busy=!!(n[0]&&n[1])}
+  const a=att26(F2);F2.want=a>=0?a:F2.team;
+  if(a<0)continue;
+  const k=RATE26(F2.n[a]);
+  // l'étoffe adverse descend, on change d'étoffe en bas du mât, la nôtre remonte
+  if(F2.team!==a){F2.h=max(0,F2.h-dt*.2*k);if(F2.h<=0){const was=F2.team;F2.team=a;lost26(o,F2,was,a)}}
+  else if(F2.h<1){F2.h=min(1,F2.h+dt*.3*k);if(F2.h>=1)won26(o,F2,a)}
+ }
+};
+// ------------------------------------------------ solde : chaque minute, chaque drapeau hissé rapporte un point à son camp
+function pay26(dt){
+ Q26.t+=dt;if(Q26.t<Q26.pay)return;Q26.t-=Q26.pay;
+ const cnt=[0,0];
+ for(const o of rooms){const F2=o.fl24a;if(F2&&F2.team>=0&&F2.h>=1){cnt[F2.team]++;const sp=F2.spots[0];Q26.pops.push({x:sp.x,y:sp.y-30,t:now,col:FCOL24a[F2.team][0]})}}
+ if(Q26.pops.length>48)Q26.pops.splice(0,Q26.pops.length-48);
+ if(!cnt[0]&&!cnt[1])return;
+ scores[0]+=cnt[0];scores[1]+=cnt[1];Q26.last=cnt;Q26.flash=now+3;
+ const s=me.team===1?1:0;
+ feed26(tr('Quartiers tenus','Karterioù dalc’het')+'  ✦  '+tags[s]+' +'+cnt[s]+' · '+tags[1-s]+' +'+cnt[1-s],colors[s]);
+ tone('square',660,990,.12,.05);tone('square',990,1320,.1,.04,null,.12)
+}
+// ------------------------------------------------ IA : des binômes partent reprendre les drapeaux ennemis, les plus proches défendent le leur
+function pool26(t){return units.filter(u=>u!==me&&u!==gypsy&&u.team===t&&!u.dead&&!u.prison&&!u.down&&!u.heli17&&!u.horse&&!u.aiding&&!u.ev19&&!u.esc19&&!u.search18&&!(u.orders&&u.orders.until>now)&&!(u.pers&&u.pers.k===3))}
+function ok26(u){
+ const f=u.fl26;if(!f)return false;
+ if(evac||u.dead||u.prison||u.down||now>f.until||u.aiding||u.ev19||u.esc19||u.search18||u.orders&&u.orders.until>now)return false;
+ const F2=f.o.fl24a;if(!F2)return false;
+ if(held26(F2,u.team)&&!F2.busy){if(!f.hold)f.hold=now+6+Math.random()*4;return now<f.hold}
+ f.hold=0;return true
+}
+function pt26(o,u,i){
+ const F2=o.fl24a,sp=F2.spots[(u.id+i)%min(2,F2.spots.length)],a=u.id*2.39+i*1.7;
+ for(let r=24;r<=72;r+=24){const q=nearestFree(sp.x+cos(a)*r,sp.y-14-abs(sin(a))*r*.6,7);if(q&&H(q.x-F2.cx,q.y-F2.cy)<F2.rad-14&&!spot(q.x,q.y))return q}
+ return nearestFree(F2.cx+(i?18:-18),o.y+o.h+26,7)||{x:F2.cx,y:o.y+o.h+26}
+}
+function ai26(){
+ if(evac){for(const u of units)u.fl26=null;return}
+ const rs=rooms.filter(o=>o.fl24a&&o.fl24a.n),dd=(u,F2)=>H(u.x-F2.cx,u.y-F2.cy);
+ for(const t of [0,1]){
+  const pool=pool26(t);for(const u of pool)if(u.fl26&&!ok26(u))u.fl26=null;
+  const on=o=>pool.filter(u=>u.fl26&&u.fl26.o===o).length;
+  for(const o of rs){const F2=o.fl24a;if(F2.team!==t||att26(F2)!==1-t)continue;
+   const have=on(o);if(have>=2)continue;
+   pool.filter(u=>!u.fl26&&dd(u,F2)<750).sort((a,b)=>dd(a,F2)-dd(b,F2)).slice(0,2-have)
+    .forEach((u,i)=>{u.fl26={o,k:'def',pt:pt26(o,u,i+have),until:now+25};u.brain=0})}
+  const quota=Math.ceil(pool.length*.4);let raid=pool.filter(u=>u.fl26&&u.fl26.k==='raid').length;
+  if(raid>=quota)continue;
+  const idle=pool.filter(u=>!u.fl26);if(!idle.length)continue;
+  const tg=rs.filter(o=>!held26(o.fl24a,t)&&on(o)<2).map(o=>{const F2=o.fl24a;let d=1e9;for(const u of idle)d=min(d,dd(u,F2));
+   return {o,s:d*(F2.team===1-t?.75:1)*(att26(F2)===t?.6:1)}}).sort((a,b)=>a.s-b.s);
+  const aims=new Set(pool.filter(u=>u.fl26&&u.fl26.k==='raid').map(u=>u.fl26.o));
+  for(const {o} of tg){if(raid>=quota)break;if(!aims.has(o)&&aims.size>=3)continue;
+   const F2=o.fl24a,have=on(o);
+   idle.filter(u=>!u.fl26).sort((a,b)=>dd(a,F2)-dd(b,F2)).slice(0,min(2-have,quota-raid))
+    .forEach((u,i)=>{u.fl26={o,k:'raid',pt:pt26(o,u,i+have),until:now+75};u.brain=0;raid++});
+   aims.add(o)}
+ }
+}
+const _v26eDest=destination;
+destination=function(p){if(p.fl26){if(ok26(p))return p.fl26.pt;p.fl26=null}return _v26eDest(p)};
+const _v26ePersona=personaGoal;
+personaGoal=function(p,P){if(p.fl26&&!p.target)return;return _v26ePersona(p,P)};
+// ------------------------------------------------ lecture : le mât clignote quand on le dispute, +1 qui monte au solde, compteur sous le score
+const _v26eFD=flagsDraw24a;
+flagsDraw24a=function(o,alpha){
+ _v26eFD(o,alpha);const F2=o.fl24a;if(!F2||alpha<.05)return;const a=att26(F2);
+ if(!F2.busy&&(a<0||held26(F2,a)))return;
+ const on=F(now*4)%2;c.save();c.globalAlpha*=alpha;
+ for(const p of F2.spots)b(p.x-1,p.y-28,3,3,F2.busy?(on?'#ff5a4a':'#f4f0e4'):(on?FCOL24a[a][0]:'#14181c'));
+ c.restore()
+};
+// « +1 » en pixels pleins (3×5), ombré, pour rester lisible à tous les zooms
+const PLUS26=['000','010','111','010','000'],ONE26=['010','110','010','010','111'];
+function plus26(x,y,col){for(const [g,ox] of [[PLUS26,0],[ONE26,4]])for(let j=0;j<5;j++)for(let i=0;i<3;i++)if(g[j][i]==='1'){b(x+ox+i+1,y+j+1,1,1,'#05080d');b(x+ox+i,y+j,1,1,col)}}
+const _v26eDetails=battleDetails;
+battleDetails=function(){
+ _v26eDetails();if(mode!=='match'||!Q26.pops.length)return;
+ for(const q of Q26.pops){const k=(now-q.t)/1.8;if(k<0||k>1||!visible(q,40))continue;
+  c.save();c.globalAlpha=k<.7?1:1-(k-.7)/.3;plus26(R(q.x+3),R(q.y-F(k*8)*2),q.col);c.restore()}
+ if(Q26.pops.length&&now-Q26.pops[0].t>1.8)Q26.pops=Q26.pops.filter(q=>now-q.t<=1.8)
+};
+const ICON26=(()=>{try{const k=document.createElement('canvas');k.width=17;k.height=13;const x=k.getContext('2d'),{W:w,H:h,px}=FLAG24a;
+ x.fillStyle='#c8ccc4';x.fillRect(0,0,1,13);x.fillStyle='#d8bf62';x.fillRect(0,0,2,1);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){x.fillStyle=i<2?'#e8e6da':px[j*w+i]?'#f4f0e4':'#14181c';x.fillRect(2+i,1+j,1,1)}
+ return k.toDataURL()}catch(e){return ''}})();
+(function(){
+ const st=document.createElement('style');
+ st.textContent='#cap26{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:5;pointer-events:none;display:flex;align-items:center;gap:7px;padding:4px 9px;background:#080c10df;border:1px solid #fff3;color:#e8e6da;font-size:13px;letter-spacing:1px;white-space:nowrap;opacity:0;transition:opacity .24s steps(4)}'+
+ '#cap26.on{opacity:1}#cap26 .bar{display:flex;gap:2px}#cap26 .bar i{width:6px;height:9px;background:#2a3138}#cap26 .bar i.f{background:var(--c26,#ffba65)}'+
+ '#cap26.busy .lbl{animation:blink26 .5s steps(2) infinite}@keyframes blink26{50%{opacity:.3}}'+
+ '.f26{display:inline-block;width:17px;height:13px;background:url('+ICON26+') 0 0/17px 13px no-repeat;image-rendering:pixelated;vertical-align:-1px;margin-right:4px}'+
+ '@media (max-width:520px){#cap26{font-size:11px;gap:5px;padding:3px 6px}#cap26 .bar i{width:4px}}';
+ document.head.appendChild(st)
+})();
+const _v26eSite=siteHUD;
+siteHUD=function(){
+ const s=_v26eSite();if(mode!=='match'||!rooms)return s;
+ const n=[0,0];for(const o of rooms){const F2=o.fl24a;if(F2&&F2.team>=0&&F2.h>=1)n[F2.team]++}
+ const fl=Q26.flash>now;
+ return s+' · <i class="f26"></i><span class="b0">'+(fl?'+'+Q26.last[0]:n[0])+'</span>·<span class="b1">'+(fl?'+'+Q26.last[1]:n[1])+'</span>'
+};
+function pill26(){
+ let el=Q26.pill;
+ if(!el){const host=$('#hudTop')&&$('#hudTop').parentNode;if(!host)return;el=Q26.pill=document.createElement('div');el.id='cap26';
+  el.innerHTML='<i class="f26"></i><span class="lbl"></span><span class="bar">'+'<i></i>'.repeat(8)+'</span>';host.appendChild(el)}
+ let st=null;
+ if(me&&!me.dead&&!me.prison&&!me.down&&!me.hosp17){
+  let best=null,bd=800;
+  for(const o of rooms){const F2=o.fl24a;if(!F2||!F2.n)continue;
+   if(F2.me){if(F2.busy){st={k:'busy',F2};break}if(!held26(F2,me.team)){st={k:F2.team===me.team?'raise':'take',F2};break}}
+   else if(F2.team===me.team&&att26(F2)===1-me.team){const d=H(me.x-F2.cx,me.y-F2.cy);if(d<bd){bd=d;best={k:'att',F2}}}}
+  if(!st)st=best;
+  if(!st&&Q26.done>now&&Q26.doneF)st={k:'held',F2:Q26.doneF};
+ }
+ if(st&&!Q26.hint&&(st.k==='take'||st.k==='busy')){Q26.hint=true;toast(tr('Tiens le mât : chaque quartier hissé rapporte +1 par minute','Dalc’h ar wern : pep karter savet a ro +1 bep munutenn'),4)}
+ let key='off',lbl='',p=0,col='#ffba65';
+ if(st){const F2=st.F2,t=me.team===1?1:0;
+  if(st.k==='take'){lbl=tr('PRISE DU QUARTIER','O KEMER AR C’HARTER');p=prog26(F2,t);col=FCOL24a[t][0]}
+  else if(st.k==='raise'){lbl=tr('HISSER LE DRAPEAU','SEVEL AR BANNIEL');p=prog26(F2,t);col=FCOL24a[t][0]}
+  else if(st.k==='busy'){lbl=tr('CONTESTÉ','KENDAEL');p=prog26(F2,t);col='#ff9572'}
+  else if(st.k==='att'){lbl=tr('DRAPEAU ATTAQUÉ','BANNIEL TAGET')+' '+arrow26(F2.cx,F2.cy);p=F2.h;col=FCOL24a[1-t][0]}
+  else {lbl=tr('QUARTIER TENU · +1/min','KARTER DALC’HET · +1/mun');p=1;col=FCOL24a[t][0]}
+  key=st.k+lbl+R(p*8)+col}
+ // sous le score, et sous le message ou la réplique quand ils occupent le haut de l'écran
+ if(st&&(Q26.pillK==='off'||now>Q26.pillTop)){Q26.pillTop=now+.25;const host=el.parentNode,hr=host.getBoundingClientRect();let y=0;
+  for(const id of ['#score','#toast','#talk']){const e=$(id);if(!e||e.hidden||id!=='#score'&&!e.textContent)continue;const r=e.getBoundingClientRect();if(r.height&&r.top<innerHeight*.45)y=max(y,r.bottom)}
+  if(y){const top=R(y-hr.top+6)+'px';if(el.style.top!==top)el.style.top=top}}
+ if(key===Q26.pillK)return;
+ Q26.pillK=key;
+ if(!st){el.classList.remove('on','busy');return}
+ el.querySelector('.lbl').textContent=lbl;el.style.setProperty('--c26',col);el.classList.toggle('busy',st.k==='busy');
+ const seg=el.querySelectorAll('.bar i'),f=R(p*8);seg.forEach((s,i)=>s.classList.toggle('f',i<f));
+ el.classList.add('on')
+}
+// ------------------------------------------------ carte : un fanion par bâtiment, à mi-mât s'il descend, le contour du quartier tenu
+const _v26eMap=mapOn;
+mapOn=function(el,small=false){
+ const r=_v26eMap(el,small);if(mode!=='match'||!me||!el)return r;
+ const o=small?observer():null;if(small&&!o.car&&spot(o.x,o.y)&&spot(o.x,o.y).id!==32)return r;
+ try{drawIn(el,()=>{const sc=small?.208:el.width/W;c.save();if(small)c.translate(48-o.x*sc,48-o.y*sc);c.scale(sc,sc);
+  const on=F(now*4)%2;
+  for(const q of rooms){const F2=q.fl24a;if(!F2)continue;const col=F2.team<0?'#9a9a90':FCOL24a[F2.team][0];
+   if(F2.team>=0&&F2.h>=1){c.globalAlpha=.8;c.strokeStyle=col;c.lineWidth=small?10:8;c.strokeRect(q.x,q.y,q.w,q.h);c.globalAlpha=1}
+   const x=R(q.x+8),y=R(q.y+14),fy=R(y-46+(1-F2.h)*24);
+   b(x,y-50,7,54,'#0a1016');b(x+1,y-49,5,52,'#c8ccc4');
+   b(x+7,fy,40,26,'#0a1016');b(x+8,fy+1,38,24,F2.busy&&on?'#ff5a4a':col)}
+  c.restore()})}catch(e){if(Q26.err++<3)console.warn('26e map',e)}
+ return r
+};
+const _v26eTick=tick;
+tick=function(dt){
+ _v26eTick(dt);
+ try{if(mode==='match'&&!isPaused&&!matchEnd&&me){pay26(dt);if(now>Q26.ai){Q26.ai=now+2;ai26()}pill26()}
+  else if(Q26.pill&&Q26.pillK!=='off'&&(mode!=='match'||matchEnd)){Q26.pillK='off';Q26.pill.classList.remove('on','busy')}}
+ catch(e){if(Q26.err++<3)console.warn('26e',e)}
+};
+const _v26eStart=start;
+start=function(...a){Q26.t=0;Q26.flash=0;Q26.last=[0,0];Q26.stat.me=0;Q26.pops=[];Q26.feed=0;Q26.ai=0;Q26.done=0;Q26.doneF=null;Q26.hint=false;Q26.pillK='off';if(Q26.pill)Q26.pill.classList.remove('on','busy');
+ for(const u of units||[])u.fl26=null;const r=_v26eStart(...a);for(const u of units||[])u.fl26=null;return r};
+window.__obaytarV26e={Q26,ai26,pay26,pt26,att26,get raiders(){return units.filter(u=>u.fl26).map(u=>[u.name,u.team,u.fl26.k,R(u.fl26.o.fl24a.cx),R(u.fl26.o.fl24a.cy),R(H(u.x-u.fl26.pt.x,u.y-u.fl26.pt.y))])},get flags(){return rooms.filter(o=>o.fl24a).map(o=>[R(o.fl24a.cx),R(o.fl24a.cy),o.fl24a.team,+o.fl24a.h.toFixed(2),o.fl24a.busy?1:0,(o.fl24a.n||[]).join('/')])}};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
