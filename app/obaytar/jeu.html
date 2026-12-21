@@ -1982,7 +1982,7 @@ function render(t){
  marks();battleDetails();drawMotion();insideLights();drawSites();paintRoute();
  for(let z of caches)if(visible(z))drawBox(z);
 
- for(let m of motors)if(visible(m))drawVehicle(m);
+ for(let m of motors)if(visible(m))drawVehicle(m);try{drawTow26()}catch(e){}
 
  for(let p of [...units].sort((a,b)=>a.y-b.y)){
  if(p.prison||!visible(p)||p.car||flight&&p===me||p.team!==side&&smokeScreen(observer(),p)||p.dead&&!p.down&&p.corpse24>now-5)continue;
@@ -4482,7 +4482,7 @@ render=function(t){
   c.fillRect(R(sp.x),R(sp.y-sp.h),2,2);
  }
 
- for(let m of motors)if(visible(m))drawVehicle(m);
+ for(let m of motors)if(visible(m))drawVehicle(m);try{drawTow26()}catch(e){}
  for(let m of motors)if((m.driver||m.cruising)&&!m.repair&&visible(m,180)){
   c.save();c.globalCompositeOperation='lighter';c.translate(m.x,m.y);c.rotate(m.angle);
   const g=c.createRadialGradient(20,0,4,82,0,108);
@@ -13538,7 +13538,7 @@ function tow22h(dt){
  const M=me&&!me.dead?me.car:null;if(!M||M.repair)return;
  if(M.tow22h){const Wk=M.tow22h,a=M.angle||0,bx=M.x-cos(a)*42,by=M.y-sin(a)*42,dx=bx-Wk.x,dy=by-Wk.y;
   if(H(dx,dy)>1.5){const k=min(1,dt*5);Wk.x+=dx*k;Wk.y+=dy*k}Wk.angle=atan2(M.y-Wk.y,M.x-Wk.x);
-  if(abs(M.speed||0)<45&&garages22h().some(z=>inside(z,M.x,M.y))){M.tow22h=null;Wk.towBy=null;Wk.fix22h=now+26;toast(tr('Épave déposée au garage · réparation en cours','Peñse lezet er garaj · o tresañ'),2.6);fx('impact',Wk)}}
+  if(abs(M.speed||0)<45&&garages22h().some(z=>inside(z,M.x,M.y))){M.tow22h=null;Wk.towBy=null;Wk.fix22h=now+REPAIR26;toast(tr('Épave déposée au garage · réparation en cours','Peñse lezet er garaj · o tresañ'),2.6);fx('impact',Wk)}}
  else if(now>hint22h){const Wk=motors.find(q=>q!==M&&q.wreck22h&&!q.fix22h&&!q.towBy&&dist(q,M)<56);if(Wk){hint22h=now+7;toast(tr('Action : remorquer l’épave','Ober : stagañ ar peñse'),1.8)}}
 }
 const _v22hUse=use;
@@ -14017,7 +14017,7 @@ function camo23a(m){if(m.spots23)return m.spots23;let s=(m.num23||'A').split('')
  return m.spots23=Array.from({length:14},()=>[-21+r()*40,-11+r()*20,3+r()*6,2+r()*4,1+F(r()*3)])}
 function jeep23a(m){
  const {x,y}=m,P=CAMO23a[m.camo23||0],dmg=1-cl(m.hp/(m.maxHP||1),0,1),drv=m.driver,mv=drv&&abs(m.speed||0)>6;
- c.save();c.translate(R(x),R(y));try{c.rotate(m.angle||0);clip26(m);c.rotate(-(m.angle||0))}catch(e){}oval(1,3,25,17,'#0c17239a');c.translate(0,R(m.spring||0));c.rotate(m.angle||0);
+ c.save();c.translate(R(x),R(y));try{c.rotate(m.angle||0);clip26(m);c.rotate(-(m.angle||0))}catch(e){}if(!m.noShadow26)oval(1,3,25,17,'#0c17239a');c.translate(0,R(m.spring||0));c.rotate(m.angle||0);
  if(drv){for(const i of [-9,9]){if(m.dm26&&m.dm26.lamp[i<0?0:1])continue;c.fillStyle='#ffecac25';c.beginPath();c.moveTo(22,i);c.lineTo(74,i-14);c.lineTo(74,i+14);c.fill()}}
  // roues : gros pneus à crampons ; les crampons défilent quand on roule
  const tr=mv?F((now*abs(m.speed)*.3)%4):0;
@@ -15259,7 +15259,7 @@ function draw26c(m,P){
 }
 // 3) dans le monde : vapeur du radiateur quand l'avant est enfoncé
 function steam26(m){
- const D=m.dm26;if(!D||!D.hits)return;const fr=D.dents.filter(q=>q.s===0).reduce((a,q)=>max(a,q.d),0);if(fr<3)return;
+ const D=m.dm26;if(!D||!D.hits||m.wreck22h)return;const fr=D.dents.filter(q=>q.s===0).reduce((a,q)=>max(a,q.d),0);if(fr<3)return;
  const a=m.angle||0,x=m.x+cos(a)*15,y=m.y+sin(a)*15;
  for(let i=0;i<3;i++){const f=(now*(1.1+i*.2)+i*.33)%1;c.globalAlpha=.45*(1-f);oval(R(x+sin(now*2+i*2)*3+f*4),R(y-6-f*20),2+R(f*4),2+R(f*3),'#d8dcdc');c.globalAlpha=1}
 }
@@ -15287,6 +15287,181 @@ function card26(){
   b(4,24,34,2,'#1a1e24');b(4,24,R(34*hp),2,hp>.5?'#8fd18a':hp>.25?'#e8a23a':'#e0402e')})
 }
 window.__obaytarV26c={DM26,dm26,hurt26,dent26,hole26,flat26,crack26,dmgTick26};
+// ---------------------------------------------------------------- Obaytar 2.6 • la dépanneuse : l'épave part au garage sur un plateau, 30 s d'atelier, puis un soldat la ramène à sa place en ville ou la prend tout de suite
+const REPAIR26=30;
+const TOW26={truck:null,jobs:[],bays:null,home:null,walkers:[],drawing:false,buf:null,log:[]};
+const garage26=()=>rooms.find(q=>q.id===16)||null;
+const door26=()=>TOW26.door||(TOW26.door=garage26()?door17(garage26()):null);
+function bays26(){
+ if(TOW26.bays)return TOW26.bays;const g=garage26(),out=[];
+ if(g){const y=g.y+g.h+30;for(const x of [g.x+42,g.x+g.w-42,g.x-30,g.x+g.w+30]){const q=nearestFree(x,y,21,true);if(q&&H(q.x-x,q.y-y)<60&&out.every(o=>H(o.x-q.x,o.y-q.y)>52))out.push({x:q.x,y:q.y,m:null})}}
+ return TOW26.bays=out}
+function home26(){
+ if(TOW26.home)return TOW26.home;const g=garage26();if(!g)return null;
+ for(const [x,y] of [[g.x-46,g.y+g.h-30],[g.x+g.w+46,g.y+g.h-30],[g.x-46,g.y+40],[g.x+g.w/2,g.y+g.h+90]]){const q=nearestFree(x,y,24,true);if(q&&H(q.x-x,q.y-y)<70&&bays26().every(o=>H(o.x-q.x,o.y-q.y)>70))return TOW26.home={x:q.x,y:q.y,a:x<g.x?-PI/2:PI/2}}
+ const d=door17(g);return TOW26.home={x:d.x,y:d.y+50,a:0}
+}
+function log26(s){TOW26.log.push(R(now)+' '+s);if(TOW26.log.length>40)TOW26.log.shift()}
+const near26=(o,r=520)=>me&&!me.dead&&H(o.x-me.x,o.y-me.y)<r;
+// ---------- la conduite d'un véhicule de service : il suit les routes du jeu, s'arrête devant les gens, recule s'il se coince
+function move26(o,goal,dt,vmax,len){
+ o.repath=(o.repath||0)-dt;
+ if(o.repath<=0||!o.way||H(o.way.x-o.x,o.way.y-o.y)<16){o.way=routeStep({x:o.x,y:o.y,car:true},goal)||goal;o.repath=.3}
+ let dx=o.way.x-o.x,dy=o.way.y-o.y;{const t0=atan2(dy,dx),lane=H(goal.x-o.x,goal.y-o.y)>90?(o.detour>now?22:6):0;dx+=-sin(t0)*lane;dy+=cos(t0)*lane}const ta=atan2(dy,dx);let da=ta-o.a;while(da>PI)da-=T;while(da<-PI)da+=T;
+ const hx=cos(o.a),hy=sin(o.a),reach=len/2+28;let block=0;
+ for(const u of units){if(u.dead||u.heli17||u.car||u.prison)continue;const ex=u.x-o.x,ey=u.y-o.y,f=ex*hx+ey*hy,l=ex*-hy+ey*hx;if(f>4&&f<reach&&abs(l)<17){block=1;
+  // les soldats s'écartent devant un véhicule de service (le joueur, lui, reste maître de ses pas)
+  if(u!==me&&!u.down){const sg=l<0?-1:1,nx2=u.x-hy*sg*55*dt,ny2=u.y+hx*sg*55*dt;if(free(nx2,ny2,6)){u.x=nx2;u.y=ny2}}break}}
+ if(!block)for(const m of motors){if(m===o||m===o.load||m===o.job||m===o.self||m.tow26||m.valet26)continue;const ex=m.x-o.x,ey=m.y-o.y,f=ex*hx+ey*hy;if(f>4&&f<reach+12&&abs(ex*hy-ey*hx)<24){block=1;break}}
+ const near=H(goal.x-o.x,goal.y-o.y);
+ if(o.back>now){o.v+=cl(-38-o.v,-dt*160,dt*160);o.a-=cl(da,-1,1)*dt*1.4}
+ else{let tv=block?0:vmax*max(.25,cos(da))*(near<110?max(.28,near/110):1);o.v+=cl(tv-o.v,-dt*220,dt*70);if(abs(o.v)>2)o.a+=cl(da,-dt*2.5,dt*2.5)*min(1,abs(o.v)/26)}
+ const nx=o.x+cos(o.a)*o.v*dt,ny=o.y+sin(o.a)*o.v*dt,fx2=o.x+cos(o.a)*(len/2-6)*Math.sign(o.v||1),fy2=o.y+sin(o.a)*(len/2-6)*Math.sign(o.v||1);
+ if(free(nx,ny,12,true)&&free(fx2+cos(o.a)*o.v*dt,fy2+sin(o.a)*o.v*dt,10,true)){o.x=nx;o.y=ny}else{o.v*=-.15;o.stuck=(o.stuck||0)+dt}
+ if(block){o.wait=(o.wait||0)+dt;if(o.wait>1.6&&now>(o.horn||0)){o.horn=now+3;if(near26(o,600))tone('sawtooth',330,318,.32,.045,o)}if(o.wait>5){o.wait=0;o.back=now+1.1;o.detour=now+4;o.repath=0;o.jams=(o.jams||0)+1}}
+ else{o.wait=0;if(abs(o.v)<5&&o.back<=now)o.stuck=(o.stuck||0)+dt;else o.stuck=max(0,(o.stuck||0)-dt)}
+ if(o.stuck>1.5){o.back=now+1;o.stuck=0;o.repath=0;o.jams=(o.jams||0)+1}
+ if(o.back>now&&near26(o,420)&&now>(o.bip||0)){o.bip=now+.55;tone('square',1050,1050,.09,.028,o)}
+ // hors de l'écran, un véhicule coincé finit par passer (personne ne le voit tricher)
+ if((o.jams||0)>2&&!visible(o,160)&&o.way){const k=min(1,60*dt/max(1,H(o.way.x-o.x,o.way.y-o.y)));o.x+=(o.way.x-o.x)*k;o.y+=(o.way.y-o.y)*k;o.a=atan2(o.way.y-o.y,o.way.x-o.x);if(near<60)o.jams=0}
+ return near
+}
+// ---------- le travail de la dépanneuse
+function bedPos26(t){return {x:t.x-cos(t.a)*9,y:t.y-sin(t.a)*9}}
+function towTick26(dt){
+ const g=garage26();if(!g)return;
+ if(!TOW26.truck){const h=home26();if(!h)return;TOW26.truck={x:h.x,y:h.y,a:h.a,v:0,st:'park',job:null,t:0,load:null,back:0,name:'HÆR-D1'}}
+ const T26=TOW26.truck,Z=garages22h();
+ for(const m of motors){
+  if(!m.home26&&!m.wreck22h&&!m.driver)m.home26={x:m.x,y:m.y,a:m.angle||0};
+  if(m.driver===me)m.mine26=now;
+  // une épave dans l'enceinte du garage n'a pas besoin du camion
+  if(m.wreck22h&&!m.fix22h&&!m.towBy&&!m.tow26&&now-m.wreck22h>3&&Z.some(z=>inside(z,m.x,m.y))){const b2=bays26().find(q=>!q.m);if(b2){b2.m=m;m.bay26=b2}m.fix22h=now+REPAIR26;log26('fix-in-place '+m.num23)}
+  else if(m.wreck22h&&!m.fix22h&&!m.towBy&&!m.tow26&&now-m.wreck22h>8&&T26.job!==m&&!TOW26.jobs.includes(m)){TOW26.jobs.push(m);log26('job '+m.num23)}
+ }
+ TOW26.jobs=TOW26.jobs.filter(m=>motors.includes(m)&&m.wreck22h&&!m.fix22h&&!m.towBy&&!m.tow26);
+ const st=T26.st;T26.t+=dt;
+ if(st==='park'){T26.v=0;if(TOW26.jobs.length&&bays26().some(q=>!q.m)){TOW26.jobs.sort((a,b2)=>dist(a,T26)-dist(b2,T26));T26.job=TOW26.jobs.shift();T26.st='go';T26.t=0;T26.jams=0;log26('go '+T26.job.num23);
+   if(near26(T26.job,700)||now-(T26.job.mine26||-99)<60)toast(tr('Dépanneuse en route vers l’épave','Karr-dizoc’h war an hent d’ar peñse'),2.2)}}
+ else if(st==='go'){const m=T26.job;
+  if(!m||!m.wreck22h||m.fix22h||(m.towBy&&m.towBy!==T26)){T26.job=null;T26.st='home';return}
+  const d=move26(T26,m,dt,105,66);
+  if(d<62&&abs(T26.v)<40){T26.st='hook';T26.t=0;T26.v=0;T26.from={x:m.x,y:m.y,a:m.angle||0};m.towBy=T26;log26('hook '+m.num23)}}
+ else if(st==='hook'){const m=T26.job,k=cl(T26.t/2.8,0,1),e=k*k*(3-2*k),bp=bedPos26(T26);
+  m.x=T26.from.x+(bp.x-T26.from.x)*e;m.y=T26.from.y+(bp.y-T26.from.y)*e;let da=T26.a-T26.from.a;while(da>PI)da-=T;while(da<-PI)da+=T;m.angle=T26.from.a+da*e;
+  if(near26(T26,420)&&F(T26.t*8)!==F((T26.t-dt)*8))tone('square',210,170,.03,.03,T26);
+  if(k>=1){m.tow26=T26;T26.load=m;T26.st='back';T26.t=0;T26.jams=0;T26.bay=bays26().find(q=>!q.m)||null;if(T26.bay)T26.bay.m=m;fx('impact',m)}}
+ else if(st==='back'){const m=T26.load,bay=T26.bay||{x:g.x+g.w/2,y:g.y+g.h+30},goal={x:bay.x,y:bay.y+46};
+  const d=move26(T26,goal,dt,92,66);const bp=bedPos26(T26);m.x=bp.x;m.y=bp.y;m.angle=T26.a;
+  if(d<26&&abs(T26.v)<30){T26.st='drop';T26.t=0;T26.v=0;T26.from={x:m.x,y:m.y,a:m.angle};log26('drop '+m.num23)}}
+ else if(st==='drop'){const m=T26.load,bay=T26.bay||{x:m.x,y:m.y},k=cl(T26.t/2.6,0,1),e=k*k*(3-2*k);
+  m.x=T26.from.x+(bay.x-T26.from.x)*e;m.y=T26.from.y+(bay.y-T26.from.y)*e;let da=0-T26.from.a;while(da>PI)da-=T;while(da<-PI)da+=T;m.angle=T26.from.a+da*e;
+  if(near26(T26,420)&&F(T26.t*8)!==F((T26.t-dt)*8))tone('square',190,230,.03,.03,T26);
+  if(k>=1){m.tow26=null;m.towBy=null;m.bay26=T26.bay;m.fix22h=now+REPAIR26;T26.load=null;T26.job=null;T26.bay=null;T26.st='home';T26.t=0;T26.jams=0;fx('impact',m);
+   if(near26(m,700)||now-(m.mine26||-99)<90)toast(tr('Épave déposée à l’atelier · réparation 30 s','Peñse lezet en atant · dresañ 30 s'),2.4)}}
+ else if(st==='home'){const h=home26();const d=move26(T26,h,dt,100,66);if(d<20&&abs(T26.v)<25){T26.st='park';T26.v=0;T26.t=0;let da=h.a-T26.a;while(da>PI)da-=T;while(da<-PI)da+=T;T26.a+=da}}
+ // l'atelier rend la jeep : elle attend un moment devant le garage, puis un soldat la ramène à sa place
+ for(const m of motors){
+  if(m.bay26&&!m.wreck22h&&!m.fix22h){const b2=m.bay26;
+   if(!m.ready26){m.ready26=now;log26('ready '+m.num23);if(near26(m,700)||now-(m.mine26||-99)<120)toast(tr('Jeep ','Jip ')+(m.num23||'')+tr(' réparée · libre devant le garage',' dresset · dieub dirak ar garaj'),2.4)}
+   if(m.driver||(m.passengers&&m.passengers.length)){b2.m=null;m.bay26=null;m.ready26=0;log26('taken '+m.num23)}
+   else if(now-m.ready26>6&&!TOW26.walkers.some(w=>w.to===m)&&!motors.some(q=>q.valet26)&&(T26.st==='park'||H(T26.x-g.x-g.w/2,T26.y-g.y-g.h/2)>420)){const d=door26();TOW26.walkers.push({x:d.x,y:d.y,to:m,st:'out',ph:0});log26('valet-walk '+m.num23)}}
+  if(m.valet26){
+   if(m.driver||m.wreck22h){TOW26.walkers.push({x:m.x+cos((m.angle||0)+PI/2)*18,y:m.y+sin((m.angle||0)+PI/2)*18,st:'in',ph:0});m.valet26=null;m.speed=0;log26('valet-out '+m.num23);continue}
+   const V=m.valet26;V.x=m.x;V.y=m.y;V.a=m.angle||0;V.self=m;
+   const goal=V.goal,d=move26(V,goal,dt,80,46);m.x=V.x;m.y=V.y;m.angle=V.a;m.speed=V.v;m.vx=m.vy=0;
+   if(d<22&&abs(V.v)<20){m.angle=goal.a;m.speed=0;m.valet26=null;TOW26.walkers.push({x:m.x+cos(goal.a+PI/2)*18,y:m.y+sin(goal.a+PI/2)*18,st:'in',ph:0});log26('parked '+m.num23)}}
+ }
+ // le soldat du garage, à pied
+ for(const w of TOW26.walkers){
+  const goal=w.st==='out'?w.to:door26();w.repath=(w.repath||0)-dt;
+  if(w.repath<=0||!w.way||H(w.way.x-w.x,w.way.y-w.y)<6){w.way=routeStep({x:w.x,y:w.y},goal)||goal;w.repath=.4}
+  const dx=w.way.x-w.x,dy=w.way.y-w.y,l=max(1,H(dx,dy)),sp=58;w.x+=dx/l*min(l,sp*dt);w.y+=dy/l*min(l,sp*dt);w.face=dx<0?-1:1;w.ph+=dt*9;
+  const dd=H(goal.x-w.x,goal.y-w.y);
+  if(w.st==='out'){const m=w.to;
+   if(!m||m.driver||m.wreck22h||!m.bay26){w.st='in';continue}
+   if(dd<26){const b2=m.bay26;b2.m=null;m.bay26=null;m.ready26=0;w.dead=1;const h=m.home26||{x:m.x,y:m.y+200,a:0};
+    let goal2={x:h.x,y:h.y,a:h.a};if(motors.some(q=>q!==m&&!q.repair&&H(q.x-h.x,q.y-h.y)<44)){const q=nearestFree(h.x+50,h.y,21,true);if(q)goal2={x:q.x,y:q.y,a:h.a}}
+    m.valet26={x:m.x,y:m.y,a:m.angle||0,v:0,goal:goal2,back:0};log26('valet-drive '+m.num23)}}
+  else if(dd<14||(!visible(w,60)&&(w.away=(w.away||0)+dt)>4))w.dead=1
+ }
+ TOW26.walkers=TOW26.walkers.filter(w=>!w.dead)
+}
+// ---------- le dessin
+function truck26(t){
+ const x=R(t.x),y=R(t.y),moving=abs(t.v)>3,tilt=t.st==='hook'||t.st==='drop'?min(1,t.t*2):0;
+ c.save();c.translate(x,y);c.rotate(t.a);
+ c.globalAlpha=.5;b(-32,-9,68,24,'#05080d');c.globalAlpha=1;
+ for(const wx of [22,-12,-24])for(const j of [-1,1]){box(wx-6,j*13-3,12,7,'#121616','#2a2e2e');if(moving){const k=F((now*abs(t.v)*.3)%4);b(wx-5+k,j*13+(j<0?-3:3),2,1,'#3a3f3f')}}
+ // plateau : tôle striée, ridelles jaunes, bandes d'alerte à l'arrière ; il s'incline pour charger
+ box(-34,-11,48,22,'#4a4d48','#6a6d66');for(let i=-31;i<12;i+=5)b(i,-10,1,20,'#3e413c');
+ if(tilt){c.globalAlpha=.35*tilt;b(-34,-11,16,22,'#000');b(-18,-11,10,22,'#000');c.globalAlpha=1}
+ b(-34,-12,48,2,'#c9a43a');b(-34,10,48,2,'#c9a43a');for(let k=0;k<6;k++)b(-35,-11+k*4,2,4,k%2?'#ffcc33':'#1a1a1a');
+ // treuil derrière la cabine
+ box(12,-9,5,18,'#2a2c2a','#55584f');b(13,-6,3,12,'#8a8a80');
+ // cabine
+ box(17,-12,16,24,'#4f5d3c','#6e7d58');b(18,-10,7,20,'#5e6f48');b(26,-10,3,20,'#1c262a');b(27,-9,1,18,'#7aa4b4');
+ b(33,-10,2,3,t.st==='park'?'#9a947c':'#fff6c8');b(33,7,2,3,t.st==='park'?'#9a947c':'#fff6c8');b(31,-6,2,12,'#262a24');
+ c.strokeStyle='#e8e2c8bb';c.lineWidth=1;c.beginPath();c.arc(21,0,3,0,T);c.stroke();
+ // gyrophare orange : il tourne dès que le camion travaille
+ const on=t.st!=='park'&&F(now*5)%2;b(23,-2,3,4,on?'#ffb020':'#6a4a10');
+ c.restore();
+ if(t.st!=='park'&&F(now*5)%2){c.save();c.globalCompositeOperation='lighter';const gx=t.x+cos(t.a)*24,gy=t.y+sin(t.a)*24,gr=c.createRadialGradient(gx,gy,0,gx,gy,46);gr.addColorStop(0,'#ffb02066');gr.addColorStop(1,'#ffb02000');c.fillStyle=gr;c.fillRect(gx-46,gy-46,92,92);c.restore()}
+ if(t.st!=='park'){c.save();c.globalCompositeOperation='lighter';c.translate(t.x,t.y);c.rotate(t.a);c.fillStyle='#ffecac22';for(const i of [-8,8]){c.beginPath();c.moveTo(34,i);c.lineTo(86,i-14);c.lineTo(86,i+14);c.fill()}c.restore()}
+ // la charge, sanglée sur le plateau ; le câble pendant le treuillage
+ const m=t.load||(t.st==='hook'||t.st==='drop'?t.job||null:null);
+ if(m&&(t.st==='hook'||t.st==='drop')){const wx=t.x+cos(t.a)*12,wy=t.y+sin(t.a)*12;line(R(wx),R(wy),R(m.x),R(m.y),'#c8c4b0')}
+ if(t.load||t.st==='hook'||t.st==='drop'){const q=t.load||t.job;if(q){TOW26.drawing=true;try{drawVehicle(q)}finally{TOW26.drawing=false}
+  if(t.load&&t.st==='back'){c.save();c.translate(R(t.x),R(t.y));c.rotate(t.a);for(const sx of [-20,2])b(sx,-12,2,24,'#d8a02a');c.restore()}}}
+ // le chauffeur, à la vitre
+ c.save();c.translate(R(t.x),R(t.y));c.rotate(t.a);oval(22,-6,3,3,'#3e4a30');b(21,-7,2,1,'#7e8a64');c.restore();
+}
+function walker26(w){
+ const x=R(w.x),y=R(w.y),st=F(w.ph)%2;oval(x,y+1,6,2,'#050a1066');
+ b(x-2,y-3,2,4,st?'#2a3020':'#3a4430');b(x+1,y-3,2,4,st?'#3a4430':'#2a3020');
+ b(x-3,y-10,7,8,'#4b5a35');b(x-3,y-8,7,1,'#e0a020');b(x-3,y-5,7,1,'#e0a020');
+ oval(x+w.face,y-13,3,3,'#3e4a30');b(x+w.face*2,y-12,2,1,'#d6c6a0');
+}
+// la carcasse d'une jeep : la même jeep, tordue là où elle a été frappée, puis noircie par le feu
+function wreck26(m){
+ if(!TOW26.buf)TOW26.buf=cv(72,48);const B=TOW26.buf,age=now-(m.wreck22h||now);
+ const q=Object.assign({},m,{x:36,y:24,angle:0,spring:0,driver:null,passengers:[],siren:false,burning:0,hp:m.maxHP||180,valet26:null,speed:0,noShadow26:1});
+ const burnt=m.fix22h?max(.12,.62-(1-cl((m.fix22h-now)/REPAIR26,0,1))*.55):.62;
+ drawIn(B,()=>{c.clearRect(0,0,72,48);jeep23a(q);c.globalCompositeOperation='source-atop';c.globalAlpha=burnt;c.fillStyle='#22160e';c.fillRect(0,0,72,48);
+  // tôle cuite : quelques plaques noires, des reflets de rouille
+  c.globalAlpha=min(1,burnt*1.4);for(const [sx,sy,r] of [[30,19,2],[45,27,3],[21,26,2],[50,20,2],[38,31,2]])oval(sx,sy,r,r,'#0c0907');
+  for(const [sx,sy] of [[26,16],[41,22],[33,29],[48,30],[18,21],[54,25]])b(sx,sy,1,1,'#8a4a22');c.globalAlpha=1;c.globalCompositeOperation='source-over'});
+ c.save();c.translate(R(m.x),R(m.y));c.globalAlpha=.5;oval(1,3,23,15,'#0c1723');c.globalAlpha=1;c.rotate(m.angle||0);c.drawImage(B,0,7,72,34,-36,-17,72,34);
+ // roues fondues : les jantes seules
+ for(const [wx,wy] of WHEEL26){b(wx-4,wy-1,8,3,'#0a0a0a');b(wx-2,wy,4,1,'#5a5650')}
+ c.restore();
+ if(m.towBy&&!m.tow26&&m.towBy!==TOW26.truck){const M=m.towBy,a=m.angle||0;line(m.x+cos(a)*16,m.y+sin(a)*16-4,M.x-cos(M.angle||0)*16,M.y-sin(M.angle||0)*16-4,'#c8b48a')}
+ if(m.fix22h){const k=1-cl((m.fix22h-now)/REPAIR26,0,1);
+  // le mécanicien, accroupi contre l'aile, chalumeau allumé
+  const a=m.angle||0,mx=R(m.x+cos(a+PI/2)*20),my=R(m.y+sin(a+PI/2)*20);b(mx-3,my-7,6,6,'#4b5a35');b(mx-3,my-5,6,1,'#e0a020');oval(mx,my-9,3,3,'#3e4a30');
+  if(F(now*9)%2){for(let i=0;i<3;i++)dot(mx-2+i*2+rnd(3),my-12-rnd(5),'#ffe68a');c.save();c.globalCompositeOperation='lighter';const gr=c.createRadialGradient(mx,my-8,0,mx,my-8,18);gr.addColorStop(0,'#9fd8ff55');gr.addColorStop(1,'#9fd8ff00');c.fillStyle=gr;c.fillRect(mx-18,my-26,36,36);c.restore()}
+  if(F(now*3)!==F((now-.02)*3)&&near26(m,360))tone('noise',3200,2600,.06,.02,m);
+  b(R(m.x)-15,R(m.y)-24,30,4,ink);b(R(m.x)-14,R(m.y)-23,R(28*k),2,'#9bffcc')}
+ else if(age<25&&!m.tow26){for(let i=0;i<4;i++)oval(m.x-9+i*6,m.y-6-F((now*16+i*7)%29),5,5,'#26252899')}
+ if(age<9&&!m.fix22h&&!m.tow26)for(let i=0;i<3;i++)oval(m.x-6+i*6+rnd(2),m.y-4,2+rnd(2),3+rnd(3),['#ff9a3a','#ffd27a','#ff6a1a'][i])
+}
+const _v26dDraw=drawVehicle;
+drawVehicle=function(m){
+ if(m&&m.tow26&&!TOW26.drawing)return;
+ if(m&&m.wreck22h&&m.mil23&&!m.tank){try{return wreck26(m)}catch(e){c.restore();console.warn('wreck26',e&&e.message)}}
+ return _v26dDraw(m)
+};
+function drawTow26(){
+ if(mode!=='match')return;
+ const t=TOW26.truck;if(t&&visible(t,90))truck26(t);
+ for(const m of motors)if(m.valet26&&visible(m,40)){c.save();c.translate(R(m.x),R(m.y));c.rotate(m.angle||0);oval(-3,-5,4,4,'#3e4a30');oval(-3,-6,3,2,'#56603f');b(-2,-5,2,1,'#e0a020');c.restore()}
+ for(const w of TOW26.walkers)if(visible(w,30))walker26(w)
+}
+const _v26dTick=tick;
+tick=function(dt){const out=_v26dTick.apply(this,arguments);if(mode==='match'&&!isPaused&&me)try{towTick26(cl(dt||1/60,0,.1))}catch(e){console.warn('tow26',e&&e.message)}return out};
+const _v26dStart=start;
+start=function(...a){TOW26.door=null;TOW26.truck=null;TOW26.jobs=[];TOW26.bays=null;TOW26.home=null;TOW26.walkers=[];TOW26.log=[];return _v26dStart(...a)};
+window.__obaytarV26d={TOW26,REPAIR26,bays26,home26,towTick26,move26};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
