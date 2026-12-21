@@ -14017,8 +14017,8 @@ function camo23a(m){if(m.spots23)return m.spots23;let s=(m.num23||'A').split('')
  return m.spots23=Array.from({length:14},()=>[-21+r()*40,-11+r()*20,3+r()*6,2+r()*4,1+F(r()*3)])}
 function jeep23a(m){
  const {x,y}=m,P=CAMO23a[m.camo23||0],dmg=1-cl(m.hp/(m.maxHP||1),0,1),drv=m.driver,mv=drv&&abs(m.speed||0)>6;
- c.save();c.translate(R(x),R(y));oval(1,3,25,17,'#0c17239a');c.translate(0,R(m.spring||0));c.rotate(m.angle||0);
- if(drv){for(const i of [-9,9]){c.fillStyle='#ffecac25';c.beginPath();c.moveTo(22,i);c.lineTo(74,i-14);c.lineTo(74,i+14);c.fill()}}
+ c.save();c.translate(R(x),R(y));try{c.rotate(m.angle||0);clip26(m);c.rotate(-(m.angle||0))}catch(e){}oval(1,3,25,17,'#0c17239a');c.translate(0,R(m.spring||0));c.rotate(m.angle||0);
+ if(drv){for(const i of [-9,9]){if(m.dm26&&m.dm26.lamp[i<0?0:1])continue;c.fillStyle='#ffecac25';c.beginPath();c.moveTo(22,i);c.lineTo(74,i-14);c.lineTo(74,i+14);c.fill()}}
  // roues : gros pneus à crampons ; les crampons défilent quand on roule
  const tr=mv?F((now*abs(m.speed)*.3)%4):0;
  for(const i of [-1,1])for(const j of [-1,1]){box(i*14-6,j*13-3,12,7,'#121616','#2a2e2e');for(let k=-5+tr;k<6;k+=4)b(i*14+k,j*13-3+(j<0?0:6),2,1,'#3a3f3f')}
@@ -14049,9 +14049,10 @@ function jeep23a(m){
  const brk=drv&&(m.brake23||0)>now;for(const j of [-10,8]){b(-23,j,2,3,brk?'#ff3a2a':'#8a2a1e');if(brk)glow(-25,j+1,5,'#ff4a2a')}
  const sw=sin(now*3+(m.id||0))*1.5,ben=cl(abs(m.speed||0)/60,0,1)*10;c.strokeStyle='#14181488';c.beginPath();c.moveTo(-18,-10);c.quadraticCurveTo(-24-ben*.4,-12+sw,-30-ben,-11+sw*2);c.stroke();dot(-30-R(ben),-11+R(sw*2),'#1a1e1a');
  // dégâts : impacts de balles, carrosserie tordue
- if(dmg>.3){const n=F(dmg*10);for(let i=0;i<n;i++){const [hx,hy]=[[-12,-7],[8,6],[-4,9],[14,-8],[-17,4],[2,-9],[18,3],[-8,-2],[11,0],[-20,-6]][i];dot(hx,hy,'#0e100c');dot(hx+1,hy,mix(P[0],40))}}
- if(dmg>.6){b(14,-11,5,2,'#2a2a22');b(-21,8,4,3,'#2a2a22')}
- c.restore();
+ if(dmg>.3&&!(m.dm26&&m.dm26.hits)){const n=F(dmg*10);for(let i=0;i<n;i++){const [hx,hy]=[[-12,-7],[8,6],[-4,9],[14,-8],[-17,4],[2,-9],[18,3],[-8,-2],[11,0],[-20,-6]][i];dot(hx,hy,'#0e100c');dot(hx+1,hy,mix(P[0],40))}}
+ if(dmg>.6&&!(m.dm26&&m.dm26.hits)){b(14,-11,5,2,'#2a2a22');b(-21,8,4,3,'#2a2a22')}
+ try{draw26c(m,P)}catch(e){}
+ c.restore();try{steam26(m)}catch(e){}
  if(m.siren&&drv&&!(m.emp21>now)){const ph=F(now*7+(m.id||0)*.37)%2,side=ph?-5:5,gx=x+cos((m.angle||0)+PI/2)*side,gy=y+sin((m.angle||0)+PI/2)*side,col=ph?'#ff3b30':'#2f6bff',fog=climate===2?1.25:1;
   c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(gx,gy-4,0,gx,gy-4,70*fog);g.addColorStop(0,col+'86');g.addColorStop(.35,col+'2c');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(gx-72*fog,gy-76*fog,144*fog,144*fog);c.restore()}
  // fumée, puis flammes ; le repère au-dessus (libre / occupé)
@@ -15135,6 +15136,157 @@ armTick=function(t){
 };
 if($('#menu')?.children.length)refreshArm();
 window.__obaytarV26b={SEL26,ROLE26,GEAR26,acc26,tile26,draw26};
+// ---------------------------------------------------------------- Obaytar 2.6 • véhicules : la tôle se plie là où elle est touchée, impacts, vitres, phares, pneus, suie, vapeur du moteur
+// repère du véhicule : avant = +x ; la caisse fait 44 × 24 (demi-gabarit 22 × 12) ; côtés : 0 avant, 1 arrière, 2 gauche (-y), 3 droite (+y)
+const DM26={blasts:[],hx:22,hy:12,card:null,cardKey:''};
+const WHEEL26=[[14,-13],[14,13],[-14,-13],[-14,13]];
+function dm26(m){return m.dm26||(m.dm26={dents:[],holes:[],soot:[],glass:0,lamp:[0,0],tire:[0,0,0,0],hp:m.hp,flat:m.flatTires||0,hits:0})}
+function reset26(m){m.dm26=null;dm26(m)}
+// point du monde -> point sur le bord de la caisse, dans le repère du véhicule
+function edge26(m,sx,sy){
+ const a=-(m.angle||0),dx=sx-m.x,dy=sy-m.y;let lx=dx*cos(a)-dy*sin(a),ly=dx*sin(a)+dy*cos(a);
+ if(H(lx,ly)<.5){const r=Math.random()*T;lx=cos(r);ly=sin(r)}
+ const t=min(DM26.hx/max(abs(lx),1e-3),DM26.hy/max(abs(ly),1e-3));return {x:lx*t,y:ly*t}
+}
+const side26=p=>abs(p.x)/DM26.hx>=abs(p.y)/DM26.hy?(p.x>0?0:1):(p.y<0?2:3);
+// un creux sur un côté : se creuse davantage s'il tombe sur un creux voisin
+function dent26(m,p,depth,width){
+ const D=dm26(m),s=side26(p),along=s<2?p.y:p.x,lim=s<2?DM26.hy:DM26.hx,maxD=s<2?8:6;
+ let d=D.dents.find(q=>q.s===s&&abs(q.c-along)<q.w+2);
+ if(d){d.d=min(maxD,d.d+depth*.8);d.w=min(lim*.9,max(d.w,width)+1);d.c=cl((d.c*2+along)/3,-lim+2,lim-2)}
+ else{if(D.dents.length>=8)D.dents.shift();d={s,c:cl(along,-lim+3,lim-3),w:min(lim*.8,width),d:min(maxD,depth),seed:rnd(9999)};D.dents.push(d)}
+ // l'avant enfoncé casse les phares de ce côté ; un flanc enfoncé près d'une roue la crève
+ if(s===0&&d.d>2.5){for(const k of [0,1])if(!D.lamp[k]&&abs((k?8:-8)-d.c)<d.w+2){D.lamp[k]=1;glassFx26(m,{x:21,y:k?8:-8})}}
+ if(s>1&&d.d>3.5)for(let k=0;k<4;k++){const [wx,wy]=WHEEL26[k];if((wy<0)===(s===2)&&abs(wx-d.c)<d.w&&!D.tire[k]&&Math.random()<.35)flat26(m,k)}
+ if(d.d>5&&D.glass<1&&s===0)crack26(m,1);
+ return d
+}
+function hole26(m,p){const D=dm26(m),i=.8+Math.random()*2.2,k=H(p.x,p.y)||1,q={x:R(p.x-p.x/k*i),y:R(p.y-p.y/k*i)};
+ if(Math.random()<.3){q.x=R(-18+Math.random()*36);q.y=R(-9+Math.random()*18)}
+ if(D.holes.length>=26)D.holes.shift();D.holes.push(q);
+ if(q.x>=1&&q.x<=7)crack26(m,Math.random()<.5?1:0);
+ if(q.x>17)for(const k of [0,1])if(!D.lamp[k]&&abs(q.y-(k?8:-8))<4){D.lamp[k]=1;glassFx26(m,{x:21,y:k?8:-8})}
+}
+function wpos26(m,p){const a=m.angle||0;return {x:m.x+p.x*cos(a)-p.y*sin(a),y:m.y+p.x*sin(a)+p.y*cos(a)}}
+function glassFx26(m,p){const w=wpos26(m,p);burst(w.x,w.y,'#d8eef4',6,34);if(me&&dist(m,me)<420)fx('glass',m)}
+function crack26(m,n){const D=dm26(m);if(!n||D.glass>=2)return;D.glass=min(2,D.glass+n);if(!D.glassAt)D.glassAt=-6+rnd(12);glassFx26(m,{x:4,y:D.glassAt})}
+function flat26(m,k){const D=dm26(m);if(D.tire[k])return;D.tire[k]=1;const w=wpos26(m,{x:WHEEL26[k][0],y:WHEEL26[k][1]});burst(w.x,w.y,'#3a3a3a',6,30);
+ m.flatTires=min(2,D.tire.reduce((a,v)=>a+v,0));D.flat=m.flatTires;if(me&&dist(m,me)<300)tone('noise',2400,300,.35,.1,m)}
+function soot26(m,p,k){const D=dm26(m);if(D.soot.length>=10)D.soot.shift();D.soot.push({x:R(cl(p.x*.75,-19,19)),y:R(cl(p.y*.75,-9,9)),r:3+R(k*6),a:min(.75,.25+k)})}
+// qui a frappé ? les balles et les explosions laissent leur adresse, les chocs se lisent à la vitesse
+const _v26cDamage=damage;
+damage=function(o,d,p){if(o&&o.car&&!o.car.repair&&p)o.car.src26={x:p.x,y:p.y,k:'bullet',t:now};return _v26cDamage.apply(this,arguments)};
+const blastMark26=(x,y,r)=>{DM26.blasts.push({x,y,r,t:now});if(DM26.blasts.length>12)DM26.blasts.shift()};
+const _v26cExp15=explode15;explode15=function(x,y,src,pw=1){blastMark26(x,y,90*pw);return _v26cExp15.apply(this,arguments)};
+const _v26cBlast19=blast19;blast19=function(x,y,team,pw=1){blastMark26(x,y,80*pw);return _v26cBlast19.apply(this,arguments)};
+const _v26cBarrel=explodeBarrel;explodeBarrel=function(br,src){if(br)blastMark26(br.x,br.y,88);return _v26cBarrel.apply(this,arguments)};
+function hurt26(m,loss){
+ const D=dm26(m),f=cl(loss/(m.maxHP||180),0,1);let src=null,kind='';
+ if(m.src26&&now-m.src26.t<.35){src=m.src26;kind=src.k;m.src26=null}
+ else{const bl=DM26.blasts.find(q=>now-q.t<.3&&H(q.x-m.x,q.y-m.y)<q.r+30);
+  if(bl){src=bl;kind='blast'}
+  else if(m.ram>.25||(m.springV||0)<-30){kind='crash';const o=motors.find(q=>q!==m&&!q.repair&&dist(q,m)<58);
+   if(o)src=o;else{const sg=(m.speed||0)<0?-1:1;src={x:m.x+cos(m.angle||0)*40*sg,y:m.y+sin(m.angle||0)*40*sg}}}
+  else kind=f<.03?'burn':'hit'}
+ const p=src?edge26(m,src.x,src.y):edge26(m,m.x+Math.random()-.5,m.y+Math.random()-.5);
+ D.hits++;
+ if(kind==='bullet'){hole26(m,p);if(f>.08)dent26(m,p,1,3)}
+ else if(kind==='crash'){dent26(m,p,cl(f*60,1.5,5),cl(6+f*70,6,12));const w=wpos26(m,p);burst(w.x,w.y,mix((CAMO23a[m.camo23||0]||['#4f5d3c'])[0],20),5,40)}
+ else if(kind==='blast'){dent26(m,p,cl(f*45,2,8),cl(5+f*40,5,12));soot26(m,p,f*2);for(let i=0,n=2+F(f*12);i<min(n,7);i++)hole26(m,{x:p.x+(Math.random()-.5)*14,y:p.y+(Math.random()-.5)*10});
+  crack26(m,f>.2?2:1);for(let k=0;k<4;k++){const [wx,wy]=WHEEL26[k];if(H(wx-p.x,wy-p.y)<20&&Math.random()<f*2.4)flat26(m,k)}}
+ else if(kind==='burn'){if(!D.burnAt||now-D.burnAt>.8){D.burnAt=now;soot26(m,{x:-16+Math.random()*32,y:-8+Math.random()*16},.12)}}
+ else{hole26(m,p)}
+}
+function dmgTick26(){
+ for(const m of motors){
+  const D=dm26(m);
+  if(m.repair||m.wreck22h||m.tow22h){D.hp=m.hp;continue}
+  if(m.hp>=(m.maxHP||1)-.01&&D.hp<(m.maxHP||1)-1&&D.hits){reset26(m);continue}// réparé : tôle neuve
+  const loss=D.hp-m.hp;
+  if(loss>.05)hurt26(m,loss);
+  else if(loss<-1&&D.hits){const keep=1-cl(m.hp/(m.maxHP||1),0,1);// soigné en partie : on redresse au prorata
+   D.holes.length=F(D.holes.length*min(1,keep*1.4));for(const q of D.dents)q.d*=min(1,.4+keep)}
+  D.hp=m.hp;
+  if((m.flatTires||0)>D.flat){const free=[0,1,2,3].filter(k=>!D.tire[k]);for(let n=(m.flatTires||0)-D.flat;n>0&&free.length;n--)flat26(m,free.splice(rnd(free.length),1)[0])}
+  else if(!m.flatTires&&D.flat){D.tire=[0,0,0,0]}
+  D.flat=m.flatTires||0;
+  // moteur touché : il tire moins ; pneus crevés d'un côté : la jeep tire de ce côté
+  const fr=D.dents.filter(q=>q.s===0).reduce((a,q)=>max(a,q.d),0)/8;
+  if(m.driver&&fr>.35){const k=1-dt26*1.3*(fr-.35);m.vx*=k;m.vy*=k;m.speed*=k}
+  const pull=(D.tire[1]+D.tire[3])-(D.tire[0]+D.tire[2]);
+  if(m.driver&&pull&&abs(m.speed||0)>25)m.angle+=pull*dt26*.22*Math.sign(m.speed)
+ }
+ DM26.blasts=DM26.blasts.filter(q=>now-q.t<.5);
+ card26()
+}
+let dt26=1/60;
+const _v26cTick=tick;
+tick=function(dt){const out=_v26cTick.apply(this,arguments);dt26=cl(dt||1/60,0,.1);if(mode==='match'&&!isPaused&&me)try{dmgTick26()}catch(e){console.warn('dm26',e&&e.message)}else if(DM26.card)DM26.card.hidden=true;return out};
+// ---------- le dessin, dans le repère de la jeep
+// 1) la tôle enfoncée disparaît : on découpe chaque creux de la silhouette
+function poly26(q){
+ const {hx,hy}=DM26,d=q.d,w=q.w,c=q.c,out=q.s<2?9:1,pts=[];
+ const zig=i=>((q.seed>>i)&1);
+ // profil du creux : v > 0 vers l'extérieur, v < 0 enfoncé dans la caisse
+ const flat=q.s<2?1:0,prof=[[-w-1,out],[-w,-d*(.35+flat*.3)+zig(1)],[-w*.55,-d*(.8+flat*.15)],[-w*.2,-d+zig(2)],[w*.2,-d],[w*.55,-d*(.8+flat*.15)+zig(3)],[w,-d*(.35+flat*.3)],[w+1,out]];
+ for(const [u,v] of prof){const a=R(c+u),k=R(v);pts.push(q.s===0?[hx+k,a]:q.s===1?[-hx-k,a]:q.s===2?[a,-hy-k]:[a,hy+k])}
+ return pts
+}
+function clip26(m){
+ const D=m.dm26;if(!D||!D.dents.length)return;
+ for(const q of D.dents){if(q.d<1)continue;const P=poly26(q);c.beginPath();c.rect(-90,-90,180,180);c.moveTo(P[0][0],P[0][1]);for(const [x,y] of P.slice(1))c.lineTo(x,y);c.closePath();c.clip('evenodd')}
+}
+// 2) par-dessus : arêtes froissées, plis, impacts, suie, vitres, phares, pneus
+function draw26c(m,P){
+ const D=m.dm26;if(!D||!D.hits)return;
+ const body=P[0],dark='#14160f',lite=mix(body,38),fold=mix(body,-26);
+ for(const s of D.soot){c.globalAlpha=s.a;oval(s.x,s.y,s.r,max(2,s.r-1),'#12110e');c.globalAlpha=s.a*.6;oval(s.x+1,s.y,max(1,s.r-2),max(1,s.r-3),'#050505');c.globalAlpha=1}
+ for(const q of D.dents){if(q.d<1)continue;const pts=poly26(q).slice(1,-1);
+  for(let i=0;i<pts.length-1;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1],n=max(abs(x1-x0),abs(y1-y0),1);
+   for(let k=0;k<=n;k++){const x=R(x0+(x1-x0)*k/n),y=R(y0+(y1-y0)*k/n);b(x,y,1,1,dark);const ix=q.s===0?-1:q.s===1?1:0,iy=q.s===2?1:q.s===3?-1:0;b(x+ix,y+iy,1,1,(k+i)%3?lite:fold)}}
+  // plis : la tôle s'est tassée en accordéon derrière l'arête
+  const nf=1+F(q.d/2.5);for(let i=0;i<nf;i++){const t=(i+1)/(nf+1),a=R(q.c-q.w*.8+q.w*1.6*t),len=R(q.d*.7+1+((q.seed>>i)&1));
+   for(let k=0;k<len;k++){const x=q.s===0?DM26.hx-q.d-k:q.s===1?-DM26.hx+q.d+k:a+(k&1),y=q.s>1?(q.s===2?-DM26.hy+q.d+k:DM26.hy-q.d-k):a+(k&1);b(R(x),R(y),1,1,fold)}}
+ }
+ for(const h of D.holes){b(h.x,h.y,1,1,'#070806');b(h.x-1,h.y-1,1,1,mix(body,20));b(h.x+1,h.y,1,1,mix(body,-45));b(h.x,h.y+1,1,1,mix(body,-45))}
+ // pare-brise : étoilé puis éclaté
+ if(D.glass){const gy=D.glassAt||0;
+  if(D.glass===1){b(4,gy-3,1,7,'#e8f4f6');b(3,gy-1,1,1,'#e8f4f6');b(5,gy+1,1,1,'#e8f4f6');b(4,gy-6,1,2,'#b8d4dc');b(4,gy+5,1,2,'#b8d4dc')}
+  else{b(4,-10,1,20,'#101618');for(const [x,y] of [[5,-7],[7,-2],[6,4],[8,8],[-2,-6],[-4,3],[9,-9],[10,5]])b(x,y,1,1,'#cfe6ee')}}
+ for(const k of [0,1])if(D.lamp[k]){const j=k?7:-9;b(21,j,3,3,'#2a2620');b(22,j+1,1,1,'#8a8470')}
+ // pneus crevés : jante sur la gomme écrasée, lambeaux
+ for(let k=0;k<4;k++)if(D.tire[k]){const [wx,wy]=WHEEL26[k],y0=wy<0?-17:12;b(wx-7,y0,14,5,'#0a0c0c');b(wx-4,wy<0?-15:14,8,1,'#7c807c');b(wx-2,wy<0?-16:15,4,1,'#a4a8a4');b(wx+6,y0+(wy<0?0:4),2,1,'#1c1e1e');b(wx-8,y0+2,1,2,'#1c1e1e')}
+}
+// 3) dans le monde : vapeur du radiateur quand l'avant est enfoncé
+function steam26(m){
+ const D=m.dm26;if(!D||!D.hits)return;const fr=D.dents.filter(q=>q.s===0).reduce((a,q)=>max(a,q.d),0);if(fr<3)return;
+ const a=m.angle||0,x=m.x+cos(a)*15,y=m.y+sin(a)*15;
+ for(let i=0;i<3;i++){const f=(now*(1.1+i*.2)+i*.33)%1;c.globalAlpha=.45*(1-f);oval(R(x+sin(now*2+i*2)*3+f*4),R(y-6-f*20),2+R(f*4),2+R(f*3),'#d8dcdc');c.globalAlpha=1}
+}
+// 4) au volant : un petit schéma de la jeep vue de dessus, posé sur la jauge du véhicule, qui rougit là où elle souffre
+function card26(){
+ const on=mode==='match'&&me&&me.car&&!me.car.repair&&me.car.dm26;
+ if(!DM26.card){const host=$('#vitals');if(!host)return;const el=document.createElement('canvas');el.id='car26';el.width=42;el.height=28;el.hidden=true;host.appendChild(el);DM26.card=el;
+  const st=document.createElement('style');st.textContent='#car26{position:absolute;left:0;bottom:calc(100% + 6px);width:84px;height:56px;image-rendering:pixelated;pointer-events:none}#car26[hidden]{display:none}';document.head.appendChild(st)}
+ const el=DM26.card;el.hidden=!on;if(!on)return;
+ const m=me.car,D=m.dm26,hp=cl(m.hp/(m.maxHP||1),0,1),fire=m.burning>0?F(now*4)%2:0,key=[R(hp*21),D.dents.map(q=>q.s+':'+R(q.d)).join(),D.glass,D.lamp.join(),D.tire.join(),fire].join('|');
+ if(key===DM26.cardKey)return;DM26.cardKey=key;
+ const ok='#6f7f52',sev=v=>v>.66?'#e0402e':v>.33?'#e8932f':v>0?'#d9c15a':ok;
+ const zone=s=>sev(D.dents.filter(q=>q.s===s).reduce((a,q)=>max(a,q.d),0)/(s<2?8:6));
+ drawIn(el,()=>{c.clearRect(0,0,42,28);
+  b(0,0,42,28,'#0b0e13d8');b(0,0,42,1,'#2c3442');b(0,27,42,1,'#2c3442');b(0,0,1,28,'#2c3442');b(41,0,1,28,'#2c3442');
+  // roues aux quatre coins, rouges si crevées
+  for(let k=0;k<4;k++){const [wx,wy]=WHEEL26[k],x=wx>0?26:11,y=wy<0?4:20;b(x,y,6,3,D.tire[k]?'#e0402e':'#2a2f2f')}
+  // caisse : contour, arrière, flancs, capot, pare-brise, phares
+  b(7,6,29,15,'#05070a');b(8,7,27,13,ok);
+  b(8,7,6,13,zone(1));b(25,7,10,13,zone(0));b(8,7,27,2,zone(2));b(8,18,27,2,zone(3));
+  b(14,9,9,9,'#2c3226');b(23,9,2,9,D.glass>1?'#e0402e':D.glass?'#e8932f':'#7aa4b4');
+  for(const k of [0,1])b(35,k?16:9,2,2,D.lamp[k]?'#5a1a14':'#fff2bb');
+  if(fire){b(16,10,2,2,'#ff6a2a');b(19,12,2,2,'#ffd25a')}
+  // jauge d'état
+  b(4,24,34,2,'#1a1e24');b(4,24,R(34*hp),2,hp>.5?'#8fd18a':hp>.25?'#e8a23a':'#e0402e')})
+}
+window.__obaytarV26c={DM26,dm26,hurt26,dent26,hole26,flat26,crack26,dmgTick26};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
