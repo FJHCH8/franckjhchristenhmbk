@@ -21280,10 +21280,10 @@ function cortege34(dt){
  for(const u of S.cast){const h=u.h36;if(!h)continue;if(S.s>h.s+30||h.k){h.k=1;const w=route36(L,S.s-50-h.r*11),X=w.x-w.dy*10*h.c,Y=w.y+w.dx*10*h.c;pose36(u,X,Y,dt,v*1.75);if(u.walking&&abs(w.dx)>.3)u.face=w.dx>0?1:-1}else{u.walking=false;u.face=me.x<u.x?-1:1}}
 }
 // l'arrivée : chacun gagne sa place en arc de cercle, pose son arme devant lui et se redresse
-function place34(u,i,n){const L=lieu34(),r=i%2,m=Math.ceil(n/2),k=F(i/2),N=r?n-m:m,G=corde34(),f=N>1?k/(N-1):.5,a=PI*(.03+.94*f),X=-cos(a)*(G?r?122:90:r?116:86),Y=sin(a);return {x:L.x+(abs(X)<24?(X<0?-1:1)*(24+abs(X)*.2):X),y:L.y+(G?14+Y*(r?36:22):30+Y*(r?46:24))}}
+function rang36(u,i,n){const L=lieu34(),r=i%2,m=Math.ceil(n/2),k=F(i/2),N=r?n-m:m,G=corde34(),f=N>1?k/(N-1):.5,a=PI*(.03+.94*f),X=-cos(a)*(G?r?122:90:r?116:86),Y=sin(a);return {x:L.x+(abs(X)<24?(X<0?-1:1)*(24+abs(X)*.2):X),y:L.y+(G?14+Y*(r?36:22):30+Y*(r?46:24))}}
 // personne d'autre dans le champ
 function ecarte36(L){for(const u of units)if(u!==me&&!u.dead&&!SAC34.cast.includes(u)&&abs(u.x-L.x)<230&&abs(u.y-L.y)<190){const q=nearestFree(L.x+(u.x<L.x?-430:430),L.y+(u.id%5-2)*50,10);if(q){u.x=u.px=q.x;u.y=u.py=q.y;u.way=null}}}
-function arrive34(){const S=SAC34,L=lieu34();ecarte36(L);S.ph='lieu';S.t=0;S.foule=S.cast.filter(u=>!S.g.includes(u));S.foule.forEach((u,i)=>{u.p36=place34(u,i,S.foule.length);u.a36=0;u.h36=null})}
+function arrive34(){const S=SAC34,L=lieu34();ecarte36(L);S.ph='lieu';S.t=0;S.foule=S.cast.filter(u=>!S.g.includes(u));S.foule.forEach((u,i)=>{u.p36=rang36(u,i,S.foule.length);u.a36=0;u.h36=null})}
 const pas36=(id,t,f)=>{const S=SAC34;S.fait=S.fait||{};if(S.t>=t&&!S.fait[id]){S.fait[id]=1;f()}},suite36=(ph)=>{const S=SAC34;S.ph=ph;S.t=0;S.fait={}};
 function foule34(dt){const S=SAC34,L=lieu34();for(const u of S.foule){const p=u.p36;if(!p)continue;if(u.a36===0){if(pose36(u,p.x,p.y,dt,74)){u.a36=.001;u.face=u.x<L.x?1:-1}}else if(u.a36<2){u.a36+=dt;u.walking=false;u.face=u.x<L.x?1:-1;if(u.a36>.75&&DOS36.has(u)){ARME36.push({s:DOS36.get(u),x:u.x+u.face*10,y:u.y+4,f:u.face});DOS36.delete(u);fx('reload',u)}}else u.walking=false}}
 const terre36=(x,y,n)=>{burst(x,y,'#6b4a30',n,34);burst(x,y,'#3f2c1d',F(n/2),24)};
