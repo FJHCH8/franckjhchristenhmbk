@@ -15970,7 +15970,7 @@ function lumen27(){
   if(m.fix22h&&sin(now*13+m.x)>.55)put(m.x,m.y-4,44,'#bfe4ff',.6)}
  for(const f of fires15)put(f.x,f.y-6,f.r*4+34+sin(now*15+f.seed*7)*5,'#ff9a4a',.5*min(1,f.life/1.5));
  for(const u of units)if(!u.dead&&!u.prison){if(u.flash>0)put(u.x+cos(u.aim||0)*14,u.y-(lu?0:8)+sin(u.aim||0)*14,lu?92:54,'#ffe2a0',(lu?.34:.6)*cl(u.flash/.085,0,1));if(u.burn>0)put(u.x,u.y-10,50,'#ff9a4a',.45)}
- for(const q of waves)if(q.age<.7)put(q.x,q.y-6,70+q.age*170,q.age<.12?'#fff4d8':'#ffa850',(lu?.8:.95)*(1-q.age/.7));
+ for(const q of waves)if(q.age<.7)put(q.x,q.y-6,70+q.age*170,q.age<.12?'#fff4d8':'#ffa850',(lu?.66:.95)*(1-q.age/.7));
  put(me.x,me.y-6,96,'#a8b4c8',.12*(1-(typeof RV29==='undefined'?+!!inn:RV29.k)),-1);if(lu)tri40(pose);
  // plafond : jamais plus du double, sinon le sol devient blanc
  k.globalAlpha=1;k.globalCompositeOperation='darken';k.fillStyle='rgb(114,107,100)';k.fillRect(0,0,w,h);LUM27.n=n;
@@ -23018,7 +23018,7 @@ window.__obaytarV34v={pres39,gris39};
 // Le jeu dessine toujours la même image, un pixel par unité. Elle passe ensuite sur la puce graphique, qui sait la hauteur de chaque chose :
 // chaque lampe, tir, phare ou flamme éclaire et projette de vraies ombres ; le soleil tourne ; le sol mouillé reflète ; l'eau ondule ; la pluie s'illumine.
 // Téléphone sans puce graphique, ou trop lent : tout s'éteint et l'ancienne lumière revient, sans rien perdre du jeu.
-const LU40={on:false,vu:false,gl:null,k:null,L:[],lent:0,niv:2,t:0,sol:1,pluie:1,plat:false,err:0,ms:0,nb:0,Z:[0,0],mat:null};
+const LU40={on:false,vu:false,gl:null,k:null,L:[],lent:0,niv:2,t:0,sol:1,pluie:1,brume:0,plat:false,err:0,ms:0,nb:0,Z:[0,0],mat:null};
 const NL40=14,NF40=6,NW40=4;
 const TETE40='#version 300 es\nprecision highp float;precision highp int;in vec2 v;out vec4 o;uniform vec2 V,Z,C;uniform float T;\n';
 const COMM40=`float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -23032,37 +23032,38 @@ float lum(vec2 p){return dot(texture(S,p/Z).rgb,vec3(.3,.59,.11));}
 void main(){vec2 p=floor(gl_FragCoord.xy)+.5;vec4 q=texture(O,p/Z);float g=q.g*64.,r0=q.r*64.;bool toit=q.b>.8,dedans=q.b>.3&&!toit;vec2 b=p+vec2(0.,g);
  vec3 a=min(texture(A,p/MZ).rgb,vec3(.6));vec3 E=1./(1.-a);E*=dedans?vec3(.78):AN;
  vec2 n=vec2(lum(p-vec2(1,0))-lum(p+vec2(1,0)),lum(p-vec2(0,1))-lum(p+vec2(0,1)));n=clamp(n*1.6,-1.,1.);
- vec4 m=texture(M,(p+C)/vec2(3072.,3200.));float mouille=(g<.5&&q.b<.3)?max(m.g*PL,m.r):0.;
+ vec4 m=texture(M,(p+C)/vec2(3072.,3200.));float mouille=(g<.5&&q.b<.3)?max(max(m.g*PL*.7,m.r),smoothstep(.42,.56,m.b+(bruit((p+C)*.17)-.5)*.34)):0.;
  vec3 X=vec3(0.);float j=grain(p),ond=bruit((p+C)*vec2(.55,.16)+vec2(0.,T*1.4))-.5;
  for(int i=0;i<${NL40};i++){if(i>=N)break;vec2 d=L[i].xy-b;float D=length(d*vec2(1.,1.22)),R=L[i].z;
   if(mouille>.02&&D<R*1.9&&H[i].z<-1.){vec2 e=p-L[i].xy;e.x+=ond*9.;e.y-=K[i].w*.75;float s=exp(-e.x*e.x/14.)*exp(-e.y*e.y/(260.+K[i].w*16.));X+=K[i].rgb*L[i].w*s*mouille*4.5;}
   if(D>R)continue;float f=1.-D*D/(R*R);f*=f;if(H[i].z>-1.){f*=smoothstep(H[i].z,H[i].z+.13,dot(-d/max(length(d),.01),H[i].xy))*smoothstep(0.,10.,D);if(f<.004)continue;}float om=0.;
   if(!toit){bool hors=r0<2.;int pas=Q>1?12:7;for(int s=0;s<pas;s++){float t=(float(s)+.35+j*.65)/float(pas);float h=haut(b+d*t);if(!hors){if(h<2.)hors=true;continue;}if(length(d*t)<(g>0.?8.:1.5))continue;float ray=mix(g*.7,K[i].w,t);om=max(om,smoothstep(0.,5.,h-ray));}}
   float rel=1.+dot(n,normalize(d+.001))*.85;X+=K[i].rgb*L[i].w*f*3.9*rel*(1.-om*.93)*(toit?.34:1.);}
- E+=X/(1.+max(X.r,max(X.g,X.b))*.33);
+ E+=X/(1.+max(X.r,max(X.g,X.b))*.38);
  if(!dedans&&U.w>.01){float om=0.;if(!toit){bool hors=r0<2.;float lg=min(66.,46./U.z);int pas=Q>1?16:9;for(int s=0;s<pas;s++){float t=(float(s)+.3+j*.7)/float(pas)*lg;float h=haut(b+U.xy*t*vec2(1.,.8));if(!hors){if(h<2.)hors=true;continue;}if(t<(g>0.?7.:1.))continue;om=max(om,smoothstep(0.,4.,h-(g*.8+t*U.z)));}}
   E+=US*U.w*(1.+dot(n,U.xy)*1.1)*(1.-om);}
  o=vec4(sqrt(clamp(E/4.,0.,1.)),1.);}`;
 // 2. la matière : eau qui ondule, reflets de ce qui est debout sur le sol mouillé, ronds de pluie, air chaud, ondes de choc
 const FM40=TETE40+COMM40+`uniform sampler2D S,O,M;uniform vec4 FE[${NF40}],W[${NW40}];uniform int NF,NW,Q;uniform float PL,NU;
 void main(){vec2 p=floor(gl_FragCoord.xy)+.5,w=p+C;vec4 q=texture(O,p/Z);float g=q.g*64.;vec4 m=texture(M,w/vec2(3072.,3200.));bool dehors=q.b<.3&&g<.5&&q.r<.02;
- float eau=dehors?smoothstep(.35,.65,m.r):0.,sol=dehors?m.g*PL*(1.-eau):0.;vec2 e=vec2(0.);float ecl=0.;
+ float eau=dehors?smoothstep(.35,.65,m.r):0.,sol=dehors?m.g*PL*(1.-eau):0.,fb=dehors?m.b+(bruit(w*.17)-.5)*.34:0.,fq=smoothstep(.44,.52,fb)*(1.-eau),bord=smoothstep(.26,.44,fb)*(1.-fq)*(1.-eau);sol=max(sol,fq);vec2 e=vec2(0.);float ecl=0.;
  for(int i=0;i<${NF40};i++){if(i>=NF)break;vec2 d=p-FE[i].xy;float k=exp(-d.x*d.x/(FE[i].z*FE[i].z*1.4))*smoothstep(6.,-10.,d.y)*smoothstep(-FE[i].z*4.5,-FE[i].z,d.y);e.x+=sin(p.y*.42+T*11.+float(i))*k*1.7*FE[i].w;}
  for(int i=0;i<${NW40};i++){if(i>=NW)break;vec2 d=p-W[i].xy;float D=length(d*vec2(1.,1.25)),k=exp(-pow((D-W[i].z)/9.,2.))*W[i].w;e-=d/max(D,1.)*k*7.;ecl+=k*.12;}
  if((eau>.01||sol>.05)&&PL>.05){vec2 c=floor(w/17.),f=fract(w/17.)-.5;float h=hash(c),t=fract(T*.9+h*7.);vec2 u=f-(vec2(hash(c+3.7),hash(c+9.1))-.5)*.55;float d=length(u*vec2(1.,1.5))*17.,k=exp(-pow((d-t*6.5)*1.5,2.))*(1.-t)*step(.38,hash(c+floor(T*.9+h*7.)));ecl+=k*(eau*.13+sol*.17)*PL;e+=normalize(u+.001)*k*.9;}
  if(eau>.01){float a=bruit(w*vec2(.07,.13)+vec2(T*.35,T*.22)),b2=bruit(w*vec2(.11,.2)-vec2(T*.27,-T*.31));e+=vec2(a-b2,(a+b2-1.)*.8)*4.*eau;float gl=pow(max(0.,1.-abs(a-b2)*5.5),14.);ecl+=gl*eau*(.1+.1*(1.-NU))*smoothstep(.35,.75,bruit(w*.021+T*.05));}
  vec3 c=texture(S,(floor(clamp(p+e,vec2(.5),V-.5))+.5)/Z).rgb;
- float ref=max(sol*.5,eau*.5);if(ref>.03&&Q>1){float on=(bruit(w*vec2(.22,.5)+vec2(0.,T*1.6))-.5)*(2.+eau*3.);for(int i=1;i<17;i++){float h=float(i)*1.9;vec2 r=p-vec2(0.,2.*h);if(r.y<0.)break;float k=texture(O,r/Z).g*64.;if(k>.5&&abs(k-h)<2.3){vec3 z=texture(S,(floor(clamp(r+vec2(on*(1.+h*.05),0.),vec2(.5),V-.5))+.5)/Z).rgb;c=mix(c,z*.86,ref*(1.-h/36.));break;}}}
- if(sol>.03){float fl=smoothstep(.52,.74,bruit(w*.031)*.7+bruit(w*.11)*.3);c=mix(c,c*c*.55+vec3(.05,.07,.11)*(.6+.8*fl),sol*(.24+.34*fl));}
+ float ref=max(max(sol*.42,eau*.5),fq*.92);if(bord>.01)c*=1.-.3*bord;if(fq>.01){vec3 ciel=mix(vec3(.26,.32,.39),vec3(.09,.13,.23),NU);float nu=bruit(w*vec2(.03,.05)+vec2(T*.05,0.));c=mix(c,c*.35+ciel*(.42+.5*nu),fq*.86);ecl+=fq*.1*smoothstep(.7,.78,bruit(w*vec2(.09,.4)+vec2(T*.5,0.)));}if(ref>.03&&Q>1){float on=(bruit(w*vec2(.22,.5)+vec2(0.,T*1.6))-.5)*(2.+eau*3.);for(int i=1;i<25;i++){float h=float(i)*1.9;vec2 r=p-vec2(0.,2.*h);if(r.y<0.)break;float k=texture(O,r/Z).g*64.;if(k>.5&&abs(k-h)<2.3){vec3 z=texture(S,(floor(clamp(r+vec2(on*(1.+h*.05),0.),vec2(.5),V-.5))+.5)/Z).rgb;c=mix(c,z*.86,ref*(1.-h/(fq>.5?80.:38.)));break;}}}
+ if(sol>.03&&fq<.5){float fl=smoothstep(.52,.74,bruit(w*.031)*.7+bruit(w*.11)*.3);c=mix(c,c*c*.55+vec3(.05,.07,.11)*(.6+.8*fl),sol*(.24+.34*fl));}
  o=vec4(c*(1.+ecl*2.)+ecl*.35,1.);}`;
 // 3. ce qui brille déborde
 const FB40=TETE40+`uniform sampler2D S,E;uniform int P;uniform vec2 D;void main(){vec2 p=gl_FragCoord.xy;if(P==0){vec2 u=p*2./Z;vec3 c=texture(S,u).rgb,l=texture(E,u).rgb;c*=l*l*4.;float m=max(c.r,max(c.g,c.b));o=vec4(c*smoothstep(.82,1.5,m)*.6,1.);return;}
  vec3 c=vec3(0.);float s=0.;for(int i=-6;i<=6;i++){float w=exp(-float(i*i)/14.);c+=texture(S,(p*(P==1?3.:1.)+D*float(i))/(P==1?ceil(Z/2.):ceil(Z/6.))).rgb*w;s+=w;}o=vec4(c/s,1.);}`;
 // 4. l'image finale, à la finesse de l'écran : pixels nets, lumière lisse, brume éclairée, étalonnage
-const FF40=TETE40+COMM40+`uniform sampler2D S,E,B1,B2,O;uniform vec2 R;uniform float NU,BR,PL,DE;uniform vec3 AN;
+const FF40=TETE40+COMM40+`uniform sampler2D S,E,B1,B2,O;uniform vec2 R;uniform float NU,BR,PL,DE,FG;uniform vec3 AN;
 void main(){vec2 x=vec2(v.x,1.-v.y)*V,k=V/R;vec2 i=floor(x-.5),f=fract(x-.5);vec2 u=i+.5+clamp((f-.5)/k+.5,0.,1.);
  vec3 c=texture(S,clamp(u,vec2(.5),V-.5)/Z).rgb;vec3 l=texture(E,clamp(x,vec2(.5),V-.5)/Z).rgb;l=l*l*4.;
  vec3 z=c*mix(l,min(l,vec3(1.18)),smoothstep(.66,.95,dot(c,vec3(.34,.5,.16))));vec3 lampe=max(l-1.32,0.);float br=BR*(.55+.9*bruit((x+C)*.02+vec2(T*.12,T*.05)))*(1.-DE);
+ if(FG>.01){vec2 w=x+C;float n=bruit(w*vec2(.006,.011)+vec2(T*.045,T*.012))*.6+bruit(w*vec2(.017,.027)-vec2(T*.06,0.))*.4,iq=texture(O,x/Z).b;float d=FG*(.1+.62*smoothstep(.3,.78,n))*(iq>.3&&iq<.8?0.:1.)*(1.-DE*.7);vec3 t=mix(vec3(.56,.6,.64),vec3(.13,.17,.27),NU)+lampe*.32;z=mix(z,t,min(d,.72));}
  z+=lampe*br*.2;z+=texture(B1,x/Z).rgb*.24+texture(B2,x/Z).rgb*.6;
  float y=dot(z,vec3(.3,.59,.11));z=mix(z,z*vec3(.9,.97,1.1),NU*.75*(1.-smoothstep(.08,.55,y))*(1.-DE));
  z=mix(vec3(y),z,1.07);z=mix(z,z*vec3(1.05,1.01,.93),(1.-NU)*.55*smoothstep(.2,.9,y));
@@ -23086,11 +23087,14 @@ function pret40(){
 }
 {const st=document.createElement('style');st.textContent='#lum40{width:100%;height:100%;pointer-events:none;transition:filter 1.1s cubic-bezier(.3,0,.2,1)}#lum40[hidden],#lum40:has(+#game[hidden]){display:none}body.agonie33 #lum40{filter:grayscale(.5) contrast(1.05)}body.mort33 #lum40{filter:grayscale(1) contrast(1.13) brightness(1.07)}body.croix34 #lum40{filter:grayscale(1) brightness(.9) contrast(1.08);transition:filter 24s linear}@media(max-width:345px){body #hud#hud #killfeed#killfeed{max-width:78vw!important}}';document.head.append(st)}
 // ------------------------------------------------ la carte des matières : eau (rouge), sol lisse qui se mouille (vert)
+const W40M=1536,H40M=1600;
 function matiere40(){
- const w=768,h=800,q=cv(w,h),k=q.getContext('2d');k.fillStyle='#000';k.fillRect(0,0,w,h);k.globalCompositeOperation='lighten';
- const R1=(o,col,m=0)=>{k.fillStyle=col;k.fillRect((o.x+m)/4,(o.y+m)/4,(o.w-2*m)/4,(o.h-2*m)/4)};for(const o of walks)R1(o,'rgb(0,120,0)');for(const o of asphalt)R1(o,'rgb(0,255,0)');
- if(sd22){const z=cv(GW22,GH22),g=z.getContext('2d'),d=g.createImageData(GW22,GH22);for(let i=0;i<GW22*GH22;i++){d.data[i*4]=R(255*cl((-sd22[i]+2)/10,0,1));d.data[i*4+3]=255}g.putImageData(d,0,0);k.imageSmoothingEnabled=true;k.drawImage(z,0,0,GW22*2,GH22*2)}
- k.fillStyle='rgb(255,0,0)';k.beginPath();k.ellipse(LAC32.x/4,LAC32.y/4,(LAC32.rx-6)/4,(LAC32.ry-6)/4,0,0,T);k.fill();return q
+ const w=W40M,h=H40M,e=3072/w,q=cv(w,h),k=q.getContext('2d');k.fillStyle='#000';k.fillRect(0,0,w,h);k.globalCompositeOperation='lighten';
+ const R1=(o,col,m=0)=>{k.fillStyle=col;k.fillRect((o.x+m)/e,(o.y+m)/e,(o.w-2*m)/e,(o.h-2*m)/e)};for(const o of walks)R1(o,'rgb(0,120,0)');for(const o of asphalt)R1(o,'rgb(0,255,0)');
+ if(sd22){const z=cv(GW22,GH22),g=z.getContext('2d'),d=g.createImageData(GW22,GH22);for(let i=0;i<GW22*GH22;i++){d.data[i*4]=R(255*cl((-sd22[i]+2)/10,0,1));d.data[i*4+3]=255}g.putImageData(d,0,0);k.imageSmoothingEnabled=true;k.drawImage(z,0,0,GW22*8/e,GH22*8/e)}
+ k.fillStyle='rgb(255,0,0)';k.beginPath();k.ellipse(LAC32.x/e,LAC32.y/e,(LAC32.rx-6)/e,(LAC32.ry-6)/e,0,0,T);k.fill();
+ for(const p of puddles){k.save();k.translate(p.x/e,p.y/e);k.scale(1,p.ry/p.rx);const g=k.createRadialGradient(0,0,0,0,0,p.rx*1.25/e);g.addColorStop(0,'rgb(0,0,255)');g.addColorStop(.55,'rgb(0,0,190)');g.addColorStop(1,'rgb(0,0,0)');k.fillStyle=g;k.beginPath();k.arc(0,0,p.rx*1.25/e,0,T);k.fill();k.restore()}
+ return q
 }
 // ------------------------------------------------ la carte des hauteurs : rouge ce qui arrête la lumière, vert la hauteur du pixel au-dessus du sol, bleu toit ou intérieur
 const GR40=new Map();
@@ -23106,6 +23110,7 @@ function hauteurs40(left,top){
  for(const o of rooms){if(ouverts.includes(o)||!vis(o,70))continue;r(o.x+1,o.y,o.w-2,o.h-3,'rgb(190,0,0)');r(o.x-4,o.y-14,o.w+8,o.h-11,'rgb(0,0,255)');k.drawImage(grad40(1,25),R(o.x-left),R(o.y+o.h-25-top),R(o.w),25)}
  for(const t of pines){if(abs(t.x-camX)>viewW/2+60||t.y<top-30||t.y>top+viewH+70)continue;const s=tree28(t),x=R(t.x)-left,y=R(t.y)-top;k.fillStyle='rgb('+min(140,R(s.h*2.7))+',0,0)';k.beginPath();k.ellipse(x,y-1,max(4,s.r*.62),max(2,s.r*.26),0,0,T);k.fill();if((t.a28==null?1:t.a28)>.7)k.drawImage(arbre40(s),x-s.x,y-s.by)}
  for(const m of motors){if(abs(m.x-camX)>viewW/2+60||abs(m.y-camY)>viewH/2+60)continue;k.save();k.translate(m.x-left,m.y-top);k.rotate(m.angle||0);const h=m.tank?20:14,hx=m.tank?30:(CAR_HX[m.type]||24)-1,hy=m.tank?18:(CAR_HY[m.type]||14)-2;k.fillStyle='rgb('+h*4+',0,0)';k.fillRect(-hx,-hy,2*hx,2*hy);k.restore()}
+ for(const f of smokeClouds){if(f.radius<8||!visible(f,90))continue;const x=f.x-left,y=f.y-top,z=f.radius;k.fillStyle='rgb(88,0,0)';k.beginPath();k.ellipse(x,y,z*.72,z*.5,0,0,T);k.fill();k.fillStyle='rgb(0,64,0)';k.beginPath();k.ellipse(x,y-14,z*.95,z*.75,0,0,T);k.fill()}
  for(const u of units){if(u.prison&&!u.prison.v29||u.car||u===me&&flight>0||abs(u.x-camX)>viewW/2+30||u.y<top-10||u.y>top+viewH+40)continue;const x=R(u.x)-left,y=R(u.y)-top;if(u.dead||u.down){k.fillStyle='rgb(16,0,0)';k.beginPath();k.ellipse(x,y-2,11,4,0,0,T);k.fill();continue}
   const h=u.horse?44:29;k.fillStyle='rgb('+(u.horse?150:104)+',0,0)';k.beginPath();k.ellipse(x,y-1,u.horse?17:7,u.horse?5:3,0,0,T);k.fill();k.drawImage(grad40(u.horse?38:18,h,'r'),x-(u.horse?19:9),y-h+1)}
  return G.O
@@ -23118,8 +23123,8 @@ function plat40(){return !!(me.dead||me.down||KC33.on||CIEL35.on||flight>0)}
 function rendu40(left,top){
  const G=LU40,g=G.gl,X=G.X,t0=performance.now(),dt=G.t?t0-G.t:16;G.t=t0;
  if(dt<250&&!document.hidden){G.lent+=((dt>42?1:0)-G.lent)*.012;if(G.lent>.7&&G.auto!==false){G.niv--;G.lent=.2;if(G.niv<=0){G.on=false;G.k.hidden=true;return false}}}
- const jour=sectorTime/(60*minutes),nuit=.5+.5*cos(T*jour),d1=cl(dt/1000,0,.1);G.sol+=((climate===1?.3:climate===2?.22:1)-G.sol)*min(1,d1*.45);G.pluie+=((climate===2?.35:climate===1?1:.8)-G.pluie)*min(1,d1*.3);
- if(!G.mat||G.matN!==rooms){G.matN=rooms;G.mat=matiere40();g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.bindTexture(g.TEXTURE_2D,X.M.t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,G.mat)}
+ const jour=sectorTime/(60*minutes),nuit=.5+.5*cos(T*jour),d1=cl(dt/1000,0,.1);G.sol+=((climate===1?.3:climate===2?.22:1)-G.sol)*min(1,d1*.45);G.brume+=((climate===2?1:0)-G.brume)*min(1,d1*.25);G.pluie+=((climate===2?.35:climate===1?1:.8)-G.pluie)*min(1,d1*.3);
+ if(!G.mat||G.matN!==rooms){G.matN=rooms;G.mat=matiere40();g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.bindTexture(g.TEXTURE_2D,X.M.t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,G.mat);G.mat.width=G.mat.height=1}
  const O=hauteurs40(left,top),Z=G.Z;if(viewW>Z[0]||viewH>Z[1]){Z[0]=max(Z[0],viewW);Z[1]=max(Z[1],viewH);
   const al=(q,w,h)=>{q.w=w;q.h=h;g.bindTexture(g.TEXTURE_2D,q.t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null)};al(X.S,Z[0],Z[1]);al(X.O,Z[0],Z[1]);al(X.E,Z[0],Z[1]);al(X.C,Z[0],Z[1]);al(X.b1,Math.ceil(Z[0]/2),Math.ceil(Z[1]/2));al(X.b2,Math.ceil(Z[0]/6),Math.ceil(Z[1]/6));al(X.b3,Math.ceil(Z[0]/6),Math.ceil(Z[1]/6));X.A.w=0}
  const up=(q,k)=>{g.bindTexture(g.TEXTURE_2D,q.t);g.texSubImage2D(g.TEXTURE_2D,0,0,0,g.RGBA,g.UNSIGNED_BYTE,k)};up(X.S,c.canvas);up(X.O,O);
@@ -23145,7 +23150,7 @@ function rendu40(left,top){
  u=pg(G.P.B,b2w,b2h,X.b3);tx(u,'S',X.b2,0);tx(u,'E',X.O,1);g.uniform1i(u.P,2);g.uniform2f(u.D,0,1);g.drawArrays(g.TRIANGLES,0,3);
  // 4
  const plat=G.plat=plat40(),ech=plat?1:min(G.niv>1?3.2:2,(innerWidth/viewW)*min(devicePixelRatio||1,3)),fw=R(viewW*ech),fh=R(viewH*ech);if(G.k.width!==fw||G.k.height!==fh){G.k.width=fw;G.k.height=fh}
- u=pg(G.P.F,fw,fh,null);tx(u,'S',X.C,0);tx(u,'E',X.E,1);tx(u,'B1',X.b1,2);tx(u,'B2',X.b3,3);g.uniform2f(u.R,fw,fh);g.uniform1f(u.NU,nuit);g.uniform1f(u.BR,(climate===2?2.1:climate===1?1.1:.8)*(.5+.5*nuit));g.uniform1f(u.DE,RV29.k||0);if(u.AN)g.uniform3fv(u.AN,an);if(u.PL)g.uniform1f(u.PL,G.pluie);g.drawArrays(g.TRIANGLES,0,3);
+ u=pg(G.P.F,fw,fh,null);tx(u,'S',X.C,0);tx(u,'E',X.E,1);tx(u,'B1',X.b1,2);tx(u,'B2',X.b3,3);tx(u,'O',X.O,4);if(u.FG)g.uniform1f(u.FG,G.brume);g.uniform2f(u.R,fw,fh);g.uniform1f(u.NU,nuit);g.uniform1f(u.BR,(climate===2?2.1:climate===1?1.1:.8)*(.5+.5*nuit));g.uniform1f(u.DE,RV29.k||0);if(u.AN)g.uniform3fv(u.AN,an);if(u.PL)g.uniform1f(u.PL,G.pluie);g.drawArrays(g.TRIANGLES,0,3);
  c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
  if(plat){c.globalCompositeOperation='copy';c.imageSmoothingEnabled=false;c.drawImage(G.k,0,0,fw,fh,0,0,viewW,viewH);if(!G.k.hidden)G.k.hidden=true}else{c.clearRect(0,0,viewW,viewH);if(G.k.hidden)G.k.hidden=false}
  c.restore();G.ms+=((performance.now()-t0)-G.ms)*.05;return true
@@ -23169,6 +23174,19 @@ const inside40=()=>!!(RV29.k>.4);
 function tri40(put){
  const G=LU40,x=camX,y=camY;for(const q of G.L)q.w=(q.h<0?-1:1)*q.a*q.r/(60+H(q.x-x,(q.y-y)*.8));G.L.sort((p,q)=>q.w-p.w);const n=G.niv>1?NL40:8,reste=G.L.filter((q,i)=>i>=n||q.h<0);G.L=G.L.filter((q,i)=>i<n&&q.h>=0);for(const q of reste)if(!q.d)put(q.x,q.y,q.r,q.c,q.a)
 }
+// ------------------------------------------------ fumigène : de vraies volutes, éclairées par le haut et tramées, au lieu de ronds plats
+const VOL40=[];
+function volute40(i){
+ if(VOL40[i])return VOL40[i];const D=[22,28,34][i%3],h=R(D*.82),s=cv(D+4,h+4),k=s.getContext('2d'),t=['#59646c','#75828a','#929da2','#b0b9ba','#ced4d1','#e6e9e3'],B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],ph=i*1.7;
+ for(let y=0;y<h;y++)for(let x=0;x<D;x++){const u=(x+.5)/D*2-1,v=(y+.5)/h*2-1,a=atan2(v,u),b2=.86+.1*sin(a*3+ph)+.05*sin(a*7+ph*2),r2=H(u,v)/b2;if(r2>1)continue;const z=Math.sqrt(1-r2*r2),bo=.16*sin(u*5+ph)*cos(v*6-ph),l=cl(.5+(-u*.3-v*.62)*.62+z*.16+bo,0,.999)*5+B[(y&3)*4+(x&3)]/16*.9;k.fillStyle=t[cl(F(l),0,5)];k.fillRect(x+2,y+2,1,1)}
+ return VOL40[i]=s
+}
+drawFog=function(){
+ for(const f of smokeClouds){if(!visible(f,100))continue;const g=now-f.born,L=[],a=cl(g*3,0,1)*cl((9-g)/1.6,0,1);
+  for(let j=0;j<46;j++){const q=now*.16*(j&1?1:-1)+j*2.39996,r2=f.radius*Math.sqrt((j+.5)/46)*.92;L.push([f.x+cos(q)*r2,f.y-10+sin(q)*r2*.72-5*sin(j*1.3+g*.8),j])}
+  L.sort((p,q)=>p[1]-q[1]);c.save();for(const [x,y,j] of L){const s=volute40(j%6);c.globalAlpha=a*(H(x-f.x,(y-f.y+10)/.72)>f.radius*.72?.72:.94);c.drawImage(s,R(x-s.width/2),R(y-s.height/2))}c.restore()}
+};
+const _b34wFlaques=drawPuddlesAndReflections;drawPuddlesAndReflections=function(t){if(!LU40.on)return _b34wFlaques(t)};
 const _b34wStart=start;start=function(...a){LU40.mat=null;LU40.L=[];PLAF40.clear();return _b34wStart(...a)};
 const _b34wRender=render;render=function(...a){const G=LU40;G.fait=false;const r=_b34wRender(...a);if(G.k&&!G.fait&&!G.k.hidden)G.k.hidden=true;return r};
 setTimeout(()=>{try{pret40()}catch(e){warn28('lumière 4.0',e)}},900); // les nuanceurs se préparent pendant le menu, pas à l'atterrissage
