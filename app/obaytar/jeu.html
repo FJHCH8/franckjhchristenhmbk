@@ -1753,11 +1753,7 @@ function drawEffects(){
  c.save();c.beginPath();c.arc(q.x,q.y,15+(1.55-q.life)*9,-PI/2,-PI/2+max(0,q.life/1.55)*T);c.strokeStyle=col;c.lineWidth=2;c.stroke();c.restore();
  if(!q.smoke&&q.source.team!==side)word('!',q.x,q.y-q.h-10,col,17)
  }
- for(let q of waves){let f=q.age;c.save();
- if(f<.45){c.globalAlpha=1-f/.45;c.beginPath();c.arc(q.x,q.y,6+f*148,0,T);c.strokeStyle='#ffda91';c.lineWidth=3;c.stroke();oval(q.x,q.y,20,13,'#fff2c4')}
- for(let n=0;n<11;n++){let r=F(5+11*min(1,f*3)+n%3);c.globalAlpha=.68*max(0,1-f/1.38);
- oval(q.x+cos(n*2.4)*(8+34*f)+f*14,q.y+sin(n*2.4)*(6+21*f)-f*21,r,r,f<.25?n%2?gold:'#f07a38':n%2?'#555453':'#323435')}
- c.restore()}
+ for(let q of waves)boom27(q);
 }
 
 const fixes=()=>[
@@ -6696,11 +6692,7 @@ battleDetails=function(){
 const _v15Effects=drawEffects;
 drawEffects=function(){
  _v15Effects();
- for(const f of fires15){if(!visible(f,50))continue;const s=min(1,f.life/1.5),n=4+F(f.r/4);
-  glow(f.x,f.y-6,f.r*2.4*s,'#ff7a2a');
-  for(let i=0;i<n;i++){const ph=(now*2.2+i*.37+f.seed)%1,ox=sin(i*2.3+f.seed)*f.r*.6,h=(10+f.r*.6)*s*(1-ph*.4);
-   b(R(f.x+ox-3),R(f.y-ph*h),6,R(5+(1-ph)*6*s),ph<.3?'#fff1a0':ph<.6?'#ffb02e':'#ff5a1a');
-   const sm=(now*.6+i*.29+f.seed)%1;b(R(f.x+ox*.6+sm*6),R(f.y-h-sm*30),5,4,'rgba(60,60,60,'+(.35*(1-sm)).toFixed(2)+')')}}
+ for(const f of fires15){if(!visible(f,50))continue;const s=min(1,f.life/1.5);glow(f.x,f.y-6,f.r*1.7*s,'#ff7a2a');flame27(f.x,f.y,f.r*.8,s,f.seed)}
  for(const u of units){if(!(u.burn>0)||u.dead||u.car||!visible(u,20))continue;for(let i=0;i<4;i++){const ph=(now*3+i*.25)%1;b(R(u.x-5+i*3),R(u.y-10-ph*16),3,4,ph<.4?'#ffd27a':'#ff5a1a')}glow(u.x,u.y-12,22,'#ff7a2a')}
  for(const f of flames15){const k=f.t/f.life;b(R(f.x-3),R(f.y-3),6,6,k<.25?'#fff1a0':k<.55?'#ffb02e':k<.8?'#ff5a1a':'rgba(70,64,60,.5)')}
  for(const s of shells15){b(R(s.x-2),R(s.y-11),4,4,'#ffe9a0');line(s.x,s.y-9,s.x-s.dx*14,s.y-9-s.dy*14,'#ffd27a88',2)}
@@ -9458,7 +9450,7 @@ const _v19cRender=render;
 render=function(t){
  _v19cRender(t);
  if(mode!=='match'||!me)return;
- if(!vig19||vig19.w!==viewW||vig19.h!==viewH){const g=c.createRadialGradient(viewW/2,viewH/2,min(viewW,viewH)*.35,viewW/2,viewH/2,max(viewW,viewH)*.72);g.addColorStop(0,'#00000000');g.addColorStop(1,'#00040a5a');vig19={w:viewW,h:viewH,g}}
+ if(!vig19||vig19.w!==viewW||vig19.h!==viewH){const g=c.createRadialGradient(viewW/2,viewH/2,min(viewW,viewH)*.35,viewW/2,viewH/2,max(viewW,viewH)*.72);g.addColorStop(0,'#00000000');g.addColorStop(1,'#00040a4a');vig19={w:viewW,h:viewH,g}}
  c.save();c.fillStyle=vig19.g;c.fillRect(0,0,viewW,viewH);
  const o=observer();let fl=0;for(const w of waves)if(w.age<.25){const d=H(w.x-o.x,w.y-o.y);if(d<360)fl=max(fl,(1-w.age/.25)*(1-d/360))}
  if(fl>0){c.globalCompositeOperation='lighter';c.globalAlpha=.22*fl;b(0,0,viewW,viewH,'#ff9a40')}
@@ -15961,6 +15953,109 @@ panel=function(...a){const r=_v27cPanel(...a);
  if(a[0]==='end'&&matchEnd){const box=$('#box'),l=['start','home'].map(k=>box.querySelector('[data-act="'+k+'"]')).filter(Boolean);if(l.length){const d=document.createElement('div');d.className='act27';d.append(...l);box.append(d)}}
  return r};
 window.__obaytarV27c={fin27};
+// ---------------------------------------------------------------- Obaytar 2.7 • (d) lumière, feu, explosions, route mouillée
+// La nuit n'est plus un voile noir : une petite carte de lumière éclaircit la scène, bleue sous la lune, chaude sous les lampes.
+const LUM27={cv:null,k:null,sp:new Map(),n:0};
+function halo27(col){
+ let s=LUM27.sp.get(col);if(s)return s;s=cv(64,64);const k=s.getContext('2d'),g=k.createRadialGradient(32,32,0,32,32,32);
+ g.addColorStop(0,col);g.addColorStop(.45,col+'78');g.addColorStop(1,col+'00');k.fillStyle=g;k.fillRect(0,0,64,64);LUM27.sp.set(col,s);return s
+}
+const Q27=4; // la carte est quatre fois plus petite que l'image : coût négligeable sur téléphone
+function lumen27(){
+ const w=Math.ceil(viewW/Q27)+2,h=Math.ceil(viewH/Q27)+2,left=camX-F(viewW/2),top=camY-F(viewH/2);
+ if(!LUM27.cv||LUM27.cv.width!==w||LUM27.cv.height!==h){LUM27.cv=cv(w,h);LUM27.k=LUM27.cv.getContext('2d')}
+ const k=LUM27.k,o=observer(),inn=spot(o.x,o.y),night=.5+.5*cos(T*sectorTime/(60*minutes));let n=0;
+ k.globalCompositeOperation='source-over';k.globalAlpha=1;
+ const A=inn?[54,46,38]:[R(66-24*night),R(68-15*night),R(70+4*night)],fog=climate===2?8:0;k.fillStyle='rgb('+(A[0]+fog)+','+(A[1]+fog)+','+(A[2]+fog)+')';k.fillRect(0,0,w,h);
+ k.globalCompositeOperation='screen'; // les lampes voisines se fondent au lieu de s'additionner
+ const put=(x,y,r,col,a)=>{if(x<left-r||y<top-r||x>left+viewW+r||y>top+viewH+r||a<=0||n>70)return;n++;k.globalAlpha=min(1,a);k.drawImage(halo27(col),(x-left-r)/Q27,(y-top-r)/Q27,2*r/Q27,2*r/Q27)};
+ const lamp=.2+.14*night;
+ for(let i=0;i<lights.length;i++)if(!brokenLights.has(i))put(lights[i][0],lights[i][1]+8,86,'#ffc878',lamp);
+ for(const m of motors){if(m.repair&&!m.fix22h)continue;
+  if(m.driver&&!m.repair){const a=m.angle||0;put(m.x+cos(a)*46,m.y+sin(a)*46,48,'#fff0cc',.34);put(m.x+cos(a)*84,m.y+sin(a)*84,40,'#fff0cc',.2)}
+  if(m.burning>0)put(m.x,m.y-6,92+sin(now*17+m.x)*6,'#ff9a4a',.62);
+  if(m.fix22h&&sin(now*13+m.x)>.55)put(m.x,m.y-4,44,'#bfe4ff',.6)}
+ for(const f of fires15)put(f.x,f.y-6,f.r*4+34+sin(now*15+f.seed*7)*5,'#ff9a4a',.5*min(1,f.life/1.5));
+ for(const u of units)if(!u.dead&&!u.prison){if(u.flash>0)put(u.x+cos(u.aim||0)*14,u.y-8+sin(u.aim||0)*14,54,'#ffe2a0',.6*cl(u.flash/.085,0,1));if(u.burn>0)put(u.x,u.y-10,50,'#ff9a4a',.45)}
+ for(const q of waves)if(q.age<.7)put(q.x,q.y-6,70+q.age*170,q.age<.12?'#fff4d8':'#ffa850',.95*(1-q.age/.7));
+ if(!inn)put(me.x,me.y-6,96,'#a8b4c8',.12);
+ if(stormGlow>0&&!inn){k.globalAlpha=min(.5,stormGlow*1.3);k.fillStyle='#c4d8f4';k.fillRect(0,0,w,h)}
+ // plafond : jamais plus du double, sinon le sol devient blanc
+ k.globalAlpha=1;k.globalCompositeOperation='darken';k.fillStyle='rgb(128,118,108)';k.fillRect(0,0,w,h);LUM27.n=n;
+ c.save();c.globalCompositeOperation='color-dodge';c.imageSmoothingEnabled=true;c.drawImage(LUM27.cv,left,top,w*Q27,h*Q27);c.restore()
+}
+const _v27dSky=skyTint;
+skyTint=function(){
+ if(mode!=='match'||!me)return _v27dSky();
+ try{lumen27()}catch(e){warn27('lum',e);return _v27dSky()}
+ // brume et anneau de zone, inchangés
+ if(climate===2&&!spot(observer().x,observer().y)){c.save();c.globalAlpha=.13;c.imageSmoothingEnabled=true;for(let i=0;i<5;i++){const w=viewW*.9,h=viewH*.55,x=camX+sin(now*.05+7*i)*viewW*.45,y=camY+cos(now*.045+4*i)*viewH*.5;c.drawImage(mist16,x-w/2,y-h/2,w,h)}c.restore()}
+ if(rules===3){const a=zones[1];c.save();c.beginPath();c.rect(camX-viewW,camY-viewH,viewW*2,viewH*2);c.arc(a.x,a.y,ringRadius,0,T,true);c.fillStyle='#bd635245';c.fill('evenodd');c.beginPath();c.arc(a.x,a.y,ringRadius,0,T);c.strokeStyle='#ffb060';c.lineWidth=2;c.stroke();c.restore()}
+};
+// une seule vignette, légère (il y en avait deux l'une sur l'autre)
+vignette=function(){};
+// ------------------------------------------------ flammes : langues en pixels, quatre teintes, cadence de sprite
+function flame27(x,y,r,s,seed){
+ if(s<=0)return;const f=F(now*13),n=max(3,F(r/2.2)),hs=(i,j)=>{const v=sin(i*12.9898+j*78.233+seed*37.7)*43758.5453;return v-F(v)};
+ oval(R(x),R(y+1),R(r*1.05),R(r*.42),'#1a0d08aa');
+ for(let i=-n;i<=n;i++){const u=i/n,base=(1-u*u)*(r*1.5+6)*s,h=max(2,R(base*(.58+.42*hs(i,F(f/2)))+2*sin(f*.9+i))),px=R(x+i*2.2),lean=R(sin(now*2+seed)*2);
+  const oy=R(y+(1-u*u)*r*.28);
+  b(px-1,oy-h,3,h,'#b8301a');b(px-1+(h>14?lean:0),oy-h-3,2,3,'#7a1d14');
+  b(px-1,oy-R(h*.74),3,R(h*.74),'#ff6a1e');if(abs(u)<.78)b(px-1,oy-R(h*.48),3,R(h*.48),'#ffb52e');if(abs(u)<.46)b(px,oy-R(h*.26),2,R(h*.26),'#fff2b4')}
+ // braises puis fumée qui se dissipe
+ for(let i=0;i<5;i++){const p=(now*.8+i*.2+seed)%1;b(R(x+sin(i*5+seed+p*4)*r*.8),R(y-r-p*(26+r)),1,p<.5?2:1,p<.45?'#ffd27a':'#ff7a2e')}
+ for(let i=0;i<4;i++){const p=(now*.34+i*.25+seed)%1,q=R(3+p*(5+r*.35));c.globalAlpha=.34*(1-p)*s;b(R(x+p*14+sin(i*3+seed+p*3)*5-q/2),R(y-r*1.3-p*44-q/2),q,q,i%2?'#3a3d40':'#26292c')}c.globalAlpha=1
+}
+drawFire20=function(m){flame27(m.x,m.y+3,13,1,(m.id||m.x)%7)};
+// ------------------------------------------------ explosion : éclair, boule de feu, gerbe d'éclats, fumée noire
+function boom27(q){
+ const f=q.age,x=R(q.x),y=R(q.y),hs=i=>{const v=sin(i*91.7+q.x*.37+q.y*.71)*43758.5453;return v-F(v)};c.save();
+ if(f<.42){const k=f/.42,r=8+k*58;c.globalAlpha=.7*(1-k);c.strokeStyle='#ffe2ae';c.lineWidth=2;c.beginPath();c.ellipse(x,y,r,r*.6,0,0,T);c.stroke()}
+ c.globalAlpha=1;if(f<.07){oval(x,y-8,30,24,'#ffffff');oval(x,y-8,38,14,'#fff0c0')}
+ for(let i=0;i<15;i++){const a=i*2.399+hs(i)*.7,d=(4+hs(i+20)*17)*min(1,f*5.5),life=.62+hs(i+40)*.7,k=f/life;if(k>=1)continue;
+  const px=R(x+cos(a)*d+k*7),py=R(y-8+sin(a)*d*.66-k*(20+hs(i+9)*16)),r=R((5+hs(i+3)*6)*(k<.18?.5+k*2.8:1-(k-.18)*.45)),hot=k<.1?0:k<.22?1:k<.34?2:k<.5?3:4;
+  c.globalAlpha=hot<4?1:.72*(1-(k-.5)*2);oval(px,py,r+1,r,['#fff6d0','#ffb52e','#e85a1c','#6a2a1c','#24272a'][hot]);if(hot<3)oval(px-1,py-2,max(1,r-3),max(1,r-4),['#ffffff','#ffe489','#ff9a34'][hot]);else oval(px-1,py-2,max(1,r-3),max(1,r-4),hot===3?'#a2411f':'#3a3e42')}
+ c.globalAlpha=1;for(let i=0;i<13;i++){const a=hs(i+60)*T,v=60+hs(i+70)*95,l=.38+hs(i+80)*.4;if(f>l)continue;const g=f*v,z=sin(PI*f/l)*(10+hs(i+90)*20),px=x+cos(a)*g,py=y-4+sin(a)*g*.62-z;b(R(px),R(py),2,2,i%3?'#ffb04a':'#2a2624');if(i%3)b(R(px-cos(a)*4),R(py-sin(a)*2.5+1),1,1,'#ff6a2a')}
+ c.restore()
+}
+// ------------------------------------------------ route mouillée : les lampes et les feux se reflètent sur le goudron
+const WET27={k:0,at:new Map()};
+const _v27dBattle=battleDetails;
+battleDetails=function(){
+ _v27dBattle();if(mode!=='match'||!me)return;
+ try{
+  WET27.k+=((climate===2?.25:1)-WET27.k)*.02;const wk=WET27.k;if(wk<.05||spot(observer().x,observer().y))return;
+  const road=(x,y)=>{const id=R(x)+','+R(y);let v=WET27.at.get(id);if(v===undefined){v=asphalt.some(o=>inside(o,x,y))&&!spot(x,y);if(WET27.at.size>900)WET27.at.clear();WET27.at.set(id,v)}return v};
+  c.save();c.globalCompositeOperation='lighter';
+  const streak=(x,y,col,n,a)=>{for(let j=0;j<n;j++){const w=max(1,R((5-j*.45)*(.6+.4*sin(now*3+j*1.9+x))));c.globalAlpha=a*wk*(1-j/n);b(R(x-w/2+sin(now*2.2+j)*1.2),y+j*4,w,2,col)}};
+  for(let i=0;i<lights.length;i++){const [x,y]=lights[i];if(brokenLights.has(i)||!visible({x,y},40)||!road(x,y+22))continue;streak(x,y+10,'#ffc878',9,.3)}
+  for(const f of fires15)if(visible(f,30)&&road(f.x,f.y+8))streak(f.x,f.y+f.r*.5,'#ff8a3a',8,.36);
+  for(const m of motors)if(m.burning>0&&visible(m,40))streak(m.x,m.y+16,'#ff8a3a',8,.36);
+  c.restore()
+ }catch(e){warn27('wet',e)}
+};
+// ------------------------------------------------ l'herbe et l'eau reprennent des couleurs : une seule passe sur le sol peint, rien à payer ensuite
+const LAND27={done:false,n:[0,0]};
+function land27(){
+ if(LAND27.done)return;LAND27.done=true;
+ const w=F(W/4),h=F(L/4),m=cv(w,h),k=m.getContext('2d',{willReadFrequently:true});k.imageSmoothingEnabled=false;k.drawImage(terrain,0,0,W,L,0,0,w,h);
+ const im=k.getImageData(0,0,w,h),d=im.data,gw=F(w/14)+3,gh=F(h/14)+3,N=Float32Array.from({length:gw*gh},()=>Math.random());
+ const kind=new Uint8Array(w*h);
+ for(let i=0,j=0;j<w*h;i+=4,j++){const r=d[i],g=d[i+1],b2=d[i+2],l=.3*r+.59*g+.11*b2;if(l<64&&g>=r+4&&g>=b2+3)kind[j]=1;else if(l<52&&b2>=r+12&&b2>=g+5)kind[j]=2}
+ // trottoirs, routes et bâtiments gardent leurs couleurs
+ for(const o of [...asphalt,...walks,...rooms]){const x0=max(0,F(o.x/4)),x1=min(w,Math.ceil((o.x+o.w)/4)),y0=max(0,F(o.y/4)),y1=min(h,Math.ceil((o.y+o.h)/4));for(let y=y0;y<y1;y++)kind.fill(0,y*w+x0,y*w+x1)}
+ for(let y=0,j=0,i=0;y<h;y++)for(let x=0;x<w;x++,j++,i+=4){
+  // on suit le voisinage : une touffe isolée sur la route ne devient pas un pré
+  let a=0,q=0;for(const o of [-w-1,-w,-w+1,-1,0,1,w-1,w,w+1]){const v=kind[j+o];if(v===1)a++;else if(v===2)q++}
+  const t=a>=4?1:q>=6?2:0;if(!t){d[i+3]=0;continue}LAND27.n[t-1]++;
+  const fx0=x/14,fy0=y/14,xi=F(fx0),yi=F(fy0),u=fx0-xi,v=fy0-yi,n=(N[yi*gw+xi]*(1-u)+N[yi*gw+xi+1]*u)*(1-v)+(N[(yi+1)*gw+xi]*(1-u)+N[(yi+1)*gw+xi+1]*u)*v,e=.62+n*.72;
+  const C=t===1?[44,84,16]:[20,58,74];d[i]=C[0]*e;d[i+1]=C[1]*e;d[i+2]=C[2]*e;d[i+3]=255}
+ k.putImageData(im,0,0);
+ drawIn(terrain,()=>{c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='color-dodge';c.imageSmoothingEnabled=true;c.drawImage(m,0,0,w,h,0,0,w*4,h*4);c.restore()});
+}
+const _v27dStart=start;
+start=function(...a){const r=_v27dStart(...a);try{land27()}catch(e){warn27('land',e)}return r};
+window.__obaytarV27d={land27,LAND27,LUM27,lumen27,flame27,boom27,WET27};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
