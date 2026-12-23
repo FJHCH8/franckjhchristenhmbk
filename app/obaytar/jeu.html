@@ -15902,7 +15902,7 @@ function lumen27(){
  for(const q of waves)if(q.age<.7)put(q.x,q.y-6,70+q.age*170,q.age<.12?'#fff4d8':'#ffa850',.95*(1-q.age/.7));
  put(me.x,me.y-6,96,'#a8b4c8',.12*(1-(typeof RV29==='undefined'?+!!inn:RV29.k)));
  // plafond : jamais plus du double, sinon le sol devient blanc
- k.globalAlpha=1;k.globalCompositeOperation='darken';k.fillStyle='rgb(128,118,108)';k.fillRect(0,0,w,h);LUM27.n=n;
+ k.globalAlpha=1;k.globalCompositeOperation='darken';k.fillStyle='rgb(114,107,100)';k.fillRect(0,0,w,h);LUM27.n=n;
  c.save();c.globalCompositeOperation='color-dodge';c.imageSmoothingEnabled=true;c.drawImage(LUM27.cv,left,top,w*Q27,h*Q27);c.restore()
 }
 const _v27dSky=skyTint;
@@ -20728,6 +20728,107 @@ const PLUS33={
 for(const k in PLUS33){const f0=RF22f[k];if(!f0)continue;RF22f[k]=(r,S)=>{f0(r,S);const m=fR22f;if(m.w*m.h<5200)return;const n=min(PLUS33[k].length,1+F((m.w*m.h-5200)/2100));
  for(const s of PLUS33[k].slice(0,n)){const [a,t]=s.split(':');if(!F22f[t])continue;const q=/^at(\.\d+)(\.\d+)$/.exec(a);if(q)at31(+q[1],+q[2],t,{tint:S.tint});else one22f(a,t,{tint:S.tint})}}}
 window.__obaytarV33c={DEM33,maison33,PLUS33};
+// ---------------------------------------------------------------- Obaytar 3.3 • (d) l'image et le corps : lumière qui déborde, toits patinés, brume de sang, armes qui tombent des mains, corps qui réagissent, soldats qui plongent
+const FX33={mist:[],guns:[],on:true,slow:0,at:0,a:null,b:null,pt:new Map(),halo:0};
+// ------------------------------------------------ la lumière déborde : lampes, flammes, éclairs de tir et néons bavent doucement autour d'eux ; coupé tout seul si le téléphone peine
+function bloom33(){
+ const C=c.canvas,P=performance.now(),d=P-FX33.at;FX33.at=P;if(d<250){FX33.slow+=((d>30?1:0)-FX33.slow)*.012;if(FX33.on&&FX33.slow>.72&&FX33.auto!==false)FX33.on=false}
+ if(!FX33.on||!C||!C.width||KC33.on&&me&&me.dead)return;
+ const w=max(40,F(viewW/5)),h=max(40,F(viewH/5)),w2=F(w/4),h2=F(h/4);if(!FX33.a||FX33.a.width!==w||FX33.a.height!==h){FX33.a=cv(w,h);FX33.b=cv(w2,h2)}
+ const A=FX33.a.getContext('2d'),B=FX33.b.getContext('2d');A.imageSmoothingEnabled=B.imageSmoothingEnabled=true;
+ A.globalAlpha=1;A.globalCompositeOperation='copy';A.drawImage(C,0,0,C.width,C.height,0,0,w,h);
+ // on ne garde que ce qui brille vraiment, et plutôt ce qui est chaud
+ A.globalCompositeOperation='multiply';A.drawImage(FX33.a,0,0);A.drawImage(FX33.a,0,0);A.fillStyle='#ffc88a';A.fillRect(0,0,w,h);
+ B.globalAlpha=1;B.globalCompositeOperation='copy';B.drawImage(FX33.a,0,0,w,h,0,0,w2,h2);
+ c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;// une grande explosion éclaire déjà tout : le halo s'efface alors pour ne pas blanchir l'image
+ let feu=0;for(const q of waves)if(q.age<.8&&visible(q,60))feu=1;FX33.halo+=((feu?.25:RV29.k>.5?.55:1)-FX33.halo)*.2;
+ c.globalCompositeOperation='screen';c.globalAlpha=.2*FX33.halo;c.drawImage(FX33.a,0,0,C.width,C.height);c.globalAlpha=.34*FX33.halo;c.drawImage(FX33.b,0,0,C.width,C.height);
+ // l'étalonnage : ombres bleu nuit, hautes lumières chaudes
+ c.globalCompositeOperation='soft-light';c.globalAlpha=.3-.14*RV29.k;c.fillStyle='#1a2a50';c.fillRect(0,0,C.width,C.height);c.restore()
+}
+const _b33dSky=skyTint;skyTint=function(...a){const r=_b33dSky(...a);if(mode==='match'&&me&&!CR28.busy)try{bloom33()}catch(e){FX33.on=false;warn28('halo',e)}return r};
+// ------------------------------------------------ les toits ont vécu : une lumière qui vient du ciel, des salissures, des coulures, jamais deux fois les mêmes
+const NOI33=(()=>{let q=null;return()=>{if(q)return q;const n=96,k=(q=cv(n,n)).getContext('2d'),G=(s,f)=>{const v=Array.from({length:s*s},()=>Math.random());return(x,y)=>{const u=x/n*s,w=y/n*s,i=F(u),j=F(w),a=u-i,b2=w-j,p=(x,y)=>v[(y%s)*s+x%s],sa=a*a*(3-2*a),sb=b2*b2*(3-2*b2);return(p(i,j)*(1-sa)+p(i+1,j)*sa)*(1-sb)+(p(i,j+1)*(1-sa)+p(i+1,j+1)*sa)*sb}},g1=G(5),g2=G(13),g3=G(31);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const z=g1(x,y)*.5+g2(x,y)*.32+g3(x,y)*.18,d=(BY32[(y&3)*4+(x&3)]/16-.5)*.05,l=z+d;k.fillStyle=l<.38?'rgba(8,10,22,.2)':l<.45?'rgba(10,12,24,.1)':l>.64?'rgba(255,240,214,.09)':l>.58?'rgba(255,240,214,.045)':'rgba(0,0,0,0)';k.fillRect(x,y,1,1)}
+ return q}})();
+function patine33(w,h,sx,sy){
+ const id=w+'x'+h+':'+sx+','+sy;let q=FX33.pt.get(id);if(q)return q;q=cv(w,h);const k=q.getContext('2d'),N=NOI33();k.imageSmoothingEnabled=false;
+ for(let y=-(sy%192);y<h;y+=192)for(let x=-(sx%192);x<w;x+=192)k.drawImage(N,x,y,192,192);
+ const g=k.createLinearGradient(0,0,w,h*.82);g.addColorStop(0,'rgba(255,238,206,.13)');g.addColorStop(.38,'rgba(255,238,206,0)');g.addColorStop(.6,'rgba(8,12,34,0)');g.addColorStop(1,'rgba(8,12,34,.27)');k.fillStyle=g;k.fillRect(0,0,w,h);
+ // la façade du bas garde ses couleurs
+ k.globalCompositeOperation='destination-out';const f=k.createLinearGradient(0,h-52,0,h-34);f.addColorStop(0,'rgba(0,0,0,0)');f.addColorStop(1,'rgba(0,0,0,.8)');k.fillStyle=f;k.fillRect(0,h-52,w,52);
+ FX33.pt.set(id,q);return q
+}
+const pose33=(C,x,y)=>{const k=C.getContext('2d');k.save();k.setTransform(1,0,0,1,0,0);k.globalAlpha=1;k.globalCompositeOperation='source-atop';k.drawImage(patine33(C.width,C.height,abs(R(x*7+y*3))%180,abs(R(y*5+x*2))%180),0,0);k.restore()};
+const _b33dSprite=roofSprite29;roofSprite29=function(o,force){const k=SPR29.get(o.id+':'+o.x),a0=k&&k.at,S=_b33dSprite(o,force);if(S&&S.at!==a0)try{pose33(S.cv,o.x,o.y)}catch(e){warn28('patine',e)}return S};
+function toits33(){for(const S of sh22f)if(S.roof&&!S.roof.pt33){S.roof.pt33=1;pose33(S.roof,S.rx,S.ry)}}
+// ------------------------------------------------ la brume de sang : elle part dans l'axe de la balle, s'ouvre, retombe
+const SG33=HEAT32.length;HEAT32.push(['#450a0b','#611011','#7e1716','#9c211d','#b8332a'],['#300809','#430b0c','#5a1011','#701615','#871f1b']);
+function mist33(x,y,a,s,big){if(!blood||KC33.on)return;if(FX33.mist.length>26)FX33.mist.shift();const r=()=>Math.random();FX33.mist.push({x,y,a,s,t:now,l:.62+.3*s,p:Array.from({length:big?9:6},(_,i)=>({a:a+(r()-.5)*(big?5.4:1.15),q:(big?8:7)+r()*r()*(big?40:34),r:2.5+r()*r()*(big?8:6),v:rand(3),z:r()*.07,u:r()*7}))})}
+function drawMist33(){
+ for(const m of FX33.mist){const f=now-m.t;if(f<0||f>m.l||!visible(m,70))continue;
+  for(const p of m.p){const g=f-p.z;if(g<0)continue;const w=1-Math.exp(-g*9),k=f/m.l;puffDraw32(m.x+cos(p.a)*p.q*w*m.s,m.y+sin(p.a)*p.q*w*.68*m.s+g*g*20-p.u*w,p.r*m.s*(.55+.75*w),SG33+(k>.34?1:0),p.v,(k<.12?.78:.62*(1-(k-.12)/.88)))}
+ }c.globalAlpha=1;if(!KC33.on)FX33.mist=FX33.mist.filter(m=>now-m.t<m.l)
+}
+// ------------------------------------------------ l'arme tombe des mains : elle vole, tourne, rebondit, reste là ; relevé, le soldat la reprend
+function lache33(o,a,sl){
+ if(!o||o.horse||o.car||!(sl>0)||KC33.on)return;const G=FX33.guns;if(G.length>22)G.shift();const s=45+Math.random()*50;
+ G.push({s:sl,u:o,x:o.x+(o.face||1)*8,y:o.y+1,h:12,vz:70+Math.random()*50,vx:cos(a)*s+(o.face||1)*18,vy:sin(a)*s*.6+(Math.random()-.5)*20,a:0,va:(Math.random()<.5?-1:1)*(9+Math.random()*8),f:o.face||1,t:now,n:0})
+}
+function guns33(dt){
+ for(let i=FX33.guns.length-1;i>=0;i--){const g=FX33.guns[i];if(now-g.t>60||g.u&&!g.u.down&&!g.u.dead&&now-g.t>.6){FX33.guns.splice(i,1);continue}if(g.rest)continue;
+  g.vz-=330*dt;g.h+=g.vz*dt;const nx=g.x+g.vx*dt,ny=g.y+g.vy*dt;if(free(nx,g.y,2))g.x=nx;else g.vx*=-.4;if(free(g.x,ny,2))g.y=ny;else g.vy*=-.4;g.a+=g.va*dt;
+  if(g.h<=0){g.h=0;g.n++;if(visible(g,50)&&canSound()&&dist(g,observer())<300){const s=spatial(g),t=sfx.currentTime,v=.11/g.n;os(s,t,{type:'triangle',f:1900+rnd(700),f2:900,dur:.06,v});os(s,t+.012,{type:'square',f:3100+rnd(900),f2:2100,dur:.035,v:v*.4});nz(s,t,{type:'bandpass',f:2600,f2:1300,q:1.1,dur:.05,v:v*1.2})}
+   if(g.n>=3||g.vz>-30){g.rest=1;g.a=R(g.a/PI)*PI+(g.s*.37%.5)-.25}else{g.vz*=-.36;g.vx*=.5;g.vy*=.5;g.va*=.55}}}
+}
+function drawGuns33(){for(const g of FX33.guns){if(!visible(g,24))continue;c.save();c.globalAlpha=now-g.t>54?max(0,(60-now+g.t)/6):1;oval(R(g.x),R(g.y)+1,g.h>3?6:9,2,'#04070c66');c.translate(R(g.x),R(g.y-g.h));c.scale(g.f,1);c.rotate(g.a);gun31(g.s);c.restore()}}
+// ------------------------------------------------ une balle qui traverse un corps au sol le secoue encore ; une explosion le soulève
+function corps33(){
+ if(!blood)return;for(const z of bolts){
+  for(const r of ragdolls)if(z.r33!==r&&now-r.t0>.25&&abs(z.x-r.x)<13&&abs(z.y-r.y)<7){z.r33=r;const a=atan2(z.dy,z.dx);r.vx+=z.dx*46;r.vy+=z.dy*30;r.t33=now;fan29(r.x,r.y,4,a,5,80,.8);mist33(r.x,r.y-5,a,.6);if(visible(r,60))wet29(r,'bon',.5,1.1)}
+  for(const q of rot16){if(z.r33===q)continue;const x=q.body?q.body.x:q.x,y=q.body?q.body.y:q.y;if(now-q.t0>5&&abs(z.x-x)<13&&abs(z.y-y)<7){z.r33=q;const a=atan2(z.dy,z.dx);fan29(x,y,4,a,4,64,.9);streak29(x,y,a,2,14)}}}
+}
+const _b33dEclat=eclat32;eclat32=function(o,pw=1,...a){const n=EX32.length,r=_b33dEclat(o,pw,...a);if(EX32.length!==n&&blood&&mode==='match')try{
+ let m0=0;for(const g of ragdolls){const d=H(g.x-o.x,g.y-o.y);if(d<78){const a=atan2(g.y-o.y,g.x-o.x),k=(1-d/78)*pw;g.vx+=cos(a)*230*k;g.vy+=sin(a)*170*k;g.t33=now;fan29(g.x,g.y,6,a,9,150,.7);if(m0++<2)mist33(g.x,g.y-6,a,.85,1)}}
+ let m=0;for(const q of rot16){const x=q.body?q.body.x:q.x,y=q.body?q.body.y:q.y,d=H(x-o.x,y-o.y);if(d<46&&m++<3){const a=atan2(y-o.y,x-o.x);fan29(x,y,6,a,12,190,.8);streak29(x,y,a,5,34);if(m===1)mist33(x,y-6,a,.9,1)}}
+ for(const g of FX33.guns){const d=H(g.x-o.x,g.y-o.y);if(d<70){const a=atan2(g.y-o.y,g.x-o.x),k=1-d/70;g.rest=0;g.n=0;g.h=max(1,g.h);g.vz=60+120*k;g.vx=cos(a)*150*k;g.vy=sin(a)*110*k;g.va=14*(Math.random()<.5?-1:1)}}
+}catch(e){warn28('souffle',e)}return r};
+// une grenade qui tue projette une étoile de sang autour du point d'impact
+const _b33dDown=downUnit;downUnit=function(o,p,...z){const was=o&&(o.down||o.dead),sl=o&&o.slot,r=_b33dDown(o,p,...z);if(o&&!was&&(o.down||o.dead)&&mode==='match')try{const q=o.pending16||o.cause16||{},a=q.a??(p&&p!==o?atan2(o.y-p.y,o.x-p.x):0),bl=q.kind==='blast'||blast16>0;o.dv33=null;lache33(o,a,sl);
+ if(blood&&!o.car){mist33(o.x,o.y-11,a,bl?1.25:1.05,bl);if(bl)for(let i=0;i<7;i++)streak29(o.x,o.y,i/7*T+.3,2,20+rnd(22))}}catch(e){warn28('chute',e)}return r};
+const _b33dHurt=damage;damage=function(o,d,p,...z){const h=o&&o.hp,dn=o&&(o.down||o.dead);if(o&&o.dv33&&blast16&&o.dv33.k==='plonge'&&d<900)d*=.55;const r=_b33dHurt(o,d,p,...z);
+ if(o&&h!==undefined&&!dn&&o.hp<h&&mode==='match'&&!o.car&&p&&p!==o)try{const L0=h-o.hp,a=atan2(o.y-p.y,o.x-p.x);
+  if(!o.down&&!o.dead&&L0>=12&&stab14!==p)mist33(o.x+cos(a)*5,o.y-11,a,min(1,.5+L0/90));
+  if(blast16&&!o.down&&!o.dead&&L0>=22&&o!==me&&!o.horse&&!o.k29&&!o.prison&&!o.aiding)o.dv33={k:'souffle',t0:now,a,v:120,f:cos(a)>=0?1:-1,d:.62,l:1.05+Math.random()*.4,u:.5}
+ }catch(e){warn28('brume',e)}return r};
+// ------------------------------------------------ une grenade roule vers eux : ils plongent, se couvrent la tête, se relèvent ; une balle siffle : ils rentrent la tête
+ARMS29.tete33=p=>{arm29(p,-5,-13,-3,-23);arm29(p,5,-13,4,-23)};
+function plonge33(p){
+ if(p===me||p.dv33||p.dead||p.down||p.car||p.horse||p.prison||p.heli17||p.k29||p.strip23||p.aiding||p.hosp17||p.stun>0)return;
+ for(const q of orbs){if(q.smoke||q.life>1.15||q.life<.12)continue;const d=H(q.x-p.x,q.y-p.y);if(d>80)continue;const id=(p.id||0)*7.13+(q.k33??(q.k33=Math.random()*50)),h=sin(id)*.5+.5;if(h<.2)continue;if(q.life>.5+.65*h)continue;
+  const a=d<3?Math.random()*T:atan2(p.y-q.y,p.x-q.x);p.dv33={k:'plonge',t0:now,a,v:165,f:cos(a)>=0?1:-1,d:.4,l:q.life+.35+Math.random()*.4,u:.42};p.reload=0;if(visible(p,40))fx('swipe',p);return}
+}
+function tick33(p,dt){const D=p.dv33;if(!D)return false;const e=now-D.t0;if(e<0||e>D.d+D.l+D.u||p.down||p.dead||p.car||p.prison||p.k29){p.dv33=null;return false}
+ p.walking=false;p.face=D.f;if(e<D.d){const v=D.v*(1-.45*e/D.d)*dt;move(p,cos(D.a)*v,sin(D.a)*v*.85)}else if(!D.p){D.p=1;for(let i=0;i<7;i++){const a=Math.random()*T;particles.push({x:p.x+cos(a)*8,y:p.y+2,vx:cos(a)*(20+Math.random()*30),vy:sin(a)*8-8,c:i%2?'#8d8778':'#6b665a',t:.2+Math.random()*.2})}if(D.k==='souffle'&&blood)stampBlood(p.x,p.y+1,3)}return true}
+const _b33dThink=think;think=function(p,dt,...a){if(p&&mode==='match'){if(p.dv33&&tick33(p,dt))return;if(orbs.length)plonge33(p);if(p.dv33)return}return _b33dThink(p,dt,...a)};
+const _b33dSoldier=soldier;soldier=function(p,t,pose=false,...z){const D=p&&p.dv33;if(!D||pose||p.menu28||p.down||p.dead||mode!=='match')return _b33dSoldier(p,t,pose,...z);
+ const e=now-D.t0,f=D.f;if(e<0||e>D.d+D.l+D.u)return _b33dSoldier(p,t,pose,...z);let P;
+ if(D.k==='plonge'){const a=sm29(0,D.d*.8,e),u=sm29(D.d+D.l,D.d+D.l+D.u*.7,e);P={rot:f*1.2*a*(1-u),y:12*sin(PI*cl(e/D.d,0,1))-2*a*(1-u),k:.85*u*(1-sm29(D.d+D.l+D.u*.55,D.d+D.l+D.u,e)),arms:e<D.d?'vol':u<.4?'tete33':0,sc:1-.1*a*(1-u)}}
+ else{const a=sm29(0,D.d*.85,e),u=sm29(D.d+D.l,D.d+D.l+D.u*.7,e);P={rot:-f*(1.16+T)*a+(u>0?f*1.16*u:0),y:24*sin(PI*cl(e/D.d,0,1))-2*a*(1-u),k:.9*u*(1-sm29(D.d+D.l+D.u*.55,D.d+D.l+D.u,e)),arms:e<D.d?'vol':u<.3?'ventre':0,sc:1-.12*a*(1-u)}}
+ posed29(p,P,t,()=>_b33dSoldier({...p,dv33:null,walking:false,fx:0,flash:0,swing:0},t,pose,...z))};
+// ------------------------------------------------ une grenade près de soi se voit et se situe
+function grenade33(){
+ if(!me||me.dead||me.down||me.car)return;for(const q of orbs){if(q.smoke)continue;const d=H(q.x-me.x,q.y-me.y),bad=!q.source||q.source.team!==me.team;if(!visible(q,20))continue;const on=(now*(q.life<.6?11:6))%1<.5;
+  if(bad){c.save();c.globalAlpha=.75;c.strokeStyle=on?'#ff3b46':'#7a1c22';c.lineWidth=1;c.beginPath();c.ellipse(R(q.x),R(q.y)+1,60,36,0,0,T);c.stroke();c.globalAlpha=.1;c.fillStyle='#ff3b46';c.fill();c.restore();
+   if(d<130&&d>12){const a=atan2(q.y-me.y,q.x-me.x),x=R(me.x+cos(a)*24),y=R(me.y-12+sin(a)*24);b(x-5,y-6,11,12,'#050608');b(x-3,y-2,6,6,on?'#ff3b46':'#fff');b(x-1,y-4,3,2,'#c8ccd2');b(x+2,y-5,2,1,'#c8ccd2');c.save();c.translate(R(me.x+cos(a)*35),R(me.y-12+sin(a)*35));c.rotate(a);b(-2,-3,2,7,'#fff');b(0,-2,2,5,'#fff');b(2,-1,2,3,'#fff');c.restore()}}
+  if(on)b(R(q.x)-1,R(q.y-q.h)-5,2,2,'#ff3b46')}
+}
+const _b33dMarks=marks;marks=function(...a){const r=_b33dMarks(...a);if(mode==='match')try{drawGuns33()}catch(e){warn28('armes',e)}return r};
+const _b33dFx=drawEffects;drawEffects=function(...a){const r=_b33dFx(...a);if(mode==='match')try{c.save();drawMist33();c.restore();if(!KC33.on)grenade33()}catch(e){warn28('brume',e)}return r};
+const _b33dTick=tick;tick=function(dt,...a){if(mode==='match'&&!isPaused&&!matchEnd&&me)try{corps33();guns33(dt)}catch(e){warn28('corps',e)}return _b33dTick(dt,...a)};
+const _b33dSpawn=spawn;spawn=function(p,...a){const r=_b33dSpawn(p,...a);if(p)p.dv33=null;return r};
+const _b33dStart=start;start=function(...a){FX33.mist=[];FX33.guns=[];FX33.on=true;FX33.slow=0;const r=_b33dStart(...a);try{toits33()}catch(e){warn28('toits',e)}return r};
+window.__obaytarV33d={FX33,mist33,lache33,plonge33,patine33};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
