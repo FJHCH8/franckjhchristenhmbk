@@ -15940,7 +15940,7 @@ function fin27(o){
   try{
    if(w!==kw||h!==kh||!paint){kw=bg.width=w;kh=bg.height=h;paint=sky27(bg,o)}
    paint(t);
-   drawIn(mv,()=>{b(0,0,54,48,'#141c22');b(0,40,54,8,'#0c1216');oval(27,43,15,3,'#05080d');c.save();c.translate(27,43);c.scale(1.12,1.12);soldier({...best,walking:false,face:1,fx:0,flash:0,swing:0,recover:0,heli17:null,dead:0,down:false,prison:null,car:null,str22:false,ag25:null,limbs21:null,lost21:null,hp:100},t,true);c.restore()});
+   drawIn(mv,()=>{b(0,0,54,48,'#141c22');b(0,40,54,8,'#0c1216');oval(27,43,15,3,'#05080d');c.save();c.translate(27,43);soldier({...best,walking:false,face:1,fx:0,flash:0,swing:0,recover:0,heli17:null,dead:0,down:false,prison:null,car:null,str22:false,ag25:null,limbs21:null,lost21:null,hp:100},t,true);c.restore()});
    const k=cl((t-1.1)/1.2,0,1);for(const q of nums){const v=String(R(q.dataset.n*k));if(q.textContent!==v)q.textContent=v}
   }catch(e){warn27('fin',e)}
   if(t>14&&end17&&end17.cv===el&&!pubBusy)end17.close()
@@ -15972,7 +15972,7 @@ function lumen27(){
  const lamp=.2+.14*night;
  for(let i=0;i<lights.length;i++)if(!brokenLights.has(i))put(lights[i][0],lights[i][1]+8,86,'#ffc878',lamp);
  for(const m of motors){if(m.repair&&!m.fix22h)continue;
-  if(m.driver&&!m.repair){const a=m.angle||0;put(m.x+cos(a)*46,m.y+sin(a)*46,48,'#fff0cc',.34);put(m.x+cos(a)*84,m.y+sin(a)*84,40,'#fff0cc',.2)}
+  if(m.driver&&!m.repair){const a=m.angle||0;put(m.x+cos(a)*46,m.y+sin(a)*46,44,'#fff0cc',.13);put(m.x+cos(a)*84,m.y+sin(a)*84,42,'#fff0cc',.2)}
   if(m.burning>0)put(m.x,m.y-6,92+sin(now*17+m.x)*6,'#ff9a4a',.62);
   if(m.fix22h&&sin(now*13+m.x)>.55)put(m.x,m.y-4,44,'#bfe4ff',.6)}
  for(const f of fires15)put(f.x,f.y-6,f.r*4+34+sin(now*15+f.seed*7)*5,'#ff9a4a',.5*min(1,f.life/1.5));
