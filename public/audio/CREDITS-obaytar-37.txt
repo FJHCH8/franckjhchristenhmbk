@@ -1,0 +1,6 @@
+Obaytar 3.7
+
+obaytar-37-ragnarok.mp3 : « Ragnarok », fourni par Franck (le temple du même nom)
+obaytar-37-opak-tipallid.mp3 : « Opak Tipallid », fourni par Franck (la prière au monument)
+obaytar-37-priere.mp3 : la prière de l'église, voix de synthèse
+  Voix Piper « de_DE-thorsten_emotional-medium » (corpus Thorsten-Voice, CC0)

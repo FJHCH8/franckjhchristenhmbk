@@ -2662,7 +2662,7 @@ const blocks=[
  [808,2312,179,161,22],[1114,2325,183,140,23],[1504,2320,173,170,24],
  [1845,2281,191,174,25],[2224,2304,251,181,26],[2728,2280,156,163,27]
 ];
-const placeName=id=>{const n={46:['Östéka','Östéka'],47:['Hov','Hov'],10:['Hôpital','Ospital'],11:['Galyankapulpys','Galyankapulpys'],12:['Pharmacie','Apotikerezh'],13:['Sharko Banga','Sharko Banga'],14:['Place du marché','Plasenn ar marc’had'],15:['Flipör','Flipör'],16:['Garage','Garañj'],17:['Mario & Luigis','Mario & Luigis'],18:['Óskoda','Óskoda'],19:['Noyel Roz','Noyel Roz'],20:['Sam Telecom','Sam Telecom'],21:['Peeporn','Peeporn'],24:['Flipör','Flipör'],26:['Épicerie','Ispiserezh'],31:['Garages','Kardirioù'],32:['Parking','Parklec’h'],33:['Wolfram market','Wolfram market'],34:['Flipör','Flipör'],35:['Vaniy Kaffe','Vaniy Kaffe']}[id];return n?tr(...n):tr('Maison','Ti')};
+const placeName=id=>{const n={46:['Östéka','Östéka'],47:['Ragnarok','Ragnarok'],10:['Hôpital','Ospital'],11:['Galyankapulpys','Galyankapulpys'],12:['Pharmacie','Apotikerezh'],13:['Sharko Banga','Sharko Banga'],14:['Place du marché','Plasenn ar marc’had'],15:['Flipör','Flipör'],16:['Garage','Garañj'],17:['Mario & Luigis','Mario & Luigis'],18:['Óskoda','Óskoda'],19:['Noyel Roz','Noyel Roz'],20:['Sam Telecom','Sam Telecom'],21:['Peeporn','Peeporn'],24:['Flipör','Flipör'],26:['Épicerie','Ispiserezh'],31:['Garages','Kardirioù'],32:['Parking','Parklec’h'],33:['Wolfram market','Wolfram market'],34:['Flipör','Flipör'],35:['Vaniy Kaffe','Vaniy Kaffe']}[id];return n?tr(...n):tr('Maison','Ti')};
 const mapCode=o=>o.id===10?'+':o.id===11?'M':o.id===18?'P':String(o.id);
 function extendKoun(){
  // Road loops and crossings between the four districts.
@@ -16258,7 +16258,7 @@ mapOn=function(el,small=false){
  try{drawIn(el,()=>{const s=el.width/W;c.save();c.scale(s,s);
   const named=new Set([1,2,3,10,11,18,46]);
   for(const q of rooms){if(named.has(q.id))continue;const n=String(mapCode(q));word(n,q.x+q.w/2+4,q.y+q.h/2+32,'#05080d',82);word(n,q.x+q.w/2,q.y+q.h/2+28,'#dfe6ec',82)}
-  const at=id=>rooms.find(q=>q.id===id),nm=[[1,tr('Radio','Skingomz')],[2,tr('Infirmerie','Klañvdi')],[3,'Flipör'],[10,placeName(10)],[11,'Galyankapulpys'],[18,placeName(18)],[46,'Östéka'],[47,'Hov']];
+  const at=id=>rooms.find(q=>q.id===id),nm=[[1,tr('Radio','Skingomz')],[2,tr('Infirmerie','Klañvdi')],[3,'Flipör'],[10,placeName(10)],[11,'Galyankapulpys'],[18,placeName(18)],[46,'Östéka'],[47,'Ragnarok']];
   for(const [id,n] of nm){const q=at(id);if(q)chip28(n,q.x+q.w/2+(id===2?-30:id===3?40:0),q.y+q.h/2+(id===2?96:id===3?-50:32),'#f4efe2',94)}
   rally.forEach(([x,y],i)=>chip28(districtNames()[i].toUpperCase(),x,y+(i?-70:90),gold,102));
   const o=mode==='match'&&me?observer():null;
@@ -22234,11 +22234,13 @@ function recueil36(dt){
 const _b34nTick=tick;tick=function(dt){const r=_b34nTick(dt);if(mode==='match'&&!isPaused&&!matchEnd)try{recueil36(min(.05,dt||.016))}catch(e){warn28('recueil',e)}return r};
 const _b34nSoldat=soldier;soldier=function(p,t,...a){if(p!==me||!REC36.k||mode!=='match'||p.down||p.dead||SAC34.on||RIT34.on)return _b34nSoldat(p,t,...a);const k=REC36.k,s=p.slot;if(k>.4)p.slot=0;c.save();try{posed29(p,{k,arms:k>.6?'prie34':null},t,()=>_b34nSoldat(p,t,...a))}finally{c.restore();p.slot=s}};
 const _b34nStart=start;start=function(...a){HOV36.o=null;Object.assign(REC36,{k:0,t:0,dit:-99});return _b34nStart(...a)};
-const _b34nNoms=noms35;noms35=function(){const N=_b34nNoms();N.splice(2,0,{n:'Hov',x:HOV36.cx,y:HOV36.by-40});return N};
+const _b34nNoms=noms35;noms35=function(){const N=_b34nNoms();N.splice(2,0,{n:'Ragnarok',x:HOV36.cx,y:HOV36.by-40});return N};
 window.__obaytarV34n={HOV36,GIB36,REC36};
 // ---------------------------------------------------------------- Obaytar 3.4 • (o) les voix qui manquaient : Peepo à la radio (français, breton, langue de Koun), la prière à Franck, le cri des soldats
-const VOX36={"fr":{"a":[0.1,3.983],"b":[4.383,2.232],"c":[6.915,2.518],"d":[9.733,2.988],"e":[13.021,2.049],"f":[15.37,2.979],"g":[18.649,3.821],"h":[22.77,3.35],"i":[26.42,3.96],"j":[30.68,4.587],"k":[35.567,4.746],"l":[40.614,3.419],"m":[44.332,4.029],"n":[48.662,2.701],"o":[51.663,2.939],"p":[54.902,3.513],"q":[58.715,4.298]},"br":{"a":[0.1,4.564],"b":[4.964,3.456],"c":[8.721,2.948],"d":[11.969,3.806],"e":[16.075,2.799],"f":[19.174,3.88],"g":[23.354,4.385],"h":[28.039,3.82],"i":[32.159,3.752],"j":[36.211,4.9],"k":[41.411,5.793],"l":[47.503,4.052],"m":[51.855,5.243],"n":[57.398,3.925],"o":[61.624,3.449],"p":[65.373,4.13],"q":[69.803,4.9]},"ri":{"k0":[0.1,2.375],"k1":[2.775,1.804],"k2":[4.879,1.381],"k3":[6.561,3.596],"p0":[10.457,6.294],"p1":[17.051,3.123],"p2":[20.474,2.024],"c0":[22.799,4.1],"c1":[27.198,4.1],"c2":[31.598,4.1]}},DEB36={"a":"Monte, je te redépose","b":"Libéré ? Monte vite","c":"Terminus. Fais","d":"Posé. Je repasse","e":"Dehors ! J","f":"Ici Peepo. Posé dans","g":"Extraction ! Je","h":"Je décolle ! Montez","i":"Smakozayskel en route","j":"Alerte Smakozayskel","k":"Ici Peepo. Pas de H","l":"Ici Peepo. Le H est","m":"Je me pose sur le H","n":"Tant pis, je file","o":"Accroche-toi. Prochain","p":"Libéré ? Un taxi","q":"Pas de H ici"},PISTE36={fr:'peepo-fr',br:'peepo-br',ri:'rites'},BUF36={},DIT36={src:null,qui:'',n:0};
-function charge36(k){const b=BUF36[k]||(BUF36[k]={buf:null,p:null});if(!b.p&&sfx)b.p=fetch('/audio/obaytar-36-'+PISTE36[k]+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(a=>new Promise((ok,ko)=>sfx.decodeAudioData(a,ok,ko))).then(d=>b.buf=d).catch(()=>{b.p=null;return null});return b}
+const VOX36={"fr":{"a":[0.1,3.983],"b":[4.383,2.232],"c":[6.915,2.518],"d":[9.733,2.988],"e":[13.021,2.049],"f":[15.37,2.979],"g":[18.649,3.821],"h":[22.77,3.35],"i":[26.42,3.96],"j":[30.68,4.587],"k":[35.567,4.746],"l":[40.614,3.419],"m":[44.332,4.029],"n":[48.662,2.701],"o":[51.663,2.939],"p":[54.902,3.513],"q":[58.715,4.298]},"br":{"a":[0.1,4.564],"b":[4.964,3.456],"c":[8.721,2.948],"d":[11.969,3.806],"e":[16.075,2.799],"f":[19.174,3.88],"g":[23.354,4.385],"h":[28.039,3.82],"i":[32.159,3.752],"j":[36.211,4.9],"k":[41.411,5.793],"l":[47.503,4.052],"m":[51.855,5.243],"n":[57.398,3.925],"o":[61.624,3.449],"p":[65.373,4.13],"q":[69.803,4.9]},"ri":{"k0":[0.1,2.375],"k1":[2.775,1.804],"k2":[4.879,1.381],"k3":[6.561,3.596],"p0":[10.457,6.294],"p1":[17.051,3.123],"p2":[20.474,2.024],"c0":[22.799,4.1],"c1":[27.198,4.1],"c2":[31.598,4.1]},"eg":{"e0":[0.1,6.707],"e1":[7.107,6.717],"e2":[14.124,3.611],"e3":[18.035,2.837]}},DEB36={"a":"Monte, je te redépose","b":"Libéré ? Monte vite","c":"Terminus. Fais","d":"Posé. Je repasse","e":"Dehors ! J","f":"Ici Peepo. Posé dans","g":"Extraction ! Je","h":"Je décolle ! Montez","i":"Smakozayskel en route","j":"Alerte Smakozayskel","k":"Ici Peepo. Pas de H","l":"Ici Peepo. Le H est","m":"Je me pose sur le H","n":"Tant pis, je file","o":"Accroche-toi. Prochain","p":"Libéré ? Un taxi","q":"Pas de H ici"},PISTE36={fr:'36-peepo-fr',br:'36-peepo-br',ri:'36-rites',eg:'37-priere'},BUF36={},DIT36={src:null,qui:'',n:0};
+function charge36(k){const b=BUF36[k]||(BUF36[k]={buf:null,p:null});if(!b.p&&sfx)b.p=fetch('/audio/obaytar-'+PISTE36[k]+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(a=>new Promise((ok,ko)=>sfx.decodeAudioData(a,ok,ko))).then(d=>b.buf=d).catch(()=>{b.p=null;return null});return b}
+// la prière dans l'église : le texte de Franck, deux vers par souffle
+const PRI37=[['Daseda Yezus Khrist, Eztayday,','Ivarkale galani e, mazava.',5.9],['Ornadi zaskyaze, páni dested','U pákazuy ozenge daryazasg.',5.9],['Silú ganaze e.','',3],['Aman.','',2.8]];
 // joue une réplique ; si la piste n'est pas encore là, elle part dès qu'elle arrive, sauf si le moment est passé
 function dis36(k,c,{p=null,v=1,taux=1,qui='radio',apres=0,libre=false,fin=null}={}){
  const g=VOX36[k]?.[c];if(!g||(libre?!sfx:!canSound()))return 0;const b=charge36(k),n=++DIT36.n,t0=performance.now();
@@ -22263,7 +22265,7 @@ let coupe36=0;const _b34oTick=tick;tick=function(dt){const r=_b34oTick(dt);if(DI
 // le recueil des voix : on peut les écouter comme les autres
 const REC_VOX36=[...PEEP34.map((l,i)=>['k'+i,l.k,'Peepo · '+l.fr,'Peepo · '+l.br]),...PRI34.map((l,i)=>['p'+i,l[0],'La prière à Franck, '+(i+1)+' / 3','Ar bedenn da Franck, '+(i+1)+' / 3']),['c0','Hayl dastayum!','Le cri des soldats','Kriadenn ar soudarded']],VOX0=speechList.length;
 for(const l of REC_VOX36){VOICE_ORDER.push(speechList.length);speechList.push([l[1],l[2],l[3]])}
-const _b34oClip=speakClip;speakClip=function(i,who,preview=false,done=()=>{}){if(i<VOX0)return _b34oClip(i,who,preview,done);initSound();const c=REC_VOX36[i-VOX0][0];let vu=0;const fin=()=>{if(!vu++)done()};if(!dis36('ri',c,{qui:'recueil',libre:true,v:.9,fin}))setTimeout(fin,150);return {pause(){tais36()}}};
+const _b34oClip=speakClip;speakClip=function(i,who,preview=false,done=()=>{}){if(i<VOX0)return _b34oClip(i,who,preview,done);initSound();const c=REC_VOX36[i-VOX0][0];let vu=0;const fin=()=>{if(!vu++)done()};if(!dis36(c[0]==='e'?'eg':'ri',c,{qui:'recueil',libre:true,v:.9,fin}))setTimeout(fin,150);return {pause(){tais36()}}};
 window.__obaytarV34o={VOX36,BUF36,DIT36,dis36};
 // ---------------------------------------------------------------- Obaytar 3.4 • (p) une seule grammaire pour toutes les fenêtres : le titre d'abord, puis les lignes de haut en bas ; on ferme dans l'autre sens
 const MV36={pile:[],E:'cubic-bezier(.2,.75,.2,1)'};
@@ -22351,6 +22353,40 @@ const _b34pStart=start;start=function(...a){
  requestAnimationFrame(attend);return r
 };
 window.__obaytarV34p={MV36,lignes36,entre36};
+// ---------------------------------------------------------------- Obaytar 3.4 • (q) les chants des lieux sacrés : Östéka dans l'église, Ragnarok dans le temple, Opak Tipallid pour la prière à Franck ; la prière de l'église
+const CHANT37={osteka:{url:'',room:46,inG:.36,outR:170,outG:.16},ragnarok:{url:'/audio/obaytar-37-ragnarok.mp3',room:47,inG:.36,outR:150,outG:.17},franck:{url:'/audio/obaytar-37-opak-tipallid.mp3',inG:.4,outR:0,outG:0}};
+for(const [key,q] of Object.entries(CHANT37)){if(!q.url)continue;const a=new Audio();a.loop=true;a.preload='none';Object.assign(q,{key,sacre:true,lpIn:17000,bassG:0,a,dep:0});ZONES21.push(q);players21.add(a)}
+// un chant s'entend-il en ce moment ? alors les nappes de synthèse se taisent
+function chante37(){for(const k in CHANT37){const z=CHANT37[k];if(z.on&&!z.dead&&!z.a.paused&&z.a.currentTime>.05)return true}return false}
+const _b34qNappe=nappe34;nappe34=function(...a){if(chante37())return;return _b34qNappe(...a)};
+function sacreTick37(z){
+ const o=observer();if(!o||muted||SONG27.k||SAC34.on&&SAC34.ph!=='chasse'&&scene35()){taire37(z);return}
+ let d=0,dedans=true,src=o;
+ if(z.key==='franck'){if(!(RIT34.on||z.on&&o===me&&enMon34(o.x,o.y,6))){taire37(z);return}}
+ else{const r=z.r&&rooms.includes(z.r)?z.r:z.r=rooms.find(q=>q.id===z.room);if(!r){taire37(z);return}dedans=spot(o.x,o.y)===r;d=dedans?0:H(max(r.x-o.x,0,o.x-(r.x+r.w)),max(r.y-o.y,0,o.y-(r.y+r.h)));src={x:r.x+r.w/2,y:r.y+r.h/2};if(!dedans&&d>z.outR){taire37(z);return}}
+ zoneWire21(z);if(z.dead||!z.g)return;const t=sfx.currentTime;
+ if(!z.on){z.on=true;clearTimeout(z.to);if(z.key==='franck'||z.neuf!==false){z.neuf=false;try{z.a.currentTime=0}catch{}}z.dep=now;const p=z.a.play();if(p&&p.catch)p.catch(()=>{z.on=false;z.retry=1})}
+ // le chant monte doucement, s'efface sous la voix qui prie, s'étouffe derrière les murs
+ const n=dedans?1:cl(1-d/max(1,z.outR),0,1),voix=DIT36.src&&DIT36.qui==='moi'?.5:1;
+ z.g.gain.setTargetAtTime((dedans?z.inG:z.outG*n*n)*voix,t,now-z.dep<2.5?.9:.32);z.lp.frequency.setTargetAtTime(dedans?z.lpIn:300+n*620,t,.22);z.bass.gain.setTargetAtTime(dedans?0:7,t,.2);z.pan?.pan.setTargetAtTime(dedans?0:cl((src.x-o.x)/260,-.7,.7),t,.2)
+}
+function taire37(z){if(!z.on)return;z.on=false;try{z.g.gain.setTargetAtTime(0,sfx.currentTime,.55)}catch{}clearTimeout(z.to);z.to=setTimeout(()=>{if(!z.on)z.a.pause()},2600)}
+const _b34qZone=zoneTick21;zoneTick21=function(z){return z.sacre?sacreTick37(z):_b34qZone(z)};
+// ------------------------------------------------ la prière dans l'église : à genoux devant l'autel, sans jamais prendre la main ; bouger l'interrompt
+const EGP37={on:false,i:-1,t:0,dite:false,hors:0,to:0};
+{const st=document.createElement('style');st.textContent='#priere37{position:absolute;left:50%;bottom:31%;transform:translateX(-50%);width:max-content;max-width:min(88vw,560px);margin:0;padding:14px 20px 15px;background:#05070a;color:#fbf6e6;text-align:center;font-size:clamp(21px,5.2vw,29px);line-height:1.26;letter-spacing:.4px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .45s linear,visibility 0s .45s}#priere37.la{opacity:1;visibility:visible;transition:opacity .45s linear}#priere37::before{content:"";display:block;width:40px;height:2px;margin:0 auto 11px;background:#d8a63c}#priere37 span{opacity:0;transition:opacity .5s linear}#priere37 span.la{opacity:1}@media(orientation:landscape){#priere37{bottom:9%;max-width:50vw;font-size:clamp(19px,2.9vw,27px)}}'+
+ 'body.priere37 #hud#hud#hud>*:not(#hudTop):not(#stick),body.priere37 #hud#hud#hud #hudTop>*:not(#pause){opacity:0!important;visibility:hidden!important;pointer-events:none!important}';document.head.append(st);const p=document.createElement('p');p.id='priere37';p.setAttribute('aria-live','polite');$('#rite34').after(p)}
+function vers37(i){const p=$('#priere37');p.classList.remove('la');clearTimeout(EGP37.to);if(i<0)return;EGP37.to=setTimeout(()=>{if(!EGP37.on)return;p.textContent='';let j=0;PRI37[i].slice(0,2).forEach((v,k)=>{if(!v)return;if(k)p.append(document.createElement('br'));v.split(' ').forEach((w,m)=>{if(m)p.append(' ');const e=document.createElement('span');e.textContent=w;p.append(e);setTimeout(()=>e.classList.add('la'),160+j++*330)})});p.classList.add('la');dis36('eg','e'+i,{v:.9,taux:.94+((me?.id||0)%5)*.035,qui:'moi'})},i?460:120)}
+function finPri37(){if(!EGP37.on)return;EGP37.on=false;vers37(-1);document.body.classList.remove('priere37');if(DIT36.qui==='moi')tais36()}
+function prie37(dt){
+ const E=EGP37,l=me&&!me.dead&&!me.down&&!SAC34.on&&!RIT34.on?lieu36(me):0;
+ if(l!==1){E.hors+=dt;if(E.hors>4)E.dite=false}else E.hors=0;
+ if(E.on){if(l!==1||!REC36.t){finPri37();return}E.t+=dt;if(E.t>PRI37[E.i][2]+.5){E.t=0;E.i++;if(E.i>=PRI37.length){E.dite=true;finPri37();cloche34({x:OST36.cx,y:OST36.y+40},196,.1)}else vers37(E.i)}return}
+ if(l===1){charge36('eg');if(!E.dite&&REC36.t>2.4&&REC36.k>.9){E.on=true;E.i=0;E.t=0;document.body.classList.add('priere37');vers37(0)}}
+}
+const _b34qTick=tick;tick=function(dt){const r=_b34qTick(dt);if(mode==='match'&&!isPaused&&!matchEnd&&me)try{prie37(min(.05,dt||.016))}catch(e){warn28('prière37',e)}else if(EGP37.on)finPri37();return r};
+const _b34qStart=start;start=function(...a){finPri37();EGP37.dite=false;for(const k in CHANT37)CHANT37[k].neuf=true;return _b34qStart(...a)};
+window.__obaytarV34q={CHANT37,EGP37,chante37};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
