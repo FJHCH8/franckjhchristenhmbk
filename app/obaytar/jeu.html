@@ -6298,7 +6298,7 @@ const ROOF15={
   for(let i=x+2,k=0;i<x+w-2;i+=10,k++)b(i,y+h-20,min(10,x+w-2-i),8,k%2?'#f4efe4':'#2f7d6a');
   sign15(o,'WOLFRAM MARKET','#2f7d6a','#f4ffe8',tr('ouvert 24/7','digor 24/7'),y+h*.36);facade15(o,'shop')}
 };
-const ROOFKIND15={10:'hospital',11:'mall',12:'pharmacy',13:'bank',14:'market',15:'office',16:'garage',17:'restaurant',19:'clinic',20:'telecom',21:'club',22:'house',23:'house',24:'office',25:'house',26:'market',27:'house',31:'garage',32:'parking',33:'shop',34:'office',35:'restaurant'};
+const ROOFKIND15={10:'hospital',11:'mall',12:'pharmacy',13:'bank',14:'market',15:'office',16:'garage',17:'restaurant',19:'clinic',20:'telecom',21:'club',22:'house',23:'house',24:'office',25:'house',26:'market',27:'house',41:'house',42:'house',43:'house',44:'house',45:'house',31:'garage',32:'parking',33:'shop',34:'office',35:'restaurant'};
 const _v15Roof=roof;
 roof=function(o,alpha=1){
  const k=ROOFKIND15[o.id];if(!k)return _v15Roof(o,alpha);
@@ -8055,7 +8055,7 @@ start=function(...a){
 window.__obaytarV17a={get helis(){return helis17},skip17,roadNet17,BRAND17,cruise17};
 // ---------------------------------------------------------------- Obaytar 1.7 • (b) pièces, mobilier destructible, magasins, civils, hôpital
 // ------------------------------------------------ Maisons : salon, cuisine, chambre, salle de bain, WC
-const HOUSES17=[22,23,25,27,28,29,30];
+const HOUSES17=[22,23,25,27,28,29,30,41,42,43,44,45];
 function floor17(x,y,w,h,kind){
  if(kind==='wood'){b(x,y,w,h,'#6b4a33');for(let j=y;j<y+h;j+=5)b(x,j,w,1,'#5a3d2a');for(let j=y;j<y+h;j+=5)for(let i=x+((j/5)%3)*9;i<x+w;i+=27)b(i,j,1,5,'#4e3524')}
  if(kind==='tile'){b(x,y,w,h,'#d9d4c4');for(let j=y;j<y+h;j+=8)for(let i=x+((j/8)%2)*8;i<x+w;i+=16)b(i,j,8,8,'#3d4248')}
@@ -16565,7 +16565,7 @@ const K29={
  meeting:['parq','#5d6f80','screens map clock','#fff0d0','c mtable|T cabinet 1|BR plant2|BL cooler|TR printer|L bookcase'],
  openspace:['carpetB','#4c6078','win post win clock','#e8f0ff','C duo 3x2|T cabinet 3|BL plant2|BR cooler|R printer|L sofa2'],
  boss:['carpetR','#6b4d3a','win post win','#ffd79a','c desk29|T bookcase 2|R sofa2|BL globe|BR plant2|TL cabinet'],
- garage:['concrete','#7a6a55','keys cable post','#ffe0b0','C lift 2x1|T toolbench 3|L tires 2|R drum 3|BL tires 2|BR tires|R toolbenchV'],
+ garage:['concrete','#7a6a55','keys cable post','#ffe0b0','c lift|T toolbench 3|L tires 2|R drum 3|BL tires 2|BR tires|R toolbenchV'],
  tools:['steel','#665a4a','keys keys cable','#ffd08a','T toolbench 2|L toolbenchV|R rack29|B tires 2|BR drum'],
  office:['parq','#6a7078','win post clock','#ffe6bd','c desk29|T cabinet 2|R bookcase|BL plant|BR cooler|TL printer'],
  cuisine:['check','#93a0a2','keys cable','#fff0d0','T cookline 2|T fridge 1|c counter|R sink|L shelfT|B drum 1'],
@@ -16750,26 +16750,27 @@ furniture=function(o){
  if(o&&F29[o.type])return furn29(o);return _v29bFurn(o)
 };
 // ------------------------------------------------ placement : contre les murs, porte et passage toujours libres (vérifié case par case)
+const PAS35=11;
 function furnish29(r){
  const P=plan29(r);if(!P)return false;
  if(r.f29){for(const q of r.f29)lay29(r,q);return true}
  const N=4,nx=F(r.w/N),ny=F(r.h/N),block=new Uint8Array(nx*ny),seen=new Uint8Array(nx*ny),stack=[],own=walls.filter(q=>q.type!=='fence'&&q.x<r.x+r.w&&q.x+q.w>r.x&&q.y<r.y+r.h&&q.y+q.h>r.y);
- const mark=(q,v)=>{for(let j=max(0,F((q.y-7-r.y)/N));j<=min(ny-1,F((q.y+q.h+7-r.y)/N));j++)for(let i=max(0,F((q.x-7-r.x)/N));i<=min(nx-1,F((q.x+q.w+7-r.x)/N));i++){const X=r.x+i*N+2,Y=r.y+j*N+2;if(X>q.x-7&&X<q.x+q.w+7&&Y>q.y-7&&Y<q.y+q.h+7)block[j*nx+i]+=v}};
+ const mark=(q,v)=>{for(let j=max(0,F((q.y-PAS35-r.y)/N));j<=min(ny-1,F((q.y+q.h+PAS35-r.y)/N));j++)for(let i=max(0,F((q.x-PAS35-r.x)/N));i<=min(nx-1,F((q.x+q.w+PAS35-r.x)/N));i++){const X=r.x+i*N+2,Y=r.y+j*N+2;if(X>q.x-PAS35&&X<q.x+q.w+PAS35&&Y>q.y-PAS35&&Y<q.y+q.h+PAS35)block[j*nx+i]+=v}};
  for(const q of own)mark(q,1);const G=doors29(r),at=(x,y)=>cl(F((y-r.y)/N),0,ny-1)*nx+cl(F((x-r.x)/N),0,nx-1);
  const flood=()=>{seen.fill(0);stack.length=0;let n=0;const g=G[0]||{x:r.x+r.w/2,y:r.y+r.h/2,s:'c'},k=at(g.s==='w'?g.x+9:g.s==='e'?g.x-9:g.x,g.s==='n'?g.y+9:g.s==='s'?g.y-9:g.y);if(block[k])return 0;stack.push(k);seen[k]=1;while(stack.length){const q=stack.pop(),i=q%nx,j=(q-i)/nx;n++;if(i&&!seen[q-1]&&!block[q-1]){seen[q-1]=1;stack.push(q-1)}if(i<nx-1&&!seen[q+1]&&!block[q+1]){seen[q+1]=1;stack.push(q+1)}if(j&&!seen[q-nx]&&!block[q-nx]){seen[q-nx]=1;stack.push(q-nx)}if(j<ny-1&&!seen[q+nx]&&!block[q+nx]){seen[q+nx]=1;stack.push(q+nx)}}return n};
  const open=()=>{let n=0;for(let i=0;i<block.length;i++)if(!block[i])n++;return n};
  const out=r.f29=[],stat={ok:0,no:[]};let lost=open()-flood();
  for(const q of P.rooms){
-  const lanes=q.doors.map(d=>d.s==='n'?{x:d.x-16,y:q.y-2,w:32,h:28}:d.s==='s'?{x:d.x-16,y:q.y+q.h-26,w:32,h:28}:d.s==='w'?{x:q.x-2,y:d.y-17,w:27,h:34}:{x:q.x+q.w-25,y:d.y-17,w:27,h:34}),bodies=[];
+  const lanes=q.doors.map(d=>d.s==='n'?{x:d.x-20,y:q.y-2,w:40,h:40}:d.s==='s'?{x:d.x-20,y:q.y+q.h-38,w:40,h:40}:d.s==='w'?{x:q.x-2,y:d.y-20,w:40,h:40}:{x:q.x+q.w-38,y:d.y-20,w:40,h:40}),bodies=[];
   const tryAt=(type,bx,by,tag)=>{const d=F17[type];bx=R(bx);by=R(by);const B0={x:bx,y:by,w:d[0],h:d[1]};
    if(bx<q.x+1||by<q.y+1||bx+d[0]>q.x+q.w-1||by+d[1]>q.y+q.h-10)return false;
-   if(lanes.some(L0=>hit25(B0,L0,0))||bodies.some(p=>hit25(B0,p,p.t===tag&&tag!=='C'?1:3)))return false;
+   if(lanes.some(L0=>hit25(B0,L0,0))||bodies.some(p=>hit25(B0,p,tag==='C'||p.t==='C'?26:p.t===tag?1:3)))return false;
    mark(B0,1);const n=flood();if(!n||open()-n>lost+5||q.doors.some(dd=>!seen[at(dd.s==='w'?dd.x+9:dd.s==='e'?dd.x-9:dd.x,dd.s==='n'?dd.y+9:dd.s==='s'?dd.y-9:dd.y)])){mark(B0,-1);return false}
    lost=open()-n;B0.t=tag;bodies.push(B0);out.push({type,x:bx+d[0]/2,y:by+d[1]/2,tint:TINTS18[F(sr15(bx*3+by)*6)]});stat.ok++;return true};
   const near=(type,x,y,tag,mx,my)=>{for(let k=0;k<=12;k++)for(const [i,j] of k?[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]:[[0,0]]){const dx=i*k*4,dy=j*k*4;if(abs(dx)>mx||abs(dy)>my)continue;if(tryAt(type,x+dx,y+dy,tag))return true}return false};
-  for(const it of K29[q.kind][4].split('|')){
+  for(const it of K29[q.kind][4].split('|').sort((a,z)=>/ lift/.test(z)-/ lift/.test(a))){
    const [side,type,n]=it.split(' '),d=F17[type];if(!d){stat.no.push('?'+type);continue}const w=d[0],h=d[1],yb=q.y+q.h-h-11,xr=q.x+q.w-w-1;
-   if(side==='C'){const [cn,rn]=n.split('x').map(Number),aw=q.w-26,ah=q.h-42,nc=min(cn,max(1,F((aw+16)/(w+18)))),nr=min(rn,max(1,F((ah+16)/(h+18))));
+   if(side==='C'){const [cn,rn]=n.split('x').map(Number),aw=q.w-26,ah=q.h-42,nc=min(cn,max(1,F((aw+34)/(w+36)))),nr=min(rn,max(1,F((ah+30)/(h+32))));
     for(let j=0;j<nr;j++)for(let i=0;i<nc;i++){const x=q.x+13+(aw-w)*(nc>1?i/(nc-1):.5),y=q.y+20+(ah-h)*(nr>1?j/(nr-1):.5);if(!near(type,x,y,'C',24,16))stat.no.push(q.kind+':'+type)}continue}
    if(side==='c'){if(!near(type,q.x+(q.w-w)/2,q.y+(q.h-h)/2,'C',48,32))stat.no.push(q.kind+':'+type);continue}
    if(side.length===2){const L=side[1]==='L',X=L?q.x+1:xr,Y=side[0]==='T'?q.y+1:yb;let ok=0;for(let m=0;m<+(n||1);m++){let done=false;for(let k=0;k<=60&&!done;k+=3)done=tryAt(type,X+(L?k:-k),Y,side[0])||tryAt(type,X,Y+(side[0]==='T'?k:-k),L?'L':'R');ok+=done}if(ok<+(n||1))stat.no.push(q.kind+':'+type);continue}
@@ -17815,10 +17816,12 @@ start=function(...a){for(const s of kills29)free29(s);kills29=[];last29=[];mark2
 window.__obaytarV29f={FALL29,SC29,kill29,sly29,get kills(){return kills29},get mark(){return mark29},get hunt(){return hunt29},set hunt(v){hunt29=v},POOL29};
 // ---------------------------------------------------------------- Obaytar 3.0 • (a) l'île et sa ville : littoral, boulevard du bord de mer, rues, pâtés de maisons, chaque bâtiment sur sa rue
 // ------------------------------------------------ le plan : où se trouve chaque bâtiment (la taille ne change pas, donc les intérieurs non plus)
-const ROOMS30=[[1,2447,960,245,273],[1,2300,1233,392,210],[2,627,2300,222,210],[2,486,2510,363,95],[3,2540,1886,232,272],[4,2236,640,188,210],[5,2588,640,186,210],[6,2476,2284,236,190],[7,2238,2282,214,196],
- [8,1158,258,304,178],[9,1932,660,212,194],[10,1604,262,344,378],[11,1640,1085,441,379],[12,1970,262,174,250],[13,1190,1296,284,202],[14,946,1298,213,201],[15,946,950,299,189],[16,1604,2282,256,192],[17,2532,1640,274,175],
- [18,476,410,638,312],[19,600,1314,250,182],[20,946,1984,230,188],[21,2236,1632,264,384],[24,1270,950,204,189],[26,1200,1987,251,181],
- [28,1182,1656,290,184],[30,290,1314,288,182],[31,1900,2282,244,192]];
+const ROOMS30=[[1,2447,960,245,273],[1,2300,1233,392,210],[2,627,2300,222,210],[2,486,2510,363,95],[3,2540,1886,232,272],[4,2240,640,184,210],[5,2588,640,186,210],[6,2476,2284,236,190],[7,2238,2282,214,196],
+ [8,1158,258,304,178],[9,1924,656,208,188],[10,1604,262,344,378],[11,1640,1085,441,379],[12,1956,270,172,242],[13,1184,1290,256,180],[14,946,1298,213,201],[15,950,962,295,180],[16,1604,2282,256,192],[17,2532,1640,274,175],
+ [18,476,410,638,312],[19,600,1314,250,182],[20,950,1984,226,186],[21,2236,1632,264,384],[24,1266,962,202,180],[26,1200,1987,251,181],
+ [28,1182,1664,262,180],[30,290,1314,288,182],[31,1898,2284,240,190],
+ // les maisons : toutes de plain-pied, un couloir, quatre pièces
+ [22,306,966,198,184],[23,612,966,198,184],[25,2262,286,196,164],[27,2246,966,176,184],[41,962,1642,196,186],[42,384,2284,196,184],[43,330,1636,200,176],[44,1928,2616,200,184],[45,2782,156,160,152]];
 const at30=(id,w)=>{const q=ROOMS30.find(r=>r[0]===id&&(!w||r[3]===w));return {x:q[1],y:q[2],w:q[3],h:q[4]}};
 const PLAZA30={x:1536,y:1560,r:88,in:64};
 // ------------------------------------------------ les rues : k = genre, w = largeur de chaussée, p = points de passage
@@ -18043,7 +18046,7 @@ roadNet17=function(){
  return net17=N
 };
 // ------------------------------------------------ on pose les bâtiments
-const TOWN30=[10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27];
+const TOWN30=[10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,41,42,43,44,45];
 function rooms30(){
  for(const [id,x,y,w,h] of ROOMS30){
   building(x,y,w,h,id);const mid=x+F(w/2),shop=[11,12,14,17,19,26].includes(id);
@@ -18053,7 +18056,7 @@ function rooms30(){
    for(const sd of [-1,1])lights.push([mid+sd*F(w*.35),y+h+11]);
    const ln=walls.find(a=>a.y===y&&a.x===x&&a.w>54);if(ln){const end=ln.x+ln.w;ln.w=12;addWall(x+12,y,36,7);const pane=walls.at(-1);pane.fragile=true;shards.push(pane);addWall(x+48,y,end-x-48,7)}
   }else hiddenStores.push(id<10?[x+w-39,y+28,id===2?8:id===5||id===7?9:7]:[x+w-37,y+28,id===28||id===31?9:8]);
-  if(id>=28)v13Placed.push({x,y,w,h,id})}
+  if(id>=28&&id<40)v13Placed.push({x,y,w,h,id})}
  for(const [x,y] of [[560,2660],[2470,1300],[1230,1230],[1666,2700]])hiddenStores.push([x,y,9])
 }
 // ------------------------------------------------ tout ce qui dépendait de l'ancien plan suit le nouveau
@@ -20114,24 +20117,17 @@ function phare32(x,y){
 }
 // ------------------------------------------------ où tout se pose
 function nature32(x,y,m=8){return !(x>366&&x<816&&y>1830&&y<2146&&lac32(x,y)>-.12)&&!(x>940&&x<1480&&y>2262&&y<2572)&&!(x>944&&x<1478&&y>=2572&&y<2890&&(rui32(x,y)<m+3||x>1240&&y>2744||y>2738&&y<2788||x>BLE32.x-14&&x<BLE32.x+BLE32.w+14&&y>BLE32.y-16&&y<BLE32.y+BLE32.h+12))}
-phare30=function(){HS31.length=0;phare32(2766,166);for(const [x,y] of antennaSites){cover.push(rect(x-15,y-14,30,28));oval(x+3,y+4,26,18,'#05080d44');oval(x,y,24,17,'#343c40');oval(x,y,21,14,'#84877f');box(x-10,y-9,20,19,'#404a49','#b9b494');KEEP30.push(rect(x-26,y-24,52,48))}};
+phare30=function(){HS31.length=0;tour35();for(const [x,y] of antennaSites){cover.push(rect(x-15,y-14,30,28));oval(x+3,y+4,26,18,'#05080d44');oval(x,y,24,17,'#343c40');oval(x,y,21,14,'#84877f');box(x-10,y-9,20,19,'#404a49','#b9b494');KEEP30.push(rect(x-26,y-24,52,48))}};
+const MAIS35=[22,23,25,27,41,42,43,44,45],JARD35=[[272,946,582,262],[2234,262,296,196],[2234,946,206,270],[946,1624,220,350],[352,2262,262,260],[1896,2598,250,284]];
 quartiers30=function(){
  const lawn=(x,y,w,h)=>pix22(x,y,w,h,(X,Y)=>street30(X,Y)<2||pathE30(X,Y)<0||rooms.some(q=>inside(q,X,Y,10))||HS30.some(q=>inside(q,X,Y,4))?0:tex30('lawn',X,Y,(X&255)|(Y&255)<<8)),
   haie=(x,y,w,h)=>{const hz=w>h;for(let q=0;q<(hz?w:h)-4;q+=10){const X=hz?x+q:x,Y=hz?y:y+q;if(street30(X+4,Y+4)>3&&!rooms.some(o=>inside(o,X,Y,10))&&!HS30.some(o=>inside(o,X,Y,6)||X>o.x&&X<o.x+o.w&&Y>=o.y+o.h&&Y<o.y+o.h+40))hedge30(X,Y,hz?10:5,hz?5:10)}},
   allee=I=>{let j=I.by+(I.pas||12);const y0=j;while(j<y0+70&&street30(I.dx,j)>0&&pathE30(I.dx,j)>0)j+=2;dalles32(I.dx,y0,j)};
- // au nord-ouest : le manoir dans son parc, l'immeuble et ses deux commerces
- lawn(272,946,582,262);const M=manoir32(288,948,274,214);allee(M);haie(276,950,5,212);haie(565,950,5,212);
- for(const [x,y] of [[320,1178],[360,1176],[490,1178],[528,1180]]){oval(x+2,y+3,12,5,'#05080d44');oval(x,y,12,6,'#0b0e11');oval(x,y-1,11,5,'#4a3222');for(let i=0;i<16;i++)b(x-9+F(r30(17)),y-5+F(r30(7)),2,2,p30(['#e8506a','#f7f3ea','#c43a5a','#4f8a46','#5f9b46']))}
- allee(immeuble32(580,948,268,214,'KAFE KOUN','#7a3a2a','LEVRIOÙ','#2f4a6a'));
- // quatre grandes maisons à la place des anciennes petites
- lawn(2234,280,296,186);allee(maison33(2240,288,280,160,0));allee(maison33(2238,948,184,240,1));
- lawn(944,1628,220,350);allee(maison33(946,1632,208,248,2));lawn(352,2270,262,240);allee(maison33(366,2274,236,198,3));
- // le lac et la maison du chasseur
- lacPeint32();const C=chasse32(300,1632,300,174);C.pas=16;allee(C);cour32();KEEP30.push(rect(612,1660,128,130));KEEP30.push(rect(LAC32.ponton.x-14,LAC32.ponton.y-24,46,40));
- // la montagne, les deux grandes fermes et leurs champs
- pre32();montagne32();allee(maison33(948,2546,246,188,4));allee(maison33(1232,2546,240,188,5));
- // le grand hôtel du port
- lawn(1896,2598,250,284);allee(hotel32(1906,2602,238,232))
+ // les maisons ont chacune leur jardin et une allée jusqu'au trottoir
+ for(const [x,y,w,h] of JARD35)lawn(x,y,w,h);for(const id of MAIS35){const q=at30(id);allee({dx:q.x+F(q.w/2),by:q.y+q.h})}
+ // le lac et la cour du chasseur
+ lacPeint32();cour32();KEEP30.push(rect(612,1660,128,130));KEEP30.push(rect(LAC32.ponton.x-14,LAC32.ponton.y-24,46,40));
+ pre32();monument34()
 };
 // ------------------------------------------------ dans l'eau jusqu'aux genoux : on ralentit, l'eau éclabousse et se referme
 const wade32=(x,y)=>{if(x>362&&x<820&&y>1830&&y<2146){const P=LAC32.ponton;if(x>P.x-4&&x<P.x+P.w+4&&y>P.y&&y<P.y+P.h+4)return 0;return cl(lac32(x,y)*6,0,1)}if(x>1186&&x<1470&&y>2540&&y<2856){if(x>1188&&x<1238&&y>2748&&y<2786)return 0;return cl(-rui32(x,y)*.13,0,.75)}return 0};
@@ -21024,6 +21020,34 @@ function vie34(){
 }
 const _b34cMarks=marks;marks=function(...a){const r=_b34cMarks(...a);if(mode==='match')try{vie34()}catch(e){warn28('monument',e)}return r};
 window.__obaytarV34c={MO34,drapeau34,monument34};
+// ---------------------------------------------------------------- Obaytar 3.4 • (d) les maisons : un seul modèle de plain-pied, des toits de formes différentes, les mêmes portes partout, des pièces où l'on circule
+const PORT35={x:2978,y:318};
+function tour35(){
+ // le vieux phare a son propre rocher, à côté de la maison du gardien
+ const {x,y}=PORT35;pix22(2738,152,288,236,(X,Y)=>{if(sdAt22(X,Y)<16||street30(X,Y)<4||pathE30(X,Y)<0)return 0;const e=min(X-2738,3026-X,Y-152,388-Y)+(vn22(X,Y,18)-.5)*22;return e<4?0:e<9?sh32p(PRE32,.45+(hn22(X,Y)-.5)*.4,X,Y):tex30('court',X,Y,(X&255)|(Y&255)<<8)});
+ oval(x+12,y+5,40,13,'#05080d66');oval(x,y,35,13,'#0b0e11');oval(x,y-1,34,12,'#8d8577');oval(x,y-2,31,10,'#a39b8c');solid22(x-30,y-16,60,24,'light');HS30.push({x:x-32,y:y-20,w:64,h:32});
+ TOUR32.x=x;TOUR32.y=y;TOUR32.a=1;anim22.push({k:'beam',x,y:y-165});labels22.push({x,y:y+24,fr:'VIEUX PHARE DE KERDENEZ',br:'TOUR-TAN KOZH KERDENEZ'});KEEP30.push(rect(2740,150,290,240))
+}
+// toit : tuile, ardoise, bardeau ou chaume ; deux pans, quatre pans ou pavillon ; jamais d'étage ni de lucarne ; pix22 écrit sans tenir compte du décalage, d'où X0 et Y0
+const TOIT35={22:['ardoise','croupe','#9aa39c','bande'],23:['tuile','pans','#c9a878','bande'],25:['tuile','pavillon','#b88f68','bande'],27:['ardoise','pans','#a2553f','brique'],41:['bardeau','croupe','#8a6242','bande'],42:['tuile','croupe','#c4ad86','bande'],43:['chaume','croupe','#8c8778','brique'],44:['ardoise','pavillon','#b9b2a2','bande'],45:['ardoise','croupe','#a7abab','brique']},CT35=new Map();
+function toit35(o){
+ let S=CT35.get(o.id);if(S)return S;const [k,forme]=TOIT35[o.id],w=o.w,h=o.h-11,A=RP32[k],m=h>>1,cr=forme==='pans'?0:forme==='croupe'?R(h*.46):R(w/2)-6,tw=k==='tuile'?6:k==='bardeau'?7:6,rh=k==='chaume'?6:k==='ardoise'?4:5,sd=o.id*31;S=cv(w+4,h+14);
+ drawIn(S,()=>{pix22(2,12,w,h,(X0,Y0)=>{const X=X0-2,Y=Y0-12; // quel pan : nord, sud, ouest, est
+   const dn=Y,ds=h-1-Y,dw=cr?X*m/cr:999,de=cr?(w-1-X)*m/cr:999,d=min(dn,ds,dw,de),p=d===dn?0:d===ds?1:d===dw?2:3,al=p<2?X:Y,q0=[.8,.52,.7,.4][p],row=F(d/rh),iy=F(d)%rh,of=(row&1)*(tw>>1),col=F((al+of)/tw),ix=(al+of)%tw;let q=q0;
+   if(k==='chaume'){q+=(hn22(X+sd,F(Y/5))-.5)*.26+(hn22(F(X/3),Y+sd)-.5)*.1}else{q+=(hn22(col*7+sd+p*13,row*3)-.5)*.24;if(iy===0)q-=.17;else if(iy===rh-1)q+=.07;if(ix===0)q-=.12}
+   q+=(vn22(X+sd,Y,38)-.5)*.3;const s=[dn,ds,dw,de].sort((a,z)=>a-z);if(s[1]-s[0]<1.6)return sh32p(A,.97,X,Y);if(d<2)return sh32p(RP32.zinc,.5,X,Y);
+   if(k!=='zinc'&&vn22(X+sd*3,Y+50,17)>.8&&hn22(X,Y)>.25)return sh32p(RP32.mousse,q*.8,X,Y);return sh32p(A,q,X,Y)});
+  b(1,11,w+2,1,'#0b0e11');b(1,12,1,h,'#0b0e11');b(w+2,12,1,h,'#0b0e11');
+  // deux tabatières posées à plat et une souche de cheminée
+  for(const f of forme==='pans'?[.24,.62]:[.42,.58]){const X=R(w*f)-5,Y=R(m*1.34)+12;b(X-1,Y-1,16,12,'#0b0e11');b(X,Y,14,10,'#8a9298');b(X+1,Y+1,12,8,'#1d3142');line(X+2,Y+7,X+8,Y+2,'#6fa0c0')}
+  chem32(R(w*(cr?.68:.78))+2,R(m*.62)+12,14,false,o.id%2?'brique':'pierre')});
+ CT35.set(o.id,S);return S
+}
+const _b34dHouse=ROOF15.house;ROOF15.house=function(o){if(!TOIT35[o.id])return _b34dHouse(o);const S=toit35(o);c.drawImage(S,o.x-2,o.y-23);const cr=TOIT35[o.id][1]!=='pans',h=o.h-11;if(o.id%2===0||o.id>40)smoke15(o.x+R(o.w*(cr?.68:.78))+7,o.y-11+R(h/2*.62)-6,o.id)};
+const _b34dFront=front29;front29=function(o){const t=TOIT35[o.id];if(!t)return _b34dFront(o);const s=SK29.house;SK29.house=[t[2],t[3],'#ffc27a'];try{return _b34dFront(o)}finally{SK29.house=s}};
+// une seule porte dans tout le jeu : deux vantaux vitrés cerclés de métal, comme à la prison ; seul le Peeporn garde son néon
+const _b34dDoor=door29;door29=function(X,Y,k,lit,st){return _b34dDoor(X,Y,k,lit,st==='neon'?st:'bande')};
+window.__obaytarV34d={TOIT35,toit35};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
