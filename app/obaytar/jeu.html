@@ -21041,7 +21041,7 @@ function monument34(){
   const w=26,h=esp?18:14,r=F((Y-2484+9e3)/h),ox=(r&1)*13,i=F((X-cx+13+ox+2600)/w),fx1=(X-cx+13+ox+2600)%w,fy=(Y-2484+9e3)%h;if(fx1<1||fy<1)return sh32p(MAR34,.2,X,Y);
   return sh32p(MAR34,.34+(hn22(i,r)-.5)*.16+(vn22(X+Y,Y-X,23)-.5)*.2+(fy<2?.08:0)-(esp?0:.05),X,Y)});
  // haies taillées et cyprès qui ferment le jardin au nord
- for(const [x,w] of [[x0+8,156],[x1-164,156]])haie34(x,y0+8,w,8);haie34(x0+8,y0+18,7,196);haie34(x1-15,y0+18,7,196);
+ haie34(x0+8,y0+8,x1-x0-16,8);haie34(x0+8,y0+18,7,196);haie34(x1-15,y0+18,7,196);
  for(const [x,y,h] of [[1034,2318,42],[1056,2302,46],[1080,2292,44],[1104,2286,40],[1388,2318,42],[1366,2302,46],[1342,2292,44],[1318,2286,40],[1034,2362,40],[1388,2362,40]])cypres34(x,y,h);
  // derrière la statue, un écran d'ifs sombres où son visage se détache
  haie34(cx-84,y0+18,168,58);for(const [x,y,h] of [[-74,2350,64],[74,2350,64],[-54,2354,58],[54,2354,58],[-34,2356,50],[34,2356,50]])cypres34(cx+x,y,h);
@@ -21061,6 +21061,8 @@ function monument34(){
  for(const [w,y,h] of [[176,2478,12],[156,2470,10],[136,2461,11]]){b(cx-w/2+8,y+4,w,h,'#05080d55');b(cx-w/2-1,y-1,w+2,h+1,ink);pix22(cx-w/2,y,w,h,(X,Y)=>sh32p(MAR34,(Y-y<3?.9:.5)-(X-cx)/w*.2+(vn22(X,Y,18)-.5)*.16+((X-cx+900)%30===0?-.2:0),X,Y))}
  b(cx+56,PIED+8,16,44,'#05080d55');b(cx-57,PIED-9,114,52,ink);pix22(cx-56,PIED-8,112,50,(X,Y)=>{const v=Y-PIED+8,u=(X-cx)/56;if(v<9)return sh32p(MAR34,.9-v*.02-u*.12+(vn22(X,Y,16)-.5)*.12,X,Y);if(v<13||v>45)return sh32p(MAR34,.6-u*.2-(v===12||v===46?.22:0),X,Y);if(v===15||v===43||(abs(X-cx)===51&&v>14&&v<44))return sh32p(OR34,.6-u*.2,X,Y);return sh32p(NOI34,.44-u*.26+(vn22(X*1.4,Y,13)-.5)*.34+(hn22(X,Y)>.97?.4:0),X,Y)});
  grave34('FRANCK',cx-35,PIED+15,2);
+ // la clôture passe derrière la statue : elle se dessine avant elle
+ grilles34();
  // la statue
  {const S=STAT34,P=S.p.map(C22),X0=cx-R(S.w/2),Y0=PIED-S.h+1,G=new Uint8Array(S.w*S.h);let i=0;for(const m of S.d.matchAll(/([A-Za-z])(\d*)/g)){const n=+m[2]||1,a=m[1].charCodeAt(0),v=a<97?a-65:a-71;G.fill(v,i,i+n);i+=n}
   oval(cx+10,PIED-1,40,5,'#05080d77');const at=(x,y)=>x<0||y<0||x>=S.w||y>=S.h?0:G[x+y*S.w];pix22(X0-1,Y0-1,S.w+2,S.h+2,(X,Y)=>{const x=X-X0,y=Y-Y0,v=at(x,y);if(v)return P[v-1];return at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1)?C22('#0b0e11'):0});M.tete={x:cx,y:Y0+14}}
@@ -21074,7 +21076,6 @@ function monument34(){
  b(1195,2752,36,14,ink);pix22(1196,2753,34,12,(X,Y)=>abs(X-1213)<7&&Y>2756?C22('#0a1a24'):sh32p(MAR34,Y<2755?.9:.55,X,Y));solid22(1196,2752,34,11,'deco');
  // tout ce qui est plein : on ne passe que sur le parvis
  solid22(x0-2,y0-2,x1-x0+4,yE-y0+4,'mont');for(const s of [-1,1]){solid22(s<0?x0-2:x1-6,2400,8,M.por-2400,'mont');solid22(s<0?x0+4:cx+88,2404,s<0?cx-88-x0-4:x1-cx-92,72,'mont');solid22(s<0?x0-2:cx+29,M.pav+2,s<0?cx-29-x0+2:x1-cx-27,M.por-M.pav-2,'mont')}solid22(cx-88,2404,176,86,'mont');
- grilles34();
  KEEP30.push(rect(x0-8,y0-8,x1-x0+16,y1-y0+14))
 }
 // la clôture : muret de marbre, barreaux de fer à pointes d'or, piliers ; un seul portail, au sud, dans l'axe
@@ -21085,7 +21086,7 @@ function grilles34(){
  const M=MO34,{x0,x1,y0,por,cx}=M,N=y0-2;DEV34.length=0;
  // côtés : la grille vue de profil, un barreau toutes les cinq lignes
  for(const x of [x0-1,x1+1]){b(x+3,N,5,por-N,'#05080d3a');b(x-3,N,7,por-N,ink);pix22(x-2,N,5,por-N,(X,Y)=>sh32p(MAR34,(X===x-2?.86:.56)+(hn22(X,Y)-.5)*.1,X,Y));for(let Y=N+6;Y<por-6;Y+=5){b(x,Y-18,1,16,'#1b2127');b(x,Y-19,1,2,'#d8a63c')}for(let Y=N+58;Y<por-20;Y+=68)pilier34(x,Y,26,5)}
- for(let x=x0+6;x<x1-6;x+=64)travee34(x,N+4,Math.min(58,x1-6-x));for(let i=0;i<7;i++)if(i!==3)pilier34(R(x0+(x1-x0)*i/6),N+5,26,5);
+ travee34(x0+4,N+4,x1-x0-8);for(let i=0;i<7;i++)if(i!==3)pilier34(R(x0+(x1-x0)*i/6),N+5,26,5);
  // façade sud, dessinée dans l'ordre des profondeurs pour qu'on passe derrière
  for(const [a,z] of [[x0+4,cx-36],[cx+36,x1-4]]){const n=3,l=(z-a)/n;for(let i=0;i<n;i++){const X=R(a+i*l),w=R(a+(i+1)*l)-X;DEV34.push({x:X,w,k:'t'});if(i)DEV34.push({x:X,k:'p',h:30,l:6})}}
  for(const x of [x0-1,x1+1])DEV34.push({x,k:'p',h:34,l:7});for(const x of [cx-38,cx+38])DEV34.push({x,k:'P',h:54,l:10});
@@ -22729,6 +22730,8 @@ const LANT37={a1:[948,1160],a2:[1097,1160],a3:[1222,1172],a4:[1334,1160],a5:[147
  FIL37=['a1-b2','b2-a3','a3-b4','b4-a5','b1-a2','a2-b3','b3-a4','a4-b5','q1-q2','q1-q4','q2-q3','q3-q4','m1-m2','m2-m3','m3-m4','r1-r2','r2-r3'];
 function ville37(){
  const V=VIL37;V.gu.length=V.no.length=V.pl.length=V.arb.length=0;const ok={};
+ // deux lampadaires avaient le pied caché par la grille du monument et se dessinaient devant elle
+ const cl38=(x,y)=>x>MO34.x0-4&&x<MO34.x1+4&&y>MO34.y0-26&&y<MO34.y0+4;for(let i=decor.length-1;i>=0;i--)if(decor[i].type==='lamp30'&&cl38(decor[i].x,decor[i].y))decor.splice(i,1);for(let i=lights.length-1;i>=0;i--)if(cl38(lights[i][0],lights[i][1]))lights.splice(i,1);
  for(const [k,[x,y]] of Object.entries(LANT37))for(const [i,j] of [[0,0],[6,0],[-6,0],[0,-8],[12,-4],[-12,-4],[18,0],[-18,0]])if(meuble37('lant37',x+i,y+j,8)){ok[k]=[x+i,y+j];break}
  for(const q of FIL37){const [a,z]=q.split('-');if(ok[a]&&ok[z])V.gu.push(fil37(ok[a],ok[z]))}
  for(const [t,x,y] of [
