@@ -15739,7 +15739,7 @@ word=function(s,x,y,k=paper,sz=13,a='center'){
  '@media(max-height:550px) and (orientation:landscape){#hud #toast,#hud #guide:not([hidden])~#toast{max-width:38vw;font-size:16px}#hud #killfeed{left:max(10px,env(safe-area-inset-left));right:auto;top:calc(var(--safe) + 92px);align-items:flex-start;max-width:29vw}#hud #killfeed div{border-right:0;border-left:2px solid var(--gold)}#hud #mission15{top:calc(var(--safe) + 92px);max-width:28vw}#peepo20{top:calc(var(--safe) + 92px);max-width:min(29vw,300px)}#peepo20 span{font-size:15px}#hud #whistle{top:calc(var(--safe) + 146px);bottom:auto}#hud #orders{top:calc(var(--safe) + 98px)}}';
  document.head.appendChild(st)})();
 // chaque encadré visible garde sa place ; les messages du centre s'empilent dessous dans l'ordre, sans jamais passer sur un bouton
-const FIX27=['mini','score','pause','orders','siren','whistle','smoke','gadget15','gcycle15','pill22','reloadBtn','streak','stick','fire','player','hp','equip','orb','context','radio25','rescue','deploy'];
+const FIX27=['mini','score','pause','orders','siren','whistle','smoke','gadget15','gcycle15','pill22','reloadBtn','streak','stick','fire','player','hp','equip','orb','context','radio25','rescue','deploy','spectate','giveUp'];
 const MOV27=['eventBanner','talk','bonusMsg','toast','cap26','mission15','car26','cuffBar','tcard15','killfeed','peepo20','teo21','squad15','guide'];
 const CEN27=new Set(['eventBanner','talk','bonusMsg','toast','cap26']);
 const HUD27={rects:[],sig:'',at:0};
@@ -16049,7 +16049,8 @@ function land27(){
   let a=0,q=0;for(const o of [-w-1,-w,-w+1,-1,0,1,w-1,w,w+1]){const v=kind[j+o];if(v===1)a++;else if(v===2)q++}
   const t=a>=4?1:q>=6?2:0;if(!t){d[i+3]=0;continue}LAND27.n[t-1]++;
   const fx0=x/14,fy0=y/14,xi=F(fx0),yi=F(fy0),u=fx0-xi,v=fy0-yi,n=(N[yi*gw+xi]*(1-u)+N[yi*gw+xi+1]*u)*(1-v)+(N[(yi+1)*gw+xi]*(1-u)+N[(yi+1)*gw+xi+1]*u)*v,e=.62+n*.72;
-  const C=t===1?[44,84,16]:[20,58,74];d[i]=C[0]*e;d[i+1]=C[1]*e;d[i+2]=C[2]*e;d[i+3]=255}
+  const C=t===1?[44,84,16]:[20,58,74];// au bord de la carte la mer rejoint celle du large sans cassure
+  const m2=t===2?e*min(1,max(0,min(x,w-1-x,y,h-1-y)-1)/24):e;d[i]=C[0]*m2;d[i+1]=C[1]*m2;d[i+2]=C[2]*m2;d[i+3]=255}
  k.putImageData(im,0,0);
  drawIn(terrain,()=>{c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='color-dodge';c.imageSmoothingEnabled=true;c.drawImage(m,0,0,w,h,0,0,w*4,h*4);c.restore()});
 }
