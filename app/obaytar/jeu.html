@@ -1340,7 +1340,7 @@ function insideLights(){
  if(visible(clinic)){let x=clinic.x,y=clinic.y;word(medAt>now?String(Math.ceil(medAt-now)):'+',x,y+5,medAt>now?gold:'#6b9076',16)}
 }
 function weather(){
- if(spot(me.x,me.y))return;
+ if(spot(me.x,me.y)&&typeof rain29!=='function')return;
  if(stormGlow>0)b(0,0,viewW,viewH,'rgba(188,216,248,'+stormGlow*.31+')');
  for(let i=0;i<36;i++){let x=F((i*591.73+F(now*2)*37)%viewW),y=F((i*107.51+F(now*2)*86)%viewH);
  let f=(now*2+i*.415)%1;if(f<.54){b(x-3*f,y,1,1,'#bdd9d991');b(x+3*f,y,1,1,'#bdd9d991')}}
@@ -4443,8 +4443,9 @@ function drawExtractionHeli(t){
 
 render=function(t){
  let view=observer(),vx=view.x,vy=view.y,indoor=spot(vx,vy);
- camX=R(vx+lookX+(Math.random()-.5)*shake+shakeX);
- camY=R(vy+lookY+(Math.random()-.5)*shake+shakeY-flight*18);
+ const g29=typeof glide29==='function'?glide29(view):[0,0];
+ camX=R(vx+g29[0]+lookX+(Math.random()-.5)*shake+shakeX);
+ camY=R(vy+g29[1]+lookY+(Math.random()-.5)*shake+shakeY-flight*18);
  let left=camX-F(viewW/2),top=camY-F(viewH/2);
 
  c.save();
@@ -4493,8 +4494,9 @@ render=function(t){
   c.restore();
  }
 
- for(let p of (typeof wood28==='function'?wood28([...units]):[...units]).sort((a,b)=>a.y-b.y)){
+ for(let p of (typeof stage29==='function'?stage29([...units]):[...units]).sort((a,b)=>a.y-b.y)){
   if(p.h28){leaf28(p,t);continue}
+  if(p.r29){roofDraw29(p.r29);continue}
   if(p.prison||!visible(p)||p.car||flight&&p===me||p.team!==side&&smokeScreen(observer(),p)||p.dead&&!p.down&&p.corpse24>now-5)continue;
   let px=R(p.x),py=R(p.y);
   oval(px,py+1,11,4,'#050a1066');
@@ -4530,7 +4532,7 @@ render=function(t){
  }
 
  if(abs(south-camY)<viewH/2+24)c.drawImage(fenceMap,0,south-21);
- for(let o of rooms){
+ if(typeof roofDraw29!=='function')for(let o of rooms){
   if(o.x>left+viewW+12||o.x+o.w<left-12||o.y-16>top+viewH+12||o.y+o.h<top-12)continue;
   const targetA=inside(o,vx,vy,18)?0.06:1.0;
   if(o.roofAlpha==null)o.roofAlpha=targetA;
@@ -4564,7 +4566,7 @@ render=function(t){
  c.restore();
 
  if(shock>0)b(0,0,viewW,viewH,'rgba(248,180,118,'+shock*.39+')');
- if(!indoor){if(climate!==2)drizzle(t,viewW,viewH,false);weather()}
+ if(typeof rain29==='function')rain29(t);else if(!indoor){if(climate!==2)drizzle(t,viewW,viewH,false);weather()}
  if(!journey)arrows();
  if(mouseAim&&!me.dead){
   const spreadPx=5+R((me.heat*12)+(me.walking?5:0)+(me.injury===1?6:0));
@@ -7728,7 +7730,7 @@ function prisonYard16(o){
  }
 }
 const _v16Roof=roof;
-roof=function(o,alpha=1){_v16Roof(o,alpha);if(o&&o.id===18)prisonYard16(o)};
+roof=function(o,alpha=1){_v16Roof(o,alpha);if(o&&o.id===18&&!(typeof RV29==='object'&&RV29.baking))prisonYard16(o)};
 // ------------------------------------------------ Prison : tu es conduit en cellule ; évasion, ou libération au bout d'une minute
 Object.assign(lockPos,{x:26,y:46});Object.assign(bunk,{x:92,y:60});Object.assign(exitPos,{x:314,y:152});
 const WP16=[[58,120],[150,152],[250,130],[300,162],[200,118],[110,168]];
@@ -9349,7 +9351,7 @@ const FLOORCOL19={wood:'#6b4f36',check:'#8c8a84',blue:'#4d6f86',carpet:'#6e3a3e'
 const _v19MapOn=mapOn;
 mapOn=function(el,small=false){
  const o=small&&mode==='match'&&me?observer():null,r=o&&!o.car?spot(o.x,o.y):null;
- if(!r||r.id===32||me.prison||me.hosp17)return _v19MapOn(el,small);
+ if(typeof RV29==='object'||!r||r.id===32||me.prison||me.hosp17)return _v19MapOn(el,small);
  drawIn(el,()=>{
   const k=min(86/r.w,86/r.h),ox=R(48-r.w*k/2),oy=R(48-r.h*k/2),X=x=>ox+(x-r.x)*k,Y=y=>oy+(y-r.y)*k;
   b(0,0,el.width,el.height,'#101d25');
@@ -9932,7 +9934,7 @@ const _v20bMap=mapOn;
 mapOn=function(el,small=false){
  const r=_v20bMap(el,small);
  if(mode!=='match'||!me)return r;
- const o=small?observer():null;if(small&&!o.car&&spot(o.x,o.y)&&spot(o.x,o.y).id!==32)return r;
+ const o=small?observer():null;
  drawIn(el,()=>{const sc=small?.208:el.width/W;c.save();if(small)c.translate(48-o.x*sc,48-o.y*sc);c.scale(sc,sc);
   if(rad20){c.globalAlpha=.35;c.fillStyle='#6cff3a';c.beginPath();c.arc(rad20.x,rad20.y,rad20.r,0,T);c.fill();c.globalAlpha=1}
   if(nuke20){c.strokeStyle=F(now*3)%2?'#ff3b30':'#ffd25a';c.lineWidth=small?10:14;c.beginPath();c.arc(nuke20.x,nuke20.y,NUKE_R20,0,T);c.stroke()}
@@ -14398,7 +14400,7 @@ function flagsDraw24a(o,alpha){
  c.restore()
 }
 const _v24aRoof=roof;
-roof=function(o,alpha=1){_v24aRoof(o,alpha);try{if(mode==='match'&&o&&o.fl24a!==undefined)flagsDraw24a(o,alpha)}catch(e){if(err24a++<3)console.warn('flags24a',e)}};
+roof=function(o,alpha=1){_v24aRoof(o,alpha);try{if(mode==='match'&&o&&o.fl24a!==undefined&&!(typeof RV29==='object'&&RV29.baking))flagsDraw24a(o,alpha)}catch(e){if(err24a++<3)console.warn('flags24a',e)}};
 const _v24aStart=start;
 start=function(...a){for(const o of rooms||[])delete o.fl24a;const r=_v24aStart(...a);for(const o of rooms||[])delete o.fl24a;return r};
 // ------------------------------------------------ HUD : une seule chose importante à la fois
@@ -15598,7 +15600,7 @@ function pill26(){
 const _v26eMap=mapOn;
 mapOn=function(el,small=false){
  const r=_v26eMap(el,small);if(mode!=='match'||!me||!el)return r;
- const o=small?observer():null;if(small&&!o.car&&spot(o.x,o.y)&&spot(o.x,o.y).id!==32)return r;
+ const o=small?observer():null;
  try{drawIn(el,()=>{const sc=small?.208:el.width/W;c.save();if(small)c.translate(48-o.x*sc,48-o.y*sc);c.scale(sc,sc);
   const on=F(now*4)%2;
   for(const q of rooms){const F2=q.fl24a;if(!F2)continue;const col=F2.team<0?'#9a9a90':FCOL24a[F2.team][0];
@@ -15976,7 +15978,9 @@ function lumen27(){
  if(!LUM27.cv||LUM27.cv.width!==w||LUM27.cv.height!==h){LUM27.cv=cv(w,h);LUM27.k=LUM27.cv.getContext('2d')}
  const k=LUM27.k,o=observer(),inn=spot(o.x,o.y),night=.5+.5*cos(T*sectorTime/(60*minutes));let n=0;
  k.globalCompositeOperation='source-over';k.globalAlpha=1;
- const A=inn?[54,46,38]:[R(66-24*night),R(68-15*night),R(70+4*night)],fog=climate===2?8:0;k.fillStyle='rgb('+(A[0]+fog)+','+(A[1]+fog)+','+(A[2]+fog)+')';k.fillRect(0,0,w,h);
+ const A=[R(66-24*night),R(68-15*night),R(70+4*night)],fog=climate===2?8:0;k.fillStyle='rgb('+(A[0]+fog)+','+(A[1]+fog)+','+(A[2]+fog)+')';k.fillRect(0,0,w,h);
+ if(stormGlow>0){k.globalCompositeOperation='screen';k.globalAlpha=min(.5,stormGlow*1.3);k.fillStyle='#c4d8f4';k.fillRect(0,0,w,h);k.globalAlpha=1;k.globalCompositeOperation='source-over'}
+ if(typeof ambient29==='function')ambient29(k,left,top);
  k.globalCompositeOperation='screen'; // les lampes voisines se fondent au lieu de s'additionner
  const put=(x,y,r,col,a)=>{if(x<left-r||y<top-r||x>left+viewW+r||y>top+viewH+r||a<=0||n>70)return;n++;k.globalAlpha=min(1,a);k.drawImage(halo27(col),(x-left-r)/Q27,(y-top-r)/Q27,2*r/Q27,2*r/Q27)};
  const lamp=.2+.14*night;
@@ -15988,8 +15992,7 @@ function lumen27(){
  for(const f of fires15)put(f.x,f.y-6,f.r*4+34+sin(now*15+f.seed*7)*5,'#ff9a4a',.5*min(1,f.life/1.5));
  for(const u of units)if(!u.dead&&!u.prison){if(u.flash>0)put(u.x+cos(u.aim||0)*14,u.y-8+sin(u.aim||0)*14,54,'#ffe2a0',.6*cl(u.flash/.085,0,1));if(u.burn>0)put(u.x,u.y-10,50,'#ff9a4a',.45)}
  for(const q of waves)if(q.age<.7)put(q.x,q.y-6,70+q.age*170,q.age<.12?'#fff4d8':'#ffa850',.95*(1-q.age/.7));
- if(!inn)put(me.x,me.y-6,96,'#a8b4c8',.12);
- if(stormGlow>0&&!inn){k.globalAlpha=min(.5,stormGlow*1.3);k.fillStyle='#c4d8f4';k.fillRect(0,0,w,h)}
+ put(me.x,me.y-6,96,'#a8b4c8',.12*(1-(typeof RV29==='undefined'?+!!inn:RV29.k)));
  // plafond : jamais plus du double, sinon le sol devient blanc
  k.globalAlpha=1;k.globalCompositeOperation='darken';k.fillStyle='rgb(128,118,108)';k.fillRect(0,0,w,h);LUM27.n=n;
  c.save();c.globalCompositeOperation='color-dodge';c.imageSmoothingEnabled=true;c.drawImage(LUM27.cv,left,top,w*Q27,h*Q27);c.restore()
@@ -15999,7 +16002,7 @@ skyTint=function(){
  if(mode!=='match'||!me)return _v27dSky();
  try{lumen27()}catch(e){warn27('lum',e);return _v27dSky()}
  // brume et anneau de zone, inchangés
- if(climate===2&&!spot(observer().x,observer().y)){c.save();c.globalAlpha=.13;c.imageSmoothingEnabled=true;for(let i=0;i<5;i++){const w=viewW*.9,h=viewH*.55,x=camX+sin(now*.05+7*i)*viewW*.45,y=camY+cos(now*.045+4*i)*viewH*.5;c.drawImage(mist16,x-w/2,y-h/2,w,h)}c.restore()}
+ if(climate===2){c.save();c.globalAlpha=.13*(1-RV29.k);c.imageSmoothingEnabled=true;for(let i=0;i<5;i++){const w=viewW*.9,h=viewH*.55,x=camX+sin(now*.05+7*i)*viewW*.45,y=camY+cos(now*.045+4*i)*viewH*.5;c.drawImage(mist16,x-w/2,y-h/2,w,h)}c.restore()}
  if(rules===3){const a=zones[1];c.save();c.beginPath();c.rect(camX-viewW,camY-viewH,viewW*2,viewH*2);c.arc(a.x,a.y,ringRadius,0,T,true);c.fillStyle='#bd635245';c.fill('evenodd');c.beginPath();c.arc(a.x,a.y,ringRadius,0,T);c.strokeStyle='#ffb060';c.lineWidth=2;c.stroke();c.restore()}
 };
 // une seule vignette, légère (il y en avait deux l'une sur l'autre)
@@ -16034,7 +16037,7 @@ const _v27dBattle=battleDetails;
 battleDetails=function(){
  _v27dBattle();if(mode!=='match'||!me)return;
  try{
-  WET27.k+=((climate===2?.25:1)-WET27.k)*.02;const wk=WET27.k;if(wk<.05||spot(observer().x,observer().y))return;
+  WET27.k+=((climate===2?.25:1)-WET27.k)*.02;const wk=WET27.k;if(wk<.05)return;
   const road=(x,y)=>{const id=R(x)+','+R(y);let v=WET27.at.get(id);if(v===undefined){v=asphalt.some(o=>inside(o,x,y))&&!spot(x,y);if(WET27.at.size>900)WET27.at.clear();WET27.at.set(id,v)}return v};
   c.save();c.globalCompositeOperation='lighter';
   const streak=(x,y,col,n,a)=>{for(let j=0;j<n;j++){const w=max(1,R((5-j*.45)*(.6+.4*sin(now*3+j*1.9+x))));c.globalAlpha=a*wk*(1-j/n);b(R(x-w/2+sin(now*2.2+j)*1.2),y+j*4,w,2,col)}};
@@ -16260,7 +16263,7 @@ function map28(el,small){
  let base;try{base=mapBase28()}catch(e){warn28('map',e);return false}
  drawIn(el,()=>{
   const sc=small?.208:el.width/W;c.save();c.imageSmoothingEnabled=true;b(0,0,el.width,el.height,'#0f2230');
-  if(small)c.translate(48-o.x*sc,48-o.y*sc);c.scale(sc,sc);c.drawImage(base,0,0,W,L);
+  if(small)c.translate(48-o.x*sc,48-o.y*sc);c.scale(sc,sc);c.drawImage(base,0,0,W,L);if(small&&typeof cut29==='function')cut29();
   if(small){for(const q of walls)if(q.type==='fence')b(q.x,q.y,q.w,q.h+1,'#d5785f')}
   else{c.globalAlpha=.1;for(let i=0;i<W;i+=W/8)b(i,0,3,L,'#fff');for(let i=0;i<L;i+=W/8)b(0,i,W,3,'#fff');c.globalAlpha=1}
   for(const m of (match?motors:[]))if(!m.repair){if(small)box(m.x-16,m.y-11,32,22,'#d1d6c6','#fbf7da');else box(m.x-20,m.y-14,40,28,'#c9cdbd','#fbf7da')}
@@ -16494,6 +16497,112 @@ mapBase28=function(){
 // téléphone couché : les répliques en sous-titre, au-dessus de la barre de vie ; le haut reste libre pour la mission
 (function(){const st=document.createElement('style');st.textContent='@media(orientation:landscape) and (max-height:560px){#hud #talk,#hud #talk.long{top:auto!important;bottom:calc(max(9px,env(safe-area-inset-bottom)) + 62px)!important;max-width:46vw}}#hud #commands{background:#070a0f;box-shadow:0 0 0 1px #ffffff2e,0 14px 34px #000c;z-index:6}#hud #commands button{background:#0f151d}';document.head.append(st)})();
 window.__obaytarV28c={TR28,treeSprite28};
+// ---------------------------------------------------------------- Obaytar 2.9 • (a) un seul monde, sans coupure : même échelle dehors et dedans, toits qui s'ouvrent autour de soi, pluie, lumière, son et carte continus
+const RV29={g:new Map(),k:0,at:0,baking:false,cur:null},SPR29=new Map();
+// ------------------------------------------------ la caméra garde toujours la même échelle (seul le bord sud de l'île la resserre, au fil des pas)
+zoomTarget18=function(){
+ if(mode!=='match'||!me||me.heli17||flight>0)return 1;const o=observer();return o?max(1,edgeNeed25(o)):1
+};
+// ------------------------------------------------ plus de téléportation à l'image : quand le point de vue saute (soins, prison, autre soldat suivi), la caméra traverse la ville
+const GL29={x:0,y:0,on:false,from:[0,0],t0:0,dur:0,off:[0,0]};
+function glide29(v){
+ if(mode!=='match'||!v){GL29.on=false;GL29.off=[0,0];return GL29.off}
+ const t=performance.now()/1000,G=GL29;
+ if(G.on&&!(flight>0)){const dx=G.x-v.x,dy=G.y-v.y,d=H(dx,dy);
+  if(d>60){G.from=[dx+G.off[0],dy+G.off[1]];G.t0=t;G.dur=cl(.35+H(...G.from)/1100,.4,1.9)}}
+ else{G.dur=0;G.off=[0,0]}
+ G.x=v.x;G.y=v.y;G.on=true;
+ if(G.dur){const k=cl((t-G.t0)/G.dur,0,1),e=k<.5?4*k*k*k:1-(2-2*k)**3/2;if(k>=1){G.dur=0;G.off=[0,0]}else G.off=[G.from[0]*(1-e),G.from[1]*(1-e)]}
+ return G.off
+}
+// ------------------------------------------------ les portes d'un bâtiment : nord et sud (relevées à la construction), est et ouest (à mi-hauteur)
+function doors29(o){
+ if(o.dr29)return o.dr29;
+ const L=doorways.filter(d=>d.x>o.x&&d.x<o.x+o.w&&d.y>=o.y-4&&d.y<=o.y+o.h+4).map(d=>({x:d.x,y:abs(d.y-o.y)<abs(d.y-o.y-o.h)?o.y:o.y+o.h,s:abs(d.y-o.y)<abs(d.y-o.y-o.h)?'n':'s'}));
+ const my=o.y+F(o.h/2);for(const [x,s] of [[o.x,'w'],[o.x+o.w,'e']])if(!walls.some(q=>q.x<x+8&&q.x+q.w>x-8&&q.y<my&&q.y+q.h>my))L.push({x,y:my,s});
+ return o.dr29=L
+}
+// ------------------------------------------------ ouverture du toit : un rond qui grandit autour du joueur, dès l'approche d'une porte
+function reveal29(){
+ const t=performance.now()/1000,dt=RV29.at?min(.1,t-RV29.at):0;RV29.at=t;
+ const o=mode==='match'&&me?observer():null,on=o&&!o.car&&!o.heli17&&!(flight>0)&&!(GL29.dur&&H(...GL29.off)>260),here=on?spot(o.x,o.y):null;
+ let best=0;RV29.cur=null;
+ for(const r of rooms){let G=RV29.g.get(r.id);if(!G)RV29.g.set(r.id,G={p:0,x:r.x+r.w/2,y:r.y+r.h/2,tg:0,rooms:rooms.filter(q=>q.id===r.id)});if(G.f===RV29.n)continue;G.f=RV29.n;
+  let tg=0,tx=G.x,ty=G.y;
+  if(on){
+   if(here&&here.id===r.id){tg=1;tx=o.x;ty=o.y-6}
+   else for(const q of G.rooms){if(o.x<q.x-60||o.x>q.x+q.w+60||o.y<q.y-60||o.y>q.y+q.h+60)continue;
+    for(const d of doors29(q)){const k=cl(1-H(d.x-o.x,d.y-o.y)/52,0,1)*.38;if(k>tg){tg=k;tx=d.x;ty=d.y}}}
+  }
+  G.p+=(tg-G.p)*(1-Math.exp(-dt*(tg>G.p?5.2:4.2)));if(abs(tg-G.p)<.004)G.p=tg;
+  const m=1-Math.exp(-dt*(G.p<.06?60:9));G.x+=(tx-G.x)*m;G.y+=(ty-G.y)*m;
+  if(G.p>best){best=G.p;RV29.cur=G}
+ }
+ RV29.n=(RV29.n|0)+1;RV29.k=here&&RV29.cur?cl((RV29.cur.p-.38)/.62,0,1):max(0,RV29.k-dt*3);
+ if(RV29.cur){const G=RV29.cur;let R9=0;for(const q of G.rooms)for(const X of [q.x,q.x+q.w])for(const Y of [q.y-14,q.y+q.h])R9=max(R9,H(X-G.x,Y-G.y));G.max=R9+22}
+}
+const radius29=G=>G.p<=.38?G.p/.38*46:46+((G.max||400)-46)*((G.p-.38)/.62)**1.5;
+// ------------------------------------------------ l'image de chaque toit est gardée en mémoire et rafraîchie quelques fois par seconde (enseignes, ventilateurs, fumées)
+const PAD29=[46,66,46,14];
+function roofSprite29(o,force){
+ const k=o.id+':'+o.x;let S=SPR29.get(k);
+ if(!S||S.w!==o.w||S.h!==o.h){S={w:o.w,h:o.h,at:-9,cv:cv(o.w+PAD29[0]+PAD29[2],o.h+PAD29[1]+PAD29[3])};SPR29.set(k,S)}
+ const t=performance.now()/1000;if(!force&&t-S.at<.13)return S;
+ S.at=t+((o.x*7+o.y)%40)/1000;
+ drawIn(S.cv,()=>{c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,S.cv.width,S.cv.height);c.translate(PAD29[0]-o.x,PAD29[1]-o.y);RV29.baking=true;try{roof(o,1);if(typeof front29==='function')front29(o)}catch(e){warn28('toit',e)}finally{RV29.baking=false}c.restore()});
+ return S
+}
+let hole29=null;
+function roofDraw29(o){
+ const S=roofSprite29(o),G=RV29.g.get(o.id),p=G?G.p:0,X=o.x-PAD29[0],Y=o.y-PAD29[1];
+ if(p<.01)c.drawImage(S.cv,X,Y);
+ else if(p<.985){
+  const w=S.cv.width,h=S.cv.height;if(!hole29||hole29.width<w||hole29.height<h)hole29=cv(max(w,hole29?hole29.width:0),max(h,hole29?hole29.height:0));
+  const k=ctx(hole29),R9=radius29(G),x=R(G.x-X),y=R(G.y-Y);
+  k.setTransform(1,0,0,1,0,0);k.globalCompositeOperation='source-over';k.globalAlpha=1;k.clearRect(0,0,w,h);k.drawImage(S.cv,0,0);
+  k.globalCompositeOperation='destination-out';k.fillStyle='#000';
+  for(const [q,a] of [[1,.34],[.9,.5],[.8,1]]){k.globalAlpha=a;k.beginPath();k.arc(x,y,max(0,R9*q),0,T);k.fill()}
+  k.globalAlpha=1;k.globalCompositeOperation='source-over';
+  c.drawImage(hole29,0,0,w,h,X,Y,w,h)
+ }
+ if(o.id===18)prisonYard16(o);
+ if(mode==='match'&&o.fl24a!==undefined)flagsDraw24a(o,1)
+}
+// les toits prennent leur place dans l'ordre de profondeur : on passe devant la façade, derrière le mur du fond
+function stage29(list){
+ reveal29();list=wood28(list);
+ const L0=camX-viewW/2,T0=camY-viewH/2;
+ for(const o of rooms){if(o.x-PAD29[0]>L0+viewW||o.x+o.w+PAD29[2]<L0||o.y-PAD29[1]>T0+viewH||o.y+o.h+PAD29[3]<T0)continue;list.push({r29:o,y:o.y+o.h-3})}
+ return list
+}
+// ------------------------------------------------ il pleut dehors, pas dedans : la pluie s'arrête au bord du toit ouvert, on la voit toujours par les portes
+function rain29(t){
+ const G=RV29.cur,go=()=>{if(climate!==2)drizzle(t,viewW,viewH,false);weather()};
+ if(!G||G.p<.02)return go();
+ const L0=camX-F(viewW/2),T0=camY-F(viewH/2),rects=()=>{for(const q of G.rooms)c.rect(q.x-L0,q.y-12-T0,q.w,q.h+10)};
+ c.save();c.beginPath();c.rect(0,0,viewW,viewH);rects();c.clip('evenodd');go();c.restore();
+ if(G.p<.985){c.save();c.beginPath();rects();c.clip();c.beginPath();c.rect(0,0,viewW,viewH);c.arc(G.x-L0,G.y-T0,radius29(G)*.9,0,T,true);c.clip('evenodd');go();c.restore()}
+}
+// ------------------------------------------------ lumière chaude dans la pièce ouverte, la nuit reste dehors
+function ambient29(k,left,top){
+ for(const G of RV29.g.values()){if(G.p<.02)continue;k.globalAlpha=G.p;k.fillStyle='rgb(56,48,40)';
+  if(G.p<.985){k.save();k.beginPath();k.arc((G.x-left)/Q27,(G.y-top)/Q27,radius29(G)/Q27,0,T);k.clip()}
+  for(const q of G.rooms)k.fillRect((q.x-left)/Q27,(q.y-top)/Q27,q.w/Q27,q.h/Q27);
+  if(G.p<.985)k.restore();k.globalAlpha=1}
+}
+// ------------------------------------------------ la mini-carte ne change plus : le toit s'y ouvre aussi, on y lit le plan de la pièce
+function cut29(){
+ for(const G of RV29.g.values()){if(G.p<.3)continue;c.save();c.globalAlpha=cl((G.p-.3)/.5,0,1);
+  for(const q of G.rooms){c.drawImage(terrain,q.x,q.y,q.w,q.h,q.x,q.y,q.w,q.h);
+   for(const w of walls)if(w.type!=='fence'&&w.x<q.x+q.w&&w.x+w.w>q.x&&w.y<q.y+q.h&&w.y+w.h>q.y)b(w.x-2,w.y-2,w.w+4,w.h+4,'#e6e2d2');
+   for(const d of doors29(q))b(d.x-9,d.y-6,18,12,gold)}
+  c.restore()}
+}
+const _v29aTerrain=buildTerrain;
+buildTerrain=function(...a){SPR29.clear();RV29.g.clear();RV29.k=0;for(const o of rooms||[])delete o.dr29;return _v29aTerrain(...a)};
+const _v29aStart=start;
+start=function(...a){GL29.on=false;GL29.dur=0;GL29.off=[0,0];const r=_v29aStart(...a);SPR29.clear();RV29.g.clear();RV29.k=0;for(const o of rooms||[])delete o.dr29;return r};
+window.__obaytarV29a={RV29,GL29,SPR29,doors29,radius29};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
