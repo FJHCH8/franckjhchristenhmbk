@@ -22553,7 +22553,10 @@ const faute37=u=>{if(u&&!u.dead&&!u.sac34&&units.includes(u))sacrilege34('ragnar
 const _b34rBre=breach;breach=function(p,r,...a){if(mode==='match'&&p&&zone37(p.x,p.y,r>20?r*.8:4)&&!scene35()){const qui=r>20?LOI37.cause:p.p;if(qui)faute37(qui)}return _b34rBre(p,r,...a)};
 const _b34rBoum=explode15;explode15=function(x,y,src,...a){const c0=LOI37.cause;LOI37.cause=src&&units.includes(src)?src:null;try{if(LOI37.cause&&mode==='match'&&zone37(x,y,40))faute37(LOI37.cause);return _b34rBoum(x,y,src,...a)}finally{LOI37.cause=c0}};
 // prévenu une fois par lieu, en arrivant armé
-let vois37=0;const _b34rTick=tick;tick=function(dt){const r=_b34rTick(dt);if(mode==='match'&&me&&!isPaused&&!matchEnd&&!flight&&now>vois37){vois37=now+.4;if(me.slot&&!me.dead&&!me.prison&&!me.car&&!SAC34.on&&!RIT34.on)try{for(const [k,x0,y0,x1,y1] of LOI37.z||(LOI37.z=SAKR37()))if(!LOI37.vu[k]&&me.x>x0-120&&me.x<x1+120&&me.y>y0-90&&me.y<y1+130){LOI37.vu[k]=1;toast(tr('Lieu sacré · une seule balle, et toute l’île te chasse','Lec’h sakr · ur vall hepken, hag emañ an enez war da lerc’h'),3.4);break}}catch(e){warn28('loi',e)}}return r};
+let vois37=0;const _b34rTick=tick;tick=function(dt){const r=_b34rTick(dt);
+ // une balle qui entre par la porte ouverte compte autant qu'une balle dans le mur
+ if(mode==='match'&&bolts.length&&!matchEnd)for(const z of bolts)if(z.left>0&&z.p){const o=zone36(z.x,z.y,-8),h=!o&&zone37(z.x,z.y,-8);if(o||h){z.left=0;o?vise36(z.p):faute37(z.p)}}
+ if(mode==='match'&&me&&!isPaused&&!matchEnd&&!flight&&now>vois37){vois37=now+.4;if(me.slot&&!me.dead&&!me.prison&&!me.car&&!SAC34.on&&!RIT34.on)try{for(const [k,x0,y0,x1,y1] of LOI37.z||(LOI37.z=SAKR37()))if(!LOI37.vu[k]&&me.x>x0-120&&me.x<x1+120&&me.y>y0-90&&me.y<y1+130){LOI37.vu[k]=1;toast(tr('Lieu sacré · une seule balle, et toute l’île te chasse','Lec’h sakr · ur vall hepken, hag emañ an enez war da lerc’h'),3.4);break}}catch(e){warn28('loi',e)}}return r};
 const _b34rStart=start;start=function(...a){LOI37.vu={};LOI37.z=null;return _b34rStart(...a)};
 // en file, chacun baisse ses phares : la voiture de devant est à dix pas
 const phares37=m=>{for(const o of motors)if(o!==m&&!o.repair){const x=o.x-m.x,y=o.y-m.y,f=x*cos(m.angle||0)+y*sin(m.angle||0);if(f>18&&f<104&&abs(-x*sin(m.angle||0)+y*cos(m.angle||0))<20)return .16}return m.fil37?.7:1};
