@@ -20266,6 +20266,119 @@ const _b32gStart=start;start=function(...a){Object.assign(TRAIN32,{y:TRAIN32.q,v
  // l'IA ne passe pas par la voie du train dans le tunnel
  for(let y=528;y<650;y+=8)for(let x=2452;x<2496;x+=8){const k=F(x/8)+F(y/8)*nx;navgrid[k]=0}return r};
 window.__obaytarV32g={TUN32,TRAIN32,train32};
+// ---------------------------------------------------------------- Obaytar 3.2 • (h) le son et la vie : interface, touches et éliminations, explosions en couches, matières, ambiance de chaque lieu, ombres des lampes, souffle, feuilles
+const AU32={boum:0,ui:0,combo:0,comboAt:-9,hitAt:0,amb:{},run:0,panel:false,press:0};
+// ------------------------------------------------ l'interface : sec, grave, net ; jamais de mélodie joyeuse
+const uiS32=()=>({v:1,lp:14000,bus:streetBus,wet:.08,pan:0,d:0});
+function uiSon32(k){
+ if(!canSound())return;const s=uiS32(),t=sfx.currentTime;
+ switch(k){
+ case 'appui':nz(s,t,{type:'highpass',f:4200,q:1.2,dur:.014,v:.12,atk:.0008});os(s,t,{type:'square',f:196,f2:147,dur:.045,v:.028,atk:.001});os(s,t,{type:'sine',f:82,f2:55,dur:.09,v:.11,atk:.002});break;
+ case 'choix':nz(s,t,{type:'bandpass',f:3100,q:5,dur:.02,v:.13,atk:.0008});os(s,t+.012,{type:'square',f:392,f2:388,dur:.032,v:.02,atk:.001});os(s,t+.05,{type:'square',f:523,f2:519,dur:.05,v:.018,atk:.001});break;
+ case 'ouvre':nz(s,t,{type:'bandpass',f:380,f2:2400,q:1.1,dur:.17,v:.11,atk:.05});os(s,t,{type:'sine',f:55,f2:82,dur:.2,v:.13,atk:.01});os(s,t+.13,{type:'triangle',f:293,f2:292,dur:.09,v:.04,atk:.002});break;
+ case 'ferme':nz(s,t,{type:'bandpass',f:2200,f2:320,q:1.1,dur:.16,v:.1,atk:.01});os(s,t,{type:'sine',f:82,f2:46,dur:.18,v:.13,atk:.004});break;
+ case 'assaut':os(s,t,{type:'sine',f:98,f2:27,dur:1.5,v:.3,atk:.004});nz(s,t,{type:'lowpass',f:900,f2:60,q:.7,dur:1.1,v:.2,atk:.003});for(const [f,d] of [[110,.02],[165,.03],[220,.05]])os(s,t+d,{type:'sawtooth',f,f2:f*.99,dur:.9,v:.03,atk:.02});nz(s,t+.05,{type:'bandpass',f:5200,f2:900,q:.8,dur:.9,v:.06,atk:.002});break;
+ case 'avis':os(s,t,{type:'square',f:330,f2:329,dur:.05,v:.022,atk:.001});os(s,t+.075,{type:'square',f:440,f2:438,dur:.08,v:.022,atk:.001});nz(s,t,{type:'bandpass',f:2600,q:6,dur:.03,v:.06});break
+ }
+}
+addEventListener('pointerdown',e=>{const q=e.target&&e.target.closest&&e.target.closest('button,[data-act]');if(!q||q.disabled)return;const n=performance.now();if(n-AU32.press<40)return;AU32.press=n;if(mode==='match'&&!isPaused&&q.closest('#hud'))return;uiSon32(q.closest('[role="radiogroup"],.durations,.kits')||q.hasAttribute('aria-pressed')||q.hasAttribute('aria-checked')?'choix':'appui')},true);
+const _b32hBeep=beep;beep=function(...a){if(AU32.ui)return;return _b32hBeep(...a)};
+const _b32hUi=ui;ui=function(...a){AU32.ui++;try{return _b32hUi(...a)}finally{AU32.ui--}};
+const _b32hPanel=panel;panel=function(id,...a){const was=AU32.panel,r=_b32hPanel(id,...a),on=!!modal;if(on&&!was)uiSon32('ouvre');else if(!on&&was)uiSon32('ferme');AU32.panel=on;return r};
+// ------------------------------------------------ touché, à la tête, abattu : chaque élimination enchaînée monte d'un ton
+function touche32(k){
+ if(!canSound())return;const s=uiS32(),t=sfx.currentTime;
+ if(k<2){if(now-AU32.hitAt<.045)return;AU32.hitAt=now;nz(s,t,{type:'highpass',f:k?3600:2900,q:1.4,dur:.018,v:k?.2:.14,atk:.0006});os(s,t,{type:'triangle',f:k?1760:1180,f2:k?1500:900,dur:k?.07:.035,v:k?.075:.05,atk:.001});if(k)os(s,t+.012,{type:'sine',f:2637,f2:2600,dur:.16,v:.035,atk:.001});return}
+ if(k===2){os(s,t,{type:'sine',f:150,f2:48,dur:.17,v:.24,atk:.002});nz(s,t,{type:'bandpass',f:1500,f2:500,q:1.4,dur:.09,v:.17,atk:.001});return}
+ AU32.combo=now-AU32.comboAt<9?min(7,AU32.combo+1):0;AU32.comboAt=now;const f=294*2**([0,2,3,5,7,8,10,12][AU32.combo]/12);
+ os(s,t,{type:'sine',f:120,f2:36,dur:.32,v:.34,atk:.002});nz(s,t,{type:'lowpass',f:2600,f2:200,q:.9,dur:.12,v:.26,atk:.001});os(s,t+.05,{type:'triangle',f,f2:f*.998,dur:.34,v:.075,atk:.003});os(s,t+.05,{type:'sine',f:f*2,f2:f*2,dur:.42,v:.045,atk:.003});os(s,t+.13,{type:'triangle',f:f*1.5,f2:f*1.497,dur:.46,v:.05,atk:.003});nz(s,t+.05,{type:'highpass',f:6200,q:1,dur:.2,v:.035,atk:.002})
+}
+const _b32hHurt=damage;damage=function(o,d,p,...a){const h=o&&o.hp,dn=o&&o.down,dd=o&&o.dead,r=_b32hHurt(o,d,p,...a);if(p&&p===me&&o&&o!==me&&o.team!==me.team&&mode==='match'){if(o.dead&&!dd);else if(o.down&&!dn)touche32(2);else if(o.hp<h)touche32(d>=60?1:0)}return r};
+const _b32hElim=eliminate;eliminate=function(o,p,...a){const was=o&&o.dead,r=_b32hElim(o,p,...a);if(p&&p===me&&o&&o!==me&&!was&&o.team!==me.team)touche32(3);return r};
+// ------------------------------------------------ une explosion, c'est un claquement, un corps, un sous-grave, des débris qui retombent et un roulement qui s'éloigne
+const _b32hTone=tone;tone=function(...a){if(AU32.boum)return;return _b32hTone(...a)};
+const _b32hFx=fx;fx=function(n,o,...a){if(AU32.boum&&n==='crash')return;if(n==='impact'&&o&&o.dx!==undefined&&matiere32(o))return;return _b32hFx(n,o,...a)};
+function boum32(o,pw=1){
+ if(!canSound()||now-(AU32.last||-9)<.05&&H(o.x-AU32.lx,o.y-AU32.ly)<40)return;AU32.last=now;AU32.lx=o.x;AU32.ly=o.y;
+ const s=spatial(o),d=s.d||0,t=sfx.currentTime+min(.7,d/820),k=cl(1-d/280,0,1),far={...s,bus:distantBus||s.bus,wet:.85,lp:min(s.lp,620)};if(!s.v)return;
+ if(k>.02){nz(s,t,{type:'highpass',f:2300,q:.8,dur:.05,v:.62*k,atk:.0006});nz(s,t+.004,{type:'bandpass',f:1500,f2:260,q:.8,dur:.2,v:.55*k,atk:.001})}
+ nz(s,t,{type:'lowpass',f:1500,f2:62,q:.8,dur:1.25*pw,v:.78,atk:.004});nz(s,t+.09,{type:'lowpass',f:520,f2:44,q:.6,dur:1.8*pw,v:.42,atk:.06});
+ os(s,t,{type:'sine',f:92,f2:25,dur:1.15*pw,v:.52,atk:.003});os(s,t,{type:'triangle',f:150,f2:36,dur:.36,v:.24,atk:.002});
+ nz(far,t+.16,{type:'lowpass',f:340,f2:36,q:.6,dur:3,v:.5,atk:.18});
+ if(d<360)for(let i=0;i<(srcN25>40?5:13);i++){const z=t+.22+Math.random()*1.35;nz(s,z,{type:'bandpass',f:1500+rand(4200),q:4,dur:.018+Math.random()*.04,v:.09*(1-(z-t)/2),atk:.001});if(i%4===0)os(s,z,{type:'triangle',f:900+rand(1900),f2:700+rand(400),dur:.09,v:.022,atk:.001})}
+ if(d<95&&me&&!me.dead){const z=uiS32();os(z,t+.05,{type:'sine',f:3950,f2:3900,dur:1.7,v:.02*(1-d/95)+.004,atk:.03})}
+}
+const wrapB32=(f,pos,pw)=>function(...a){AU32.boum++;let r;try{r=f(...a)}finally{AU32.boum--}try{const q=pos(a);if(q)boum32(q,pw(a))}catch(e){warn28('boum',e)}return r};
+explode15=wrapB32(explode15,a=>({x:a[0],y:a[1]}),a=>a[3]||1);blast19=wrapB32(blast19,a=>({x:a[0],y:a[1]}),a=>a[3]||1);
+{const f=explodeBarrel;explodeBarrel=function(br,src){const was=!br||br.blown;AU32.boum++;try{f(br,src)}finally{AU32.boum--}if(!was)boum32(br,1.05)}}
+{const f=popOrb;popOrb=function(q,...a){if(!q||q.smoke)return f(q,...a);AU32.boum++;try{f(q,...a)}finally{AU32.boum--}boum32({x:q.x,y:q.y},.9)}}
+// ------------------------------------------------ une balle ne sonne pas pareil dans le bois, la pierre, la tôle, le verre ou l'eau ; et les éclats ont la couleur de la matière
+function matiere32(z){
+ let k='pierre';const g=buckets.get(index(z.x,z.y));
+ if(motors.some(m=>abs(m.x-z.x)<26&&abs(m.y-z.y)<18))k='tole';else if(g){const o=g.find(o=>!o.broken&&inside(o,z.x,z.y,3));if(o){if(o.fragile)k='verre';else if(o.w===9&&o.h===8)k='bois';else if(o.type!=='wall'&&!o.country22&&o.w<44&&o.h<34)k='bois'}}
+ if(k==='pierre'&&(z.x>TUN32.x&&z.x<TUN32.x+TUN32.w&&z.y>650&&z.y<810))k='tole';
+ const C={pierre:['#c8c0ae','#8d8576','#6d685c'],bois:['#b98a5c','#7b573a','#d9b98a'],tole:['#ffe6a8','#ffb04a','#d8dde0'],verre:['#dff4ff','#9fd0e8','#ffffff']}[k];
+ for(let i=0;i<7;i++){const a=atan2(-z.dy,-z.dx)+(Math.random()-.5)*1.9,v=30+rand(75);particles.push({x:z.x,y:z.y-7,vx:cos(a)*v,vy:sin(a)*v*.7-24,t:.2+Math.random()*.28,c:C[i%3]})}
+ if(!canSound())return true;const s=spatial(z),t=sfx.currentTime;if(!s.v)return true;
+ if(k==='bois'){nz(s,t,{type:'bandpass',f:950,f2:380,q:2.4,dur:.07,v:.26,atk:.0008});os(s,t,{type:'triangle',f:310,f2:140,dur:.07,v:.12,atk:.001});nz(s,t+.03,{type:'highpass',f:3000,q:1,dur:.05,v:.05})}
+ else if(k==='tole'){nz(s,t,{type:'highpass',f:3800,q:1,dur:.02,v:.2,atk:.0006});const f=1300+rand(1500);os(s,t,{type:'square',f,f2:f*.97,dur:.11,v:.035,atk:.0008});os(s,t,{type:'sine',f:f*2.41,f2:f*2.38,dur:.26,v:.045,atk:.0008});os(s,t,{type:'triangle',f:240,f2:120,dur:.08,v:.1,atk:.001})}
+ else if(k==='verre'){nz(s,t,{type:'highpass',f:5200,q:1,dur:.05,v:.24,atk:.0006});for(let i=0;i<5;i++)os(s,t+.02+i*.024,{type:'sine',f:2600+rand(3200),f2:2400+rand(2600),dur:.07+Math.random()*.1,v:.03,atk:.001})}
+ else{nz(s,t,{type:'highpass',f:3000,q:.8,dur:.028,v:.18,atk:.0007});nz(s,t+.008,{type:'bandpass',f:1500,f2:460,q:1,dur:.12,v:.12,atk:.001});for(let i=0;i<3;i++)nz(s,t+.09+Math.random()*.2,{type:'bandpass',f:2400+rand(1800),q:5,dur:.02,v:.03,atk:.001})}
+ if(k!=='verre'&&Math.random()<(k==='tole'?.34:.16)){const f=2300+rand(1500);os(s,t+.015,{type:'sine',f,f2:f*.32,dur:.28+Math.random()*.2,v:.055,atk:.006});nz(s,t+.015,{type:'bandpass',f:f*1.1,f2:f*.4,q:9,dur:.3,v:.07,atk:.006})}
+ return true
+}
+// ------------------------------------------------ chaque lieu a son bruit : forêt, lac, pré, ville, port, tunnel, foyer, cuisine, horloge
+function lieu32(){
+ const o=observer();if(!o||!canSound()||!me||me.heli17)return;const A=AU32.amb,t=sfx.currentTime,at=(k,lo,hi)=>{if(now<(A[k]||0))return false;const first=!A[k];A[k]=now+lo+Math.random()*(hi-lo);return !first},
+  S=shellAt22f(o.x,o.y),room=spot(o.x,o.y),dedans=!!(S||room),pan=()=>Math.random()*1.7-.85,loin=(v,lp=6000)=>({v,lp,bus:distantBus,wet:.45,pan:pan(),d:200}),calme=now-(lastShot17||0)>2.5,pluie=climate!==2;
+ if(inTun32(o.x,o.y)){if(at('goutte',.6,2.6)){const f=1500+rand(1300),s={v:1,lp:9000,bus:interiorBus,wet:.85,pan:pan(),d:40};os(s,t,{type:'sine',f,f2:f*1.5,dur:.05,v:.045,atk:.002});os(s,t+.12,{type:'sine',f:f*.98,f2:f*1.4,dur:.05,v:.018,atk:.002})}if(at('souffle',2.2,3.4))nz({v:1,lp:400,bus:interiorBus,wet:.6,pan:0,d:0},t,{type:'lowpass',f:170,f2:120,q:2,dur:3.2,v:.07,atk:1.2});return}
+ if(S&&S.b31){
+  for(const f of S.furn){if(f.broken)continue;const d=H(f.x-o.x,f.y-o.y);
+   if(f.type==='foyer32'&&d<150&&at('feu',.05,.3)){const s=spatial(f);nz(s,t,{type:'highpass',f:2200+rand(2200),q:1.5,dur:.012+Math.random()*.03,v:.05+Math.random()*.07,atk:.0008});if(Math.random()<.12)nz(s,t,{type:'lowpass',f:240,q:1,dur:.7,v:.06,atk:.2})}
+   else if(f.type==='horl32'&&d<130&&now>=(A['tic'+f.x]||0)){A['tic'+f.x]=now+1;const s=spatial(f),q=F(now)%2;nz(s,t,{type:'bandpass',f:q?2100:1600,q:8,dur:.016,v:.16,atk:.0006});os(s,t,{type:'triangle',f:q?820:640,f2:300,dur:.025,v:.03,atk:.0008})}
+   else if(f.type==='frigo31'&&d<90&&at('frigo',3,3.2))os(spatial(f),t,{type:'triangle',f:100,f2:99,dur:3.3,v:.022,atk:.5});
+   else if(f.type==='lentille32'&&d<130&&at('phare',2.4,2.4))os(spatial(f),t,{type:'triangle',f:74,f2:71,dur:2.4,v:.03,atk:.6})}
+  if(pluie&&at('toit',.05,.13)){const s={v:1,lp:1600,bus:interiorBus,wet:.4,pan:pan(),d:30};nz(s,t,{type:'bandpass',f:500+rand(700),q:3,dur:.03,v:.03+Math.random()*.03,atk:.001})}return}
+ if(dedans)return;
+ const lac=H((o.x-LAC32.x)/300,(o.y-LAC32.y)/250)<1,pre=o.x>930&&o.x<1490&&o.y>2255&&o.y<2900,bois=wood30(F(o.x),F(o.y)),mer=sdAt22(o.x,o.y);
+ if((lac||bois||pre)&&at('vent',4,8))nz(loin(1,2400),t,{type:'bandpass',f:420,f2:900,q:.5,dur:4.2,v:.07,atk:1.6});
+ if((lac||bois||pre)&&calme&&at('oiseau',1.8,5)){const s=loin(.9,9000),m=rand(4);
+  if(m===0)for(let i=0;i<3+rand(4);i++)os(s,t+i*.11,{type:'sine',f:3100+rand(500),f2:4100+rand(500),dur:.07,v:.028,atk:.006});
+  else if(m===1)for(const [i,f] of [[0,2350],[.17,2900],[.34,2350],[.62,2050]])os(s,t+i,{type:'sine',f,f2:f*1.06,dur:.13,v:.03,atk:.012});
+  else if(m===2)for(let i=0;i<2;i++){os(s,t+i*.42,{type:'sine',f:620,f2:560,dur:.2,v:.04,atk:.03});os(s,t+i*.42+.21,{type:'sine',f:480,f2:460,dur:.16,v:.03,atk:.02})}
+  else for(let i=0;i<9;i++)nz(s,t+i*.055,{type:'bandpass',f:1500,f2:1100,q:6,dur:.02,v:.07,atk:.001})}
+ if(lac&&calme&&at('grenouille',2.2,6)){const s=loin(1,4000);for(let k=0;k<2+rand(2);k++)for(let i=0;i<6;i++)os(s,t+k*.42+i*.026,{type:'square',f:170+i*7,f2:150,dur:.02,v:.026,atk:.002})}
+ if(lac&&at('clapot',1.1,2.6))nz(spatial({x:o.x+(LAC32.x-o.x)*.4,y:o.y+(LAC32.y-o.y)*.4}),t,{type:'bandpass',f:420,f2:760,q:1.4,dur:.3,v:.07,atk:.09});
+ if((lac||pre)&&calme&&at('grillon',.9,1.8)){const s=loin(.7,9000);for(let i=0;i<4;i++)os(s,t+i*.045,{type:'sine',f:4600,f2:4650,dur:.028,v:.012,atk:.004})}
+ if(!lac&&!pre&&!bois&&mer>330){if(at('ville',5,9)){const s=loin(1,700);nz(s,t,{type:'lowpass',f:130,f2:260,q:.8,dur:5,v:.12,atk:2})}if(calme&&at('rue',9,22)){const s=loin(.8,1500),m=rand(3);if(m===0)for(const f of [392,494])os(s,t,{type:'sawtooth',f,f2:f*.99,dur:.32,v:.022,atk:.02});else if(m===1)for(let i=0;i<5;i++)nz(s,t+i*.3+Math.random()*.05,{type:'bandpass',f:620,f2:420,q:3,dur:.09,v:.12,atk:.004});else nz(s,t,{type:'bandpass',f:900,f2:380,q:1,dur:.5,v:.12,atk:.01})}}
+ if(mer<360&&o.x>2100&&at('brume',26,44)){const s=loin(1,520);for(const d of [0,2.1])os(s,t+d,{type:'sawtooth',f:87,f2:84,dur:1.7,v:.1,atk:.25})}
+ if(o.x>1580&&o.x<2600&&o.y>2700&&calme&&at('drisse',.5,2.4)){const s=loin(.8,8000),f=1900+rand(500);os(s,t,{type:'sine',f,f2:f*.99,dur:.13,v:.018,atk:.001})}
+ // on reprend son souffle après une longue course
+ AU32.run=cl(AU32.run+(o===me&&me.walking&&!me.car?1:-1.6)*.1,0,9);if(AU32.run>5&&o===me&&at('halete',.72,.86)){const s=uiS32();nz(s,t,{type:'bandpass',f:900,f2:1500,q:1.2,dur:.24,v:.035,atk:.08});nz(s,t+.34,{type:'bandpass',f:1200,f2:560,q:1.2,dur:.28,v:.045,atk:.05})}
+}
+let lieuAt32=0;
+// ------------------------------------------------ les soldats tournent la tête vers les tirs
+const _b32hShot=gunshot;gunshot=function(p){const r=_b32hShot(p);if(p&&mode==='match')for(const u of units)if(u!==me&&u.team!==p.team&&!u.dead&&!u.down&&!u.car&&!u.prison&&!u.target&&H(u.x-p.x,u.y-p.y)<250&&!(u.look32&&u.look32.t>now))u.look32={x:p.x,y:p.y,t:now+.9+Math.random()*.8,d:now+.12+Math.random()*.25};return r};
+const _b32hTick=tick;tick=function(dt){const r=_b32hTick(dt);if(mode==='match'&&!isPaused&&!matchEnd&&me)try{
+ for(const u of units){const q=u.look32;if(!q)continue;if(now>q.t||u.dead||u.down||u.target){u.look32=null;continue}if(now<q.d)continue;const a=atan2(q.y-u.y,q.x-u.x);u.aim=a;if(abs(cos(a))>.12)u.face=cos(a)>0?1:-1}
+ if(now>lieuAt32||lieuAt32-now>1){lieuAt32=now+.05;if(F(now*20)%2===0||shellAt22f(observer().x,observer().y))lieu32()}
+}catch(e){warn28('lieu',e)}return r};
+// ------------------------------------------------ les lampes portent l'ombre des soldats
+const _b32hMarks=marks;marks=function(...a){const r=_b32hMarks(...a);if(mode==='match')try{
+ for(const u of units){if(u.dead||u.car||u.prison||u.heli17||!visible(u,16)||spot(u.x,u.y)||(u.eau32||0)>.1)continue;let n=0;
+  for(let i=0;i<lights.length&&n<2;i++){const q=lights[i];const dx=u.x-q[0],dy=u.y-q[1]-10;if(abs(dx)>96||abs(dy)>96||brokenLights.has(i))continue;const d=H(dx,dy);if(d>96||d<5)continue;n++;const an=atan2(dy,dx),len=9+d*.24,al=.4*(1-d/96);
+   c.save();c.translate(R(u.x),R(u.y)+1);c.rotate(an);c.globalAlpha=al;c.fillStyle='#04060a';c.beginPath();c.moveTo(0,-4);c.lineTo(len*.62,-5);c.quadraticCurveTo(len*1.25,0,len*.62,5);c.lineTo(0,4);c.closePath();c.fill();c.restore()}}
+}catch(e){warn28('ombres',e)}return r};
+// ------------------------------------------------ souffle dans l'air froid, feuilles qui tombent, papillons du pré, lucioles du lac
+const _b32hDetails=battleDetails;battleDetails=function(...a){const r=_b32hDetails(...a);if(mode==='match'&&me)try{
+ if(climate!==2)for(const u of units){if(u.dead||u.car||u.prison||u.heli17||!visible(u,8)||spot(u.x,u.y))continue;const k=((now*(u.walking?.62:.34)+(u.id||0)*.37)%1)/.34;if(k<1&&!shellAt22f(u.x,u.y)){const f=u.face||1;c.globalAlpha=.3*(1-k);const x=R(u.x+f*(7+k*8)),y=R(u.y-19-k*4),q=1+R(k*3);b(x,y,q+1,q,'#e8f0f4');b(x+f*2,y-1,q,q,'#ffffff');c.globalAlpha=1}}
+ const L0=camX-viewW/2,T0=camY-viewH/2;
+ for(let i=0;i<16;i++){const k=(now*.11+i*.137)%1,x=(((i*71+F(now*.11+i*.137)*131)%997)/997)*viewW+L0+sin(now*1.3+i)*9+k*22,y=T0+((i*53+F(now*.11+i*.137)*37)%viewH)*.8+k*52;if(!wood30(F(cl(x,0,W-1)),F(cl(y,0,L-1)))||spot(x,y)||shellAt22f(x,y))continue;c.globalAlpha=k>.85?(1-k)/.15:k<.1?k*10:1;b(R(x),R(y),sin(now*5+i)>0?2:1,1,['#c8a04a','#a8652e','#7fa052','#d8b86a'][i%4])}c.globalAlpha=1;
+ if(visible({x:1390,y:2790},130))for(let i=0;i<4;i++){const x=1390+sin(now*.31+i*1.9)*58+sin(now*1.7+i)*7,y=2785+cos(now*.27+i*2.3)*38+cos(now*2.1+i)*5,w=sin(now*17+i)>0?2:1,k=['#f7f3ea','#f2c84b','#9fc0e8','#e8a0b8'][i];b(R(x)-w,R(y),w,2,k);b(R(x)+1,R(y),w,2,k);dot(R(x),R(y),ink)}
+ if(visible(LAC32,300))for(let i=0;i<14;i++){const q=sin(now*(.7+i%3*.2)+i*2.1);if(q<.2)continue;const a=i*.4488,x=LAC32.x+cos(a)*(LAC32.rx+18+sin(now*.4+i)*14),y=LAC32.y+sin(a)*(LAC32.ry+14+cos(now*.5+i)*12)-9;if(visible({x,y},6)){b(R(x),R(y),1,1,'#f4ffb0');glow(x,y,7*q,'#c8f060')}}
+}catch(e){warn28('vie',e)}return r};
+const _b32hStart=start;start=function(...a){AU32.amb={};AU32.combo=0;AU32.comboAt=-9;AU32.hitAt=0;AU32.run=0;AU32.last=-9;lieuAt32=0;const r=_b32hStart(...a);uiSon32('assaut');return r};
+window.__obaytarV32h={AU32,boum32,uiSon32,touche32,matiere32,lieu32};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
