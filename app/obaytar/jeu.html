@@ -14002,8 +14002,8 @@ function helm23a(g,o){
  g.fillStyle='#00000030';g.fillRect(-56,-40,100,14);g.restore();
  // la bande de toile et l'insigne : le O-viseur d'Obaytar, doré
  g.fillStyle='#2c3224';g.fillRect(-51,-39,90,9);g.fillStyle='#3a4230';g.fillRect(-51,-39,90,2);
- const bx=-6,by=-34.5;g.fillStyle='#1e2418';g.beginPath();g.arc(bx,by,7.5,0,T);g.fill();g.strokeStyle='#d8bf62';g.lineWidth=2.2;g.beginPath();g.arc(bx,by,4.6,0,T);g.stroke();
- g.fillStyle='#d8bf62';g.fillRect(bx-.9,by-7,1.8,14);g.fillRect(bx-7,by-.9,14,1.8);
+ const bx=-6,by=-34.5;g.fillStyle='#1e2418';g.beginPath();g.arc(bx,by,7.5,0,T);g.fill();g.strokeStyle='#d8bf62';g.lineWidth=1.7;g.beginPath();g.arc(bx,by,3.7,0,T);g.stroke();
+ g.fillStyle='#d8bf62';g.beginPath();g.arc(bx,by,1,0,T);g.fill();for(const q of [-7.2,5.4]){g.fillRect(bx-.8,by+q,1.6,1.8);g.fillRect(bx+q,by-.8,1.8,1.6)}
  // le bord du casque, qui descend un peu sur le front
  g.beginPath();g.moveTo(-58,-25);g.quadraticCurveTo(-6,-14,46,-25);g.lineTo(42,-31);g.quadraticCurveTo(-6,-22,-54,-31);g.closePath();
  g.fillStyle='#3f4b2e';g.fill();g.lineWidth=5;g.strokeStyle=edge;g.stroke()
@@ -14282,7 +14282,7 @@ try{FUR22.bear=FUR22.bear.map(lift24a);FUR22.horse=FUR22.horse.map(lift24a)}catc
 const _v24aPerson=person21;
 person21=function(x,y,o={}){if(o&&o.fur&&lum24a(o.fur)<78)o={...o,fur:lift24a(o.fur)};return _v24aPerson(x,y,o)};
 // ------------------------------------------------ drapeaux d'Obaytar aux angles des grands bâtiments : ils changent de main quand un camp tient le quartier
-const FLAG24a=(()=>{const W=14,Hh=9,px=[];for(let j=0;j<Hh;j++)for(let i=0;i<W;i++){const d=H(i+.5-8,j+.5-4.5);let k=0;if(d>=2.1&&d<=3.3||(i===7&&j>=1&&j<=7)||(j===4&&i>=3&&i<=12))k=1;px.push(k)}return {W,H:Hh,px}})();
+const FLAG24a=(()=>{const W=14,Hh=9,px=[];for(let j=0;j<Hh;j++)for(let i=0;i<W;i++){const d=H(i+.5-8,j+.5-4.5);let k=0;/* un viseur : anneau, quatre repères détachés, point central */if(d>=1.6&&d<=2.75||d<.6||((i===7||i===8)&&(j===0||j===8))||(j===4&&(i===2||i===3||i===12||i===13)))k=1;px.push(k)}return {W,H:Hh,px}})();
 const FCOL24a=[['#ffba65','#c98a3a'],['#93daff','#5aa0c8'],['#9a9a90','#6a6a62']];
 function flagSpots24a(o){
  if(o.fl24a!==undefined)return o.fl24a;
@@ -20829,6 +20829,17 @@ const _b33dTick=tick;tick=function(dt,...a){if(mode==='match'&&!isPaused&&!match
 const _b33dSpawn=spawn;spawn=function(p,...a){const r=_b33dSpawn(p,...a);if(p)p.dv33=null;return r};
 const _b33dStart=start;start=function(...a){FX33.mist=[];FX33.guns=[];FX33.on=true;FX33.slow=0;const r=_b33dStart(...a);try{toits33()}catch(e){warn28('toits',e)}return r};
 window.__obaytarV33d={FX33,mist33,lache33,plonge33,patine33};
+// ---------------------------------------------------------------- Obaytar 3.3 • (e) derniers défauts d'affichage : fond des fenêtres, annonces en cellule, pied du rapport, armes en paysage
+(function(){
+ const st=document.createElement('style');
+ st.textContent='html #shade#shade#shade#shade{background:rgba(5,6,10,.985)!important}'+
+ '#box .act27{background:linear-gradient(#05060a00,#05060a 26%)!important;box-shadow:0 30px 0 #05060a}'+
+ 'body.pri33 #killfeed,body.pri33 #mission15{opacity:0!important;pointer-events:none}'+
+ '@media(max-height:550px) and (orientation:landscape){#box .arms button,#box .guns button{letter-spacing:0!important;padding-left:5px!important;padding-right:5px!important;gap:5px!important}}';
+ document.head.append(st);
+ setInterval(()=>{const on=!!(mode==='match'&&me&&(me.prison||me.hosp17));if(document.body.classList.contains('pri33')!==on)document.body.classList.toggle('pri33',on)},200)
+})();
+window.__obaytarV33e=1;
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
