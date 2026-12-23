@@ -2739,7 +2739,7 @@ function roundTick(dt){
  if(sectorTime>=weatherAt){weatherAt=sectorTime+18+rnd(32);climate=(climate+1)%3}
  if(me.car){localDist+=abs(me.car.speed)*dt;if(localDist>=5000)complete(3)}
  if(!evac&&secondsLeft<=20){
-  evac={...zones[1],name:'H',owner:-1,t:0,busy:false,present:-1};
+  {const P=typeof padNear32==='function'&&padNear32(zones[1],760);evac={...zones[1],...(P?{x:P.x,y:P.y}:{}),name:'H',owner:-1,t:0,busy:false,present:-1}}
   toast(tr('EXTRACTION  /  Rejoindre H','DIZOUIÑ  /  Tizh H'),2.8);fx('capture');refreshAt=0
  }else if(!evac&&rules!==3&&sectorTime>=nextShift){
   sectorNow=(sectorNow+1)%4;nextShift+=rotation;changeSector();
@@ -4364,8 +4364,8 @@ function drawDoorLightSpills(){
 function drawExtractionHeli(t){
  if(!evac)return;
  const lift=secondsLeft<1.3?max(0,1.3-secondsLeft)*260:0;
- const hoverX=evac.x+cos(t*.9)*10+lift*.22;
- const hoverY=evac.y-36+sin(t*1.4)*5-lift;
+ const q32=1-cl((20-secondsLeft)/4.5,0,1),hoverX=evac.x+cos(t*.9)*10*q32+lift*.22+q32*q32*260;
+ const hoverY=evac.y-4-q32*150+sin(t*1.4)*5*q32-lift;
  if(!visible({x:hoverX,y:hoverY},240))return;
 
  oval(hoverX+24,evac.y+6,30,13,'#050a1088');
@@ -19237,7 +19237,7 @@ function engVoice32(){
  return {s,f,g,pan,wf,wg,gear:1,rpm:.2,sh:0}
 }
 function engine32(){
- if(!sfx||!master||!noiseSample||muted)return;const o=observer(),t=sfx.currentTime,near=o.car||null;
+ if(!sfx||!master||!noiseSample||muted)return;const o=observer(),t=sfx.currentTime,near=o.car||(o.heli17&&o.heli17.car32?o.heli17:null);
  let oth=null,od=360;for(const m of motors){if(!m.driver||m===near||m.repair)continue;const d=dist(m,o);if(d<od){od=d;oth=m}}
  [near,oth].forEach((m,i)=>{
   let V=ENG32.v[i];if(!V){if(!m)return;V=ENG32.v[i]=engVoice32()}
@@ -19633,6 +19633,171 @@ const _b32dStart=start;
 start=function(...a){const r=_b32dStart(...a);OUT32.a=0;for(const u of units){u.cry32=u.cryAt32=0;u.cw32=u.cm32=u.pr32=0;u.wx32=null}return r};
 const _b32dTick=tick;tick=function(dt){_b32dTick(dt);if(me&&!me.down)OUT32.a=0};
 window.__obaytarV32d={cry32,wound32,lie32,RL32,snd32,hook32,drop32,align32};
+// ---------------------------------------------------------------- Obaytar 3.2 • (e) les hélicoptères ne se posent que sur un H ; ailleurs on descend à la corde ; l'hôpital a sa plateforme ; la clinique et la prison ont un taxi militaire
+const PADS32=[{id:'hop',x:2050,y:590,r:40,med:1},{id:'camp',x:1832,y:2728,r:36,done:1},{id:'port',x:2440,y:2680,r:38},{id:'police',x:1310,y:1918,r:38},{id:'club',x:2410,y:2090,r:38},{id:'prison',x:940,y:820,r:31}];
+function padPaint32(p){
+ const {x,y,r}=p;oval(x+1,y+2,r+3,r+3,'#05080d55');oval(x,y,r+2,r+2,'#15181b');oval(x,y,r+1,r+1,'#7d8286');oval(x,y,r,r,p.med?'#474d52':'#3f454a');
+ for(let i=0;i<r*9;i++){const a=(i*2.399)%T,q=Math.sqrt((i*.618)%1)*(r-2);b(x+cos(a)*q,y+sin(a)*q,1+(i%3===0?1:0),1,['#50575c','#373c41','#596066'][i%3])}
+ c.save();c.lineWidth=2;c.strokeStyle='#f0ede0';c.beginPath();c.arc(x,y,r-5,0,T);c.stroke();c.strokeStyle='#f0c43a';c.lineWidth=2;c.setLineDash([7,6]);c.beginPath();c.arc(x,y,r-1,0,T);c.stroke();c.setLineDash([]);c.restore();
+ // une hélisurface d'hôpital : croix blanche, H rouge ; les autres : H blanc
+ if(p.med){b(x-9,y-26,18,52,'#eceae0');b(x-26,y-9,52,18,'#eceae0');const k='#c02a2a';b(x-8,y-11,5,22,k);b(x+3,y-11,5,22,k);b(x-3,y-3,6,5,k)}
+ else{const k='#f0ede0';b(x-11,y-15,6,30,k);b(x+5,y-15,6,30,k);b(x-5,y-3,10,6,k)}
+ // traces de patins et salissures
+ c.save();c.globalAlpha=.35;for(const s of [-1,1])for(let i=0;i<3;i++){c.save();c.translate(x,y);c.rotate(-.3+i*.35);b(s*13-1,-13,2,24,'#14171a');c.restore()}c.globalAlpha=.16;oval(x+5,y+7,14,9,'#0a0c0e');c.restore();
+ for(let i=0;i<8;i++){const a=i*T/8+.2;b(R(x+cos(a)*(r+1))-2,R(y+sin(a)*(r+1))-2,4,4,ink);b(R(x+cos(a)*(r+1))-1,R(y+sin(a)*(r+1))-1,2,2,'#c8d8c0')}
+}
+const _b32eTerrain=buildTerrain;
+buildTerrain=function(...a){const r=_b32eTerrain(...a);try{for(const p of PADS32)if(!p.done)padPaint32(p);sol31.k&&sol31.k.clear()}catch(e){warn28('plateformes',e)}return r};
+const padNear32=(z,m)=>PADS32.map(p=>[H(p.x-z.x,p.y-z.y),p]).filter(q=>q[0]<m).sort((a,q)=>a[0]-q[0])[0]?.[1]||null;
+function padBusy32(p){for(const h of heliAll22())if(h.pad===p&&h.phase!=='out'||h.phase==='fly'&&H(h.tx-p.x,h.ty-p.y)<9)return true;return !!(evac&&H(evac.x-p.x,evac.y-p.y)<9)}
+function pads32(){
+ for(const p of PADS32){if(!visible(p,80))continue;const on=padBusy32(p);
+  for(let i=0;i<8;i++){const a=i*T/8+.2,X=R(p.x+cos(a)*(p.r+1)),Y=R(p.y+sin(a)*(p.r+1)),l=on?F(now*10-i)%8<2:F(now*.8)%2===i%2;if(l){b(X-1,Y-1,2,2,on?'#8affa0':'#ffd890');glow(X,Y,on?9:5,on?'#4aff6a':'#ffb040')}}
+  // manche à air
+  const mx=p.x+p.r+9,my=p.y-p.r*.5,w=on?4.4:2.2;b(mx-1,my-22,3,24,ink);b(mx,my-22,1,23,'#c9ced2');for(let i=0;i<5;i++){const y=R(my-20+(on?0:i*1.3)+sin(now*w-i*.7)*(1+i*.35));b(mx+2+i*3,y-1,4,6-F(i*.7),ink);b(mx+2+i*3,y,3,4-F(i*.7),i%2?'#f4f0e4':'#ff6a2a')}}
+}
+// ------------------------------------------------ l'insertion : un hélico par équipe se pose sur un H, les autres restent en vol stationnaire et l'escouade descend à la corde
+function sites32(){
+ const sh=PADS32.slice().sort(()=>Math.random()-.5);let A=null,B=null;for(const p of sh)for(const q of sh)if(!A&&p!==q&&H(p.x-q.x,p.y-q.y)>880){A=p;B=q}if(!A){A=sh[0];B=sh[1]}
+ const out=[{x:A.x,y:A.y,team:0,pad:A},{x:B.x,y:B.y,team:1,pad:B}];
+ for(const team of [0,1]){const own=team?B:A;let n=1;
+  for(let k=0;k<900&&n<3;k++){const m=k<600?0:1,x=160+Math.random()*(W-320),y=160+Math.random()*(L-320),d=H(x-own.x,y-own.y);
+   if(d<280||d>(m?1700:1050)||!land(x,y,34)||rooms.some(o=>inside(o,x,y,40))||walls.some(o=>inside(o,x,y,24))||pines.some(t=>H(t.x-x,t.y-y)<30))continue;
+   if(out.some(q=>H(q.x-x,q.y-y)<(q.team===team?260:m?380:620))||PADS32.some(q=>H(q.x-x,q.y-y)<230))continue;const q=nearestFree(x,y,12);if(!q||H(q.x-x,q.y-y)>24)continue;out.push({x:q.x,y:q.y,team,rope:1});n++}
+  while(n<3){const q=nearestFree(own.x+(n===1?-150:150),own.y+110,12)||own;out.push({x:q.x,y:q.y,team,rope:1});n++}}
+ return out
+}
+startHelis17=function(){
+ helis17=[];const S=sites32();for(const u of units)u.rp32=null;
+ for(const team of [0,1]){
+  const crew=units.filter(u=>u.team===team&&!u.horse);if(team===side){const i=crew.indexOf(me);if(i>0){crew.splice(i,1);crew.unshift(me)}}
+  // le joueur est tantôt dans l'hélico qui se pose, tantôt dans l'un de ceux qui restent en l'air
+  const L1=S.filter(s=>s.team===team);if(team===side){const k=rnd(3);L1.unshift(L1.splice(k,1)[0])}
+  L1.forEach((s,i)=>{const st=seaStart17(s.x,s.y),h={team,i,sx:st.x,sy:st.y,tx:s.x,ty:s.y,x:st.x,y:st.y,ang:atan2(s.y-st.y,s.x-st.x),alt:1,t:0,arrive:9+i*.8+team*.4+Math.random()*.6,crew:crew.slice(i*4,i*4+4),out:0,phase:'in',dropAt:0,rotor:0,pad:s.pad||null,rope:s.rope?1:0};
+   for(const u of h.crew){u.heli17=h;u.x=h.x;u.y=h.y;u.car=null}helis17.push(h)})
+ }
+ if(me.heli17){const h=me.heli17,n=helis17.filter(q=>q.team===side).indexOf(h)+1;setTimeout(()=>toast(tr('Insertion · Hélico ','Diskenn · Nijerez ')+n+' · '+(h.rope?tr('descente à la corde','diskenn gant ar gordenn'):tr('posé sur le H','pozet war an H')),2.4),300);
+  setTimeout(()=>{if(mode==='match'&&me?.heli17===h)h.rope?peepoSay20('Ici Peepo. Pas de H ici, je reste en l’air : vous descendez à la corde !','Amañ Peepo. H ebet amañ, chom a ran en aer : diskenn a reoc’h gant ar gordenn !'):peepoSay20('Ici Peepo. Le H est en vue, posé dans dix secondes !','Amañ Peepo. Gwelet a ran an H, diskenn a-benn dek eilenn !')},1200)}
+};
+const _b32eDis=disembark17;
+disembark17=function(h,u){const s=u.rp32,r=_b32eDis(h,u);if(h.rope){const q=nearestFree(h.tx+(s?s.s:h.out%2?1:-1)*9+(h.out>2?rnd(16)-8:0),h.ty+5+h.out*3,7);if(q){u.x=q.x;u.y=q.y}}u.rp32=null;return r};
+heliTick17=function(dt){
+ for(const h of helis17){
+  h.t+=dt;const HV=.96;
+  if(h.phase==='in'){
+   const k=cl(h.t/h.arrive,0,1),e=k*k*(3-2*k),z=cl((k-.76)/.24,0,1);h.x=h.sx+(h.tx-h.sx)*e;h.y=h.sy+(h.ty-h.sy)*e;h.alt=h.rope?1-(1-HV)*sm31(0,1,z):1-sm31(0,1,z);h.ang=atan2(h.ty-h.sy,h.tx-h.sx);if(h.rope)h.ang+=wrap32((h.tx<h.sx?PI:0)-h.ang)*sm31(.5,1,z); // il se met de travers pour ouvrir ses portes
+   if(k>=1){h.phase=h.rope?'rope':'land';h.dropAt=h.t+(h.rope?.8:.6);h.alt=h.rope?HV:0;if(h.rope&&dist({x:h.tx,y:h.ty},observer())<400)tone('noise',1500,300,.3,.14,{x:h.tx,y:h.ty})}
+  }else if(h.phase==='rope'){
+   h.alt=HV+.02*sin(now*2.3);h.x=h.tx+3*sin(now*1.1);h.y=h.ty+2*sin(now*1.6);
+   if(h.t>=h.dropAt){const u=h.crew.find(q=>q.heli17===h&&!q.rp32);if(u){u.rp32={t:h.t,s:h.sd32=-(h.sd32||1)};h.dropAt=h.t+.62;tone('noise',2300,700,.7,.05,{x:h.tx,y:h.ty})}else if(!h.crew.some(q=>q.heli17===h)){if(!h.cut)h.cut=h.t;if(h.t-h.cut>.5){h.phase='out';h.t0=h.t}}}
+   for(const u of h.crew)if(u.heli17===h&&u.rp32&&h.t-u.rp32.t>1.15)disembark17(h,u);
+   if(Math.random()<.4)particles.push({x:h.tx+(Math.random()-.5)*110,y:h.ty+(Math.random()-.5)*60,vx:(Math.random()-.5)*110,vy:(Math.random()-.5)*50,c:'#9d9580',t:.4})
+  }else if(h.phase==='land'){
+   if(h.t>=h.dropAt){const u=h.crew.find(q=>q.heli17===h);if(u){disembark17(h,u);h.dropAt=h.t+.5}else if(!h.cut)h.cut=h.t;else if(h.t-h.cut>1){h.phase='out';h.t0=h.t}}
+   if(Math.random()<.5)particles.push({x:h.tx+(Math.random()-.5)*90,y:h.ty+(Math.random()-.5)*40,vx:(Math.random()-.5)*120,vy:(Math.random()-.5)*50,c:'#9d9580',t:.4})
+  }else if(h.phase==='out'){
+   const q=h.t-h.t0,k=q/7,a0=h.rope?HV:0,up=sm31(0,1.4,q),z=cl((q-.7)/6.3,0,1);h.alt=a0+(1-a0)*up;h.x=h.tx+(h.sx-h.tx)*z*z;h.y=h.ty+(h.sy-h.ty)*z*z;const w=wrap32(atan2(h.sy-h.ty,h.sx-h.tx)-h.ang);h.ang+=cl(w,-dt*1.9,dt*1.9);if(k>=1)h.gone=true
+  }
+  for(const u of h.crew)if(u.heli17===h){const s=u.rp32;if(s){const e=cl((h.t-s.t)/1.15,0,1),z=e*e*.45+e*.55;u.x=h.x+s.s*(13-5*z);u.y=h.y-h.alt*50*(1-z)+6*z}else{u.x=h.x;u.y=h.y-h.alt*50}u.safe=max(u.safe||0,1);u.walking=false;u.target=u.goal=null}
+  if(now>h.rotor){h.rotor=now+.085;const o={x:h.x,y:h.y};tone('noise',300+h.alt*60,58,.2,me.heli17===h?.16:.3,o);tone('sine',78,46,.12,me.heli17===h?.06:.1,o)}
+ }
+ helis17=helis17.filter(h=>!h.gone);
+ if(me.heli17&&$('#deploy').hidden){$('#deploy').hidden=false;$('#deploy').textContent=(me.heli17.car32?tr('DESCENDRE','DISKENN'):tr('PASSER','TREMEN'))+'  ›'}
+ if(!me.heli17&&$('#deploy').dataset.h17){delete $('#deploy').dataset.h17;if(!me.dead)$('#deploy').hidden=true}
+};
+const _b32eHeli=drawHeli17;
+drawHeli17=function(h){
+ if(h.phase==='rope'||h.phase==='out'&&h.rope&&h.t-h.t0<.8){
+  const lift=h.alt*50,fall=h.phase==='out'?(h.t-h.t0)/.8:0;
+  for(const s of [-1,1]){const x0=h.x+s*13,y0=h.y-lift+4,x1=h.tx+s*8+2*sin(now*3+s),y1=h.ty+6,yy=fall?y0+(y1-y0)*(1-fall*.2)+fall*30:y1;c.strokeStyle='#0a0c0e';c.lineWidth=3;c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo((x0+x1)/2+2*sin(now*4+s),(y0+yy)/2,x1,yy);c.stroke();c.strokeStyle='#b89a5a';c.lineWidth=1;c.stroke();if(!fall){oval(x1,y1+1,4,2,'#0a0c0e');oval(x1,y1,3,1,'#b89a5a')}}
+  for(const u of h.crew)if(u.heli17===h&&u.rp32){oval(h.tx+u.rp32.s*8,h.ty+7,7,3,'#05080d66');c.save();c.translate(R(u.x),R(u.y));c.rotate(.05*sin(now*7+(u.id||0)));try{posed29({...u,face:u.rp32.s>0?-1:1},{arms:'haut'},0,()=>_v17Soldier({...u,heli17:null,rp32:null,face:u.rp32.s>0?-1:1,walking:false,slot:-1,fx:0,flash:0},now,true))}catch{}c.restore()}
+ }
+ _b32eHeli(h);
+ // rotor : un disque flou au-dessus de l'appareil ; croix rouge sur l'hélico de l'hôpital
+ const s=1+h.alt*.4,cy=h.y-h.alt*50;c.save();c.translate(R(h.x),R(cy));c.scale(s,s);c.globalAlpha=.13;oval(0,0,59,59,'#0c1114');c.globalAlpha=.2;c.strokeStyle='#dfe6ea';c.lineWidth=1;c.beginPath();c.arc(0,0,58,now*9%T,now*9%T+1.1);c.stroke();c.beginPath();c.arc(0,0,58,now*9%T+PI,now*9%T+PI+1.1);c.stroke();c.globalAlpha=1;
+ if(h.med){c.rotate(h.ang-PI/2);b(-9,-14,18,18,'#0f1316');b(-8,-13,16,16,'#f4f4ee');b(-2,-11,4,12,'#d02a2a');b(-6,-7,12,4,'#d02a2a')}c.restore()
+};
+// ------------------------------------------------ à la sortie de l'hôpital, Peepo attend sur le H ; il ne dépose que sur un autre H
+function padFar32(from){const E1=units.filter(u=>u.team!==me.team&&!u.dead&&!u.prison);return PADS32.filter(p=>H(p.x-from.x,p.y-from.y)>450&&!(rad20&&H(p.x-rad20.x,p.y-rad20.y)<rad20.r+80)&&!(nuke20&&H(p.x-nuke20.x,p.y-nuke20.y)<NUKE_R20+80)).map(p=>[min(700,...E1.map(u=>H(u.x-p.x,u.y-p.y)))+Math.random()*320,p]).sort((a,q)=>q[0]-a[0])[0]?.[1]||PADS32[0]}
+function heliCall32(p){
+ const st=seaStart17(p.x,p.y),far=H(st.x-p.x,st.y-p.y),q=min(1,900/far),sx=p.x+(st.x-p.x)*q,sy=p.y+(st.y-p.y)*q;
+ const h={team:me.team,x:sx,y:sy,sx,sy,tx:p.x,ty:p.y,alt:1,ang:atan2(p.y-sy,p.x-sx),t:0,dur:5.2,phase:'come',rotor:0,taxi:true,pad:p,med:p.med};taxi20=h;taxis20.push(h);
+ toast(tr('Peepo arrive · rejoins le H de l’hôpital','Peepo o tont · kae betek H an ospital'),3);peepoSay20('Je me pose sur le H de l’hôpital, à droite du bâtiment. Je t’attends.','Diskenn a ran war H an ospital, a-zehoù d’ar savadur. Gortoz a ran ac’hanout.',4);return true
+}
+const _b32eStep=taxiStep20;
+taxiStep20=function(h,dt){
+ if(h.phase!=='come'&&h.phase!=='wait')return _b32eStep(h,dt);
+ h.t+=dt;
+ if(h.phase==='come'){const k=cl(h.t/h.dur,0,1),e=k*k*(3-2*k);h.x=h.sx+(h.tx-h.sx)*e;h.y=h.sy+(h.ty-h.sy)*e;h.alt=1-sm31(.7,1,k);if(k>=1){h.phase='wait';h.t=0;h.alt=0}}
+ else{
+  const gone=!me||me.dead||me.prison||matchEnd||h.t>50;
+  if(gone){h.phase='out';h.t=0;const a=Math.random()*T;h.ox=h.tx+cos(a)*1500;h.oy=h.ty+sin(a)*1500;h.ang=a;if(!matchEnd&&me&&!me.dead)peepoSay20('Tant pis, je file. Débrouille-toi à pied.','Gwazh a se, mont a ran kuit. En em dibun war droad.',3)}
+  else if(!me.car&&!me.down&&!me.heli17&&!me.hosp17&&H(me.x-h.x,me.y-h.y)<36){
+   const d=padFar32(h),L1=H(d.x-h.x,d.y-h.y);Object.assign(h,{sx:h.x,sy:h.y,tx:d.x,ty:d.y,pad:null,t:0,phase:'lift',dur:cl(L1/300,4.5,9)});h.ang=atan2(d.y-h.sy,d.x-h.sx);
+   me.heli17=h;me.walking=false;me.target=me.goal=null;resetInput();$('#deploy').hidden=false;$('#deploy').dataset.h17='1';$('#deploy').textContent=tr('PASSER','TREMEN')+'  ›';fx('step',me);peepoSay20('Accroche-toi. Prochain arrêt : un autre H.','En em stag. Arsav a zeu : un H all.')}
+  if(Math.random()<.2)particles.push({x:h.x+(Math.random()-.5)*90,y:h.y+(Math.random()-.5)*50,vx:(Math.random()-.5)*110,vy:(Math.random()-.5)*50,c:'#9d9580',t:.35})}
+ if(now>h.rotor){h.rotor=now+.085;const o={x:h.x,y:h.y};tone('noise',300+h.alt*60,58,.2,.24,o);tone('sine',78,46,.12,.08,o)}
+};
+// ------------------------------------------------ le taxi militaire : il vient de la rue, se range, klaxonne, attend, et te dépose près du prochain objectif
+const TX32={v:null};
+function road32(x,y){let best=null;for(const r of asphalt){const m=min(20,r.w/2-1,r.h/2-1),X=cl(x,r.x+m,r.x+r.w-m),Y=cl(y,r.y+m,r.y+r.h-m),d=H(X-x,Y-y);if((!best||d<best.d)&&free(X,Y,17,true)&&!motors.some(m=>H(m.x-X,m.y-Y)<40))best={x:X,y:Y,d}}return best}
+function taxiCar32(why){
+ if(TX32.v&&TX32.v.st!=='leave')return true;const p=road32(me.x,me.y);if(!p)return false;let s=null;
+ for(let k=0;k<260;k++){const r=asphalt[rnd(asphalt.length)],x=r.x+r.w/2,y=r.y+r.h/2,d=H(x-p.x,y-p.y);if(d<330||d>(k<200?640:1300)||visible({x,y},50)||!free(x,y,20,true))continue;s={x,y};break}
+ if(!s)return false;TX32.v={car32:1,x:s.x,y:s.y,a:atan2(p.y-s.y,p.x-s.x),v:0,st:'come',t:0,pick:p,back:0,alt:0,speed:0,type:1,brandP:.92,d32:{th:.5,s:{k:'route'}},phase:'car',name:'TAXI 32',why,crew:[]};TX32.v.self=TX32.v;
+ toast(tr('Taxi militaire en route','Taksi milourel war an hent'),2.6);peepoSay20(why==='jail'?'Libéré ? Un taxi militaire passe te prendre devant la prison.':'Pas de H ici, je ne peux pas me poser. Je t’envoie un taxi militaire.',why==='jail'?'Dieubet ? Un taksi milourel a zeuio d’az kerc’hat dirak an toull-bac’h.':'H ebet amañ, n’hallan ket diskenn. Kas a ran un taksi milourel dit.',4);return true
+}
+function taxiGoal32(){const Z=objectives().filter(z=>z.name!=='H'&&H(z.x-me.x,z.y-me.y)>300).sort((a,q)=>(a.owner===side)-(q.owner===side)||dist(me,a)-dist(me,q))[0]||zones[rnd(3)];return road32(Z.x+(Math.random()-.5)*160,Z.y+(Math.random()-.5)*160)||{x:Z.x,y:Z.y}}
+function taxiDrop32(){
+ const V=TX32.v;if(!V||me.heli17!==V)return;const a=V.a+PI/2,q=nearestFree(V.x+cos(a)*24,V.y+sin(a)*24,8)||nearestFree(V.x,V.y+26,8)||V;me.heli17=null;me.x=q.x;me.y=q.y;me.safe=1.4;me.recover=.2;resetInput();V.st='leave';V.t=0;V.goal=null;V.stay=now+1.2;
+ if(typeof gypsy!=='undefined'&&gypsy&&gypsy!==me&&!gypsy.dead&&!gypsy.down&&!gypsy.prison&&!gypsy.car&&!gypsy.heli17){const g=nearestFree(q.x-20,q.y+12,8);if(g){gypsy.x=g.x;gypsy.y=g.y;gypsy.brain=gypsy.repath=0}}
+ tone('noise',700,160,.12,.16,V);fx('step',me);toast(tr('Déposé · Bonne chance','Lakaet amañ · Chañs vat'),1.6)
+}
+function taxiTick32(dt){
+ const V=TX32.v;if(!V)return;V.t+=dt;V.speed=V.v;V.d32.th=V.st==='ride'||V.st==='come'?.55:.1;V.d32.s=ground32(V.x,V.y);
+ if(V.st==='come'){const d=move26(V,V.pick,dt,125,50);V.slow=abs(V.v)<6?(V.slow||0)+dt:0;if(d<26&&abs(V.v)<34||d<150&&V.slow>.9||me&&!me.car&&H(me.x-V.x,me.y-V.y)<40&&V.slow>.2){V.st='wait';V.t=0;V.v=0;for(const q of [0,.26])setTimeout(()=>{if(mode==='match')tone('sawtooth',392,388,.16,.06,V)},q*1000);toast(tr('Le taxi t’attend','Emañ an taksi o c’hortoz ac’hanout'),2)}else if(V.t>70)TX32.v=null}
+ else if(V.st==='wait'){V.v=0;if(!me||me.dead||me.prison||me.car||V.t>45||evac){V.st='leave';V.t=0;return}
+  if(!me.down&&!me.heli17&&!me.hosp17&&H(me.x-V.x,me.y-V.y)<32){V.dest=taxiGoal32();V.st='ride';V.t=0;me.heli17=V;me.walking=false;me.target=me.goal=null;resetInput();$('#deploy').hidden=false;$('#deploy').dataset.h17='1';$('#deploy').textContent=tr('DESCENDRE','DISKENN')+'  ›';tone('noise',620,140,.13,.16,V)}}
+ else if(V.st==='ride'){const d=move26(V,V.dest,dt,158,50);me.x=V.x;me.y=V.y;me.safe=max(me.safe||0,1);me.walking=false;me.target=me.goal=null;V.slow=abs(V.v)<6?(V.slow||0)+dt:0;if(d<30&&abs(V.v)<44||d<170&&V.slow>1.2||V.t>75||evac)taxiDrop32()}
+ else if(V.st==='leave'){if(V.stay>now)return;if(!V.goal||H(V.goal.x-V.x,V.goal.y-V.y)<60){const r=asphalt[rnd(asphalt.length)];V.goal={x:r.x+r.w/2,y:r.y+r.h/2}}move26(V,V.goal,dt,120,50);if(!visible(V,120)&&V.t>4||V.t>60)TX32.v=null}
+ if(TX32.v&&abs(V.v)>24&&typeof marks32==='function'){V.mk=V.mk||{};const G=V.d32;G.vt=0;G.ac=0;marks32(Object.assign(V.mk,{x:V.x,y:V.y,angle:V.a,vx:cos(V.a)*V.v,vy:sin(V.a)*V.v,speed:V.v,d32:G}),dt,abs(V.v),G.s)}
+}
+function drawTaxi32(V){
+ const x=R(V.x),y=R(V.y),mv=abs(V.v)>3,bob=mv?.4*sin(now*19):V.st==='wait'?.3*sin(now*31):0,on=V.st==='wait'&&F(now*2.4)%2;
+ c.save();c.translate(x,y);c.rotate(V.a);c.globalAlpha=.5;b(-27,-10,56,25,'#05080d');c.globalAlpha=1;
+ const df=V.pa==null?0:cl(wrap32(V.a-V.pa)*14,-.5,.5);V.sf=(V.sf||0)+(df-(V.sf||0))*.2;V.pa=V.a;
+ for(const i of [17,-16])for(const j of [-1,1]){c.save();c.translate(i,j*12);if(i>0)c.rotate(V.sf);box(-6,-3,12,7,'#121616','#2a2e2e');const k=mv?F((now*abs(V.v)*.3)%4):0;for(let q=-4+k;q<5;q+=4)b(q,(j<0?-3:3),2,1,'#3a3f3f');c.restore()}
+ c.translate(0,bob);
+ // caisse bâchée, cabine, capot
+ box(-26,-11,34,22,'#4d5838','#6d7a50');for(let i=-23;i<7;i+=7){b(i,-11,2,22,'#3d472c');b(i+2,-11,1,22,'#7d8a5e')}b(-26,-11,34,2,'#7d8a5e');b(-26,9,34,2,'#343d26');b(-26,-7,2,14,'#262c1c');
+ box(7,-11,11,22,'#46512f','#66724a');b(13,-9,4,18,'#182328');b(14,-8,1,16,'#86b2c2');b(13,-2,1,4,'#c8e4ee');box(17,-9,10,18,'#4d5838','#6d7a50');b(19,-6,6,1,'#3d472c');b(19,5,6,1,'#3d472c');
+ b(27,-9,2,4,'#fff6c8');b(27,5,2,4,'#fff6c8');b(-27,-10,2,3,abs(V.v)<20&&V.st!=='leave'?'#ff4a2a':'#7a1c14');b(-27,7,2,3,abs(V.v)<20&&V.st!=='leave'?'#ff4a2a':'#7a1c14');if(on)for(const j of [-11,8]){b(18,j,3,3,'#ffb020');b(-27,j,3,3,'#ffb020');glow(19,j+1,9,'#ffb020');glow(-26,j+1,9,'#ffb020')}
+ // damier et enseigne
+ for(let i=0;i<14;i++)b(-24+i*2.2,-13+(i%2),2,1,i%2?'#f4f0e4':'#111');for(let i=0;i<14;i++)b(-24+i*2.2,11+(i%2),2,1,i%2?'#f4f0e4':'#111');
+ c.save();if(cos(V.a)<0)c.rotate(PI),c.translate(18,0);b(-22,-6,26,12,ink);b(-21,-5,24,10,'#ffcc33');b(-21,-5,24,1,'#ffe690');word('TAXI',-9,4,'#111417',12);c.restore();
+ oval(11,-5,3,3,'#3e4a30');b(9,-7,4,2,'#56663c');c.restore();
+ c.save();c.globalCompositeOperation='lighter';c.translate(x,y);c.rotate(V.a);c.fillStyle='#ffecac20';for(const i of [-7,7]){c.beginPath();c.moveTo(28,i);c.lineTo(84,i-14);c.lineTo(84,i+14);c.fill()}c.restore()
+}
+const _b32eTow=drawTow26;drawTow26=function(){_b32eTow();if(mode==='match'&&TX32.v&&visible(TX32.v,90))drawTaxi32(TX32.v)};
+// ------------------------------------------------ qui vient chercher qui
+taxiStart20=function(why){
+ if(!me||me.dead||me.down||mode!=='match'||matchEnd||evac||taxi20&&taxi20.phase!=='out'||me.heli17)return false;
+ const p=why==='hosp'&&PADS32.find(q=>q.med&&H(q.x-me.x,q.y-me.y)<760);return p?heliCall32(p):taxiCar32(why)
+};
+const _b32eSkip=skip17;
+skip17=function(){if(me&&me.heli17&&me.heli17.car32){taxiDrop32();return}for(const h of helis17)if(h.rope&&h.phase==='in'){h.alt=.96;h.ang=h.tx<h.sx?PI:0}return _b32eSkip()};
+// repère : où attend l'hélico ou le taxi
+function beacon32(){
+ const h=taxi20&&(taxi20.phase==='come'||taxi20.phase==='wait')?taxi20:null,V=TX32.v&&(TX32.v.st==='come'||TX32.v.st==='wait')?TX32.v:null,z=h?{x:h.tx,y:h.ty,n:'H'}:V?{x:V.st==='wait'?V.x:V.pick.x,y:V.st==='wait'?V.y:V.pick.y,n:'T'}:null;if(!z||!me||me.dead||me.heli17||me.hosp17)return;
+ const x=z.x-me.x,y=z.y-me.y,ext=max(abs(x)/(viewW*.4),abs(y)/(viewH*.36)),W1=viewW/2+z.x-camX,H1=viewH/2+z.y-camY;
+ if(ext<1){const q=R(H1-46+3*sin(now*4));b(R(W1)-9,q-9,19,19,'#ffffffc0');b(R(W1)-8,q-8,17,17,'#0a0b0e');word(z.n,R(W1)+1,q+6,'#ffffff',16);tip27(R(W1),q+17,PI/2,'#ffffff',4);return}
+ const [X,Y]=slide27(viewW/2+x/ext,viewH/2+y/ext,18),a=atan2(y,x);tip27(X+cos(a)*14,Y+sin(a)*14,a,'#ffffff',5);b(X-10,Y-10,20,20,'#ffffffc0');b(X-9,Y-9,18,18,'#0a0b0e');word(z.n,X+1,Y+5,'#ffffff',16);plate27(R(H(x,y)/10)+'M',X,Y+(sin(a)>.5?-19:12),'#ffffff')
+}
+const _b32eArrows=arrows;arrows=function(...a){_b32eArrows(...a);try{beacon32()}catch(e){warn28('repère',e)}};
+const _b32eMarks=marks;marks=function(...a){const r=_b32eMarks(...a);if(mode==='match')try{pads32()}catch(e){warn28('H',e)}return r};
+const _b32eTick=tick;tick=function(dt){_b32eTick(dt);if(mode==='match'&&!isPaused&&!matchEnd&&me&&TX32.v)try{taxiTick32(cl(dt||1/60,0,.1))}catch(e){warn28('taxi',e)}};
+const _b32eStart=start;start=function(...a){TX32.v=null;return _b32eStart(...a)};
+window.__obaytarV32e={PADS32,TX32,taxiCar32,heliCall32,padNear32,sites32,skip:()=>skip17()};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
