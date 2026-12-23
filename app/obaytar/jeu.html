@@ -15775,18 +15775,18 @@ arrows=function(){
  const x=z.x-me.x,y=z.y-me.y,ext=max(abs(x)/(viewW*.4),abs(y)/(viewH*.36));
  if(ext<1||abs(x)<viewW*.45&&abs(y-46)<viewH*.405&&(!spot(z.x,z.y)||spot(me.x,me.y)===spot(z.x,z.y)))return;
  const [X,Y]=slide27(viewW/2+x/ext,viewH/2+y/ext,18),col=z.busy?'#ff9572':colors[z.owner]||gold,a=atan2(y,x);
- tip27(X+cos(a)*13,Y+sin(a)*13,a,col,5);verre30(X-10,Y-10,20,20,'rgba(10,20,28,.56)',5);word(z.name,X+1,Y+5,col,16);
+ (HUD27.rep||(HUD27.rep={})).b=[X,Y,now];tip27(X+cos(a)*13,Y+sin(a)*13,a,col,5);verre30(X-10,Y-10,20,20,'rgba(10,20,28,.56)',5);word(z.name,X+1,Y+5,col,16);
  plate27(R(dist(me,z)/10)+'M',X,Y+(sin(a)>.5?-19:12),col)
 };
 radarDraw=unzoom18(function(){
  const cx=viewW/2,cy=viewH/2,mx=cx-16,my=cy-24,taken=[],o=observer();
  soundPings=soundPings.filter(s=>now-s.t<1.5);
  const edge=(x,y)=>{const dx=x-camX,dy=y-camY,k=min(mx/max(1e-3,abs(dx)),my/max(1e-3,abs(dy)));return [cx+dx*k,cy+dy*k,atan2(dy,dx)]};
- const near=(x,y,r)=>taken.some(q=>H(q[0]-x,q[1]-y)<r);
+ const near=(x,y,r)=>taken.some(q=>H(q[0]-x,q[1]-y)<r),RP=Object.values(HUD27.rep||{}).filter(q=>abs(now-q[2])<.2),dessus=S=>RP.some(q=>abs(q[0]-S[0])<31&&abs(q[1]-S[1])<33); // une flèche s'écarte des repères d'objectif
  for(const u of units.filter(u=>u.team!==side&&!u.dead&&!u.prison&&u.spot>now).sort((a,b)=>dist(a,o)-dist(b,o))){
   const fade=min(1,(u.spot-now)/.6);
   if(visible(u,-8)){const x=R(u.x-camX+cx),y=R(u.y-camY+cy-36+sin(now*6)*1.5);c.save();c.globalAlpha=fade;for(let i=0;i<5;i++)b(x-4+i,y+i-3,9-i*2,1,'#ff4a3d');b(x-5,y-4,11,1,ink);c.restore()}
-  else{const d=dist(u,o);if(d>700)continue;let [x,y,a]=edge(u.x,u.y);const S=slide27(x,y,11);if(!S[2]||near(S[0],S[1],24)||taken.length>4)continue;taken.push(S);
+  else{const d=dist(u,o);if(d>700)continue;let [x,y,a]=edge(u.x,u.y),S=slide27(x,y,11);if(dessus(S)){const cote=abs(x-cx)/mx>abs(y-cy)/my;S=[36,-36,54,-54].map(k=>slide27(cote?x:cl(x+k,cx-mx,cx+mx),cote?cl(y+k,cy-my,cy+my):y,11)).find(q=>q[2]&&!dessus(q)&&!near(q[0],q[1],24))||[0,0,0]}if(!S[2]||near(S[0],S[1],24)||taken.length>4)continue;taken.push(S);
    c.save();c.globalAlpha=fade;tip27(S[0],S[1],a,'#ff4a3d',6);plate27(R(d/10)+'M',S[0]-cos(a)*(abs(sin(a))>.7?0:16),S[1]+(abs(sin(a))>.7?(sin(a)>0?-17:9):-3),'#ff9a8a');c.restore()}
  }
  // les bruits : deux ou trois arcs de pixels, jamais par-dessus une flèche
@@ -19878,7 +19878,7 @@ function beacon32(){
  const h=taxi20&&(taxi20.phase==='come'||taxi20.phase==='wait')?taxi20:null,V=TX32.v&&(TX32.v.st==='come'||TX32.v.st==='wait')?TX32.v:null,z=h?{x:h.tx,y:h.ty,n:'H'}:V?{x:V.st==='wait'?V.x:V.pick.x,y:V.st==='wait'?V.y:V.pick.y,n:'T'}:null;if(!z||!me||me.dead||me.heli17||me.hosp17)return;
  const x=z.x-me.x,y=z.y-me.y,ext=max(abs(x)/(viewW*.4),abs(y)/(viewH*.36)),W1=viewW/2+z.x-camX,H1=viewH/2+z.y-camY;
  if(ext<1){const q=R(H1-46+3*sin(now*4));b(R(W1)-9,q-9,19,19,'#ffffffc0');b(R(W1)-8,q-8,17,17,'#0a0b0e');word(z.n,R(W1)+1,q+6,'#ffffff',16);tip27(R(W1),q+17,PI/2,'#ffffff',4);return}
- const [X,Y]=slide27(viewW/2+x/ext,viewH/2+y/ext,18),a=atan2(y,x);tip27(X+cos(a)*14,Y+sin(a)*14,a,'#ffffff',5);b(X-10,Y-10,20,20,'#ffffffc0');b(X-9,Y-9,18,18,'#0a0b0e');word(z.n,X+1,Y+5,'#ffffff',16);plate27(R(H(x,y)/10)+'M',X,Y+(sin(a)>.5?-19:12),'#ffffff')
+ const [X,Y]=slide27(viewW/2+x/ext,viewH/2+y/ext,18),a=atan2(y,x);(HUD27.rep||(HUD27.rep={})).h=[X,Y,now];tip27(X+cos(a)*14,Y+sin(a)*14,a,'#ffffff',5);b(X-10,Y-10,20,20,'#ffffffc0');b(X-9,Y-9,18,18,'#0a0b0e');word(z.n,X+1,Y+5,'#ffffff',16);plate27(R(H(x,y)/10)+'M',X,Y+(sin(a)>.5?-19:12),'#ffffff')
 }
 const _b32eArrows=arrows;arrows=function(...a){_b32eArrows(...a);try{beacon32()}catch(e){warn28('repère',e)}};
 const _b32eMarks=marks;marks=function(...a){const r=_b32eMarks(...a);if(mode==='match')try{pads32()}catch(e){warn28('H',e)}return r};
@@ -23085,8 +23085,9 @@ function pret40(){
   G.P={L:prog40(g,FL40),M:prog40(g,FM40),B:prog40(g,FB40),F:prog40(g,FF40)};
   const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
   G.X={S:tex40(g,1),O:tex40(g),A:tex40(g,1),M:tex40(g,1),E:tex40(g,1),C:tex40(g,1),b1:tex40(g,1),b2:tex40(g,1),b3:tex40(g,1)};G.fb=g.createFramebuffer();
-  k.addEventListener('webglcontextlost',e=>{e.preventDefault();G.on=false;G.gl=null;k.hidden=true},false);k.addEventListener('webglcontextrestored',()=>{k.remove();G.vu=false;G.mat=null},false);
-  const J=$('#game');J.before(k);G.k=k;G.gl=g;return true}catch(e){warn28('lumière 4.0',e);G.gl=null;return false}
+  k.addEventListener('webglcontextlost',e=>{e.preventDefault();k.hidden=true;if(G.k===k){G.on=false;G.gl=null}},false);k.addEventListener('webglcontextrestored',()=>{k.remove();if(G.k===k)Object.assign(G,{k:null,gl:null,vu:false})},false);
+  // une puce neuve n'a plus rien en mémoire : tout se recharge, et l'ancienne toile s'en va
+  for(const v of document.querySelectorAll('#lum40'))v.remove();Object.assign(G,{k,gl:g,mat:null,Z:[0,0],t:0,lent:0});$('#game').before(k);return true}catch(e){warn28('lumière 4.0',e);G.gl=null;return false}
 }
 {const st=document.createElement('style');st.textContent='#lum40{width:100%;height:100%;pointer-events:none;transition:filter 1.1s cubic-bezier(.3,0,.2,1)}#lum40[hidden],#lum40:has(+#game[hidden]){display:none}body.agonie33 #lum40{filter:grayscale(.5) contrast(1.05)}body.mort33 #lum40{filter:grayscale(1) contrast(1.13) brightness(1.07)}body.croix34 #lum40{filter:grayscale(1) brightness(.9) contrast(1.08);transition:filter 24s linear}@media(max-width:345px){body #hud#hud #killfeed#killfeed{max-width:78vw!important}}';document.head.append(st)}
 // ------------------------------------------------ la carte des matières : eau (rouge), sol lisse qui se mouille (vert)
