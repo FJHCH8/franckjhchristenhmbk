@@ -15761,9 +15761,10 @@ const _v27bToast=toast;
 toast=function(...a){const e=$('#toast');e&&e.classList.remove('wide27');const r=_v27bToast(...a);if(mode==='match')HUD27.sig='';return r};
 // ------------------------------------------------ repères au bord de l'écran : ils glissent vers le centre tant qu'un bouton les couvre
 function over27(x,y,pad){const f=innerWidth/viewW,X=x*f,Y=y*f,p=pad*f;for(const q of HUD27.rects)if(X>q.left-p&&X<q.right+p&&Y>q.top-p-(pad>14?9*f:0)&&Y<q.bottom+p)return true;return false}
-function slide27(x,y,pad=12){const cx=viewW/2,cy=viewH/2;for(let t=1;t>.34;t-=.035){const X=cx+(x-cx)*t,Y=cy+(y-cy)*t;if(!over27(X,Y,pad))return [R(X),R(Y),t]}
+function slide27(x,y,pad=12){const cx=viewW/2,cy=viewH/2,o40=observer(),ox40=o40?o40.x-camX+cx:cx,oy40=o40?o40.y-camY+cy:cy,sur40=(X,Y)=>abs(X-ox40)<38&&Y>oy40-62&&Y<oy40+30; // jamais sur le personnage
+ for(let t=1;t>.34;t-=.035){const X=cx+(x-cx)*t,Y=cy+(y-cy)*t;if(sur40(X,Y))break;if(!over27(X,Y,pad))return [R(X),R(Y),t]}
  // rien de libre tout droit : on glisse le long du bord, la pointe garde la vraie direction
- for(let k=1;k<9;k++)for(const s of [1,-1]){const A=s*k*.13,ca=cos(A),sa=sin(A),dx=x-cx,dy=y-cy;for(let t=1;t>.5;t-=.07){const X=cx+cl((dx*ca-dy*sa)*t,-cx+16,cx-16),Y=cy+cl((dx*sa+dy*ca)*t,-cy+16,cy-26);if(!over27(X,Y,pad))return [R(X),R(Y),t]}}
+ for(let k=1;k<9;k++)for(const s of [1,-1]){const A=s*k*.13,ca=cos(A),sa=sin(A),dx=x-cx,dy=y-cy;for(let t=1;t>.5;t-=.07){const X=cx+cl((dx*ca-dy*sa)*t,-cx+16,cx-16),Y=cy+cl((dx*sa+dy*ca)*t,-cy+16,cy-26);if(!sur40(X,Y)&&!over27(X,Y,pad))return [R(X),R(Y),t]}}
  return [R(x),R(y),0]}
 // pointe pleine en pixels, orientée sur 8 directions
 function tip27(x,y,a,col,r=6){const dx=cos(a),dy=sin(a);for(let k=-1;k<=1;k++){const C=k?ink:col;if(k===1)continue;c.fillStyle=C;const q=k?r+2:r;c.beginPath();c.moveTo(R(x+dx*q*1.25),R(y+dy*q*1.25));c.lineTo(R(x-dx*q*.5-dy*q*.85),R(y-dy*q*.5+dx*q*.85));c.lineTo(R(x-dx*q*.5+dy*q*.85),R(y-dy*q*.5-dx*q*.85));c.closePath();c.fill()}}
@@ -21687,7 +21688,7 @@ function boucle35(ms){
 // le vent de l'altitude
 function vent35(up){if(!canSound())return;try{const t=sfx.currentTime,n=sfx.createBufferSource(),f=sfx.createBiquadFilter(),g=sfx.createGain(),d=up?2.7:1.7;n.buffer=noiseSample;n.loop=true;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(up?260:1300,t);f.frequency.exponentialRampToValueAtTime(up?1500:240,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16,t+d*.45);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(f);f.connect(g);g.connect(master);n.start(t);n.stop(t+d+.05)}catch{}}
 function ouvre35(prev){
- const q=CIEL35,G=$('#game');if(q.on)return;
+ const q=CIEL35,G=image40();if(q.on)return;
  // on garde l'image de l'instant, telle quelle et avec des bords fondus
  const k=cv(G.width,G.height);k.getContext('2d').drawImage(G,0,0);const f=cv(G.width,G.height),g=f.getContext('2d');g.drawImage(G,0,0);g.globalCompositeOperation='destination-in';for(const [x,y,a,z] of [[0,0,G.width,0],[0,0,0,G.height]]){const l=g.createLinearGradient(x,y,a,z);l.addColorStop(0,'transparent');l.addColorStop(.14,'#000');l.addColorStop(.86,'#000');l.addColorStop(1,'transparent');g.fillStyle=l;g.fillRect(0,0,G.width,G.height)}
  Object.assign(q,{gelNet:k,gel:f,gx:camX-F(viewW/2),gy:camY-F(viewH/2),gw:viewW,gh:viewH,p0:{x:camX,y:camY},s0:innerWidth/viewW,on:true,ph:'monte',t:0,e:0,z:1,ox:0,oy:0,pin:false,teinte:null});
@@ -23066,8 +23067,8 @@ void main(){vec2 x=vec2(v.x,1.-v.y)*V,k=V/R;vec2 i=floor(x-.5),f=fract(x-.5);vec
  if(FG>.01){vec2 w=x+C;float n=bruit(w*vec2(.006,.011)+vec2(T*.045,T*.012))*.6+bruit(w*vec2(.017,.027)-vec2(T*.06,0.))*.4,iq=texture(O,x/Z).b;float d=FG*(.1+.62*smoothstep(.3,.78,n))*(iq>.3&&iq<.8?0.:1.)*(1.-DE*.7);vec3 t=mix(vec3(.56,.6,.64),vec3(.13,.17,.27),NU)+lampe*.32;z=mix(z,t,min(d,.72));}
  z+=lampe*br*.2;z+=texture(B1,x/Z).rgb*.24+texture(B2,x/Z).rgb*.6;
  float y=dot(z,vec3(.3,.59,.11));z=mix(z,z*vec3(.9,.97,1.1),NU*.75*(1.-smoothstep(.08,.55,y))*(1.-DE));
- z=mix(vec3(y),z,1.07);z=mix(z,z*vec3(1.05,1.01,.93),(1.-NU)*.55*smoothstep(.2,.9,y));
- z=z*(1.+z*.12)/(1.+z*z*.24);z=mix(z,smoothstep(vec3(-.02),vec3(1.02),z),.32);
+ z=mix(vec3(y),z,1.1);z=mix(z,z*vec3(1.05,1.01,.93),(1.-NU)*.55*smoothstep(.2,.9,y));
+ z*=1.03;z=mix(z,smoothstep(vec3(-.02),vec3(1.02),min(z,1.)),.3*step(z,vec3(1.)));vec3 hz=max(z-.68,0.);z=min(z,.68)+.32*(1.-exp(-hz/.36));
  vec2 vv=(v-.5)*vec2(min(1.,V.x/V.y*1.2),min(1.,V.y/V.x*1.2));z*=1.-dot(vv,vv)*.28;
  z+=(hash(gl_FragCoord.xy+fract(T)*61.)-.5)/200.;o=vec4(z,1.);}`;
 function prog40(g,fs){const S=(t,s)=>{const q=g.createShader(t);g.shaderSource(q,s);g.compileShader(q);if(!g.getShaderParameter(q,g.COMPILE_STATUS))throw new Error('nuance : '+g.getShaderInfoLog(q));return q},p=g.createProgram();
@@ -23155,6 +23156,8 @@ function rendu40(left,top){
  if(plat){c.globalCompositeOperation='copy';c.imageSmoothingEnabled=false;c.drawImage(G.k,0,0,fw,fh,0,0,viewW,viewH);if(!G.k.hidden)G.k.hidden=true}else{c.clearRect(0,0,viewW,viewH);if(G.k.hidden)G.k.hidden=false}
  c.restore();G.ms+=((performance.now()-t0)-G.ms)*.05;return true
 }
+// l'image complète de l'instant (monde éclairé + repères), d'un seul morceau
+function image40(){const J=$('#game'),G=LU40;if(!G.k||G.k.hidden||!G.on)return J;const q=cv(J.width,J.height),k=q.getContext('2d');k.imageSmoothingEnabled=true;k.drawImage(G.k,0,0,G.k.width,G.k.height,0,0,q.width,q.height);k.drawImage(J,0,0);return q}
 // trop de lampes : les plus fortes et les plus proches portent des ombres, les autres éclairent simplement
 // à l'intérieur : des plafonniers, posés loin des murs, qui font tourner l'ombre des meubles
 const PLAF40=new Map();
@@ -23163,7 +23166,7 @@ function plafonds40(q){
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let x=q.x+q.w*(i+.5)/nx,y=q.y+(q.h-20)*(j+.5)/ny+8,ok=lib(x,y);for(let k=1;k<9&&!ok;k++){const a=k*2.4,d=6+k*4;if(lib(x+cos(a)*d,y+sin(a)*d)){x+=cos(a)*d;y+=sin(a)*d;ok=true}}if(ok)l.push([R(x),R(y)])}
  PLAF40.set(q,l);return l
 }
-function lampes40(put){for(const G of RV29.g.values()){if(G.p<.02)continue;for(const q of G.rooms){if(!visible({x:q.x+q.w/2,y:q.y+q.h/2},max(q.w,q.h)))continue;const fa=q.id===46?.12:.23;for(const [x,y] of plafonds40(q)){if(G.p<.985&&H(x-G.x,y-G.y)>radius29(G))continue;put(x,y,104,'#ffca86',fa*G.p,46)}}}}
+function lampes40(put){for(const G of RV29.g.values()){if(G.p<.02)continue;for(const q of G.rooms){if(!visible({x:q.x+q.w/2,y:q.y+q.h/2},max(q.w,q.h)))continue;const fa=q.id===46?.11:.175;for(const [x,y] of plafonds40(q)){if(G.p<.985&&H(x-G.x,y-G.y)>radius29(G))continue;put(x,y,104,'#ffca86',fa*G.p,46)}}}}
 // les phares des véhicules et la lampe sous le canon du joueur : de vrais faisceaux, qui allongent les ombres
 function faisceaux40(put,nuit){
  const f=sm31(.12,.65,nuit)*.85+(climate?.15:.05);
