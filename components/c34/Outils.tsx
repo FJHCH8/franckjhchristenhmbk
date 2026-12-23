@@ -11,7 +11,7 @@ import { useTraduire } from "@/components/Locale";
 import "./outils.css";
 
 /** la version du jeu publiée (app/obaytar/jeu.html) */
-const VERSION_OBAYTAR = "2.4";
+const VERSION_OBAYTAR = "2.7";
 
 export function Outils({ base }: { base: string }) {
   const t = useTraduire();

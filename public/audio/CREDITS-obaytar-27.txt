@@ -1,0 +1,6 @@
+Obaytar 2.7 — musique
+
+obaytar-27-angel.mp3
+  « Little Black Angel », fichier fourni par Franck J. H. Christen
+  pour le menu pause, la fin de partie et le rapatriement.
+  Réencodé en 128 kb/s, silence de fin coupé, métadonnées retirées.

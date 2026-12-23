@@ -15648,6 +15648,75 @@ const _v26eStart=start;
 start=function(...a){Q26.t=0;Q26.flash=0;Q26.last=[0,0];Q26.stat.me=0;Q26.pops=[];Q26.feed=0;Q26.ai=0;Q26.done=0;Q26.doneF=null;Q26.hint=false;Q26.pillK='off';if(Q26.pill)Q26.pill.classList.remove('on','busy');
  for(const u of units||[])u.fl26=null;const r=_v26eStart(...a);for(const u of units||[])u.fl26=null;return r};
 window.__obaytarV26e={Q26,ai26,pay26,pt26,att26,get raiders(){return units.filter(u=>u.fl26).map(u=>[u.name,u.team,u.fl26.k,R(u.fl26.o.fl24a.cx),R(u.fl26.o.fl24a.cy),R(H(u.x-u.fl26.pt.x,u.y-u.fl26.pt.y))])},get flags(){return rooms.filter(o=>o.fl24a).map(o=>[R(o.fl24a.cx),R(o.fl24a.cy),o.fl24a.team,+o.fl24a.h.toFixed(2),o.fl24a.busy?1:0,(o.fl24a.n||[]).join('/')])}};
+// ---------------------------------------------------------------- Obaytar 2.7 • (a) « Little Black Angel » : menu pause, fin de partie, rapatriement
+// un seul morceau, un seul lecteur : la pause le reprend là où il s'était arrêté, le rapatriement final se poursuit jusque dans l'écran de fin
+const SONG27={url:'/audio/obaytar-27-angel.mp3',a:new Audio(),ctx:null,g:null,lp:null,k:'',fin:false,stopAt:0,retry:false,duck:false,err:0,pl:null,lbl:''};
+SONG27.a.preload='none';SONG27.a.loop=true;players21.add(SONG27.a);
+// le jeu suspend son propre contexte audio en pause : la chanson a le sien, qui donne aussi les fondus sur iPhone
+function songWire27(){
+ if(!SONG27.a.src)SONG27.a.src=SONG27.url;
+ if(SONG27.ctx)return;
+ try{const x=new (window.AudioContext||window.webkitAudioContext)(),src=x.createMediaElementSource(SONG27.a),lp=x.createBiquadFilter(),g=x.createGain();
+  lp.type='lowpass';lp.frequency.value=18000;lp.Q.value=.3;g.gain.value=0;src.connect(lp);lp.connect(g);g.connect(x.destination);Object.assign(SONG27,{ctx:x,g,lp})}
+ catch(e){if(SONG27.err++<2)console.warn('song27',e&&e.message)}
+}
+// on vient te chercher : brancard, trajet, hôpital, ou l'hélicoptère de la fin
+function home27(){
+ if(!me)return false;if(me.hosp17||me.evacuated)return true;
+ const ev=me.ev19q;return !!(ev&&(ev.loaded||['treat','carry','carryIn','unload','hosp','arrive'].includes(ev.phase)))
+}
+function want27(){
+ if(mode!=='match'||muted||document.hidden||pubBusy)return '';
+ if(end17||matchEnd||modal==='end')return 'end';
+ if(isPaused)return modal?'pause':'';
+ return home27()?'home':''
+}
+const LEVEL27={pause:.46,end:.62,home:.4};
+function song27(){
+ const S=SONG27,k=want27(),was=S.k,a=S.a;
+ if(k===was&&!S.retry)return;
+ if(k){
+  songWire27();S.stopAt=0;
+  try{if(S.ctx&&S.ctx.state!=='running')S.ctx.resume().catch(()=>{})}catch{}
+  // la fin commence par le début du morceau, sauf si l'hélicoptère l'avait déjà lancé
+  if(!S.fin&&(k==='end'||k==='home'&&me.evacuated)){S.fin=true;if(was===''&&a.currentTime>.5)try{a.currentTime=0}catch{}}
+  if(a.paused){const p=a.play();if(p&&p.then)p.then(()=>{S.retry=false},()=>{S.retry=true})}else S.retry=false;
+  if(S.g){const t=S.ctx.currentTime;S.g.gain.cancelScheduledValues(t);S.g.gain.setTargetAtTime(LEVEL27[k],t,k==='home'?.9:.28);S.lp.frequency.setTargetAtTime(k==='home'?5200:18000,t,.3)}
+  else a.volume=LEVEL27[k]
+ }else{
+  S.retry=false;
+  if(S.g){const t=S.ctx.currentTime;S.g.gain.cancelScheduledValues(t);S.g.gain.setTargetAtTime(0,t,muted||document.hidden?.03:.16)}else a.volume=0;
+  const id=S.stopAt=performance.now();setTimeout(()=>{if(S.stopAt===id&&!S.k)a.pause()},muted||document.hidden?120:700)
+ }
+ S.k=k;
+ // pendant le rapatriement, la guerre s'éloigne : les bruits du jeu baissent, puis reviennent
+ const d=k==='home';if(d!==S.duck){S.duck=d;try{if(master&&!muted)master.gain.setTargetAtTime(d?.36:.65,sfx.currentTime,d?.8:.25)}catch{}}
+}
+setInterval(song27,150);
+// un navigateur peut refuser la lecture sans geste : le prochain toucher la relance
+for(const e of ['touchend','click','keydown'])addEventListener(e,()=>{if(SONG27.k&&(SONG27.retry||SONG27.a.paused||SONG27.ctx&&SONG27.ctx.state!=='running')){SONG27.retry=true;song27()}},true);
+document.addEventListener('visibilitychange',song27);
+// ------------------------------------------------ le titre qui joue, écrit dans la pause et à la fin
+(function(){const st=document.createElement('style');
+ st.textContent='.song27{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:#9fb0a8;font-size:15px;letter-spacing:.06em;min-height:20px}.song27 .eq{display:flex;align-items:flex-end;gap:2px;height:13px;flex:none}.song27 .eq i{width:3px;height:3px;background:var(--gold)}.song27 b{font-weight:normal;color:#e8e6da}.song27 span:last-child{margin-left:auto;font-variant-numeric:tabular-nums}';
+ document.head.appendChild(st)})();
+const mmss27=t=>F(t/60)+':'+String(F(t%60)).padStart(2,'0');
+function songLine27(){
+ const box=$('#box');if(!box||mode!=='match'||modal!=='pause'&&modal!=='end')return;
+ let el=box.querySelector('.song27');
+ if(muted){el&&el.remove();return}
+ if(!el){el=document.createElement('p');el.className='song27';el.innerHTML='<span class="eq"><i></i><i></i><i></i><i></i></span><b>Little Black Angel</b><span></span>';const cap=box.querySelector('.cap');if(cap)cap.after(el);else box.prepend(el)}
+ const on=!SONG27.a.paused&&SONG27.a.readyState>2,t=performance.now()/1000;
+ el.querySelectorAll('.eq i').forEach((n,i)=>{n.style.height=(on?3+R(abs(sin(t*(3.1+i*.9)+i*1.7))*5)*2:3)+'px'});
+ const l=mmss27(SONG27.a.currentTime||0),s=el.lastElementChild;if(s.textContent!==l)s.textContent=l
+}
+setInterval(()=>{if(mode==='match'&&modal)songLine27()},120);
+const _v27aPanel=panel;
+panel=function(...a){const r=_v27aPanel(...a);try{song27();songLine27();
+ if(a[0]==='help'){const p=$('#box .cred25');if(p&&!p.dataset.s27){p.dataset.s27=1;p.insertAdjacentText('beforeend',tr(' Pause, fin de partie et rapatriement : « Little Black Angel ».',' Ehan, fin ar c’hrogad ha distro : « Little Black Angel ».'))}}}catch(e){if(SONG27.err++<3)console.warn('27a',e)}return r};
+const _v27aStart=start;
+start=function(...a){const r=_v27aStart(...a);SONG27.duck=SONG27.fin=false;try{songWire27();if(SONG27.a.preload!=='metadata')SONG27.a.preload='metadata';song27()}catch{}return r};
+window.__obaytarV27a={SONG27,want27,home27,song27};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
