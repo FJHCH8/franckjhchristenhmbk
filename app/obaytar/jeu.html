@@ -15651,7 +15651,7 @@ start=function(...a){Q26.t=0;Q26.flash=0;Q26.last=[0,0];Q26.stat.me=0;Q26.pops=[
 window.__obaytarV26e={Q26,ai26,pay26,pt26,att26,get raiders(){return units.filter(u=>u.fl26).map(u=>[u.name,u.team,u.fl26.k,R(u.fl26.o.fl24a.cx),R(u.fl26.o.fl24a.cy),R(H(u.x-u.fl26.pt.x,u.y-u.fl26.pt.y))])},get flags(){return rooms.filter(o=>o.fl24a).map(o=>[R(o.fl24a.cx),R(o.fl24a.cy),o.fl24a.team,+o.fl24a.h.toFixed(2),o.fl24a.busy?1:0,(o.fl24a.n||[]).join('/')])}};
 // ---------------------------------------------------------------- Obaytar 2.7 • (a) « Little Black Angel » : menu pause, fin de partie, rapatriement
 // un seul morceau, un seul lecteur : la pause le reprend là où il s'était arrêté, le rapatriement final se poursuit jusque dans l'écran de fin
-const SONG27={url:'/audio/obaytar-27-angel.mp3',a:new Audio(),ctx:null,g:null,lp:null,k:'',fin:false,stopAt:0,retry:false,duck:false,err:0,pl:null,lbl:''};
+const SONG27={url:'/audio/obaytar-27-angel.mp3',a:new Audio(),ctx:null,g:null,lp:null,k:'',fin:false,stopAt:0,retry:false,duck:0,f31:0,err:0,pl:null,lbl:''};
 SONG27.a.preload='none';SONG27.a.loop=true;players21.add(SONG27.a);
 // le jeu suspend son propre contexte audio en pause : la chanson a le sien, qui donne aussi les fondus sur iPhone
 function songWire27(){
@@ -15670,9 +15670,11 @@ function want27(){
  if(mode!=='match'||muted||document.hidden||pubBusy)return '';
  if(end17||matchEnd||modal==='end')return 'end';
  if(isPaused)return modal?'pause':'';
- return home27()?'home':''
+ return home27()?'home':dying31()?'die':''
 }
-const LEVEL27={pause:.46,end:.62,home:.4};
+const LEVEL27={pause:.46,end:.62,home:.4,die:.6};
+// à terre, en train d'agoniser, puis mort jusqu'au retour en jeu
+function dying31(){return !!me&&!me.prison&&(!!me.down||me.dead>0||me.dead===true)}
 function song27(){
  const S=SONG27,k=want27(),was=S.k,a=S.a;
  if(k===was&&!S.retry)return;
@@ -15682,7 +15684,7 @@ function song27(){
   // la fin commence par le début du morceau, sauf si l'hélicoptère l'avait déjà lancé
   if(!S.fin&&(k==='end'||k==='home'&&me.evacuated)){S.fin=true;if(was===''&&a.currentTime>.5)try{a.currentTime=0}catch{}}
   if(a.paused){const p=a.play();if(p&&p.then)p.then(()=>{S.retry=false},()=>{S.retry=true})}else S.retry=false;
-  if(S.g){const t=S.ctx.currentTime;S.g.gain.cancelScheduledValues(t);S.g.gain.setTargetAtTime(LEVEL27[k],t,k==='home'?.9:.28);S.lp.frequency.setTargetAtTime(k==='home'?5200:18000,t,.3)}
+  if(S.g){const t=S.ctx.currentTime;S.g.gain.cancelScheduledValues(t);S.g.gain.setTargetAtTime(LEVEL27[k],t,k==='home'?.9:k==='die'?.45:.28);S.lp.frequency.setTargetAtTime(k==='home'?5200:k==='die'&&me.down?3800:18000,t,.3)}
   else a.volume=LEVEL27[k]
  }else{
   S.retry=false;
@@ -15691,9 +15693,11 @@ function song27(){
  }
  S.k=k;
  // pendant le rapatriement, la guerre s'éloigne : les bruits du jeu baissent, puis reviennent
- const d=k==='home';if(d!==S.duck){S.duck=d;try{if(master&&!muted)master.gain.setTargetAtTime(d?.36:.65,sfx.currentTime,d?.8:.25)}catch{}}
+ const d=k==='home'?.36:k==='die'?.5:0;if(d!==S.duck){S.duck=d;try{if(master&&!muted)master.gain.setTargetAtTime(d||.65,sfx.currentTime,d?.6:.25)}catch{}}
 }
 setInterval(song27,150);
+// l'agonie étouffe la chanson, la mort la libère
+setInterval(()=>{const S=SONG27;if(S.k!=='die'||!S.lp||!me)return;const f=me.down?3800:18000;if(S.f31!==f){S.f31=f;S.lp.frequency.setTargetAtTime(f,S.ctx.currentTime,.5)}},200);
 // un navigateur peut refuser la lecture sans geste : le prochain toucher la relance
 for(const e of ['touchend','click','keydown'])addEventListener(e,()=>{if(SONG27.k&&(SONG27.retry||SONG27.a.paused||SONG27.ctx&&SONG27.ctx.state!=='running')){SONG27.retry=true;song27()}},true);
 document.addEventListener('visibilitychange',song27);
@@ -15714,9 +15718,9 @@ function songLine27(){
 setInterval(()=>{if(mode==='match'&&modal)songLine27()},120);
 const _v27aPanel=panel;
 panel=function(...a){const r=_v27aPanel(...a);try{song27();songLine27();
- if(a[0]==='help'){const p=$('#box .cred25');if(p&&!p.dataset.s27){p.dataset.s27=1;p.insertAdjacentText('beforeend',tr(' Pause, fin de partie et rapatriement : « Little Black Angel ».',' Ehan, fin ar c’hrogad ha distro : « Little Black Angel ».'))}}}catch(e){if(SONG27.err++<3)console.warn('27a',e)}return r};
+ if(a[0]==='help'){const p=$('#box .cred25');if(p&&!p.dataset.s27){p.dataset.s27=1;p.insertAdjacentText('beforeend',tr(' Pause, agonie, mort, rapatriement et fin de partie : « Little Black Angel ».',' Ehan, tremenvan, marv, distro ha fin ar c’hrogad : « Little Black Angel ».'))}}}catch(e){if(SONG27.err++<3)console.warn('27a',e)}return r};
 const _v27aStart=start;
-start=function(...a){const r=_v27aStart(...a);SONG27.duck=SONG27.fin=false;try{songWire27();if(SONG27.a.preload!=='metadata')SONG27.a.preload='metadata';song27()}catch{}return r};
+start=function(...a){const r=_v27aStart(...a);SONG27.duck=0;SONG27.fin=false;try{songWire27();if(SONG27.a.preload!=='metadata')SONG27.a.preload='metadata';song27()}catch{}return r};
 window.__obaytarV27a={SONG27,want27,home27,song27};
 // ---------------------------------------------------------------- Obaytar 2.7 • (b) lisible et solide : textes nets, repères hors des boutons, messages rangés, dépanneuse pleine, vraie cour d'atelier
 let err27=0;
