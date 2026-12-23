@@ -4572,7 +4572,7 @@ render=function(t){
   if(brokenLights.has(idx)){if(K32.lamps.has(idx))continue;
    oval(lx,ly,28,20,'#05080f55');b(lx-3,ly-2,7,2,'#22282d');
   }else{
-   const lit29=typeof flick29==='function'?flick29(idx):1;if(lit29>.5)c.drawImage(lightMask,lx-49,ly-49);if(lights[idx][2]!==37){b(lx-4,ly-3,9,3,'#181f22');b(lx-3,ly-2,7,2,lit29>.5?'#ffd88a':'#6a5a3a')}
+   const lit29=typeof flick29==='function'?flick29(idx):1;if(lit29>.5){const g37=c.globalAlpha;if(lights[idx][2]===37)c.globalAlpha=g37*.5;c.drawImage(lightMask,lx-49,ly-49);c.globalAlpha=g37}if(lights[idx][2]!==37){b(lx-4,ly-3,9,3,'#181f22');b(lx-3,ly-2,7,2,lit29>.5?'#ffd88a':'#6a5a3a')}
   }
  }
  for(let brd of birds)if(visible(brd,60)){
@@ -15960,7 +15960,7 @@ function lumen27(){
  k.globalCompositeOperation='screen'; // les lampes voisines se fondent au lieu de s'additionner
  const put=(x,y,r,col,a)=>{if(x<left-r||y<top-r||x>left+viewW+r||y>top+viewH+r||a<=0||n>96)return;n++;k.globalAlpha=min(1,a);k.drawImage(halo27(col),(x-left-r)/Q27,(y-top-r)/Q27,2*r/Q27,2*r/Q27)};
  const lamp=.2+.14*night;
- for(let i=0;i<lights.length;i++)if(!brokenLights.has(i))put(lights[i][0],lights[i][1]+8,86,'#ffc878',lamp*(lights[i][2]===37?.62:1)*(typeof flick29==='function'?flick29(i):1));if(typeof glow29==='function')glow29(put);
+ for(let i=0;i<lights.length;i++)if(!brokenLights.has(i))put(lights[i][0],lights[i][1]+8,86,'#ffc878',lamp*(lights[i][2]===37?.5:1)*(typeof flick29==='function'?flick29(i):1));if(typeof glow29==='function')glow29(put);
  for(const m of motors){if(m.repair&&!m.fix22h)continue;
   if(m.driver&&!m.repair){const a=m.angle||0;put(m.x+cos(a)*64,m.y+sin(a)*64,54,'#f0dcb4',.1);put(m.x+cos(a)*118,m.y+sin(a)*118,58,'#f0dcb4',.1)}
   if(m.burning>0)put(m.x,m.y-6,92+sin(now*17+m.x)*6,'#ff9a4a',.62);
@@ -22659,7 +22659,7 @@ const _b34sStart=start;start=function(...a){Object.assign(SOM37,{moi:40,pnj:34,e
 addEventListener('keydown',e=>{if(!e.repeat&&playing()&&(e.key||'').toLowerCase()==='l'&&!$('#giveUp').hidden)$('#giveUp').click()});
 window.__obaytarV34s={SOM37,rend37,joue37,banni37,nu37,get tra(){return TRA37}};
 // ---------------------------------------------------------------- Obaytar 3.4 • (t) la ville se vit à pied : rue du marché pavée et fermée aux voitures, place du Peepo, parvis du centre commercial, promenade du quai ; lanternes fleuries, guirlandes, terrasses, bacs, kiosques à fleurs
-const VIL37={gu:[],arb:[],bac:null,no:[],pl:[],cells:new Map()},DR37=[[0,'#e05a7a'],[1,'#f2c84b'],[2,'#f4f6ee'],[3,'#c8404a'],[4,'#8a6ad0'],[5,'#f08a4a']],CIE37=rp32('#2f2c2a','#46423e','#5c5750','#716b62','#878076','#9d968a','#b4ad9f'),DAL37=rp32('#5a564e','#67635a','#747067','#817d73','#8d897e','#99958a','#a7a397'),BRI37=rp32('#4a342c','#5b4137','#6b4d41','#79594b','#876657','#957465','#a68676'),PON37=rp32('#3d2c20','#51392a','#664936','#785842','#8a684f','#9c795d','#b08d6f'),VAG37=[C22('#7d796f'),C22('#878378'),C22('#918d82')],VAN37=[C22('#454a4e'),C22('#4d5256'),C22('#3e4347')];
+const VIL37={gu:[],arb:[],bac:null,no:[],pl:[],cells:new Map()},DR37=[[0,'#e05a7a'],[1,'#f2c84b'],[2,'#f4f6ee'],[3,'#c8404a'],[4,'#8a6ad0'],[5,'#f08a4a']],CIE37=rp32('#2f2c2a','#46423e','#5c5750','#716b62','#878076','#9d968a','#b4ad9f'),DAL37=rp32('#5a564e','#67635a','#747067','#817d73','#8d897e','#99958a','#a7a397'),BRI37=rp32('#4a342c','#5b4137','#6b4d41','#79594b','#876657','#957465','#a68676'),PON37=rp32('#3d2c20','#51392a','#664936','#785842','#8a684f','#9c795d','#b08d6f'),VAG37=[C22('#6e6a61'),C22('#77736a'),C22('#807c72')],VAN37=[C22('#454a4e'),C22('#4d5256'),C22('#3e4347')];
 // repeint un sol sans toucher à ce qui n'est pas ce sol : trottoirs, routes et pelouses restent
 function repeint37(x,y,w,h,mat,fn){const t=cv(w,h),k=t.getContext('2d',{willReadFrequently:true});k.drawImage(terrain,x,y,w,h,0,0,w,h);const im=k.getImageData(0,0,w,h),u=new Uint32Array(im.data.buffer),S=new Set(mat.flatMap(q=>P30[q]));let n=0;
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const z=i+j*w;if(!S.has(u[z]))continue;const v=fn(x+i,y+j);if(v){u[z]=v;n++}}k.putImageData(im,0,0);c.drawImage(t,x,y);return n}
@@ -22687,7 +22687,7 @@ function pave37(){
 // ------------------------------------------------ la fontaine du quai
 function fontaine37(x,y){VIL37.fo={x,y};oval(x+4,y+7,29,15,'#05080d66');oval(x,y+2,27,17,ink);const E=[C22('#164253'),C22('#1f5a6e'),C22('#2c768a'),C22('#4a9cac'),C22('#8fd0d8')];
  pix22(x-26,y-15,53,34,(X,Y)=>{const dx=(X-x)/26,dy=(Y-y-1)/16,d=dx*dx+dy*dy;if(d>1)return 0;return d>.66?sh32p(DAL37,(dy<0?.5:.74)+((F((atan2(dy,dx)+PI)*5.1*2)%4)===0?-.3:0)+(hn22(X,Y)-.5)*.1-(d>.92?.2:0),X,Y):d>.6?C22('#10242c'):sh32p(E,.4+(vn22(X,Y,6)-.5)*.8-(dy<-.3?.18:0),X,Y)});
- solid22(x-24,y-12,48,28,'deco');KEEP30.push(rect(x-40,y-30,80,60));lights.push([x,y+16,37])}
+ solid22(x-24,y-12,48,28,'deco');KEEP30.push(rect(x-40,y-30,80,60))}
 function vasque37(x,y){b(x-4,y-14,9,16,ink);b(x-3,y-14,7,15,'#a6a295');b(x-3,y-14,2,15,'#c2beb1');b(x+2,y-14,2,15,'#7b776d');oval(x,y+1,7,3,ink);oval(x,y,6,2.4,'#a6a295');oval(x,y-14,13,5.4,ink);oval(x,y-15,12,4.6,'#c2beb1');oval(x,y-15.4,10,3.4,'#2c768a');b(x-2,y-25,5,10,ink);b(x-1,y-25,3,10,'#a6a295');oval(x,y-25,6,2.8,ink);oval(x,y-26,5,2.2,'#c2beb1')}
 // ------------------------------------------------ le mobilier
 Object.assign(KN32,{lamp30:[-12,-38,13,2,34,58,.9,'metal'],terrace:[-18,-31,19,6,0,34,.5,'bois'],planter:[-15,-17,17,3,0,78,1.5,'pierre'],lant37:[-15,-51,15,3,42,66,1,'metal'],bac37:[-10,-27,12,3,0,70,1.2,'pierre'],borne37:[-4,-13,6,2,0,150,1.3,'metal'],morris37:[-12,-53,15,4,46,104,1.7,'pierre'],fleur37:[-25,-38,28,7,0,60,1.1,'bois']});
