@@ -1516,7 +1516,7 @@ function landing(x,y){
 
 // Les quartiers partagent le même terrain. Seuls les points de départ et les objectifs changent.
 let district=0;
-const districtNames=()=>br?['Kreiz','Gar','Porzh','Arsellva']:['Centre','Gare','Port','Observatoire'];
+const districtNames=()=>br?['Kreiz','Gar','Porzh','Yekalyosta']:['Centre','Gare','Port','Yekalyosta'];
 const sectors=[
  {arrivals:points,areas:siteData},
  {arrivals:[[1150,348],[1472,690]],areas:[[1132,328,'A'],[1313,510,'B'],[1490,675,'C'],[1140,635,'D'],[1474,340,'E']]},
@@ -2114,7 +2114,7 @@ function panel(id){
  q='<div class="inline">'+tags.map((v,i)=>btn('side'+i,v,side===i?'sel':'')).join('')+'</div><div id="wardrobe"><div><canvas id="portrait" width="52" height="43"></canvas>'+pilots[side][0]+'</div><div>'+
  (br?['Liv','Uhelder','Korf','Dilhad','Penn']:['Couleur','Taille','Carrure','Tenue','Tête']).map((v,i)=>!i&&!side?'<div class="row">'+v+'<div style="color:var(--gold)">'+tr('Blanc · Gaël','Gwenn · Gaël')+'</div></div>':'<div class="row">'+v+'<div class="inline">'+btn('less'+i,'‹')+'<b>'+opts[i][prefs[side][i]+(i===1||i===2?1:0)]+'</b>'+btn('more'+i,'›')+'</div></div>').join('')+'</div></div>'+btn('team',tr('Choisir mon équipe','Dibab ma skipailh'),'primary')
  }else if(id==='map'){
- q=(during?tripPanel():'')+'<canvas width="768" height="800" id="worldMap"></canvas><p>'+tr('01 Station radio · 02 Infirmerie · 03 Flipör · 04–05 Gare · 06–07 Port · 08–09 Observatoire · + Hôpital · M Centre commercial · P Prison','01 Skingomz · 02 Klañvdi · 03 Flipör · 04–05 Gar · 06–07 Porzh · 08–09 Arsellva · + Ospital · M Kreizenn-genwerzh · P Toull-bac’h')+'</p><div class="inline"><span class="b0">● BKUTT</span> <span class="b1">● PU</span> ▪ '+tr('Cache','Kuzh')+' ▬ '+tr('Véhicule','Karr')+'</div>'
+ q=(during?tripPanel():'')+'<canvas width="768" height="800" id="worldMap"></canvas><p>'+tr('01 Station radio · 02 Infirmerie · 03 Flipör · 04–05 Gare · 06–07 Port · 08–09 Yekalyosta · + Hôpital · M Galyankapulpys · P Óskoda','01 Skingomz · 02 Klañvdi · 03 Flipör · 04–05 Gar · 06–07 Porzh · 08–09 Yekalyosta · + Ospital · M Galyankapulpys · P Óskoda')+'</p><div class="inline"><span class="b0">● BKUTT</span> <span class="b1">● PU</span> ▪ '+tr('Cache','Kuzh')+' ▬ '+tr('Véhicule','Karr')+'</div>'
  }else if(id==='help'){
  q=btn('lines',ico('sound')+titleOf('lines')+' · '+speechList.length+' '+tr('voix','mouezh'),'radio')+'<p>'+rulesText()+' '+tr('Carte (M) · Choisis ta destination. Suis le tracé doré en voiture, puis le blanc à pied. P indique le stationnement. Relève un allié à terre en t’approchant de lui. Le 4×4 et le pick-up ont de l’inertie. Relâche pour freiner. Le « + » du bâtiment 02 rend de la santé.','Kartenn (M) · Heuilh al linenn alaouret gant ar c’harr hag al linenn wenn war-droad. P evit parkañ. Sikour da gamaladed da sevel. Dilez evit frenañ. Evit bezañ pareet, kae war ar « + » er savadur 02.')+'</p>'+
  row(tr('Recharger','Adkargañ'),'R')+row(tr('Sirène','C’hwitell'),'B')+row(tr('Ordres','Urzhioù'),'O')+row(tr('Spectateur','Arvester'),'← →')+'<p>'+tr('Face à un adversaire au couteau, ouvre Ordres et choisis Sommation. En prison, approche de la grille et agis trois fois ou cherche une lame au lit et prends la clé d’un garde. La zone H rapporte 5 points par extraction.','E-tal un enebour gant ur gontell, digor Urzhioù. En toull-bac’h, stok teir gwech ouzh ar gael pe kav ur gontell hag alc’hwez ur gward. 5 poent evit pep dizouiadenn e H.')+'</p>'+
@@ -2124,7 +2124,7 @@ function panel(id){
  }else if(id==='pause'){
  q=btn('resume',tr('Reprendre','Kenderc’hel'),'primary')+btn('kits',titleOf('kits'))+btn('map',titleOf('map'))+btn('score',titleOf('score'))+btn('help',titleOf('help'))+btn('mute','SON / '+(muted?tr('Coupé','Troc’het'):tr('Actif','Gweredekaet')))+btn('lang','FR / BR')+btn('leave',tr('Quitter la manche','Kuitaat ar c’hoari'))+taskBox()
  }else if(id==='leave'){
- name=tr('QUITTER ?','KUITAAT ?');q=btn('home',tr('Retour à l’accueil','Distreiñ d’an degemer'))+btn('resume',tr('Reprendre','Kenderc’hel'),'primary')
+ name=tr('QUITTER ?','KUITAAT ?');q='<p>'+(during?tr('Où veux-tu aller ? La manche en cours sera perdue.','Pelec’h e fell dit mont ? Kollet e vo ar c’hoariadenn.'):tr('Où veux-tu aller ?','Pelec’h e fell dit mont ?'))+'</p><div class="sortie34">'+btn('home','<b>'+tr('Menu du jeu','Lañser ar c’hoari')+'</b><small>'+tr('choisir un soldat, une classe, une partie','dibab ur soudard, ur c’hlas, ur c’hoari')+'</small>')+btn('site34','<b>'+tr('Accueil du site','Degemer al lec’hienn')+'</b><small>franckjhchristen.com</small>')+'</div>'+btn('resume',during?tr('Reprendre','Kenderc’hel'):tr('Rester ici','Chom amañ'),'primary')
  }else if(id==='score'||id==='end'){
  if(matchEnd)name=scores[0]===scores[1]?tr('ÉGALITÉ','KEVATAL'):scores[side]>scores[1]?tr('VICTOIRE','TREC’H'):tr('DÉFAITE','FAEZHIDIGEZH');
  q='<div class="split">'+tags.map((n,i)=>'<div><div class="b'+i+'">'+n+' // '+scores[i]+'</div>'+units.filter(p=>p.team===i).sort((a,b)=>b.kills-a.kills).map(p=>row((p===me?'▸ ':'')+p.name,p.kills+' / '+p.deaths+' / '+p.assists)).join('')+'</div>').join('')+'</div><p>'+tr('Éliminations / Morts / Secours  ·  Record personnel ','Trec’hioù / Kouezhoù / Sikour  ·  Rekord personel ')+record+' · '+tr('Meilleure série ','Heuliad gwellañ ')+me.peak+'</p>';
@@ -2143,6 +2143,7 @@ function back(){
  if(matchEnd){home();return}
  if(modal==='kits'){panel(pickSource);return}
  if(modal==='lines'){backTo=mode==='match'?'pause':'';panel('help');return}
+ if(modal==='leave'&&mode!=='match'){panel('');return}
  if(modal==='leave'||modal==='score'||backTo==='pause'&&modal!=='pause'){backTo='';panel('pause');return}
  panel('')
 }
@@ -2160,7 +2161,7 @@ function ui(a){
  if(a.startsWith('listen')){playSample(+a.slice(6));return}
  if(a.startsWith('rules')){rules=+a.at(-1);storePrefs();panel('team');return}
  if(a==='start'){demo?.pause();backTo='';if(mode==='home'){depart()}else start();return}
- if(a==='resume'){panel('');return}if(a==='back'){back();return}if(a==='home'){home();return}
+ if(a==='resume'){panel('');return}if(a==='back'){back();return}if(a==='home'){home();return}if(a==='site34'){storePrefs();location.assign('/');return}
  if(a==='mute'){toggleMute();return}if(a==='blood'){blood=!blood;storePrefs();panel('help');return}
  if(a==='lang'){br=!br;storePrefs();labels();if(modal)panel(modal);return}
  if(a.startsWith('side')){side=+a.at(-1);refreshArm();storePrefs();panel(modal);return}
@@ -2443,7 +2444,7 @@ function refreshArm(){
  el.querySelectorAll('canvas').forEach((el,j)=>drawIn(el,()=>{c.save();c.translate([40,41,55,46,42,45,47][j],15);piece(j);c.restore()}));
  $('#badge').innerHTML='<b>'+name.toUpperCase()+'</b> &nbsp; / &nbsp; '+gearName(i).toUpperCase();
  $('#snap').textContent=tr('Photo','Poltred')+' +';
- $('#shortcuts').innerHTML=btn('ward',tr('Tenue','Dilhad'))+btn('map',tr('Carte','Kartenn'))+btn('lines',tr('Voix','Mouezhioù'))+btn('help',tr('Aide','Skoazell'));
+ $('#shortcuts').innerHTML=btn('ward',tr('Tenue','Dilhad'))+btn('map',tr('Carte','Kartenn'))+btn('lines',tr('Voix','Mouezhioù'))+btn('help',tr('Aide','Skoazell'))+btn('leave',tr('Quitter','Kuitaat'));
 
 }
 function depart(){
@@ -2595,7 +2596,7 @@ const blocks=[
  [808,2312,179,161,22],[1114,2325,183,140,23],[1504,2320,173,170,24],
  [1845,2281,191,174,25],[2224,2304,251,181,26],[2728,2280,156,163,27]
 ];
-const placeName=id=>{const n={10:['Hôpital','Ospital'],11:['Pulpys Mall','Pulpys Mall'],12:['Pharmacie','Apotikerezh'],13:['Sharko Bank','Sharko Bank'],14:['Marché','Marc’had'],15:['Flipör','Flipör'],16:['Garage','Garañj'],17:['Mario & Luigis','Mario & Luigis'],18:['Prison','Toull-bac’h'],19:['Clinique Dr Noyel Roz','Klinikerezh Dr Noyel Roz'],20:['Sam Telecom','Sam Telecom'],21:['Peeporn','Peeporn'],24:['Flipör','Flipör'],26:['Marché','Marc’had'],31:['Garages','Kardirioù'],32:['Parking','Parklec’h'],33:['Wolfram market','Wolfram market'],34:['Flipör','Flipör'],35:['Vaniy Kaffe','Vaniy Kaffe']}[id];return n?tr(...n):tr('Maison','Ti')};
+const placeName=id=>{const n={10:['Hôpital','Ospital'],11:['Galyankapulpys','Galyankapulpys'],12:['Pharmacie','Apotikerezh'],13:['Sharko Banga','Sharko Banga'],14:['Place du marché','Plasenn ar marc’had'],15:['Flipör','Flipör'],16:['Garage','Garañj'],17:['Mario & Luigis','Mario & Luigis'],18:['Óskoda','Óskoda'],19:['Noyel Roz','Noyel Roz'],20:['Sam Telecom','Sam Telecom'],21:['Peeporn','Peeporn'],24:['Flipör','Flipör'],26:['Épicerie','Ispiserezh'],31:['Garages','Kardirioù'],32:['Parking','Parklec’h'],33:['Wolfram market','Wolfram market'],34:['Flipör','Flipör'],35:['Vaniy Kaffe','Vaniy Kaffe']}[id];return n?tr(...n):tr('Maison','Ti')};
 const mapCode=o=>o.id===10?'+':o.id===11?'M':o.id===18?'P':String(o.id);
 function extendKoun(){
  // Road loops and crossings between the four districts.
@@ -2953,7 +2954,7 @@ function jailView(){
  if(q.age<2.1){
   for(let i=0;i<15;i++)b(i*24-F(q.age*150)%24,112,13,2,steelBlue);
   c.save();c.translate(F(12+116*q.age),91);drawVehicle({x:0,y:0,type:2,driver:1,siren:true,angle:0,hp:100,speed:30,vx:30,vy:0,spring:sin(now*20)});c.restore();
-  word(tr('TRANSFERT  /  PRISON','TREUZKAS  /  TOULL-BAC’H'),138,68,gold,16);c.restore();return
+  word(tr('TRANSFERT  /  ÓSKODA','TREUZKAS  /  ÓSKODA'),138,68,gold,16);c.restore();return
  }
  box(2,18,272,153,'#30404c','#84969d');for(let j=40;j<166;j+=17)for(let i=7;i<262;i+=22)box(i,j,21,16,'#404a56','#4a5664', '#343e48');
  for(let y of [26,117])for(let i=0;i<5;i++)b(87+i*3,y,2,50,ink);
@@ -2966,7 +2967,7 @@ function jailView(){
   else if(!q.key){oval(g.x,g.y,4,4,gold);oval(g.x,g.y,2,2,ink);b(g.x+3,g.y,9,2,gold);b(g.x+10,g.y,2,4,gold)}
  }
  c.save();c.translate(R(q.x),R(q.y));soldier(me,now);c.restore();
- word(tr('PRISON  /  KOUN','TOULL-BAC’H  /  KOUN'),138,12,gold,16);
+ word('ÓSKODA',138,12,gold,16);
  word(q.key?tr('Sors par la porte verte','Dre an nor wer'):tr('Grille ×3  ou  lame sous le lit → clé','Kael ×3  pe  kontell dindan ar gwele'),138,188,paper,14);c.restore()
 }
 let orderNames=()=>br?['Heuilhit ac’hanon','Difennit','Tagit','Kodit']:['Suivez-moi','Défendre','Attaquer','Sommation'];
@@ -3539,10 +3540,10 @@ use=function(){
   matchStats.captures++;scores[side]+=2;
   if(nearCar){
    nearCar.captive=t;t.down=false;t.dead=0;t.hp=50;t.slot=0;t.inv=[1,0,0,0,0,0,0];t.car=nearCar;t.asked=null;
-   voice(35,me);toast(tr('Captif embarqué · Amène-le en Prison (P) +3','Prizoniad er c’harr · Kas d’an toull-bac’h (P) +3'),2.8)
+   voice(35,me);toast(tr('Captif embarqué · Amène-le à Óskoda (P) +3','Prizoniad er c’harr · Kas da Óskoda (P) +3'),2.8)
   }else{
    capture(t,side);
-   toast(tr('Ennemi capturé · Prison +2','Enebour prizoniet +2'),2.0)
+   toast(tr('Ennemi capturé · Óskoda +2','Enebour prizoniet +2'),2.0)
   }
   return
  }
@@ -3724,7 +3725,7 @@ escapeJail=function(p){
  _origEscapeJail(p);
  prisonAlarmUntil=now+11;
  if(p===me||dist(me,PRISON18)<550){
-  toast(tr('ALARME PRISON · Évasion en cours !','GARM TOULL-BAC’H · Tec’hadenn !'),3.0)
+  toast(tr('ALARME ÓSKODA · Évasion en cours !','GARM ÓSKODA · Tec’hadenn !'),3.0)
  }
 };
 
@@ -3830,7 +3831,7 @@ tick=function(dt){
    const cap=m.captive;m.captive=null;cap.car=null;
    capture(cap,m.driver?.team??side,true);
    scores[m.driver?.team??side]+=3;
-   if(m.driver===me){fx('capture',me);toast(tr('Captif livré en Prison · +3','Prizoniad kaset d’an toull-bac’h · +3'),2.6)}
+   if(m.driver===me){fx('capture',me);toast(tr('Captif livré à Óskoda · +3','Prizoniad kaset da Óskoda · +3'),2.6)}
   }
  }
  // Shell casings physics
@@ -5090,7 +5091,7 @@ function squadPanel(){
  const during=mode==='match',rows=pilots[side].map((n,j)=>({n,j})).filter(o=>o.j>0);
  return '<div class="squad">'+rows.map(({n,j})=>{
   const P=personaOf(side,j),Tm=temperOf(n),u=during?units.find(x=>x.team===side&&x.name===n):null;
-  const st=!u?'':u.prison?tr('Prison','Toull-bac’h'):u.down?tr('À terre','D’an douar'):u.dead?tr('Hors jeu','Er-maez'):u.kills+' / '+u.deaths;
+  const st=!u?'':u.prison?'Óskoda':u.down?tr('À terre','D’an douar'):u.dead?tr('Hors jeu','Er-maez'):u.kills+' / '+u.deaths;
   return '<div class="sq"><span class="sqn">'+n+'</span><span class="sqp">'+tr(P.fr,P.br)+' · '+tr(Tm.fr,Tm.br)+'</span><small>'+tr(P.d[0],P.d[1])+'</small>'+(st?'<em>'+st+'</em>':'')+'</div>'
  }).join('')+'</div><p>'+tr('Chaque coéquipier et chaque adversaire a sa façon de jouer : temps de réaction, précision, goût du risque et envie de parler.','Pep keneil ha pep enebour en deus e zoare da c’hoari : buander, resisted, karantez evit an dañjer hag c’hoant komz.')+'</p>'
 }
@@ -5466,7 +5467,7 @@ function boardVan(cv){
  if(!van.driver){officer.car=van;van.driver=officer;officer.vehicleAt=now}
  else if(officer.car!==van){officer.car=van;van.passengers.push(officer)}
  fx('door',van);cv.phase='drive';cv.t=now;cv.stuck=0;van.siren=true;
- if(p===me)toast(tr('En route vers la prison','War an hent d’an toull-bac’h'),2.4)
+ if(p===me)toast(tr('En route vers Óskoda','War an hent da Óskoda'),2.4)
 }
 function endConvoy(cv){
  convoys=convoys.filter(o=>o!==cv);
@@ -5741,7 +5742,7 @@ function cuffHUD(){
  let el=$('#cuffBar');const cv=me?.cuff;
  if(!cv){if(el)el.remove();return}
  if(!el){el=document.createElement('div');el.id='cuffBar';$('#hud').append(el)}
- const step={cuff:tr('Menottes','Grabanoù'),van:tr('On attend le fourgon','O c’hortoz ar c’harr'),board:tr('On te fait monter','Lakaet out er c’harr'),drive:tr('Trajet vers la prison','Hent d’an toull-bac’h'),walk:tr('Conduit en cellule','Kaset d’ar gell')}[cv.phase];
+ const step={cuff:tr('Menottes','Grabanoù'),van:tr('On attend le fourgon','O c’hortoz ar c’harr'),board:tr('On te fait monter','Lakaet out er c’harr'),drive:tr('Trajet vers Óskoda','Hent da Óskoda'),walk:tr('Conduit en cellule','Kaset d’ar gell')}[cv.phase];
  const help=cv.firstHelp&&!cv.firstHelp.dead?cv.firstHelp.name+tr(' arrive','a zeu'):cv.noneSaid?tr('Personne ne vient','Den ebet ne zeu'):tr('Tes coéquipiers décident…','Da geneiled a zibab…');
  write('#cuffBar',tr('Menotté','Grabanet')+' · '+step+'<small>'+help+'</small>')
 }
@@ -6253,21 +6254,21 @@ const ROOF15={
   for(let j=18;j<w-30;j+=26)box(x+j,y+h-36,20,12,'#2a4a6a','#7fb2d6');
   sign15(o,'FLIPÖR','#2a3340','#d9e2ea',tr('bureaux','burevioù'),y+h*.48);facade15(o,'glass')},
  mall(o){const {x,y,w,h}=o;b(x+2,y-11,w-4,h-3,'#2c3e4a');for(let i=x+6;i<x+w-10;i+=24)for(let j=y-7;j<y+h-20;j+=20){box(i,j,22,18,'#29506a','#7fb6cf');b(i+3,j+3,6,1,'#cfe8f2aa')}
-  sign15(o,'PULPYS MALL','#c8282e','#fff4f0',tr('centre commercial','kreizenn-genwerzh'));facade15(o,'shop')},
+  sign15(o,'GALYANKAPULPYS','#c8282e','#fff4f0',tr('centre commercial','kreizenn-genwerzh'));facade15(o,'shop')},
  hospital(o){const {x,y,w,h}=o;b(x+2,y-11,w-4,h-3,'#8b949b');for(let j=y-6;j<y+h-16;j+=14)b(x+4,j,w-8,1,'#788189');
   const hx=x+w*.28,hy=y+h*.36;c.beginPath();c.arc(hx,hy,26,0,T);c.fillStyle='#3d4448';c.fill();c.strokeStyle='#f0c43a';c.lineWidth=3;c.stroke();word('H',hx,hy+9,'#f5f2e6',26);
   b(x+w*.7-6,y+8,12,34,'#d23b35');b(x+w*.7-17,y+19,34,12,'#d23b35');
   sign15(o,tr('HÔPITAL','OSPITAL'),'#a24e50','#fff',null,y+h*.72);facade15(o,'glass')},
  clinic(o){const {x,y,w,h}=o;b(x+2,y-11,w-4,h-3,'#8fa29a');for(let j=y-6;j<y+h-16;j+=12)b(x+4,j,w-8,1,'#7c8f87');
   const on=sin(now*2.2)>-.6;b(x+20,y+2,8,24,on?'#2fd06a':'#1c6b3b');b(x+12,y+10,24,8,on?'#2fd06a':'#1c6b3b');if(on&&o.vis)glow(x+24,y+14,26,'#2fd06a');
-  sign15(o,tr('CLINIQUE','KLINIKEREZH'),'#2c6d5a','#effff7','Dr Noyel Roz');facade15(o,'glass')},
+  sign15(o,'NOYEL ROZ','#2c6d5a','#effff7',tr('clinique','klinikerezh'));facade15(o,'glass')},
  pharmacy(o){const {x,y,w,h}=o;b(x+2,y-11,w-4,h-3,'#5e6a66');const k=F(now*3)%3;
   for(let i=0;i<3;i++){b(x+w/2-4,y-2+i*0,8,26,k===i?'#3cf07a':'#1d8a46')}b(x+w/2-13,y+7,26,8,k?'#3cf07a':'#1d8a46');
   sign15(o,tr('PHARMACIE','APOTIKEREZH'),'#1d6b45','#eafff1',null,y+h*.62);facade15(o,'shop')},
  bank(o){const {x,y,w,h}=o;b(x+2,y-11,w-4,h-3,'#3b3f47');b(x+2,y-11,w-4,3,'#c9a64a');b(x+2,y+h-17,w-4,3,'#c9a64a');
   for(let i=x+10;i<x+w-10;i+=14)b(i,y-6,1,h-16,'#ffffff10');
   const a=x+w/2;c.beginPath();c.moveTo(a-58,y+h*.32);c.lineTo(a-44,y+h*.32-18);c.lineTo(a-36,y+h*.32);c.closePath();c.fillStyle='#7d93a6';c.fill();
-  sign15(o,'SHARKO BANK','#14202c','#e8c46a',tr('banque','bank'),y+h*.42);
+  sign15(o,'SHARKO BANGA','#14202c','#e8c46a',tr('banque','bank'),y+h*.42);
   for(let j=12;j<w-12;j+=16)b(x+j,y+h-12,4,10,'#e6e0d0');},
  restaurant(o){const {x,y,w,h,id}=o;b(x+2,y-11,w-4,h-3,'#5a3b2e');for(let j=y-6;j<y+h-20;j+=8)b(x+4,j,w-8,1,'#4a2f24');
   for(let i=x+2,k=0;i<x+w-2;i+=10,k++)b(i,y+h-20,min(10,x+w-2-i),8,k%2?'#f4efe4':'#c4302b');
@@ -6292,7 +6293,7 @@ const ROOF15={
   box(x+w-40,y+h*.45-12,26,26,'#1d4f8a','#5aa0ff');word('P',x+w-27,y+h*.45+7,'#fff',22);facade15(o,'door')},
  market(o){const {x,y,w,h,id}=o;const cols=['#c4302b','#e8c46a','#2f7d6a','#f4efe4'];
   for(let i=x+2,k=0;i<x+w-2;i+=w/6,k++)b(R(i),y-11,R(w/6)+1,h-3,cols[(k+id)%4]);for(let j=y-8;j<y+h-16;j+=10)b(x+2,j,w-4,1,'#00000022');
-  sign15(o,tr('MARCHÉ','MARC’HAD'),'#2a2a2a','#f4efe4',null,y+h*.5);facade15(o,'shop')},
+  sign15(o,tr('ÉPICERIE','ISPISEREZH'),'#2a2a2a','#f4efe4',null,y+h*.5);facade15(o,'shop')},
  shop(o){const {x,y,w,h}=o;b(x+2,y-11,w-4,h-3,'#4e5a52');for(let j=y-6;j<y+h-16;j+=10)b(x+4,j,w-8,1,'#43504a');
   for(let i=x+2,k=0;i<x+w-2;i+=10,k++)b(i,y+h-20,min(10,x+w-2-i),8,k%2?'#f4efe4':'#2f7d6a');
   sign15(o,'WOLFRAM MARKET','#2f7d6a','#f4ffe8',tr('ouvert 24/7','digor 24/7'),y+h*.36);facade15(o,'shop')}
@@ -7770,7 +7771,7 @@ jailView=function(){
  if(q.age<5){const gx=q.x+18,gy=q.y+2;c.save();c.translate(R(gx),R(gy));soldier({...gs,walking:true,face:-1,phase:now*8,fx:0,slot:1,prison:null,dead:0,down:false},now);c.restore()}
  c.save();c.translate(R(q.x),R(q.y));soldier(me,now);c.restore();
  // textes
- word(tr('PRISON DE KOUN  ·  CELLULE 03','TOULL-BAC’H KOUN  ·  KELL 03'),170,10,gold,13);
+ word(tr('ÓSKODA  ·  CELLULE 03','ÓSKODA  ·  KELL 03'),170,10,gold,13);
  const left=max(0,q.release),mm=F(left/60),ss=String(F(left%60)).padStart(2,'0'),pr=q.in16?1-left/60:0;
  b(100,194,140,5,ink);b(101,195,F(138*cl(pr,0,1)),3,'#64b893');
  word(q.in16?tr('LIBÉRATION DANS ','DIEUBIÑ E ')+mm+':'+ss:tr('ÉCROU EN COURS…','O VEZAÑ TOULLBAC’HET…'),170,210,paper,11);
@@ -8354,7 +8355,7 @@ function yardView17(q){
  if(!Y.riot)word('Kásalan',Y.mate.x,Y.mate.y-38,'#e8c46a',8);
  for(const g of Y.guards){c.save();c.translate(R(g.x),R(g.y));soldier({...gs,walking:Y.riot,phase:now*8,face:-1,fx:0,slot:1,prison:null,dead:0,down:false,heli17:null},now);c.restore()}
  c.save();c.translate(R(Y.x),R(Y.y));soldier({...me,heli17:null},now);c.restore();
- word(tr('PRISON DE KOUN  ·  COUR DE PROMENADE','TOULL-BAC’H KOUN  ·  PORZH-BALE'),170,8,gold,13);
+ word(tr('ÓSKODA  ·  COUR DE PROMENADE','ÓSKODA  ·  PORZH-BALE'),170,8,gold,13);
  const left=Y.riot?max(0,Y.gate-now):max(0,14-Y.t);
  word((Y.riot?tr('PORTAIL OUVERT · ','NOR-DAL DIGOR · '):tr('FIN DE LA PROMENADE DANS ','FIN AR BALE E ')),150,212,Y.riot?'#64b893':paper,11);word(left.toFixed(1)+' s',282,212,Y.riot?'#64b893':paper,11);
  word(Y.riot?tr('Cours vers le portail à droite','Red betek an nor-dal a-zehou'):tr('Parle à Kásalan : il prépare une émeute','Komz gant Kásalan'),170,226,'#9fb4c4',10);
@@ -8508,7 +8509,7 @@ escapeJail=function(p){
  const pt={x:me.x,y:me.y};alert18={until:now+9,next:now+.3};
  const foes=units.filter(u=>u.team!==me.team&&!u.dead&&!u.down&&!u.prison&&!u.car&&!u.horse&&!u.heli17&&u!==gypsy&&dist(u,pt)<900).sort((a,b)=>dist(a,pt)-dist(b,pt)).slice(0,2);
  foes.forEach((u,i)=>{const a=i*PI+Math.random();u.search18={pt:nearestFree(pt.x+cos(a)*40,pt.y+sin(a)*40,7)||pt,until:now+28,look:now}});
- setTimeout(()=>toast(foes.length?tr('Alerte à la prison · ','Galv er toull-bac’h · ')+foes.length+tr(' soldats fouillent le secteur',' soudard a furch'):tr('Alerte à la prison','Galv er toull-bac’h'),2.2),700)
+ setTimeout(()=>toast(foes.length?tr('Alerte à Óskoda · ','Galv en Óskoda · ')+foes.length+tr(' soldats fouillent le secteur',' soudard a furch'):tr('Alerte à Óskoda','Galv en Óskoda'),2.2),700)
 };
 const _v18Dest=destination;
 destination=function(p){
@@ -9527,7 +9528,7 @@ startHelis17=function(...a){
  return r
 };
 const _v20Disembark=disembark17;
-disembark17=function(h,u){const r=_v20Disembark(h,u);if(u===me&&!h.taxi)peepoSay20('Go, go, go ! Je reviens vous chercher à la fin.','Kit, kit, kit ! Distreiñ a rin d’ho kerc’hat er fin.',3.2);return r};
+disembark17=function(h,u){const r=_v20Disembark(h,u);if(u===me&&!h.taxi)peepoSay34(0,4.4);return r};
 // ------------------------------------------------ plus d'escorte de Peepo à pied : il est aux commandes de l'hélico
 const _v20StartMission=startMission;
 startMission=function(...a){
@@ -16191,7 +16192,7 @@ mapOn=function(el,small=false){
  try{drawIn(el,()=>{const s=el.width/W;c.save();c.scale(s,s);
   const named=new Set([1,2,3,10,11,18]);
   for(const q of rooms){if(named.has(q.id))continue;const n=String(mapCode(q));word(n,q.x+q.w/2+4,q.y+q.h/2+32,'#05080d',82);word(n,q.x+q.w/2,q.y+q.h/2+28,'#dfe6ec',82)}
-  const at=id=>rooms.find(q=>q.id===id),nm=[[1,tr('Radio','Skingomz')],[2,tr('Infirmerie','Klañvdi')],[3,'Flipör'],[10,placeName(10)],[11,'Pulpys'],[18,placeName(18)]];
+  const at=id=>rooms.find(q=>q.id===id),nm=[[1,tr('Radio','Skingomz')],[2,tr('Infirmerie','Klañvdi')],[3,'Flipör'],[10,placeName(10)],[11,'Galyankapulpys'],[18,placeName(18)]];
   for(const [id,n] of nm){const q=at(id);if(q)chip28(n,q.x+q.w/2+(id===2?-30:id===3?40:0),q.y+q.h/2+(id===2?96:id===3?-50:32),'#f4efe2',94)}
   rally.forEach(([x,y],i)=>chip28(districtNames()[i].toUpperCase(),x,y+(i?-70:90),gold,102));
   const o=mode==='match'&&me?observer():null;
@@ -16231,7 +16232,7 @@ function help28(){
       it(K(tr('Ordres','Urzhioù'),'O'),tr('Donner un ordre','Reiñ un urzh'),tr('Face à un adversaire au couteau, choisis Sommation.','E-tal un enebour gant ur gontell, dibab Sommation.'))+
       it(K(tr('Posez les armes','Lakit an armoù'),'U'),tr('Faire se rendre une escouade','Lakaat ur skipailh d’en em reiñ'),tr('Possible quand elle est encerclée et moins nombreuse.','Pa vez kelc’hiet.'))+
       it('ZONE H',tr('Extraire un prisonnier','Dizouiañ ur prizoniad'),tr('5 points par extraction.','5 poent evit pep dizouiadenn.'))+
-      it(tr('Prison','Toull-bac’h'),tr('S’évader','Tec’hel kuit'),tr('Agis trois fois sur la grille, ou cherche une lame au lit et prends la clé d’un garde.','Stok teir gwech ouzh ar gael pe kav ur gontell hag alc’hwez ur gward.'))+
+      it('Óskoda',tr('S’évader','Tec’hel kuit'),tr('Agis trois fois sur la grille, ou cherche une lame au lit et prends la clé d’un garde.','Stok teir gwech ouzh ar gael pe kav ur gontell hag alc’hwez ur gward.'))+
       it(tr('Bords de l’écran','Bord ar skramm'),tr('Tirs et ennemis proches','Tennoù hag enebourien'),tr('Les ondes sont des tirs entendus, les flèches rouges des ennemis repérés par ton équipe.','Ar gwagennoù a zo tennoù klevet, ar biroù ruz enebourien merket.')),
   ()=>it(rulesName()[rules],tr('But de la partie','Pal ar c’hoari'),rulesText())+
       it(tr('Drapeaux','Bannieloù'),tr('Prendre un quartier','Kemer ur c’harter'),tr('Tiens le mât d’un bâtiment : un drapeau hissé rapporte un point par minute.','Dalc’h ar wern : +1 bep munutenn.'))+
@@ -16517,7 +16518,7 @@ const X29=(f,A,B,d)=>({k:'x',f,A,B,d}),Y29=(f,A,B,d)=>({k:'y',f,A,B,d}),WH29=12;
 const LAY29={
  '1a':Y29(.42,X29(.5,'studio','regie'),X29(.5,'redac','salon')),'1b':X29(.33,'emet',X29(.5,'salon','redac')),
  '2a':Y29(.62,X29(.5,'ward','surgery'),'waiting'),'2b':X29(.3,'pharma',X29(.4,'consult','ward')),
- 3:Y29(.38,'atelier','flipshop'),4:Y29(.3,'guichet','gare'),5:Y29(.3,'controle','bagages'),6:X29(.5,'capitaine','entrepot'),7:Y29(.29,'bureauport','hangar'),
+ 3:Y29(.36,X29(.5,'boss','meeting'),'openspace'),4:Y29(.3,'guichet','gare'),5:Y29(.3,'controle','bagages'),6:X29(.5,'capitaine','entrepot'),7:Y29(.29,'bureauport','hangar'),
  8:X29(.5,'telescope','astro'),9:X29(.5,'labo','archives'),
  10:Y29(.36,X29(.5,'ward','surgery'),Y29(.42,X29(.5,'ward','xray'),X29(.5,'waiting','recep'))),
  12:Y29(.34,'labpharma','pharmacie'),13:Y29(.36,X29(.34,'coffre','bankoffice'),'bankhall'),14:Y29(.3,X29(.5,'reserve','frigos'),'halles'),26:Y29(.3,'reserve','halles'),
@@ -16802,7 +16803,7 @@ const _v29bStart=start;
 start=function(...a){for(const o of rooms||[])delete o.rows29;return _v29bStart(...a)};
 window.__obaytarV29b={plan29,gaps29,K29,LAY29,F29,furnish29,rows29};
 // ---------------------------------------------------------------- Obaytar 2.9 • (c) extérieurs : façades avec leurs portes, un toit par métier, un chemin de chaque porte à la rue, les entrées dégagées
-Object.assign(ROOFKIND15,{1:'radio',2:'infirm',3:'flip',4:'gare',5:'gare',6:'port',7:'port',8:'obs',9:'obs',18:'prison',28:'police',30:'school'});
+Object.assign(ROOFKIND15,{1:'radio',2:'infirm',3:'office',4:'gare',5:'gare',6:'port',7:'port',8:'obs',9:'obs',18:'prison',28:'police',30:'school'});
 const FH29=22;
 // base d'un toit plat : gravier, acrotère clair en haut et à gauche, sombre en bas et à droite
 function flat29(o,col,step){const {x,y,w,h,id}=o;b(x+2,y-11,w-4,h-3,col);for(let k=0;k<w*h/110;k++)b(x+4+F(sr15(id*7+k)*(w-8)),y-9+F(sr15(id*13+k*3)*(h-10)),1,1,k%2?mix(col,14):mix(col,-12));if(step)for(let j=y-9+step;j<y+h-26;j+=step)b(x+4,j,w-8,1,mix(col,-10))}
@@ -16834,10 +16835,10 @@ Object.assign(ROOF15,{
  obs(o){const {x,y,w,h,id}=o;flat29(o,'#2a3450',14);rim29(o,'#3d4a70');
   for(let i=0;i<26;i++){const X=x+8+F(sr15(id*3+i)*(w-16)),Y=y-6+F(sr15(id*5+i*2)*(h-34));b(X,Y,1,1,sin(now*2+i)>.2?'#dfe8ff':'#6a7aa8')}
   if(id===8){const X=x+w*.27,Y=y+h*.36,r=min(38,h*.36);oval(X+6,Y+8,r+2,r,'#00000055');oval(X,Y,r+2,r+2,'#0e1115');oval(X,Y,r,r,'#8d99a8');oval(X-r*.16,Y-r*.2,r*.8,r*.76,'#b4bfcb');oval(X-r*.3,Y-r*.36,r*.4,r*.34,'#dde4ea');const a=-.9+.25*sin(now*.12);c.save();c.translate(X,Y);c.rotate(a);b(0,-6,r,12,'#0b1020');b(4,-3,r+8,6,'#0e1115');b(4,-2,r+7,4,'#dfe4e8');b(r+8,-3,3,6,'#6fb4ff');c.restore();
-   const s=min(13,w*.52/7.2);box(x+w*.47,y+h*.36-12,w*.48,24,'#141c34','#6f83c0');word(tr('OBSERVATOIRE','ARSELLVA'),x+w*.71,y+h*.36+4,'#e8eeff',s)}
+   const s=min(13,w*.52/7.2);box(x+w*.47,y+h*.36-12,w*.48,24,'#141c34','#6f83c0');word('YEKALYOSTA',x+w*.71,y+h*.36+4,'#e8eeff',s)}
   else{const X=x+w*.24,Y=y+h*.34;b(X-10,Y+8,24,10,'#00000050');box(X-8,Y+2,16,12,'#5a6478','#8f9bb0');const a=now*.25;oval(X,Y-6,20,6+10*abs(sin(a)),'#0e1115');oval(X,Y-6,18.6,5+9.6*abs(sin(a)),'#d8dee6');oval(X,Y-6,12,3+6*abs(sin(a)),'#aeb8c4');line(X,Y-6,X+cos(a)*8,Y-20,'#0e1115',2);dot(X+cos(a)*8,Y-20,'#ff5a4a');
    box(x+w*.46,y+h*.34-12,w*.48,24,'#141c34','#6f83c0');word('LABO',x+w*.7,y+h*.34+5,'#e8eeff',16)}},
- prison(o){const {x,y,w,h}=o;flat29(o,'#5a6066',16);rim29(o,'#747c84');for(let i=x+60;i<x+w-40;i+=92){b(i,y-8,1,h-18,'#4a5056');vent29(i-14,y+h-52);if((i-x)%184<92)sky29(i+18,y+h-58,38,14,1)}sign15(o,tr('PRISON','TOULL-BAC’H'),'#7a3a2a','#f4e6d8',null,y+h*.62);for(const s of [-1,1])b(x+w/2+s*w*.39-3,y+h*.62-11,6,20,'#e0a020')},
+ prison(o){const {x,y,w,h}=o;flat29(o,'#5a6066',16);rim29(o,'#747c84');for(let i=x+60;i<x+w-40;i+=92){b(i,y-8,1,h-18,'#4a5056');vent29(i-14,y+h-52);if((i-x)%184<92)sky29(i+18,y+h-58,38,14,1)}sign15(o,'ÓSKODA','#7a3a2a','#f4e6d8',tr('prison','toull-bac’h'),y+h*.62);for(const s of [-1,1])b(x+w/2+s*w*.39-3,y+h*.62-11,6,20,'#e0a020')},
  police(o){const {x,y,w,h}=o;flat29(o,'#48566a',12);rim29(o,'#5a6b84');sign15(o,tr('COMMISSARIAT','ARCHERDI'),'#16386e','#ffffff',null,y+h*.44);
   for(let i=x+8,k=0;i<x+w-12;i+=8,k++){b(i,y-7,8,4,k%2?'#e8eef4':'#1d4f9a');b(i,y-3,8,4,k%2?'#1d4f9a':'#e8eef4')}
   clim29(x+16,y+14,1);clim29(x+w-42,y+14,2);sky29(x+w/2-34,y+12,68,16,1);const on=F(now*5)%2;for(const s of [-1,1]){const X=x+w/2+s*14,Y=y+h-34;b(X-6,Y,12,5,'#0e1115');b(X-5,Y+1,10,3,(on?1:-1)===s?(s<0?'#ff4a3a':'#4a8aff'):(s<0?'#5a1a14':'#1a2a5a'))}pole29(x+w-16,y+h-34,54);dot(x+w-16,y+h-89,'#ff5a4a')},
@@ -17009,7 +17010,7 @@ capture=function(p,...a){
  if(q&&q!==was&&!q.v29){
   const n=units.filter(u=>u!==p&&u!==me&&u.prison&&u.prison.v29).length;
   Object.assign(q,{v29:true,v16:true,ph:'in',in16:false,x:478,y:p===me?330:322,cell:p===me?3:FROM29.cells[n%4],release:q.release??60,lock:0,lockH:0,open:false,hall:false,key:false,blade:false,alert:0,wait29:p===me?.9:0});
-  q.way=in29(q.cell);if(p===me){q.guards=[{x:462,y:334,hp:3,wp:1},{x:494,y:322,hp:3,wp:4}];toast(tr('Transfert à la prison de Koun','Treuzkas da doull-bac’h Koun'),2.2)}else q.guards=[];
+  q.way=in29(q.cell);if(p===me){q.guards=[{x:462,y:334,hp:3,wp:1},{x:494,y:322,hp:3,wp:4}];toast(tr('Transfert à Óskoda','Treuzkas da Óskoda'),2.2)}else q.guards=[];
   put29(p,q)
  }
  return r
@@ -17209,7 +17210,7 @@ const _v29dHud2=updateHUD;
 updateHUD=function(...a){const r=_v29dHud2(...a);if(!(me&&(me.prison||hosp17)&&mode==='match')&&bandKey29){bandKey29='';const h=$('#hud');h.classList.remove('band29','hosp29')}return r};
 jailView=function(){
  const q=mine29();if(!q)return;const s=max(0,q.release),mm=F(s/60),ss=String(F(s%60)).padStart(2,'0'),Y=q.yard;
- if(q.ph==='in')return band29(tr('ÉCROU EN COURS','O VEZAÑ TOULLBAC’HET'),tr('PRISON','TOULL-BAC’H'),cl(1-(q.way.length-1)/5,0,1),gold,'');
+ if(q.ph==='in')return band29(tr('ÉCROU EN COURS','O VEZAÑ TOULLBAC’HET'),'ÓSKODA',cl(1-(q.way.length-1)/5,0,1),gold,'');
  if(q.ph==='free')return band29(tr('LIBRE','DIEUB'),'✓',1,'#64b893',tr('Sors par la grande porte','Kae er-maez dre an nor vras'));
  if(Y)return band29(Y.riot?tr('PORTAIL OUVERT','NOR-DAL DIGOR'):tr('PROMENADE','BALE'),(Y.riot?max(0,Y.gate-now):max(0,14-Y.t)).toFixed(1)+' s',Y.riot?(Y.gate-now)/7:1-Y.t/14,Y.riot?'#64b893':gold,Y.riot?tr('Cours vers le portail, au sud de la cour','Red betek an nor-dal, e su ar porzh'):tr('Parle à Kásalan : il prépare une émeute','Komz gant Kásalan'));
  const hint=q.ph!=='cell'?'':q.hall?tr('Sors par la grande porte','Kae dre an nor vras'):q.open&&q.y>92?tr('Porte du greffe, à droite du couloir','Dor ar grefeg, a-zehou'):q.key?tr('La clé ouvre la porte du greffe','An alc’hwez a zigor dor ar grefeg'):q.blade?tr('Frappe un gardien à travers les barreaux','Sko ur gward dre ar barrennoù'):tr('Force la grille, creuse, ou attends','Fors ar gael, kleuz, pe gortoz');
@@ -19747,7 +19748,7 @@ function taxiCar32(why){
  if(TX32.v&&TX32.v.st!=='leave')return true;const p=road32(me.x,me.y);if(!p)return false;let s=null;
  for(let k=0;k<260;k++){const r=asphalt[rnd(asphalt.length)],x=r.x+r.w/2,y=r.y+r.h/2,d=H(x-p.x,y-p.y);if(d<330||d>(k<200?640:1300)||visible({x,y},50)||!free(x,y,20,true))continue;s={x,y};break}
  if(!s)return false;TX32.v={car32:1,x:s.x,y:s.y,a:atan2(p.y-s.y,p.x-s.x),v:0,st:'come',t:0,pick:p,back:0,alt:0,speed:0,type:1,brandP:.92,d32:{th:.5,s:{k:'route'}},phase:'car',name:'TAXI 32',why,crew:[]};TX32.v.self=TX32.v;
- toast(tr('Taxi militaire en route','Taksi milourel war an hent'),2.6);peepoSay20(why==='jail'?'Libéré ? Un taxi militaire passe te prendre devant la prison.':'Pas de H ici, je ne peux pas me poser. Je t’envoie un taxi militaire.',why==='jail'?'Dieubet ? Un taksi milourel a zeuio d’az kerc’hat dirak an toull-bac’h.':'H ebet amañ, n’hallan ket diskenn. Kas a ran un taksi milourel dit.',4);return true
+ toast(tr('Taxi militaire en route','Taksi milourel war an hent'),2.6);peepoSay20(why==='jail'?'Libéré ? Un taxi militaire passe te prendre devant Óskoda.':'Pas de H ici, je ne peux pas me poser. Je t’envoie un taxi militaire.',why==='jail'?'Dieubet ? Un taksi milourel a zeuio d’az kerc’hat dirak Óskoda.':'H ebet amañ, n’hallan ket diskenn. Kas a ran un taksi milourel dit.',4);return true
 }
 function taxiGoal32(){const Z=objectives().filter(z=>z.name!=='H'&&H(z.x-me.x,z.y-me.y)>300).sort((a,q)=>(a.owner===side)-(q.owner===side)||dist(me,a)-dist(me,q))[0]||zones[rnd(3)];return road32(Z.x+(Math.random()-.5)*160,Z.y+(Math.random()-.5)*160)||{x:Z.x,y:Z.y}}
 function taxiDrop32(){
@@ -20840,6 +20841,39 @@ window.__obaytarV33d={FX33,mist33,lache33,plonge33,patine33};
  setInterval(()=>{const on=!!(mode==='match'&&me&&(me.prison||me.hosp17));if(document.body.classList.contains('pri33')!==on)document.body.classList.toggle('pri33',on)},200)
 })();
 window.__obaytarV33e=1;
+// ---------------------------------------------------------------- Obaytar 3.4 • (a) Peepo parle sa langue à l'atterrissage, à l'attente et au départ ; quitter mène au menu ou au site
+const PEEP34=[
+ {k:'Pagal! Hán dalabargyáladi.',fr:'Go ! Je reviens vous chercher après.',br:'Kit ! Distreiñ a rin d’ho kerc’hat goude.'},
+ {k:'Sneykakhösgasso dagagnani.',fr:'Je vous attends sur l’héliport.',br:'Ho kortoz a ran war an heliporzh.'},
+ {k:'Roskásgan o gyál!',fr:'Je veux partir, alors venez !',br:'Fellout a ra din mont kuit, neuze deuit !'},
+ {k:'Angolez vemer u vákazera dó yoskodám da!',fr:'On n’est pas ta famille, et tu dois mourir pour ce que tu as fait.',br:'N’omp ket da familh, ha mervel a rankez evit ar pezh ac’h eus graet.'}];
+const _b34aSay=peepoSay20;
+peepoSay20=function(q,z,dur=3.6){
+ const d=$('#peepo20');if(typeof q!=='object'){d?.classList.remove('kl34');return _b34aSay(q,z,dur)}
+ if(radio20&&now<radio20.until){if(radioQ20.length<3)radioQ20.push([q,null,dur]);return}
+ _b34aSay(q.k,q.k,dur);if(d){d.classList.add('kl34');d.querySelector('small').textContent=tr(q.fr,q.br)}
+};
+// une réplique urgente coupe la parole à la précédente
+function peepoSay34(i,dur=4,force=false){if(force){radio20=null;radioQ20=[]}peepoSay20(PEEP34[i],null,dur)}
+// l'hélico posé attend, puis s'impatiente avant de partir
+const _b34aTaxi=taxiStep20;
+taxiStep20=function(h,dt){
+ const ph=h.phase,r=_b34aTaxi(h,dt);
+ if(h.pad&&me&&!me.dead&&!me.heli17&&!matchEnd){if(ph==='come'&&h.phase==='wait')peepoSay34(1,3.8);if(h.phase==='wait'&&h.t>36&&!h.pr34){h.pr34=1;peepoSay34(2,3.8)}}
+ return r
+};
+const _b34aTick=tick;
+tick=function(dt){const a=evacSaid20,r=_b34aTick(dt);if(mode==='match'&&!isPaused&&evac&&evacSaid20!==a){if(evacSaid20===1)peepoSay34(1,3.6);else if(evacSaid20===2)peepoSay34(2,3.2,true)}return r};
+(function(){
+ const st=document.createElement('style');
+ st.textContent='#peepo20.kl34 span{letter-spacing:.2px}#peepo20.kl34 small{font-size:15px!important;color:#c3c9d6!important;line-height:1.1;margin-top:4px}'+
+ '#shortcuts [data-act="leave"]{order:9}'+
+ '#box .sortie34{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 12px}#box .sortie34 button{margin:0;min-height:96px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;padding:14px;text-align:left;white-space:normal;letter-spacing:0}'+
+ '#box .sortie34 b{font-weight:400;font-size:22px;line-height:1;letter-spacing:1px;text-transform:uppercase}#box .sortie34 small{font-size:14px;line-height:1.15;opacity:.82;text-transform:none;letter-spacing:0}'+
+ '@media(orientation:portrait){#home#home #shortcuts button{font-size:clamp(12px,3.5vw,19px)!important;letter-spacing:0!important;flex:1 1 auto!important;padding-left:0!important;padding-right:0!important}#box .sortie34 b{font-size:clamp(16px,4.6vw,19px)}#box .sortie34 button{padding:12px 10px}}';
+ document.head.append(st)
+})();
+window.__obaytarV34a={PEEP34,peepoSay34};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
