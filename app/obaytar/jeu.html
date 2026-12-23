@@ -6299,6 +6299,9 @@ function propFor15(id,shop){return id===10||id===19?'bed':id===13?'cabinet':id==
 const sr15=i=>{const t=Math.sin(i*127.1+311.7)*43758.5453;return t-Math.floor(t)};
 function sign15(o,txt,bg,fg,sub,yy){
  const {x,y,w,h}=o,a=x+w/2,d=yy??y+h*.5,s=min(18,1.5*w*.8/txt.length);
+ // un très grand toit porte une très grande enseigne
+ const k=o.id===11?2.1:o.id===10?1.7:1;
+ if(k>1){const H2=(sub?33:23)*k,W2=w*.8;b(a-W2/2+5,d-H2/2+6,W2,H2,'#00000040');box(a-W2/2,d-H2/2,W2,H2,bg,mix(bg,50));b(a-W2/2+3,d+H2/2-5,W2-6,2,mix(bg,-30));word(txt,a,d+(sub?-1:7)*k/1.7+(sub?0:1),fg,R(18*k));if(sub)word(sub,a,d+12*k,mix(fg,-24),R(10*k));return}
  box(a-w*.4,d-13,w*.8,sub?32:24,bg,mix(bg,50));word(txt,a,d+4,fg,s);if(sub)word(sub,a,d+15,mix(fg,-30),min(11,1.4*w*.8/sub.length))
 }
 function facade15(o,kind){
@@ -18046,7 +18049,7 @@ ct22=function(x,y){
  return 'granite'
 };
 ['#2f7280','#296573','#235867','#1f4c5c','#1b4153','#18384b'].forEach((h,i)=>{SEA22[i]=C22(h)});
-const KB30={};for(const [k,v] of Object.entries({t0:'#5fa8a0',t1:'#4f9894',t2:'#428488',t3:'#386f78',foam:'#e6f1ea',surf:'#a9d2c6',wet:'#a08f70',wet2:'#8f7f63',d0:'#d2c194',d1:'#dccda2',d2:'#c5b486',d3:'#e6d9b2',du:'#b9ad7c',ma:'#7f8f54',ma2:'#9aa765'}))KB30[k]=C22(v);
+const KB30={};for(const [k,v] of Object.entries({t0:'#5fa8a0',t1:'#4f9894',t2:'#428488',t3:'#386f78',foam:'#e6f1ea',surf:'#a9d2c6',wet:'#8b7a5d',wet2:'#7c6c52',d0:'#b19e74',d1:'#bba980',d2:'#a49168',d3:'#c6b58c',du:'#9b8f64',ma:'#7f8f54',ma2:'#9aa765'}))KB30[k]=C22(v);
 const _v30Coast=coastPix22,oldCoast30=(x,y,s)=>{rock30=true;try{return _v30Coast(x,y,s)}finally{rock30=false}};
 coastPix22=function(x,y,s){
  const w=beach30(x,y);if(w<=0||x>2880&&y>1630&&y<2322)return _v30Coast(x,y,s);
