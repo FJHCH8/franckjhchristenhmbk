@@ -19057,7 +19057,7 @@ window.__obaytarV31d={UI31,panel31:panel,hud31};
  '#box#box button.sel,#box#box button.on,#box#box .team.sel{background:#f4f5f9!important;color:#05070d!important;border-color:#f4f5f9!important;box-shadow:none!important}#box#box :is(button.sel,button.on,.team.sel) :is(small,span,strong,b,p){color:#05070d!important}#box#box :is(button.sel,button.on) svg{fill:#05070d}'+
  '#box#box .sel :is(canvas){background:#0a0c12}'+
  '#box#box .primary,#home nav button.primary,#home#home #menu .go{background:#f4f5f9!important;color:var(--r32)!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-shadow:none!important;text-transform:uppercase;letter-spacing:.16em}#box#box .primary::before,#home#home #menu .go::before{display:none!important}'+
- '#box#box .act28 .primary{letter-spacing:.06em}#box#box .team,#box#box .team :is(small,strong,span){letter-spacing:.02em}'+'#box#box .primary::after{color:var(--r32)}'+
+ '#box#box .act28 .primary{letter-spacing:.01em;padding-left:10px;padding-right:10px}@media(max-width:380px){#box#box .act28 .primary{letter-spacing:0;padding-left:6px;padding-right:6px}}#box#box .team,#box#box .team :is(small,strong,span){letter-spacing:.02em}'+'#box#box .primary::after{color:var(--r32)}'+
  '#box#box :is(.kitBanner,.speakers,.lv22k,.sq canvas,#worldMap,kbd,.bar28,.me28,.xp14,.xpBar,.xpBar i,canvas){border-radius:0!important}#box#box :is(.kitBanner,.speakers,.xp14){background:rgba(255,255,255,.035);border:1px solid var(--f32);box-shadow:none}#box#box kbd{background:none;border:1px solid var(--b32);color:var(--t32)}'+
  '#box#box .row+.row{border-top:1px solid rgba(255,255,255,.1)}#box#box .durLabel,#box#box .lab28{color:var(--l32)!important;letter-spacing:.16em}#box#box small{color:var(--d32)}#box#box .xpBar i{background:#f4f5f9!important}'+
  // les barres fixes du haut et du bas, noires
@@ -19066,6 +19066,7 @@ window.__obaytarV31d={UI31,panel31:panel,hud31};
  '#box#box .grid28{counter-reset:n32;gap:0 18px;margin:12px 0 16px;border-top:1px solid var(--f32)}#box#box .grid28 button{counter-increment:n32;background:none;border:0;border-bottom:1px solid var(--f32);min-height:50px;padding:0 2px;gap:12px;font-size:19px;letter-spacing:.06em}#box#box .grid28 button::before{content:counter(n32,decimal-leading-zero);flex:none;display:grid;place-items:center;width:27px;height:27px;font-size:17px;letter-spacing:0;box-shadow:inset 0 0 0 1.5px var(--b32);transition:background .2s,color .2s}#box#box .grid28 button::after{content:"›";margin-left:auto;color:var(--l32);font-size:22px}#box#box .grid28 svg{display:none}#box#box .grid28 button:active::before{background:#f4f5f9;color:#000}#box#box .grid28 [data-act=leave]{color:var(--x32)}#box#box .grid28 [data-act=leave]::before{box-shadow:inset 0 0 0 1.5px var(--x32)}#box#box .grid28 [data-act=leave]::after{color:var(--x32)}'+
  '@media(orientation:portrait){#box#box[data-p28=pause] .grid28{grid-template-columns:1fr}}'+
  '@media(orientation:landscape) and (max-height:560px){#box#box[data-p28=kits] .act28::before,#box#box[data-p28=ward] .act28::before{display:none}#box#box .toolsGrid button,#box#box .kitList button{letter-spacing:.02em}'+h(['#equip'])+'{letter-spacing:.02em}'+h(['#equip i'])+'{margin-right:4px}#box#box .grid28{grid-template-columns:1fr 1fr}#box#box .grid28 button{min-height:40px;font-size:16px}}'+
+ '@media(max-width:380px){'+h(['#score','#score small'])+'{letter-spacing:0}'+'#box#box .tabs28 button{font-size:9px;letter-spacing:0;padding-left:1px;padding-right:1px}'+h(['#score'])+'{padding-left:4px!important;padding-right:4px!important}}'+
  '@media(hover:hover){#box#box .grid28 button:hover{background:none}#box#box .grid28 button:hover::before{background:#f4f5f9;color:#000}#box#box button:not(.primary,.sel,.on):hover,#home#home #menu button:not(.go,.on):hover{border-color:#fff!important}#box#box .primary:hover,#home#home #menu .go:hover{background:#fff!important}}'+
  // ================= l'accueil
  '#home#home header button,#home#home footer button,#home#home #menu button,#home#home .mode26,#home#home .card26,#home#home #snap,#home#home #shortcuts{background:rgba(255,255,255,.035)!important;border:1px solid var(--b32)!important;border-radius:0!important;box-shadow:none!important;color:var(--t32);-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:none}'+
@@ -20308,10 +20309,40 @@ function boum32(o,pw=1){
  if(d<360)for(let i=0;i<(srcN25>40?5:13);i++){const z=t+.22+Math.random()*1.35;nz(s,z,{type:'bandpass',f:1500+rand(4200),q:4,dur:.018+Math.random()*.04,v:.09*(1-(z-t)/2),atk:.001});if(i%4===0)os(s,z,{type:'triangle',f:900+rand(1900),f2:700+rand(400),dur:.09,v:.022,atk:.001})}
  if(d<95&&me&&!me.dead){const z=uiS32();os(z,t+.05,{type:'sine',f:3950,f2:3900,dur:1.7,v:.02*(1-d/95)+.004,atk:.03})}
 }
-const wrapB32=(f,pos,pw)=>function(...a){AU32.boum++;let r;try{r=f(...a)}finally{AU32.boum--}try{const q=pos(a);if(q)boum32(q,pw(a))}catch(e){warn28('boum',e)}return r};
+// ------------------------------------------------ l'explosion elle-même : volutes ombrées qui passent du blanc au rouge puis à la fumée noire, colonne qui monte et part au vent, anneau de poussière, débris qui retombent et restent au sol
+const EX32=[],PF32=new Map(),HEAT32=[['#ffd75e','#ffe98a','#fff6c4','#ffffff','#ffffff'],['#f07a1c','#ffac2e','#ffd04a','#ffe98a','#fff8d0'],['#a8301a','#dc5418','#ff8420','#ffb03a','#ffdc78'],['#3a1714','#6e2416','#a83a18','#d8601e','#f0903a'],['#1a181a','#2a2426','#40322c','#6a4230','#9a5a34'],['#17191d','#24272c','#33373d','#454a51','#5a6068'],['#34383e','#464b52','#5b6169','#737982','#8e949c'],['#6a5c46','#82725a','#9a8a6e','#b2a284','#c8b99a']],RS32=[4,6,9,13,18,24],BY32=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function puffIm32(ri,h,v){const id=ri+'_'+h+'_'+v;let q=PF32.get(id);if(q)return q;const r=RS32[ri],n=r*2+4;q=cv(n,n);const g=q.getContext('2d'),P=HEAT32[h],o=n/2-.5,bas=h===3||h===4;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=(x-o)/r,dy=(y-o)/r,a=atan2(dy,dx),e=.8+.1*sin(a*3+v*2.1)+.08*sin(a*5+v*4.7)+.05*sin(a*9+v),d=H(dx,dy)/e;if(d>1)continue;
+  const z=Math.sqrt(max(0,1-d*d)),w=vn22(x+v*61+ri*17,y+h*7,max(2,r*.42))-.5,l=(bas?dy*.55-dx*.1:-dy*.5-dx*.36)+z*.42+w*.9+.12,k=cl((h<3?.42+z*.5+w*.6:l+.12)*4.4+(BY32[(y&3)*4+(x&3)]/16-.5)*.9,0,4);g.fillStyle=P[R(k)];g.fillRect(x,y,1,1)}
+ PF32.set(id,q);return q}
+function puffDraw32(x,y,r,h,v,al){let i=0;while(i<5&&RS32[i+1]<=r+1)i++;const q=puffIm32(i,h,v%3);c.globalAlpha=al;c.drawImage(q,R(x-q.width/2),R(y-q.height/2))}
+function eclat32(o,pw=1){if(EX32.some(e=>now-e.t<.12&&H(e.x-o.x,e.y-o.y)<34))return;if(EX32.length>9)EX32.shift();const r=()=>Math.random(),e={x:o.x,y:o.y,t:now,pw:min(1.6,pw),l:[],d:[],p:[],s:[]},n=R(20*min(1.35,pw));
+ for(let i=0;i<n;i++)e.l.push({a:i*2.399+r()*.6,q:Math.sqrt((i+.5)/n)*(24+r()*8),r:9+r()*10*(1-i/n*.45),up:34+r()*40,o:r()*.1+i/n*.12,l:2.1+r()*1.9,v:rand(3),z:0});
+ for(let i=0;i<9;i++)e.l.push({a:r()*T,q:4+r()*7,r:7+r()*6,up:18+i*9+r()*8,o:-.12+r()*.05,l:2.8+r()*1.8,v:rand(3),z:.1+i*.13});
+ e.l.sort((a,b)=>sin(a.a)*a.q-sin(b.a)*b.q);
+ for(let i=0;i<20;i++)e.p.push({a:i/20*T+r()*.2,q:56+r()*30,r:4+r()*6,v:rand(3)});
+ for(let i=0;i<17;i++)e.d.push({a:r()*T,v:26+r()*62,z:70+r()*85,s:1+rand(3),f:i<5,k:['#17181a','#2c2722','#5a4a3a','#6d685c'][rand(4)]});
+ for(let i=0;i<24;i++)e.s.push({a:r()*T,v:70+r()*120,z:20+r()*70,l:.35+r()*.5});EX32.push(e)}
+function drawEx32(e){const f=now-e.t,p=e.pw,X=e.x,Y=e.y;
+ // débris au sol et en vol
+ for(const d of e.d){const G=230,tl=d.z*2/G,q=min(f,tl),x=X+cos(d.a)*d.v*q*p,y=Y+sin(d.a)*d.v*q*.62*p,z=f<tl?d.z*f-G*f*f/2:0;c.globalAlpha=f>4?max(0,1-(f-4)/1.6):1;if(z>1)b(x-1,y,d.s+1,1,'#00000050');b(x,y-z-1,d.s+(z>0&&F(f*20+d.a)%2),d.s,d.k);if(d.f&&f<tl+.25)for(let j=1;j<6;j++){const w=f-j*.05;if(w<0||w>tl)continue;puffDraw32(X+cos(d.a)*d.v*w*p,Y+sin(d.a)*d.v*w*.62*p-(d.z*w-G*w*w/2),4,j<2&&f<.5?2:5,j,.62*(1-j/6))}}
+ // souffle au ras du sol
+ if(f<1.5)for(const d of e.p){const w=1-Math.exp(-f*4.2),q=d.q*w*p;puffDraw32(X+cos(d.a)*q,Y+sin(d.a)*q*.56+2,d.r*(.6+w*.7),7,d.v,.62*(1-f/1.5))}
+ if(f<.34){const k=f/.34,r=10+k*76*p;c.globalAlpha=.75*(1-k);c.strokeStyle='#fff0cc';c.lineWidth=k<.4?2:1;c.beginPath();c.ellipse(R(X),R(Y),r,r*.58,0,0,T);c.stroke()}
+ // volutes
+ for(const l of e.l){const g=f-l.z;if(g<0||g>l.l)continue;const s=1-Math.exp(-g*7.5),u=1-Math.exp(-g*.85),h0=g+l.o,h=h0<.07?0:h0<.15?1:h0<.27?2:h0<.44?3:h0<.85?4:h0<2.1?5:6,x=X+cos(l.a)*l.q*s*p+u*u*30+sin(g*1.3+l.v)*2,y=Y-9+sin(l.a)*l.q*.68*s*p-u*l.up*1.5*p,k=g/l.l;puffDraw32(x,y,l.r*p*(.45+.55*min(1,g*11))*(1+u*.42),h,l.v,(h<4?1:.94)*(k<.42?1:max(0,1-(k-.42)/.58)))}
+ // éclair, étincelles
+ if(f<.075){c.globalAlpha=1;oval(R(X),R(Y-8),R(27*p),R(22*p),'#fff3c4');oval(R(X),R(Y-8),R(19*p),R(16*p),'#ffffff');for(let i=0;i<8;i++){const a=i/8*T+.2,q=(i%2?34:50)*p;line(X+cos(a)*14,Y-8+sin(a)*11,X+cos(a)*q,Y-8+sin(a)*q*.74,'#fffbe6',i%2?1:2)}}
+ for(const s of e.s){if(f>s.l)continue;const q=f*s.v*p,z=s.z*f*2-160*f*f,x=X+cos(s.a)*q,y=Y-5+sin(s.a)*q*.62-z;c.globalAlpha=1;b(x,y,2,1,f<s.l*.5?'#fff0b0':'#ffb04a');b(x-cos(s.a)*3,y-sin(s.a)*2+1,1,1,'#ff6a2a')}
+ c.globalAlpha=1;if(f<.5)glow(X,Y-8,70*p*(1-f*1.6),'#ff9a3c')}
+const _b32hBoom27=boom27;boom27=function(q){if(!q.ex32){q.ex32=1;if(q.age<.3)eclat32(q,1)}};
+const _b32hFxDraw=drawEffects;drawEffects=function(...a){const r=_b32hFxDraw(...a);if(EX32.length)try{for(let i=EX32.length-1;i>=0;i--)if(now-EX32[i].t>5.7||now<EX32[i].t)EX32.splice(i,1);c.save();for(const e of EX32)if(visible(e,130))drawEx32(e);c.restore()}catch(e){EX32.length=0;warn28('eclat',e)}return r};
+// un feu au sol court en plusieurs foyers inégaux au lieu d'un seul tas bien rond
+const _b32hFlame=flame27;flame27=function(x,y,r,s,seed){if(r<11)return _b32hFlame(x,y,r,s,seed);const n=min(5,2+F(r/8));for(let i=0;i<n;i++){const a=i*2.4+seed*3,q=r*(i?.42+.3*((i*37+F(seed*10))%7)/7:0),k=[.5,.36,.42,.28,.33][i];_b32hFlame(x+cos(a)*q*1.25,y+sin(a)*q*.55,max(4,r*k),s*(i?.62+.2*sin(now*1.7+i*2+seed):.95),seed+i*1.7)}};
+const wrapB32=(f,pos,pw)=>function(...a){AU32.boum++;let r;try{r=f(...a)}finally{AU32.boum--}try{const q=pos(a);if(q){eclat32(q,pw(a));boum32(q,pw(a))}}catch(e){warn28('boum',e)}return r};
 explode15=wrapB32(explode15,a=>({x:a[0],y:a[1]}),a=>a[3]||1);blast19=wrapB32(blast19,a=>({x:a[0],y:a[1]}),a=>a[3]||1);
-{const f=explodeBarrel;explodeBarrel=function(br,src){const was=!br||br.blown;AU32.boum++;try{f(br,src)}finally{AU32.boum--}if(!was)boum32(br,1.05)}}
-{const f=popOrb;popOrb=function(q,...a){if(!q||q.smoke)return f(q,...a);AU32.boum++;try{f(q,...a)}finally{AU32.boum--}boum32({x:q.x,y:q.y},.9)}}
+{const f=explodeBarrel;explodeBarrel=function(br,src){const was=!br||br.blown;AU32.boum++;try{f(br,src)}finally{AU32.boum--}if(!was){eclat32(br,1.1);boum32(br,1.05)}}}
+{const f=popOrb;popOrb=function(q,...a){if(!q||q.smoke)return f(q,...a);AU32.boum++;try{f(q,...a)}finally{AU32.boum--}eclat32(q,.85);boum32({x:q.x,y:q.y},.9)}}
 // ------------------------------------------------ une balle ne sonne pas pareil dans le bois, la pierre, la tôle, le verre ou l'eau ; et les éclats ont la couleur de la matière
 function matiere32(z){
  let k='pierre';const g=buckets.get(index(z.x,z.y));
@@ -20377,8 +20408,8 @@ const _b32hDetails=battleDetails;battleDetails=function(...a){const r=_b32hDetai
  if(visible({x:1390,y:2790},130))for(let i=0;i<4;i++){const x=1390+sin(now*.31+i*1.9)*58+sin(now*1.7+i)*7,y=2785+cos(now*.27+i*2.3)*38+cos(now*2.1+i)*5,w=sin(now*17+i)>0?2:1,k=['#f7f3ea','#f2c84b','#9fc0e8','#e8a0b8'][i];b(R(x)-w,R(y),w,2,k);b(R(x)+1,R(y),w,2,k);dot(R(x),R(y),ink)}
  if(visible(LAC32,300))for(let i=0;i<14;i++){const q=sin(now*(.7+i%3*.2)+i*2.1);if(q<.2)continue;const a=i*.4488,x=LAC32.x+cos(a)*(LAC32.rx+18+sin(now*.4+i)*14),y=LAC32.y+sin(a)*(LAC32.ry+14+cos(now*.5+i)*12)-9;if(visible({x,y},6)){b(R(x),R(y),1,1,'#f4ffb0');glow(x,y,7*q,'#c8f060')}}
 }catch(e){warn28('vie',e)}return r};
-const _b32hStart=start;start=function(...a){AU32.amb={};AU32.combo=0;AU32.comboAt=-9;AU32.hitAt=0;AU32.run=0;AU32.last=-9;lieuAt32=0;const r=_b32hStart(...a);uiSon32('assaut');return r};
-window.__obaytarV32h={AU32,boum32,uiSon32,touche32,matiere32,lieu32};
+const _b32hStart=start;start=function(...a){AU32.amb={};AU32.combo=0;AU32.comboAt=-9;AU32.hitAt=0;AU32.run=0;AU32.last=-9;lieuAt32=0;EX32.length=0;const r=_b32hStart(...a);uiSon32('assaut');return r};
+window.__obaytarV32h={EX32,eclat32,AU32,boum32,uiSon32,touche32,matiere32,lieu32};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
