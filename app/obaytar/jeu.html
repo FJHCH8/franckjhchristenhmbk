@@ -1174,8 +1174,8 @@ function tick(dt){
  if(p!==me){think(p,dt);continue}
  let dx=joy.x+held('d','arrowright')-held('q','a','arrowleft'),dy=joy.y+held('s','arrowdown')-held('w','z','arrowup'),l=H(dx,dy);
  if(p.car)drive(p.car,dx,dy,dt);
- else{let v=dt*(held('shift')||H(joy.x,joy.y)>.88?107:76)*(p.role===1?1.15:1)/max(1,l);p.walking=l>.09;
- move(p,dx*v*limp(p),dy*v*limp(p));if(abs(dx)>.03)p.face=dx>0?1:-1}
+ else{let v=(held('shift')||H(joy.x,joy.y)>.88?107:76)*(p.role===1?1.15:1)/max(1,l);p.walking=l>.09;
+ marche40(p,dx,dy,l,v*limp(p),dt);if(abs(dx)>.03)p.face=dx>0?1:-1}
  let lock=targetFor(p,stats[p.slot].range+18,p.aim);
  if(trigger||held(' ','f')){
  let a=H(shoot.x,shoot.y)>.22?atan2(shoot.y,shoot.x):mouseAim?atan2(aimY+camY-viewH/2-p.y,aimX+camX-viewW/2-p.x):lock?atan2(lock.y-p.y,lock.x-p.x):l>.05?atan2(dy,dx):p.face===1?0:PI;
@@ -3947,8 +3947,8 @@ tick=function(dt){
  if(me&&!me.car&&!me.dead&&!me.prison){
   const aimA=H(shoot.x,shoot.y)>.22?atan2(shoot.y,shoot.x):mouseAim?atan2(aimY+camY-viewH/2-me.y,aimX+camX-viewW/2-me.x):me.aim;
   const distLook=innerWidth<650?26:34;
-  lookX+=(cos(aimA)*distLook-lookX)*(1-Math.exp(-dt*4.5));
-  lookY+=(sin(aimA)*distLook-lookY)*(1-Math.exp(-dt*4.5))
+  lookX+=(cos(aimA)*distLook+MV40.x*.13-lookX)*(1-Math.exp(-dt*4.5));
+  lookY+=(sin(aimA)*distLook+MV40.y*.13-lookY)*(1-Math.exp(-dt*4.5))
  }
  _origTick(dt);
  // Tire tracks handled cleanly in drive() with roof mask & fade
@@ -4468,8 +4468,8 @@ function drawExtractionHeli(t){
 render=function(t){
  let view=observer(),vx=view.x,vy=view.y,indoor=spot(vx,vy);
  const g29=typeof glide29==='function'?glide29(view):[0,0];
- const sh32=DR32.on?0:shake;camX=R(vx+g29[0]+lookX+CAM35.x+DR32.x+(Math.random()-.5)*sh32+shakeX);
- camY=R(vy+g29[1]+lookY+CAM35.y+DR32.y+(Math.random()-.5)*sh32+shakeY-flight*18);
+ const sh32=DR32.on?0:shake;camX=R(vx+g29[0]+lookX+CAM35.x+DR32.x+tremble40(0)*sh32+shakeX);
+ camY=R(vy+g29[1]+lookY+CAM35.y+DR32.y+tremble40(1)*sh32+shakeY-flight*18);
  let left=camX-F(viewW/2),top=camY-F(viewH/2);
 
  c.save();
@@ -4587,6 +4587,7 @@ render=function(t){
   const age=(now-dn.t)/.75;c.save();c.globalAlpha=1-age;
   word(dn.v,dn.x,dn.y-age*22,dn.crit?'#ff7052':'#fff4c2',dn.crit?15:12);c.restore();
  }
+ if(!CR28.busy)try{cible40();marques40()}catch(e){warn28('marques',e)}
  c.restore();
 
  if(shock>0)b(0,0,viewW,viewH,'rgba(248,180,118,'+shock*.39+')');
@@ -23196,6 +23197,99 @@ const _b34wStart=start;start=function(...a){LU40.mat=null;LU40.L=[];PLAF40.clear
 const _b34wRender=render;render=function(...a){const G=LU40;G.fait=false;const r=_b34wRender(...a);if(G.k&&!G.fait&&!G.k.hidden)G.k.hidden=true;return r};
 setTimeout(()=>{try{pret40()}catch(e){warn28('lumière 4.0',e)}},900); // les nuanceurs se préparent pendant le menu, pas à l'atterrissage
 window.__obaytarV34w=LU40;
+// ---------------------------------------------------------------- Obaytar 3.4 • (x) version 4.0 : les sensations de jeu
+// ------------------------------------------------ le poids du corps : on démarre et on s'arrête en un dixième de seconde, jamais d'un coup sec
+const MV40={x:0,y:0,t:-9},SG40={mk:[],lk:null,la:0,lt:0,n:{lead:0,aide:0,cherche:0,garde:0,alerte:0,deloge:0}};
+function marche40(p,dx,dy,l,s,dt){
+ if(now-MV40.t>.25){MV40.x=MV40.y=0}MV40.t=now;
+ const q=1-Math.exp(-dt*(l>.09?19:27));MV40.x+=(dx*s-MV40.x)*q;MV40.y+=(dy*s-MV40.y)*q;
+ const v=H(MV40.x,MV40.y);if(l<=.09&&v<5){MV40.x=MV40.y=0;return}
+ const x=p.x,y=p.y,mx=MV40.x*dt,my=MV40.y*dt;move(p,mx,my);
+ // un mur arrête l'élan au lieu de le garder en réserve
+ if(abs(mx)>.2&&abs(p.x-x)<abs(mx)*.15)MV40.x*=.5;if(abs(my)>.2&&abs(p.y-y)<abs(my)*.15)MV40.y*=.5
+}
+// ------------------------------------------------ la caméra tremble comme une vraie : une oscillation qui s'éteint, pas un grésillement
+function tremble40(k){const t=performance.now()/1000;return k?(sin(t*83)*.55+sin(t*131+1.7)*.45)*.5:(sin(t*97+.9)*.55+sin(t*59+2.3)*.45)*.5}
+// ------------------------------------------------ la vitesse de chacun, pour viser là où il sera
+function vitesse40(dt){
+ for(const u of units){const v=u.v40||(u.v40={x:0,y:0,px:u.x,py:u.y});let x=(u.x-v.px)/dt,y=(u.y-v.py)/dt;v.px=u.x;v.py=u.y;if(H(x,y)>330)x=y=0;const q=1-Math.exp(-dt*9);v.x+=(x-v.x)*q;v.y+=(y-v.y)*q}
+}
+function devant40(p,o,k=1){const s=p.slot===6?181:261,d=dist(p,o),t=min(.7,d/s)*k,v=o.v40;return v?atan2(o.y+v.y*t-p.y,o.x+v.x*t-p.x):atan2(o.y-p.y,o.x-p.x)}
+const ecart40=(a,z)=>atan2(sin(a-z),cos(a-z)),libre40=o=>o.dead||o.down||o.prison||o.cuff||o.asked?.until>now||o.cease>now;
+// l'ennemi que le doigt désigne : le plus proche de la ligne de tir
+function vise40(a,large){
+ if(!me||!me.slot)return null;const D=stats[me.slot].range+12;let m=null,e0=1;
+ for(const o of units){if(o.team===me.team||libre40(o))continue;const d=dist(me,o);if(d>D||d<6)continue;const e=abs(ecart40(atan2(o.y-me.y,o.x-me.x),a))/max(large,13/d);if(e<e0&&sees(me,o)){e0=e;m=o}}
+ return m&&{o:m,e:e0}
+}
+const _b34xFrap=strike;strike=function(p,a,...z){
+ if(p&&p.slot&&mode==='match'&&!p.prison&&!p.car&&!(p.cd>0)&&!p.reload)try{
+  if(p===me){
+   if(!mouseAim){const doigt=H(shoot.x,shoot.y)>.22,q=vise40(a,doigt?.2:.09);
+    // au doigt, le tir glisse vers la cible désignée ; plus on vise juste, plus il s'y pose
+    if(q){const but=devant40(me,q.o,.85);a+=ecart40(but,a)*(doigt?.8*(1-q.e*.45):1);SG40.n.aide++}}
+  }else if(p.target&&!p.target.dead&&abs(ecart40(a,atan2(p.target.y-p.y,p.target.x-p.x)))<.06){
+   // les soldats tirent un peu devant celui qui court : les bons tireurs mieux que les autres
+   const k=[.18,.42,.72][aiDiff]*(p.pers?.k===2?1.25:p.pers?.k===0?.7:1)*(p.supp>0?.6:1);a+=ecart40(devant40(p,p.target),a)*k;SG40.n.lead++
+  }}catch(e){warn28('visée',e)}
+ return _b34xFrap(p,a,...z)
+};
+// ------------------------------------------------ on sait qu'on a touché : une marque nette à l'écran, un éclat sur le corps, un petit clic
+const _b34xDeg=damage;damage=function(o,d,p,...z){
+ if(!(p&&p===me&&o&&o!==me&&o.team!==side&&mode==='match'&&!o.dead&&!CR28.busy))return _b34xDeg(o,d,p,...z);
+ const h=o.hp+(o.shield||0),b0=o.down,r=_b34xDeg(o,d,p,...z);
+ if(o.dead||o.down&&!b0||o.hp+(o.shield||0)<h){const fin=!!(o.dead||o.down&&!b0);marque40(o,fin)}
+ return r
+};
+function marque40(o,fin){
+ const l=SG40.mk,q=l.find(m=>m.o===o&&now-m.t<.12);if(q){q.t=now;q.fin=q.fin||fin}else{l.push({o,x:o.x,y:o.y,t:now,fin});if(l.length>12)l.shift()}
+ if(!SG40.son||now-SG40.son>.045){SG40.son=now;try{if(fin){tone('square',1250,620,.05,.05,me);tone('triangle',420,190,.11,.09,me,.035)}else tone('square',2300,1700,.018,.028,me)}catch{}}
+}
+function marques40(){
+ if(!SG40.mk.length)return;SG40.mk=SG40.mk.filter(m=>now-m.t<(m.fin?.34:.17)&&now>=m.t);
+ for(const m of SG40.mk){if(!m.o.dead){m.x=m.o.x;m.y=m.o.y}const D=m.fin?.34:.17,k=(now-m.t)/D,x=R(m.x),y=R(m.y-(m.o.car?6:11)),r=m.fin?9+R(3*(1-sm31(0,.3,k))):9+R(2*(1-sm31(0,.35,k))),n=m.fin?5:3,col=m.fin?'#ff5236':'#ffd25a';
+  c.save();c.globalAlpha=1-sm31(.55,1,k);for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]])for(let s=0;s<n;s++){const X=x+i*(r+s),Y=y+j*(r+s);b(X-1,Y-1,4,4,'#05070acc')}
+  for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]])for(let s=0;s<n;s++)b(x+i*(r+s),y+j*(r+s),2,2,col);c.restore()}
+}
+// ------------------------------------------------ l'ennemi désigné par l'arme : quatre coins blancs, comme les blocs de l'interface
+function cible40(){
+ if(!me||mouseAim||!matchMedia40()||me.dead||me.down||me.car||me.prison||me.cuff||me.k29||!me.slot||flight>0||scene35()||RIT34.on||SAC34.on||KC33.on){SG40.lk=null;SG40.la=0;return}
+ if(now>=SG40.lt||SG40.lt-now>.2){SG40.lt=now+.09;const d=H(shoot.x,shoot.y)>.22;let q=null;if(d)q=vise40(atan2(shoot.y,shoot.x),.2)?.o;else{const o=targetFor(me,stats[me.slot].range+12,me.aim);q=o&&!libre40(o)?o:null}if(q!==SG40.lk){SG40.lk=q;SG40.la=0}}
+ const o=SG40.lk;if(!o||o.dead)return;SG40.la=min(1,SG40.la+.14);const a=SG40.la,w=o.car?22:11+R(4*(1-a)),h=o.car?16:14+R(4*(1-a)),x=R(o.x),y=R(o.y-(o.car?4:11));
+ c.save();c.globalAlpha=.88*a;for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const X=x+i*w,Y=y+j*h;b(i<0?X-1:X-4,Y-1,6,3,'#05070ab0');b(X-1,j<0?Y-1:Y-4,3,6,'#05070ab0')}
+ for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const X=x+i*w,Y=y+j*h;b(i<0?X:X-3,Y,4,1,'#f4f5f9');b(X,j<0?Y:Y-3,1,4,'#f4f5f9')}c.restore()
+}
+let _mm40=null;const matchMedia40=()=>(_mm40||(_mm40=matchMedia('(pointer:coarse)'))).matches;
+// les balles éclairent ce qu'elles frôlent, et l'impact blanchit un instant le corps touché
+const _b34xFx=drawEffects;drawEffects=function(...a){
+ if(mode==='match'&&!CR28.busy)try{if(LU40.on){if(LU40.fx.length>40)LU40.fx.length=0;let n=0;for(const z of bolts){if(n>4)break;if(z.left>0&&visible(z,10)){n++;LU40.fx.push([z.x,z.y-7,38,'#ffd890',.22,8])}}for(const m of SG40.mk)if(now-m.t<.08&&now>=m.t)LU40.fx.push([m.x,m.y-6,30,m.fin?'#ffb8a0':'#ffffff',.42*(1-(now-m.t)/.08),12])}}catch(e){warn28('éclat',e)}
+ return _b34xFx(...a)};
+// ------------------------------------------------ les soldats se souviennent : l'ennemi qui se cache n'est pas oublié, et l'on prévient les siens
+const _b34xPense=think;think=function(p,dt){
+ if(!p||p===me||mode!=='match')return _b34xPense(p,dt);
+ const av=p.target,r=_b34xPense(p,dt);
+ try{
+  if(p.dead||p.down||p.car||p.prison||p.cuff||p.k29||p.convoy||p.horse||!p.slot||SAC34.on||evac){p.vu40=null;return r}
+  const o=p.target;
+  if(o&&!o.dead&&!libre40(o)){
+   p.vu40={o,x:o.x,y:o.y,vx:o.v40?.x||0,vy:o.v40?.y||0,t:now};
+   if(o!==av&&now>(p.dit40||0)){p.dit40=now+4;let n=0;for(const u of units)if(u!==p&&u!==me&&u.team===p.team&&!u.dead&&!u.down&&!u.prison&&!u.car&&!u.target&&dist(u,p)<170){u.heard={x:o.x,y:o.y,until:now+3};if(!u.walking)u.face=o.x<u.x?-1:1;if(++n>2)break}if(n)SG40.n.alerte++}
+   return r}
+  const q=p.vu40;if(!q)return r;const age=now-q.t;
+  if(age>5||q.o.dead||q.o.down||libre40(q.o)||p.aiding||p.flee>now||p.flank15||p.orders?.until>now||p.garde37||p.reload){if(age>5||q.o.dead||q.o.down||libre40(q.o))p.vu40=null;return r}
+  if(!q.pt){const X=q.x+q.vx*.45,Y=q.y+q.vy*.45;q.pt=free(X,Y,7)?{x:X,y:Y}:{x:q.x,y:q.y};q.loin=dist(p,q.pt)>240}
+  if(q.loin)return r;
+  // il s'est mis à couvert : une grenade l'en déloge, si aucun des siens n'est à côté
+  if(!q.g&&age>.7&&age<2.4&&p.bombs&&now>p.restock&&dist(p,q.pt)<140&&dist(p,q.pt)>70){q.g=1;if(Math.random()<.45&&!units.some(u=>u!==p&&u.team===p.team&&!u.dead&&dist(u,q.pt)<72)){p.restock=now+24+p.id%7*3;lob(p,q.pt);SG40.n.deloge++}}
+  const k=p.pers?.k;
+  if(k===1||k===2){if(age<1.9){p.goal={x:p.x,y:p.y};p.way=null;p.repath=0;p.walking=false;p.aim=atan2(q.pt.y-p.y,q.pt.x-p.x);p.face=q.pt.x<p.x?-1:1;if(!q.n){q.n=1;SG40.n.garde++}}else p.vu40=null}
+  else{if(dist(p,q.pt)<18){p.vu40=null;return r}if(p.goal!==q.pt){p.goal=q.pt;p.repath=0}if(!q.n){q.n=1;SG40.n.cherche++}}
+ }catch(e){p.vu40=null;warn28('mémoire',e)}
+ return r
+};
+const _b34xTick=tick;tick=function(dt){if(mode==='match'&&!isPaused&&!matchEnd&&dt>0&&units.length)vitesse40(dt);return _b34xTick(dt)};
+const _b34xStart=start;start=function(...a){const r=_b34xStart(...a);MV40.x=MV40.y=0;SG40.mk=[];SG40.lk=null;SG40.lt=0;for(const u of units){u.vu40=null;u.v40=null;u.dit40=0}return r};
+window.__obaytarV34x={SG40,MV40,vise40,devant40};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
