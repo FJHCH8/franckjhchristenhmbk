@@ -8478,7 +8478,7 @@ finish=function(){
  const win=scores[side]>scores[1-side],draw=scores[0]===scores[1],best=[...units].sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths)[0];
  // l'écran lui-même est dessiné en 2.7 (fin27) : plein écran, en portrait comme en paysage
  const el=fin27({win,draw,best});end17={cv:el,t0:performance.now(),win,draw,best,done:false};
- const close=()=>{if(!end17||end17.done)return;end17.done=true;const e=end17;e.cv.animate?.([{opacity:1},{opacity:0}],{duration:420,fill:'forwards'});setTimeout(()=>{e.cv.remove();end17=null;isPaused=endPause17;_v17cFinish()},430)};
+ const close=()=>{if(!end17||end17.done)return;end17.done=true;const e=end17;e.cv.style.pointerEvents='none';end17=null;isPaused=endPause17;_v17cFinish();e.cv.animate?.([{opacity:1},{opacity:0}],{duration:300,easing:'linear',fill:'forwards'});setTimeout(()=>e.cv.remove(),310)};
  el.onclick=()=>{if(performance.now()-end17?.t0>900)close()};end17.close=close;
  [261,330,392].forEach((f,i)=>tone('triangle',win?f*1.5:f,win?f*1.5:f*.8,.5,.07,null,.18*i))
 };
@@ -16195,7 +16195,7 @@ armTick=function(t){
  }
  if(exitTime>=0){
   if(e>.34&&F((e-.34)*4)>steps&&e<2.1){steps++;tone('noise',200,54,.09,.16);beep(95,.07,.08)}
-  if(e>2.29){exitTime=-1;$('#home').classList.remove('out');$('#home').inert=false;start()}
+  if(e>1.55)pre36();if(e>1.98){exitTime=-1;$('#home').classList.remove('out');$('#home').inert=false;start()}
  }
 };
 const _v28Ui=ui;
@@ -22265,6 +22265,85 @@ const REC_VOX36=[...PEEP34.map((l,i)=>['k'+i,l.k,'Peepo · '+l.fr,'Peepo · '+l.
 for(const l of REC_VOX36){VOICE_ORDER.push(speechList.length);speechList.push([l[1],l[2],l[3]])}
 const _b34oClip=speakClip;speakClip=function(i,who,preview=false,done=()=>{}){if(i<VOX0)return _b34oClip(i,who,preview,done);initSound();const c=REC_VOX36[i-VOX0][0];let vu=0;const fin=()=>{if(!vu++)done()};if(!dis36('ri',c,{qui:'recueil',libre:true,v:.9,fin}))setTimeout(fin,150);return {pause(){tais36()}}};
 window.__obaytarV34o={VOX36,BUF36,DIT36,dis36};
+// ---------------------------------------------------------------- Obaytar 3.4 • (p) une seule grammaire pour toutes les fenêtres : le titre d'abord, puis les lignes de haut en bas ; on ferme dans l'autre sens
+const MV36={pile:[],E:'cubic-bezier(.2,.75,.2,1)'};
+{const st=document.createElement('style');st.textContent=
+ // les anciennes entrées se taisent, le moteur ci-dessous les remplace
+ '#shade.v13open,#shade.v13open #box,#shade.v13open #box>*,#box#box.k22fresh .cap::after,#box#box.k22fresh h2 .tp22k b,#box#box.k22fresh h2 .tt22k,#box#box.k22fresh .k22r{animation:none}'+
+ '#box#box .pane28.inR,#box#box .pane28.inL{animation:none}'+
+ // recueil des voix : la voix choisie et son volume restent en haut, la grille des noms défile
+ '#box#box#box .speakers{position:static}#box#box#box .volume{position:sticky;top:-1px;z-index:3;background:#0a0b10;box-shadow:0 -17px 0 #0a0b10,0 1px 0 rgba(255,255,255,.16);padding:6px 0;margin:18px 0 9px}'+
+ // toutes les fenêtres commencent à la même hauteur : en passant de l'une à l'autre, le titre ne bouge plus
+ 'html #shade#shade#shade #box:not([data-p28=end]){align-self:start;margin-top:0;margin-bottom:auto}'+
+ // les messages en jeu : même courbe partout, plus de saccade
+ '#hud #peepo20,#hud #teo21{transition:opacity .16s linear,transform .26s '+MV36.E+'}'+
+ '#home #menu button:active,#box button:active{transition-duration:.03s}';
+ document.head.append(st)}
+// les lignes visibles d'une fenêtre, de haut en bas ; les grands blocs se découpent en leurs propres lignes
+function lignes36(box){
+ const out=[],V=innerHeight,H0=box.getBoundingClientRect(),voit=e=>{const q=e.getBoundingClientRect();return q.height>0&&q.width>0&&q.top<min(V,H0.bottom)&&q.bottom>max(0,H0.top)?q:null};
+ const ouvre=e=>e.matches('.two28,.c28,.pane28,.sc28,.sc28>div,#wardrobe,.grid28,.set28,form,section')&&e.childElementCount>1&&e.childElementCount<16;
+ const pose=e=>{if(e.classList.contains('cap')||e.tagName==='STYLE')return;const q=voit(e);if(!q)return;if(ouvre(e)){for(const k of e.children)pose(k);return}out.push([e,q])};
+ for(const e of box.children)pose(e);return out.sort((a,z)=>a[1].top-z[1].top||a[1].left-z[1].left).slice(0,40)
+}
+const OUV36='inset(-8px -8px -8px -8px)';
+function entre36(box,sens,d0,etale,dur){
+ const L=lignes36(box);if(!L.length)return;const h0=L[0][1].top,h1=max(h0+1,L[L.length-1][1].top),bord=sens<0?'inset(-8px -8px -8px 100%)':'inset(-8px 100% -8px -8px)';
+ for(const [e,q] of L){const a=go31(e,[{clipPath:bord,opacity:.2},{opacity:1,offset:.5},{clipPath:OUV36,opacity:1}],dur,{delay:d0+(q.top-h0)/(h1-h0)*etale+q.left/innerWidth*24,fill:'backwards',easing:MV36.E});if(a)a.id='mv36'}
+}
+function titre36(box,seul){
+ const c=box.querySelector('.cap');if(!c)return;
+ for(const [s,d] of [['h2 .tp22k b',0],['h2 .tt22k',30]]){const e=c.querySelector(s);if(!e)continue;const n=cl((e.textContent||'').length,3,18);go31(e,[{clipPath:'inset(-4px 100% -4px 0)'},{clipPath:'inset(-4px -4px -4px 0)'}],60+n*11,{delay:d,fill:'backwards',easing:'steps('+n+')'})}
+ if(!seul)go31(c,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],300,{pseudoElement:'::after',easing:MV36.E})
+}
+// ce que les anciennes couches ont lancé sur la fenêtre, on l'arrête : un seul mouvement à la fois
+function calme36(root){try{for(const a of root.getAnimations({subtree:true}))if(a.constructor===Animation&&a.effect.getTiming().iterations!==Infinity&&a.id!=='mv36')a.cancel()}catch(e){}}
+const _b34pPanel=panel;
+panel=function(id,...a){
+ const box=$('#box'),sh=$('#shade'),was=!sh.hidden,old=modal,c0=was&&box.querySelector('.cap')?.getBoundingClientRect(),r=_b34pPanel(id,...a);
+ if(calm31())return r;
+ try{
+  if(!id){MV36.pile.length=0;
+   const g=document.querySelector('.v13ghost');
+   if(was&&g){const q=g.firstElementChild;calme36(g);
+    go31(g,[{opacity:1},{opacity:1,offset:.3},{opacity:0}],210,{easing:'linear',fill:'forwards'});
+    go31(q,[{clipPath:'inset(0 0 0 0)',opacity:1},{opacity:0,offset:.56},{clipPath:'inset(0 0 100% 0)',opacity:0}],210,{easing:'linear',fill:'forwards'});setTimeout(()=>g.remove(),205)}
+  }else if(id==='end'){if(!was){calme36(sh);const f=document.querySelector('#fin27');if(!f)go31(sh,[{opacity:0},{opacity:1}],420,{easing:'linear'});titre36(box);entre36(box,1,f?170:60,150,240)}
+  }else if(!sh.hidden&&modal===id){
+   if(!was){MV36.pile=[id];calme36(sh);go31(sh,[{opacity:0},{opacity:1}],130,{easing:'linear'});titre36(box);entre36(box,1,40,130,230)}
+   else if(old!==id){
+    const k=MV36.pile.indexOf(id),retour=k>=0;if(retour)MV36.pile.length=k+1;else MV36.pile.push(id);
+    calme36(sh);const c=box.querySelector('.cap'),c1=c?.getBoundingClientRect();
+    if(c0&&c1&&c0.top>0&&abs(c0.top-c1.top)>2)go31(c,[{translate:'0 '+(c0.top-c1.top)+'px'},{translate:'0 0'}],240,{easing:MV36.E});
+    titre36(box,true);entre36(box,retour?-1:1,0,80,210)
+   }
+  }
+ }catch(e){warn28('fenêtre36',e)}
+ return r
+};
+// onglets de l'aide : le contenu entre du côté de l'onglet touché
+const _b34pUi=ui;ui=function(a,...z){const t0=typeof a==='string'&&/^help28_\d$/.test(a)?HT28:-1,r=_b34pUi(a,...z);if(t0>=0&&HT28!==t0&&!calm31())try{calme36($('#box'));entre36({children:$('#box .pane28')?.children||[],getBoundingClientRect:()=>$('#box').getBoundingClientRect()},HT28>t0?-1:1,0,70,200)}catch(e){warn28('onglet36',e)}return r};
+// le départ : le menu s'éteint en lames, le rideau reste fermé tant que l'île n'est pas peinte, puis les mêmes lames s'ouvrent sur le jeu et le HUD entre à son tour
+{const st=document.createElement('style');st.textContent='#rideau36{position:fixed;inset:0;z-index:58;display:grid;grid-template-rows:repeat(16,1fr);pointer-events:none}#rideau36[hidden]{display:none}#rideau36 i{background:#000;margin:-.5px 0;transform-origin:50% 50%}#rideau36 p{position:absolute;left:50%;top:50%;width:min(62vw,420px);margin:0;transform:translate(-50%,-1px);text-align:center;color:#f4f5f9;font:20px/1 Pix,monospace;letter-spacing:.14em;text-transform:uppercase}#rideau36 p::before{content:"";display:block;height:2px;margin-bottom:14px;background:#f4f5f9;transform-origin:50% 50%;animation:rl36 .7s cubic-bezier(.3,0,.2,1) both}#rideau36 p small{display:block;margin-top:9px;font-size:14px;letter-spacing:.1em;color:#8f97a8}#rideau36 p span{display:block;animation:v13fade .3s .22s linear both}#rideau36.ouvre p{opacity:0;transition:opacity .12s linear}@keyframes rl36{from{transform:scaleX(0)}to{transform:scaleX(1)}}body.rideau36 #hud{opacity:0}';document.head.append(st);
+ const d=document.createElement('div');d.id='rideau36';d.hidden=true;d.innerHTML='<i></i>'.repeat(16)+'<p></p>';document.body.append(d)}
+let peint36=0,lever36=0;
+// un trait s'ouvre au centre avec le secteur et la règle : c'est de lui que partent les lames
+function pre36(){
+ const d=$('#rideau36');if(!d||!d.hidden||calm31())return;
+ d.classList.remove('ouvre');d.querySelector('p').innerHTML='<span>'+tr('Départ','Loc’hañ')+'<small>'+tags[side]+' '+tr('contre','a-enep')+' '+tags[1-side]+' · '+minutes+' min</small></span>';d.hidden=false
+}
+const _b34pRender=render;render=function(...a){const r=_b34pRender(...a);if(mode==='match')peint36++;return r};
+const _b34pStart=start;start=function(...a){
+ const d=$('#rideau36'),n=++lever36;if(calm31())return _b34pStart(...a);
+ pre36();document.body.classList.add('rideau36');peint36=0;let r;const fini=()=>{if(n!==lever36)return;d.hidden=true;document.body.classList.remove('rideau36')};
+ try{r=_b34pStart(...a)}catch(e){fini();throw e}
+ const t0=performance.now(),attend=()=>{if(n!==lever36)return;if(peint36<3&&performance.now()-t0<2500){requestAnimationFrame(attend);return}
+  d.classList.add('ouvre');[...d.querySelectorAll('i')].forEach((k,i)=>go31(k,[{transform:'scaleY(1)'},{transform:'scaleY(0)'}],380,{delay:abs(i-7.5)*16,fill:'both',easing:'cubic-bezier(.5,0,.2,1)'}));
+  setTimeout(()=>{if(n!==lever36)return;document.body.classList.remove('rideau36');const h=$('#hud');h.classList.remove('v13in');void h.offsetWidth;h.classList.add('v13in');setTimeout(()=>h.classList.remove('v13in'),900)},230);
+  setTimeout(()=>{for(const k of d.querySelectorAll('i'))for(const a of k.getAnimations())a.cancel();fini()},560)};
+ requestAnimationFrame(attend);return r
+};
+window.__obaytarV34p={MV36,lignes36,entre36};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
