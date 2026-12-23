@@ -1,0 +1,12 @@
+Obaytar 3.6 — voix de synthèse
+
+obaytar-36-peepo-fr.mp3, obaytar-36-peepo-br.mp3, obaytar-36-rites.mp3 (Peepo et une partie de la foule)
+  Voix Piper « fr_FR-siwis-medium », entraînée sur le corpus SIWIS French Speech Synthesis Database
+  https://datashare.is.ed.ac.uk/handle/10283/2353
+  Licence : Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+  Modifications : textes générés, hauteur abaissée, filtre radio, assemblage.
+
+obaytar-36-rites.mp3 (la prière, l'autre partie de la foule)
+  Voix Piper « de_DE-thorsten_emotional-medium » (corpus Thorsten-Voice, CC0)
+  et « fr_FR-gilles-low » (French Single Speaker Speech Dataset, CC0).

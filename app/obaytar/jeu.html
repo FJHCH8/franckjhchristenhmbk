@@ -22236,6 +22236,35 @@ const _b34nSoldat=soldier;soldier=function(p,t,...a){if(p!==me||!REC36.k||mode!=
 const _b34nStart=start;start=function(...a){HOV36.o=null;Object.assign(REC36,{k:0,t:0,dit:-99});return _b34nStart(...a)};
 const _b34nNoms=noms35;noms35=function(){const N=_b34nNoms();N.splice(2,0,{n:'Hov',x:HOV36.cx,y:HOV36.by-40});return N};
 window.__obaytarV34n={HOV36,GIB36,REC36};
+// ---------------------------------------------------------------- Obaytar 3.4 • (o) les voix qui manquaient : Peepo à la radio (français, breton, langue de Koun), la prière à Franck, le cri des soldats
+const VOX36={"fr":{"a":[0.1,3.983],"b":[4.383,2.232],"c":[6.915,2.518],"d":[9.733,2.988],"e":[13.021,2.049],"f":[15.37,2.979],"g":[18.649,3.821],"h":[22.77,3.35],"i":[26.42,3.96],"j":[30.68,4.587],"k":[35.567,4.746],"l":[40.614,3.419],"m":[44.332,4.029],"n":[48.662,2.701],"o":[51.663,2.939],"p":[54.902,3.513],"q":[58.715,4.298]},"br":{"a":[0.1,4.564],"b":[4.964,3.456],"c":[8.721,2.948],"d":[11.969,3.806],"e":[16.075,2.799],"f":[19.174,3.88],"g":[23.354,4.385],"h":[28.039,3.82],"i":[32.159,3.752],"j":[36.211,4.9],"k":[41.411,5.793],"l":[47.503,4.052],"m":[51.855,5.243],"n":[57.398,3.925],"o":[61.624,3.449],"p":[65.373,4.13],"q":[69.803,4.9]},"ri":{"k0":[0.1,2.375],"k1":[2.775,1.804],"k2":[4.879,1.381],"k3":[6.561,3.596],"p0":[10.457,6.294],"p1":[17.051,3.123],"p2":[20.474,2.024],"c0":[22.799,4.1],"c1":[27.198,4.1],"c2":[31.598,4.1]}},DEB36={"a":"Monte, je te redépose","b":"Libéré ? Monte vite","c":"Terminus. Fais","d":"Posé. Je repasse","e":"Dehors ! J","f":"Ici Peepo. Posé dans","g":"Extraction ! Je","h":"Je décolle ! Montez","i":"Smakozayskel en route","j":"Alerte Smakozayskel","k":"Ici Peepo. Pas de H","l":"Ici Peepo. Le H est","m":"Je me pose sur le H","n":"Tant pis, je file","o":"Accroche-toi. Prochain","p":"Libéré ? Un taxi","q":"Pas de H ici"},PISTE36={fr:'peepo-fr',br:'peepo-br',ri:'rites'},BUF36={},DIT36={src:null,qui:'',n:0};
+function charge36(k){const b=BUF36[k]||(BUF36[k]={buf:null,p:null});if(!b.p&&sfx)b.p=fetch('/audio/obaytar-36-'+PISTE36[k]+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(a=>new Promise((ok,ko)=>sfx.decodeAudioData(a,ok,ko))).then(d=>b.buf=d).catch(()=>{b.p=null;return null});return b}
+// joue une réplique ; si la piste n'est pas encore là, elle part dès qu'elle arrive, sauf si le moment est passé
+function dis36(k,c,{p=null,v=1,taux=1,qui='radio',apres=0,libre=false,fin=null}={}){
+ const g=VOX36[k]?.[c];if(!g||(libre?!sfx:!canSound()))return 0;const b=charge36(k),n=++DIT36.n,t0=performance.now();
+ const go=()=>{if(!b.buf||!libre&&!canSound()||qui==='radio'&&n!==DIT36.n&&DIT36.qui==='radio'&&DIT36.der>n||!libre&&(performance.now()-t0>1500||mode!=='match')){fin?.();return}
+  try{const s=p?spatial(p):{v:1,lp:12000,bus:null,wet:0,pan:0,d:0};if(!s.v)return;const t=sfx.currentTime+apres,o=sfx.createBufferSource(),G=sfx.createGain();o.buffer=b.buf;o.playbackRate.value=taux;G.gain.value=v*(p?max(.12,s.v):1);o.connect(G);libre?G.connect(sfx.destination):route(s,G,t);
+   if(qui!=='foule'){tais36();DIT36.src=o;DIT36.qui=qui;DIT36.der=n;o.onended=()=>{if(DIT36.src===o)DIT36.src=null;fin?.()}}o.start(t,max(0,g[0]-.02),g[1]+.1)}catch(e){warn28('voix',e)}};
+ if(b.buf)go();else b.p?.then(go);return g[1]/taux
+}
+function tais36(){const o=DIT36.src;DIT36.src=null;if(o)try{o.stop()}catch{}}
+const _b34oSay=peepoSay20;peepoSay20=function(q,z,dur=3.6){
+ const occ=radio20&&now<radio20.until,obj=typeof q==='object',i=obj?PEEP34.indexOf(q):-1,k=obj?'ri':br?'br':'fr',c=obj?(i<0?null:'k'+i):Object.keys(DEB36).find(a=>q.startsWith(DEB36[a])),g=c&&VOX36[k][c];
+ const r=_b34oSay(q,z,g?max(dur,g[1]+.7):dur);if(!occ&&g&&radio20)dis36(k,c,{v:.95,apres:.16});return r
+};
+// la prière, à la hauteur de voix du personnage
+PRI34.forEach((l,i)=>l[1]=max(l[1],VOX36.ri['p'+i][1]*1.08+.25));
+const _b34oLigne=ligne34;ligne34=function(i){const r=_b34oLigne(i);if(i>=0&&i<PRI34.length){clearTimeout(DIT36.to);DIT36.to=setTimeout(()=>{if(RIT34.on&&RIT34.ligne===i)dis36('ri','p'+i,{v:.9,taux:.94+((me?.id||0)%5)*.035,qui:'moi'})},i?420:160)}return r};
+// le cri : la vraie foule, le chœur de synthèse ne reste qu'en dessous
+const _b34oChoeur=choeur34;choeur34=function(p,v=.05){const ok=dis36('ri','c'+rnd(3),{p,v:1.15,taux:.97+Math.random()*.05,qui:'foule'});return _b34oChoeur(p,ok&&BUF36.ri?.buf?v*.3:v)};
+const _b34oStart=start;start=function(...a){tais36();const r=_b34oStart(...a);setTimeout(()=>{if(mode==='match'&&sfx){charge36('ri');charge36(br?'br':'fr')}},5200);return r};
+const _b34oHome=home;home=function(...a){tais36();return _b34oHome(...a)};
+let coupe36=0;const _b34oTick=tick;tick=function(dt){const r=_b34oTick(dt);if(DIT36.src&&DIT36.qui==='radio'&&!radio20&&mode==='match'){if((coupe36+=dt)>.35){coupe36=0;tais36()}}else coupe36=0;return r};
+// le recueil des voix : on peut les écouter comme les autres
+const REC_VOX36=[...PEEP34.map((l,i)=>['k'+i,l.k,'Peepo · '+l.fr,'Peepo · '+l.br]),...PRI34.map((l,i)=>['p'+i,l[0],'La prière à Franck, '+(i+1)+' / 3','Ar bedenn da Franck, '+(i+1)+' / 3']),['c0','Hayl dastayum!','Le cri des soldats','Kriadenn ar soudarded']],VOX0=speechList.length;
+for(const l of REC_VOX36){VOICE_ORDER.push(speechList.length);speechList.push([l[1],l[2],l[3]])}
+const _b34oClip=speakClip;speakClip=function(i,who,preview=false,done=()=>{}){if(i<VOX0)return _b34oClip(i,who,preview,done);initSound();const c=REC_VOX36[i-VOX0][0];let vu=0;const fin=()=>{if(!vu++)done()};if(!dis36('ri',c,{qui:'recueil',libre:true,v:.9,fin}))setTimeout(fin,150);return {pause(){tais36()}}};
+window.__obaytarV34o={VOX36,BUF36,DIT36,dis36};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
