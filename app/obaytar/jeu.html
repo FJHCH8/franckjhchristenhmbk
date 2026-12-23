@@ -4473,6 +4473,7 @@ render=function(t){
    continue;
   }
   if(p.k29&&p.k29.v===p&&p!==me)continue;
+  if(typeof calme34==='function'&&calme34())continue;
   let own=p===view;
   if(own){b(px-6,py+4,13,1,paper);b(px-2,py+5,5,1,paper);dot(px,py+6,paper)}
   if(p.fx>.03)oval(px,py-14,9,11,'#ffefe256');
@@ -7538,7 +7539,7 @@ battleDetails=function(){
  for(const q of rot16){const age=now-q.t0;if(age<25)continue;const x=q.body?q.body.x:q.x,y=q.body?q.body.y:q.y;if(!visible({x,y},20))continue;
   const n=age>120?6:age>50?4:2;for(let i=0;i<n;i++){const ph=now*(3+i*.7)+q.seed+i*2.1;b(R(x+cos(ph)*(6+i%3*3)+sin(ph*2.3)*2),R(y-8+sin(ph*1.3)*4-(i%2)*3),1,1,'#0a0c0e')}}
  // le traître : marquage rouge
- if(me.traitor16&&!me.dead){const k=(now*1.6)%1;c.save();c.globalAlpha=(1-k)*.8;c.strokeStyle='#ff4a3c';c.lineWidth=2;c.beginPath();c.ellipse(me.x,me.y+2,10+k*12,5+k*6,0,0,T);c.stroke();c.restore();word(tr('TRAÎTRE','TRUBARD'),me.x,me.y-52,'#ff6a5a',11)}
+ if(me.traitor16&&!me.dead&&!(typeof calme34==='function'&&calme34())){const k=(now*1.6)%1;c.save();c.globalAlpha=(1-k)*.8;c.strokeStyle='#ff4a3c';c.lineWidth=2;c.beginPath();c.ellipse(me.x,me.y+2,10+k*12,5+k*6,0,0,T);c.stroke();c.restore();word(me.sac34?tr('SACRILÈGE','DISAKRENTEZ'):tr('TRAÎTRE','TRUBARD'),me.x,me.y-52,'#ff6a5a',11)}
 };
 const _v16Start=start;
 start=function(...a){heads16=[];gibs16=[];rot16=[];spurts16=[];const r=_v16Start(...a);if(me){me.traitor16=false}idle16={x:0,y:0,t:now};return r};
@@ -9600,6 +9601,7 @@ function bunkerSpots20(){
   for(let r=0;r<900&&!got;r+=24)for(let i=0;i<16&&!got;i++){
    const a=i/16*T,x=W*sx+cos(a)*r,y=L*sy+sin(a)*r;
    if(!land(x,y,60)||onRoad20(x,y,30)||rooms.some(o=>inside(o,x,y,40))||walls.some(o=>inside(o,x,y,30))||!free(x,y,18))continue;
+   if(typeof KEEP30!=='undefined'&&KEEP30.some(q=>inside(q,x,y,26)))continue;
    if(out.some(q=>H(q.x-x,q.y-y)<520))continue;
    got={x:R(x),y:R(y)}
   }
@@ -18073,7 +18075,7 @@ function rooms30(){
  set(landingPairs,[[[1180,1560],[1890,1560]],[[2190,640],[2820,900]],[[2190,2400],[2700,2560]],[[1150,860],[1536,420]]]);
  set(antennaSites,[[1200,520],[1440,470],[1420,640]]);
  set(cars,[[560,882,0],[1240,882,0],[1330,918,0],[1760,918,0],[2420,882,0],[2700,918,0],[420,1540,0],[1080,1582,0],[1960,1538,0],[2640,1582,0],[430,2202,0],[1180,2238,0],[1830,2202,0],[2520,2238,0],[1700,2560,0],[918,2640,0],[2600,2560,0],[1300,1900,0],[1760,700,0],[1800,1000,0]]);
- set(TOWERS21,[[700,330],[1330,470],[1990,560],[2700,560],[330,1100],[1190,1220],[2110,1010],[826,2140],[1870,1890],[2760,1850],[1288,2852],[2460,2660]]);
+ set(TOWERS21,[[1010,336],[1330,470],[1990,560],[2700,560],[330,1100],[1190,1220],[2110,1010],[826,2140],[1870,1890],[2760,1850],[1288,2852],[2460,2660]]);
  Object.assign(clinic,{x:at30(2,222).x+45,y:at30(2,222).y+40});
  Object.assign(PRISON18,{x:P.x+P.w/2,y:P.y+P.h/2});Object.assign(CELL,{x:P.x+472,y:P.y+149});Object.assign(PGATES[0],{x:P.x+481,y:P.y+372});Object.assign(PGATES[1],{x:P.x+481,y:P.y-56});
  Object.assign(FOB23a,{x:1606,y:2624});Object.assign(QUAY21,{y0:1e9,y1:1e9,x1:-1e9});
@@ -21085,12 +21087,12 @@ const paix34=u=>u&&mode==='match'&&!u.sac34&&enMon34(u.x,u.y);
 ARMS29.prie34=(p,t)=>{const y=-13+sin(t*1.6)*.4;arm29(p,-5,-10,2,y);arm29(p,5,-10,4,y);b(1,R(y)-3,4,5,ink);b(2,R(y)-2,2,3,skin29(p))};
 ARMS29.pose34=p=>{arm29(p,-5,-11,1,-4);arm29(p,5,-11,9,-3)};
 {const st=document.createElement('style');st.textContent=
- 'body.rite34 #hud{opacity:0;pointer-events:none}#hud{transition:opacity .45s cubic-bezier(.3,0,.2,1)}#rite34{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}'+
- '#rite34 i{position:absolute;left:0;right:0;height:9%;background:#05070a;transition:transform .8s cubic-bezier(.3,0,.2,1)}#rite34 i:first-child{top:0;transform:translateY(-101%)}#rite34 i:nth-child(2){bottom:0;transform:translateY(101%)}'+
+ '#hud>*,#hudTop>*{transition:opacity .45s cubic-bezier(.3,0,.2,1)}body.rite34 #hud#hud#hud>*:not(#hudTop),body.rite34 #hud#hud#hud #hudTop>*:not(#pause){opacity:0!important;visibility:hidden!important;pointer-events:none!important}#rite34{position:absolute;inset:0;pointer-events:none;overflow:hidden}#rite34 b{position:absolute;inset:0;background:#05070a;opacity:0;transition:opacity .9s linear}body.noir34 #rite34 b{opacity:1}'+
+ '#rite34 i{position:absolute;left:0;right:0;height:9%;background:#05070a;transition:transform .8s cubic-bezier(.3,0,.2,1)}#rite34 i:nth-child(2){top:0;transform:translateY(-101%)}#rite34 i:nth-child(3){bottom:0;transform:translateY(101%)}'+
  '#rite34 p{position:absolute;left:0;right:0;bottom:9%;margin:0;padding:56px max(26px,8vw) 26px;text-align:center;color:#fbf6e6;font-size:clamp(22px,5.4vw,32px);line-height:1.24;letter-spacing:.5px;background:linear-gradient(rgba(5,7,10,0),rgba(5,7,10,.9) 46%);opacity:0;transition:opacity .5s linear;text-wrap:balance}#rite34 p.la{opacity:1}'+
  '#rite34 p::before{content:"";display:block;width:44px;height:2px;margin:0 auto 14px;background:#d8a63c}#rite34 span{opacity:0;transition:opacity .5s linear}#rite34 span.la{opacity:1}body.rite34 #rite34 i{transform:none}'+
  '@media(orientation:landscape){#rite34 p{padding-top:40px;padding-bottom:16px;font-size:clamp(20px,3vw,30px)}}';document.head.append(st);
- const d=document.createElement('div');d.id='rite34';d.innerHTML='<i></i><i></i><p aria-live="polite"></p>';$('#hud').after(d)}
+ const d=document.createElement('div');d.id='rite34';d.innerHTML='<b></b><i></i><i></i><p aria-live="polite"></p>';$('#hud').before(d)}
 // cloche grave et nappe de chœur
 function cloche34(p,f=196,v=.12){if(!canSound())return;const s=spatial(p),t=sfx.currentTime;if(!s.v)return;[[1,1,4.6],[2.01,.5,3.2],[2.99,.32,2.3],[4.17,.2,1.5],[5.4,.12,1]].forEach(([m,g,d])=>os(s,t,{f:f*m,dur:d,v:v*g,atk:.004}));nz(s,t,{f:2400,q:1.2,dur:.05,v:.03})}
 function nappe34(p,acc=[146.83,220,293.66,369.99],d=5.4,v=.03){if(!canSound())return;const s=spatial(p),t=sfx.currentTime;if(!s.v)return;for(const f of acc)for(const q of [-1,1])os(s,t+.1*Math.random(),{type:'triangle',f:f*(1+q*.0022),dur:d,v,atk:d*.34})}
@@ -21158,6 +21160,125 @@ const _b34eZoom=zoomTarget18;zoomTarget18=function(){return RIT34.on?cl(innerHei
 // ni flèches ni distances pendant le recueillement
 const _b34ePlate=plate27;plate27=function(...a){if(!RIT34.on)return _b34ePlate(...a)};const _b34eFl=arrows;arrows=function(...a){if(!RIT34.on)return _b34eFl(...a)};const _b34eTip=tip27;tip27=function(...a){if(!RIT34.on)return _b34eTip(...a)};
 window.__obaytarV34e={RIT34,enMon34,debut34,garde34,vise34,intercepte34,sac:f=>sacrilege34=f};
+// ---------------------------------------------------------------- Obaytar 3.4 • (f) le sacrilège : tirer sur le monument, c'est toute l'île à ses trousses, puis la croix devant Óskoda
+const SAC34={on:false,ph:'',t:0,me:null,ct:0,cast:[],cri:0},CROIX34={x:705,y:796};
+{const st=document.createElement('style');st.textContent='body.croix34 #game,body.croix34 #rain{filter:grayscale(1) contrast(1.14) brightness(1.04);transition:filter 24s linear}#rite34.cri p{font-size:clamp(28px,8vw,46px);letter-spacing:1px;transition-duration:.12s}#rite34.cri p::before{display:none}';document.head.append(st)}
+ARMS29.croix34=p=>{const C1='#d8c49a',C2='#8f7a52';arm29(p,-5,-12,-20,-15);arm29(p,5,-12,20,-15);for(const x of [-18,14]){b(x,-19,5,8,ink);for(let i=0;i<3;i++){b(x+1,-18+i*2,3,1,C1);b(x+1,-17+i*2,3,1,C2)}}};
+function bois34(x,y,w,h,v){b(x-1,y-1,w+2,h+2,ink);pix22(x,y,w,h,(X,Y)=>{const u=v?(X-x)/w:(Y-y)/h,g=vn22(v?X*3:X*.4,v?Y*.4:Y*3,5);return sh32p(RP32.bois,.62-u*.36+(g-.5)*.34,X,Y)})}
+let bcroix34=null;
+function croixS34(){const S=cv(64,92);drawIn(S,()=>{bois34(28,4,8,84,1);bois34(4,33,56,7,0);for(let i=0;i<5;i++)b(27,32+i*2,10,1,i%2?'#d8c49a':'#8f7a52');b(22,86,20,5,ink);b(23,87,18,3,'#6b5a44');b(24,86,4,2,'#8d8577');b(35,86,5,2,'#8d8577')});return S}
+// la place d'armes, devant la prison
+const _b34fSol=monument34;monument34=function(){_b34fSol();const x=652,y=748,w=112,h=100;pix22(x,y,w,h,(X,Y)=>{const e=min(X-x,x+w-1-X,Y-y,y+h-1-Y);if(e<1)return C22('#2b2a26');if(e<4)return sh32p(MAR34,.18+(hn22(X>>2,Y>>2)-.5)*.2,X,Y);return tex30('grav',X,Y,(X&255)|(Y&255)<<8)});KEEP30.push(rect(x-8,y-6,w+14,h+10))};
+const _b34fDry=dry30;dry30=function(x,y,...a){return x>640&&x<776&&y>738&&y<868?false:_b34fDry(x,y,...a)};
+// ------------------------------------------------ la chasse
+sacrilege34=function(){
+ const S=SAC34;if(S.on||mode!=='match'||!me||me.dead||me.down||me.prison||me.cuff||me.heli17||matchEnd||evac)return;
+ if(RIT34.on)fin34();Object.assign(S,{on:true,ph:'chasse',t:0,me,ct:0,cast:[],cri:0});me.sac34=true;me.traitor16=true;
+ peepoSay34(3,6,true);toast(tr('SACRILÈGE · toute l’île te cherche','DISAKRENTEZ · emañ an enez a-bezh war da lerc’h'),3.4);cloche34(me,98,.2);setTimeout(()=>cloche34(me,98,.16),1100);setTimeout(()=>cloche34(me,98,.12),2200);
+ const eux=units.filter(u=>u!==me&&!u.dead&&!u.down&&!u.prison&&!u.heli17&&!u.car);
+ // les ennemis posent leurs armes et se réfugient
+ for(const u of eux)if(u.team!==me.team){u.sl34=u.slot;if(u.slot>0&&!u.horse)FX33.guns.push({s:u.slot,x:u.x+(u.face||1)*9,y:u.y+2,h:9,vz:20,vx:(u.face||1)*10,vy:4,a:0,va:3,f:u.face||1,t:now,n:0});u.slot=0;u.target=u.orders=null;let o=null,d0=1e9;for(const r of rooms){const d=H(r.x+r.w/2-u.x,r.y+r.h/2-u.y);if(d<d0&&r.id!==18){d0=d;o=r}}u.ref34=o?nearestFree(o.x+o.w*(.25+Math.random()*.5),o.y+o.h*(.3+Math.random()*.4),7):null}
+ // les siens arrivent de partout, hors de vue
+ const siens=eux.filter(u=>u.team===me.team).sort((a,z)=>dist(a,me)-dist(z,me)),R0=H(viewW,viewH)/2+50;
+ siens.forEach((u,i)=>{if(u.aiding)releaseHelp(u);u.brain=u.repath=0;if(dist(u,me)>R0+60&&i<8){const a=i/8*T+.4;for(let k=0;k<5;k++){const q=nearestFree(me.x+cos(a+k*.3)*(R0+k*26),me.y+sin(a+k*.3)*(R0+k*26),8);if(q&&!enMon34(q.x,q.y,10)&&land(q.x,q.y,20)){u.x=u.px=q.x;u.y=u.py=q.y;u.way=null;break}}}})
+};
+function prise34(){const S=SAC34;if(S.ph!=='chasse')return;S.ph='prise';S.t=0;if(me.car)exitCar(me);if(me.mount){me.mount.rider=null;me.mount.x=me.x+24;me.mount.y=me.y;me.mount=null;me.horse=false}
+ me.target=null;resetInput();document.body.classList.add('rite34');me.walking=false;fx('reload',me);
+ S.cast=units.filter(u=>u!==me&&u.team===me.team&&!u.dead&&!u.down&&!u.prison&&!u.car&&!u.heli17).sort((a,z)=>dist(a,me)-dist(z,me)).slice(0,11)}
+function scene34(){const S=SAC34,C=CROIX34;S.ph='croix';S.t=0;S.go=0;Object.assign(me,{x:C.x,y:C.y,px:C.x,py:C.y,face:1,walking:false,slot:0});
+ const n=S.cast.length;S.cast.forEach((u,i)=>{const a=PI*(.02+.96*(n>1?i/(n-1):.5));u.o34={x:u.x,y:u.y};u.x=u.px=C.x-cos(a)*(56+(i%2)*9);u.y=u.py=C.y+8+sin(a)*(40+(i%2)*7);u.face=u.x<C.x?1:-1;u.aim=atan2(C.y-u.y,C.x-u.x);u.walking=false;u.target=u.orders=null;if(u.aiding)releaseHelp(u)});
+ for(const m of motors)if(H(m.x-C.x,m.y-C.y)<84&&!m.driver){const q=freeRoadNear(m.x,m.y,100,500,null,false);if(q){m.x=q.x;m.y=q.y}}
+ document.body.classList.remove('noir34');setTimeout(()=>{if(SAC34.on)document.body.classList.add('croix34')},60)}
+function clore34(vivre){const S=SAC34;if(!S.on)return;S.on=false;S.ph='';document.body.classList.remove('rite34','noir34','croix34');$('#rite34').classList.remove('cri');$('#rite34 p').classList.remove('la');CAM35.y=0;
+ for(const u of S.cast)if(u.o34){const q=nearestFree(u.o34.x,u.o34.y,8)||u.o34;u.x=u.px=q.x;u.y=u.py=q.y;u.o34=null;u.brain=u.repath=0;u.way=null}
+ for(const u of units){if(u.sl34!=null&&!u.dead){if(!u.slot)u.slot=u.sl34}u.sl34=null;u.ref34=null;u.shelter=null;if(u.orders&&u.orders.goal===me)u.orders=null}
+ S.cast=[];if(me){me.sac34=me.traitor16=false;if(vivre&&mode==='match'&&!matchEnd){me.dead=0;me.down=false;spawn(me);toast(tr('La faute est payée','Paeet eo ar gwall'),2.6)}}}
+// le chœur des soldats : cinq syllabes, six voix graves, tirées par la gorge et la bouche
+function choeur34(p,v=.05){
+ if(!canSound())return;const s=spatial(p),t0=sfx.currentTime;if(!s.v)return;const F0={a:[730,1150],e:[430,1950],u:[330,900]};
+ [98,103,123.5,130.8,146.8,164.8].forEach((f,i)=>{const d=i*.013+Math.random()*.02;for(const [at,du,a,z,g] of [[.04,.42,'a','e',1.1],[.58,.2,'a','a',.9],[.82,.24,'a','e',.95],[1.1,.62,'u','u',1.2]]){const t=t0+at+d,o=sfx.createOscillator(),G=sfx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*1.03,t);o.frequency.linearRampToValueAtTime(f*(at>1?.93:1),t+du);G.gain.setValueAtTime(.00001,t);G.gain.linearRampToValueAtTime(v*s.v*g,t+.035);G.gain.setValueAtTime(v*s.v*g,t+du*.7);G.gain.exponentialRampToValueAtTime(.00001,t+du);
+  for(const k of [0,1]){const q=sfx.createBiquadFilter();q.type='bandpass';q.Q.value=k?7:4.5;q.frequency.setValueAtTime(F0[a][k],t);q.frequency.linearRampToValueAtTime(F0[z][k],t+du);o.connect(q);q.connect(G)}route(s,G,t);o.start(t);o.stop(t+du+.03)}});
+ nz(s,t0,{type:'bandpass',f:1300,q:.7,dur:.1,v:.05});nz(s,t0+.54,{type:'lowpass',f:500,dur:.05,v:.08});nz(s,t0+.74,{type:'highpass',f:4200,dur:.09,v:.035})
+}
+function crie34(){const S=SAC34,P=$('#rite34 p');$('#rite34').classList.add('cri');P.textContent='Hayl dastayum!';P.classList.add('la');clearTimeout(S.to);S.to=setTimeout(()=>P.classList.remove('la'),1750);choeur34({x:CROIX34.x,y:CROIX34.y+40});}
+function pas34(dt){
+ const S=SAC34,C=CROIX34;S.t+=dt;
+ if(S.ph==='chasse'){
+  if(me.dead||me.down||me.prison||me.heli17){clore34(false);return}
+  let pris=false;for(const u of units)if(u!==me&&u.team===me.team&&!u.dead&&!u.down&&!u.car&&!u.prison&&!me.car&&H(u.x-me.x,u.y-me.y)<19)pris=true;S.ct=pris&&S.t>1.5?S.ct+dt:0;
+  if(me.car&&S.t>16){exitCar(me);toast(tr('Le moteur cale','Sac’het eo ar c’heflusker'),1.6)}
+  if(S.ct>.16||S.t>42)prise34()
+ }else if(S.ph==='prise'){me.walking=false;S.cast.slice(0,6).forEach((u,i)=>{const a=i/6*T+.3;walkTo(u,{x:me.x+cos(a)*25,y:me.y+sin(a)*19},dt,70);u.face=u.x<me.x?1:-1});if(S.t>1.9)document.body.classList.add('noir34');if(S.t>3)scene34()}
+ else if(S.ph==='croix'){me.x=C.x;me.y=C.y;me.walking=false;if(S.t>2.4+S.cri*3.35&&S.t<28.5){S.cri++;crie34()}if(S.t>30){S.ph='mort';S.t=0;cloche34(me,82,.2)}}
+ else if(S.ph==='mort'){me.x=C.x;me.y=C.y;if(S.t>2)document.body.classList.add('noir34');if(S.t>3.4)clore34(true)}
+}
+const scene35=()=>SAC34.on&&(SAC34.ph==='croix'||SAC34.ph==='mort');
+const _b34fPense=think;think=function(p,dt){
+ const S=SAC34;if(!S.on||p===me||!me)return _b34fPense(p,dt);
+ if(S.ph!=='chasse'&&S.cast.includes(p)){p.walking=false;p.target=null;if(p.o34)p.face=p.x<CROIX34.x?1:-1;return}
+ if(p.team!==me.team){p.target=p.threat=null;p.slot=0;if(p.ref34&&!p.car&&dist(p,p.ref34)>10){p.shelter=null;walkTo(p,p.ref34,dt,60)}else{p.walking=false;p.shelter={x:p.x,y:p.y}}return}
+ if(S.ph!=='chasse')return _b34fPense(p,dt);
+ p.orders={goal:me,until:now+1};if(!p.car&&!p.stun&&dist(p,me)<86&&!me.car){p.target=me;walkTo(p,me,dt,96);return}_b34fPense(p,dt)
+};
+const _b34fHurt=damage;damage=function(o,d,p,...a){
+ const S=SAC34;if(!S.on)return _b34fHurt(o,d,p,...a);if(o===me){if(S.ph!=='chasse')return;d=min(d*.35,max(0,me.hp-14));if(d>0)_b34fHurt(o,d,p,...a);if(me.hp<=16)prise34();return}
+ if(S.ph!=='chasse'&&S.cast.includes(o))return;return _b34fHurt(o,d,p,...a)};
+const _b34fCap=capture;capture=function(p,...a){if(SAC34.on&&(p===me||SAC34.cast.includes(p))){if(p===me)prise34();return}return _b34fCap(p,...a)};
+const _b34fArr=arrest;arrest=function(p,...a){if(SAC34.on&&p===me){prise34();return true}return _b34fArr(p,...a)};
+const _b34fTick=tick;tick=function(dt){
+ const S=SAC34;if(!S.on)return _b34fTick(dt);if(S.me!==me||mode!=='match'||matchEnd){clore34(false);return _b34fTick(dt)}
+ let sv=null;if(S.ph!=='chasse'){sv={jx:joy.x,jy:joy.y,sx:shoot.x,sy:shoot.y,k:[...keys]};joy.x=joy.y=shoot.x=shoot.y=0;trigger=false;shotBuffer=0;keys.clear();me.hp=max(me.hp,20)}
+ let r;try{r=_b34fTick(dt)}finally{if(sv){joy.x=sv.jx;joy.y=sv.jy;shoot.x=sv.sx;shoot.y=sv.sy;sv.k.forEach(k=>keys.add(k))}}
+ if(!isPaused&&!matchEnd&&S.on)try{pas34(min(.05,dt||.016));if(scene35())CAM35.y=viewH>viewW?-10:-20}catch(e){warn28('sacrilège',e)}return r
+};
+// ------------------------------------------------ l'image : la croix, les liens, le souffle qui s'en va
+const _b34fSoldat=soldier;soldier=function(p,t,...a){
+ const S=SAC34;if(p!==me||!S.on||S.ph==='chasse'||mode!=='match')return _b34fSoldat(p,t,...a);
+ const s=p.slot,kn=p.kn31;p.slot=0;p.kn31=0;c.save();try{
+  if(S.ph==='prise')posed29(p,{k:sm31(0,.45,S.t),arms:'haut'},t,()=>_b34fSoldat(p,t,...a));
+  else{if(!bcroix34)bcroix34=croixS34();c.drawImage(bcroix34,-32,-84);const f=S.ph==='mort'?1:sm31(14,30,S.t),m=S.ph==='mort'?sm31(0,.7,S.t):0,so=sin(t*(3.2-2*f))*(1-f*.6)*(1-m);
+   c.translate(0,-33+f*2+m*3);c.scale(1,1+so*.018);c.rotate((f*.05+m*.07)*1);posed29(p,{k:0,arms:'croix34'},t,()=>_b34fSoldat(p,t,...a));b(-7,-8,14,1,'#8f7a52');b(-7,-7,14,1,'#d8c49a');b(-5,-1,10,2,'#d8c49a');b(-5,1,10,1,'#8f7a52')}
+ }finally{c.restore();p.slot=s;p.kn31=kn}
+};
+// ni noms ni jauges pendant la prière et l'exécution
+function calme34(){return RIT34.on||SAC34.on&&SAC34.ph!=='chasse'}
+const _b34fZoom=zoomTarget18;zoomTarget18=function(){return scene35()?viewH>viewW?1.42:1.2:SAC34.on&&SAC34.ph==='prise'?1.3:_b34fZoom()};
+const _b34fFl=arrows;arrows=function(...a){if(!scene35())return _b34fFl(...a)};
+const _b34fPl=plate27,_b34fTi=tip27;plate27=function(...a){if(!scene35())return _b34fPl(...a)};tip27=function(...a){if(!scene35())return _b34fTi(...a)};
+// « Little Black Angel » et la résonance accompagnent les trente secondes
+const _b34fAgo=dying31;dying31=function(){return scene35()||_b34fAgo()};
+const _b34fEtat=etat33;etat33=function(){if(scene35()){if(SAC34.t>9&&!CIEL33.want)ciel33(true);return}return _b34fEtat()};
+window.__obaytarV34f={SAC34,prise34,scene34,clore34,go:()=>sacrilege34()};
+// ---------------------------------------------------------------- Obaytar 3.4 • (g) le cimetière militaire, contre la prison : huit croix, quatorze tombes, le grand drapeau du pays
+const CIM34={x0:656,x1:936,y0:268,y1:392,al:[308,328],mat:{x:912,y:319},cr:[],tb:[],bg:[]};
+const inCim34=(x,y,m)=>x>CIM34.x0-m&&x<CIM34.x1+m&&y>CIM34.y0-m&&y<CIM34.y1+m;
+function tertre34(x,y){oval(x+1,y+7,10,8,'#05080d44');pix22(x-8,y-1,17,16,(X,Y)=>{const d=H((X-x)/8.5,(Y-y-6)/8.5)+(hn22(X,Y)-.5)*.16;if(d>1)return 0;return hn22(X,Y)>.8?C22(['#f7f3ea','#c43a4a','#d8a63c'][F(hn22(Y>>1,X>>1)*2.99)]):sh32p(PRE32,.24+(1-d)*.3+(hn22(X,Y)-.5)*.2,X,Y)})}
+function tombe34(x,y,i){ // stèle arrondie, viseur gravé
+ tertre34(x,y);const w=15,h=19+(i%3);b(x-w/2+4|0,y+1,w,2,'#05080d66');pix22(x-9,y-h-1,19,h+3,(X,Y)=>{const u=X-x,v=Y-(y-h),hw=v<6?Math.sqrt(max(0,49-(6-v)**2*1.3)):7;if(abs(u)>hw+1||v<-1||v>h+1)return 0;if(abs(u)>hw||v<0||v>h)return C22('#0b0e11');const g=(vn22(X*1.4,Y,6)-.5)*.3;return sh32p(i%4===2?NOI34:MAR34,(i%4===2?.52:.6)-u*.034+g+(v<2?.16:0)-(v>h-4?.14:0),X,Y)});
+ const k=i%4===2?'#d8a63c':'#6d675c';for(let a=0;a<10;a++)b(R(x+cos(a/10*T)*3),R(y-h+8+sin(a/10*T)*3),1,1,k);b(x,y-h+8,1,1,k);b(x-4,y-h+13,8,1,k);b(x-3,y-h+15,6,1,k);
+ if(i%5===1){b(x-5,y-1,4,3,ink);b(x-4,y-1,2,2,'#c43a4a')}if(i%5===3){b(x+3,y-3,3,5,ink);b(x+4,y-2,1,3,'#e8d9b0');CIM34.bg.push({x:x+4,y:y-3})}solid22(x-7,y-4,15,6,'deco')}
+function croixP34(x,y,i){ // croix de pierre
+ tertre34(x,y);b(x+1,y+1,9,2,'#05080d66');b(x-3,y-27,7,29,ink);b(x-9,y-21,19,7,ink);pix22(x-2,y-26,5,27,(X,Y)=>sh32p(MAR34,.78-(X-x+2)*.1+(vn22(X,Y,6)-.5)*.24-(Y>y-3?.16:0),X,Y));pix22(x-8,y-20,17,5,(X,Y)=>sh32p(MAR34,.84-(Y-y+20)*.09-(X-x)*.012+(vn22(X,Y,6)-.5)*.22,X,Y));b(x-5,y-1,11,4,ink);b(x-4,y,9,2,'#a29c93');
+ if(i%3===1){b(x+5,y-3,3,5,ink);b(x+6,y-2,1,3,'#e8d9b0');CIM34.bg.push({x:x+6,y:y-3})}solid22(x-5,y-3,11,6,'deco')}
+function murC34(x,y,w,h){b(x+3,y+h,w,4,'#05080d55');b(x-1,y-7,w+2,h+8,ink);pix22(x,y-6,w,h+6,(X,Y)=>{const v=Y-y+6,cap=v<5,r=F(v/4),i=F((X+(r&1)*5)/10);if(!cap&&(v%4===0||(X+(r&1)*5)%10===0))return sh32p(RP32.pierre,.14,X,Y);return sh32p(cap?MAR34:RP32.pierre,(cap?.62-v*.07:.42+(hn22(i,r)-.5)*.3)+(hn22(X,Y)-.5)*.14,X,Y)});if(w>8||h>8)solid22(x,y-1,w,h+1,'mont')}
+function cimetiere34(){
+ const M=CIM34,{x0,x1,y0,y1,al}=M;M.cr.length=M.tb.length=M.bg.length=0;
+ pix22(x0,y0,x1-x0,y1-y0,(X,Y)=>{if(Y>=al[0]&&Y<al[1]&&X<M.mat.x+18){const e=min(Y-al[0],al[1]-1-Y);return e<2?sh32p(RP32.pierre,.5,X,Y):tex30('grav',X,Y,(X&255)|(Y&255)<<8)}const d=H(X-M.mat.x,(Y-M.mat.y)*1.25);if(d<22)return d>19.5?sh32p(MAR34,.8,X,Y):sh32p(NOI34,.5+(vn22(X,Y,8)-.5)*.3,X,Y);return sh32p(PRE32,.36+((X>>3)%2?.05:0)+(vn22(X,Y,26)-.5)*.3+(hn22(X,Y)-.5)*.2,X,Y)});
+ pix22(x0-10,al[0],10,al[1]-al[0],(X,Y)=>tex30('grav',X,Y,(X&255)|(Y&255)<<8));
+ murC34(x0,y0,x1-x0,7);murC34(x0,y0+7,7,al[0]-y0-9);murC34(x0,al[1]+6,7,y1-al[1]-10);murC34(x1-7,y0+7,7,y1-y0-11);
+ for(const [x,y,h] of [[674,y0+20,34],[920,y0+20,34],[904,382,40],[924,384,36]])cypres34(x,y,h);
+ for(let i=0;i<8;i++){const x=692+i*28,y=302;croixP34(x,y,i);M.cr.push([x,y])}
+ for(let j=0;j<2;j++)for(let i=0;i<7;i++){const x=682+i*31+j*6,y=350+j*30;tombe34(x,y,i+j*7);M.tb.push([x,y])}
+ murC34(x0,y1-6,x1-x0,7);
+ mat34(M.mat.x,M.mat.y,150);solid22(M.mat.x-6,M.mat.y-4,12,7,'deco');
+ for(const y of [al[0]-1,al[1]+7])pilier34(x0+3,y,30,6);
+ KEEP30.push(rect(x0-6,y0-8,x1-x0+12,y1-y0+12))
+}
+const _b34gSol=monument34;monument34=function(){_b34gSol();cimetiere34()};
+const _b34gDry=dry30;dry30=function(x,y,...a){return inCim34(x,y,14)||x>896&&x<930&&y>150&&y<270?false:_b34gDry(x,y,...a)};
+const _b34gNat=nature32;nature32=function(x,y,...a){return inCim34(x,y,12)?false:_b34gNat(x,y,...a)};
+const _b34gMarks=marks;marks=function(...a){const r=_b34gMarks(...a);if(mode==='match')try{const M=CIM34;if(visible({x:796,y:290},230)){drapeau34(M.mat.x-2,M.mat.y-149,96,60,-1,2);for(const q of M.bg){const f=sin(now*11+q.x)*.5+.5;b(q.x,R(q.y-3-f),1,3,'#ffd77a');b(q.x,q.y-1,1,1,'#ff9a40');glow(q.x,q.y-3,11+f*3,'#ff9a40')}}}catch(e){warn28('cimetière',e)}return r};
+window.__obaytarV34g={CIM34,cimetiere34};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
