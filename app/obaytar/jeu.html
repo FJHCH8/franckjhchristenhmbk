@@ -4462,7 +4462,7 @@ render=function(t){
   oval(px,py+1,11,4,'#050a1066');
   c.save();c.translate(px,py);
   if(p.down&&typeof pre29==='function'&&pre29(p,t)){}
-  else if(p.down&&!p.str22&&!p.horse&&!p.k29){try{wound32(p,t)}catch(e){warn28('blessé',e)}c.restore();combatGlow(p,px,py);wtag32(p,px,py);continue}
+  else if(p.down&&!p.str22){try{wound32(p,t)}catch(e){warn28('blessé',e)}c.restore();combatGlow(p,px,py);wtag32(p,px,py);continue}
   else if(p.down){c.rotate(p.face*-1.3);c.scale(.88,.88);c.translate(0,-2)}
   else if(p.aiding&&p.aiding.aid){c.scale(1,.74)}
   else if(p.dead){if(!isFinite(p.dead)||p.dead<11){c.restore();continue}let a=cl((15-p.dead)/.41,0,1);c.rotate(-p.face*(1-(1-a)**3)*1.5);c.scale(1-.27*a,1-.27*a);c.globalAlpha=1-.32*a}
@@ -17654,7 +17654,7 @@ function die29(s){
  if(!K.down){v.rel29=K.fall;v.sup29=K.sup}else v.face=v.face||1;
  if(v.ag25){agHush25(v,.08);v.ag25=null}
  v.k29=null;eliminate(v,p);splash29(p,K.quiet&&s.k==='nuque'?0:4);p.blade29=now+14;
- if(p===me&&!K.down){me.silent29=(me.silent29||0)+1;toast(tr('Assassinat silencieux','Muntr didrouz')+(me.silent29>1?'  ×'+me.silent29:''),1.5)}
+ if(p===me&&!K.down&&K.quiet){me.silent29=(me.silent29||0)+1;toast(tr('Assassinat silencieux','Muntr didrouz')+(me.silent29>1?'  ×'+me.silent29:''),1.5)}
  if(dist(v,observer())<60)drip29(3)
 }
 function tick29(dt){
@@ -17665,7 +17665,7 @@ function tick29(dt){
   if(s.need&&!s.dead){if(s.tap>=s.need&&raw<K.hit+s.hold){free29(s);p.stun=1.5;p.kx=-s.f*190;v.kx=s.f*60;v.safe=0;huntAt29=now+45;damage(v,12,p);if(v.down)continue;v.safe=.5;fx('swipe',v);toast(tr('Dégagé !','Dieub !'),1.4);shake=max(shake,3);continue}}
   s.e=s.need?raw<K.hit-.12?raw:raw<K.hit-.12+s.hold?K.hit-.12:raw-s.hold:raw;
   const g=sm29(0,.2,raw);p.x=s.x0+(s.tx-s.x0)*g;p.y=s.y0+(s.ty-s.y0)*g;p.vx=p.vy=p.kx=p.ky=0;p.stun=max(p.stun||0,.06);p.cd=max(p.cd||0,.12);p.walking=false;p.face=s.f;
-  if(!s.dead){v.x=s.vx;v.y=s.vy;v.kx=v.ky=0;v.stun=max(v.stun||0,.1);v.walking=false;v.fall29=null;if(!K.down)v.face=s.f}
+  if(!s.dead){v.x=s.vx;v.y=s.vy;v.kx=v.ky=0;v.stun=max(v.stun||0,.1);v.walking=false;v.fall29=null;if(!K.down)v.face=s.vf||s.f}
   const B=BEAT29[s.k];while(s.ev<B.length&&s.e>=B[s.ev][0])try{B[s.ev++][1](s)}catch(e){warn28('mise à mort',e)}
   if(!s.dead&&s.e>=K.rel)die29(s);
   if(s.e>=K.d)free29(s)
@@ -17767,7 +17767,7 @@ const _v29fSoldier0=soldier,_v29fSoldier=(p,t,pose)=>{const r=_v29fSoldier0(p,t,
 soldier=function(p,t,pose=false){
  if(!p||pose||p.menu28||mode!=='match')return _v29fSoldier(p,t,pose);
  const s=p.k29;if(s&&!s.done){if(s.p===p)return killer29(s,t);if(!s.K.down)return victim29(s,t);if(s.e>.3){c.save();c.rotate(.07*sin(t*50)*max(0,1-(s.e-.3)*2));const r=_v29fSoldier(p,t,pose);c.restore();return r}}
- const G=p.down&&p.fall29;if(G&&G.P&&now-G.t0<(FALL29[G.k]?.d||0)){const P=G.P;posed29(p,P,G.e,()=>_v29fSoldier({...p,walking:!!P.walk,phase:P.walk||0,slot:-1,fx:0,flash:0,swing:0},t,pose));return}
+ const G=p.down&&p.fall29;if(G&&G.P&&now-G.t0<(FALL29[G.k]?.d||0)){const P=G.P;posed29(p,P,G.e,()=>_v29fSoldier({...p,down:false,dead:0,walking:!!P.walk,phase:P.walk||0,slot:-1,fx:0,flash:0,swing:0,recover:0},t,true));return}
  const r=_v29fSoldier(p,t,pose);if(blood&&!p.slot&&p.blade29>now&&!p.down&&!p.car){c.save();c.scale(p.face||1,1);if(F(now*1.4)%3===0)b(13,-6+F((now*1.4%1)*6),1,2,'#8e1f1a');c.restore()}return r
 };
 // ------------------------------------------------ flaques vivantes, semelles et pneus
@@ -21478,6 +21478,356 @@ const _b34jStage=stage29;stage29=function(list){const r=_b34jStage(list);for(con
  return r};
 const _b34jStart=start;start=function(...a){VO35.P={};VO35.n++;return _b34jStart(...a)};
 window.__obaytarV34j={VO35,soldat35};
+// ---------------------------------------------------------------- Obaytar 3.4 • (k) la mort a un poids : corps articulés soumis à la gravité, membres propres à chaque animal, le cheval tombe en cheval
+// ------------------------------------------------ onze points reliés : hanche, épaules, tête, genoux, pieds, coudes, mains. x vers l'avant, z vers le haut
+const G34=430,RZ34=[4,4.4,5.6,2.4,1.5,2.4,1.5,1.6,1.1,1.6,1.1],IM34=[.3,.32,.42,.9,1,.9,1,1,1.1,1,1.1];
+const LI34=[[0,1,9.5],[1,2,11],[0,2,20.5],[0,3,0],[3,4,0],[0,5,0],[5,6,0],[1,7,6.4],[7,8,6.4],[1,9,6.4],[9,10,6.4]],MI34=[[0,4,5],[0,6,5],[1,8,4],[1,10,4],[2,4,14],[2,6,14],[2,3,12.5],[2,5,12.5]];
+const esp34=p=>p.horse?'cheval':p.sp17==='dog'?'chien':p.sp17==='rabbit'?'lapin':p.team?'dauphin':'ours';
+// l'ours est lourd, le lapin s'envole, le dauphin glisse
+const POI34={ours:{m:1.18,f:1.1},dauphin:{m:1,f:.62},chien:{m:.94,f:1},lapin:{m:.74,f:1},cheval:{m:2.1,f:1}};
+const STA34=[[0,5],[0,14.5],[0,25.5],[-1,3.6],[-3,1.5],[5,3.6],[4,1.5],[-5,10],[-6,6],[5,10],[7,6]];
+function mk34(p,q={}){
+ const X=new Float64Array(11),Z=new Float64Array(11),U=new Float64Array(11),W=new Float64Array(11),sp=esp34(p),M=POI34[sp];
+ if(q.pose)for(let i=0;i<11;i++){X[i]=q.pose[i*2];Z[i]=q.pose[i*2+1]}
+ else{const a=q.a||0,s=sin(a),k=cos(a),g=q.k||0;for(let i=0;i<11;i++){let [x,z]=STA34[i];if(i<3||i>6)z-=3.2*g;else if(i===4||i===6)x-=7*g;X[i]=(q.x||0)+x*k+z*s;Z[i]=max(RZ34[i],-x*s+z*k+(q.z||0))}}
+ const vx=(q.vx||0)/M.m,vz=(q.vz||0)/M.m,om=(q.om||0)/M.m**.5,ft=q.ft??(q.vz>60?1:.25);
+ for(let i=0;i<11;i++){const k=i===4||i===6||i===3||i===5?ft:1,l=i>6?1.15:1;U[i]=(vx+om*(Z[i]-Z[0]))*k*l+(Math.random()-.5)*8;W[i]=(vz-om*(X[i]-X[0]))*k*l+(Math.random()-.5)*8}
+ return {X,Z,U,W,L:q.pose?7.4:3.4,t0:now,sp,M,vy:q.vy||0,land:0,hit:0,sm:0,tw:now+.7+Math.random()*.5,still:0,off:false}
+}
+function lie34(X,Z,i,j,d,min){
+ const dx=X[j]-X[i],dz=Z[j]-Z[i],l=Math.sqrt(dx*dx+dz*dz)||.01;if(min&&l>=d)return;const w=IM34[i]+IM34[j],e=(l-d)/l/w;X[i]+=dx*e*IM34[i];Z[i]+=dz*e*IM34[i];X[j]-=dx*e*IM34[j];Z[j]-=dz*e*IM34[j]
+}
+function pasC34(N,dt){
+ const {X,Z,U,W}=N,n=max(1,min(4,Math.ceil(dt/.009))),h=dt/n,x0=N.x0||(N.x0=new Float64Array(11)),z0=N.z0||(N.z0=new Float64Array(11));let choc=0,vmax=0;
+ N.L=min(7.4,N.L+dt*15);
+ for(let s=0;s<n;s++){
+  for(let i=0;i<11;i++){W[i]-=G34*h;U[i]*=1-.5*h;x0[i]=X[i];z0[i]=Z[i];X[i]+=cl(U[i],-520,520)*h;Z[i]+=cl(W[i],-520,520)*h}
+  for(let q=0;q<7;q++){
+   for(const [i,j,d] of LI34)lie34(X,Z,i,j,d||N.L,false);
+   for(const [i,j,d] of MI34)lie34(X,Z,i,j,d*(N.L/7.4),true);
+   for(let i=0;i<11;i++)if(Z[i]<RZ34[i])Z[i]=RZ34[i]
+  }
+  for(let i=0;i<11;i++){
+   const w0=W[i];U[i]=(X[i]-x0[i])/h;W[i]=(Z[i]-z0[i])/h;
+   if(Z[i]<=RZ34[i]+.06){if(i<3&&w0<-60)choc=max(choc,-w0);const k=Math.exp(-(i<3?5.5:8)*N.M.f*h);U[i]*=k;if(W[i]>0)W[i]*=.4}
+   vmax=max(vmax,abs(U[i])+abs(W[i]))
+  }
+ }
+ N.still=vmax<14?N.still+dt:0;if(N.still>.35)N.off=true;return choc
+}
+const sens34=N=>N.X[2]>N.X[0]?1:-1;
+function out34(N){const P=new Float32Array(22);for(let i=0;i<11;i++){P[i*2]=N.X[i];P[i*2+1]=N.Z[i]}return P}
+// une secousse : balle dans un corps à terre, explosion, coup de botte
+function choc34(N,vx,vz,i=-1){N.off=false;N.still=0;for(let k=0;k<11;k++){const q=i<0?1:k===i?1:.25;N.U[k]+=vx*q/N.M.m;N.W[k]+=vz*q/N.M.m}}
+// ------------------------------------------------ le corps se déplace vraiment dans le monde, et s'écrase contre les murs
+function route34(N,o,f,go,dt){
+ const mx=N.X[0]-2,hx=f*(N.X[2]-mx),v=N.U[0];if(abs(mx)>.01){const x=o.x+f*mx;if(go(x,o.y)&&!(N.Z[2]<17&&abs(v)>4&&hard24a(x+hx,o.y-2)&&!hard24a(o.x+hx,o.y-2)))o.x=x;
+  else if(abs(v)>30){const d=f*(v>0?1:-1);if(abs(v)>70&&now-N.hit>.25){N.hit=now;thud29(o,abs(v)>120);if(blood){wallSplat(o.x+d*9,o.y-4-N.Z[1],min(40,abs(v)*.22));if(abs(v)>150)wallSmear24a(o.x+d*9,o.y)}if(canSound()&&dist(o,observer())<330)nz(spatial(o),sfx.currentTime,{type:'lowpass',f:420,f2:90,q:.9,dur:.14,v:.3,atk:.001})}for(let i=0;i<11;i++)N.U[i]*=i<3?-.22:.35}
+  for(let i=0;i<11;i++)N.X[i]-=mx}
+ // la tête ne repose jamais dans un mur
+ if(N.Z[2]<12){const h2=f*N.X[2];if(hard24a(o.x+h2,o.y-2)){const x=o.x-(h2>0?1:-1)*46*dt;if(go(x,o.y))o.x=x}}
+}
+function vivre34(N,o,f,dt,go,agony){
+ const e=now-N.t0;
+ if(agony>0&&now>N.tw){N.tw=now+.14+Math.random()*.5;const i=[4,6,8,10,2][rnd(5)];choc34(N,(Math.random()-.5)*(i===2?20:95)*agony,(i===2?34:46+Math.random()*60)*agony,i)}
+ if(N.off)return;
+ const c0=pasC34(N,dt);route34(N,o,f,go,dt);
+ if(c0>75&&now-N.land>.28){if(!N.land||c0>120){thud29(o,c0>150);if(c0>210&&o===me)shake=max(shake,3)}N.land=now}
+ const v=abs(N.U[0]);if(blood&&N.Z[0]<5.5&&v>24&&now>N.sm&&e>.12){N.sm=now+.035;stampBlood(o.x+f*N.X[1]*.6,o.y+1,1.2+min(2.4,v/55),'#5e1311a8')}
+}
+// ------------------------------------------------ dessin : les mêmes jambes, bras et buste que le blessé, mais placés par la physique
+const peau34=p=>p.gore16==='char'?'#4a3a30':skin29(p),veste34=p=>p.gore16==='char'?'#2e2a26':coat29(p);
+function jambe34(p,hx,hy,kx,ky,x1,y1,back,cut){
+ if(cut){const x=hx+(kx-hx)*.5,y=hy+(ky-hy)*.5;line(hx,hy,x,y,ink,7);line(hx,hy,x,y,mix(peau34(p),-50),5);b(R(x)-2,R(y)-2,4,4,'#8e1f1a');b(R(x)-1,R(y)-1,2,2,'#e8dcc0');return}
+ const k=mix(peau34(p),-50),q=back?mix(k,-14):k;line(hx,hy,kx,ky,ink,7);line(kx,ky,x1,y1,ink,6);line(hx,hy,kx,ky,q,5);line(kx,ky,x1,y1,mix(q,10),4);line(hx,hy-1,kx,ky-1,mix(q,26),1);
+ c.save();c.translate(R(x1),R(y1));c.rotate(atan2(y1-ky,x1-kx));b(-2,-4,6,8,ink);b(-1,-3,4,6,'#352f28');b(-1,-3,4,1,'#655646');b(3,-3,1,6,'#191615');c.restore()
+}
+function bras34(p,x0,y0,ex,ey,x1,y1,back,cut,red){
+ const k=mix(veste34(p),back?-28:-10),h=peau34(p);
+ if(cut){const x=x0+(ex-x0)*.45,y=y0+(ey-y0)*.45;line(x0,y0,x,y,ink,5);line(x0,y0,x,y,k,3);b(R(x)-1,R(y)-1,3,3,'#8e1f1a');dot(R(x),R(y),'#e8dcc0');return}
+ line(x0,y0,ex,ey,ink,5);line(ex,ey,x1,y1,ink,5);line(x0,y0,ex,ey,k,3);line(ex,ey,x1,y1,mix(k,12),3);b(R(x1)-2,R(y1)-2,5,4,ink);b(R(x1)-1,R(y1)-1,3,3,red&&blood?'#a3201b':h);b(R(x1)-1,R(y1)-1,3,1,red&&blood?'#c43a30':mix(h,24))
+}
+function corps34(p,P,t,open=-1,red=0){
+ const L=p.limbs21||[],x=i=>P[i*2],y=i=>-P[i*2+1],a=atan2(x(2)-x(0),y(0)-y(2));
+ bras34(p,x(1),y(1),x(7),y(7),x(8),y(8),1,L.includes('armL'));jambe34(p,x(0),y(0),x(3),y(3),x(4),y(4),1,L.includes('legL'));
+ trunk32(p,t,a,false,open,x(0),y(0));
+ jambe34(p,x(0),y(0),x(5),y(5),x(6),y(6),0,L.includes('legR'));bras34(p,x(1),y(1)+1,x(9),y(9),x(10),y(10),0,L.includes('armR'),red)
+}
+// la pose du blessé sur le dos, point par point : le corps tombe, puis se range dedans sans à-coup
+function posW34(p,t){
+ const k=cl((p.dead||0)/bleedTime,0,1),id=p.id||0,cry=p.cry32>now?1:0,br=.5+.5*sin(t*(2.6+1.6*k)+id),try1=k>.3&&!p.aid?max(0,sin(t*.62+id*1.3)-.55)/.45:0,lift=(try1**1.5)*.42+cry*.1,weak=sm31(.28,.05,k),foot=15-5.5*max(0,sin(t*(.9+k*.8)+id))*(1-weak)-cry*3*abs(sin(t*9)),foot2=15.5-6.5*max(0,sin(t*.7+id*2))**2*(1-weak),a=-1.48+lift+.018*br,ux=cos(a-PI/2),uy=sin(a-PI/2),sx=2+ux*9.5,sy=-4+uy*9.5,call=!p.aid&&k>.22&&(p.helper||sin(t*.45+id)>.55);
+ const h1=call?[sx+2+3*sin(t*2.2+id),sy-12-1.5*sin(t*13)*k]:p.aid?[sx+6,sy-9]:[sx-7+4*weak,-1],wx=1-(weak>.6?-3:0)+.5*sin(t*31)*k*(1-weak),wy=-8+(weak>.6?7:0)+.6*br,k1=knee32(2,-4,foot2,-3,7.4,1),k2=knee32(2,-4,foot,-1,7.4,1),e1=knee32(sx,sy,h1[0],h1[1],6.4,-1),e2=knee32(sx,sy+1,wx,wy,6.4,-1);
+ const q=[[2,-4],[sx,sy],[2+ux*20.5,-4+uy*20.5],k1,[foot2,-3],k2,[foot,-1],e1,h1,e2,[wx,wy]],P=new Float32Array(22);q.forEach((v,i)=>{P[i*2]=v[0];P[i*2+1]=-v[1]});return P
+}
+// ------------------------------------------------ de la blessure à la chute : le geste d'abord (il titube, s'agenouille, se tient la gorge), puis plus rien ne le porte
+const TC34={genou:.62,recul:.5,projete:0,souffle:0,torse:1.2,feu:1.3,mou:.03,roule:0,lache:.03,pose:.45,couche:.02};
+const VI34={genou:[.8,0,1.4],recul:[1,24,3.6],projete:[1.05,105,5],souffle:[1,235,8.5],roule:[1.3,165,11],torse:[.6,0,1.6],feu:[.6,0,1.8],mou:[.4,0,1.1],lache:[.4,0,2],pose:[0,0,.6],couche:[0,0,0]};
+function chute34(p,G,f,vx,vy){
+ const K=FALL29[G.k],e=max(0,now-G.t0),L=1.16,P=K.p(e,f,G.s,L),P2=K.p(e+.03,f,G.s,L),V=VI34[G.k]||VI34.mou,a=(P.rot||0)*f,om=cl(((P2.rot||0)-(P.rot||0))*f/.03,-9,9),d=f*vx,s=abs(d)>8?(d>0?1:-1):G.s||-1,j=.85+Math.random()*.3;
+ return mk34(p,{a:atan2(sin(a),cos(a)),k:P.k||0,z:P.y||0,vx:d*V[0]*j,vz:V[1]*j,om:TC34[G.k]>.1&&G.k!=='recul'?om+s*V[2]*.4:s*V[2]*j,vy})
+}
+// ------------------------------------------------ ce que chaque animal peut perdre, en plus des bras et des jambes
+const PART34={ours:{orG:[-12,-31,7,7,-1,6],orD:[5,-31,7,7,-1,6]},dauphin:{queue:[-19,-16,9,12,8,3]},chien:{orD:[2,-34,15,23,2,3]},lapin:{orG:[-7,-48,8,19,1,18],orD:[1,-48,9,19,1,18]}};
+function morceau34(p,k){
+ const r=(PART34[esp34(p)]||{})[k];if(!r)return null;const q=cv(48,64);drawIn(q,()=>{c.translate(24,58);const M=c.getTransform();limbSpace21({...p,face:1});c.beginPath();c.rect(r[0],r[1],r[2],r[3]);c.setTransform(M);c.clip();_b34kS({...p,face:1,part34:null,limbs21:null,gore16:null,down:false,dead:0,walking:false,slot:-1,fx:0,flash:0,swing:0,recover:0,horse:false,k29:null,fall29:null,wnd29:null,sway:0},0,true)});
+ const z=cv(26,26);z.getContext('2d').drawImage(q,24+r[0]+r[2]/2-13,58+r[1]+r[3]/2-13,26,26,0,0,26,26);return z
+}
+const _b34kS=soldier;
+soldier=function(p,t,pose=false){
+ const Q=p&&p.part34;if(!Q||!Q.length||!(pose||p.down||p.dead)||p.gore16==='head'||p.gore16==='gib')return _b34kS(p,t,pose);
+ const A=PART34[esp34({...p,horse:false})]||{};c.save();const M=c.getTransform();limbSpace21(p);c.beginPath();c.rect(-70,-90,140,170);for(const k of Q)if(A[k])c.rect(A[k][0],A[k][1],A[k][2],A[k][3]);c.setTransform(M);c.clip('evenodd');try{_b34kS(p,t,pose)}finally{c.restore()}
+ c.save();limbSpace21(p);for(const k of Q){const r=A[k];if(!r)continue;const x=r[0]+r[4],y=r[1]+r[5];if(k==='queue'){b(x,y,3,5,'#5e100e');b(x,y+1,2,3,'#a3201b');b(x,y+2,1,1,'#e8dccb')}else{b(x+1,y,5,3,'#5e100e');b(x+2,y,3,2,'#a3201b');b(x+3,y+2,1,3,'#7a1a17')}}c.restore()
+};
+function perd34(o,q){
+ const A=PART34[esp34(o)];if(!A||!blood)return null;const k=q.kind||'',d=q.d||0,u=Math.random(),p=k==='blast'&&d>=20?.55:k==='crush'?.35:k==='shot'&&d>=45?.24:k==='xpatte'?.6:k==='xcroc'?.45:k==='xecrase'?.3:0;if(u>=p)return null;const L=Object.keys(A);return [L[rnd(L.length)]]
+}
+function jette34(o,k,a){
+ const im=morceau34(o,k);if(!im)return;const aa=a+(Math.random()-.5)*1.2,sp=60+Math.random()*110;gibs16.push({k:'part34',im,x:o.x,y:o.y,h:k==='queue'?8:26,vz:80+Math.random()*110,vx:cos(aa)*sp,vy:sin(aa)*sp,spin:0,vs:(Math.random()-.5)*16,rest:0,t0:now,snap:null});fan29(o.x,o.y,k==='queue'?8:24,aa,9,80,.9);wet21Sound(o,false)
+}
+const _b34kG=drawGib16;drawGib16=function(q){if(q.k!=='part34')return _b34kG(q);c.save();c.translate(R(q.x),R(q.y-q.h-2));c.rotate(q.spin);c.drawImage(q.im,-q.im.width/2,-q.im.height/2);c.restore()};
+// ------------------------------------------------ un bras ou une jambe arraché reste articulé : il se plie en l'air et retombe mou
+let MEM34=[];
+function membre34(o,k,g){
+ const f=o.face||1,leg=k[0]==='l',l=leg?7.4:6.4,z=max(3,g.h||6),X=[g.x,g.x+l*.5*f,g.x+l*f],Z=[z,z-3,z-6].map(v=>max(1.5,v)),U=[g.vx*.6,g.vx,g.vx*1.35],W=[g.vz*.8,g.vz,g.vz*1.2],om=(Math.random()-.5)*14;for(let i=0;i<3;i++){U[i]+=om*(Z[i]-Z[1]);W[i]-=om*(X[i]-X[1])}
+ MEM34.push({leg,l,X,Z,U,W,y:g.y,vy:g.vy*.8,rest:0,t0:now,n:0,p:{team:o.team,style:o.style,sp17:o.sp17,coat23:o.coat23,gore16:o.gore16==='char'?'char':null}});if(MEM34.length>18)peins34(MEM34.shift())
+}
+function dessineM34(m){const {X,Z,y,p}=m,q=i=>R(y-Z[i]);if(m.leg)jambe34(p,X[0],q(0),X[1],q(1),X[2],q(2),0);else bras34(p,X[0],q(0),X[1],q(1),X[2],q(2),0);const a=atan2(q(0)-q(1),X[0]-X[1]);c.save();c.translate(R(X[0]),q(0));c.rotate(a);b(-1,-3,3,6,'#8e1f1a');b(1,-1,2,2,'#e8dccb');c.restore()}
+function peins34(m){if(corpseCanvas&&land(m.X[1],m.y))drawIn(corpseCanvas,()=>dessineM34(m))}
+function pasM34(m,dt){
+ const n=max(1,min(3,Math.ceil(dt/.011))),h=dt/n,r=m.leg?1.8:1.4;let v=0;
+ for(let s=0;s<n;s++){const x0=m.X.slice(),z0=m.Z.slice();for(let i=0;i<3;i++){m.W[i]-=360*h;m.X[i]+=m.U[i]*h;m.Z[i]+=m.W[i]*h}
+  for(let q=0;q<5;q++){for(const [i,j,d,w] of [[0,1,m.l,0],[1,2,m.l,0],[0,2,m.l*.8,1]]){const dx=m.X[j]-m.X[i],dz=m.Z[j]-m.Z[i],l=Math.sqrt(dx*dx+dz*dz)||.01;if(w&&l>d)continue;const e=(l-d)/l/2;m.X[i]+=dx*e;m.Z[i]+=dz*e;m.X[j]-=dx*e;m.Z[j]-=dz*e}for(let i=0;i<3;i++)if(m.Z[i]<r)m.Z[i]=r}
+  for(let i=0;i<3;i++){const w0=m.W[i];m.U[i]=(m.X[i]-x0[i])/h;m.W[i]=(m.Z[i]-z0[i])/h;if(m.Z[i]<=r+.05){m.U[i]*=Math.exp(-7*h);if(w0<-70&&m.n<4&&blood){m.n++;stampBlood(m.X[i],m.y+1,1.5+Math.random()*1.8,'#6d1714c8')}}v=max(v,abs(m.U[i])+abs(m.W[i]))}}
+ if(!free(m.X[1],m.y,2)){for(let i=0;i<3;i++){m.X[i]-=m.U[1]*dt*1.5;m.U[i]*=-.3}}const ny=m.y+m.vy*dt;if(free(m.X[1],ny,2))m.y=ny;else m.vy*=-.3;m.vy*=Math.exp(-(m.Z[1]<4?6:.8)*dt);if(blood&&m.Z[0]>4&&Math.random()<dt*26)drop21(m.X[0],m.y,m.Z[0],m.U[0]*.3,m.vy*.3,m.W[0]*.3);
+ m.rest=v<16?m.rest+dt:0;if(m.rest>.5||now-m.t0>5){peins34(m);return false}return true
+}
+const _b34kSev=sever21;sever21=function(o,L,a,body){
+ if(o.horse){for(const q of L){const i=q==='legL'?0:q==='legR'?1:q==='armL'?2:3;if(o.pc34)o.pc34.cut=i+1;o.cut34=i+1;gibs16.push({k:'part34',im:crinM34(i),x:o.x,y:o.y,h:7,vz:130+rnd(60),vx:cos(a)*100,vy:sin(a)*70,spin:0,vs:9,rest:0,t0:now,snap:null})}fan29(o.x,o.y,6,a,16,100,1);wet21Sound(o,true);return}
+ const n=gibs16.length,r=_b34kSev(o,L,a,body);let i=0;for(let k=n;k<gibs16.length;k++){const g=gibs16[k];if(g.k==='leg21'||g.k==='arm21'){membre34(o,L[i++]||(g.k==='leg21'?'legR':'armR'),g);gibs16.splice(k--,1)}}return r
+};
+const _b34kGib=gibs16f;gibs16f=function(o,x,y,a){
+ const n=gibs16.length,r=_b34kGib(o,x,y,a);if(o.horse){for(let k=n;k<gibs16.length;k++)if(/^(head|arm|leg)$/.test(gibs16[k].k))gibs16.splice(k--,1);for(let i=0;i<6;i++){const aa=a+(Math.random()-.5)*2.4,sp=70+Math.random()*140;gibs16.push({k:'part34',im:crinM34(i),x,y,h:8,vz:100+Math.random()*150,vx:cos(aa)*sp,vy:sin(aa)*sp,spin:Math.random()*T,vs:(Math.random()-.5)*18,rest:0,t0:now,snap:null})}return r}
+ for(let k=n;k<gibs16.length;k++){const g=gibs16[k];if(g.k==='leg'||g.k==='arm'){membre34(o,g.k,g);gibs16.splice(k--,1)}}for(const k in PART34[esp34(o)]||{})if(Math.random()<.8)jette34({...o,x,y},k,a);return r
+};
+// ------------------------------------------------ le cheval : corps, tête, quatre jambes et queue découpés dans son propre dessin
+const PO34=(u,v,w,h,x,y)=>c.drawImage(ponies[0],u*76/43,v*64/36,w*76/43,h*64/36,x,y,w,h),JB34=[[15,5.6],[20,5],[26,5.4],[30.6,5]];
+function crinM34(i){const q=cv(26,26);drawIn(q,()=>{if(i<4){const [u,w]=JB34[i];PO34(u,27,w,8,13-w/2,9)}else if(i===4)PO34(35,17.5,8,14,9,6);else PO34(0,0,25,21,.5,2)});return q}
+// P : hauteur des hanches avant et arrière, tête, quatre jambes, queue, chapeau perdu, jambe perdue
+function poney34(p,P){
+ const [hF,hR,psi,a1,a2,a3,a4,tl,hat,cut,fl=0]=P,fi=atan2(hF-hR,11.5),leg=(i,a)=>{if(cut===i+1){b(JB34[i][0]+JB34[i][1]/2-27,-1,4,3,'#8e1f1a');b(JB34[i][0]+JB34[i][1]/2-26,1,2,1,'#e8dccb');return}const [u,w]=JB34[i];c.save();c.translate(u+w/2-24.75,-.5-(i%2?0:3.4*fl));c.rotate(a-fi);PO34(u,27,w,8,-w/2,-1);c.restore()};
+ c.save();c.scale(-(p.face||1),1);c.translate(2.75,-(hF+hR)/2);c.rotate(fi);
+ leg(0,a1);leg(2,a3);leg(1,a2);leg(3,a4);
+ c.save();c.translate(10.75,-8.5);c.rotate(tl);PO34(35,17.5,8.5,14,-.75,-2);c.restore();
+ PO34(12,15,25,14.7,-12.75,-13);b(-1,-10,7,2,colors[p.team]);
+ if(blood&&(p.down||p.dead||p.mort34)){b(-6,-6,3,2,'#a3201b');b(-5,-4,2,3,'#7a1a17');b(3,-4,2,2,'#8e1f1a');b(3,-2,1,2,'#6a1513')}
+ c.save();c.translate(-6.75-fl,-9+2.6*fl);c.rotate(-psi);if(hat){b(-3,-14,3,4,'#2a1c1e');b(-2,-13,1,2,'#dcaa86');b(2,-13,3,3,'#2a1c1e');b(-6,-12,9,3,'#2a1c1e');PO34(0,8.4,25,12.6,-18,-10.6)}else PO34(0,0,25,21,-18,-19);
+ if(p.mort34){b(-7,-9,3,3,'#dc7b3c');b(-7,-8,3,1,'#101719')}c.restore();c.restore()
+}
+function mkp34(p,vx,vy){
+ const up=Math.random()<.5;return {hF:8,hR:8,vF:up?92:0,vR:0,psi:0,vp:0,k:[0,0,0,0],kv:[0,0,0,0],tl:0,dF:up?.02:Math.random()*.12,dR:up?.5:.12+Math.random()*.2,t0:now,vx:cl(vx,-190,190)/1.5,vy:vy/2,hat:0,cut:0,lF:0,lR:0,sm:0,tw:0}
+}
+function pasP34(N,o,dt,mort,go){
+ const e=now-N.t0,f=o.face||1,g=G34;
+ if(e>N.dF){N.vF-=g*dt;N.hF+=N.vF*dt;if(N.hF<2.7){N.hF=2.7;if(!N.lF){N.lF=now;thud29(o,true);if(blood)stampBlood(o.x+f*4,o.y+2,6,'#5a1210c0')}N.vF=0}}
+ if(e>N.dR){N.vR-=g*dt;N.hR+=N.vR*dt;if(N.hR<2.7){N.hR=2.7;if(!N.lR){N.lR=now;thud29(o,true)}N.vR=0}}
+ const bas=N.lF&&N.lR,h=(N.hF+N.hR)/2,pm=Math.asin(cl((h+(mort?8.2:5))/17,0,.95)),air=N.hF>9;
+ // vivant, il relève la tête et la laisse retomber ; mort, elle pend puis touche le sol
+ if(mort||!bas){N.vp+=(air?-2:7.5)*dt*4-N.vp*2.2*dt;N.psi+=N.vp*dt;if(N.psi>pm){N.psi=pm;if(N.vp>2.4&&!N.hat){N.hat=1;chapeau34(o,f)}N.vp*=-.15}if(N.psi<-.35){N.psi=-.35;N.vp=0}}
+ else{const q=max(0,sin(now*1.15+(o.id||0)))**2,k=cl((o.dead||0)/bleedTime,0,1);N.psi+=((pm-(.5+.25*k)*q)-N.psi)*min(1,dt*5);N.vp=0}
+ for(let i=0;i<4;i++){const hh=i<2?N.hF:N.hR,s=i<2?1:-1,l=Math.acos(cl((hh-.6)/7.6,0,1))*s*(i%2?1:.86),kick=air&&i<2?.9+.6*sin(now*17+i*2.4):0;N.fl=mort&&bas?min(1,(N.fl||0)+dt*.45):0;N.kv[i]+=(-N.k[i]*70-N.kv[i]*7)*dt;N.k[i]+=N.kv[i]*dt;N.a=N.a||[0,0,0,0];N.a[i]=l*(1+.16*N.fl)+kick+N.k[i]}
+ if(bas&&now>N.tw){const k=mort?max(0,1-(now-(N.mt||now))/2.4):.9;N.tw=now+.12+Math.random()*(mort?.45:.7);if(k>0)N.kv[rnd(4)]+=(Math.random()<.5?-1:1)*(6+Math.random()*8)*k;if(k>0)N.tv=(Math.random()-.5)*7*k}
+ N.tv=(N.tv||0)*(1-3*dt)+(-N.tl*14)*dt;N.tl+=N.tv*dt;
+ const x=o.x+N.vx*dt,y=o.y+N.vy*dt;if(go(x,o.y))o.x=x;else N.vx*=-.2;if(go(o.x,y))o.y=y;else N.vy*=-.2;const fr=Math.exp(-(bas?5:N.lF?2.5:.5)*dt);N.vx*=fr;N.vy*=fr;if(blood&&bas&&abs(N.vx)>18&&now>N.sm){N.sm=now+.04;stampBlood(o.x,o.y+2,2.4,'#5e1311a8')}
+}
+const outP34=N=>[N.hF,N.hR,N.psi,...(N.a||[0,0,0,0]),N.tl,N.hat,N.cut,N.fl||0];
+function chapeau34(o,f){const im=cv(28,14);drawIn(im,()=>{c.translate(27,0);c.scale(-1,1);PO34(0,0,25.5,8.6,1,2)});if(f<0){const q=cv(28,14),g=q.getContext('2d');g.translate(28,0);g.scale(-1,1);g.drawImage(im,0,0);gibs16.push({k:'part34',im:q,x:o.x+f*16,y:o.y,h:12,vz:70,vx:f*46,vy:14,spin:0,vs:f*3,rest:0,t0:now,snap:null});return}gibs16.push({k:'part34',im,x:o.x+f*16,y:o.y,h:12,vz:70,vx:f*46,vy:14,spin:0,vs:f*3,rest:0,t0:now,snap:null})}
+const _b34kHd=head16;head16=function(o,x,y,a,face,body){if(!o.horse)return _b34kHd(o,x,y,a,face,body);chapeau34({x,y},face||1);fan29(x,y,20,a,18,110,.8);wet21Sound(o,true);if(body)body.hat34=1};
+// ------------------------------------------------ mise à terre, blessé, mort : chacun passe par la physique
+const _b34kD=downUnit;downUnit=function(o,p){
+ const was=o&&o.down,r=_b34kD(o,p);if(!o||was||!o.down||mode!=='match')return r;o.pn34=o.pz34=o.pc34=null;
+ const q=o.pending16||o.cause16||{},a=q.a??0;
+ if(o.horse){const v=q.kind==='blast'?170:q.kind==='crush'?150:30;o.pc34=mkp34(o,cos(a)*v+(o.walking?(o.face||1)*70:0),sin(a)*v*.7);if(blood&&q.kind==='blast'&&Math.random()<.6)o.pc34.cut=1+rnd(4),gibs16.push({k:'part34',im:crinM34(o.pc34.cut-1),x:o.x,y:o.y,h:6,vz:150,vx:cos(a)*90,vy:sin(a)*70,spin:0,vs:9,rest:0,t0:now,snap:null})}
+ else if(blood&&q.kind==='blast'&&!o.part34){const L=perd34(o,q);if(L){o.part34=L;jette34(o,L[0],a)}}
+ return r
+};
+const _b34kPre=pre29;pre29=function(p,t){if(p.pn34||p.horse)return false;return _b34kPre(p,t)};
+const _b34kW=wound32;wound32=function(p,t){
+ if(p.horse){const N=p.pc34;if(!N){const q=mkp34(p,0,0);Object.assign(q,{hF:2.7,hR:2.7,lF:now,lR:now,vF:0});p.pc34=q}poney34(p,p.pz34||outP34(p.pc34));return}
+ const P=p.pz34;if(!P)return _b34kW(p,t);c.save();c.scale(p.face||1,1);c.scale(.94,.94);try{corps34(p,P,t,p.cry32>now?.8:.35,1)}finally{c.restore()}
+};
+const _b34kE=eliminate;eliminate=function(o,p){
+ if(!o||!o.down||matchEnd)return _b34kE(o,p);
+ const lying=now-(o.downAt??0)>.05&&!o.imp34,N0=o.pn34,C0=o.pc34,pose=lying&&!N0&&!o.horse&&!(o.fall29&&now-o.fall29.t0<(TC34[o.fall29.k]||0))?o.pz34||posW34(o,now):null,q={...(o.pending16||o.cause16||{})},a=q.a??0,f=o.face||1,I=o.imp34,had=o.part34;
+ if(!had&&!o.horse&&!o.car){const L=perd34(o,q);if(L){o.part34=L;jette34(o,L[0],a)}}
+ while(ragdolls.length>=8){const r0=ragdolls.shift();if(r0.sit24)sitStamp24a(r0);else corpse32({...r0.snap,x:r0.x,y:r0.y},r0.seed22j||0)}
+ const r=_b34kE(o,p);let g=null;for(const w of ragdolls)if(w.snap.id===o.id&&w.t0===now)g=w;
+ if(g){
+  const s=g.snap;s.pn34=s.pz34=s.pc34=null;
+  if(s.horse){if(s.gore16!=='gib'){s.gore16=null;s.mort34=1;g.pc34=C0||mkp34(o,cos(a)*60,sin(a)*40);g.pc34.mt=now;if(o.cut34)g.pc34.cut=o.cut34;if(g.hat34)g.pc34.hat=1;g.vx=g.vy=0;g.pool22j=g.chk24=1;g.seed22j=Math.random()*9;g.life22j=3.4;pools.push({x:g.x,y:g.y+2,r:5,max:16+rnd(6),next:now+.7})}}
+  else if(!s.heli17&&s.gore16!=='gib'){
+   // une voiture projette le corps, elle ne l'aplatit pas
+   if(s.gore16==='flat')s.gore16=null;
+   if(s.gore16!=='flat'){
+    if(I){g.pn34=mk34(s,I);g.vx=0;g.vy=I.vy||0;g.fall29=null;s.prone29=false;g.chk24=1}
+    else if(N0){g.pn34=N0;N0.tw=now+.5;g.fall29=null;s.prone29=false;g.vx=0;g.chk24=1;choc34(N0,f*cos(a)*30,24)}
+    else if(pose){g.pn34=mk34(s,{pose});g.vx=g.vy=0;g.fall29=null;s.prone29=false;g.chk24=1;const k=q.kind,w=k==='blast'?210:k==='crush'?150:k==='shot'?min(95,34+(q.d||0)*1.1):o.k29||/^x/.test(k||'')?26:8;choc34(g.pn34,f*cos(a)*w*.8,w*(k==='blast'?1:.55));g.vy=sin(a)*w*.5}
+   }}
+ }
+ o.pn34=o.pz34=o.pc34=o.imp34=o.part34=o.cut34=null;return r
+};
+const goR34=(x,y)=>free(x,y,4),goU34=u=>(x,y)=>free(x,y,5)||!free(u.x,u.y,5);
+const _b34kT=goreTick;goreTick=function(dt){
+ for(const r of ragdolls){const N=r.pn34;if(N&&!r.sit24&&(abs(r.vx)>3)){choc34(N,(r.snap.face||1)*r.vx,abs(r.vx)*.7);r.vx=0}else if(r.pc34&&abs(r.vx)>3){r.pc34.vx+=r.vx*.4;r.pc34.vF=max(r.pc34.vF,abs(r.vx)*.35);r.vx=0}}
+ _b34kT(dt);
+ for(const r of ragdolls)try{
+  const s=r.snap,f=s.face||1;
+  if(r.pc34){pasP34(r.pc34,Object.assign(r,{id:s.id,face:r.face}),dt,true,goR34);r.pz34=s.pz34=outP34(r.pc34);continue}
+  if(r.sit24||s.gore16==='gib'||s.gore16==='flat'||s.heli17)continue;
+  const G=r.fall29;if(!r.pn34){if(!G)continue;if(now-G.t0<(TC34[G.k]??0))continue;r.pn34=chute34(s,G,f,r.vx||(G.s*f*20),r.vy);r.vx=0;r.fall29=null;s.prone29=false}
+  const N=r.pn34,L=r.life22j||3,age=now-r.t0;vivre34(N,r,f,dt,goR34,age>.6&&age<L-.4?max(0,1-age/L):0);if(now-N.t0>.25)r.face=sens34(N)>0?-f:f;
+  r.pz34=s.pz34=out34(N)
+ }catch(e){warn28('corps',e);r.pn34=null}
+ for(const u of units)try{
+  if(!u.down){if(u.pn34||u.pz34||u.pc34)u.pn34=u.pz34=u.pc34=null;if(u.part34&&!u.dead)u.part34=null;continue}
+  if(u.prison||u.car){u.pn34=u.pz34=null;continue}
+  if(u.pc34){pasP34(u.pc34,u,dt,false,goU34(u));u.pz34=outP34(u.pc34);continue}
+  if(u.horse)continue;
+  const f=u.face||1,G=u.fall29;
+  if(!u.pn34){if(!G||u.k29||now-G.t0<(TC34[G.k]??0)||now-G.t0>3)continue;u.pn34=chute34(u,G,f,G.vx,G.vy);u.fall29=null;u.tp34=now}
+  const N=u.pn34,e=now-u.tp34;vivre34(N,u,f,dt,goU34(u),0);if(abs(N.vy)>4){move(u,0,N.vy*dt);N.vy*=Math.exp(-3.4*dt)}
+  // le blessé finit sur le dos : s'il est tombé face contre terre, il se retourne
+  const T1=max(.75,min(1.5,N.off?e:1.5));if(!u.tb34&&(e>1.5||N.off&&e>.7)){u.tb34=now;if(sens34(N)>0){u.face=-f;for(let i=0;i<11;i++){N.X[i]=-N.X[i];N.U[i]=-N.U[i]}}}
+  let P=out34(N);if(u.tb34){const k=sm31(0,.5,now-u.tb34),Q=posW34(u,now);for(let i=0;i<22;i++)P[i]+=(Q[i]-P[i])*k;if(k>=1){u.pn34=u.pz34=u.tb34=null;continue}}
+  u.pz34=P
+ }catch(e){warn28('chute',e);u.pn34=u.pz34=u.tb34=null}
+ MEM34=MEM34.filter(m=>pasM34(m,dt))
+};
+// ------------------------------------------------ dessin des morts, puis le corps garde pour toujours la position où il s'est arrêté
+const _b34kR=drawRagdolls;drawRagdolls=function(){
+ const all=ragdolls.slice(),mine=all.filter(r=>r.pz34&&!r.sit24);if(!mine.length)return _b34kR();
+ try{ragdolls.length=0;for(const r of all)if(!mine.includes(r))ragdolls.push(r);_b34kR()}finally{ragdolls.length=0;for(const r of all)ragdolls.push(r)}
+ c.save();c.translate(-(camX-F(viewW/2)),-(camY-F(viewH/2)));
+ for(const r of mine){if(!visible(r,60))continue;const P=r.pz34,s=r.snap,age=now-r.t0;c.save();try{
+  if(s.horse){oval(R(r.x),R(r.y)+2,18,5,'#050a1058');c.translate(R(r.x),R(r.y));poney34(s,P)}
+  else{const z=max(0,P[1]-5);oval(R(r.x),R(r.y)+1,max(7,14-z*.12),max(2,4-z*.03),'#050a1050');c.translate(R(r.x),R(r.y));c.scale((s.face||1)*.93,.93);const L=r.life22j||3,br=age>.8&&age<L-.5?.012*sin(now*5)*(1-age/L):0;if(br)c.scale(1,1+br*3);corps34({...s,down:false},P,now,s.gore16==='char'?-1:age<.9?.5:-1)}
+ }catch(e){warn28('corps',e)}c.restore()}
+ c.restore()
+};
+const _b34kC=corpse32;corpse32=function(p,seed){
+ if(!p.pz34||!corpseCtx||!land(p.x,p.y))return _b34kC(p,seed);
+ if(blood)stampBlood(p.x,p.y+1,p.horse?15:12,'#4e0f0ec8');
+ drawIn(corpseCanvas,()=>{c.globalAlpha=.96;c.translate(R(p.x),R(p.y)+1);if(p.horse)poney34(p,p.pz34);else{c.scale((p.face||1)*.93,.93);corps34({...p,down:false},p.pz34,0,-1)}c.globalAlpha=1})
+};
+const _b34kB=battleDetails;battleDetails=function(...a){const r=_b34kB(...a);if(mode==='match'&&me&&!KC33.on)for(const m of MEM34)if(visible({x:m.X[1],y:m.y},30)){oval(R(m.X[1]),R(m.y)+1,6,2,'#06090c60');dessineM34(m)}return r};
+// ------------------------------------------------ les jets de sang suivent le membre, où que le corps ait basculé
+const JE34={neck:[1,2,.4],legL:[0,3,.5],legR:[0,5,.5],armL:[1,7,.45],armR:[1,9,.45]};
+const _b34kJ=gore21Tick;gore21Tick=function(dt){
+ const mine=jets21.filter(j=>j.body&&j.body.pz34&&j.body.pz34.length===22&&JE34[j.dir]);if(!mine.length)return _b34kJ(dt);
+ jets21=jets21.filter(j=>!mine.includes(j));_b34kJ(dt);
+ for(const j of mine){const e=now-j.t0,life=j.kind==='neck'?7:4.5;if(e>life)continue;const beat=.42+.6*(e/life),pulse=max(0,sin((e/beat)*T+j.ph));if(pulse<.25)continue;
+  const P=j.body.pz34,o=j.body,f=(o.snap||o).face||1,[i,q,u]=JE34[j.dir],x0=P[i*2],z0=P[i*2+1],dx=P[q*2]-x0,dz=P[q*2+1]-z0,l=H(dx,dz)||1,nx=o.x+f*(x0+dx*u),nz0=max(1,z0+dz*u),k=(1-e/life)**1.4*j.pow;
+  for(let n=0;n<(j.kind==='neck'?3:2);n++){const sp=(40+Math.random()*110)*k*pulse;drop21(nx,o.y,nz0,f*dx/l*sp+(Math.random()-.5)*16,(Math.random()-.5)*22,dz/l*sp+24+Math.random()*50*k)}
+  if(Math.random()<dt*3)stampBlood(nx+f*dx/l*(3+Math.random()*8),o.y+(Math.random()-.5)*5,1.6+Math.random()*2.2,'#6d1714c8')}
+ jets21.push(...mine.filter(j=>now-j.t0<7.5))
+};
+// une balle dans un blessé le secoue
+const _b34kH=damage;damage=function(o,d,p){const hp=o&&o.down?o.dead:0,r=_b34kH(o,d,p);if(hp&&o.down&&o.pn34&&p&&p!==o)choc34(o.pn34,(o.face||1)*cos(atan2(o.y-p.y,o.x-p.x))*40,26,rnd(2)?1:2);return r};
+for(const k of ['pz34','part34'])if(!KU33.includes(k))KU33.push(k);
+const _b34kSp=spawn;spawn=function(p,...a){const r=_b34kSp(p,...a);if(p)p.pn34=p.pz34=p.pc34=p.imp34=p.part34=p.tb34=p.cut34=null;return r};
+const _b34kSt=start;start=function(...a){MEM34=[];return _b34kSt(...a)};
+window.__obaytarV34k={mk34,pasC34,posW34,corps34,poney34,mkp34,pasP34,outP34,morceau34,PART34,get mem(){return MEM34}};
+// ---------------------------------------------------------------- Obaytar 3.4 • (l) exécutions au corps à corps : chaque animal achève à sa manière, de face comme de dos, et le corps part avec l'élan du coup
+Object.assign(SC29,{
+ patte:{d:1.3,hit:.5,rel:.5,fall:'projete',lab:['Coup de patte','Taol pav']},
+ queue:{d:1.25,hit:.52,rel:.52,fall:'projete',lab:['Coup de queue','Taol lost']},
+ detente:{d:1.35,hit:.52,rel:.52,fall:'projete',lab:['Détente des pattes','Taol daoudroad']},
+ croc:{d:1.95,hit:.42,rel:1.25,fall:'mou',lab:['Égorgé d’un coup de crocs','Dantet d’ar marv']},
+ proj:{d:1.6,hit:.5,rel:.5,fall:'projete',lab:['Projeté au sol','Stlapet d’an douar']},
+ retour:{d:1.75,hit:.72,rel:.82,fall:'mou',lab:['Tué avec sa propre arme','Lazhet gant e arm e-unan']},
+ ruade:{d:1.35,hit:.55,rel:.55,fall:'projete',lab:['Ruade','Taol gwinkadenn']},
+ ecrase:{d:1.35,hit:.42,rel:.84,down:1,lab:['Écrasé sous la botte','Flastret dindan ar votez']}
+});
+for(const k of ['patte','queue','detente','croc','proj','retour','ruade','ecrase'])DEATH16['x'+k]=SC29[k].lab;
+const SIG34={ours:'patte',dauphin:'queue',chien:'croc',lapin:'detente',cheval:'ruade'},NEW34={patte:1,queue:1,detente:1,croc:1,proj:1,retour:1,ruade:1,ecrase:1};
+// l'élan donné à la victime, dans son propre repère
+const elan34=(s,vx,vz,om,q={})=>{const v=s.v,k=(v.face||1)*s.f,m=s.p.sp17==='rabbit'?1:esp34(s.p)==='ours'?1.12:1;v.imp34={vx:k*vx*m,vz,om:k*om,...q,x:(q.x||0)*k,a:(q.a||0)*k};if(s.p===me||v===me)shake=max(shake,3)};
+function souffle34(p,f0,f1,v){if(!canSound()||dist(p,observer())>330)return;nz(spatial(p),sfx.currentTime,{type:'bandpass',f:f0,f2:f1,q:.8,dur:.22,v,atk:.03})}
+function choc34s(p,k=1){if(!canSound()||dist(p,observer())>340)return;const s=spatial(p),t=sfx.currentTime;nz(s,t,{type:'lowpass',f:520,f2:90,q:.8,dur:.16,v:.42*k,atk:.001});os(s,t,{type:'sine',f:96,f2:36,dur:.18,v:.3*k});nz(s,t,{type:'highpass',f:2600,q:.8,dur:.03,v:.16*k,atk:.001})}
+const grogne34=p=>{if(!canSound()||dist(p,observer())>330)return;const s=spatial(p),t=sfx.currentTime,l=esp34(p)==='ours';os(s,t,{type:'sawtooth',f:l?92:150,f2:l?58:88,dur:.42,v:.07,atk:.05});nz(s,t,{type:'bandpass',f:l?320:620,f2:l?180:340,q:2.4,dur:.42,v:.2,atk:.05})};
+Object.assign(BEAT29,{
+ patte:[[.08,s=>grogne34(s.p)],[.4,s=>souffle34(s.p,700,1900,.24)],[.5,s=>{const a=s.f>0?0:PI;elan34(s,165,125,7.5);choc34s(s.v);wet29(s.v,'sqh',1,.8);wet29(s.v,'bon',.6,.8);splash29(s.v,5);fan29(s.v.x,s.v.y,16,a,24,150,.55);streak29(s.v.x,s.v.y,a,5,38);if(blood&&!s.v.limbs21&&Math.random()<.42){const L=[['armL','armR'][rnd(2)]];s.v.limbs21=L;sever21(s.v,L,a,s.v)}}]],
+ queue:[[.3,s=>souffle34(s.p,420,1400,.26)],[.52,s=>{const a=s.f>0?0:PI;elan34(s,185,150,9.5,{ft:1.25});choc34s(s.v,1.15);wet29(s.v,'bon',1,.75);splash29(s.v,2);fan29(s.v.x,s.v.y,18,a,10,90,.8)}]],
+ detente:[[.3,s=>souffle34(s.p,900,2400,.2)],[.52,s=>{const a=s.f>0?0:PI;elan34(s,275,105,5);choc34s(s.v,1.2);wet29(s.v,'bon',1,.95);fan29(s.v.x,s.v.y,14,a,9,80,.9);if(AGO25.buf&&canSound())play25(AGO25,'hrt',spatial(s.v),sfx.currentTime,{v:G25.ag*.5,rate:.9,max:.6})}],[.98,s=>thud29(s.p,false)]],
+ croc:[[.12,s=>grogne34(s.p)],[.42,s=>{wet29(s.v,'sqh',1,1.1);splash29(s.v,3);fan29(s.v.x-s.f*2,s.v.y,17,s.f>0?PI*.8:.2,14,80,1.2)}],[.68,s=>{wet29(s.v,'sqh',.8,.8);fan29(s.v.x,s.v.y,16,-PI/2,12,95,1.5);splash29(s.p,3)}],[.95,s=>{wet29(s.v,'bon',.7,1.1);fan29(s.v.x,s.v.y,15,s.f>0?0:PI,16,110,1);streak29(s.v.x,s.v.y,s.f>0?0:PI,4,26);if(AGO25.buf&&canSound())play25(AGO25,'brt',spatial(s.v),sfx.currentTime,{v:G25.ag*.5,rate:.76,max:.9})}],[1.25,s=>elan34(s,26,12,1.6,{k:.85})]],
+ proj:[[.16,s=>souffle34(s.p,360,900,.2)],[.5,s=>elan34(s,-150,-30,-6.5,{x:-9,z:16,a:-2.2})],[.74,s=>{choc34s(s.v,1.2);wet29(s.v,'bon',1,.85);if(s.p===me||s.v===me)shake=max(shake,3.4)}]],
+ retour:[[.3,s=>souffle34(s.p,700,1300,.14)],[.72,s=>{const v=s.v;if(s.gun){fx('pop',v);s.tir=now;v.mag[s.gun]=max(0,v.mag[s.gun]-1);v.ammo[s.gun]=max(0,v.ammo[s.gun]-1);wet29(v,'bon',.9);fan29(v.x,v.y,28,s.f>0?.3:PI-.3,28,130,.9);burst(v.x+s.f*3,v.y-32,'#8e1f1a',14,70);streak29(v.x,v.y,s.f>0?0:PI,4,30)}else{wet29(v,'sqh',1);fan29(v.x-s.f*3,v.y,11,s.f>0?PI:0,14,70,.8)}splash29(v,3);if(s.p===me||v===me)shake=max(shake,2.6)}],[.82,s=>elan34(s,s.gun?70:24,s.gun?55:10,s.gun?4.5:1.6)]],
+ ruade:[[.12,s=>{if(canSound()&&dist(s.p,observer())<400){const q=spatial(s.p),t=sfx.currentTime;for(let i=0;i<5;i++)os(q,t+i*.055,{type:'sawtooth',f:980-i*90+(i%2)*120,f2:760-i*70,dur:.07,v:.05});nz(q,t,{type:'bandpass',f:1700,f2:700,q:2,dur:.34,v:.12,atk:.02})}}],[.55,s=>{elan34(s,310,185,8);choc34s(s.v,1.4);wet29(s.v,'bon',1.1,.7);splash29(s.v,2);fan29(s.v.x,s.v.y,16,s.f>0?0:PI,14,120,.8);if(s.v===me||s.p===me)shake=max(shake,4.5)}]],
+ ecrase:[[.42,s=>botte34(s,1)],[.84,s=>botte34(s,2)]]
+});
+function botte34(s,n){
+ const v=s.v,f=v.face||1,x=v.x-f*(n>1?15:6);choc34s(v,.6*n);wet29(v,'bon',.6*n,.9);fan29(x,v.y,3,-PI/2,9*n,70+20*n,1.6);stampBlood(x,v.y+1,3+3*n,'#5a1210d0');splash29(s.p,2);thud29({x,y:v.y},n>1);
+ // le corps se cabre sous la botte
+ if(!v.pn34){v.pn34=mk34(v,{pose:v.pz34||posW34(v,now)});v.tp34=now;v.tb34=null}const N=v.pn34;N.off=false;N.still=0;for(const [i,vx,vz] of [[4,40,130],[6,60,170],[3,0,70],[5,0,90],[8,-60,120],[10,50,110],[2,0,55],[1,0,30]]){N.U[i]+=vx;N.W[i]+=vz*(.5+.35*n)}
+ if(s.p===me||v===me)shake=max(shake,1.8*n)
+}
+// ------------------------------------------------ le choix : sa signature d'abord, puis une projection, puis l'arme retournée ou les anciennes mises à mort
+function kindF34(p,v){const L=[SIG34[esp34(p)],SIG34[esp34(p)],'proj',v.slot?'retour':'proj','retour'].filter(k=>k&&k!=='ruade'&&!last29.includes(k)),k=L.length?L[rnd(L.length)]:'proj';last29.push(k);if(last29.length>2)last29.shift();return k}
+const _b34lK=kind29;kind29=function(p,v,f){if(v===me&&p!==me||hitWall29(v,f)&&Math.random()<.6||Math.random()<.4)return _b34lK(p,v,f);const k=[SIG34[esp34(p)],SIG34[esp34(p)],'proj'].filter(q=>!last29.includes(q));if(!k.length)return _b34lK(p,v,f);const q=k[rnd(k.length)];last29.push(q);if(last29.length>2)last29.shift();return q};
+const _b34lKill=kill29;kill29=function(p,v,kind){
+ if(kind==='lame'&&Math.random()<.5)kind='ecrase';const face=v?v.face||1:1,s=_b34lKill(p,v,kind);if(!s)return s;
+ if(NEW34[s.k]&&!s.K.down){const dv=v.x>p.x?1:-1;if(s.k==='retour'||face===-s.f){s.vf=-s.f;v.face=-s.f}
+  s.gun=s.k==='retour'?v.slot|0:0;const d=s.k==='ruade'?17:s.k==='patte'||s.k==='queue'?13:s.k==='detente'?14:9;if(d!==9&&free(v.x-s.f*d,v.y,3))s.tx=v.x-s.f*d;if(/^(patte|queue|croc|detente|retour)$/.test(s.k))s.ty=v.y+1.4;s.need=0}
+ return s
+};
+// ------------------------------------------------ de face : le dernier coup au corps à corps devient une exécution
+const pret34=(p,v,r)=>p&&v&&v!==p&&v.team!==p.team&&!p.car&&!v.car&&!v.dead&&!v.down&&!v.prison&&!p.prison&&!v.heli17&&!p.heli17&&!p.k29&&!v.k29&&!p.cuff&&!v.cuff&&!(v.safe>0)&&!(v===me&&hosp17)&&!p.aiding&&!v.horse&&!v.strip23&&!v.str22&&dist(p,v)<r&&clear(p,v);
+const _b34lS=strike;strike=function(p,angle){
+ if(p&&mode==='match'&&!flight&&!matchEnd&&!p.slot&&!p.k29&&!p.dead&&!p.down&&!p.horse&&!p.reload&&!(p.cd>0)&&!(p.stun>0)&&!(p===me&&enMon34(p.x,p.y))&&!(p!==me&&paix34(p))&&!(p===me&&mark29)){
+  const v=targetFor(p,30);if(v&&v!==me&&pret34(p,v,30)&&cos(atan2(v.y-p.y,v.x-p.x)-angle)>.12&&v.hp+(v.shield||0)<=stats[0].dmg*(p===me?1.1:.8)&&(p===me||Math.random()<.7)){p.aim=angle;p.cd=stats[0].gap;p.safe=0;if(kill29(p,v,kindF34(p,v)))return}}
+ return _b34lS(p,angle)
+};
+// le cheval rue quand on le serre de trop près
+const _b34lT=tick29;tick29=function(dt){_b34lT(dt);for(const p of units){if(!p.horse||p.dead||p.down||p.car||p.prison||p.k29||p.stun>0||now<(p.rue34||0)||paix34(p))continue;p.rue34=now+.4;const v=units.find(v=>pret34(p,v,30)&&abs(v.y-p.y)<16&&(v!==me||v.hp<40));if(v&&Math.random()<.5){p.rue34=now+9;kill29(p,v,'ruade')}}};
+// ------------------------------------------------ dessin
+const seg34=(x0,y0,x1,y1,w,k)=>{line(x0,y0,x1,y1,ink,w+2);line(x0,y0,x1,y1,k,w)};
+const _b34lV=victim29;victim29=function(s,t){
+ if(!NEW34[s.k])return _b34lV(s,t);const {v,k,f}=s,e=s.e,vf=v.face||1,P={rot:0,y:0,k:0,x:0};let over=null;const V=q=>arm29(v,...q),peur=sm29(.06,.3,e);
+ if(k==='patte'||k==='queue'||k==='detente'||k==='ruade'){P.rot=f*.12*peur;P.x=f*2*peur;over=()=>{V([-5,-12,vf*f<0?6:-9,-20+R(sin(e*30))]);V([5,-12,vf*f<0?9:-4,-22])}}
+ else if(k==='croc'){const sh=e>.45&&e<1.22?sin(e*40)*.1:0;P.rot=f*(.16*sm29(.34,.5,e)+.1*sm29(.9,1.2,e))+sh;P.k=.85*sm29(.85,1.2,e);P.x=f*sh*14;over=()=>{if(e>.4){V([-5,-11,vf*f<0?5:-6,-15+R(sin(e*22))]);V([5,-11,vf*f<0?8:-3,-17]);if(blood){b(-1,-15,7,2,'#a3201b');b(0,-13,2,R(min(9,(e-.4)*10)),'#8e1f1a');b(4,-13,1,R(min(11,(e-.4)*13)),'#7a1a17')}}}}
+ else if(k==='proj'){const u=sm29(.16,.5,e);P.x=-f*9*u;P.y=17*sin(u*PI*.62);P.rot=-f*2.2*u;over=()=>{V([-5,-12,-11,-15-R(4*u)]);V([5,-12,11,-16-R(4*u)])}}
+ else if(k==='retour'){const tw=sm29(.18,.6,e),h=e>.72?1:0;P.rot=f*(.1*tw+.16*h);over=()=>{V([4,-12,9-3*tw,-12-3*tw]);V([-4,-12,7-2*tw,-10-2*tw]);if(blood&&h){if(s.gun){b(-2,-34,6,3,'#a3201b')}else{b(0,-11,5,2,'#a3201b');b(2,-9,1,5,'#7a1a17')}}}}
+ c.save();posed29(v,P,e,()=>raw29(v));c.restore();if(over){c.save();c.translate(P.x,-P.y+R(6*P.k));if(P.rot)c.rotate(P.rot);c.scale(vf,1);try{over()}finally{c.restore()}}
+};
+// la queue du dauphin, balayée derrière lui
+function nageoire34(p,a,l){const k=skin29(p),h=mix(k,30);c.save();c.translate(2,-7);c.rotate(a);seg34(0,0,l*.5,-1,6,k);seg34(l*.5,-1,l,0,4,k);line(1,-2,l*.6,-3,h,1);c.translate(l,0);for(const s of [-1,1]){seg34(0,0,5,s*6,3,mix(k,-14));line(1,0,5,s*5,h,1)}c.restore()}
+const _b34lKi=killer29;killer29=function(s,t){
+ if(!NEW34[s.k])return _b34lKi(s,t);const {p,k,f}=s,e=s.e,A=q=>arm29(p,...q);let P={rot:0,x:0,y:0,k:0},face=f,over=null,ex={};
+ if(k==='patte'){
+  const w=sm29(.05,.34,e)*(1-sm29(.42,.5,e)),sw=sm29(.42,.56,e),rec=sm29(.8,1.2,e),an=-2.2*w-.2+(e>.42?-2+2.5*sw:0)*(1-rec),L=15;P.rot=f*(-.2*w+.32*sw*(1-rec));P.y=2.5*w;P.x=f*4*sw*(1-rec);
+  over=()=>{A([-4,-12,-9,-9]);if(e>.44&&e<.66){c.save();c.globalAlpha=1-(e-.44)/.22;for(let i=0;i<3;i++){const r=L+1+i*3;c.strokeStyle=blood&&e>.5?'#e8d8d0':'#ffffff';c.lineWidth=1.4;c.beginPath();c.arc(4,-13,r,an-1.5+i*.12,an,false);c.stroke()}c.restore()}
+   const x=rec?4+(L-6*rec)*cos(an):4+L*cos(an),y=-13+L*sin(an);A([4,-13,x,y]);for(let i=0;i<3;i++)line(x+2,y-2+i*2,x+5,y-1+i*2,e>.5&&blood?'#c83a30':'#f4efe0',1)}}
+ else if(k==='queue'){
+  const turn=e>.2&&e<.74;face=turn?-f:f;const sw=sm29(.36,.6,e);P.rot=f*(turn?.16:0)*(1-sw)-f*(turn?.2*sw:0);P.y=turn?4*sin(PI*cl((e-.2)/.54,0,1)):0;P.k=.35*sm29(.02,.16,e)*(1-sm29(.2,.3,e))+.3*sm29(.74,.84,e)*(1-sm29(.95,1.2,e));
+  over=()=>{if(turn){nageoire34(p,.12-.95*sw,18);if(e>.4&&e<.68){c.save();c.globalAlpha=.55*(1-(e-.4)/.28);c.strokeStyle='#dff2ff';c.lineWidth=2;c.beginPath();c.arc(2,-7,23,.12-.95*sw,.12,false);c.stroke();c.restore()}}}}
+ else if(k==='detente'){
+  const u=cl((e-.3)/.5,0,1),fly=e>.3&&e<.8,x=sm29(.4,.52,e)*(1-sm29(.56,.7,e));P.k=.85*sm29(.03,.24,e)*(1-sm29(.28,.36,e))+.75*sm29(.8,.86,e)*(1-sm29(1.02,1.28,e));P.y=fly?15*sin(PI*u)**.7:0;P.rot=-f*1.42*sm29(.3,.48,e)*(1-sm29(.62,.8,e));P.x=f*4*sm29(.3,.5,e)*(1-sm29(.6,.85,e));
+  over=()=>{if(fly){const q=mix(skin29(p),-40);for(const d of [-3,3]){seg34(d,-5,d,2+11*x,4,q);b(d-3,R(1+11*x),7,4,ink);b(d-2,R(2+11*x),5,2,'#352f28')}A([-5,-12,-11,-16]);A([5,-12,11,-15]);if(x>.7){c.save();c.globalAlpha=.8;for(let i=0;i<5;i++){const a=.3+i*.6;line(cos(a)*5,16+sin(a)*3,cos(a)*13,16+sin(a)*8,'#fff4d8',1)}c.restore()}}}}
+ else if(k==='croc'){
+  const on=sm29(.18,.42,e)*(1-sm29(1.25,1.5,e)),sh=e>.45&&e<1.22?sin(e*40)*.1:0;P.x=f*3*on+f*sh*12;P.y=(e<.42?8*sin(PI*cl((e-.14)/.28,0,1)):0)+3*on;P.rot=f*(.3*on)+sh;P.k=.4*sm29(.02,.12,e)*(1-sm29(.14,.22,e));
+  over=()=>{if(on>.2){A([-3,-12,8,-12]);A([4,-12,10,-14])}if(blood&&e>.42){b(5,-19,4,3,'#a3201b');b(6,-16,1,R(min(4,(e-.42)*5)),'#7a1a17')}}}
+ else if(k==='proj'){
+  const g=sm29(.04,.2,e)*(1-sm29(.5,.62,e)),bend=sm29(.14,.4,e)*(1-sm29(.56,.86,e));if(e>.6)face=-f;P.rot=f*.5*bend*(e>.6?-1:1);P.k=.4*bend;over=()=>{if(g>.1){const u=sm29(.16,.5,e);A([-4,-13,9-14*u,-16-8*sin(u*PI)]);A([4,-13,11-14*u,-14-9*sin(u*PI)])}}}
+ else if(k==='retour'){
+  const tw=sm29(.18,.6,e),out=sm29(1.1,1.4,e),tir=s.tir&&now-s.tir<.09;P.rot=f*.12*tw*(1-out);P.x=f*2*tw*(1-out);
+  over=()=>{if(out<.9){const x=10,y=-13-4*tw,a=PI+2.1*tw;A([-3,-12,x-2,y+2]);c.save();c.translate(x,y);c.rotate(a);if(s.gun){b(-3,-2,s.gun===1?9:15,4,'#1e1f1f');b(-2,-1,s.gun===1?8:14,2,'#5a5e5e');if(tir){b(s.gun===1?7:13,-3,6,6,gold);b(s.gun===1?9:15,-1,9,2,paper)}}else blade29(0,-1,0,e>.72);c.restore();A([4,-12,x,y])}}}
+ else if(k==='ecrase'){
+  const lift=max(sm29(.12,.3,e)*(1-sm29(.36,.42,e)),sm29(.52,.7,e)*(1-sm29(.78,.84,e))),d=e<.46?6:12;P.rot=-f*.12*lift+f*.06;P.x=f*(e<.46?-2:4)*sm29(0,.1,e)*(1-sm29(1.05,1.3,e));over=()=>{if(e<1.05){const q=mix(skin29(p),-50),x=d,y=-1-13*lift;seg34(2,-5,x-1,-7-8*lift,5,q);seg34(x-1,-7-8*lift,x+1,y-2,4,q);b(R(x)-3,R(y)-3,9,5,ink);b(R(x)-2,R(y)-2,7,3,blood&&e>.42?'#6a1513':'#352f28')}A([-5,-12,-11,-15-R(4*lift)]);A([5,-12,9,-16-R(3*lift)])}}
+ else if(k==='ruade'){
+  const turn=e>.16&&e<1.12;c.save();const up=sm29(.24,.5,e)*(1-sm29(.7,.98,e)),kick=sm29(.42,.54,e)*(1-sm29(.62,.86,e));poney34({...p,face:turn?-f:f,down:false,dead:0},[8-1.5*up,8+10*up,-.1+.45*up,.12*up,-.1*up,-.6*up-1.15*kick,-.4*up-1.25*kick,-.8*up,0,0,0]);
+  if(kick>.75){c.globalAlpha=.8;for(let i=0;i<5;i++){const a=-.9+i*.45;line(f*(19+cos(a)*4),-17+sin(a)*4,f*(19+cos(a)*12),-17+sin(a)*11,'#fff4d8',1)}}c.restore();return}
+ c.save();posed29(p,P,e,()=>raw29(p,{...ex,face}));c.restore();if(over){c.save();c.translate(P.x,-(P.y||0)+R(6*P.k));if(P.rot)c.rotate(P.rot);c.scale(f,1);try{over()}finally{c.restore()}}
+};
+window.__obaytarV34l={SIG34,kindF34,NEW34};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
