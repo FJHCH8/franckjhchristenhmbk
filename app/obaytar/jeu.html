@@ -2367,6 +2367,7 @@ const row=(a,t)=>'<div class="row"><span>'+a+'</span><small>'+t+'</small></div>'
 // ---------------------------------------------------------------- Obaytar 4.8 • (d) la page « Version » : chaque version, ses nouveautés, ce qu'il y avait déjà et ce qui a été retiré
 // [numéro, date, titre, nouveautés, ce qui reste ensuite dans le jeu] ; textes « français|breton », un troisième champ = version où la chose a disparu
 const VERS48={i:0,de:'',L:[
+['5.8','24/12/2026','La place du marché s’allume|Plasenn ar marc’had a sklêrijenn',['Autour de la place et de la rue piétonne, les bâtiments portent un double tube de néon sur tout le tour du toit, chacun avec ses couleurs|En-dro d’ar blasenn ha d’ar straed evit an dud war droad, tuioù neon en-dro d’an toennoù, pep savadur gant e livioù','Les néons éclairent vraiment la rue, les trottoirs et les gens, et se reflètent sur la route mouillée|Ar neon a sklêrijenn ar straed, ar riblennoù hag an dud, hag a bar war an hent gleb','La lumière court, respire, change de tube ou grésille ; les tubes s’allument à la nuit et se cassent quand le mur est touché|Redek, analat pe strakal a ra ar gouloù ; en em enaouiñ a ra en noz, ha terriñ pa vez tizhet ar voger'],['Ville|Kêr','Lumière|Gouloù']],
 ['5.7','24/12/2026','La croix et le gibet gardent leur mort|Ar groaz hag ar groug a vir o marv',['La croix reste debout avec le corps ; au condamné suivant, on la couche, on arrache les clous, on porte le corps à deux et on le pose à terre|Ar groaz a chom en he sav gant ar c’horf ; evit ar c’hondaonet da-heul e vez gourvezet, tennet an tachoù, douget ar c’horf gant daou zen ha lakaet war an douar','Pareil au gibet : on rend la corde, on descend le pendu, on le porte à l’écart, puis la trappe se referme|Memes tra ouzh ar groug : diskennet ar c’horf, douget pelloc’h, ha serret an trap','Les drapeaux tiennent à de vrais mâts, avec un socle de pierre et une boule dorée|Ar bannieloù a zo stag ouzh gwernioù gwir, war ur sichenn vaen','Les soldats ne se tiennent plus les uns dans les autres, et personne ne s’assoit dans le lac|Ne chom ket mui ar soudarded an eil e-barzh egile, ha den ne azez el lenn','Les flaques sèchent quand la pluie s’arrête|Sec’hañ a ra ar poulloù-dour pa baouez ar glav'],['Exécutions|Lazhadegoù','Affichage|Diskwel']],
 ['5.6','24/12/2026','Le son remis à neuf|Ar son adkempennet',['Les sirènes et les alarmes ne se coupent plus et ne repartent plus au début : celle qu’on entend reste, et chacune a sa place quand tout sonne à la fois|Ar c’hornioù hag ar galvoù-diwall ne droc’hont ket ken : an hini a vez klevet a chom, ha pep hini he deus he flas pa son pep tra war un dro','L’alarme du raid tourne sans trou ni saut|Galv-diwall an argad a dro hep toull na lamm','Hélicoptères, pluie, train et voitures ont un bruit régulier, même quand l’écran ralentit|Biñsaskelloù, glav, tren ha kirri o deus un trouz ingal, zoken pa c’horrek ar skramm','En pause, plus aucun bruit de la partie ; en revenant, plus de sons en rafale|E-pad an ehan, trouz ebet ken eus ar c’hoari ; o tistreiñ, sonioù a-stroll ebet ken','Le son revient tout seul après un appel ou un retour sur le jeu|Ar son a zistro e-unan goude ur galv pe un distro d’ar c’hoari','Les musiques ne baissent plus quand ça tire|Ar sonerezh ne izela ket ken pa vez tennoù'],['Sons|Sonioù']],
 ['5.5','24/12/2026','Dix morceaux à l’antenne|Dek tamm war an antenn',['Destyarkazuarkuan passe tout un programme : La Signorina di Sarajevo, trois morceaux qu’on n’entend que dans le jeu (TDTA, Ha ni, Belshateemek) et ceux de la radio du site|Destyarkazuarkuan a skign ur programm klok : La Signorina di Sarajevo, tri zamm ha na vezont klevet nemet er c’hoari (TDTA, Ha ni, Belshateemek) ha re radio al lec’hienn','Un poste de radio dans cinq maisons, à allumer ou éteindre ; tous les postes et tous les véhicules jouent le même morceau au même moment|Ur post radio e pemp ti, da enaouiñ pe da lazhañ ; an holl bostoù hag ar c’hirri a c’hoari ar memes tamm d’ar memes mare'],['Radio|Radio','Musique|Sonerezh']],
@@ -23522,7 +23523,7 @@ float bruit(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha
 float grain(vec2 p){return fract(52.9829189*fract(dot(floor(p),vec2(.06711056,.00583715))));}
 `;
 // 1. la lumière : ambiance, lampes avec ombres, soleil ou lune, et ce que le sol mouillé renvoie
-const FL40=TETE40+COMM40+`uniform sampler2D S,O,A,M;uniform vec4 L[${NL40}],K[${NL40}];uniform vec3 H[${NL40}];uniform int N,Q;uniform vec4 U;uniform vec3 US,AN;uniform float PL;uniform vec2 MZ;
+const FL40=TETE40+COMM40+`uniform sampler2D S,O,A,M;uniform vec4 L[${NL40}],K[${NL40}];uniform vec3 H[${NL40}];uniform int N,Q;uniform vec4 U;uniform vec3 US,AN;uniform float PL,NK;uniform vec2 MZ,NZ;uniform sampler2D NE;
 float haut(vec2 p){return texture(O,p/Z).r*64.;}
 float lum(vec2 p){return dot(texture(S,p/Z).rgb,vec3(.3,.59,.11));}
 void main(){vec2 p=floor(gl_FragCoord.xy)+.5;vec4 q=texture(O,p/Z);float g=q.g*64.,r0=q.r*64.;bool toit=q.b>.8,dedans=q.b>.3&&!toit;vec2 b=p+vec2(0.,g);
@@ -23535,6 +23536,7 @@ void main(){vec2 p=floor(gl_FragCoord.xy)+.5;vec4 q=texture(O,p/Z);float g=q.g*6
   if(D>R)continue;float f=1.-D*D/(R*R);f*=f;if(H[i].z>-1.){if(toit)continue;f*=smoothstep(H[i].z,H[i].z+.13,dot(-d/max(length(d),.01),H[i].xy))*smoothstep(0.,10.,D);if(f<.004)continue;}float om=0.;
   if(!toit){bool hors=r0<2.;int pas=Q>1?12:7;for(int s=0;s<pas;s++){float t=(float(s)+.35+j*.65)/float(pas);float h=haut(b+d*t);if(!hors){if(h<2.)hors=true;continue;}if(length(d*t)<(g>0.?8.:1.5))continue;float ray=mix(g*.7,K[i].w,t);om=max(om,smoothstep(0.,5.,h-ray)*(1.-.88*smoothstep(26.,104.,length(d*t))));}}
   float rel=1.+dot(n,normalize(d+.001))*.85;X+=K[i].rgb*L[i].w*f*3.9*rel*(1.-om*.93)*(toit?.34:1.);if(H[i].z>-1.)la+=L[i].w*f*(1.-om*.96);}
+ if(NK>.005){X+=texture(NE,p/NZ).rgb*NK*(dedans?.08:g>.5&&!toit?.8:1.);if(mouille>.02)X+=(texture(NE,(p+vec2(ond*14.,-20.))/NZ).rgb*1.1+texture(NE,(p+vec2(ond*20.,-38.))/NZ).rgb*.8)*mouille*NK*(.55+.9*bruit((p+C)*vec2(.5,.09)+vec2(0.,T*1.1)));}
  E+=X/(1.+max(X.r,max(X.g,X.b))*.62);
  if(!dedans&&U.w>.01){float om=0.;if(!toit){bool hors=r0<2.;float lg=min(66.,46./U.z);int pas=Q>1?16:9;for(int s=0;s<pas;s++){float t=(float(s)+.3+j*.7)/float(pas)*lg;float h=haut(b+U.xy*t*vec2(1.,.8));if(!hors){if(h<2.)hors=true;continue;}if(t<(g>0.?7.:1.))continue;om=max(om,smoothstep(0.,4.,h-(g*.8+t*U.z)));}}
   E+=US*U.w*(1.+dot(n,U.xy)*1.1)*(1.-om);}
@@ -23581,7 +23583,7 @@ function pret40(){
   const inf=g.getExtension('WEBGL_debug_renderer_info'),nom=String(g.getParameter(inf?inf.UNMASKED_RENDERER_WEBGL:g.RENDERER));G.nom=nom;if(!window.__lum40&&/swiftshader|llvmpipe|software|basic render/i.test(nom)){g.getExtension('WEBGL_lose_context')?.loseContext();return false}
   G.P={L:prog40(g,FL40),M:prog40(g,FM40),B:prog40(g,FB40),F:prog40(g,FF40)};
   const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
-  G.X={S:tex40(g,1),O:tex40(g),A:tex40(g,1),M:tex40(g,1),E:tex40(g,1),C:tex40(g,1),b1:tex40(g,1),b2:tex40(g,1),b3:tex40(g,1)};G.fb=g.createFramebuffer();
+  G.X={N:tex40(g,1),S:tex40(g,1),O:tex40(g),A:tex40(g,1),M:tex40(g,1),E:tex40(g,1),C:tex40(g,1),b1:tex40(g,1),b2:tex40(g,1),b3:tex40(g,1)};G.fb=g.createFramebuffer();
   k.addEventListener('webglcontextlost',e=>{e.preventDefault();k.hidden=true;if(G.k===k){G.on=false;G.gl=null}},false);k.addEventListener('webglcontextrestored',()=>{k.remove();if(G.k===k)Object.assign(G,{k:null,gl:null,vu:false})},false);
   // une puce neuve n'a plus rien en mémoire : tout se recharge, et l'ancienne toile s'en va
   for(const v of document.querySelectorAll('#lum40'))v.remove();Object.assign(G,{k,gl:g,mat:null,Z:[0,0],t:0,lent:0});$('#game').before(k);return true}catch(e){warn28('lumière 4.0',e);G.gl=null;return false}
@@ -23639,7 +23641,8 @@ function rendu40(left,top){
  const time=now%997,pg=(P,w,h,to)=>{g.useProgram(P.p);if(to){g.bindFramebuffer(g.FRAMEBUFFER,G.fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,to.t,0)}else g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h);const u=P.u;u.V&&g.uniform2f(u.V,viewW,viewH);u.Z&&g.uniform2f(u.Z,Z[0],Z[1]);u.C&&g.uniform2f(u.C,left,top);u.T&&g.uniform1f(u.T,time);return u},tx=(u,n,q,i)=>{if(!u[n])return;g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,q.t);g.uniform1i(u[n],i)};
  // 1
  const L=G.L,nl=min(L.length,G.niv>1?NL40:8),a4=new Float32Array(NL40*4),k4=new Float32Array(NL40*4),h4=new Float32Array(NL40*3);for(let i=0;i<nl;i++){const q=L[i],e=teinte40(q.c);a4.set([q.x-left,q.y-top,q.r*1.32,q.a],i*4);k4.set([e[0],e[1],e[2],q.h],i*4);h4.set(q.d?[cos(q.d[0]),sin(q.d[0]),q.d[1]]:[1,0,-2],i*3)}G.nb=nl;
- let u=pg(G.P.L,viewW,viewH,X.E);tx(u,'S',X.S,0);tx(u,'O',X.O,1);tx(u,'A',X.A,2);tx(u,'M',X.M,3);g.uniform4fv(u.L,a4);g.uniform4fv(u.K,k4);g.uniform3fv(u.H,h4);g.uniform1i(u.N,nl);g.uniform1i(u.Q,G.niv);g.uniform4fv(u.U,S0);g.uniform3fv(u.US,SC);g.uniform3fv(u.AN,an);g.uniform1f(u.PL,G.pluie);g.uniform2f(u.MZ,LUM27.cv.width*Q27,LUM27.cv.height*Q27);g.drawArrays(g.TRIANGLES,0,3);
+ const ne60=carte60(left,top);if(ne60){g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.bindTexture(g.TEXTURE_2D,X.N.t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,ne60)}
+ let u=pg(G.P.L,viewW,viewH,X.E);if(ne60){tx(u,'NE',X.N,4);g.uniform2f(u.NZ,ne60.width*4,ne60.height*4)}g.uniform1f(u.NK,ne60?.45+4.2*sm31(.1,.6,nuit):0);tx(u,'S',X.S,0);tx(u,'O',X.O,1);tx(u,'A',X.A,2);tx(u,'M',X.M,3);g.uniform4fv(u.L,a4);g.uniform4fv(u.K,k4);g.uniform3fv(u.H,h4);g.uniform1i(u.N,nl);g.uniform1i(u.Q,G.niv);g.uniform4fv(u.U,S0);g.uniform3fv(u.US,SC);g.uniform3fv(u.AN,an);g.uniform1f(u.PL,G.pluie);g.uniform2f(u.MZ,LUM27.cv.width*Q27,LUM27.cv.height*Q27);g.drawArrays(g.TRIANGLES,0,3);
  // 2
  const fe=new Float32Array(NF40*4),wa=new Float32Array(NW40*4);let nf=0,nw=0;const feu=(x,y,r)=>{if(nf<NF40&&x>left-40&&x<left+viewW+40&&y>top-20&&y<top+viewH+60){fe.set([x-left,y-top,max(6,r),1],nf*4);nf++}};
  for(const f of fires15)feu(f.x,f.y,f.r);for(const m of motors)if(m.burning>0)feu(m.x,m.y,16);for(const q of waves)if(q.age<.62&&nw<NW40&&visible(q,220)){wa.set([q.x-left,q.y-top,14+q.age*300,(1-q.age/.62)**1.5],nw*4);nw++}
@@ -26131,6 +26134,74 @@ SIEGES42.osteka.splice(0,99,[640,1856],[672,1868],[704,1868],[736,1868],[768,186
 // ------------------------------------------------ les flaques sèchent quand il ne pleut plus, et reviennent avec la pluie
 let sec59=1;const _b59Flaq=drawPuddlesAndReflections;drawPuddlesAndReflections=function(t){
  const P=puddles,k=sec59;if(k>.98)return _b59Flaq(t);if(k<.04)return;const f=.35+.65*k;puddles=P.filter(p=>visible(p,p.rx+40)).map(p=>({...p,rx:p.rx*f,ry:p.ry*f}));const a=c.globalAlpha;c.globalAlpha=a*min(1,k*1.5);try{_b59Flaq(t)}finally{puddles=P;c.globalAlpha=a}};
+// ============================================================================
+// OBAYTAR 5.8 • les néons de la place du marché : un double tube sur tout le tour du toit, qui éclaire vraiment la rue piétonne
+// ============================================================================
+// [tube du dehors, tube du dedans, jeu de lumière] · 0 respire, 1 la lumière court, 2 les deux tubes se répondent, 3 un tube fatigué grésille
+const TUB60={13:['#ffb52e','#19d8c4',1],15:['#ff2fa0','#19dcff',2],24:['#19dcff','#a94bff',1]}; // seulement autour de la place du marché, le long de la rue piétonne
+const NEO60={k:null,q:null,H:new Map(),E:new Map(),C:new Map(),M:116,n:0,o:null},nuit60=()=>.5+.5*cos(T*sectorTime/(60*minutes)),
+ tub60=o=>o&&TUB60[o.id]||null,cad60=o=>[o.x,o.y-8,o.x+o.w,o.y+o.h-22],hz60=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-F(v)};
+// allumé à la tombée du jour, chacun à son heure, en hoquetant ; en plein jour il ne reste qu'une lueur
+function etat60(o){
+ const id=o.id+':'+o.x;let q=NEO60.E.get(id);if(!q)NEO60.E.set(id,q={h:hz60(o.id+o.x*.013),on:null,t:-9,gr:0,tz:0,f:-1,v:1});
+ if(q.f===now)return q;q.f=now;const N=nuit60(),w=N>.16+.16*q.h;if(q.on===null)q.on=w;else if(q.on!==w){q.on=w;q.t=now}
+ const e=now-q.t;let v=q.on?1:.2;if(e>=0&&e<1.5)v=q.on?(hz60(F(e*17)+o.id*7)>.62-e*.36?1:.12):.2+.8*max(0,1-e*2.4);
+ const m=TUB60[o.id][2];q.a=q.b=v;
+ if(q.on&&e>=1.5){const s=now+q.h*40;if(m===0)q.a=v*(.86+.14*sin(s*1.35)),q.b=v*(.86+.14*sin(s*1.35+1.4));else if(m===2){const u=sm31(-.35,.35,sin(s*1.05));q.a=v*(.3+.7*u);q.b=v*(1-.7*u)}else if(m===1)q.a=v*.82;
+  else{if(now>q.gr){q.gr=now+2.4+hz60(F(now))*7;q.tz=now+.5+hz60(F(now)+3)*.8}q.mal=now<q.tz&&hz60(F(now*21))<.55?.1:1;if(q.mal<1&&now>(q.so||0)&&me&&H(me.x-o.x-o.w/2,(me.y-o.y-o.h)*1.4)<o.w*.6&&canSound()){q.so=now+.16;tone('noise',6200,3100,.05,.035,{x:cl(me.x,o.x,o.x+o.w),y:o.y+o.h})}}}
+ q.v=(q.a+q.b)/2;return q
+}
+// la teinte d'un tube selon sa force : du verre éteint au blanc brûlant
+function tn60(col,v,coeur){const s=R(cl(v,0,1)*8),id=col+s+(coeur?'c':'');let r=NEO60.C.get(id);if(!r)NEO60.C.set(id,r=coeur?mix27(mix27(col,'#1c222c',.5*(1-s/8)),'#ffffff',.16+.56*s/8):mix27(col,'#1a1f28',.62*(1-s/8)));return r}
+// les morceaux de tube encore entiers : un trou dans le mur ou le toit casse le verre
+function bouts60(o){
+ const n=(o.holes15||[]).length;if(o.b60&&o.b60.n===n)return o.b60;const [x0,y0,x1,y1]=cad60(o),L0=[];
+ const cote=(k,ax,ay,bx,by,g)=>{const h=ay===by,l=h?bx-ax:by-ay;let t=0;while(t<l-3){const e=min(l,t+g);const mx=h?ax+(t+e)/2:ax,my=h?ay:ay+(t+e)/2;if(!(o.holes15||[]).some(q=>H(q.x-mx,q.y-11-my)<q.r+10))L0.push([k,h?ax+t:ax,h?ay:ay+t,h?e-t-2:2,h?2:e-t-2,L0.length]);t=e}};
+ for(const [k,d] of [[0,0],[1,5]]){const g=k?26:22;cote(k,x0+d,y0+d,x1-d,y0+d,g);cote(k,x0+d,y1-d-(k?0:1),x1-d,y1-d-(k?0:1),g);cote(k,x0+d,y0+d+2,x0+d,y1-d-2,g);cote(k,x1-d-(k?2:3),y0+d+2,x1-d-(k?2:3),y1-d-2,g)}
+ // les deux tubes d'angle descendent la façade jusqu'au trottoir
+ for(const x of [x0,x1-3])if(!(o.holes15||[]).some(q=>H(q.x-x,q.y-y1-12)<q.r+8))L0.push([0,x,y1+2,2,17,L0.length]);
+ L0.n=n;return o.b60=L0
+}
+function neon60(o,al){
+ const D=tub60(o),q=etat60(o),[x0,y0,x1,y1]=cad60(o),L0=camX-viewW/2-6,T0=camY-viewH/2-6,X9=L0+viewW+12,Y9=T0+viewH+12;c.save();c.globalAlpha*=al;
+ const B=bouts60(o),mort=D[2]===3?F(q.h*B.length):-1;
+ // la réglette, puis le verre, puis le gaz qui brûle
+ for(const [k,x,y,w,h,i] of B){if(x>X9||y>Y9||x+w<L0||y+h<T0)continue;const hor=h===2,v=(k?q.b:q.a)*(i===mort||i===mort+1?(q.mal??1):1),a=tn60(D[k],v),e=tn60(D[k],v,1);
+  if(k){if(hor){b(x-1,y,w+3,3,'#0a0d13');b(x,y,w,1,e);b(x,y+1,w,1,a)}else{b(x,y-1,3,h+3,'#0a0d13');b(x,y,1,h,e);b(x+1,y,1,h,a)}}
+  else if(hor){b(x-1,y-1,w+3,5,'#0a0d13');b(x,y,w,3,a);b(x,y+1,w,1,e)}else{b(x-1,y-1,5,h+3,'#0a0d13');b(x,y,3,h,a);b(x+1,y,1,h,e)}}
+ // le halo serré autour du verre
+ if(q.v>.25){c.globalCompositeOperation='lighter';for(const [k,z] of [[0,q.a],[1,q.b]]){const d=k?5:0;for(const [r,f] of [[2,.2],[5,.09]]){c.globalAlpha=al*f*z;c.strokeStyle=D[k];c.lineWidth=r*2;c.strokeRect(x0+d+1,y0+d+1,x1-x0-2*d-2,y1-y0-2*d-1)}}c.globalAlpha=al;c.globalCompositeOperation='source-over'}
+ // la lumière qui court autour du toit
+ if(D[2]===1&&q.on&&!(o.holes15||[]).length){const w=x1-x0,h=y1-y0,P=2*(w+h),n=max(2,R(P/210)),s0=now*96;
+  for(let i=0;i<n;i++)for(let j=0;j<9;j++){const s=((s0+i*P/n-j*3)%P+P)%P,v=1-j/9;let x,y;if(s<w){x=x0+s;y=y0}else if(s<w+h){x=x1-3;y=y0+s-w}else if(s<2*w+h){x=x1-(s-w-h)-2;y=y1-1}else{x=x0;y=y1-(s-2*w-h)}if(x<L0||x>X9||y<T0||y>Y9)continue;b(R(x),R(y),3,3,tn60(D[0],.6+.4*v,1));if(j<4)b(R(x),R(y)+1,3,1,'#ffffff')}}
+ c.restore()
+}
+// ------------------------------------------------ la tache de lumière d'un bâtiment, calculée une fois : le sol, le trottoir et le bord du toit
+function halo60(o){
+ const id=o.id+':'+o.x;let s=NEO60.H.get(id);if(s)return s;const M=NEO60.M,D=tub60(o),[x0,y0,x1,y1]=cad60(o),w=Math.ceil((o.w+2*M)/4),h=Math.ceil((o.h+2*M)/4),k=cv(w,h),g=k.getContext('2d'),d=g.createImageData(w,h),
+  C=D.slice(0,2).map(t=>[1,3,5].map(i=>(parseInt(t.slice(i,i+2),16)/255)**1.7)),X0=o.x-M,Y0=o.y-M;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const X=X0+i*4+2,Y=Y0+j*4+2,dd=X>x0&&X<x1&&Y>y0&&Y<y1;let e,u;
+  if(dd){e=min(X-x0,x1-X,Y-y0,y1-Y);u=.78/(1+(e/15)**2)}else{const dx=max(x0-X,0,X-x1),y=Y-y1,dy=Y<y0?y0-Y:y<=0?0:y<=22?y*.3:y-22+7;e=H(dx,dy);u=1/(1+(e/36)**2)}
+  u*=cl(1.12-e/M,0,1);const m=dd?.3+.7*cl(e/9,0,1):cl(e/70,0,1)*.5,p=(j*w+i)*4;for(let t=0;t<3;t++)d.data[p+t]=R(255*u*(C[0][t]*(1-m)+C[1][t]*m));d.data[p+3]=255}
+ g.putImageData(d,0,0);s={k,X:X0,Y:Y0};NEO60.H.set(id,s);return s
+}
+// la carte des néons vus à l'écran, quatre fois plus petite que l'image
+function carte60(left,top){
+ const w=Math.ceil(viewW/4)+1,h=Math.ceil(viewH/4)+1,M=NEO60.M;let k=NEO60.k;NEO60.n=0;
+ for(const o of rooms){if(!tub60(o)||o.x-M>left+viewW||o.x+o.w+M<left||o.y-M>top+viewH||o.y+o.h+M<top)continue;
+  if(!NEO60.n++){if(!k||k.width!==w||k.height!==h){k=NEO60.k=cv(w,h);NEO60.q=k.getContext('2d')}const g=NEO60.q;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,w,h);g.globalCompositeOperation='lighter';g.imageSmoothingEnabled=true}
+  const s=halo60(o),q=etat60(o),G=RV29.g.get(o.id),p=G?G.p:0;NEO60.q.globalAlpha=cl(q.v*(D60(o))*(1-.45*p),0,1);NEO60.q.drawImage(s.k,(s.X-left)/4,(s.Y-top)/4)}
+ return NEO60.n?k:null
+}
+const D60=o=>max(.25,1-.16*(o.holes15||[]).length);
+// ------------------------------------------------ dans la rue : le tube passe derrière les mâts et devant le toit ; ouvert, il s'efface avec lui
+const _b60Drap=flagsDraw24a;flagsDraw24a=function(o,a){if(NEO60.o===o){NEO60.o=null;neon60(o,NEO60.al)}return _b60Drap(o,a)};
+const _b60Toit=roofDraw29;roofDraw29=function(o){
+ if(mode!=='match'||!tub60(o))return _b60Toit(o);const G=RV29.g.get(o.id),p=G?G.p:0;NEO60.al=cl(1-p*1.05,0,1);NEO60.o=NEO60.al>.02?o:null;const r=_b60Toit(o);if(NEO60.o===o){NEO60.o=null;try{neon60(o,NEO60.al)}catch(e){warn28('néon',e)}}return r};
+// sans la puce graphique : la même tache, ajoutée simplement
+const _b60Lum=lumen27;lumen27=function(){const r=_b60Lum();if(!LU40.on&&mode==='match'){const l=camX-F(viewW/2),t=camY-F(viewH/2),k=carte60(l,t);if(k){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.1+.3*nuit60();c.imageSmoothingEnabled=true;c.drawImage(k,l,t,k.width*4,k.height*4);c.restore()}}return r};
+const _b60Start=start;start=function(...a){NEO60.E.clear();for(const o of rooms)o.b60=null;return _b60Start(...a)};
+window.__obaytarV60={NEO60,TUB60,etat60,halo60,carte60};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
