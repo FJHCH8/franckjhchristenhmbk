@@ -2367,6 +2367,7 @@ const row=(a,t)=>'<div class="row"><span>'+a+'</span><small>'+t+'</small></div>'
 // ---------------------------------------------------------------- Obaytar 4.8 • (d) la page « Version » : chaque version, ses nouveautés, ce qu'il y avait déjà et ce qui a été retiré
 // [numéro, date, titre, nouveautés, ce qui reste ensuite dans le jeu] ; textes « français|breton », un troisième champ = version où la chose a disparu
 const VERS48={i:0,de:'',L:[
+['5.7','24/12/2026','La croix et le gibet gardent leur mort|Ar groaz hag ar groug a vir o marv',['La croix reste debout avec le corps ; au condamné suivant, on la couche, on arrache les clous, on porte le corps à deux et on le pose à terre|Ar groaz a chom en he sav gant ar c’horf ; evit ar c’hondaonet da-heul e vez gourvezet, tennet an tachoù, douget ar c’horf gant daou zen ha lakaet war an douar','Pareil au gibet : on rend la corde, on descend le pendu, on le porte à l’écart, puis la trappe se referme|Memes tra ouzh ar groug : diskennet ar c’horf, douget pelloc’h, ha serret an trap','Les drapeaux tiennent à de vrais mâts, avec un socle de pierre et une boule dorée|Ar bannieloù a zo stag ouzh gwernioù gwir, war ur sichenn vaen','Les soldats ne se tiennent plus les uns dans les autres, et personne ne s’assoit dans le lac|Ne chom ket mui ar soudarded an eil e-barzh egile, ha den ne azez el lenn','Les flaques sèchent quand la pluie s’arrête|Sec’hañ a ra ar poulloù-dour pa baouez ar glav'],['Exécutions|Lazhadegoù','Affichage|Diskwel']],
 ['5.6','24/12/2026','Le son remis à neuf|Ar son adkempennet',['Les sirènes et les alarmes ne se coupent plus et ne repartent plus au début : celle qu’on entend reste, et chacune a sa place quand tout sonne à la fois|Ar c’hornioù hag ar galvoù-diwall ne droc’hont ket ken : an hini a vez klevet a chom, ha pep hini he deus he flas pa son pep tra war un dro','L’alarme du raid tourne sans trou ni saut|Galv-diwall an argad a dro hep toull na lamm','Hélicoptères, pluie, train et voitures ont un bruit régulier, même quand l’écran ralentit|Biñsaskelloù, glav, tren ha kirri o deus un trouz ingal, zoken pa c’horrek ar skramm','En pause, plus aucun bruit de la partie ; en revenant, plus de sons en rafale|E-pad an ehan, trouz ebet ken eus ar c’hoari ; o tistreiñ, sonioù a-stroll ebet ken','Le son revient tout seul après un appel ou un retour sur le jeu|Ar son a zistro e-unan goude ur galv pe un distro d’ar c’hoari','Les musiques ne baissent plus quand ça tire|Ar sonerezh ne izela ket ken pa vez tennoù'],['Sons|Sonioù']],
 ['5.5','24/12/2026','Dix morceaux à l’antenne|Dek tamm war an antenn',['Destyarkazuarkuan passe tout un programme : La Signorina di Sarajevo, trois morceaux qu’on n’entend que dans le jeu (TDTA, Ha ni, Belshateemek) et ceux de la radio du site|Destyarkazuarkuan a skign ur programm klok : La Signorina di Sarajevo, tri zamm ha na vezont klevet nemet er c’hoari (TDTA, Ha ni, Belshateemek) ha re radio al lec’hienn','Un poste de radio dans cinq maisons, à allumer ou éteindre ; tous les postes et tous les véhicules jouent le même morceau au même moment|Ur post radio e pemp ti, da enaouiñ pe da lazhañ ; an holl bostoù hag ar c’hirri a c’hoari ar memes tamm d’ar memes mare'],['Radio|Radio','Musique|Sonerezh']],
 ['5.4','24/12/2026','Destyarkazuarkuan|Destyarkazuarkuan',['Une seule radio pour toute l’île : Destyarkazuarkuan. Un bouton : allumée ou éteinte, et ton choix reste d’un véhicule à l’autre|Ur radio hepken evit an enez a-bezh : Destyarkazuarkuan. Un nozelenn : war enaou pe lazhet, ha da zibab a chom eus ur c’harr d’egile','La ville porte son nom : Destyarkazu, et son quartier Koun|He anv he deus kêr : Destyarkazu, hag he c’harter Koun'],['Destyarkazuarkuan|Destyarkazuarkuan','Destyarkazu|Destyarkazu']],
@@ -23219,7 +23220,7 @@ function paras37(x,y,K,v){// une toile à huit pans, bordée de festons
  const rx=17,ry=9;oval(x,y,rx+1,ry+1,ink);pix22(x-rx,y-ry-4,2*rx+1,2*ry+6,(X,Y)=>{const dx=(X-x)/rx,dy=(Y-y)/ry,d=dx*dx+dy*dy;if(d>1)return 0;const a=atan2(dy+.18,dx),s=F((a+PI)/T*8+.5)%2,q=.78-(dx*.18+dy*.24)-(d>.86?.26:0);return sh32p(ramp34(s?K[0]:K[1]),q,X,Y)});b(x-1,y-6,3,3,ink);dot(x,y-5,'#e8dcc0')}
 const DES37=new Set(['terrace','planter','lant37','bac37','borne37','morris37','fleur37']);
 function dec37(d){if(DES37.has(d.type)){const q=spr37(d);c.drawImage(q.s,q.x,q.y);return true}if(d.type!=='lamp30')return false;const {x,y}=d,v=(x*7+y*3)|0;decB37(d);{const s=d.side||1;if(v%3!==1){const X=x+s*5+(s<0?1:0);b(X,y-34,1,4,ink);b(X-4,y-30,9,6,ink);b(X-3,y-29,7,4,'#3f724a');for(let i=0;i<5;i++)fl37(X-3+(i*3)%7,y-29+(i*2)%4,v+i%2*2)}
-  if(abs(x-1536)<64||abs(y-1560)<64){const X=x-s*6,k=['#1d4f8a','#b23a34','#1f6a5a'][v%3];b(X-4,y-33,9,1,ink);b(X-4,y-32,9,17,ink);b(X-3,y-31,7,14,k);b(X-3,y-31,7,1,mix(k,46));b(X-3,y-20,7,1,'#e8dcc0');oval(X,y-26,2.6,2.6,'#f4efe4');oval(X,y-26,1.2,1.2,k);b(X-3,y-17,2,2,k);b(X+2,y-17,2,2,k)}}return true}
+  if(!d.nu59&&(abs(x-1536)<64||abs(y-1560)<64)){const X=x-s*6,k=['#1d4f8a','#b23a34','#1f6a5a'][v%3];b(X-4,y-33,9,1,ink);b(X-4,y-32,9,17,ink);b(X-3,y-31,7,14,k);b(X-3,y-31,7,1,mix(k,46));b(X-3,y-20,7,1,'#e8dcc0');oval(X,y-26,2.6,2.6,'#f4efe4');oval(X,y-26,1.2,1.2,k);b(X-3,y-17,2,2,k);b(X+2,y-17,2,2,k)}}return true}
 function des37(t,x,y,v){switch(t){
  case 'terrace':{const K=TOILE34[(v*5>>2)&7];oval(x+3,y+2,18,5,'#05080d55');for(const s of [-1,1]){const X=x+s*12;b(X-4,y-9,8,11,ink);b(X-3,y-8,6,4,K[0]);b(X-3,y-8,6,1,mix(K[0],40));b(X-3,y-4,6,3,'#b98a5c');dot(X-3,y,'#b98a5c');dot(X+2,y,'#b98a5c')}
   b(x,y-22,1,22,'#c9c2b2');oval(x,y-2,8,4.4,ink);oval(x,y-3,7,3.4,'#e9e4d6');oval(x+1,y-2.4,5,2,'#d4cdbb');b(x-4,y-5,3,2,'#a84a3a');b(x+2,y-4,2,2,'#f4f6ee');dot(x+3,y-5,'#6a4222');paras37(x,y-19,K,v);return true}
@@ -23623,7 +23624,7 @@ function plat40(){return !!(me.dead||me.down||KC33.on||CIEL35.on||flight>0)}
 function rendu40(left,top){
  const G=LU40,g=G.gl,X=G.X,t0=performance.now(),dt=G.t?t0-G.t:16;G.t=t0;
  if(dt<250&&!document.hidden){G.lent+=((dt>42?1:0)-G.lent)*.012;if(G.lent>.7&&G.auto!==false){G.niv--;G.lent=.2;if(G.niv<=0){G.on=false;G.k.hidden=true;return false}}}
- const jour=sectorTime/(60*minutes),nuit=.5+.5*cos(T*jour),d1=cl(dt/1000,0,.1);G.sol+=((climate===1?.3:climate===2?.22:1)-G.sol)*min(1,d1*.45);G.brume+=((climate===2?1:0)-G.brume)*min(1,d1*.25);G.pluie+=((climate===2?.35:climate===1?1:.8)-G.pluie)*min(1,d1*.3);
+ const jour=sectorTime/(60*minutes),nuit=.5+.5*cos(T*jour),d1=cl(dt/1000,0,.1);G.sol+=((climate===1?.3:climate===2?.22:1)-G.sol)*min(1,d1*.45);G.brume+=((climate===2?.45:0)-G.brume)*min(1,d1*.25);G.pluie+=((climate===2?.35:climate===1?1:.8)-G.pluie)*min(1,d1*.3);
  if(!G.mat||G.matN!==rooms){G.matN=rooms;G.mat=matiere40();g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.bindTexture(g.TEXTURE_2D,X.M.t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,G.mat);G.mat.width=G.mat.height=1}
  const O=hauteurs40(left,top),Z=G.Z;if(viewW>Z[0]||viewH>Z[1]){Z[0]=max(Z[0],viewW);Z[1]=max(Z[1],viewH);
   const al=(q,w,h)=>{q.w=w;q.h=h;g.bindTexture(g.TEXTURE_2D,q.t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null)};al(X.S,Z[0],Z[1]);al(X.O,Z[0],Z[1]);al(X.E,Z[0],Z[1]);al(X.C,Z[0],Z[1]);al(X.b1,Math.ceil(Z[0]/2),Math.ceil(Z[1]/2));al(X.b2,Math.ceil(Z[0]/6),Math.ceil(Z[1]/6));al(X.b3,Math.ceil(Z[0]/6),Math.ceil(Z[1]/6));X.A.w=0}
@@ -24614,7 +24615,7 @@ const autos46=()=>TR46.lim.length?[...motors,...TR46.lim.map(l=>Object.assign(l.
 // ------------------------------------------------ dans la file des profondeurs : les chefs, le corps qui reste, l'hélico
 const _b46Stage=stage29;stage29=function(list){
  const r=_b46Stage(list);if(mode!=='match')return r;for(const e of TR46.ch)if(!e.orque41&&!e.heli17)r.push(e);
- for(const k of ['croix','gibet']){const q=TR46.reste[k];if(q&&visible({x:q.x+55,y:q.y+70},90))r.push({y:q.d,d29(){c.drawImage(q.im,q.x,q.y)}})}
+ for(const k of ['croix','gibet']){const q=TR46.reste[k];if(q&&visible({x:q.x+55,y:q.y+70},90))r.push({y:q.d,d29(){resteD59(k,q)}})}
  const j=TR46.jet;if(j){const u=(now-j.t)/.32;if(u>=0&&u<1)r.push({y:j.y1+6,d29(){for(let i=0;i<5;i++){const v=cl(u-i*.05,0,1),X=j.x+(j.x1-j.x)*v,Y=j.y+(j.y1-j.y)*v*v-3*sin(v*PI);b(R(X),R(Y),i?1:2,i?1:2,i%2?'#cfe0dc':'#f4fbf8')}}})}
  return r
 };
@@ -25323,7 +25324,7 @@ function arrive50(){
  // ils viennent par la rue ; ce qui n'est pas vu est déjà fait
  JP50.M=P.map((q,i)=>{const p=joueur50(i),B=L.p.slice(0,-1);let n=0;B.forEach((z,j)=>{if(H(z[0]-q[0],z[1]-q[1])<H(B[n][0]-q[0],B[n][1]-q[1]))n=j});const tr0=[...B.slice(0,n+1).map(z=>[z[0],z[1]+(i%2?5:-5)]),q];let d=tr0.length-1;while(d>0&&visible({x:tr0[d][0],y:tr0[d][1]},40))d--;p.tr=tr0;p.j=d+1;p.x=tr0[d][0];p.y=tr0[d][1];p.w=d===tr0.length-1?0:i*.5;p.la=p.j>=tr0.length;p.jeu50=false;return p})
 }
-const JOUE50=/^(marche|lieu|baisse|allonge|cloue|leve|croix|monte|corde|trappe|pendu|mort|billot|genou|hache)$/;
+const JOUE50=/^(marche|lieu|baisse|baisse59|monte59|allonge|cloue|leve|croix|monte|corde|trappe|pendu|mort|billot|genou|hache)$/;
 function joan50(dt){
  const S=SAC34,J=JP50;if(!J.ph){if(S.on&&S.lieu&&/convoi|sort|marche|lieu/.test(S.ph))arrive50();return}
  const doit=S.on&&(JOUE50.test(S.ph)||S.ph==='depart'&&(S.t<7||(S.dep?.e||0)<1)),la=J.M.filter(p=>p.la).length>1,vite=doit&&J.ph!=='part'?84:46;
@@ -26002,6 +26003,134 @@ for(const ev of ['touchend','pointerup','click','keydown'])addEventListener(ev,e
 // dans l'église et au temple, on n'entend que leur chant
 const _z58Zone=zoneTick21;zoneTick21=function(z){if(!z.sacre&&z.key!=='joan'){const o=observer(),r=o&&spot(o.x,o.y);if(r&&(r.id===46||r.id===47)){zoneStop21(z);return}}return _z58Zone(z)};
 window.__obaytarV58={K58,UI58,M58,B58,L58,D58,veille58,veut58,silence58,rotor58,get sfx(){return sfx},get ui(){return SONG27.ctx},get mo(){return mo58}};
+// ============================================================================
+// OBAYTAR 5.7 • (a) les drapeaux tiennent à un mât, la croix et le gibet gardent le corps, puis on le descend et on le pose à terre
+// ============================================================================
+// ------------------------------------------------ les drapeaux : une étoffe ourlée, tenue par deux anneaux, sur un mât scellé dans la pierre
+const TOI59={};
+function toile59(q,w,h){const id=q+'.'+w+'.'+h;if(TOI59[id])return TOI59[id];const k=cv(w,h);drawIn(k,()=>{c.drawImage(toile42(q,w,h),0,0);b(0,0,w,1,'#343a42');b(0,h-1,w,1,'#050608');b(w-1,0,1,h,'#2a2f36');b(0,0,2,h,'#d8d2c0');b(0,0,1,h,'#f2ecda')});return TOI59[id]=k}
+function vent59(q,x,y,w,h,dir,ph,amp=2.4){const k=toile59(q,w,h);
+ for(let i=0;i<w;i++){const u=i/w,a=now*5.4-i*.3+ph,dy=R(sin(a)*u*amp+u*u*amp*.8),cs=cos(a)*u,X=dir>0?x+i:x-1-i;b(X,y+dy-1,1,h+2,ink);c.drawImage(k,i,0,1,h,X,y+dy,1,h);if(abs(cs)>.2)b(X,y+dy,1,h,cs>0?'rgba(255,255,255,'+(cs*.18).toFixed(2)+')':'rgba(0,0,0,'+(-cs*.34).toFixed(2)+')')}
+ const X=dir>0?x+w:x-w-1,dy=R(sin(now*5.4-w*.3+ph)*amp+amp*.8);b(X,y+dy,1,h,ink)}
+// le mât : socle de pierre à deux degrés, acier clair, boule dorée
+function mat59(x,y,h){oval(x+5,y+2,11,3,'#05080d55');b(x-6,y-3,13,6,ink);b(x-5,y-2,11,4,'#a69f92');b(x-5,y-2,11,1,'#d6d1c2');b(x-4,y-6,9,4,ink);b(x-3,y-5,7,3,'#8f887c');b(x-3,y-5,7,1,'#bdb6a8');b(x-1,y-h,3,h-5,ink);b(x,y-h+1,1,h-6,'#dfe4e8');b(x+1,y-h+1,1,h-6,'#8b959d');b(x-1,y-h-4,4,5,ink);b(x,y-h-3,2,3,'#e2b34a');b(x,y-h-3,1,1,'#fff0b8')}
+const anneaux59=(x,y,h,dir)=>{for(const j of [2,h-4])b(dir>0?x+1:x-1,y+j,2,1,'#e6edf0')};
+const gene59=(p,x0,x1,y0,y1)=>{const g=units.some(u=>!u.dead&&!u.car&&!u.prison&&!u.heli17&&u.x>x0-13&&u.x<x1+13&&u.y>y0&&u.y-36<y1);return p.a43=(p.a43??1)+((g?.2:1)-(p.a43??1))*.16};
+flagsDraw24a=function(o,alpha){
+ const F2=o.fl24a;if(!F2||alpha<.05)return;const wd=wind21&&wind21.x<0?-1:1,H0=44,w=26,h=20;c.save();c.globalAlpha=alpha;
+ for(const p of F2.spots){if(!visible(p,70))continue;const y=R(p.y+1),x=R(p.x),top=y-H0,fy=R(top+2+(1-F2.h)*16);mat59(x,y,H0);
+  c.globalAlpha=alpha*gene59(p,wd>0?x:x-w,wd>0?x+w:x,fy,fy+h);vent59(F2.team<0?-1:F2.team,wd>0?x+2:x-1,fy,w,h,wd,p.seed);anneaux59(x,fy,h,wd);c.globalAlpha=alpha}
+ c.restore()};
+// ceux de l'ancienne carte, dont le mât avait été repeint : ils ont retrouvé un vrai mât, à une place où il ne gêne pas
+const DRA59={l:[],ok:null};
+function drapeaux59(){
+ if(DRA59.ok===anim22)return DRA59.l;DRA59.ok=anim22;DRA59.l=[];
+ for(let i=anim22.length-1;i>=0;i--)if(anim22[i].k==='flag'){const q=anim22[i];anim22.splice(i,1);DRA59.l.push(q)}
+ const V=[];for(const q of DRA59.l){
+  // devant une façade, au plus deux, de part et d'autre
+  const o=rooms.find(r=>q.x>r.x&&q.x<r.x+r.w&&abs(q.y-(r.y+r.h))<30);if(o){if(V.some(v=>v.o===o)||flagSpots24a(o))continue;for(const s of [0,1])V.push({o,x:s?o.x+o.w-26:o.x+26,y:o.y+o.h+9})}
+  else V.push({x:q.x+43,y:q.y+14})}
+ // jamais dans un lampadaire, un arbre ou un bac : on glisse le long du mur
+ DRA59.l=V.map((v,i)=>{let X=v.x;if(v.o){const g=v.x<v.o.x+v.o.w/2?1:-1;for(let n=0;n<14;n++){const x=v.x+g*n*7;if(!decor.some(d=>abs(d.x-x)<20&&abs(d.y-v.y)<24)&&!pines.some(d=>abs(d.x-x)<26&&d.y>v.y-6&&d.y<v.y+50)&&!doors59(v.o).some(d=>abs(d.x-x)<34)){X=x;break}}}return {x:R(X),y:R(v.y),seed:i*1.9,o:v.o||null}});return DRA59.l
+}
+const doors59=o=>{try{return (typeof doors29==='function'?doors29(o):[])||[]}catch(e){return []}};
+flag22=function(){};
+// ------------------------------------------------ une étoffe tombée avec son lampadaire : chiffonnée par terre, au bout du poteau
+const ETO59=['#1d4f8a','#b23a34','#1f6a5a'],tis59=d=>d.type==='lamp30'&&(abs(d.x-1536)<64||abs(d.y-1560)<64);
+const _b59Knock=knock32;knock32=function(d,...a){
+ const t=kn32(d)&&tis59(d);if(t)d.nu59=1;const r=_b59Knock(d,...a);if(t){d.nu59=0;const o=K32.live[K32.live.length-1];if(r&&o&&o.d===d)o.et59=ETO59[((d.x*7+d.y*3)|0)%3]}return r};
+const _b59Props=drawProps32;drawProps32=function(){
+ for(const o of K32.live){if(!o.et59||!visible(o,60))continue;const k=o.et59,s=sin(o.f),x=R(o.x+o.dx*o.tall*s*.72),y=R(o.y+o.dy*o.tall*s*.6-o.tall*cos(o.f)*.72);
+  if(o.f>=1.45){const X=x+5,Y=y+6;oval(X+1,Y+2,11,4,'#05080f55');b(X-9,Y-3,17,7,ink);b(X-10,Y-1,20,4,ink);b(X-8,Y-2,15,5,k);b(X-9,Y,18,2,k);b(X-8,Y-2,6,1,mix(k,44));b(X+1,Y-1,5,1,mix(k,36));b(X-4,Y+1,6,1,mix(k,-34));b(X+4,Y+2,4,1,mix(k,-34));b(X-2,Y-1,3,2,'#efe8d8');b(X+6,Y,2,1,'#e8dcc0')}
+  else{b(x-4,y,9,14,ink);b(x-3,y+1,7,12,k);b(x-3,y+1,7,1,mix(k,46));b(x-1,y+5,3,3,'#efe8d8')}}
+ return _b59Props()};
+// ------------------------------------------------ deux personnes ne se tiennent jamais au même endroit
+const libre59=u=>u&&!u.dead&&!u.down&&!u.car&&!u.prison&&!u.heli17&&!u.mount&&!u.k29&&!u.cuff&&!u.convoy&&!u.aiding&&!u.asked&&!u.ch46&&!u.hosp17&&!u.hostage15&&!(SAC34.on&&(u===SAC34.c||SAC34.cast.includes(u)));
+function ecart59(dt){
+ const U=units.filter(libre59),n=U.length,v=26*dt;
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const p=U[i],q=U[j],dy=q.y-p.y;if(dy>11||dy<-11)continue;const dx=q.x-p.x,m=(p.horse||q.horse)?30:23;if(abs(dx)>=m||p.walking&&q.walking)continue;
+  const s=dx>0||dx===0&&i%2?1:-1;for(const [u,g] of [[p,-s],[q,s]]){if(u===me||u.walking)continue;if(!visible(u,60))continue;const X=u.x+g*v,Y=u.y+(g*s>0?1:-1)*(dy<0?-1:1)*v*.7;if(free(X,u.y,6))u.x=X;else if(free(u.x,Y,6))u.y=Y}}
+ // le pied de la croix est une pierre : on la contourne
+ for(const u of U){const x=(u.x-CROIX34.x)/15,y=(u.y-CROIX34.y)/7,d=x*x+y*y;if(d<1&&!(SAC34.on&&!corde34())){const l=Math.sqrt(d)||.01,X=CROIX34.x+x/l*15,Y=CROIX34.y+(d<.0001?1:y/l)*7;if(free(X,Y,4)){u.x=X;u.y=Y}}}
+}
+// ------------------------------------------------ un corps : on prend son image, on le porte, on le pose ; il redevient ensuite un mort comme les autres
+function corps59(p,x,y){
+ if(!p)return null;const n=COR43.length,q={...p,id:(p.id||0)+1000,x,y,px:x,py:y,face:1,prone29:0,down:false,dead:1,car:null,mount:null,heli17:null,alt36:0,sac34:false,fant46:false,k29:null,fall29:null,sit43:null,pz34:null,o36:null,k42:0,l42:0,a36:0,slot:0,walking:false,talking:-1,reload:0,flash:0,swing:0,recover:0,fx:0,burn:0},bl=blood,l=land22;
+ blood=false;land22=()=>true;try{corpse32(q,((p.id||0)*.37)%5)}catch(e){warn28('corps 5.7',e)}finally{blood=bl;land22=l}
+ return COR43.length>n?COR43.pop():null
+}
+const place59=(o,x,y)=>{const dx=R(x)-o.cx,dy=R(y)-o.cy;o.x+=dx;o.y+=dy;o.cx+=dx;o.cy+=dy};
+const pose59=(o,x,y)=>{if(!o)return;place59(o,x,y);o.ta=null;COR43.push(o);if(blood){stampBlood(x-6,y+1,7,'#4e0f0ec8');stampBlood(x+5,y+2,5,'#5a1210b0')}};
+function porte59(o,h){if(!o)return;oval(o.cx,o.cy+1,max(8,16-h*.4),max(2,5-h*.15),'#05080d'+(h>1?'44':'66'));c.drawImage(o.vu,o.x,o.y-R(h))}
+// ------------------------------------------------ la croix reste debout sur la place, avec celui qu'on y a laissé
+const LIT59={croix:[[742,752],[770,768],[664,742],[798,752]],gibet:[[522,1846],[496,1846],[514,1860],[490,1860]]};
+const lit59=k=>LIT59[k].find(q=>!COR43.some(o=>o.k==='corps'&&abs(o.cx-q[0])<24&&abs(o.cy-q[1])<11))||LIT59[k][F(Math.random()*4)];
+const _b59Reste=reste46;reste46=function(C){
+ const k=corde34()?'gibet':'croix';if(TR46.reste[k])depose59(k);_b59Reste(C);const q=TR46.reste[k];if(!q)return;q.p={...C};
+ // le même corps sans la corde, pour le moment où on le descend
+ if(k==='gibet')try{q.nu=drawIn(cv(110,130),()=>{const p={...C,x:0,y:0,alt36:0,face:-1,walking:false,slot:0,kn31:0,sac34:false};c.translate(55,112);c.save();posed29(p,{k:0,arms:'lie36'},0,()=>_b34fSoldat(p,0));c.restore();for(let i=0;i<3;i++)b(-6,-4+i,12,1,i%2?'#8f7a52':'#d8c49a');b(-7,-15,14,4,ink);b(-6,-14,12,1,'#e2c890');b(-6,-13,12,1,'#a5854e')})}catch(e){warn28('pendu 5.7',e)}
+};
+// posé d'un coup (scène passée)
+function depose59(k){const q=TR46.reste[k];TR46.reste[k]=null;const S=SAC34;if(S.d59){if(S.d59.o&&!S.d59.pose)pose59(S.d59.o,...lit59(k));S.d59=null}if(q&&q.p){const l=lit59(k);pose59(corps59(q.p,...l),...l)}}
+const _b59Supp=supplice34;supplice34=function(s){const k=corde34()?'gibet':'croix';if(TR46.reste[k]||SAC34.d59)depose59(k);return _b59Supp(s)};
+const _b59Clore=clore34;clore34=function(v){const D=SAC34.d59;if(D){SAC34.d59=null;if(D.o&&!D.pose)pose59(D.o,D.x,D.y)}return _b59Clore(v)};
+// l'image du corps suit le bois quand on le couche
+function resteD59(k,q){
+ if(k==='croix'&&SAC34.on&&!corde34()&&(SAC34.k42||0)>0){c.save();c.translate(CROIX34.x,CROIX34.y);repere36(SAC34.k42);c.drawImage(q.im,-55,-112);c.restore();return}
+ c.drawImage(q.im,q.x,q.y)}
+const _b59Stage=stage29;stage29=function(list){
+ const r=_b59Stage(list);if(mode!=='match')return r;const S=SAC34,X=CROIX34.x,Y=CROIX34.y;
+ if((!vu37()||corde34())&&visible({x:X,y:Y-40},70))r.push({y:Y-.5,d29(){const o=S.on;S.on=false;try{cordes42(true);dessineCroix36();cordes42(false)}finally{S.on=o}}});
+ for(const v of drapeaux59())if(visible(v,80)){const wd=wind21&&wind21.x<0?-1:1,x=v.x,y=v.y,H0=52,fy=y-H0+2;r.push({y,d29(){mat59(x,y,H0);c.save();c.globalAlpha=gene59(v,wd>0?x:x-26,wd>0?x+26:x,fy,fy+20);vent59(0,wd>0?x+2:x-1,fy,26,20,wd,v.seed);anneaux59(x,fy,20,wd);c.restore()}})}
+ const D=S.on&&S.d59;if(D&&D.o&&!D.pose)r.push({y:D.y+.3,d29:()=>porte59(D.o,D.h||0)});
+ if(D&&D.nu)r.push({y:1804.2,d29(){const h=D.h||0,x=662,y=1805-h;c.drawImage(D.nu,x-55,R(y)-112);line(x,1714,x-5,R(y)-14,ink,3);line(x,1714,x-5,R(y)-14,'#d2b478',1)}});
+ return r};
+// ------------------------------------------------ la scène : arracher les clous, défaire les liens, porter à deux, poser à terre
+const deux59=(a,z,x,y,dt,v)=>{const m=26,ka=pose36(a,x-m,y+1,dt,v),kz=pose36(z,x+m,y+2,dt,v);if(ka)a.face=1;if(kz)z.face=-1;return ka&&kz};
+function marche59(D,a,z,P,dt,v){ // le brancard humain : la même vitesse aux deux bouts
+ const q=P[min(D.i||0,P.length-1)],dx=q[0]-D.x,dy=q[1]-D.y,d=H(dx,dy),m=min(d,v*dt);if(d>.6){D.x+=dx/d*m;D.y+=dy/d*m}else if((D.i||0)<P.length-1)D.i=(D.i||0)+1;else return true;
+ D.h=8+.7*sin(D.t*8);place59(D.o,D.x,D.y);for(const [u,s] of [[a,-1],[z,1]]){u.x=u.px=D.x+s*26;u.y=u.py=D.y+(s<0?1:2);u.walking=true;u.phase=(u.phase||0)+dt*6.4;u.face=-s;u.o36='porte42';u.k42=.12}return false}
+function decloue59(dt){
+ const S=SAC34,g=S.g,C=S.c,X=CROIX34.x,Y=CROIX34.y,D=S.d59||(S.d59={e:0,t:0,h:0,x:X-32,y:Y}),a=g[0],z=g[1];D.t+=dt;const u=D.t,pas=(n)=>{D.e=n;D.t=0;D.f={}},un=(id,t,f)=>{D.f=D.f||{};if(D.t>=t&&!D.f[id]){D.f[id]=1;f()}};
+ S.k42=1;S.r42=[null,null];S.cale42=false;S.l42=0;S.nc42=0;foule42(dt);C.walking=false;C.face=-1;S.lu44=.1*lutte44(S.t);for(const i of [2,3])if(g[i]){g[i].face=i<3?1:-1;tenu44(g[i],S.t)}
+ if(!a||!z||S.t>26){depose59('croix');for(const q of [a,z])if(q){q.o36=null;q.k42=0}suite36('allonge');return true}
+ if(D.e===0){const k1=par42(a,'d59a',[[X+44,Y-30],[X-40,Y-32],[X-58,Y-13]],dt,84),k2=par42(z,'d59b',[[X+24,Y+16],[X-30,Y+20]],dt,72);if(k1)a.face=1;if(k2)z.face=-1;if(k1&&k2||u>3.4)pas(1);return true}
+ if(D.e===1){a.walking=z.walking=false;a.face=1;z.face=-1;for(const [q,i] of [[a,0],[z,1]]){q.o36=u>2.5?'lie42':'tire36';q.z36=u;q.k42=.85;q.l42=(u<2.4?-.12*max(0,sin(u*5+i*1.6)):0)*(q.face)}
+  [[.55,X-46,Y-10],[1.2,X-46,Y+10],[1.95,X-3,Y]].forEach(([t,x,y],i)=>un('n'+i,t,()=>{bruit36('clou',{x,y},.6);bruit36('bois',{x,y},.6);if(blood){burst(x,y,'#6e1512',4,26);stampBlood(x,y+4,3)}}));un('l',2.6,()=>bruit36('corde',CROIX34,.8));
+  if(u>3.1){const q=TR46.reste.croix;TR46.reste.croix=null;D.o=q&&corps59(q.p,D.x,D.y);if(!D.o){suite36('allonge');S.d59=null;return true}bruit36('choc',CROIX34,.4);pas(2)}return true}
+ if(D.e===2){for(const q of [a,z]){q.o36=null;q.k42=0;q.l42=0}if(deux59(a,z,D.x,D.y,dt,60)||u>1.4)pas(3);return true}
+ if(D.e===3){for(const q of [a,z]){q.walking=false;q.o36='porte42';q.k42=u<.5?.9*sm31(0,.35,u):.9-.78*sm31(.5,1.1,u)}a.face=1;z.face=-1;D.h=8*sm31(.5,1.1,u);un('s',.5,()=>bruit36('bottes',CROIX34));if(u>1.15)pas(4);return true}
+ if(D.e===4){if(marche59(D,a,z,[[X-26,Y-24],D.but||(D.but=lit59('croix'))],dt,36))pas(5);return true}
+ if(D.e===5){for(const q of [a,z]){q.walking=false;q.k42=.12+.78*sm31(0,.6,u)*(1-sm31(.9,1.3,u))}D.h=8*(1-sm31(.1,.7,u));un('p',.68,()=>{D.pose=1;pose59(D.o,D.x,D.y);bruit36('choc',{x:D.x,y:D.y},.4)});if(u>1.35){for(const q of [a,z]){q.o36=null;q.k42=q.l42=0}S.d59=null;suite36('allonge')}return true}
+ return true
+}
+function decroche59(dt){
+ const S=SAC34,g=S.g,C=S.c,L=lieu34(),D=S.d59||(S.d59={e:0,t:0,h:0,x:L.x,y:L.y+3}),b0=g[0],a=g[2],z=g[3];D.t+=dt;const u=D.t,pas=n=>{D.e=n;D.t=0;D.f={}},un=(id,t,f)=>{D.f=D.f||{};if(D.t>=t&&!D.f[id]){D.f[id]=1;f()}};
+ foule42(dt);C.walking=false;C.face=1;S.lu44=.05*lutte44(S.t);if(D.e<6){TROU36.k=1;S.lv42=1}
+ if(!a||!z||!b0||S.t>30){depose59('gibet');TROU36.k=0;S.lv42=0;corde36=null;for(const q of g)if(q){q.o36=null;q.k42=q.l42=0}suite36('monte');return true}
+ if(D.e===0){const k0=par42(b0,'d59c',[[617,1816]],dt,40),k1=par42(a,'d59a',[[L.x+42,L.y+16],[L.x-26,L.y+11]],dt,66),k2=par42(z,'d59b',[[L.x+26,L.y+12]],dt,56);if(k0)b0.face=1;if(k1)a.face=1;if(k2)z.face=-1;if(k0&&k1&&k2||u>3.2)pas(1);return true}
+ // le bourreau rend la corde, les deux autres reçoivent le corps
+ if(D.e===1){const q=TR46.reste.gibet;if(q){D.p=q.p;D.nu=q.nu;TR46.reste.gibet=null;corde36={k:1};D.h=11;bruit36('corde',L)}for(const v of [b0,a,z])v.walking=false;b0.face=1;b0.o36='tire36';b0.z36=u;b0.l42=-.12;a.face=1;z.face=-1;a.o36=z.o36='tient42';a.z36=z.z36=u;D.h=11*(1-sm31(.3,1.8,u));for(let i=0;i<3;i++)un('c'+i,.4+i*.5,()=>bruit36('corde',L,.7));
+  if(u>2.1){D.nu=null;corde36=null;D.o=corps59(D.p,D.x,D.y);b0.o36=null;b0.l42=0;if(!D.o){pas(6);return true}bruit36('choc',L,.5);D.h=0;pas(2)}return true}
+ if(D.e===2){for(const q of [a,z])q.o36=null;if(deux59(a,z,D.x,D.y,dt,50)||u>1.2)pas(3);return true}
+ if(D.e===3){for(const q of [a,z]){q.walking=false;q.o36='porte42';q.k42=u<.5?.9*sm31(0,.35,u):.9-.78*sm31(.5,1.1,u)}a.face=1;z.face=-1;D.h=8*sm31(.5,1.1,u);if(u>1.15)pas(4);return true}
+ if(D.e===4){if(marche59(D,a,z,[[L.x-6,L.y+26],[L.x-44,L.y+48],[570,1838],D.but||(D.but=lit59('gibet'))],dt,44))pas(5);return true}
+ if(D.e===5){for(const q of [a,z]){q.walking=false;q.k42=.12+.78*sm31(0,.6,u)*(1-sm31(.9,1.3,u))}D.h=8*(1-sm31(.1,.7,u));un('p',.68,()=>{D.pose=1;pose59(D.o,D.x,D.y);bruit36('choc',{x:D.x,y:D.y},.4)});if(u>1.35){for(const q of [a,z]){q.o36=null;q.k42=q.l42=0}pas(6)}return true}
+ // la trappe se referme, chacun reprend sa place
+ S.lv42=1-sm31(.2,.6,u);TROU36.k=1-sm31(.45,.7,u);un('t',.68,()=>{bruit36('choc',L,.8);bruit36('bois',L)});let la=true;[b0,a,z].forEach((q,i)=>{const P=GAR39[[0,2,3][i]];q.o36=null;if(!par42(q,'d59r',i?[[L.x-20,L.y+44],P]:[P],dt,72))la=false;else q.face=q.x<L.x?1:-1});
+ if(la&&u>.8||u>4.6){TROU36.k=0;S.lv42=0;S.d59=null;suite36('monte')}return true
+}
+const _b59Scene=scene42;scene42=function(P,dt){
+ if(P==='baisse59')return decloue59(dt);if(P==='monte59')return decroche59(dt);const r=_b59Scene(P,dt),S=SAC34;
+ if(P==='baisse'&&S.ph==='allonge'&&TR46.reste.croix){S.d59=null;suite36('baisse59')}
+ if(P==='lieu'&&S.ph==='monte'&&TR46.reste.gibet){S.d59=null;suite36('monte59')}return r};
+const _b59Tick=tick;tick=function(dt){_b59Tick(dt);if(mode==='match'&&!isPaused&&!matchEnd)try{const d=min(.05,dt||.016);sec59=cl(sec59+(climate===2?-d/22:d/9),0,1);ecart59(d)}catch(e){warn28('écart 5.7',e)}};
+const _b59Start=start;start=function(...a){SAC34.d59=null;DRA59.ok=null;return _b59Start(...a)};
+// personne ne s'assoit dans le lac, ni sur les genoux d'un autre
+SIEGES42.osteka.splice(0,99,[640,1856],[672,1868],[704,1868],[736,1868],[768,1868],[746,1798],[778,1798],[810,1798],[842,1796],[842,1818],[798,1870],[828,1866],[858,1858],[874,1834],[910,1814],[908,1838],[504,1876],[532,1880]);
+// ------------------------------------------------ les flaques sèchent quand il ne pleut plus, et reviennent avec la pluie
+let sec59=1;const _b59Flaq=drawPuddlesAndReflections;drawPuddlesAndReflections=function(t){
+ const P=puddles,k=sec59;if(k>.98)return _b59Flaq(t);if(k<.04)return;const f=.35+.65*k;puddles=P.filter(p=>visible(p,p.rx+40)).map(p=>({...p,rx:p.rx*f,ry:p.ry*f}));const a=c.globalAlpha;c.globalAlpha=a*min(1,k*1.5);try{_b59Flaq(t)}finally{puddles=P;c.globalAlpha=a}};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
