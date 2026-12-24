@@ -1,0 +1,12 @@
+Obaytar 4.8 et 4.9 : sirènes
+
+obaytar-48-limousines.mp3
+  Sons fabriqués pour le jeu.
+
+obaytar-49-sirenes.mp3
+  Mélodies fabriquées pour le jeu, à partir du son de deux enregistrements :
+  - « Siren.wav » par daveincamas, freesound.org/people/daveincamas/sounds/43806, licence CC BY
+    (« la plainte »)
+  - « police.wav » par guitarguy1985, freesound.org/people/guitarguy1985/sounds/70936, licence CC0
+    (« les deux crocs », « la morsure », « le va-et-vient », « la chute »)
+  Extraits par la collection ESC-50 (K. J. Piczak), redécoupés, transposés et mixés.
