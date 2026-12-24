@@ -556,6 +556,8 @@ footer i{animation:glow 1.15s ease-in-out infinite alternate}
 #dixhuit41{width:auto;height:clamp(84px,30vh,210px);image-rendering:pixelated}
 #avis41 h2{margin:0;color:#f4efe0;font-size:clamp(24px,7vh,52px);font-weight:400;letter-spacing:.08em;text-transform:uppercase;line-height:1}
 #avis41 p{margin:0;color:#b8bec4;font-size:clamp(16px,3.6vh,26px);line-height:1.3;max-width:26em;border-top:1px solid #6e1216;padding-top:clamp(8px,2vh,16px)}
+#avis41 small,#skipFilm small{display:block;font-size:.62em;letter-spacing:.06em;line-height:1.25;color:#9aa1a9;text-transform:none}
+#avis41 h2 small{margin-top:.25em}#avis41 p small{font-size:.82em;margin-top:.15em;letter-spacing:0}
 #avis41 div{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:clamp(4px,1.6vh,14px)}
 #avis41 button{min-height:48px;padding:10px 22px;font-size:clamp(15px,3vh,20px)}
 #skipFilm[hidden]{display:none}
@@ -2553,14 +2555,16 @@ function openFilm(){
  function avertir(){
   const vu=seenFilm&&!film.getAttribute('src'),oui=$('#avisOui');
   dixhuit41($('#dixhuit41'));$('#dixhuit41').setAttribute('aria-label','18');
-  avis.querySelector('h2').textContent=tr('18 ans et plus','18 vloaz hag ouzhpenn');
-  avis.querySelector('p').textContent=tr('Ce film montre la guerre, le sang et la mort.','Er film-mañ e weler ar brezel, ar gwad hag ar marv.');
+  // la langue du jeu en grand, la traduction dessous
+  deux41(avis.querySelector('h2'),'utá',tr('18 ans et plus','18 vloaz hag ouzhpenn'));
+  deux41(avis.querySelector('p'),'Orngòsko, semá u yoskoz ozengsulaney.',tr('Ce film montre la guerre, le sang et la mort.','Er film-mañ e weler ar brezel, ar gwad hag ar marv.'));
   oui.textContent=vu?tr('Revoir le film','Adwelet ar film'):tr('Regarder','Sellet');
   oui.onclick=async e=>{e.stopPropagation();avis.hidden=true;passer.hidden=false;
    if(vu)try{await loadPrologue();if(finished){releaseFilm();return}}catch{if(!finished){avis.hidden=false;passer.hidden=true;oui.textContent=tr('Réessayer','Klask en-dro')}return}
    run()};
-  $('#avisPasser').textContent=passer.textContent=tr('Passer','Tremen');avis.hidden=false
+  for(const b of[$('#avisPasser'),passer])deux41(b,'Lasgan',tr('Passer','Tremen'));avis.hidden=false
  }
+ function deux41(el,a,b){const s=document.createElement('small');s.textContent=b;el.replaceChildren(a+' ',s)}
  playFilm=()=>{
   finished=started=false;lastGood=0;
   passer.hidden=true;$('#filmSnd').hidden=true;head.hidden=true;go.hidden=true;bar.style.transform='scaleX(0)';
