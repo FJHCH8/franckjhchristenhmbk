@@ -2291,6 +2291,7 @@ const row=(a,t)=>'<div class="row"><span>'+a+'</span><small>'+t+'</small></div>'
 // ---------------------------------------------------------------- Obaytar 4.8 • (d) la page « Version » : chaque version, ses nouveautés, ce qu'il y avait déjà et ce qui a été retiré
 // [numéro, date, titre, nouveautés, ce qui reste ensuite dans le jeu] ; textes « français|breton », un troisième champ = version où la chose a disparu
 const VERS48={i:0,de:'',L:[
+['5.1','24/12/2026','La reddition|En em reiñ',['L’arme est posée au sol, puis on tombe à genoux, les mains en l’air|Lakaet eo an arm war an douar, ha war an daoulin, an daouarn er vann','Mains sur la nuque pendant la fouille, menottes dans le dos|An daouarn war ar c’hilpenn e-pad ar furch, grabanoù er c’hein','Le garde marche derrière, une main sur l’épaule|Ar gward a gerzh a-dreñv, e zorn war ar skoaz','Une escouade qui se rend attend à genoux, chacun son tour|Ur skipailh en em ro a c’hortoz war an daoulin, pep hini d’e dro','Même animation et même sanction pour tout le monde|Memes fiñv ha memes kastiz evit an holl'],['reddition|en em reiñ','menottes|grabanoù']],
 ['5.0','24/12/2026','Joan Petit|Yann Vihan',['Quatre musiciens du château jouent Joan Petit pendant les exécutions : cornemuse, banjo, tambour, guitare|Pevar soner eus ar c’hastell a seni Joan Petit e-pad al lazhadegoù : biniou, banjo, taboulin, gitar','Leurs gestes tombent sur les battements de la vraie musique|O jestoù a gouezh gant taolioù ar gwir sonerezh','La musique vient d’eux : pleine tout près, étouffée au loin et derrière les murs|Diouto e teu ar sonerezh : leun tost, mouget pell ha dreñv ar mogerioù','Quand ils jouent, Little Black Angel se tait|Pa sonont e tav Little Black Angel'],['musiciens|sonerien','Joan Petit|Joan Petit']],
 ['4.9','24/12/2026','Les véhicules du pays|Kirri ar vro',['Ambulances blanches ou rouge clair, au cheval blanc sur bleu roi : une ancienne et une moderne|Ambulañsoù gwenn pe ruz sklaer, gant ar marc’h gwenn war c’hlas roueel : unan gozh hag unan nevez','Fourgons militaires, huit places : l’ancien avec sa bâche et ses ridelles de bois, le moderne blindé|Kamionetennoù ar soudarded, eizh plas : an hini gozh gant he lien hag he c’hoad, an hini nevez houarnet','Limousines noire, verte, bleu nuit et blanche ; les royales sont plus longues, dorées, six portes, au blason de Franck|Limouzinoù du, gwer, glas-noz ha gwenn ; re ar roue zo hiroc’h, alaouret, c’hwec’h dor, gant ardamezioù Franck','Gyrophares refaits : vert pour les soins, bleu pour le roi, rouge ou bleu clair et rouge pour l’armée|Gouleier-tro adc’hraet : gwer evit ar pare, glas evit ar roue, ruz pe glas sklaer ha ruz evit an arme','Descendre sans éteindre : la sirène se tait, le gyrophare continue|Diskenn hep lazhañ : ar c’hwitell a dav, ar gouloù a gendalc’h','La limousine n’allume ses lumières et sa sirène que si quelqu’un d’important est à bord|Ne laka al limouzin he gouleier hag he c’hwitell nemet pa vez unan a-bouez enni','Chaque véhicule a sa voix : le petit plus haut, le gros plus grave, le vieux tremble et s’essouffle|Pep karr en deus e vouezh : ar bihan uheloc’h, ar bras izeloc’h, ar c’hozh a gren hag a ziverr e anal','Cinq sirènes nouvelles : les deux crocs et la morsure pour l’armée ; la plainte, le va-et-vient et la chute pour l’ambulance|Pemp c’hwitell nevez : an daou skilf hag an dantadenn evit an arme ; ar glemmadenn, ar mont-dont hag ar c’houezh evit an ambulañs'],['ambulances|ambulañsoù','fourgons|kamionetennoù','limousines royales|limouzinoù ar roue','gyrophares|gouleier-tro','sirènes|c’hwitelloù']],
 ['4.8','24/12/2026','Tout est prêt avant de jouer|Prest eo pep tra a-raok c’hoari',['Le jeu se télécharge en entier avant la première partie, le film passe pendant ce temps|Pellgarget e vez ar c’hoari en e bezh a-raok ar c’hrogad kentañ, ar film a dremen e-pad an amzer-se','Les musiques des lieux suivent l’heure de la partie : entre quand tu veux, tu tombes au bon moment|Sonerezh al lec’hioù a heuilh eur ar c’hrogad','Les véhicules se garent comme dans la vraie vie, deux soldats au plus par véhicule|Ar c’hirri a barka evel er vuhez gwir, daou soudard d’ar muiañ e pep hini','On ouvre la portière, on monte, on descend, les autres marchent|Digeriñ a reer an nor, pignat, diskenn ; ar re all a gerzh','Cinq sirènes pour les limousines royales|Pemp c’hwitell evit limouzinennoù ar roue','Cette page : toutes les versions du jeu|Ar bajenn-mañ : holl stummoù ar c’hoari'],['jeu téléchargé d’avance|c’hoari pellgarget en a-raok','limousines à sirène|limouzinennoù gant c’hwitell']],
@@ -5662,7 +5663,7 @@ function arrest(p,team){
  if(dist(officer,p)>650)return false;
  const obs=observer();
  let driver=cops.find(u=>u!==officer&&(abs(u.x-obs.x)>viewW/2+80||abs(u.y-obs.y)>viewH/2+80))||null;
- let van=motors.filter(m=>!m.repair&&!m.driver&&!m.convoy&&!m.captive&&!(m.passengers?.length)&&dist(m,p)<340).sort((a,b)=>dist(a,p)-dist(b,p))[0]||null;
+ let van=motors.filter(m=>!m.repair&&!m.driver&&!m.convoy&&!m.captive&&!(m.passengers?.length)&&!amb51(m)&&dist(m,p)<340).sort((a,b)=>dist(a,p)-dist(b,p))[0]||null;
  if(!van){
   const q=(driver&&freeRoadNear(p.x,p.y,230,640,obs,true))||freeRoadNear(p.x,p.y,50,320,null,false)||freeRoadNear(p.x,p.y,40,950,null,false);
   if(!q)return false;
@@ -5791,10 +5792,10 @@ function convoyTick(dt){
   if(cv.phase!=='drive'&&van.driver&&(cv.phase!=='van'||van.driver===lead)){convoyDrive=true;try{drive(van,0,0,dt)}finally{convoyDrive=false}}
   switch(cv.phase){
   case 'cuff':
-   if(walkTo(lead,p,dt,52)||dist(lead,p)<20){
+   if(dist(lead,p)<23||walkTo(lead,p,dt,52)){
     if(!cv.cuffAt){cv.cuffAt=now;cuffSound(p)}
     lead.face=p.x>lead.x?1:-1;
-    if(now-cv.cuffAt>1.15){cv.phase='van';cv.t=now}
+    if(now-cv.cuffAt>1.3){cv.phase='van';cv.t=now}
    }
    if(now-cv.t>14&&!cv.cuffAt){cv.cuffAt=now;cuffSound(p)}
    break;
@@ -5803,12 +5804,12 @@ function convoyTick(dt){
    if(drv2&&!cv.vanReady){
     cv.road=cv.road||roadPoint(p)||nearestFree(p.x,p.y,21,true)||p;
     steerVan(cv,cv.road,dt);
-    walkTo(lead,behind({x:p.x,y:p.y,face:p.x>lead.x?-1:1},12),dt,40);
+    walkTo(lead,flanc51(p,lead),dt,40);
     if(dist(van,cv.road)<56||dist(van,p)<80)cv.vanReady=true;
     else if(now-cv.t>12&&unseen(van)&&unseen(cv.road)){van.x=cv.road.x;van.y=cv.road.y;van.speed=van.vx=van.vy=0;van.driver.x=van.x;van.driver.y=van.y;cv.vanReady=true}
    }else{
     if(drv2){convoyDrive=true;try{drive(van,0,0,dt)}finally{convoyDrive=false}}
-    walkTo(lead,van,dt,40);walkTo(p,behind(lead,14),dt,44);
+    walkTo(p,van,dt,38);walkTo(lead,flanc51(p,lead),dt,58);
     if(dist(lead,van)<42||dist(p,van)<36||bord39(p,van)<13){cv.phase='board';cv.t=now}
    }
    if(now-cv.t>40){
@@ -5819,7 +5820,7 @@ function convoyTick(dt){
   case 'board':{
    const door=cell(van.x+cos(van.angle+PI/2)*24,van.y+sin(van.angle+PI/2)*24);
    if(van.driver)convoyDrive=false;
-   walkTo(p,door,dt,40);if(alive(officer)&&officer!==van.driver)walkTo(officer,behind(p,10),dt,40);
+   walkTo(p,door,dt,40);if(alive(officer)&&officer!==van.driver)walkTo(officer,flanc51(p,officer),dt,50);
    if(dist(p,door)<12||now-cv.t>2.6){
     if(!alive(officer)){cv.officer=drv}
     boardVan(cv)
@@ -5839,8 +5840,8 @@ function convoyTick(dt){
    break}
   case 'walk':{
    const leader=alive(officer)?officer:drv;
-   walkTo(leader,CELL,dt,38);walkTo(p,behind(leader,13),dt,44);
-   const back=leader===officer?drv:null;if(alive(back))walkTo(back,behind(p,13),dt,42);
+   walkTo(p,CELL,dt,38);walkTo(leader,flanc51(p,leader),dt,58);
+   const back=leader===officer?drv:null;if(alive(back))walkTo(back,behind(p,27),dt,50);
    if(dist(p,CELL)<44||dist(leader,CELL)<26||now-cv.t>28){jailNow(cv);continue}
    break}
   }
@@ -7016,7 +7017,7 @@ function squadDemand(){
   const live=s.E.filter(u=>!u.dead&&!u.down&&!u.prison&&!u.car);if(!live.length)return;
   const odds=live.reduce((t,u)=>t+cl(.2+.14*(s.A.length-live.length)+.45*(1-(u.morale15??.5))+(u.hp<50?.2:0)+(s.ringed?.15:0)-(u.pers?.k===0?.25:0),.04,.95),0)/live.length;
   if(Math.random()<odds){
-   live.forEach((u,i)=>{pickupsFX.push({x:u.x,y:u.y-34,t:now,label:tr('SE REND','EN EM RO')});u.parley=0;setTimeout(()=>{if(!u.dead&&!u.prison)capture(u,side,i>=2)},350+i*250)});
+   live.forEach((u,i)=>{pickupsFX.push({x:u.x,y:u.y-34,t:now,label:tr('SE REND','EN EM RO')});u.parley=0;setTimeout(()=>{if(!u.dead&&!u.prison)capture(u,side,i>=2?'file':false)},350+i*250)});
    ribbon(tr('Escouade rendue · ','Skipailh rentet · ')+live.length);if(typeof xp14==='object')xp14.frees+=0;squadWins15+=live.length;
   }else{for(const u of live){u.parley=0;u.target=me;u.morale15=max(0,(u.morale15??.5)-.1)}toast(tr('Ils refusent !','Nac’hañ a reont !'),1.4);sayLater(17,live[0])}
  },1200)
@@ -14174,7 +14175,7 @@ const free23a=m=>!m.repair&&!m.driver&&!m.convoy&&!m.captive&&!(m.passengers?.le
 const _v23aArrest=arrest;
 arrest=function(p,team){if(!motors.some(free23a))return false;return _v23aArrest(p,team)};
 const _v23aMakeVan=makeVan;
-makeVan=function(q){const m=motors.filter(free23a).sort((a,b2)=>dist(a,q)-dist(b2,q))[0];if(m){m.passengers=m.passengers||[];m.captive=m.captive||null;return m}return _v23aMakeVan(q)};
+makeVan=function(q){const m=motors.filter(free23a).sort((a,b2)=>dist(a,q)-dist(b2,q)+(amb51(a)-amb51(b2))*9e3)[0];if(m){m.passengers=m.passengers||[];m.captive=m.captive||null;return m}return _v23aMakeVan(q)};
 // ------------------------------------------------ le dessin : une jeep de l'armée (même empreinte 46 × 26 que les 4×4), camouflage, bâche ou plateau, roue de secours, antenne
 const CAMO23a=[['#4f5d3c','#3b4530','#66704a','#2c3224'],['#5a6152','#454c40','#767b66','#33382f']];
 function camo23a(m){if(m.spots23)return m.spots23;let s=(m.num23||'A').split('').reduce((a,ch)=>a*31+ch.charCodeAt(0),7)>>>0;const r=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
@@ -23018,7 +23019,7 @@ function somme37(){
   for(const o of P){const J=joue37(o);if(!J.ok)continue;demand(J.L[0],o);if(o.asked){o.asked.n=J.L.length;for(const u of J.L.slice(0,3))garde37(u,o,3);SOM37.pnj=now+36}break}}}
 }
 // les bras se lèvent, l'arme tombe, puis l'arrestation
-function rend37(p){const s=p.slot;SOM37.oui++;if(s){lache37(p,s);fx('reload',p);p.inv[s]=0;p.slot=0;p.reload=0}if(p.asked)p.asked.arme=false;const from=p.asked?.from;capture(p);if(p.cuff&&from&&from!==me&&!from.dead)garde37(from,p,14)}
+function rend37(p){const s=p.slot;SOM37.oui++;p.s51=0;if(s){p.s51=s;p.inv[s]=0;p.slot=0;p.reload=0}if(p.asked)p.asked.arme=false;const from=p.asked?.from;capture(p);if(p.cuff&&from&&from!==me&&!from.dead)garde37(from,p,14)}
 const _b34sPense=think;think=function(p,dt){
  if(mode!=='match'||!p)return _b34sPense(p,dt);
  const a=p.asked;if(a&&a.arme&&p!==me){if(a.from.dead||a.until<=now)p.asked=null;else{p.walking=false;p.target=null;if(now<a.decide)return;
@@ -23032,15 +23033,15 @@ const _b34sPense=think;think=function(p,dt){
 };
 // ------------------------------------------------ la fouille : un garde passe derrière, vide chaque arme, la jette ; le couteau en dernier
 const _b34sArr=arrest;arrest=function(p,team){
- const inv=(p.inv||[]).slice(),s=p.slot,ok=_b34sArr(p,team),cv=ok&&p.cuff;
- if(cv){cv.sac37=[1,2,3,4,5,6].filter(i=>inv[i]&&i!==s);cv.kn37=!!inv[0];if(s)lache37(p,s);p.inv=[0,0,0,0,0,0,0];p.slot=0;cv.phase='fouille37';cv.f37=0;cv.pas37={};if(p===me)SOM37.en=null}
+ const inv=(p.inv||[]).slice(),s=p.slot,bas51=p.down||p.dead,ok=_b34sArr(p,team),cv=ok&&p.cuff;
+ if(cv){cv.sac37=[1,2,3,4,5,6].filter(i=>inv[i]&&i!==s);cv.kn37=!!inv[0];cv.s51=s||p.s51||0;p.s51=0;p.inv=[0,0,0,0,0,0,0];p.slot=0;cv.phase='fouille37';cv.f37=bas51?.7:0;cv.pas37={};if(p===me)SOM37.en=null}
  return ok
 };
 const vif37=u=>u&&!u.dead&&!u.down&&!u.prison&&!u.car;
 function fouille37(cv,dt){
  const p=cv.p,o=vif37(cv.officer)?cv.officer:vif37(cv.driver)?cv.driver:null,fin0=()=>{if(o){o.o36=null;o.f37o=false}cv.phase='cuff';cv.cuffAt=0;cv.t=now};if(!o||p.prison||p.dead)return fin0();
- const f=p.face||1;cv.f37+=dt;p.walking=false;
- if(!cv.la37){const q={x:p.x-f*14,y:p.y-1},g=free(q.x,q.y,5)?q:p;if(H(g.x-o.x,g.y-o.y)<(g===p?19:6)||walkTo(o,g,dt,62)&&cv.f37>.3||cv.f37>11&&dist(o,p)<40){cv.la37=now;sayLater(32,o)}else if(cv.f37>16)return fin0();o.aim=atan2(p.y-o.y,p.x-o.x);if(dist(o,p)<70)o.face=p.x<o.x?-1:1;return}
+ const f=p.face||1;cv.f37+=dt;p.walking=false;if(cv.s51&&cv.f37>.8){pose51(p,cv.s51);cv.s51=0}
+ if(!cv.la37){const q={x:p.x-f*20,y:p.y-2},g=free(q.x,q.y,5)?q:p;if(H(g.x-o.x,g.y-o.y)<(g===p?19:6)||walkTo(o,g,dt,62)&&cv.f37>1.5||cv.f37>11&&dist(o,p)<40){cv.la37=now;sayLater(32,o)}else if(cv.f37>16)return fin0();o.aim=atan2(p.y-o.y,p.x-o.x);if(dist(o,p)<70)o.face=p.x<o.x?-1:1;return}
  const A=now-cv.la37,W=cv.sac37,K=cv.pas37,une=(id,t,fn)=>{if(A>=t&&!K[id]){K[id]=1;fn()}},fin=.5+(W.length+1)*.6;
  o.walking=false;o.face=p.x<o.x?-1:1;o.o36='fouille37';o.f37o=true;o.z36=A;
  W.forEach((s,i)=>une('a'+i,.5+i*.6,()=>{lache37(p,s,i%2?-1.5:1.3);fx('reload',p);burst(p.x+f*8,p.y-8,'#d9b45a',7,46)}));
@@ -23066,7 +23067,6 @@ const _b34sArme=weapon31;weapon31=function(p,t,animal,...z){
  return _b34sArme(p,t,animal,...z)
 };
 const _b34sSol=soldier;soldier=function(p,t,...z){
- const cv=p&&mode==='match'&&!p.menu28&&!p.car?p.cuff:null;if(cv&&cv.phase==='fouille37'){const s=p.slot,k0=p.kn31;p.slot=0;p.kn31=0;c.save();try{posed29(p,{k:0,arms:cv.la37?'nuque37':'haut'},t,()=>_b34sSol(p,t,...z))}finally{c.restore();p.slot=s;p.kn31=k0}return}
  if(p&&p.f37o&&mode==='match'){c.save();try{posed29(p,{k:0,arms:'fouille37'},t,()=>_b34sSol(p,t,...z))}finally{c.restore()}return}
  return _b34sSol(p,t,...z)
 };
@@ -25280,6 +25280,67 @@ const _b50Stage=stage29;stage29=function(list){const r=_b50Stage(list);for(const
 const _b50Tick=tick;tick=function(dt){const r=_b50Tick(dt);try{if(mode!=='match')efface50();else if(!isPaused&&!matchEnd)joan50(min(.05,dt||.016))}catch(e){warn28('Joan Petit',e);efface50()}return r};
 const _b50Start=start;start=function(...a){efface50();return _b50Start(...a)};
 window.__obaytarV50={JP50,batt50,PLACE50};
+// ---------------------------------------------------------------- Obaytar 5.1 • la reddition : l'arme est posée au sol, on tombe à genoux, les mains montent, passent sur la nuque pendant la fouille, puis dans le dos
+const L51=(a,z,u)=>[a[0]+(z[0]-a[0])*u,a[1]+(z[1]-a[1])*u];
+const HAUT51=(p,s,t)=>{const w=sin(t*11+s*2)*.45;return porte44(p,s,s*13.2+w,(poisson44(p)?-15.5:-18)+w*.5)},NUQ51=(p,s)=>porte44(p,s,s*7.6,-17.5),DOS51=(p,s)=>porte44(p,s,s<0?-10.8:1,s<0?-4.6:-6.4);
+const COU51=(s,q)=>{const u=cl((-12-q[1])/6,0,1);return [s*(8.6+2.4*u),-9.4-3*u]};
+const m51=p=>p&&mode==='match'&&!p.menu28&&!p.car&&!p.prison?p.cuff||p.wait51:null;
+Object.assign(ARMS29,{
+ // une main se lève pendant que l'autre pose l'arme ; puis les deux sont en l'air
+ rend51:(p,t)=>{const m=m51(p);if(!m)return;const e=m.f37??9,s0=m.s51;let q=HAUT51(p,-1,t);if(e<.4)q=L51(porte44(p,-1,-4,-8),q,sm31(0,.38,e));segs44(p,[[-7.5,-12],COU51(-1,q),q],2,-1);
+  const bas=porte44(p,1,13,-5.6),u=sm31(.22,.74,e),v=sm31(.92,1.3,e);let r=e<.92?L51(porte44(p,1,10,-11),bas,u):L51(bas,HAUT51(p,1,t),v);
+  if(s0&&e<.8){c.save();c.translate(R(r[0])+1,R(r[1])+1);c.rotate(-.5*(1-u));gun31(s0);c.restore()}segs44(p,[[7.5,-12],e<1.1?[9.8,-8.6]:COU51(1,r),r],2,1)},
+ nuq51:(p,t)=>{const m=m51(p),w=sm31(0,.45,now-((m&&m.la37)||0));for(const s of [-1,1]){const q=L51(HAUT51(p,s,t),NUQ51(p,s),w);segs44(p,[[s*7.5,-12],COU51(s,q),q],1,s)}},
+ // les poignets descendent l'un après l'autre ; l'acier se referme dans le dos
+ dos51:p=>{const m=m51(p),e=m&&m.cuffAt?now-m.cuffAt:9;for(const s of [1,-1]){const w=sm31(s<0?0:.3,s<0?.36:.66,e),q=L51(NUQ51(p,s),DOS51(p,s),w);segs44(p,[[s*7.5,-12],w>.5?[s*10.4,-8.6]:COU51(s,q),q],w>.5?0:1,s)}
+  if(e>.7){b(-13,-7,5,2,ink);b(-13,-7,4,1,'#dfe6ea');b(-12,-6,3,1,'#8f9ba2');b(-9,-5,2,2,'#aeb8be')}},
+ // le garde : il ferme les menottes, puis pousse devant lui, une main à l'épaule
+ passe51:p=>{const j=sin(now*13)*.5;arm29(p,-5,-12,9,-6.4+j);arm29(p,5,-12,11,-5-j)},
+ mene51:p=>{arm29(p,5,-12,12.4,-12+.5*sin(now*5))}});
+ARMS29.nuq51.der=ARMS29.dos51.der=1;ARMS29.mene51.un=2;Object.assign(PEN44,{passe51:.14,fouille37:.16,mene51:.03});
+const _b51Arme=weapon31;weapon31=function(p,...z){if(m51(p)||p&&p.g51)return;return _b51Arme(p,...z)};
+// le corps : debout, accroupi pour poser l'arme, à genoux, relevé une fois menotté
+function corps51(p,m){
+ if(p.wait51)return {k:m.f37<1.25?sm31(.18,.7,m.f37)*.96:.96,arms:'rend51'};
+ if(m.phase==='fouille37'){const e=m.f37||0;if(!m.la37)return {k:sm31(.18,.7,e)*.96,arms:'rend51'};return {k:.96,arms:'nuq51',rot:.028*sin((now-m.la37)*5.2)*(p.face||1)}}
+ if(m.phase==='cuff'){const e=m.cuffAt?now-m.cuffAt:0;return {k:.96*(1-sm31(.74,1.1,e)),arms:m.cuffAt?'dos51':'nuq51',rot:.05*(p.face||1)*sm31(.2,.7,e)}}
+ return {k:0,arms:'dos51',rot:.055*(p.face||1)}
+}
+const _b51Sol=soldier;soldier=function(p,t,...z){
+ const m=m51(p);if(m){const s=p.slot,k0=p.kn31,P=corps51(p,m);p.slot=0;p.kn31=0;c.save();try{posed29(p,P,t,()=>_b51Sol(p,t,...z))}finally{c.restore();p.slot=s;p.kn31=k0}return}
+ const v=p&&mode==='match'&&!p.menu28&&!p.car&&!p.down&&!p.dead?p.convoy:null;if(v&&v.p&&v.officer===p&&!v.p.car){const o=v.p,d=dist(o,p);let a='',k=0;
+  if(v.phase==='fouille37'&&v.la37){a='fouille37';k=.5+.12*sin((now-v.la37)*2.4)}else if(v.phase==='cuff'&&v.cuffAt){a='passe51';k=.45*(1-sm31(.74,1.1,now-v.cuffAt))}else if(/van|board|walk/.test(v.phase)&&d<25&&(o.x-p.x)*(p.face||1)>2)a='mene51';
+  if(a){const f=p.f37o,s=p.slot;p.f37o=false;p.g51=a!=='mene51';if(a!=='mene51')p.slot=0;c.save();try{posed29(p,{k,arms:a},t,()=>_b51Sol(p,t,...z))}finally{c.restore();p.f37o=f;p.g51=false;p.slot=s}return}}
+ return _b51Sol(p,t,...z)
+};
+// le garde marche à côté de son prisonnier, un pas en arrière, jamais sur lui ; une ambulance ne sert de fourgon qu'en dernier recours
+function flanc51(p,o){let s=o.fl51&&abs(o.x-p.x)<11?o.fl51:o.x<p.x?-1:1;const q=k=>({x:p.x+k*21,y:p.y-3});if(!free(q(s).x,q(s).y,6)&&free(q(-s).x,q(-s).y,6))s=-s;o.fl51=s;return free(q(s).x,q(s).y,6)?q(s):behind(p,22)}
+function amb51(m){return m&&typeof m.mod49==='string'&&m.mod49[0]==='a'?1:0}
+// plus d'icône au-dessus de la tête : les menottes se voient aux poignets
+drawCuffs=function(){};
+// l'arme touche le sol là où la main l'a posée
+const pose51=(p,s)=>{if(s>0){FX33.guns.push({s,x:p.x+(p.face||1)*14,y:p.y+2,h:0,vz:0,vx:0,vy:0,a:0,va:0,f:p.face||1,t:now,n:9,rest:1});fx('reload',p)}};
+// ------------------------------------------------ une escouade se rend : chacun attend son tour à genoux ; sans personne pour le garder, il reprend son arme
+let ATT51=[];
+function attend51(p,team){if(!p||p===me||p.wait51||p.dead||p.down||p.car||p.prison||p.cuff||p.horse)return false;p.wait51={team,f37:0,t:now,s51:p.slot,sl:p.slot,seul:0};p.target=p.threat=p.goal=p.orders=p.asked=null;p.walking=false;ATT51.push(p);return true}
+function libre51(p){const w=p.wait51;p.wait51=null;ATT51=ATT51.filter(u=>u!==p);return w}
+function file51(dt){
+ for(const p of ATT51.slice()){const w=p.wait51;if(!w||p.dead||p.down||p.prison||p.cuff||p.car){libre51(p);continue}
+  w.f37+=dt;p.walking=false;p.target=p.threat=null;p.vx=p.vy=0;if(w.s51&&w.f37>.8){pose51(p,w.s51);w.s51=0;p.slot=0;p.reload=0}
+  const G=units.some(u=>u.team===w.team&&!u.dead&&!u.down&&!u.prison&&dist(u,p)<300);w.seul=G?0:w.seul+dt;
+  if(w.seul>7){libre51(p);p.slot=p.inv?.[w.sl]?w.sl:0;for(let i=FX33.guns.length-1;i>=0;i--)if(FX33.guns[i].s===w.sl&&H(FX33.guns[i].x-p.x,FX33.guns[i].y-p.y)<24){FX33.guns.splice(i,1);break}continue}
+  if(now-w.t>2.4&&now>(w.es||0)){w.es=now+1.2;const v=libre51(p);let ok=false;try{ok=arrest(p,v.team)}catch(e){warn28('reddition',e)}if(ok&&p.cuff){p.cuff.f37=2.2;p.cuff.s51=0}else if(now-v.t>70&&!visible(p,30))_v13Capture(p,v.team);else{p.wait51=v;ATT51.push(p)}}}
+}
+const _b51Cap=capture;capture=function(p,equipe=null,direct=false){
+ if(p&&p!==me&&mode==='match'&&!matchEnd&&!p.down&&!p.dead&&!p.cuff&&!p.prison&&!p.car&&!p.horse&&!p.heli17&&visible(p,60)&&(direct==='file'||!direct&&(convoys.length>=3||convoys.filter(q=>q.team===(equipe??1-p.team)).length>=2))&&attend51(p,equipe??1-p.team))return;
+ return _b51Cap(p,equipe,direct)};
+const _b51Pense=think;think=function(p,dt){if(p&&p.wait51){p.walking=false;p.target=null;return}
+ // ceux qui tiennent quelqu'un en joue ne se montent pas dessus
+ if(p&&p.garde37&&!p.convoy&&mode==='match'){for(const u of units)if(u!==p&&!u.dead&&!u.car&&!u.prison){const d=dist(u,p);if(d<25&&(u===me||(u.id||0)<(p.id||0)||u.cuff)){const a=d>1?atan2(p.y-u.y,p.x-u.x):(p.id||0),q={x:p.x+cos(a)*26,y:p.y+sin(a)*22};if(free(q.x,q.y,7)){walkTo(p,q,dt,46);return}}}}
+ return _b51Pense(p,dt)};
+const _b51Tick=tick;tick=function(dt){const r=_b51Tick(dt);if(mode==='match'){if(ATT51.length&&!isPaused)try{file51(min(.05,dt||.016))}catch(e){warn28('reddition',e);ATT51.forEach(u=>u.wait51=null);ATT51=[]}}else if(ATT51.length){ATT51.forEach(u=>u.wait51=null);ATT51=[]}return r};
+const _b51Start=start;start=function(...a){for(const u of units)u.wait51=null;ATT51=[];return _b51Start(...a)};
+window.__obaytarV51={ATT51:()=>ATT51,corps51,attend51};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
