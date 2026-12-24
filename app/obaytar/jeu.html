@@ -2169,7 +2169,7 @@ function mapOn(el,small=false){
 }
 
 // ---------------------------------------------------------------- Obaytar 4.8 • (b) tout est téléchargé avant de jouer : musiques, sirènes, voix, images ; plus rien n'arrive en retard
-const RES48=[['/media/obaytar-45-fond-l.webp',294888],['/media/obaytar-47-fond-p.webp',211188],['/media/obaytar-45-h000.webp',95656],['/media/obaytar-45-tetes.webp',36660],['/media/obaytar-45-armes.webp',30364],['/media/obaytar-47-j0.webp',213136],['/media/obaytar-47-j1.webp',138118],['/media/hanck/peepo.png',1236],['/media/obaytar-46-peepo.webp',490],['/media/obaytar-46-pasifik.webp',452],['/audio/obaytar-09-menu-00.bin',2200000],['/audio/obaytar-09-menu-01.bin',2200000],['/audio/obaytar-09-menu-02.bin',1090956],['/audio/obaytar-25-tirs.mp3',496684],['/audio/obaytar-47-alarmes.mp3',277778],['/audio/obaytar-48-limousines.mp3',341255],['/radio/jean-petit.mp3',4587309],['/audio/obaytar-49-sirenes.mp3',516067],['/audio/obaytar-47-cloches.mp3',326053],['/audio/obaytar-47-alarme-2.mp3',131388],['/audio/obaytar-25-agonie.mp3',551541],['/audio/obaytar-36-peepo-fr.mp3',253719],['/audio/obaytar-36-peepo-br.mp3',300531],['/audio/obaytar-41-rites.mp3',240971],['/audio/obaytar-37-priere.mp3',127652],['/audio/obaytar-33-evasion.mp3',170258],['/audio/obaytar-22-alarme-nucleaire.mp3',536938],['/audio/obaytar-22-teodor-defi.mp3',34029],['/audio/obaytar-22-teodor-redad.mp3',9261],['/audio/obaytar-41-voix-0.mp3',159783],['/audio/obaytar-41-voix-1.mp3',171146],['/audio/obaytar-41-voix-2.mp3',166366],['/audio/obaytar-41-voix-3.mp3',154062],['/audio/obaytar-41-voix-4.mp3',181726],['/audio/obaytar-41-voix-5.mp3',164955],['/audio/obaytar-41-voix-6.mp3',159156],['/audio/obaytar-41-voix-7.mp3',190581],['/audio/obaytar-41-voix-8.mp3',167228],['/audio/obaytar-41-voix-9.mp3',173105],['/audio/obaytar-41-voix-10.mp3',151633],['/audio/obaytar-41-voix-11.mp3',146461],['/audio/obaytar-41-voix-12.mp3',150928],['/audio/obaytar-41-voix-13.mp3',172792],['/audio/obaytar-41-voix-14.mp3',165504],['/audio/obaytar-41-voix-15.mp3',155708],['/audio/obaytar-41-voix-16.mp3',129455],['/audio/obaytar-41-voix-17.mp3',122637],['/audio/obaytar-41-voix-18.mp3',182118],['/audio/obaytar-41-voix-19.mp3',151084],['/audio/obaytar-41-voix-20.mp3',148890],['/audio/obaytar-41-voix-21.mp3',160880],['/audio/obaytar-41-voix-22.mp3',145990],['/audio/obaytar-41-voix-23.mp3',160175],['/audio/obaytar-43-edyezati.mp3',2069465],['/audio/obaytar-43-osteka-tebe.mp3',4009318],['/audio/obaytar-37-ragnarok.mp3',3863555],['/audio/obaytar-37-opak-tipallid.mp3',4118510],['/audio/obaytar-27-angel.mp3',4842474],['/audio/obaytar-20-peeporn.mp3',3701490],['/audio/nostalgia.mp3',4503972],['/audio/obaytar-21-belsha.mp3',2153814],['/audio/obaytar-22-helico.mp3',2231320],['/audio/obaytar-25-signorina.mp3',2644053],['/media/obaytar-pub-pulpys.mp4',3839061],['/media/obaytar-45-h001.webp',95458],['/media/obaytar-45-h002.webp',91224],['/media/obaytar-45-h003.webp',101598],['/media/obaytar-45-h004.webp',105962],['/media/obaytar-45-h005.webp',101448],['/media/obaytar-45-h006.webp',102472],['/media/obaytar-45-h010.webp',94836],['/media/obaytar-45-h011.webp',94580],['/media/obaytar-45-h012.webp',90582],['/media/obaytar-45-h013.webp',100876],['/media/obaytar-45-h014.webp',104842],['/media/obaytar-45-h015.webp',100698],['/media/obaytar-45-h016.webp',101570],['/media/obaytar-45-h020.webp',96102],['/media/obaytar-45-h021.webp',95826],['/media/obaytar-45-h022.webp',92160],['/media/obaytar-45-h023.webp',102024],['/media/obaytar-45-h024.webp',106208],['/media/obaytar-45-h025.webp',101908],['/media/obaytar-45-h026.webp',102742],['/media/obaytar-45-h030.webp',85988],['/media/obaytar-45-h031.webp',85476],['/media/obaytar-45-h032.webp',80792],['/media/obaytar-45-h033.webp',91402],['/media/obaytar-45-h034.webp',95302],['/media/obaytar-45-h035.webp',91002],['/media/obaytar-45-h036.webp',92138],['/media/obaytar-45-h040.webp',96432],['/media/obaytar-45-h100.webp',65964],['/media/obaytar-45-h101.webp',66968],['/media/obaytar-45-h102.webp',64834],['/media/obaytar-45-h103.webp',76470],['/media/obaytar-45-h104.webp',82056],['/media/obaytar-45-h105.webp',77494],['/media/obaytar-45-h106.webp',76470],['/media/obaytar-45-h110.webp',65184],['/media/obaytar-45-h111.webp',65576],['/media/obaytar-45-h112.webp',63374],['/media/obaytar-45-h113.webp',75702],['/media/obaytar-45-h114.webp',80700],['/media/obaytar-45-h115.webp',76214],['/media/obaytar-45-h116.webp',75098],['/media/obaytar-45-h120.webp',64714],['/media/obaytar-45-h121.webp',65850],['/media/obaytar-45-h122.webp',63676],['/media/obaytar-45-h123.webp',75998],['/media/obaytar-45-h124.webp',80974],['/media/obaytar-45-h125.webp',76382],['/media/obaytar-45-h126.webp',75354],['/media/obaytar-45-h130.webp',68492],['/media/obaytar-45-h131.webp',69476],['/media/obaytar-45-h132.webp',67958],['/media/obaytar-45-h133.webp',79720],['/media/obaytar-45-h134.webp',84546],['/media/obaytar-45-h135.webp',80134],['/media/obaytar-45-h136.webp',79052],['/media/obaytar-45-h140.webp',65396]],TAILLE48=new Map(RES48),TOTAL48=RES48.reduce((s,r)=>s+r[1],0);
+const RES48=[['/media/obaytar-45-fond-l.webp',294888],['/media/obaytar-47-fond-p.webp',211188],['/media/obaytar-45-h000.webp',95656],['/media/obaytar-45-tetes.webp',36660],['/media/obaytar-45-armes.webp',30364],['/media/obaytar-47-j0.webp',213136],['/media/obaytar-47-j1.webp',138118],['/media/hanck/peepo.png',1236],['/media/obaytar-46-peepo.webp',490],['/media/obaytar-46-pasifik.webp',452],['/audio/obaytar-09-menu-00.bin',2200000],['/audio/obaytar-09-menu-01.bin',2200000],['/audio/obaytar-09-menu-02.bin',1090956],['/audio/obaytar-25-tirs.mp3',496684],['/audio/obaytar-47-alarmes.mp3',277778],['/audio/obaytar-48-limousines.mp3',341255],['/radio/jean-petit.mp3',4587309],['/audio/obaytar-49-sirenes.mp3',516067],['/audio/obaytar-47-cloches.mp3',326053],['/audio/obaytar-47-alarme-2.mp3',131388],['/audio/obaytar-25-agonie.mp3',551541],['/audio/obaytar-36-peepo-fr.mp3',253719],['/audio/obaytar-36-peepo-br.mp3',300531],['/audio/obaytar-41-rites.mp3',240971],['/audio/obaytar-37-priere.mp3',127652],['/audio/obaytar-33-evasion.mp3',170258],['/audio/obaytar-22-alarme-nucleaire.mp3',536938],['/audio/obaytar-22-teodor-defi.mp3',34029],['/audio/obaytar-22-teodor-redad.mp3',9261],['/audio/obaytar-41-voix-0.mp3',159783],['/audio/obaytar-41-voix-1.mp3',171146],['/audio/obaytar-41-voix-2.mp3',166366],['/audio/obaytar-41-voix-3.mp3',154062],['/audio/obaytar-41-voix-4.mp3',181726],['/audio/obaytar-41-voix-5.mp3',164955],['/audio/obaytar-41-voix-6.mp3',159156],['/audio/obaytar-41-voix-7.mp3',190581],['/audio/obaytar-41-voix-8.mp3',167228],['/audio/obaytar-41-voix-9.mp3',173105],['/audio/obaytar-41-voix-10.mp3',151633],['/audio/obaytar-41-voix-11.mp3',146461],['/audio/obaytar-41-voix-12.mp3',150928],['/audio/obaytar-41-voix-13.mp3',172792],['/audio/obaytar-41-voix-14.mp3',165504],['/audio/obaytar-41-voix-15.mp3',155708],['/audio/obaytar-41-voix-16.mp3',129455],['/audio/obaytar-41-voix-17.mp3',122637],['/audio/obaytar-41-voix-18.mp3',182118],['/audio/obaytar-41-voix-19.mp3',151084],['/audio/obaytar-41-voix-20.mp3',148890],['/audio/obaytar-41-voix-21.mp3',160880],['/audio/obaytar-41-voix-22.mp3',145990],['/audio/obaytar-41-voix-23.mp3',160175],['/audio/obaytar-43-edyezati.mp3',2069465],['/audio/obaytar-43-osteka-tebe.mp3',4009318],['/audio/obaytar-37-ragnarok.mp3',3863555],['/audio/obaytar-37-opak-tipallid.mp3',4118510],['/audio/obaytar-27-angel.mp3',4842474],['/audio/obaytar-20-peeporn.mp3',3701490],['/audio/nostalgia.mp3',4503972],['/audio/obaytar-55-belsha.mp3',3445654],['/audio/obaytar-55-tdta.mp3',5666271],['/audio/obaytar-55-ha-ni.mp3',3199476],['/audio/obaytar-22-helico.mp3',2231320],['/audio/obaytar-25-signorina.mp3',2644053],['/media/obaytar-pub-pulpys.mp4',3839061],['/media/obaytar-45-h001.webp',95458],['/media/obaytar-45-h002.webp',91224],['/media/obaytar-45-h003.webp',101598],['/media/obaytar-45-h004.webp',105962],['/media/obaytar-45-h005.webp',101448],['/media/obaytar-45-h006.webp',102472],['/media/obaytar-45-h010.webp',94836],['/media/obaytar-45-h011.webp',94580],['/media/obaytar-45-h012.webp',90582],['/media/obaytar-45-h013.webp',100876],['/media/obaytar-45-h014.webp',104842],['/media/obaytar-45-h015.webp',100698],['/media/obaytar-45-h016.webp',101570],['/media/obaytar-45-h020.webp',96102],['/media/obaytar-45-h021.webp',95826],['/media/obaytar-45-h022.webp',92160],['/media/obaytar-45-h023.webp',102024],['/media/obaytar-45-h024.webp',106208],['/media/obaytar-45-h025.webp',101908],['/media/obaytar-45-h026.webp',102742],['/media/obaytar-45-h030.webp',85988],['/media/obaytar-45-h031.webp',85476],['/media/obaytar-45-h032.webp',80792],['/media/obaytar-45-h033.webp',91402],['/media/obaytar-45-h034.webp',95302],['/media/obaytar-45-h035.webp',91002],['/media/obaytar-45-h036.webp',92138],['/media/obaytar-45-h040.webp',96432],['/media/obaytar-45-h100.webp',65964],['/media/obaytar-45-h101.webp',66968],['/media/obaytar-45-h102.webp',64834],['/media/obaytar-45-h103.webp',76470],['/media/obaytar-45-h104.webp',82056],['/media/obaytar-45-h105.webp',77494],['/media/obaytar-45-h106.webp',76470],['/media/obaytar-45-h110.webp',65184],['/media/obaytar-45-h111.webp',65576],['/media/obaytar-45-h112.webp',63374],['/media/obaytar-45-h113.webp',75702],['/media/obaytar-45-h114.webp',80700],['/media/obaytar-45-h115.webp',76214],['/media/obaytar-45-h116.webp',75098],['/media/obaytar-45-h120.webp',64714],['/media/obaytar-45-h121.webp',65850],['/media/obaytar-45-h122.webp',63676],['/media/obaytar-45-h123.webp',75998],['/media/obaytar-45-h124.webp',80974],['/media/obaytar-45-h125.webp',76382],['/media/obaytar-45-h126.webp',75354],['/media/obaytar-45-h130.webp',68492],['/media/obaytar-45-h131.webp',69476],['/media/obaytar-45-h132.webp',67958],['/media/obaytar-45-h133.webp',79720],['/media/obaytar-45-h134.webp',84546],['/media/obaytar-45-h135.webp',80134],['/media/obaytar-45-h136.webp',79052],['/media/obaytar-45-h140.webp',65396]],TAILLE48=new Map(RES48),TOTAL48=RES48.reduce((s,r)=>s+r[1],0),SUITE48=[['/radio/chi-mi-na-morbheanna.mp3',4164525],['/radio/ei-ukhnem.mp3',4535853],['/radio/agni-parthene.mp3',5127981],['/radio/chant-inuktitut.mp3',5993901]];for(const [u,t] of SUITE48)TAILLE48.set(u,t);
 const STOCK48={m:new Map(),u:new Map(),lu:new Map(),perdu:new Set(),file:RES48.map(r=>r[0]),veut:new Map(),go:false,pret:false,hors:0,vue:null,cache:null},net48=window.fetch.bind(window);
 const type48=u=>u.endsWith('.webp')?'image/webp':u.endsWith('.png')?'image/png':u.endsWith('.mp4')?'video/mp4':'audio/mpeg';
 // l'adresse d'une ressource : la copie déjà dans l'appareil quand on l'a, sinon celle du site
@@ -2249,7 +2249,7 @@ setInterval(()=>{for(const d of DISQ54)if(!d.paused)try{d.avance()}catch(e){if(d
 // l'heure des musiques « en direct » : celle du son, qui s'arrête en pause et ne ralentit jamais
 const H54={t:0};function heure54(){return sfx?max(0,sfx.currentTime-H54.t):now}
 // dès que tout est téléchargé, pendant le menu, les morceaux sont lus d'avance : en partie, ils partent aussitôt
-const avance54=setInterval(()=>{if(!STOCK48.pret)return;clearInterval(avance54);for(const u of ['20-peeporn','43-edyezati','43-osteka-tebe','37-ragnarok','37-opak-tipallid','27-angel','25-signorina','22-helico','21-belsha'])index54('/audio/obaytar-'+u+'.mp3');index54('/radio/jean-petit.mp3');index54('/audio/nostalgia.mp3')},700);
+const avance54=setInterval(()=>{if(!STOCK48.pret)return;clearInterval(avance54);for(const u of ['20-peeporn','43-edyezati','43-osteka-tebe','37-ragnarok','37-opak-tipallid','27-angel','25-signorina','22-helico','55-belsha'])index54('/audio/obaytar-'+u+'.mp3');index54('/radio/jean-petit.mp3');index54('/audio/nostalgia.mp3')},700);
 function jauge48(){let n=0;for(const [u,t] of RES48)n+=STOCK48.m.has(u)||STOCK48.perdu.has(u)?t:min(t,STOCK48.lu.get(u)||0);return {n,k:STOCK48.pret?1:min(.999,n/TOTAL48)}}
 function dit48(){STOCK48.vue?.()}
 // une ressource demandée avant son tour passe devant les autres
@@ -2367,6 +2367,7 @@ const row=(a,t)=>'<div class="row"><span>'+a+'</span><small>'+t+'</small></div>'
 // ---------------------------------------------------------------- Obaytar 4.8 • (d) la page « Version » : chaque version, ses nouveautés, ce qu'il y avait déjà et ce qui a été retiré
 // [numéro, date, titre, nouveautés, ce qui reste ensuite dans le jeu] ; textes « français|breton », un troisième champ = version où la chose a disparu
 const VERS48={i:0,de:'',L:[
+['5.5','24/12/2026','Dix morceaux à l’antenne|Dek tamm war an antenn',['Destyarkazuarkuan passe tout un programme : La Signorina di Sarajevo, trois morceaux qu’on n’entend que dans le jeu (TDTA, Ha ni, Belshateemek) et ceux de la radio du site|Destyarkazuarkuan a skign ur programm klok : La Signorina di Sarajevo, tri zamm ha na vezont klevet nemet er c’hoari (TDTA, Ha ni, Belshateemek) ha re radio al lec’hienn','Un poste de radio dans cinq maisons, à allumer ou éteindre ; tous les postes et tous les véhicules jouent le même morceau au même moment|Ur post radio e pemp ti, da enaouiñ pe da lazhañ ; an holl bostoù hag ar c’hirri a c’hoari ar memes tamm d’ar memes mare'],['Radio|Radio','Musique|Sonerezh']],
 ['5.4','24/12/2026','Destyarkazuarkuan|Destyarkazuarkuan',['Une seule radio pour toute l’île : Destyarkazuarkuan. Un bouton : allumée ou éteinte, et ton choix reste d’un véhicule à l’autre|Ur radio hepken evit an enez a-bezh : Destyarkazuarkuan. Un nozelenn : war enaou pe lazhet, ha da zibab a chom eus ur c’harr d’egile','La ville porte son nom : Destyarkazu, et son quartier Koun|He anv he deus kêr : Destyarkazu, hag he c’harter Koun'],['Destyarkazuarkuan|Destyarkazuarkuan','Destyarkazu|Destyarkazu']],
 ['5.3','24/12/2026','Les gros hélicoptères|Ar biñsaskell vras',['Un seul gros appareil par camp, à deux rotors : toute l’équipe est assise dedans|Ur biñsaskell vras hepken dre gamp, div rod-nij : ar skipailh a-bezh a zo azezet e-barzh','Il dépose quatre ou six soldats, puis va plus loin déposer les suivants|Lakaat a ra pevar pe c’hwec’h soudard, ha mont pelloc’h da lakaat ar re all','La rampe s’ouvre au sol, les cordes tombent là où il n’y a pas de H|Digeriñ a ra an nor a-dreñv war an douar, kouezhañ a ra ar c’herdin lec’h n’eus H ebet','L’appareil de Peepo redessiné ; celui de l’hôpital porte le cheval blanc|Biñsaskell Peepo adtreset ; hini an ospital a zoug ar marc’h gwenn','Musiques réparées : elles ne sautent plus, et Joan Petit se joue aussi quand c’est toi qu’on exécute|Sonerezh reizhet : ne lamm ket ken, ha Joan Petit a vez c’hoariet ivez pa vezez lazhet'],['hélicoptères|biñsaskelloù','équipe|skipailh']],
 ['5.2','24/12/2026','Deux tanks|Daou dank',['Un tank par camp, l’un ancien et riveté, l’autre moderne|Un tank dre gamp, unan kozh ha rivet, egile a-vremañ','Un équipage : conducteur, tireur, chef qui sort la tête, et une place de plus|Ur skipailh : blenier, tenner, ar penn a zav e benn, hag ur plas ouzhpenn','Le canon recule, éclaire la rue et se recharge plus vite à plusieurs|Ar c’hanol a gil, a sklêrijenn ar straed hag a vez karget buanoc’h a-stroll','Les chenilles marquent le sol ; détruit, la tourelle saute|Ar chadennoù a verk an douar ; distrujet, an dourell a lamm'],['tanks|tankoù','équipage|skipailh']],
@@ -2988,7 +2989,7 @@ function gridNearCell(x,y){return F(y/8)*nx+F(x/8)}
 function battleDetails(){
  for(let o of scars)if(visible(o)){oval(R(o.x),R(o.y),o.size,max(1,R(o.size*.6)),'#161717ad');dot(o.x-1,o.y+1,'#c4b085')}
  for(let a of shards)if(visible(a)){
-  if(!a.broken){box(a.x,a.y-11,36,18,'#497584','#bfdad7');for(let i=0;i<4;i++){b(a.x+2+i*8,a.y-9,1,14,ink);line(a.x+4+i*8,a.y-4,a.x+7+i*8,a.y-8,'#94d4d7')}}
+  if(!a.broken){if(window.__obaytarV56r)continue;box(a.x,a.y-11,36,18,'#497584','#bfdad7');for(let i=0;i<4;i++){b(a.x+2+i*8,a.y-9,1,14,ink);line(a.x+4+i*8,a.y-4,a.x+7+i*8,a.y-8,'#94d4d7')}}
   else for(let j=0;j<12;j++)b(a.x+j*3,a.y+sin(j*3)*6,2,1,'#97c3c0')
  }
  if(evac&&visible(evac,190)){
@@ -10421,7 +10422,7 @@ const SPEAK_HOUSES21=[23,27,29];
 const ZONES21=[
  {key:'club',url:'/audio/obaytar-20-peeporn.mp3',room:21,inG:.42,outR:420,outG:.3,lpIn:15000,bassG:3},
  {key:'mall',url:'/audio/nostalgia.mp3',room:11,inG:.17,outR:0,outG:0,lpIn:5200,bassG:-2,hp:160},
- {key:'belsha',url:'/audio/obaytar-21-belsha.mp3',speakers:true,inG:.3,outR:190,outG:.16,lpIn:6800,bassG:-6,hp:240,drive:1}
+ {key:'belsha',url:'/audio/obaytar-55-belsha.mp3',speakers:true,inG:.3,outR:190,outG:.16,lpIn:6800,bassG:-6,hp:240}
 ];
 for(const z of ZONES21){const a=new Disque54();a.loop=true;z.a=a}
 function speakers21(){return props.filter(q=>q.spk21&&props.includes(q)).map(q=>({x:q.x,y:q.y-6,room:rooms.find(r=>inside(r,q.x,q.y)),prop:q}))}
@@ -10458,7 +10459,7 @@ function zonesStop21(){for(const z of ZONES21)zoneStop21(z)}
 function zoneTick21(z){
  const o=observer();if(!o){zoneStop21(z);return}
  let src=null,d=1e9,inside2=false,orr=spot(o.x,o.y);
- if(z.speakers){spk21=spk21||speakers21();for(const s of spk21){if(s.prop.broken||!props.includes(s.prop))continue;const dd=H(s.x-o.x,s.y-o.y)*(orr===s.room?.5:1);if(dd<d){d=dd;src=s}}
+ if(z.speakers){spk21=spk21||speakers21();for(const s of spk21){if(s.prop.broken||s.prop.off56||!props.includes(s.prop))continue;const dd=H(s.x-o.x,s.y-o.y)*(orr===s.room?.5:1);if(dd<d){d=dd;src=s}}
   if(src){inside2=orr===src.room;d=inside2?H(src.x-o.x,src.y-o.y)*.25:H(src.x-o.x,src.y-o.y)}}
  else{const r=rooms.find(q=>q.id===z.room);if(r){src={x:r.x+r.w/2,y:r.y+r.h/2,room:r};inside2=orr===r;d=inside2?0:H(max(r.x-o.x,0,o.x-(r.x+r.w)),max(r.y-o.y,0,o.y-(r.y+r.h)))}}
  if(!src||muted||(!inside2&&d>z.outR)){zoneStop21(z);return}
@@ -15133,7 +15134,7 @@ function radioWire25(){
  try{const a=RADIO25.a;if(!a.src)a.src=RADIO25.url;
   // petit haut-parleur de tableau de bord : pas de grave, du médium, un peu de saturation
   const src=a.branche(sfx),hp=sfx.createBiquadFilter(),pk=sfx.createBiquadFilter(),lp=sfx.createBiquadFilter(),ws=sfx.createWaveShaper(),g=sfx.createGain();
-  hp.type='highpass';hp.frequency.value=120;pk.type='peaking';pk.frequency.value=2200;pk.Q.value=.9;pk.gain.value=4;lp.type='lowpass';lp.frequency.value=6800;ws.curve=curve25(1.6);g.gain.value=0;
+  hp.type='highpass';hp.frequency.value=120;pk.type='peaking';pk.frequency.value=2200;pk.Q.value=.9;pk.gain.value=4;lp.type='lowpass';lp.frequency.value=9500;ws.curve=curve25(1.25);g.gain.value=0;
   src.connect(hp);hp.connect(pk);pk.connect(ws);ws.connect(lp);lp.connect(g);g.connect(master);
   Object.assign(RADIO25,{g,lp})
  }catch(e){RADIO25.dead=true}
@@ -15175,7 +15176,7 @@ setInterval(()=>{if(RADIO25.on&&(mode!=='match'||isPaused||!me||!me.car||me.dead
 const _v25Panel=panel;
 panel=function(id,...a){
  const r=_v25Panel(id,...a);
- if(id==='help'){const box=$('#box');if(box&&!box.querySelector('.cred25'))box.insertAdjacentHTML('beforeend','<p class="xpHelp cred25">'+tr('2.5 · Sons : coups de feu tirés de The Free Firearm Sound Library (domaine public, CC0). Cris, râles, os et douilles : « Oculus Audio Pack 01 » par Oculus VR, LLC (<a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">source</a>), licence <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> ; sons découpés, ralentis, saturés et mixés. Radio Destyarkazuarkuan : « La Signorina di Sarajevo ». Sirènes : d’après des enregistrements de daveincamas (CC BY) et guitarguy1985 (CC0), freesound.org.','2.5 · Sonioù : tennoù eus The Free Firearm Sound Library (CC0). Garmoù, hirvoudoù, eskern ha kartouchennoù : « Oculus Audio Pack 01 » gant Oculus VR, LLC (<a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">mammenn</a>), aotre <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> ; sonioù troc’het ha kemmet. Radio Destyarkazuarkuan : « La Signorina di Sarajevo ».')+'</p>')}
+ if(id==='help'){const box=$('#box');if(box&&!box.querySelector('.cred25'))box.insertAdjacentHTML('beforeend','<p class="xpHelp cred25">'+tr('2.5 · Sons : coups de feu tirés de The Free Firearm Sound Library (domaine public, CC0). Cris, râles, os et douilles : « Oculus Audio Pack 01 » par Oculus VR, LLC (<a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">source</a>), licence <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> ; sons découpés, ralentis, saturés et mixés. Radio Destyarkazuarkuan : La Signorina di Sarajevo, TDTA, Ha ni, Belshateemek, Opak Tipallid, Jean Petit, Agni Parthene, Chì Mi Na Mòrbheanna, Ei, ukhnem, chant inuktitut. Sirènes : d’après des enregistrements de daveincamas (CC BY) et guitarguy1985 (CC0), freesound.org.','2.5 · Sonioù : tennoù eus The Free Firearm Sound Library (CC0). Garmoù, hirvoudoù, eskern ha kartouchennoù : « Oculus Audio Pack 01 » gant Oculus VR, LLC (<a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">mammenn</a>), aotre <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> ; sonioù troc’het ha kemmet. Radio Destyarkazuarkuan : La Signorina di Sarajevo, TDTA, Ha ni, Belshateemek, Opak Tipallid, Jean Petit, Agni Parthene, Chì Mi Na Mòrbheanna, Ei, ukhnem, chant inuktitut.')+'</p>')}
  return r
 };
 // ------------------------------------------------ branchements : début de partie, boucle de jeu
@@ -24891,7 +24892,7 @@ function cale48(z){
  if(a.paused){a.currentTime=p;a.play()}else vise48(a,p)
 }
 // les autres lieux : au dixième près, la même horloge
-const _c48Zone=zoneTick21;zoneTick21=function(z){const r=_c48Zone(z);if(!z.sacre&&z.on&&!z.a.paused&&z.a.duration>2)vise48(z.a,(heure54()+(LIVE25[z.key]||0))%z.a.duration);return r};
+const _c48Zone=zoneTick21;zoneTick21=function(z){const r=_c48Zone(z);if(!z.sacre&&!z.radio56&&z.on&&!z.a.paused&&z.a.duration>2)vise48(z.a,(heure54()+(LIVE25[z.key]||0))%z.a.duration);return r};
 window.__obaytarV48b={STOCK48,jauge48,cale48,prepare48};
 const num48=s=>+s.split('.')[0]*100+ +s.split('.')[1],txt48=s=>{const q=s.split('|');return tr(q[0],q[1]||q[0]).replace(/ ([:;!?»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')};
 function fiche48(i){
@@ -25742,12 +25743,73 @@ function bouton54(){
 radioTick18=function(){
  const la=mode==='match'&&me&&me.car&&!me.dead&&!me.down&&!isPaused,on=!!la&&!muted&&allume54();
  if(!radio18)radio18={k:0,step:0,next:0,pat:[],on:false};radio18.on=on;radioBtn25(!!la);bouton54();real25(on);
- // la première fois qu'on l'entend dans la partie, son nom s'affiche
- if(on&&RADIO25.on&&!RAD54.dit){RAD54.dit=1;toast(RADIO54,2)}
 };
 const _r54Start=start;start=function(...a){RAD54.dit=0;return _r54Start(...a)};
 {const st=document.createElement('style'),B='#hud#hud#hud#hud#hud ';st.textContent=B+'#radio25.on54{background:#f4f5f8!important;color:#0a0c12!important}'+B+'#radio25.on54 small{color:#0a0c12!important}'+B+'#radio25:not(.on54) :is(svg,small){opacity:.62}';document.head.append(st)}
 window.__obaytarV54r={allume54,RAD54};
+// ---------------------------------------------------------------- Obaytar 5.5 • Destyarkazuarkuan passe tout un programme : les morceaux du jeu et ceux de la radio du site, dans les véhicules et dans des maisons
+// titre, fichier, durée, niveau (pour que tous s'entendent aussi fort), poids s'il se télécharge pendant la partie
+const PROG56=[['La Signorina di Sarajevo','/audio/obaytar-25-signorina.mp3',165.22,.79],['Agni Parthene','/radio/agni-parthene.mp3',320.47,1.6],['TDTA','/audio/obaytar-55-tdta.mp3',354.1,.97],
+ ['Chì Mi Na Mòrbheanna','/radio/chi-mi-na-morbheanna.mp3',260.25,1.4],['Ha ni','/audio/obaytar-55-ha-ni.mp3',199.92,.91],['Ei, ukhnem','/radio/ei-ukhnem.mp3',283.46,1.32],['Belshateemek','/audio/obaytar-55-belsha.mp3',215.31,.98],
+ ['Opak Tipallid','/audio/obaytar-37-opak-tipallid.mp3',205.89,1.05],['Jean Petit','/radio/jean-petit.mp3',286.68,.88],['Chant inuktitut','/radio/chant-inuktitut.mp3',374.59,.56]],EM56={i:0,t:0,dit:-1},BLANC56=4;
+// quatre morceaux du site arrivent pendant la partie, l'un après l'autre : l'antenne ne les annonce qu'une fois là
+const la56=u=>!STOCK48.go||STOCK48.m.has(u);
+async function suite56(){for(const [u] of SUITE48){if(STOCK48.m.has(u))continue;const b=await prend48(u),q=STOCK48.veut.get(u);if(b){STOCK48.m.set(u,b);q?.ok(b)}else{STOCK48.perdu.add(u);q?.ko(Error('perdu '+u))}STOCK48.lu.delete(u)}}
+{const h=setInterval(()=>{if(!STOCK48.pret)return;clearInterval(h);suite56();for(const n of ['tdta','ha-ni'])index54('/audio/obaytar-55-'+n+'.mp3')},900)}
+const apres56=i=>{for(let k=1;k<PROG56.length;k++){const j=(i+k)%PROG56.length;if(la56(PROG56[j][1]))return j}return i};
+// ce qui passe à l'antenne en ce moment, le même morceau au même endroit pour tous les postes ; -1 : la friture entre deux morceaux
+function emission56(){
+ const h=heure54();let q=PROG56[EM56.i],n=0;while(h-EM56.t>=q[2]+BLANC56&&n++<40){EM56.t+=q[2]+BLANC56;EM56.i=apres56(EM56.i);q=PROG56[EM56.i]}
+ const p=max(0,h-EM56.t);if(q[2]-p<25)index54(PROG56[apres56(EM56.i)][1]);return {q,p:p<q[2]?p:-1}
+}
+// un poste se cale sur l'antenne
+function suis56(a,E){
+ const [,u,,g]=E.q;if(a.src!==u){a.src=u;a.loop=false}if(a.volume!==g)a.volume=g;if(E.p<0){if(!a.paused)a.pause();return false}
+ if(a.readyState<1||E.p>a.duration-.35)return true;if(a.paused){a.currentTime=E.p;a.play()}else vise48(a,E.p);return true
+}
+const friture56=(o,v)=>{if(now<=(o.stAt||0))return;o.stAt=now+.22;nz({v:1,lp:5200,bus:null,wet:0,pan:0},sfx.currentTime,{type:'bandpass',f:2300+Math.random()*900,f2:1500,q:.5,dur:.26,v})};
+radioPos25=function(){return emission56().p};
+real25=function(want){
+ const O=RADIO25,a=O.a;if(!want){if(O.on){O.on=false;try{O.g.gain.setTargetAtTime(0,sfx.currentTime,.06)}catch{}setTimeout(()=>{if(!O.on)a.pause()},260)}return}
+ if(!canSound())return;const E=emission56();O.url=E.q[1];radioWire25();if(O.dead||!O.g)return;if(!O.on){O.on=true;O.g.gain.setTargetAtTime(.3,sfx.currentTime,.08)}
+ if(!suis56(a,E))friture56(O,.022);dit56()
+};
+// le titre s'affiche quand un morceau commence, si aucun autre message n'est à l'écran
+function dit56(){if(EM56.dit===EM56.i||now<toastEnd||emission56().p<0)return;EM56.dit=EM56.i;RAD54.dit=1;toast(RADIO54+' · '+PROG56[EM56.i][0],2.6)}
+// ------------------------------------------------ dans les maisons : un poste de radio, qu'on allume et qu'on éteint
+SPEAK_HOUSES21.push(25,42,44);VT25.speaker=22;
+const MAI56=ZONES21.find(z=>z.key==='belsha');Object.assign(MAI56,{radio56:true,url:PROG56[0][1],lpIn:9000,bassG:-3,hp:150,inG:.34});MAI56.a.loop=false;
+const _r56Live=live25;live25=function(a,k){if(k!=='belsha')return _r56Live(a,k)};
+const _r56Zone=zoneTick21;zoneTick21=function(z){
+ if(!z.radio56)return _r56Zone(z);if(RADIO25.on||me&&me.heli17){zoneStop21(z);return}
+ const E=emission56();if(!z.on){suis56(z.a,E);z.a.pause();if(E.p<0)return;z.a.currentTime=E.p}
+ const r=_r56Zone(z);if(!z.on)return r;const o=observer(),q=o&&spot(o.x,o.y),ici=q&&spk21?.some(s=>s.room===q&&!s.prop.off56&&!s.prop.broken);if(!suis56(z.a,E)&&ici)friture56(z,.012);if(ici)dit56();return r
+};
+const poste56=()=>{if(!playing()||flight||!me||me.car||me.dead||me.down||me.prison||hosp17||!spk21)return null;let m=null,d=30;for(const s of spk21){if(s.prop.broken||!props.includes(s.prop))continue;const e=H(s.x-me.x,s.y+6-me.y);if(e<d&&s.room===spot(me.x,me.y)){d=e;m=s}}return m&&!(mark29&&dist(me,mark29)<34)&&!closestAction()?m:null};
+const _r56Use=use;use=function(...a){const s=poste56();if(!s)return _r56Use(...a);const o=s.prop;o.off56=!o.off56;if(canSound())nz({v:1,lp:6000,bus:null,wet:0,pan:0},sfx.currentTime,{type:'bandpass',f:o.off56?2500:1200,f2:o.off56?700:2500,q:.6,dur:o.off56?.14:.35,v:.06});toast(RADIO54+' · '+(o.off56?tr('éteinte','lazhet'):tr('allumée','war enaou')),1.6)};
+const _r56HUD=fieldHUD;fieldHUD=function(...a){const r=_r56HUD(...a),s=poste56();if(s){$('#context').hidden=false;write('#context','<span>[E]&nbsp;</span>'+(s.prop.off56?tr('Allumer la radio','Enaouiñ ar radio'):tr('Éteindre la radio','Lazhañ ar radio')))}return r};
+// le poste : un buffet de bois, la toile du haut-parleur, le cadran qui s'éclaire
+function radio56(o){
+ const x=R(o.x),y=R(o.y)+5,on=!o.off56&&mode==='match';oval(x+1,y+1,10,3,'#04060a66');
+ b(x-10,y-11,20,12,ink);b(x-9,y-10,18,3,'#9c7048');b(x-9,y-10,18,1,'#c49a6c');b(x-9,y-7,18,7,'#6a4630');b(x-1,y-6,1,6,'#3e281a');for(const s of [-4,3])b(x+s,y-4,1,2,'#d8a63c');
+ b(x-8,y-25,16,16,ink);b(x-7,y-26,14,2,ink);b(x-7,y-24,14,14,'#8a5230');b(x-6,y-25,12,2,'#a86a40');b(x-6,y-25,12,1,'#d09a68');b(x-7,y-24,1,14,'#a86a40');b(x+6,y-24,1,14,'#5e3620');
+ b(x-5,y-23,10,6,'#4a3420');for(let i=0;i<5;i++)b(x-5+i*2,y-23,1,6,i%2?'#d8c08c':'#c4a870');b(x-5,y-23,10,1,'#6e5030');
+ b(x-6,y-16,12,4,ink);b(x-5,y-15,10,2,on?'#ffcf70':'#4a4234');if(on){b(x-5,y-15,10,1,'#fff0c0');b(x-4+F(EM56.i*.9),y-15,1,2,'#d8322a')}for(const s of [-5,3]){b(x+s,y-12,2,2,'#e8d8b0');dot(x+s+1,y-11,'#7a5a30')}
+ line(x+5,y-26,x+11,y-37,ink,2);line(x+5,y-26,x+11,y-37,'#b8c0c6',1);if(on)glow(x,y-14,17,'#ffb850')
+}
+const _r56Fur=furniture;furniture=function(o){if(!o||!o.spk21||o.broken)return _r56Fur(o);if(mode==='match'){const G=RV29.g.get(o.room??spot(o.x,o.y)?.id);if(G&&G.p<.004)return}radio56(o)};
+drawSpeakers21=function(){};
+const notes56=s=>{c.save();for(let i=0;i<3;i++){const h=(now*.42+i/3)%1,x=R(s.x-2+sin(h*5+i*2)*4+i*4),y=R(s.y-20-h*24);c.globalAlpha=sin(h*PI)*.95;b(x-1,y-1,4,4,ink);b(x+1,y-7,3,8,ink);b(x,y,2,2,'#ffe6b0');b(x+2,y-6,1,7,'#ffe6b0');if(i%2){b(x+3,y-7,4,4,ink);b(x+3,y-6,3,1,'#ffe6b0');b(x+5,y-5,1,2,'#ffe6b0')}}c.restore()};
+const _r56Stage=stage29;stage29=function(list){
+ const L0=_r56Stage(list);if(mode!=='match'||!spk21||emission56().p<0)return L0;const o=observer(),r=o&&spot(o.x,o.y);if(!r)return L0;
+ for(const s of spk21)if(s.room===r&&!s.prop.off56&&!s.prop.broken&&visible(s,30)&&props.includes(s.prop))L0.push({y:s.y+15,d29(){notes56(s)}});return L0
+};
+// les vitres des maisons : dans l'épaisseur du mur, derrière les meubles et les gens de la pièce, sous le toit fermé
+const vitre56=a=>{b(a.x,a.y-10,36,17,ink);b(a.x+1,a.y-9,34,15,'#8a6a4c');b(a.x+1,a.y-9,34,1,'#b98f68');for(let i=0;i<3;i++){const x=a.x+3+i*11;b(x,a.y-7,9,11,'#1c2f40');b(x,a.y-7,9,5,'#3a6a8c');b(x,a.y-7,9,1,'#86b8d4');line(x+2,a.y,x+6,a.y-6,'#a8d4e8');b(x+4,a.y-7,1,11,'#8a6a4c')}b(a.x,a.y+6,36,1,'#5a4030')};
+const _r56Marks=marks;marks=function(...a){if(mode==='match')for(const v of shards)if(!v.broken&&visible(v,40))vitre56(v);return _r56Marks(...a)};
+// chaque partie commence sur un des morceaux du jeu
+const _r56Start=start;start=function(...a){const r=_r56Start(...a);EM56.t=0;EM56.dit=-1;const L=[0,2,4,6].filter(i=>i!==EM56.der);EM56.i=EM56.der=L[F(Math.random()*L.length)];MAI56.stAt=RADIO25.stAt=0;index54(PROG56[EM56.i][1]);return r};
+window.__obaytarV56r={PROG56,EM56,emission56,poste56,MAI56,apres56};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
