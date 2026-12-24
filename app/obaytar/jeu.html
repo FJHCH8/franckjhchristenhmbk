@@ -560,7 +560,11 @@ footer i{animation:glow 1.15s ease-in-out infinite alternate}
 #avis41 h2 small{margin-top:.25em}#avis41 p small{font-size:.82em;margin-top:.15em;letter-spacing:0}
 #avis41 div{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:clamp(4px,1.6vh,14px)}
 #avis41 button{min-height:48px;padding:10px 22px;font-size:clamp(15px,3vh,20px)}
-#skipFilm[hidden]{display:none}
+#skipFilm[hidden],#att48[hidden],#avis41 button[hidden]{display:none}
+#att48{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#030406;color:#f4f5f9;pointer-events:none;font-variant-numeric:tabular-nums}
+#att48 b{font-weight:400;font-size:clamp(40px,11vh,84px);line-height:1}#att48 span{display:block;width:min(420px,64vw);height:3px;background:#343740}#att48 i{display:block;height:100%;background:#f4f5f9;transform:scaleX(0);transform-origin:0 50%;transition:transform .25s linear}#att48 p{margin:0;font-size:clamp(16px,3.6vh,22px);color:#b8bec4;text-align:center}
+#intro#intro #skipFilm#skipFilm{transition:color .5s linear,border-color .5s linear;font-variant-numeric:tabular-nums}
+#intro#intro #skipFilm#skipFilm:disabled{color:#a9adb8;border-color:#343740!important;opacity:1;background:linear-gradient(#f4f5f9,#f4f5f9) 0 100%/var(--p48,0%) 2px no-repeat,rgba(4,5,8,.62)!important}
 @media(prefers-reduced-motion:reduce){#filmHead,#filmTitle{animation:none}}
 @media(max-width:550px) and (orientation:portrait){#hud #killfeed{top:calc(var(--safe) + 98px);max-width:56vw}#hud #killfeed div{font-size:12px}#hud #killfeed div:nth-child(n+4){display:none}}
 @media(max-height:550px) and (orientation:landscape) and (pointer:coarse){#hud #killfeed{right:calc(var(--right) + 84px);top:calc(var(--safe) + 40px);max-width:34vw}}
@@ -782,7 +786,7 @@ window.attente34={arrive,va:n=>dis({n}),fin(){dis({stop:1});if(w)setTimeout(()=>
 <button id="smoke" hidden></button><button id="whistle" hidden></button><button id="reloadBtn" hidden></button><div id="rescue" hidden><div id="lifeLeft"></div><div class="gauge"><i id="lifeline"></i></div><span id="rescueInfo"></span><div id="rescueActions"><button id="call"></button><button id="give"></button></div></div><div id="blackout" class="layer" hidden></div><div id="helptext"></div><div id="toast" hidden></div><div id="talk" hidden></div><button id="context" hidden></button><button id="deploy" hidden></button>
 </div>
 <div class="layer" id="shade" hidden><section role="dialog" aria-modal="true" id="box"></section></div>
-<section id="intro" class="layer" hidden><video id="film" playsinline preload="none"></video><div id="subs" hidden></div><div id="filmHead" hidden><span id="filmTitle">Introduction</span><div id="filmBar"><b></b></div><span id="filmTime"></span><button id="filmSnd" hidden></button></div><div id="avis41" hidden><canvas id="dixhuit41" width="60" height="42" role="img"></canvas><h2></h2><p></p><div><button id="avisOui"></button><button id="avisPasser"></button></div></div><button id="filmStart" hidden></button><button id="skipFilm" hidden></button></section>
+<section id="intro" class="layer" hidden><video id="film" playsinline preload="none"></video><div id="subs" hidden></div><div id="filmHead" hidden><span id="filmTitle">Introduction</span><div id="filmBar"><b></b></div><span id="filmTime"></span><button id="filmSnd" hidden></button></div><div id="avis41" hidden><canvas id="dixhuit41" width="60" height="42" role="img"></canvas><h2></h2><p></p><div><button id="avisOui"></button><button id="avisPasser"></button></div></div><div id="att48" hidden role="status"><b></b><span><i></i></span><p></p></div><button id="filmStart" hidden></button><button id="skipFilm" hidden></button></section>
 <section id="pub" class="layer" hidden aria-label="Publicité"><video id="pubVid" playsinline preload="none" disablepictureinpicture disableremoteplayback></video><div class="pubTop"><span class="pubTag"></span><b class="pubName">Pulpys Store</b></div><div class="pubBar"><i></i></div><div class="pubBtns"><button id="pubSound" hidden></button><button id="pubSkip" disabled></button></div></section>
 <script>
 "use strict";
@@ -2164,6 +2168,47 @@ function mapOn(el,small=false){
  })
 }
 
+// ---------------------------------------------------------------- Obaytar 4.8 • (b) tout est téléchargé avant de jouer : musiques, sirènes, voix, images ; plus rien n'arrive en retard
+const RES48=[['/media/obaytar-45-fond-l.webp',294888],['/media/obaytar-47-fond-p.webp',211188],['/media/obaytar-45-h000.webp',95656],['/media/obaytar-45-tetes.webp',36660],['/media/obaytar-45-armes.webp',30364],['/media/obaytar-47-j0.webp',213136],['/media/obaytar-47-j1.webp',138118],['/media/hanck/peepo.png',1236],['/media/obaytar-46-peepo.webp',490],['/media/obaytar-46-pasifik.webp',452],['/audio/obaytar-09-menu-00.bin',2200000],['/audio/obaytar-09-menu-01.bin',2200000],['/audio/obaytar-09-menu-02.bin',1090956],['/audio/obaytar-25-tirs.mp3',496684],['/audio/obaytar-47-alarmes.mp3',277778],['/audio/obaytar-48-limousines.mp3',341255],['/audio/obaytar-47-cloches.mp3',326053],['/audio/obaytar-47-alarme-2.mp3',131388],['/audio/obaytar-25-agonie.mp3',551541],['/audio/obaytar-36-peepo-fr.mp3',253719],['/audio/obaytar-36-peepo-br.mp3',300531],['/audio/obaytar-41-rites.mp3',240971],['/audio/obaytar-37-priere.mp3',127652],['/audio/obaytar-33-evasion.mp3',170258],['/audio/obaytar-22-alarme-nucleaire.mp3',536938],['/audio/obaytar-22-teodor-defi.mp3',34029],['/audio/obaytar-22-teodor-redad.mp3',9261],['/audio/obaytar-41-voix-0.mp3',159783],['/audio/obaytar-41-voix-1.mp3',171146],['/audio/obaytar-41-voix-2.mp3',166366],['/audio/obaytar-41-voix-3.mp3',154062],['/audio/obaytar-41-voix-4.mp3',181726],['/audio/obaytar-41-voix-5.mp3',164955],['/audio/obaytar-41-voix-6.mp3',159156],['/audio/obaytar-41-voix-7.mp3',190581],['/audio/obaytar-41-voix-8.mp3',167228],['/audio/obaytar-41-voix-9.mp3',173105],['/audio/obaytar-41-voix-10.mp3',151633],['/audio/obaytar-41-voix-11.mp3',146461],['/audio/obaytar-41-voix-12.mp3',150928],['/audio/obaytar-41-voix-13.mp3',172792],['/audio/obaytar-41-voix-14.mp3',165504],['/audio/obaytar-41-voix-15.mp3',155708],['/audio/obaytar-41-voix-16.mp3',129455],['/audio/obaytar-41-voix-17.mp3',122637],['/audio/obaytar-41-voix-18.mp3',182118],['/audio/obaytar-41-voix-19.mp3',151084],['/audio/obaytar-41-voix-20.mp3',148890],['/audio/obaytar-41-voix-21.mp3',160880],['/audio/obaytar-41-voix-22.mp3',145990],['/audio/obaytar-41-voix-23.mp3',160175],['/audio/obaytar-43-edyezati.mp3',2069465],['/audio/obaytar-43-osteka-tebe.mp3',4009318],['/audio/obaytar-37-ragnarok.mp3',3863555],['/audio/obaytar-37-opak-tipallid.mp3',4118510],['/audio/obaytar-27-angel.mp3',4842474],['/audio/obaytar-20-peeporn.mp3',3701490],['/audio/nostalgia.mp3',4503972],['/audio/obaytar-21-belsha.mp3',2153814],['/audio/obaytar-22-helico.mp3',2231320],['/audio/obaytar-25-signorina.mp3',2644053],['/media/obaytar-pub-pulpys.mp4',3839061],['/media/obaytar-45-h001.webp',95458],['/media/obaytar-45-h002.webp',91224],['/media/obaytar-45-h003.webp',101598],['/media/obaytar-45-h004.webp',105962],['/media/obaytar-45-h005.webp',101448],['/media/obaytar-45-h006.webp',102472],['/media/obaytar-45-h010.webp',94836],['/media/obaytar-45-h011.webp',94580],['/media/obaytar-45-h012.webp',90582],['/media/obaytar-45-h013.webp',100876],['/media/obaytar-45-h014.webp',104842],['/media/obaytar-45-h015.webp',100698],['/media/obaytar-45-h016.webp',101570],['/media/obaytar-45-h020.webp',96102],['/media/obaytar-45-h021.webp',95826],['/media/obaytar-45-h022.webp',92160],['/media/obaytar-45-h023.webp',102024],['/media/obaytar-45-h024.webp',106208],['/media/obaytar-45-h025.webp',101908],['/media/obaytar-45-h026.webp',102742],['/media/obaytar-45-h030.webp',85988],['/media/obaytar-45-h031.webp',85476],['/media/obaytar-45-h032.webp',80792],['/media/obaytar-45-h033.webp',91402],['/media/obaytar-45-h034.webp',95302],['/media/obaytar-45-h035.webp',91002],['/media/obaytar-45-h036.webp',92138],['/media/obaytar-45-h040.webp',96432],['/media/obaytar-45-h100.webp',65964],['/media/obaytar-45-h101.webp',66968],['/media/obaytar-45-h102.webp',64834],['/media/obaytar-45-h103.webp',76470],['/media/obaytar-45-h104.webp',82056],['/media/obaytar-45-h105.webp',77494],['/media/obaytar-45-h106.webp',76470],['/media/obaytar-45-h110.webp',65184],['/media/obaytar-45-h111.webp',65576],['/media/obaytar-45-h112.webp',63374],['/media/obaytar-45-h113.webp',75702],['/media/obaytar-45-h114.webp',80700],['/media/obaytar-45-h115.webp',76214],['/media/obaytar-45-h116.webp',75098],['/media/obaytar-45-h120.webp',64714],['/media/obaytar-45-h121.webp',65850],['/media/obaytar-45-h122.webp',63676],['/media/obaytar-45-h123.webp',75998],['/media/obaytar-45-h124.webp',80974],['/media/obaytar-45-h125.webp',76382],['/media/obaytar-45-h126.webp',75354],['/media/obaytar-45-h130.webp',68492],['/media/obaytar-45-h131.webp',69476],['/media/obaytar-45-h132.webp',67958],['/media/obaytar-45-h133.webp',79720],['/media/obaytar-45-h134.webp',84546],['/media/obaytar-45-h135.webp',80134],['/media/obaytar-45-h136.webp',79052],['/media/obaytar-45-h140.webp',65396]],TAILLE48=new Map(RES48),TOTAL48=RES48.reduce((s,r)=>s+r[1],0);
+const STOCK48={m:new Map(),u:new Map(),lu:new Map(),perdu:new Set(),file:RES48.map(r=>r[0]),veut:new Map(),go:false,pret:false,hors:0,vue:null,cache:null},net48=window.fetch.bind(window);
+const type48=u=>u.endsWith('.webp')?'image/webp':u.endsWith('.png')?'image/png':u.endsWith('.mp4')?'video/mp4':'audio/mpeg';
+// l'adresse d'une ressource : la copie déjà dans l'appareil quand on l'a, sinon celle du site
+function src48(u){const b=STOCK48.m.get(u);if(!b)return u;let r=STOCK48.u.get(u);if(!r)STOCK48.u.set(u,r=URL.createObjectURL(b));return r}
+function jauge48(){let n=0;for(const [u,t] of RES48)n+=STOCK48.m.has(u)||STOCK48.perdu.has(u)?t:min(t,STOCK48.lu.get(u)||0);return {n,k:STOCK48.pret?1:min(.999,n/TOTAL48)}}
+function dit48(){STOCK48.vue?.()}
+// une ressource demandée avant son tour passe devant les autres
+function veut48(u){
+ const S=STOCK48;if(S.m.has(u))return Promise.resolve(S.m.get(u));if(S.perdu.has(u))return Promise.reject(Error('perdu '+u));
+ let q=S.veut.get(u);if(!q){q={};q.p=new Promise((a,b)=>{q.ok=a;q.ko=b});q.p.catch(()=>{});S.veut.set(u,q)}
+ const i=S.file.indexOf(u);if(i>0){S.file.splice(i,1);S.file.unshift(u)}return q.p
+}
+window.fetch=function(u,o){return typeof u==='string'&&TAILLE48.has(u)&&!STOCK48.perdu.has(u)?veut48(u).then(b=>new Response(b,{status:200,headers:{'content-type':b.type}})):net48(u,o)};
+// l'appareil garde sa copie : la fois suivante, rien n'est retéléchargé
+const garde48=()=>STOCK48.cache||(STOCK48.cache=(async()=>{try{const c=await window.caches.open('fjhc-1-obaytar');for(const k of await c.keys())if(!TAILLE48.has(new URL(k.url).pathname))await c.delete(k);return c}catch{return null}})());
+async function prend48(u){
+ const S=STOCK48,t=TAILLE48.get(u),c=await garde48();
+ if(c)try{const r=await c.match(u),b=r&&await r.blob();if(b&&b.size===t)return b.type?b:new Blob([b],{type:type48(u)})}catch{}
+ for(let n=0,refus=0;;n++){
+  const ac=new AbortController();let to;const arme=()=>{clearTimeout(to);to=setTimeout(()=>ac.abort(),25000)};
+  try{
+   arme();S.lu.set(u,0);const r=await net48(u,{signal:ac.signal,cache:n?'reload':'default'});if(!r.ok){refus++;throw Error('HTTP '+r.status)}
+   const L=[];if(r.body?.getReader){const R0=r.body.getReader();let s=0;for(;;){const {value,done}=await R0.read();if(done)break;arme();L.push(value);s+=value.byteLength;S.lu.set(u,s);dit48()}}else L.push(await r.arrayBuffer());
+   const b=new Blob(L,{type:type48(u)});if(b.size<t*.98)throw Error('coupé');if(S.hors){S.hors=0;dit48()}
+   if(c)c.put(u,new Response(b,{headers:{'content-type':b.type}})).catch(()=>{});return b
+  }catch(e){
+   ac.abort();S.lu.set(u,0);if(refus>=4){console.warn('ressource',u,e.message);return null}
+   if(!refus||navigator.onLine===false){S.hors=1;dit48()}
+   await new Promise(r=>{const f=()=>{clearTimeout(h);removeEventListener('online',f);r()},h=setTimeout(f,min(8000,700*1.7**n));addEventListener('online',f)})
+  }finally{clearTimeout(to)}
+ }
+}
+let fin48=null;
+function lance48(){
+ const S=STOCK48;if(fin48)return fin48;S.go=true;
+ const ouvrier=async()=>{while(S.file.length){const u=S.file.shift(),b=await prend48(u),q=S.veut.get(u);if(b)S.m.set(u,b);else S.perdu.add(u);S.lu.delete(u);if(b)q?.ok(b);else q?.ko(Error('perdu '+u));dit48()}};
+ return fin48=Promise.all([0,1,2,3].map(ouvrier)).then(()=>{S.pret=true;S.hors=0;const st=document.createElement('style');st.textContent='#ui45 .cl45 i{background-image:url('+src48('/media/obaytar-45-tetes.webp')+')}#ui45 .ar45 i{background-image:url('+src48('/media/obaytar-45-armes.webp')+')}';document.head.append(st);dit48()})
+}
+const mo48=n=>(n/1e6).toFixed(1).replace('.',',');
 let sfx,master,voiceAudio,bg,said=new Set(),waiting=[],tClock=0,lastText={},backTo='';
 const sounds=["/audio/obaytar-04-line0.mp3", "/audio/obaytar-04-line1.mp3", "/audio/obaytar-04-line2.mp3", "/audio/obaytar-04-line3.mp3", "/audio/obaytar-04-line4.mp3", "/audio/obaytar-04-line5.mp3", "/audio/obaytar-05-line6.mp3", "/audio/obaytar-05-line7.mp3", "/audio/obaytar-05-line8.mp3", "/audio/obaytar-05-line9.mp3", "/audio/obaytar-05-line10.mp3", "/audio/obaytar-051-line11.mp3", "/audio/obaytar-05-grave.mp3", "/audio/obaytar-051-low11.mp3", "/audio/obaytar-06-squad.mp3", "/audio/obaytar-07-west0.mp3", "/audio/obaytar-07-west1.mp3", "/audio/obaytar-07-west2.mp3", "/audio/obaytar-07-west3.mp3", "/audio/obaytar-07-west4.mp3", "/audio/obaytar-07-west5.mp3", "/audio/obaytar-07-west6.mp3", "/audio/obaytar-07-west7.mp3","/audio/obaytar-08-voix.mp3"];
 const speechList=[
@@ -2243,7 +2288,57 @@ const icons={
 const ico=n=>'<svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="'+icons[n]+'"/></svg>';
 const btn=(a,t,cls='')=>'<button class="'+cls+'" data-act="'+a+'">'+t+'</button>';
 const row=(a,t)=>'<div class="row"><span>'+a+'</span><small>'+t+'</small></div>';
-const titleOf=id=>({kits:tr('CLASSES','KLASOÙ'),lines:tr('RÉPLIQUES','KOMZOÙ'),team:tr('PARTIE','KROGAD'),ward:tr('VESTIAIRE','GWISKAMANT'),map:tr('CARTE','KARTENN'),help:tr('COMMANDES','URZHIOÙ'),pause:tr('PAUSE','EHAN'),score:tr('SCORES','POENTOÙ')})[id];
+// ---------------------------------------------------------------- Obaytar 4.8 • (d) la page « Version » : chaque version, ses nouveautés, ce qu'il y avait déjà et ce qui a été retiré
+// [numéro, date, titre, nouveautés, ce qui reste ensuite dans le jeu] ; textes « français|breton », un troisième champ = version où la chose a disparu
+const VERS48={i:0,de:'',L:[
+['4.8','24/12/2026','Tout est prêt avant de jouer|Prest eo pep tra a-raok c’hoari',['Le jeu se télécharge en entier avant la première partie, le film passe pendant ce temps|Pellgarget e vez ar c’hoari en e bezh a-raok ar c’hrogad kentañ, ar film a dremen e-pad an amzer-se','Les musiques des lieux suivent l’heure de la partie : entre quand tu veux, tu tombes au bon moment|Sonerezh al lec’hioù a heuilh eur ar c’hrogad','Les véhicules se garent comme dans la vraie vie, deux soldats au plus par véhicule|Ar c’hirri a barka evel er vuhez gwir, daou soudard d’ar muiañ e pep hini','On ouvre la portière, on monte, on descend, les autres marchent|Digeriñ a reer an nor, pignat, diskenn ; ar re all a gerzh','Cinq sirènes pour les limousines royales|Pemp c’hwitell evit limouzinennoù ar roue','Cette page : toutes les versions du jeu|Ar bajenn-mañ : holl stummoù ar c’hoari'],['jeu téléchargé d’avance|c’hoari pellgarget en a-raok','limousines à sirène|limouzinennoù gant c’hwitell']],
+['4.7','24/12/2026','Les alarmes et l’horloge|An alarmoù hag an horolaj',['L’alarme de raid part de deux points de la ville, avec son écho|Alarm an arsailh a sav eus daou lec’h e kêr, gant he heklev','Après une explosion, les véhicules garés sonnent et clignotent|Goude un tarzhadenn e son hag e lugern ar c’hirri parket','La cloche sonne comme à Westminster, une minute vaut une demi-heure|Ar c’hloc’h a son evel e Westminster','Au départ, ton soldat tire, marche et sort de l’image|Pa grog ar c’hrogad e tenn da soudard hag e kerzh kuit'],['alarme de raid|alarm arsailh','alarmes de véhicules|alarmoù ar c’hirri']],
+['4.6','24/12/2026','La trêve|An arsav-brezel',['Une condamnation à mort arrête la guerre : Peepo et Pasifik l’annoncent|Ur varnadenn d’ar marv a harz ar brezel : Peepo ha Pasifik a gemenn se','Tuer pendant la trêve mène en prison|Lazhañ e-pad an arsav a gas d’an toull-bac’h','Les deux chefs viennent en limousine et repartent en hélicoptère|An daou benn a zeu gant limouzinenn hag a ya kuit gant biñsaskell','La guerre reprend trente secondes après|Adkregiñ a ra ar brezel tregont eilenn goude'],['trêve et chefs|arsav-brezel ha pennoù']],
+['4.5','24/12/2026','Le nouveau menu|Al lañser nevez',['Menu plein écran avec les soldats des deux camps, lumière et braises en direct|Lañser war ar skramm a-bezh gant soudarded an daou du','Arsenal, classes et grades au même endroit|Armoù, klasoù ha liveoù en ur lec’h','Défis du jour|Daeoù an deiz'],['menu plein écran|lañser war ar skramm a-bezh','défis du jour|daeoù an deiz']],
+['4.4','24/12/2026','Des bras naturels|Divrec’h naturel',['Deux bras par animal, toujours de la même longueur|Div vrec’h da bep loen, hir ingal','Les dauphins et l’orque ont une pince à deux doigts|Daou viz zo gant an delfined hag an orka','Le condamné résiste, on le traîne et on le pousse|Ar c’hondaonet a stourm, stlejet ha bountet e vez'],['bras naturels|divrec’h naturel']],
+['4.3','24/12/2026','Les corps restent|Chom a ra ar c’horfoù',['Les corps et le sang restent au sol et vieillissent|Chom a ra ar c’horfoù hag ar gwad war an douar','La petite lampe éclaire là où tu regardes|Al lampig a sklêrijenn al lec’h ma sellez','De vrais nuages au-dessus de la carte|Koumoul gwir a-us d’ar gartenn','Deux chants dans l’église Östéka|Daou gan en iliz Östéka'],['corps qui restent|korfoù a chom','lampe de poche|lampig']],
+['4.2','24/12/2026','Les exécutions refaites|Al lazhadennoù adc’hraet',['La croix, le gibet et la foule sont refaits du début à la fin|Ar groaz, ar groug hag an engroez adc’hraet penn-da-benn','Le convoi roule en file et se gare sans reculer|Ar c’honvoe a ruilh an eil war-lerc’h egile','La page d’attente survole un fjord|Ar bajenn c’hortoz a nij a-us d’ur fjord','Chaque armée porte son vrai drapeau|Pep arme a zoug he gwir vanniel'],['exécutions animées|lazhadennoù bev','drapeaux des deux armées|bannieloù an div arme']],
+['4.1','24/12/2026','La tombe de Paul|Bez Paul',['La tombe de Paul BRYÓGOK, avec sa ruche et son miel|Bez Paul BRYÓGOK, gant e goloenn hag e vel','Pasifik Òzyang, la seule orque du jeu|Pasifik Òzyang, orka nemeti ar c’hoari','Un avertissement « 18 ans et plus » avant le film|Ur c’hemenn « 18 vloaz hag ouzhpenn » a-raok ar film','On joue toujours un ours, et Gaël devient Gayel|Un arzh a c’hoarier bepred, Gaël a zeu da vezañ Gayel'],['tombe de Paul|bez Paul','Pasifik Òzyang']],
+['4.0','23/12/2026','La vraie lumière|Ar gwir c’houloù',['Chaque lampe, tir et explosion éclaire et fait de l’ombre|Pep lamp, tenn ha tarzhadenn a sklêrijenn hag a ra skeud','Les flaques reflètent, le brouillard se colore, l’air chaud tremble|Ar poulloù a zameuc’h, al latar a gemer liv','Une marche avec de l’élan et une visée plus douce|Kerzhout gant lañs ha bukañ aesoc’h','Des soldats plus malins, et le cri « Dastayum desti! »|Soudarded finoc’h, hag ar griadenn « Dastayum desti! »'],['lumière en direct|gouloù bev','flaques qui reflètent|poulloù-dour a zameuc’h']],
+['3.9','23/12/2026','La rue, nette|Ar straed, naet',['Les épaves sont solides, plus rien ne se traverse|Kalet eo ar c’hirri torret','On monte toujours par le côté du véhicule|Pignat a reer dre gostez ar c’harr','Deux messages au plus au milieu de l’écran|Daou gemenn d’ar muiañ e-kreiz ar skramm'],['épaves solides|kirri torret kalet']],
+['3.8','23/12/2026','Tous les animaux|An holl loened',['Oiseaux, canards, moutons et cerfs peuvent être tués|Laboused, houidi, deñved ha kirvi a c’hell bezañ lazhet','Les corbeaux viennent, puis les oiseaux reviennent|Dont a ra ar brini, neuze e tistro al laboused'],['animaux sauvages|loened gouez']],
+['3.7','23/12/2026','La même loi pour tous|An hevelep lezenn evit an holl',['Un crime sacré : on t’encercle, on te fouille, un convoi t’emmène|Un torfed sakr : kelc’hiet, furchet ha kaset gant ur c’honvoe','Les autres soldats risquent la même peine que toi|An hevelep kastiz evit ar soudarded all','On te vise : lâche ton arme ou bats-toi|Buket ez out : laosk da arm pe stourm','Rues pavées, terrasses, guirlandes et promenade du quai|Straedoù pavezet, leurennoù, garlantezoù ha pourmenadenn ar c’hae','Un chant dans chaque lieu sacré|Ur c’han e pep lec’h sakr'],['loi pour tous|lezenn evit an holl','rues piétonnes|straedoù war droad','chants sacrés|kanoù sakr']],
+['3.6','23/12/2026','L’église et le temple|An iliz hag an templ',['Östéka, la grande église du parc|Östéka, iliz vras ar park','Le temple du Nord et le gibet, au bord du lac|Templ an Norzh hag ar groug, war ribl al lenn','S’agenouiller et prier rend des forces|Daoulinañ ha pediñ a ro nerzh','Peepo parle à la radio|Peepo a gomz er radio'],['église Östéka|iliz Östéka','temple du Nord|templ an Norzh']],
+['3.5','23/12/2026','La mort a un poids|Pouez ar marv',['Les corps tombent et glissent pour de vrai|Ar c’horfoù a gouezh hag a riklañ da vat','Chaque animal achève à sa manière|Pep loen a beurlazh en e zoare','Deux flèches et deux pédales pour conduire|Div vir ha daou droadikell evit bleinañ','La carte se regarde du ciel|Gwelet e vez ar gartenn eus an oabl','Le monument de Franck devient un parc fermé|Monumant Franck a zeu da vezañ ur park serret'],['flèches et pédales|biroù ha troadikelloù','carte vue du ciel|kartenn eus an oabl']],
+['3.4','23/12/2026','Le monument de Franck|Monumant Franck',['Une statue colossale, des colonnes et des bassins|Un delwenn vras-meurbet, kolonennoù ha poulloù','Tirer dessus est un sacrilège, toute l’île te chasse|Tennañ warnañ zo un torfed, an enez a-bezh a hemolc’h ac’hanout','Le cimetière militaire à côté de la prison|Bered ar soudarded e-kichen an toull-bac’h','Le marché médiéval, et les vrais noms des lieux|Ar marc’had krennamzer, ha gwir anvioù al lec’hioù'],['monument de Franck|monumant Franck','cimetière|bered','marché médiéval|marc’had krennamzer']],
+['3.3','23/12/2026','Voir sa mort|Gwelet e varv',['La killcam rejoue tes dernières secondes en plein écran|Gwelet e vez en-dro da eilennoù diwezhañ','Mort, tu vois tout en noir et blanc|Marv, e vez gwenn ha du pep tra','De grandes maisons de huit à dix pièces|Tiez bras gant eizh pe zek pezh','Les soldats plongent devant une grenade|Ar soudarded a blont dirak ur c’hreunadenn','Une alarme quand quelqu’un s’évade|Un alarm pa dec’h unan bennak'],['killcam|killcam','alarme d’évasion|alarm tec’hadenn']],
+['3.2','23/12/2026','De vraies voitures|Kirri gwir',['Les roues braquent, ça dérape, le moteur a cinq rapports|Ar rodoù a dro, riklañ a ra, pemp tizh zo','Lampadaires, bancs et poubelles se renversent|Lampoù, bankoù ha poubellennoù a gouezh','Les hélicoptères se posent sur les H, sinon on descend à la corde|Ar biñsaskelloù a bouez war an H, pe e tiskenner gant ar gordenn','Le lac, la maison du chasseur, le blé et le vieux phare|Al lenn, ti ar chaseour, an ed hag an tour-tan kozh','Le tunnel s’ouvre et le train circule|Digeriñ a ra an tunnel, ruilhañ a ra an tren'],['voitures réalistes|kirri gwir','lac et maison du chasseur|lenn ha ti ar chaseour','train|tren','montagne enneigée|menez erc’hek|3.4']],
+['3.1','23/12/2026','Des gestes vivants|Jestroù bev',['Les soldats ont une vraie foulée et boitent quand ils sont blessés|Ar soudarded a gerzh da vat hag a gamm pa vezont gloazet','Chaque arme se tient et se recharge à sa façon|Pep arm a vez dalc’het hag adkarget en he doare','De vraies maisons avec cuisine, chambres et salle de bains|Tiez gwir gant kegin, kambroù ha sal-dour','« Little Black Angel » accompagne l’agonie|« Little Black Angel » e-pad an tremenvan'],['maisons ouvertes|tiez digor']],
+['3.0','23/12/2026','L’île|An enez',['Une nouvelle carte : plages, falaises, port et boulevard|Ur gartenn nevez : traezhennoù, tornaodoù, porzh ha bali','Une ville avec ses quartiers et ses bois|Ur gêr gant he c’harterioù hag he c’hoadoù','Une interface en verre|Un etrefas gwer'],['l’île et sa ville|an enez hag he c’hêr','interface en verre|etrefas gwer|3.3']],
+['2.9','23/12/2026','Un seul monde|Ur bed hepken',['On entre et on sort des bâtiments sans coupure|Mont a reer tre hag er-maez hep troc’h','Tous les bâtiments refaits, dehors et dedans|An holl savadurioù adc’hraet','La prison et l’hôpital se jouent dans la ville|An toull-bac’h hag an ospital a c’hoarier e kêr','Assassiner dans le dos, achever un blessé|Drouklazhañ a-dreñv, peurlazhañ un den gloazet'],['monde sans coupure|bed hep troc’h','assassinats|drouklazhadennoù']],
+['2.8','23/12/2026','L’interface refaite|An etrefas adc’hraet',['Le même soldat dans le menu et dans la partie|An hevelep soudard el lañser hag er c’hrogad','De vrais arbres, qui cachent et font de l’ombre|Gwez gwir, a guzh hag a ra skeud','La vraie carte de l’île, l’aide en onglets|Gwir gartenn an enez, ar skoazell dre ivinelloù'],['aide en onglets|skoazell dre ivinelloù']],
+['2.7','23/12/2026','Little Black Angel|Little Black Angel',['La chanson joue en pause et en fin de partie|Ar ganaouenn a son en ehan hag e fin ar c’hrogad','Lampadaires, phares et incendies éclairent la nuit|Lampoù ha tangwalloù a sklêrijenn an noz','Un écran de fin plein écran|Ur skramm fin bras'],['« Little Black Angel »']],
+['2.6','21/12/2026','Prendre la ville|Kemer kêr',['Hisse ton drapeau sur les bâtiments pour gagner des points|Sav da vanniel war ar savadurioù evit gounit poentoù','Chaque choc se voit sur la carrosserie|Gwelet e vez pep stok war ar c’harr','La dépanneuse remorque, l’atelier répare en trente secondes|Ar c’harr-dibann a stlej, ar stal a ratre e tregont eilenn','Un écran pour choisir son soldat|Ur skramm evit dibab e soudard'],['prise de quartier|kemer karterioù','dépanneuse et atelier|karr-dibann ha stal']],
+['2.5','21/12/2026','Le son de la guerre|Son ar brezel',['De vrais tirs enregistrés, proches ou lointains|Tennoù gwir enrollet, tost pe bell','Les cris et la vue qui se trouble quand on agonise|Kriadennoù ha gweled strobet e-pad an tremenvan','Radio Sarajevo dans les véhicules|Radio Sarajevo er c’hirri'],['vrais tirs|tennoù gwir','Radio Sarajevo']],
+['2.4','20/12/2026','Le jeu sort sur le site|Embannet eo ar c’hoari',['Obaytar est ouvert à tous dans la page Outils|Digor eo Obaytar d’an holl er bajenn Ostilhoù','Sirènes et gyrophares sur les jeeps|C’hwitelloù ha gouleier war ar jeepoù','Un soldat tué contre un mur finit assis|Ur soudard lazhet ouzh ur voger a chom azezet','Les traîtres ne sont plus soignés|Ne vez ket pareet an treitourien ken'],['gyrophares|gouleier-tro']],
+['2.3','20/12/2026','Rien que des soldats|Soudarded hepken',['Six jeeps militaires conduites par des soldats|C’hwec’h jeep bleinet gant soudarded','Une base avancée au sud|Un diazlec’h er su','Plus aucun civil sur la carte|Civil ebet ken war ar gartenn'],['jeeps de l’armée|jeepoù an arme','base avancée|diazlec’h']],
+['2.2','20/12/2026','Les murs tombent|Kouezhañ a ra ar mogerioù',['Une explosion ouvre un mur, on entre par le trou|Un tarzhadenn a zigor ur voger, mont a reer dre an toull','Un intérieur différent pour chaque bâtiment|Un diabarzh disheñvel e pep savadur','Les corps se décomposent, les pansements rougissent|Breinañ a ra ar c’horfoù','L’alarme nucléaire|An alarm nukleel'],['murs qui s’ouvrent|mogerioù a zigor','alarme nucléaire|alarm nukleel']],
+['2.1','20/12/2026','Danemark et Bretagne|Danmark ha Breizh',['Une île avec campagne, autoroute et châteaux|Un enez gant maeziadoù, gourhent ha kestell','La pilule de Teodor : une minute sans mourir|Pilulenn Teodor : ur vunutenn hep mervel','Un brancard porté à deux jusqu’à l’hôpital|Ur c’hravazh douget gant daou betek an ospital','La bombe s’appelle Smakozayskel|Smakozayskel eo anv ar vombezenn'],['pilule de Teodor|pilulenn Teodor','brancard|kravazh','campagne et autoroute|maeziadoù ha gourhent|2.2']],
+['2.0','20/12/2026','La bombe|Ar vombezenn',['Une frappe nucléaire et cinq abris|Un taol nukleel ha pemp goudor','Peepo pilote les hélicoptères|Peepo a vlein ar biñsaskelloù','Le Peeporn, son casino et les échecs contre Teodor|Ar Peeporn, e gazino hag an echedoù a-enep Teodor','La galerie Pulpys, ses boutiques et ses pièges|Stalioù Pulpys hag o fechoù','Les plages, le port, et l’eau où l’on se noie|An traezhennoù, ar porzh, hag an dour ma veuzer ennañ'],['bombe et abris|bombezenn ha goudorioù','Peeporn et échecs|Peeporn hag echedoù','galerie Pulpys|stalioù Pulpys','Peepo pilote|Peepo bleiner']],
+['1.9','19/12/2026','On vient te chercher|Dont a reer da’z kerc’hat',['Un allié vient seul, en équipe ou en véhicule|Ur c’hamalad a zeu e-unan, gant ur skipailh pe gant ur c’harr','Un soutien tous les 25 points : avion, artillerie, colis|Ur skoazell bep 25 poent : karr-nij, kanolioù, pakad','Les tables se renversent pour se cacher|Eilpennañ a reer an taolioù evit en em guzhat','Tes pas s’entendent|Klevet e vez da baz'],['secours|sikour','soutien aérien|skoazell eus an oabl','tables renversables|taolioù da eilpennañ']],
+['1.8','19/12/2026','Plus dur, plus juste|Kaletoc’h ha reishoc’h',['La tête, le casque et les jambes comptent|Ar penn, an tok hag an divhar a gont','Les meubles et les cloisons sont solides|Kalet eo an arrebeuri hag ar mogerioù','Les chiens et les lapins redessinés|Ar chas hag ar c’honifled adtreset','Les soldats ne tirent plus à travers un allié|Ne denner ket ken a-dreuz ur c’hamalad'],['dégâts à la tête et aux jambes|gloaz er penn hag en divhar']],
+['1.7','19/12/2026','Par les airs|Dre an oabl',['On arrive en hélicoptère, quatre par appareil|Erruout a reer gant ur viñsaskell, pevar dre viñsaskell','Des chiens et des lapins soldats|Chas ha konifled soudarded','L’hôpital jouable, la prison avec tunnel et émeute|An ospital da c’hoari, an toull-bac’h gant un tunnel','Le mode fugitif avec ses chiens|Mod an tec’her gant e chas'],['arrivée en hélicoptère|erruout gant ur viñsaskell','chiens et lapins|chas ha konifled','mode fugitif|mod an tec’her|1.8']],
+['1.6','19/12/2026','Traîtres et prison|Treitourien ha toull-bac’h',['Tirer sur un allié fait de toi un traître|Tennañ war ur c’hamalad a ra ac’hanout un treitour','La prison : lime la grille, trouve la lame, vole la clé|An toull-bac’h : kav ul lammenn, laer an alc’hwez','Des routes refaites avec trottoirs et passages piétons|Hentoù adc’hraet','Chaque lieu a ses meubles|Pep lec’h en deus e arrebeuri','Des véhicules de secours, chacun sa sirène|Kirri-sikour, pep hini gant e c’hwitell'],['traîtres|treitourien','évasion|tec’hadenn','véhicules de secours|kirri-sikour|2.3']],
+['1.5','19/12/2026','La ville et le feu|Kêr hag an tan',['Une vraie ville : banque, hôpital, garage, club|Ur gêr wir : ti-bank, ospital, karrdi, klub','Le feu se propage, le lance-flammes, les mines, la herse|An tan a red, an taner, ar minennoù, an hers','Des missions, et « Posez les armes ! »|Kefridioù, ha « Lakit an armoù ! »','Deux tanks et quatre motos|Daou dank ha peder moto','Le morpion contre Peepo pendant le film|Ar morpion a-enep Peepo e-pad ar film'],['feu et pièges|tan ha pechoù','missions|kefridioù','deux tanks|daou dank|2.3','quatre motos|peder moto|1.6','habitants|tud ar gêr|1.8']],
+['1.4','19/12/2026','Gagner du galon|Mont war-raok er renkoù',['Les balles qui frôlent font paniquer|An tennoù tost a ra aon','Un coup de couteau dans le dos met à terre sans bruit|Un taol kontell a-dreñv a lazh hep trouz','Douze grades, de recrue à général|Daouzek live, betek jeneral','Le radar montre les tirs entendus|Ar radar a ziskouez an tennoù klevet'],['couteau dans le dos|kontell a-dreñv','douze grades|daouzek live','radar']],
+['1.3','19/12/2026','Pris et emmené|Tapet ha kaset',['Menottes, fourgon et escorte jusqu’en cellule|Hernioù-dorn, karr-toull ha gward betek ar c’hell','Vingt-quatre voix, une par personnage|Pevar mouezh warn-ugent, unan da bep hini','Les corps glissent, le sang gicle|Riklañ a ra ar c’horfoù, strinkañ a ra ar gwad','La pub Pulpys au début et à la fin|Bruderezh Pulpys er penn-kentañ hag er fin'],['arrestations|harzadennoù','vingt-quatre voix|pevar mouezh warn-ugent','pub Pulpys|bruderezh Pulpys']],
+['1.2','19/12/2026','La vue en 3D|Ar gwel 3D',['Jouer à la première ou à la troisième personne|C’hoari er gentañ pe en trede gour','Des soldats avec chacun leur caractère|Soudarded gant pep a zoare','Le son arrive en retard quand c’est loin|Ar son a erru diwezhat pa vez pell','Le O d’Obaytar devient un viseur|O Obaytar a zeu da vezañ ur bizer'],['soldats à caractère|soudarded gant pep a zoare','viseur dans le logo|bizer el logo','vue en 3D|gwel 3D|1.3']],
+['1.1','18/12/2026','La nuit sous la pluie|An noz dindan ar glav',['Une nuit pluvieuse et des toits au-dessus des têtes|Un nozvezh c’hlav ha toennoù','Des sirènes américaines|C’hwitelloù amerikan','Le son change selon le lieu|Cheñch a ra ar son hervez al lec’h'],['pluie et nuit|glav ha noz']],
+['1.0','17/12/2026','La première grande version|Ar stumm bras kentañ',['Une vraie physique et du sang|Fizik gwir ha gwad','Les véhicules et la prison|Ar c’hirri hag an toull-bac’h','On apparaît à un endroit au hasard|Erruout a reer en ul lec’h dre zegouezh','Les voix de Davissiv|Mouezhioù Davissiv'],['prison|toull-bac’h','physique et sang|fizik ha gwad']],
+['0.9','17/12/2026','Douze contre douze|Daouzek a-enep daouzek',['Choisir la durée de la partie|Dibab padelezh ar c’hrogad','Donner des ordres, se rendre, évacuer|Reiñ urzhioù, en em reiñ, skarzhañ','La carte de Koun agrandie|Kartenn Koun brasaet'],['douze contre douze|daouzek a-enep daouzek','ordres|urzhioù']],
+['0.8','17/12/2026','Les secours|Ar sikour',['Relever un allié à terre|Sevel ur c’hamalad kouezhet','Des fumigènes, et moins de butin|Mogedennoù, ha nebeutoc’h a breizh','Un prologue avant de jouer|Ur raklavar a-raok c’hoari'],['fumigènes|mogedennoù','film d’ouverture|film digeriñ']],
+['0.7','17/12/2026','L’armurerie|An armoù',['Choisir son arme|Dibab e arm','Des chevaux|Kezeg','Le film se charge en entier, avec le logo|Ar film a garg en e bezh'],['armurerie|armoù','chevaux|kezeg']],
+['0.6','17/12/2026','Les classes|Ar c’hlasoù',['Cinq classes de soldats|Pemp klas soudarded','Des bonus quand on enchaîne|Goproù pa drec’her meur a wech','Les grenades|Ar greunadennoù'],['classes|klasoù','séries|heuliadoù','grenades|greunadennoù']],
+['0.5','16/12/2026','Les secteurs|An tachadoù',['Les secteurs et les relais|An tachadoù hag an eilskemm','Les escouades parlent|Ar skipailhoù a gomz','Des véhicules, et des bâtiments où l’on entre|Kirri, ha savadurioù ma c’heller mont enno'],['secteurs|tachadoù','véhicules|kirri']],
+['0.4','16/12/2026','Ours contre dauphins|Arzhed a-enep delfined',['Le jeu se regarde d’en haut|Gwelet e vez ar c’hoari eus an uhel','Deux camps : les ours et les dauphins|Daou du : an arzhed hag an delfined'],['ours contre dauphins|arzhed a-enep delfined']],
+['0.3','16/12/2026','Le début|An deroù',['Obaytar arrive sur le site, en français et en breton|Erruet eo Obaytar war al lec’hienn, e galleg hag e brezhoneg','Koun, la première carte|Koun, ar gartenn gentañ'],['français et breton|galleg ha brezhoneg']]
+]};
+const titleOf=id=>({kits:tr('CLASSES','KLASOÙ'),lines:tr('RÉPLIQUES','KOMZOÙ'),team:tr('PARTIE','KROGAD'),ward:tr('VESTIAIRE','GWISKAMANT'),map:tr('CARTE','KARTENN'),help:tr('COMMANDES','URZHIOÙ'),pause:tr('PAUSE','EHAN'),score:tr('SCORES','POENTOÙ'),vers48:tr('VERSIONS','STUMMOÙ')})[id];
 function labels(){
  refreshArm();document.documentElement.lang=br?'br':'fr';
  $('#lang').title=br?'Français':'Brezhoneg';$('#sound').innerHTML=ico(muted?'mute':'sound');$('#sound').title=tr('Son','Son');
@@ -2286,6 +2381,8 @@ function panel(id){
  '<p>'+tr('Cherche les caisses et les coffres des véhicules. Les caisses rouges soignent. Les caisses claires donnent des munitions et une grenade. Enchaîne les éliminations sans mourir pour débloquer tes bonus.','Klask ar c’hestoù ha koufroù ar c’hirri. Ar c’hestoù ruz a barea. Munisionoù hag ur c’hreunadenn zo er c’hestoù sklaer. Lazh meur a enebour hep mervel evit kaout goproù.')+'</p>'+btn('blood',tr('Sang','Gwad')+'  /  '+(blood?tr('Visible','War wel'):tr('Masqué','Kuzhet')))
  }else if(id==='pause'){
  q=btn('resume',tr('Reprendre','Kenderc’hel'),'primary')+btn('kits',titleOf('kits'))+btn('map',titleOf('map'))+btn('score',titleOf('score'))+btn('help',titleOf('help'))+btn('mute','SON / '+(muted?tr('Coupé','Troc’het'):tr('Actif','Gweredekaet')))+btn('lang','FR / BR')+btn('leave',tr('Quitter la manche','Kuitaat ar c’hoari'))+taskBox()
+ }else if(id==='vers48'){
+ q=vers48()
  }else if(id==='leave'){
  name=tr('QUITTER ?','KUITAAT ?');q='<p>'+(during?tr('Où veux-tu aller ? La manche en cours sera perdue.','Pelec’h e fell dit mont ? Kollet e vo ar c’hoariadenn.'):tr('Où veux-tu aller ?','Pelec’h e fell dit mont ?'))+'</p><div class="sortie34">'+btn('home','<b>'+tr('Menu du jeu','Lañser ar c’hoari')+'</b><small>'+tr('choisir un soldat, une classe, une partie','dibab ur soudard, ur c’hlas, ur c’hoari')+'</small>')+btn('site34','<b>'+tr('Accueil du site','Degemer al lec’hienn')+'</b><small>franckjhchristen.com</small>')+'</div>'+btn('resume',during?tr('Reprendre','Kenderc’hel'):tr('Rester ici','Chom amañ'),'primary')
  }else if(id==='score'||id==='end'){
@@ -2305,7 +2402,8 @@ function back(){
  if(!modal){if(mode==='match'){backTo='';panel('pause')}return}
  if(matchEnd){home();return}
  if(modal==='kits'){panel(pickSource);return}
- if(modal==='lines'){backTo=mode==='match'?'pause':'';panel('help');return}
+ if(modal==='lines'||modal==='vers48'&&VERS48.de){backTo=mode==='match'?'pause':'';panel('help');return}
+ if(modal==='vers48'){panel('');return}
  if(modal==='leave'&&mode!=='match'){panel('');return}
  if(modal==='leave'||modal==='score'||backTo==='pause'&&modal!=='pause'){backTo='';panel('pause');return}
  panel('')
@@ -2423,6 +2521,7 @@ async function loadPrologue(){
   const n=counts.reduce((sum,v)=>sum+v,0);
   high=Math.max(high,Math.floor(10+88*n/total));
   const size='  '+(n/1000000).toFixed(1)+' / '+(total/1000000).toFixed(1)+' Mo';
+  if(!$('#boot')){attend48?.(n/total,tr('Le film arrive','Emañ ar film o tont')+size);return}
   showProgress(high,'FILM'+size,'FILM'+size)
  }
  async function part(i){
@@ -2460,11 +2559,15 @@ async function loadPrologue(){
  await progress(99,'VÉRIFICATION','GWIRIAÑ');
  if(film.error)throw Error(film.error.message)
 }
+async function ressources48(){
+ let haut=10;STOCK48.vue=()=>{const e=jauge48();haut=max(haut,F(10+88*e.k));const t=STOCK48.hors?tr('CONNEXION PERDUE, ON RÉESSAIE','KOLLET EO AR C’HENSTAGADUR'):tr('RESSOURCES','DANVEZ')+'  '+mo48(e.n)+' / '+mo48(TOTAL48)+' Mo';showProgress(haut,t,t)};
+ STOCK48.vue();await lance48();STOCK48.vue=null
+}
 async function boot(){
  labels();resize();title();let timer=new Promise(r=>setTimeout(r,1050));await progress(1,'INTERFACE','ETRETAL');
  let ready=Promise.all([...ponies,photoPrint].map(im=>im.decode()))
  await progress(3,'CÔTE DE KOUN','ARVOR KOUN');drawIn(terrain,buildTerrain);await progress(6,'BÂTIMENTS','SAVADURIOÙ');prep();
- await progress(9,'ESCOUADES','SKIPAILHOÙ');await Promise.all([document.fonts.ready,ready,timer,loadPrologue()]);input();armTick(performance.now()/1000);
+ await progress(9,'ESCOUADES','SKIPAILHOÙ');await Promise.all([document.fonts.ready,ready,timer,seenFilm?ressources48():loadPrologue()]);lance48();input();armTick(performance.now()/1000);
  await attente34.arrive;await progress(100,'PRÊT','PREST');$('#home').inert=true;$('#game').hidden=true;await new Promise(r=>setTimeout(r,820));playFilm();$('#boot').style.opacity=0;setTimeout(()=>{attente34.fin();$('#boot').remove()},430);
  requestAnimationFrame(loop)
 }
@@ -2628,7 +2731,7 @@ function armAction(a){
  tone('noise',3700,260,.09,.16);tone('noise',2900,780,.09,.15,null,.16);beep(345,.105,.04);
  storePrefs();refreshArm();return true
 }
-let playFilm;
+let playFilm,attend48=null;
 function openFilm(){
  const film=$('#film'),intro=$('#intro'),subs=$('#subs'),lines=[[12.9,14.44,'Allô ? Peepo ?','Alo ? Peepo ?'],[14.94,17.36,'Gayel, ici le commandant Peepo.','Gayel, amañ ar c’homandant Peepo.'],[17.36,19.42,'Je rappelle toute la section.','Gervel a ran an holl soudarded en-dro.'],[19.62,22.56,'On a perdu le contact avec le quartier d’Òkoun,','N’hon eus darempred ebet ken gant karter Òkoun,'],[22.56,24.6,'au royaume de Sémapayau.','e rouantelezh Sémapayau.'],[24.97,26.25,'Et les autres ?','Hag ar re all ?'],[26.52,28.67,'Ils t’attendent à l’héliport.','Emaont o c’hortoz ac’hanout e porzh ar biñsaskelloù.'],[28.92,31.29,'Gayel ? Ramène-les tous.','Gayel ? Degas anezho holl en-dro.'],[32.05,33.36,'J’arrive.','Emaon o tont.']];
  const go=$('#filmStart'),home=$('#home');
@@ -2641,10 +2744,10 @@ function openFilm(){
   if(d>0&&isFinite(d)){bar.style.transform='scaleX('+cl(film.currentTime/d,0,1).toFixed(4)+')';clock.textContent=mmss(film.currentTime)+' / '+mmss(d)}
   if(!film.paused)requestAnimationFrame(barLoop)
  }
- passer.onclick=$('#avisPasser').onclick=e=>{e.stopPropagation();if(finished)return;seenFilm=true;storePrefs();enter()};
+ passer.onclick=$('#avisPasser').onclick=e=>{e.stopPropagation();if(finished||!STOCK48.pret)return;seenFilm=true;storePrefs();enter()};
  let started=false,finished=false,lastGood=0;
  function prompt(){
-  if(finished||intro.hidden)return;
+  if(finished||intro.hidden||bout)return;
   go.hidden=false;go.textContent=film.error?tr('Recharger','Adkargañ'):started?tr('Reprendre','Kenderc’hel'):tr('▶ Lancer Obaytar','▶ Loc’hañ Obaytar')
  }
  function run(){
@@ -2669,15 +2772,24 @@ function openFilm(){
   deux41(avis.querySelector('p'),'Orngòsko, semá u yoskoz ozengsulaney.',tr('Ce film montre la guerre, le sang et la mort.','Er film-mañ e weler ar brezel, ar gwad hag ar marv.'));
   deux41(oui,'Lanisgan',vu?tr('Revoir le film','Adwelet ar film'):tr('Regarder','Sellet'));
   oui.onclick=async e=>{e.stopPropagation();avis.hidden=true;passer.hidden=false;
-   if(vu)try{await loadPrologue();if(finished){releaseFilm();return}}catch{if(!finished){avis.hidden=false;passer.hidden=true;oui.textContent=tr('Réessayer','Klask en-dro')}return}
+   if(vu)try{await loadPrologue();att.hidden=true;if(finished){releaseFilm();return}}catch{att.hidden=true;if(!finished){avis.hidden=false;passer.hidden=true;oui.textContent=tr('Réessayer','Klask en-dro')}return}
    run()};
-  for(const b of[$('#avisPasser'),passer])deux41(b,'Lasgan',tr('Passer','Tremen'));avis.hidden=false
+  $('#avisPasser').hidden=!seenFilm;deux41($('#avisPasser'),'Lasgan',tr('Passer','Tremen'));passe48();avis.hidden=false
+ }
+ // pendant le film, le jeu se télécharge ; le bouton le montre et s'ouvre à la fin
+ const att=$('#att48');let bout=false;
+ attend48=(k,t)=>{if(finished||intro.hidden)return;att.hidden=false;att.querySelector('b').textContent=F(k*100)+' %';att.querySelector('i').style.transform='scaleX('+cl(k,0,1).toFixed(4)+')';att.querySelector('p').textContent=t};
+ function passe48(){
+  if(finished)return;const e=jauge48(),ok=STOCK48.pret;passer.disabled=!ok;passer.classList.toggle('ok48',ok);passer.style.setProperty('--p48',(e.k*100).toFixed(1)+'%');
+  deux41(passer,'Lasgan',ok?tr('Passer','Tremen'):STOCK48.hors?tr('Connexion perdue','Kollet ar c’henstagadur'):tr('Le jeu se charge','Emañ ar c’hoari o kargañ')+' · '+F(e.k*100)+' %');
+  if(ok){if(bout){seenFilm=true;storePrefs();enter()}}
+  else if(bout)attend48(e.k,STOCK48.hors?tr('Connexion perdue, on réessaie','Kollet eo ar c’henstagadur'):tr('Le jeu se charge','Emañ ar c’hoari o kargañ')+'  '+mo48(e.n)+' / '+mo48(TOTAL48)+' Mo')
  }
  function deux41(el,a,b){const s=document.createElement('small');s.textContent=b;el.replaceChildren(a+' ',s)}
  playFilm=()=>{
-  finished=started=false;lastGood=0;
+  finished=started=bout=false;lastGood=0;att.hidden=true;STOCK48.vue=passe48;
   passer.hidden=true;$('#filmSnd').hidden=true;head.hidden=true;go.hidden=true;bar.style.transform='scaleX(0)';
-  home.inert=true;home.hidden=true;intro.hidden=false;film.muted=muted;film.controls=false;
+  home.inert=true;home.hidden=true;intro.hidden=false;film.style.opacity='';film.muted=muted;film.controls=false;
   film.disablePictureInPicture=true;film.disableRemotePlayback=true;
   avertir()
  };
@@ -2696,10 +2808,10 @@ function openFilm(){
  const releaseFilm=()=>{const url=film.src;film.removeAttribute('src');film.load();if(url.startsWith('blob:'))URL.revokeObjectURL(url)};
  function enter(){
   if(finished)return;
-  finished=true;subs.hidden=true;head.hidden=true;avis.hidden=passer.hidden=true;intro.hidden=true;home.hidden=false;home.inert=false;
-  releaseFilm();armTick(performance.now()/1000);menuMusic()
+  finished=true;subs.hidden=true;head.hidden=true;avis.hidden=passer.hidden=att.hidden=true;STOCK48.vue=null;intro.hidden=true;home.hidden=false;home.inert=false;
+  releaseFilm();armTick(performance.now()/1000);prepare48();menuMusic()
  }
- film.onended=()=>{if(!finished&&film.ended){seenFilm=true;storePrefs();enter()}};
+ film.onended=()=>{if(finished||!film.ended)return;if(STOCK48.pret){seenFilm=true;storePrefs();enter();return}bout=true;subs.hidden=head.hidden=passer.hidden=go.hidden=true;film.style.opacity=0;passe48()};
  addEventListener('keydown',e=>{if(intro.hidden)return;
   if((e.key==='Enter'||e.key===' ')&&!go.hidden)go.click();
   if(['Escape','Enter',' ','ArrowLeft','ArrowRight','End'].includes(e.key))e.preventDefault();
@@ -3570,7 +3682,7 @@ function boardVehicle(p,m){
  if(!m.driver){m.driver=p}
  else{
   if(!m.passengers)m.passengers=[];
-  if(m.passengers.length>=3)return false;
+  if(m.passengers.length>=(m.captive?0:1))return false;
   m.passengers.push(p)
  }
  p.car=m;p.x=m.x;p.y=m.y;p.asked=null;
@@ -3673,7 +3785,7 @@ use=function(){
  }
  // Downed enemy or surrendering enemy: capture / disarm / load into vehicle
  if((t.down&&t.team!==side)||(t.asked?.until>now&&t.team!==side)){
-  const nearCar=motors.find(c=>!c.repair&&!c.captive&&dist(c,me)<95);
+  const nearCar=motors.find(c=>!c.repair&&!c.captive&&!c.passengers?.length&&dist(c,me)<95);
   // Disarm & loot ammo
   for(let k=1;k<7;k++)if(t.ammo[k]>0){me.ammo[k]+=min(10,t.ammo[k]);t.ammo[k]=0}
   matchStats.captures++;scores[side]+=2;
@@ -5605,7 +5717,7 @@ function boardVan(cv){
  const {p,van,officer}=cv;
  p.car=van;van.passengers.push(p);
  if(!van.driver){officer.car=van;van.driver=officer;officer.vehicleAt=now}
- else if(officer.car!==van){officer.car=van;van.passengers.push(officer)}
+ else if(officer!==van.driver){if(officer.convoy===cv)officer.convoy=null;officer.brain=officer.repath=0;officer.way=null;cv.officer=van.driver}
  fx('door',van);cv.phase='drive';cv.t=now;cv.stuck=0;van.siren=true;
  if(p===me)toast(tr('En route vers Óskoda','War an hent da Óskoda'),2.4)
 }
@@ -5903,7 +6015,7 @@ function showAd(then){
  pubBusy=true;stopMusic();sfx?.suspend?.();
  $('#pub .pubTag').textContent=tr('PUBLICITÉ','BRUDEREZH');
  el.classList.remove('out','in');el.hidden=false;void el.offsetWidth;el.classList.add('in');
- v.muted=muted;v.src=PUB_SRC;try{v.currentTime=0}catch{}
+ v.muted=muted;v.src=src48(PUB_SRC);try{v.currentTime=0}catch{}
  bar.style.transform='scaleX(0)';snd.hidden=true;skip.disabled=true;skip.textContent=tr('Passer dans ','Tremen a-benn ')+PUB_SKIP;
  let done=false;
  const end=()=>{
@@ -6057,7 +6169,7 @@ speakClip=function(i,who,preview=false,done=()=>{}){
   Promise.resolve(vxLoad(id)).then(buf=>{if(!live)return;if(!buf||performance.now()-asked>1600){done();return}inner=vxPlay(i,who,preview,done,seg,id,buf)});
   return {pause(){live=false;inner?.pause()},update(){inner?.update?.()}}
  }
- const a=new Audio('/audio/obaytar-41-voix-'+id+'.mp3');let timer;
+ const a=new Audio(src48('/audio/obaytar-41-voix-'+id+'.mp3'));let timer;
  a.preload='auto';a.volume=preview?.8:.8;
  const finish=()=>{clearTimeout(timer);if(!a.paused)a.pause();done()};
  a.addEventListener('loadedmetadata',()=>{a.currentTime=seg[0];a.play().then(()=>{timer=setTimeout(finish,seg[1]*1000+60)}).catch(done)},{once:true});
@@ -9599,7 +9711,7 @@ let radio20=null,radioQ20=[],taxi20=null,taxis20=[],tow20=0,evacSaid20=0;
  '#peepo20 span{display:block;font-size:17px;line-height:1.08;color:#eef0ea}#peepo20 small{display:block;font-size:13px;color:#aeb6ad;margin-top:2px}';
  document.head.appendChild(s);
  const d=document.createElement('div');d.id='peepo20';d.setAttribute('aria-live','polite');
- d.innerHTML='<i><img alt="Peepo" src="/media/hanck/peepo.png"></i><div><b></b><span></span><small></small></div>';
+ d.innerHTML='<i><img alt="Peepo" src="'+src48('/media/hanck/peepo.png')+'"></i><div><b></b><span></span><small></small></div>';
  (document.getElementById('hud')||document.body).appendChild(d)
 })();
 // Peepo parle à la radio : portrait du site, grésillement, sous-titre dans l'autre langue
@@ -10248,7 +10360,7 @@ let spk21=null;
 function zoneWire21(z){
  if(z.g||z.dead||!sfx||!master)return z;
  try{
-  const a=z.a;if(!a.src)a.src=z.url;
+  const a=z.a;if(!a.src)a.src=src48(z.url);
   const src=sfx.createMediaElementSource(a),hp=sfx.createBiquadFilter(),bass=sfx.createBiquadFilter(),lp=sfx.createBiquadFilter(),g=sfx.createGain(),pan=sfx.createStereoPanner?.();
   hp.type='highpass';hp.frequency.value=z.hp||20;bass.type='lowshelf';bass.frequency.value=140;bass.gain.value=z.bassG||0;lp.type='lowpass';lp.Q.value=.8;lp.frequency.value=600;g.gain.value=0;
   let n=src;n.connect(hp);n=hp;
@@ -11561,7 +11673,7 @@ let heliA22=null,heliCur22=null;
 function heliAll22(){return [...helis17,...(typeof taxis20!=='undefined'?taxis20:[])].filter(h=>h&&h.x!=null)}
 function heliRadio22(){
  if(heliA22||!sfx||!master)return heliA22;
- try{const a=new Audio();a.src='/audio/obaytar-22-helico.mp3';a.loop=true;a.preload='none';players21?.add(a);
+ try{const a=new Audio();a.src=src48('/audio/obaytar-22-helico.mp3');a.loop=true;a.preload='none';players21?.add(a);
   const src=sfx.createMediaElementSource(a),hp=sfx.createBiquadFilter(),lp=sfx.createBiquadFilter(),mid=sfx.createBiquadFilter(),g=sfx.createGain(),ws=sfx.createWaveShaper(),k=new Float32Array(512);
   for(let i=0;i<512;i++){const x=i/255.5-1;k[i]=Math.tanh(x*1.8)/Math.tanh(1.8)}ws.curve=k;hp.type='highpass';hp.frequency.value=260;mid.type='peaking';mid.frequency.value=1700;mid.Q.value=1;mid.gain.value=6;lp.type='lowpass';lp.frequency.value=3600;g.gain.value=0;
   src.connect(hp);hp.connect(ws);ws.connect(mid);mid.connect(lp);lp.connect(g);g.connect(master);heliA22={a,g,lp,on:false}}catch(e){heliA22={dead:1}}
@@ -13897,8 +14009,8 @@ st22k.textContent=
 document.head.append(st22k);
 // ------------------------------------------------ la commande tapée dans l'invite, selon la fenêtre
 function cmd22k(id){
- const fr={kits:'classes',team:'partie',ward:'vestiaire',map:'carte',help:'aide',pause:'pause',score:'scores',end:'rapport',leave:'quitter',lines:'repliques',squad:'escouade'};
- const bz={kits:'klasoù',team:'krogad',ward:'gwiskamant',map:'kartenn',help:'skoazell',pause:'ehan',score:'poentoù',end:'disoc’h',leave:'kuitaat',lines:'komzoù',squad:'skipailh'};
+ const fr={kits:'classes',team:'partie',ward:'vestiaire',map:'carte',help:'aide',pause:'pause',score:'scores',end:'rapport',leave:'quitter',lines:'repliques',squad:'escouade',vers48:'versions'};
+ const bz={kits:'klasoù',team:'krogad',ward:'gwiskamant',map:'kartenn',help:'skoazell',pause:'ehan',score:'poentoù',end:'disoc’h',leave:'kuitaat',lines:'komzoù',squad:'skipailh',vers48:'stummoù'};
  return (br?bz:fr)[id]||String(id||'').toLowerCase()
 }
 const POSES22k=()=>br?['EMGEFREEK','DISKUIZH','KERZHOUT','BUKAÑ']:['AUTO','REPOS','MARCHE','VISÉE'];
@@ -14072,7 +14184,7 @@ function jeep23a(m){
  if(drv){for(const i of [-9,9]){if(m.dm26&&m.dm26.lamp[i<0?0:1])continue;c.fillStyle='#ffecac25';c.beginPath();c.moveTo(22,i);c.lineTo(74,i-14);c.lineTo(74,i+14);c.fill()}}
  // roues : gros pneus à crampons ; les crampons défilent quand on roule
  const tr=mv?F((now*abs(m.speed)*.3)%4):0;
- const D32=m.d32||{};for(const i of [-1,1])for(const j of [-1,1]){c.save();c.translate(i*14,j*13);if(i>0&&D32.st)c.rotate(D32.st*.8);box(-6,-3,12,7,'#121616','#2a2e2e');for(let k=-5+tr;k<6;k+=4)b(k,-3+(j<0?0:6),2,1,'#3a3f3f');c.restore()}c.translate(-(D32.ac||0)*1.5,-(D32.at||0)*2);
+ const D32=m.d32||{st:m.garde48||0};for(const i of [-1,1])for(const j of [-1,1]){c.save();c.translate(i*14,j*13);if(i>0&&D32.st)c.rotate(D32.st*.8);box(-6,-3,12,7,'#121616','#2a2e2e');for(let k=-5+tr;k<6;k+=4)b(k,-3+(j<0?0:6),2,1,'#3a3f3f');c.restore()}c.translate(-(D32.ac||0)*1.5,-(D32.at||0)*2);
  // caisse : ailes évasées, flancs, camouflage
  box(-22,-12,44,24,P[0],mix(P[0],30));b(9,-13,12,2,P[1]);b(9,11,12,2,P[1]);b(-19,-13,10,2,P[1]);b(-19,11,10,2,P[1]);
  c.save();c.beginPath();c.rect(-22,-12,44,24);c.clip();for(const [sx,sy,rw,rh,k] of camo23a(m))oval(sx,sy,rw,rh,P[k]);c.restore();
@@ -14939,7 +15051,7 @@ const RADIO25={url:'/audio/obaytar-25-signorina.mp3',a:new Audio(),g:null,on:fal
 RADIO25.a.preload='none';players21.add(RADIO25.a);
 function radioWire25(){
  if(RADIO25.g||RADIO25.dead||!sfx||!master)return;
- try{const a=RADIO25.a;if(!a.src)a.src=RADIO25.url;
+ try{const a=RADIO25.a;if(!a.src)a.src=src48(RADIO25.url);
   // petit haut-parleur de tableau de bord : pas de grave, du médium, un peu de saturation
   const src=sfx.createMediaElementSource(a),hp=sfx.createBiquadFilter(),pk=sfx.createBiquadFilter(),lp=sfx.createBiquadFilter(),ws=sfx.createWaveShaper(),g=sfx.createGain();
   hp.type='highpass';hp.frequency.value=120;pk.type='peaking';pk.frequency.value=2200;pk.Q.value=.9;pk.gain.value=4;lp.type='lowpass';lp.frequency.value=6800;ws.curve=curve25(1.6);g.gain.value=0;
@@ -15695,7 +15807,7 @@ const SONG27={url:'/audio/obaytar-27-angel.mp3',a:new Audio(),ctx:null,g:null,lp
 SONG27.a.preload='none';SONG27.a.loop=true;players21.add(SONG27.a);
 // le jeu suspend son propre contexte audio en pause : la chanson a le sien, qui donne aussi les fondus sur iPhone
 function songWire27(){
- if(!SONG27.a.src)SONG27.a.src=SONG27.url;
+ if(!SONG27.a.src)SONG27.a.src=src48(SONG27.url);
  if(SONG27.ctx)return;
  try{const x=new (window.AudioContext||window.webkitAudioContext)(),src=x.createMediaElementSource(SONG27.a),lp=x.createBiquadFilter(),g=x.createGain();
   lp.type='lowpass';lp.frequency.value=18000;lp.Q.value=.3;g.gain.value=0;src.connect(lp);lp.connect(g);g.connect(x.destination);Object.assign(SONG27,{ctx:x,g,lp})}
@@ -16408,7 +16520,7 @@ function help28(){
       it(tr('Grade','Live'),tr('Chaque partie rapporte de l’expérience','Pep c’hoari a ro skiant-prenet'),''),
   ()=>btn('lines',ico('sound')+titleOf('lines')+' · '+speechList.length+' '+tr('voix','mouezh'),'radio')+
       '<div class="set28">'+btn('blood','<span>'+tr('Sang','Gwad')+'</span><i>'+(blood?tr('Visible','War wel'):tr('Masqué','Kuzhet'))+'</i>',blood?'on':'')+btn('dmgnum','<span>'+tr('Chiffres de dégâts','Niveroù gloaz')+'</span><i>'+(showDmg?tr('Visibles','War wel'):tr('Masqués','Kuzhet'))+'</i>',showDmg?'on':'')+
-      btn('mute','<span>'+tr('Son','Son')+'</span><i>'+(muted?tr('Coupé','Troc’het'):tr('Actif','Gweredekaet'))+'</i>',muted?'':'on')+'</div>'+
+      btn('mute','<span>'+tr('Son','Son')+'</span><i>'+(muted?tr('Coupé','Troc’het'):tr('Actif','Gweredekaet'))+'</i>',muted?'':'on')+btn('vers48','<span>'+tr('Version','Stumm')+'</span><i>'+VERS48.L[0][0]+' ›</i>')+'</div>'+
       '<div class="durLabel">'+tr('CRÉDITS','TRUGAREKAAT')+'</div>'
  ];
  return {tabs:'<div class="tabs28" role="tablist">'+tabs.map(([n,i],j)=>'<button data-act="help28_'+j+'" role="tab" aria-selected="'+(j===HT28)+'" class="'+(j===HT28?'sel':'')+'">'+ico(i)+'<span>'+n+'</span></button>').join('')+'</div>',body:P[HT28]()}
@@ -19437,7 +19549,7 @@ marks=function(...a){const r=_b32Marks(...a);try{if(DUST32.length)dust32()}catch
 // ------------------------------------------------ une voiture quittée en marche continue sur son élan, puis s'arrête
 function coast32(dt){
  for(const m of motors){
-  if(m.driver||m.repair||m.cruising||m.towBy||m.tow26||m.valet26||m.wreck22h||m.tow22||m.tank||!(H(m.vx||0,m.vy||0)>3)){if(!m.driver&&m.d32){m.d32.st*=.9;m.d32.ac=m.d32.at=0;m.d32.hb=false}continue}
+  if(m.driver||m.repair||m.cruising||m.towBy||m.tow26||m.valet26||m.wreck22h||m.tow22||m.tank||!(H(m.vx||0,m.vy||0)>3)){if(!m.driver&&m.d32){m.d32.st+=((m.garde48||0)-m.d32.st)*.2;m.d32.ac=m.d32.at=0;m.d32.hb=false}continue}
   const S=ground32(m.x,m.y),ca=cos(m.angle),sa=sin(m.angle);let vl=m.vx*ca+m.vy*sa,vt=-m.vx*sa+m.vy*ca;
   vl-=cl(vl,-dt*(S.d?170:105),dt*(S.d?170:105));vt-=cl(vt,-S.g*.8*dt,S.g*.8*dt);m.vx=vl*ca-vt*sa;m.vy=vl*sa+vt*ca;m.speed=vl;const D=m.d32;if(D){D.s=S;D.vt=vt;D.hb=false;D.yk*=Math.exp(-dt*5.5);m.angle=ang32(m.angle+D.yk*dt)}
   roll32(m,dt,null);if(H(m.vx,m.vy)<4)m.speed=m.vx=m.vy=0
@@ -21518,11 +21630,8 @@ function cercle37(dt){
   for(const q of S.rond){const u=q.u;if(u===a0||q.parti)continue;const X=C.x+q.dx,Y=C.y+q.dy,ok=free(X,Y,6)?{x:X,y:Y}:null;if(ok&&H(X-u.x,Y-u.y)>7)walkTo(u,ok,dt,S.pasv+26);else if(!ok&&dist(u,C)>70)walkTo(u,C,dt,S.pasv+26);else u.walking=false;vise37(u,C)}
   if(H(D.x-C.x,D.y-C.y)<9)suite36('bord');
   else if(S.t>20)coupe37(()=>{C.x=C.px=D.x;C.y=C.py=D.y;suite36('bord')});return}
- if(P==='bord'){
-  C.walking=false;roule37(dt);const m0=S.autos[0].m;pas36('c',.45,()=>{fx('door',m0);monte37(C,m0,true)});pas36('a',1.05,()=>{monte37(a0,m0);fx('door',m0)});
-  let reste=0;const n=S.autos.length;S.rond.forEach((q,i)=>{const u=q.u;if(u===a0||u.car)return;reste++;const m=S.autos[n>1?1+i%(n-1):0].m,g=(u.x-m.x)*-sin(m.angle)+(u.y-m.y)*cos(m.angle)<0?-1:1,D={x:m.x-sin(m.angle)*g*20,y:m.y+cos(m.angle)*g*20};if(H(D.x-u.x,D.y-u.y)<10||S.t>4.4||!visible(u,20)){monte37(u,m);u.slot=0}else walkTo(u,D,dt,112)});
-  if(S.t>2&&!reste){suite36('convoi');S.sc=Z.sP;S.v=0;fx('door',m0);S.long=max(1,Z.sD-Z.sP);S.vm=cl(S.long/12,170,250);foule37()}return}
- if(P==='convoi'){
+ if(P==='bord'){bord48(dt);return}
+ if(P==='convoi'){apied48(dt);
   // toute la file avance ensemble ; quelqu'un devant : on s'arrête, on klaxonne, on attend qu'il passe
   const bl=S.autos.some(q=>q.bl42);S.bl=bl?(S.bl||0)+dt:0;if(bl&&S.bl%1.6<dt)tone('square',420,400,.32,.07,S.autos[0].m);
   const fini=roulent42(S.autos,q=>Z.sD+rang37(Z,q.i)[0],S.vm,dt);S.sc=S.autos[0].s;S.v=S.autos[0].v;
@@ -21531,7 +21640,7 @@ function cercle37(dt){
  if(P==='sort'){
   // les portières s'ouvrent du côté du trottoir ; on descend à tour de rôle et chacun gagne sa place
   if(!S.dq42){S.dq42=[];const vif=S.cast.filter(u=>libre37(u));S.g=S.g.filter(u=>vif.includes(u));for(const u of vif){if(S.g.length>=4)break;if(!S.g.includes(u))S.g.push(u)}S.foule=vif.filter(u=>!S.g.includes(u));for(const u of S.foule){u.a36=0;u.tt42=0;u.p36=null}sieges42(S.foule);const L=lieu34();for(const u of S.foule)if(!u.car&&!visible(u,24)){assis42(u);u.a36=2}
-   for(const q of S.autos){const m=q.m,g=(L.x-m.x)*-sin(m.angle)+(L.y-m.y)*cos(m.angle)<0?-1:1,gens=[...new Set([m.driver,...(m.passengers||[])])].filter(Boolean);gens.sort((a,z)=>(a===C)-(z===C));gens.forEach((u,i)=>S.dq42.push({u,m,g,t:.5+F(i/2)*.75+(i%2)*.18+(u===C?.9:0)+[0,.1,.15,.25,.2][q.i],k:i%2?-13:12}))}}
+   for(const q of S.autos){const m=q.m,g=(L.x-m.x)*-sin(m.angle)+(L.y-m.y)*cos(m.angle)<0?-1:1,gens=[...new Set([m.driver,...(m.passengers||[])])].filter(Boolean);gens.sort((a,z)=>(a===C)-(z===C));gens.forEach((u,i)=>{const s=sortie48(u,m,g,C);S.dq42.push({u,m,g:s,t:.5+i*.3+(u===C?.9:0)+[0,.1,.15,.25,.2][q.i],k:gens.length>1&&s===sortie48(gens[1-i],m,g,C)?(i%2?-13:12):-2})})}}
   for(const q of S.autos){q.v=0;pose37(q,0)}
   let reste=0;for(const d of S.dq42){if(d.ok)continue;if(S.t<d.t){reste++;continue}d.ok=1;const m=d.m,u=d.u;fx('door',m);if(m.driver===u)m.driver=null;m.passengers=(m.passengers||[]).filter(q=>q!==u);u.car=null;u.dv33=null;u.o36=null;u.x=u.px=m.x+cos(m.angle)*d.k-sin(m.angle)*d.g*19;u.y=u.py=m.y+sin(m.angle)*d.k+cos(m.angle)*d.g*19;u.walking=false;if(u!==C){arme42(u)}}
   foule42(dt);if(!reste&&S.t>1.2)marche34(true)}
@@ -22072,7 +22181,7 @@ const _b34iTick=tick;tick=function(dt,...a){
  const V=VOL35;if(mode==='match'&&me&&MONTE35.has(me)){keys.delete('e');trigger=false}
  const r=_b34iTick(dt,...a);if(mode!=='match'||!me)return r;
  try{for(const u of units){const m=u.car,o=u.car35,ok=!u.dead&&!u.down&&!u.prison&&!u.heli17&&!u.hosp17;
-   if(m!==o){u.car35=m;const seen=ok&&!flight&&!KC33.on&&(u===me||visible(u,40))&&!(vu37()&&(u===SAC34.c||SAC34.cast.includes(u)));MONTE35.delete(u);
+   if(m!==o){u.car35=m;const seen=ok&&!flight&&!KC33.on&&(u===me||visible(u,40))&&!(vu37()&&!/bord|sort|marche|depart/.test(SAC34.ph)&&(u===SAC34.c||SAC34.cast.includes(u)));MONTE35.delete(u);
     if(seen&&m&&!o&&!m.tank&&!m.moto&&u.x35!=null&&H(u.x35-m.x,u.y35-m.y)<64&&abs(m.speed||0)<30)monte35(u,m,u.x35,u.y35);
     else if(seen&&o&&!m&&!o.tank&&!o.moto&&!o.repair&&H(u.x-o.x,u.y-o.y)<64){const v=H(o.vx||0,o.vy||0);if(v<62)descend35(u,o);else{const A=atan2(o.vy,o.vx);u.dv33={k:'roule',t0:now,a:A,v:150,f:cos(A)>=0?1:-1,d:.5,l:.06,u:.3}}}}
    u.x35=u.x;u.y35=u.y}
@@ -22826,7 +22935,7 @@ window.__obaytarV34p={MV36,lignes36,entre36};
 const CHANT37={osteka:{url:'/audio/obaytar-43-edyezati.mp3',suite43:['/audio/obaytar-43-edyezati.mp3','/audio/obaytar-43-osteka-tebe.mp3'],room:46,inG:.4,outR:170,outG:.18},ragnarok:{url:'/audio/obaytar-37-ragnarok.mp3',room:47,inG:.36,outR:150,outG:.17},franck:{url:'/audio/obaytar-37-opak-tipallid.mp3',inG:.4,outR:0,outG:0}};
 for(const [key,q] of Object.entries(CHANT37)){if(!q.url)continue;const a=new Audio();a.loop=true;a.preload='none';Object.assign(q,{key,sacre:true,lpIn:17000,bassG:0,a,dep:0});
  // l'église a deux chants : quand l'un finit, un silence, puis l'autre
- if(q.suite43){a.loop=false;q.i43=0;a.addEventListener('ended',()=>{q.i43=(q.i43+1)%q.suite43.length;q.tr43=performance.now()+2600;a.src=q.suite43[q.i43];setTimeout(()=>{if(q.on){const p=a.play();if(p&&p.catch)p.catch(()=>{q.on=false;q.retry=1})}},1700)})}ZONES21.push(q);players21.add(a)}
+ if(q.suite43){a.loop=false;q.i43=0;}ZONES21.push(q);players21.add(a)}
 // un chant s'entend-il en ce moment ? alors les nappes de synthèse se taisent
 function chante37(){for(const k in CHANT37){const z=CHANT37[k];if(z.on&&!z.dead&&(z.tr43>performance.now()||!z.a.paused&&z.a.currentTime>.05))return true}return false}
 const _b34qNappe=nappe34;nappe34=function(...a){if(chante37())return;return _b34qNappe(...a)};
@@ -22836,10 +22945,11 @@ function sacreTick37(z){
  if(z.key==='franck'){if(!(RIT34.on||z.on&&o===me&&enMon34(o.x,o.y,6))){taire37(z);return}}
  else{const r=z.r&&rooms.includes(z.r)?z.r:z.r=rooms.find(q=>q.id===z.room);if(!r){taire37(z);return}dedans=spot(o.x,o.y)===r;d=dedans?0:H(max(r.x-o.x,0,o.x-(r.x+r.w)),max(r.y-o.y,0,o.y-(r.y+r.h)));src={x:r.x+r.w/2,y:r.y+r.h/2};if(!dedans&&d>z.outR){taire37(z);return}}
  zoneWire21(z);if(z.dead||!z.g)return;const t=sfx.currentTime;
- if(!z.on){z.on=true;clearTimeout(z.to);if(z.key==='franck'||z.neuf!==false){z.neuf=false;try{z.a.currentTime=0}catch{}}z.dep=now;const p=z.a.play();if(p&&p.catch)p.catch(()=>{z.on=false;z.retry=1})}
+ if(!z.on){z.on=true;clearTimeout(z.to);z.dep=now;if(z.key==='franck'){try{z.a.currentTime=0}catch{}const p=z.a.play();if(p&&p.catch)p.catch(()=>{z.on=false;z.retry=1})}}
+ if(z.key!=='franck')cale48(z);
  // le chant monte doucement, s'efface sous la voix qui prie, s'étouffe derrière les murs
  const n=dedans?1:cl(1-d/max(1,z.outR),0,1),voix=DIT36.src&&DIT36.qui==='moi'?.5:1;
- z.g.gain.setTargetAtTime((dedans?z.inG:z.outG*n*n)*voix,t,now-z.dep<2.5?.9:.32);z.lp.frequency.setTargetAtTime(dedans?z.lpIn:300+n*620,t,.22);z.bass.gain.setTargetAtTime(dedans?0:7,t,.2);z.pan?.pan.setTargetAtTime(dedans?0:cl((src.x-o.x)/260,-.7,.7),t,.2)
+ z.g.gain.setTargetAtTime((dedans?z.inG:z.outG*n*n)*voix,t,z.key==='franck'&&now-z.dep<2.5?.9:.2);z.lp.frequency.setTargetAtTime(dedans?z.lpIn:300+n*620,t,.22);z.bass.gain.setTargetAtTime(dedans?0:7,t,.2);z.pan?.pan.setTargetAtTime(dedans?0:cl((src.x-o.x)/260,-.7,.7),t,.2)
 }
 function taire37(z){if(!z.on)return;z.on=false;try{z.g.gain.setTargetAtTime(0,sfx.currentTime,.55)}catch{}clearTimeout(z.to);z.to=setTimeout(()=>{if(!z.on)z.a.pause()},2600)}
 const _b34qZone=zoneTick21;zoneTick21=function(z){return z.sacre?sacreTick37(z):_b34qZone(z)};
@@ -23761,7 +23871,7 @@ const TW45=440,TH45=380,BOU45=[[[219,177,20,-31],[224,195,35,-11],[250,173,33,-1
 const SC45={cv:null,gl:null,ok:false,cpu:false,im:{},att:{},vu:'',veut:'',k:0,fl:0,fg:0,gn:0,fond:null,fondF:'',ptr:[0,0],vis:[0,0],z:1,x:0,y:0,h:0,ex:0,tq:0,tirs:[],loin:9,mes:0,W:0,H:0,P:null,vue:0};
 const cle45=()=>'h'+side+kit+(kit===4?0:kitChoice[kit]);
 function image45(n){
- if(SC45.im[n]||SC45.att[n])return;SC45.att[n]=1;const im=new Image();im.decoding='async';im.src='/media/obaytar-4'+(n[0]==='j'||n==='fond-p'?7:5)+'-'+n+'.webp';
+ if(SC45.im[n]||SC45.att[n])return;SC45.att[n]=1;const im=new Image();im.decoding='async';const u48='/media/obaytar-4'+(n[0]==='j'||n==='fond-p'?7:5)+'-'+n+'.webp';veut48(u48).catch(()=>{}).then(()=>{im.src=src48(u48)});
  im.onload=()=>{SC45.im[n]=im;delete SC45.att[n]};im.onerror=()=>{setTimeout(()=>delete SC45.att[n],4000)}
 }
 // une seule passe : décor en boucle, brume, héros recomposé lumière par lumière, éclair du tir
@@ -24000,7 +24110,7 @@ refreshArm=function(anime){
  pan.querySelectorAll('canvas[data-t]').forEach(k=>drawIn(k,()=>c.drawImage(toile42(+k.dataset.t,33,26),0,0)));
  u.querySelector('.onglets45').innerHTML=onglets45();
  u.querySelector('.nom45').innerHTML='<small>'+ROLE26()[kit]+'</small><b>'+pilots[side][0]+'</b><span>'+gearName(kit===4?0:kitChoice[kit])+'</span>';
- u.querySelector('.bas45').innerHTML=btn('lines',tr('Voix','Mouezhioù'))+btn('help',tr('Aide','Skoazell'))+btn('photo',tr('Photo','Poltred'))+btn('leave',tr('Quitter','Kuitaat'))+'<span>4.7</span>';
+ u.querySelector('.bas45').innerHTML=btn('lines',tr('Voix','Mouezhioù'))+btn('help',tr('Aide','Skoazell'))+btn('photo',tr('Photo','Poltred'))+btn('leave',tr('Quitter','Kuitaat'))+btn('vers48',tr('Version','Stumm')+' '+VERS48.L[0][0],'ver48');
  $('#vue45').setAttribute('aria-label',tr('Essayer l’arme','Esaeañ an arm'));SC45.P=null;SC45.mes=0;rang45(VUE45.xp)
 };
 const _v45Ui=ui;
@@ -24084,7 +24194,7 @@ const dit46=(k,m,dur=5)=>peepoSay20({ch46:k,fr:m[0],br:m[1]},null,dur);
 const _b46Dit=peepoSay20;peepoSay20=function(q,z,dur=3.6){
  const d=$('#peepo20'),i=d&&d.querySelector('img'),k=q&&typeof q==='object'&&q.ch46!=null?q.ch46:-1;
  if(k>=0&&radio20&&now<radio20.until){if(radioQ20.length<5)radioQ20.push([q,null,dur]);return}
- const occ=radio20&&now<radio20.until;if(i&&!occ){const s=IMG46[max(0,k)];if(i.getAttribute('src')!==s){i.setAttribute('src',s);i.alt=k===1?NOMS46[1]:'Peepo'}}
+ const occ=radio20&&now<radio20.until;if(i&&!occ){const s=src48(IMG46[max(0,k)]);if(i.getAttribute('src')!==s){i.setAttribute('src',s);i.alt=k===1?NOMS46[1]:'Peepo'}}
  if(k<0)return _b46Dit(q,z,dur);const r=_b46Dit(q.fr,q.br,dur);if(d)d.querySelector('b').innerHTML=NOMS46[k]+'<em>● '+tr('TRÊVE','ARSAV')+'</em>';return r
 };
 // ------------------------------------------------ le début et la fin
@@ -24266,11 +24376,11 @@ function depart46(dt){
   // un silence, puis on se penche, on reprend son arme
   D.L=D.L||S.cast.filter(u=>libre37(u));let fini=t>1.2;D.L.forEach((u,i)=>{if(u.car)return;const a=t-1.1-i*.24;if(S.g.includes(u))return;if(a<1.75)fini=false;if(a>0&&a<1.75){u.a36=max(.01,a);if(a>.75&&!u.pr46){u.pr46=1;let b0=-1,d0=26;ARME36.forEach((g,j)=>{const d=H(g.x-u.x,g.y-u.y);if(d<d0){d0=d;b0=j}});DOS36.set(u,b0>=0?ARME36.splice(b0,1)[0].s||2:u.sl36||2);fx('reload',u)}}else if(a>=1.75)u.a36=0});
   S.g.forEach((u,i)=>{if(!u||!u.alt36)return;fini=false;const s=t-1-i*1.1;if(s<0)return;const k=cl(s/2.8,0,1),x0=i?L.x-26:L.x+26,x=k<.35?x0+(627-x0)*k/.35:k<.8?627-15*(k-.35)/.45:612-8*(k-.8)/.2,h=k<.35?ALT39:k<.8?ALT39*(1-(k-.35)/.45):0;u.x=u.px=x;u.y=u.py=L.y+(k<.35&&!i?-5:1)+(k>.8?(k-.8)*70:0);u.alt36=h;u.face=-1;u.walking=k<1;u.phase=(u.phase||0)+dt*8;if(k>=1){u.alt36=0;u.walking=false}});
-  if(fini||t>9||loin&&t>2.5){for(const u of D.L){u.a36=0;u.alt36=0;u.pr46=0;u.tt42=0;u.o36=null;if(!DOS36.has(u))DOS36.set(u,u.sl36||2)}D.e=1;S.t=0;D.p=[];const V=A.map(q=>({q,n:0}));for(const u of D.L){if(u.car)continue;const v=V.filter(z=>z.n<4).sort((a,z)=>a.n-z.n||H(a.q.m.x-u.x,a.q.m.y-u.y)-H(z.q.m.x-u.x,z.q.m.y-u.y))[0];if(!v){u.p36=null;part1_46(u);continue}const m=v.q.m,g=(L.x-m.x)*-sin(m.angle)+(L.y-m.y)*cos(m.angle)<0?-1:1,f=[10,-10,22,-22][v.n++];u.p36={x:m.x+cos(m.angle)*f-sin(m.angle)*g*20,y:m.y+sin(m.angle)*f+cos(m.angle)*g*20};D.p.push({u,m})}S.cast=D.p.map(z=>z.u);S.g=[];S.foule=S.cast.slice()}
+  if(fini||t>9||loin&&t>2.5){for(const u of D.L){u.a36=0;u.alt36=0;u.pr46=0;u.tt42=0;u.o36=null;if(!DOS36.has(u))DOS36.set(u,u.sl36||2)}D.e=1;S.t=0;D.p=[];const V=A.map(q=>({q,n:0}));for(const u of D.L){if(u.car)continue;const v=V.filter(z=>z.n<2).sort((a,z)=>a.n-z.n||H(a.q.m.x-u.x,a.q.m.y-u.y)-H(z.q.m.x-u.x,z.q.m.y-u.y))[0];if(!v){u.p36=null;part1_46(u);continue}const m=v.q.m,g=(L.x-m.x)*-sin(m.angle)+(L.y-m.y)*cos(m.angle)<0?-1:1,k=v.n++;u.p36=place2_48(m,g,k);D.p.push({u,m,k})}S.cast=D.p.map(z=>z.u);S.g=[];S.foule=S.cast.slice()}
   return}
  if(D.e===1){
   // chacun regagne sa voiture ; les chefs, leurs limousines
-  foule42(dt);let reste=0;for(const z of D.p){const u=z.u;if(u.car)continue;if(u.a36>0||t>17||loin&&t>1.5){DOS36.delete(u);u.a36=0;monte37(u,z.m);if(visible(z.m,60))fx('door',z.m)}else reste++}
+  foule42(dt);let reste=0;for(const z of D.p){const u=z.u;if(u.car)continue;if(u.a36>0||t>17||loin&&t>1.5){DOS36.delete(u);u.a36=0;monte37(u,z.m,z.k===1);if(visible(z.m,60))fx('door',z.m)}else reste++}
   const ch=chefs46(dt,loin);if(!reste&&ch||t>24){D.e=2;S.t=0;for(const l of TR46.lim)monteL46(l);rue46();TR46.ph='calme';TR46.t=0;dit46(0,mots46.calme(),4.6);if(TR46.tue)prison46()}return}
  // la file part devant ; dès qu'on ne la voit plus, chacun retrouve sa vie
  const Z=TR46.ZR;S.foule=[];if(Z){const Y=S.autos.slice().sort((a,z)=>z.s-a.s);let av=null;for(const q of Y){const m=q.m;let v=min(190,Z.va[cl(F(q.s/20),0,Z.va.length-1)],Math.sqrt(2*78*max(0,Z.L-q.s-(av?64*Y.indexOf(q):0)-.4)));if(av)v=min(v,max(0,av.v+(av.s-q.s-60)*1.5));q.v=max(0,q.v+cl(v-q.v,-170*dt,74*dt));q.s+=q.v*dt;const Z0=S.Z;S.Z=Z;try{pose37(q,dt)}finally{S.Z=Z0}if(q.bl42)q.v=0;av=q}}
@@ -24524,7 +24634,7 @@ for(const [a,b9] of [[688,770],[720,800],[750,838]]){const q=SIEGES42.osteka.fin
 const SON47={s:null,c:null,a:null,att:{}},TAB47={v0:[0.68,7.8],v1:[8.76,2.6],v2:[11.64,2],v3:[13.92,2.4],v4:[16.6,2.4],v5:[19.28,3.6],si:[0.6,4.6],mi:[5.32,4.6],fa:[10.04,4.6],sol:[14.7599,4.6],heure:[19.4799,7.5],r:[0.68,10]};
 // un top bref, placé à un quart de seconde, dit de combien ce navigateur a décalé le fichier
 function charge47(k,nom){
- if(SON47[k]||SON47.att[k]||!sfx)return;SON47.att[k]=1;fetch('/audio/obaytar-47-'+nom+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ko)=>sfx.decodeAudioData(a,ok,ko))).then(B=>{
+ if(SON47[k]||SON47.att[k]||!sfx)return;SON47.att[k]=1;fetch('/audio/obaytar-'+(nom==='limousines'?'48-':'47-')+nom+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,ko)=>sfx.decodeAudioData(a,ok,ko))).then(B=>{
   const d=B.getChannelData(0),n=min(d.length,F(B.sampleRate*.55));let i=0;while(i<n&&abs(d[i])<.3)i++;SON47[k]={B,o:i<n?i/B.sampleRate-.25:0}}).catch(()=>{setTimeout(()=>{SON47.att[k]=0},9000)})
 }
 function boucle47(k,nom,v=1){const S=SON47[k],[a,L]=TAB47[nom],x=sfx.createBufferSource();x.buffer=S.B;x.loop=true;x.loopStart=a+S.o;x.loopEnd=a+S.o+L;x.playbackRate.value=v;x.d47=a+S.o;x.L47=L;return x}
@@ -24605,6 +24715,147 @@ const petite47=s=>{const i=s>0?1:0,p=CAR47.pt[i],q=CAR47.q.find(z=>(z[1]==='mi'|
 const _b47Start=start;start=function(...a){for(const A of ALR47.values())tais47(A);ALR47.clear();CAR47.q.length=0;CAR47.pt=[-99,-99];const r=_b47Start(...a);for(const m of motors)m.h47=m.hp;try{charge47('s','alarmes');charge47('c','cloches');charge47('a','alarme-2')}catch(e){}return r};
 const _b47Vie=tick;tick=function(dt){const r=_b47Vie(dt);if(mode==='match'&&!isPaused)try{alarmes47();if(sfx){charge47('s','alarmes');charge47('c','cloches');charge47('a','alarme-2')}}catch(e){warn28('alarmes',e)}else if(ALR47.size)for(const A of ALR47.values())tais47(A,true);return r};
 window.__obaytarV47={SON47,ALR47,CAR47,reveil47,alarme47,cloche47,TAB47};
+// ---------------------------------------------------------------- Obaytar 4.8 • (a) on se gare comme des gens, à deux par voiture, et on monte et descend pour de vrai
+const h48=(n,k)=>{const v=sin(n*12.9898+k*78.233)*43758.5453;return v-F(v)},ang48=a=>{while(a>PI)a-=T;while(a<-PI)a+=T;return a};
+const libre48=(x,y,a,m,hx=24,hy=12)=>{const u=cos(a),v=sin(a);for(const [f,l] of [[hx,hy],[hx,-hy],[-hx,hy],[-hx,-hy],[0,hy+1],[0,-hy-1]])if(!free(x+u*f-v*l,y+v*f+u*l,2))return false;return !motors.some(o=>o!==m&&!o.repair&&!o.fil37&&H(o.x-x,o.y-y)<56)};
+// les voitures garées en ville : plus ou moins près du bord, un peu de travers, parfois dans l'autre sens, les roues restées braquées
+function range48(m,n=Math.random()*900){
+ const r=k=>h48(n,k);m.garde48=(r(1)<.3?.15:1)*(r(2)-.5)*1.9;const q=road30(m.x,m.y),t=(r(3)<.5?-1:1)*(r(4)<.2?.02:.05+.2*r(5));let a=(m.angle||0)+(r(6)<.28?PI:0),nx=0,ny=0,d=0;
+ if(q.r&&q.e<0&&q.u&&q.r.k!=='circle'){nx=-q.u.uy;ny=q.u.ux;const z=road30(m.x+nx*3,m.y+ny*3),s=z.r===q.r&&z.l<q.l?-1:1,hw=abs(q.l)-q.e,g=abs(q.l)<4?(r(7)<.5?-1:1):q.l<0?-1:1;d=(g*max(0,hw-14.5+3*r(8)-6*r(9)*r(9))-q.l)*s}
+ for(const k of [1,.75,.5,.25,0]){const x=m.x+nx*d*k,y=m.y+ny*d*k;for(const j of [1,.5,0]){const b2=a+t*j;if(libre48(x,y,b2,m)&&!spot(x,y)){m.x=x;m.y=y;m.angle=ang48(b2);return true}}}return false}
+const _b48Start=start;start=function(...a){const r=_b48Start(...a);try{for(const m of motors)if(!m.driver&&!m.repair&&!m.tank)range48(m)}catch(e){warn28('stationnement',e)}return r};
+const _b48Van=makeVan;makeVan=function(...a){const n=motors.length,m=_b48Van(...a);try{if(m&&!m.driver&&motors.length>n)range48(m)}catch(e){warn28('stationnement',e)}return m};
+// celui qui descend laisse le volant comme il est
+const _b48Exit=exitCar;exitCar=function(p,...a){const m=p&&p.car,s=m&&m.driver===p&&m.d32?m.d32.st:null,r=_b48Exit(p,...a);if(m&&s!=null&&!m.driver)m.garde48=s;return r};
+// ------------------------------------------------ la file du convoi et les limousines : chacune sa place, trouvée une fois, atteinte en douceur
+function place48(A,Z,s,w,gros){
+ const K=A.k48||(A.k48=[]);let e=K.find(q=>q.Z===Z&&q.s===s);if(e)return e;
+ const n=A.m.n48||(A.m.n48=1+Math.random()*900),r=k=>h48(n+s*.01,k),p=pt42(Z,s+w),q=pt42(Z,s-w),a=atan2(p.y-q.y,p.x-q.x),x=(p.x+q.x)/2,y=(p.y+q.y)/2,u=cos(a),v=sin(a),hx=gros?47:24,hy=gros?14:12,lieu=Z===TR46.Z||abs(s-Z.sD)<400&&Z===SAC34.Z,L=lieu34();
+ // devant la place, on reste loin du passage des gardes ; ailleurs, au bord que l'on préfère
+ const vers=(L.x-x)*-v+(L.y-y)*u<0?-1:1,g0=lieu?-vers:r(1)<.5?-1:1,m0=lieu?11:30,va=g=>{let d=0;while(d<m0){const l=g*(d+2);if(!libre48(x-v*l,y+u*l,a,A.m,hx,hy)||[-1,1].some(f=>road30(x+u*hx*f-v*(l+g*hy),y+v*hx*f+u*(l+g*hy)).e>2.5))break;d+=2}return d};
+ let g=g0,d=va(g);if(!lieu&&d<9){const d2=va(-g);if(d2>d){d=d2;g=-g}}
+ let l=g*d*(.45+.55*r(2)),t=(r(3)<.5?-1:1)*(gros?.015+.045*r(4):r(4)<.18?.02:.05+.17*r(5)),dd=(r(6)-.5)*(gros?6:11);
+ for(const k of [1,.6,.3,0]){const X=x-v*l*k+u*dd,Y=y+u*l*k+v*dd;if(libre48(X,Y,a+t*k,A.m,hx,hy)||!k){l*=k;t*=k;break}}
+ e={Z,s,l,a:t,d:dd,st:(r(7)-.5)*(gros?.7:1.9)};K.push(e);return e}
+function etat48(A,Z,s,w,gros,st){
+ const p=pt42(Z,s+w),q=pt42(Z,s-w),o={x:(p.x+q.x)/2,y:(p.y+q.y)/2,a:atan2(p.y-q.y,p.x-q.x),k:0,e:null};let k=0,e=null;for(const z of st){const v=1-sm31(4,165,abs(s-z));if(v>k){k=v;e=place48(A,Z,z,w,gros)}}
+ if(!e)return o;const k1=1-sm31(4,165,abs(s+1-e.s)),u=cos(o.a),v=sin(o.a);o.x+=-v*e.l*k+u*e.d*k;o.y+=u*e.l*k+v*e.d*k;o.a+=atan2(e.l*(k1-k),1)+e.a*sm31(.55,1,k);o.k=k;o.e=e;return o}
+// là où elle s'arrête : devant l'arrestation, devant la place ; au retour, elle repart d'où elle est garée
+const arrets48=(A,Z,l)=>Z===TR46.ZR?l&&TR46.route===1?[A.r48??-999,A.but]:[A.r48??-999]:l?[A.but]:[Z.sP+rang37(Z,A.i)[0],Z.sD+rang37(Z,A.i)[0]];
+function pose48(A,Z,s,w,gros){const m=A.m,S0=arrets48(A,Z,gros),o=etat48(A,Z,s,w,gros,S0),o2=etat48(A,Z,s+12,w,gros,S0);A.e48=o.e;m.x=o.x;m.y=o.y;m.angle=o.a;let st=cl(ang48(o2.a-o.a)*2.4,-1,1);if(o.e)st+=(o.e.st-st)*sm31(.93,1,o.k);m.garde48=st;if(m.d32)m.d32.st=st;return o}
+const _b48Pose=pose37;pose37=function(A,dt){_b48Pose(A,dt);const Z=SAC34.Z,m=A.m;if(!Z)return;try{const o=pose48(A,Z,A.s,15,0);m.vx=cos(o.a)*A.v;m.vy=sin(o.a)*A.v;for(const u of [m.driver,...(m.passengers||[])])if(u&&u.car===m){u.x=u.px=m.x;u.y=u.py=m.y}}catch(e){warn28('file',e)}};
+const _b48PoseL=pose46;pose46=function(l,Z){_b48PoseL(l,Z);try{pose48(l,Z,l.s,24,1);for(const u of [l.st==='roule'||l.st==='rentre'?l.u:null,l.ch&&l.ch.dans46!==false?l.ch:null])if(u){u.x=u.px=l.m.x;u.y=u.py=l.m.y}}catch(e){warn28('limousine',e)}};
+const _b48Rue=rue46;rue46=function(){const V=[...SAC34.autos,...TR46.lim],E=V.map(q=>q.e48);_b48Rue();const Z=TR46.ZR;if(Z)V.forEach((q,i)=>{q.r48=q.s;const e=E[i];(q.k48||(q.k48=[])).push(e?{...e,Z,s:q.s,d:0}:{Z,s:q.s,l:0,a:0,d:0,st:0})})};
+// ------------------------------------------------ deux par voiture : le conducteur et un passager ; les autres vont à pied
+const cote48=(u,m)=>loc35(m,u.x,u.y)[1]<0?-1:1;
+function tour48(u,m,s){const [lx,ly]=loc35(m,u.x,u.y),D=mon35(m,-2,s*21),k=ly<0?-1:1;if(k===s||abs(ly)<9)return [[D.x,D.y]];const f=lx>4?33:-33;return [mon35(m,f,k*17),mon35(m,f,s*17),D].map(q=>[q.x,q.y])}
+function sors48(u,m,s){if(m.driver===u)m.driver=null;m.passengers=(m.passengers||[]).filter(q=>q!==u);u.car=null;u.dv33=u.o36=null;u.walking=false;let q=mon35(m,-2,s*21);if(!free(q.x,q.y,4))q=mon35(m,-2,-s*21);if(!free(q.x,q.y,4))q=nearestFree(m.x,m.y,6)||q;u.x=u.px=q.x;u.y=u.py=q.y}
+function bord48(dt){
+ const S=SAC34,C=S.c,Z=S.Z,a0=S.g[0],m0=S.autos[0].m;C.walking=false;roule37(dt);
+ if(!S.fait.i48){S.fait.i48=1;S.cc48=cote48(C,m0);S.b48=[];S.ap48=[];const L=[...S.g.slice(1),...S.rond.map(q=>q.u)].filter((u,i,A)=>u!==a0&&!u.car&&!u.dead&&A.indexOf(u)===i);
+  for(const q of S.autos.slice(1)){if(!q.m.driver){const u=L.shift();if(u)S.b48.push({u,m:q.m,s:-1})}const u=L.shift();if(u)S.b48.push({u,m:q.m,s:1})}S.ap48=L;L.forEach((u,i)=>{u.t48=.9+i*.27;u.v48=54+h48(u.id||i,3)*16})}
+ const g=S.cc48;
+ // celui qui l'a amenée laisse le volant au garde ; le condamné monte de son côté, le garde fait le tour
+ pas37('v48',.12,()=>{const u=m0.driver;if(u&&u!==a0){fx('door',m0);sors48(u,m0,-g);u.slot=0;u.t48=.75;u.v48=60;S.ap48.push(u)}});
+ pas37('c48',.8,()=>{fx('door',m0);monte37(C,m0,true)});
+ if(S.t>1.15&&!a0.car){if(par42(a0,'b48',S.w48||(S.w48=tour48(a0,m0,-g)),dt,92)||S.t>4.2||!visible(a0,20))monte37(a0,m0)}
+ let reste=a0.car?0:1;for(const z of S.b48){const u=z.u;if(u.car)continue;reste++;if(!z.w)z.w=tour48(u,z.m,z.s);if(par42(u,'p48',z.w,dt,104)||S.t>5||!visible(u,20)){monte37(u,z.m,z.s>0&&!!z.m.driver);u.slot=0}}
+ apied48(dt);
+ if(S.t>2.2&&!reste){const en=S.cast.filter(u=>u.car&&u!==a0);S.g=[a0,...S.g.filter(u=>en.includes(u)),...en.filter(u=>!S.g.includes(u))].slice(0,4);S.loin=[...new Set([...(S.loin||[]),...S.ap48])];
+  suite36('convoi');S.sc=Z.sP;S.v=0;S.long=max(1,Z.sD-Z.sP);S.vm=cl(S.long/12,170,250);foule37()}
+}
+// à pied : ils se mettent en route vers la place ; hors de vue, ils y sont déjà
+function apied48(dt){const S=SAC34,L=lieu34();for(const u of (S.ap48||[]).slice()){if(u.car||u.dead||u.down){S.ap48.splice(S.ap48.indexOf(u),1);continue}if(S.ph==='bord'&&S.t<(u.t48||0)){u.walking=false;continue}
+  if(visible(u,22)){walkTo(u,{x:L.arret[0],y:L.arret[1]},dt,u.v48||58);continue}if(S.ph==='bord')continue;
+  const q=nearestFree(L.x+(corde34()?170:120)+u.id%5*24,L.y-20+u.id%4*26,7);if(q&&!visible(q,20)){u.x=u.px=q.x;u.y=u.py=q.y;S.ap48.splice(S.ap48.indexOf(u),1)}}}
+const _b48Foule=foule42;foule42=function(dt){const S=SAC34;for(const u of S.foule||[])if(u.p36&&!u.a36&&!u.car&&S.ph!=='depart'&&!visible(u,24)&&!visible({x:u.p36.x,y:u.p36.y},14)){assis42(u);u.a36=2}return _b48Foule(dt)};
+// on descend chacun de son côté ; le condamné, lui, est sorti côté place
+const sortie48=(u,m,g,C)=>{const s=u===C?g:m.driver===u?-1:1,q=mon35(m,-2,s*20);return free(q.x,q.y,4)?s:g};
+// pour repartir : le conducteur à gauche, le passager à droite
+const place2_48=(m,g,n)=>{const s=n?1:-1,q=mon35(m,-2,s*21);return free(q.x,q.y,4)?q:mon35(m,n?-13:9,g*21)};
+const _b48Dep=depart46;depart46=function(dt){const D=SAC34.dep,e=D.e,r=_b48Dep(dt);if(e!==2&&D.e===2)for(const q of SAC34.autos){const m=q.m;if(!m.driver&&m.passengers?.length)m.driver=m.passengers.shift()}return r};
+// ------------------------------------------------ les sirènes des limousines : une allure, une sirène ; jamais la même pour les deux
+Object.assign(TAB47,{q0:[0.68,7.6],q1:[8.56,6.0],q2:[14.84,2.79998],q3:[17.92,4.0],q4:[22.2,1.9]});
+const SQ48=new Map();
+function tais48(l,vite){const n=SQ48.get(l);SQ48.delete(l);if(!n)return;try{const t=sfx.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setTargetAtTime(0,t,vite?.03:.28);n.x.stop(t+(vite?.3:1.9))}catch{}}
+function choix48(l){ // 0 le cortège, 1 la royale, 2 la garde, 3 l'escorte, 4 l'urgence
+ if(!(l.st==='roule'||l.st==='rentre')||TR46.route===2||l.v<(l.q48>=0?12:30))return -1;if(TR46.tue)return 4;const vite=l.v>(l.q48===2||l.q48===3?108:138);return vite?(l.i%2?3:2):l.i%2?0:1}
+function royales48(dt){
+ const L=TR46.lim;if(!L.length&&!SQ48.size&&!TR46.on)return;charge47('l','limousines');const on=canSound()&&!pubBusy&&!matchEnd&&SON47.l,o=observer();for(const l of [...SQ48.keys()])if(!L.includes(l)||!on)tais48(l,!on);if(!on||!o)return;
+ for(const l of L){const w=choix48(l),q=l.q48??-1;if(w!==q&&(w<0||q<0||w===4||now-(l.t48||0)>4)){l.q48=w;l.t48=now;tais48(l,false)}if(l.q48==null||l.q48<0)continue;
+  const s=spatial(l.m),t=sfx.currentTime;let n=SQ48.get(l);
+  if(!n){const x=boucle47('l','q'+l.q48),lp=sfx.createBiquadFilter(),g=sfx.createGain(),e=sfx.createGain(),pan=sfx.createStereoPanner?.();lp.type='lowpass';lp.frequency.value=max(700,s.lp);g.gain.value=0;e.gain.value=s.wet;x.connect(lp);lp.connect(g);if(pan){g.connect(pan);pan.connect(master);pan.connect(e)}else{g.connect(master);g.connect(e)}e.connect(streetBus);x.start(t,x.d47);n={x,lp,g,e,pan,d:dist(l.m,o)};SQ48.set(l,n)}
+  const d=dist(l.m,o),vr=dt>0?cl((n.d-d)/dt,-260,260):0;n.d=d;n.vr=(n.vr||0)+(vr-(n.vr||0))*min(1,dt*6);n.x.playbackRate.setTargetAtTime(1+n.vr/5200,t,.12);
+  n.g.gain.setTargetAtTime((l.i%2?.24:.34)*s.v,t,.2);n.lp.frequency.setTargetAtTime(max(700,s.lp),t,.1);n.e.gain.setTargetAtTime(min(.85,s.wet+.08),t,.12);n.pan?.pan.setTargetAtTime(s.pan,t,.08)}
+}
+const _b48Tick=tick;tick=function(dt){const r=_b48Tick(dt);try{if(mode==='match'&&!isPaused)royales48(dt);else if(SQ48.size)for(const l of [...SQ48.keys()])tais48(l,true)}catch(e){warn28('limousines',e)}return r};
+window.__obaytarV48={SQ48,choix48,range48,place48,pose48,bord48,get motors(){return motors}};
+// ---------------------------------------------------------------- Obaytar 4.8 • (c) dès que tout est là, les sons sont décodés d'avance ; les chants des lieux sacrés avancent avec la partie
+let pret48=null;
+function prepare48(){
+ if(pret48)return pret48;initSound();if(!sfx)return null;if(mode==='home')try{sfx.suspend()}catch{}
+ const L=[()=>sheetLoad25(TIRS25),()=>charge47('s','alarmes'),()=>charge47('l','limousines'),()=>charge36(br?'br':'fr'),()=>charge36('ri'),()=>sheetLoad25(AGO25),()=>charge47('c','cloches'),()=>charge47('a','alarme-2'),()=>evaLoad33(),()=>alarmLoad22g()];
+ return pret48=(async()=>{for(const f of L){try{f()}catch(e){warn28('avance',e)}await new Promise(r=>setTimeout(r,140))}})()
+}
+// tous les lecteurs de lieux ont leur morceau en main dès le départ de la partie
+const _c48Start=start;start=function(...a){const r=_c48Start(...a);try{prepare48();for(const z of ZONES21){if(z.a.src)continue;z.a.preload='auto';z.a.src=src48(z.url);z.a.load()}}catch(e){warn28('avance',e)}return r};
+// l'église : deux chants et deux silences ; où en est-on depuis le début de la partie ?
+const DUR48=[103.445,200.438],BLANC48=2.6;
+function vise48(a,p){if(a.readyState<1)return;if(abs(a.currentTime-p)>.4&&performance.now()-(a.vise48||0)>1500){a.vise48=performance.now();try{a.currentTime=p}catch{}}}
+function cale48(z){
+ const a=z.a;let p,dit=true;
+ if(z.suite43){let i=0;p=now%(DUR48[0]+DUR48[1]+2*BLANC48);if(p>=DUR48[0]+BLANC48){i=1;p-=DUR48[0]+BLANC48}
+  if(z.i48!==i){z.i48=z.i43=i;a.src=src48(z.suite43[i]);a.vise48=0}
+  if(p>DUR48[i]-.06){z.tr43=performance.now()+400;if(!a.paused)a.pause();dit=false}
+ }else{const d=a.duration;if(!isFinite(d)||d<2)p=now;else p=now%d}
+ if(!dit)return;vise48(a,p);
+ if(a.paused&&z.on&&!z.jeu48){z.jeu48=1;const q=a.play();if(q&&q.then)q.then(()=>{z.jeu48=0;vise48(a,p)},()=>{z.jeu48=0;z.on=false;z.retry=1});else z.jeu48=0}
+}
+// les autres lieux : au dixième près, la même horloge
+const _c48Zone=zoneTick21;zoneTick21=function(z){const r=_c48Zone(z);if(!z.sacre&&z.on&&!z.a.paused&&isFinite(z.a.duration)&&z.a.duration>2)vise48(z.a,(now+(LIVE25[z.key]||0))%z.a.duration);return r};
+window.__obaytarV48b={STOCK48,jauge48,cale48,prepare48};
+const num48=s=>+s.split('.')[0]*100+ +s.split('.')[1],txt48=s=>{const q=s.split('|');return tr(q[0],q[1]||q[0]).replace(/ ([:;!?»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')};
+function fiche48(i){
+ const L=VERS48.L,v=L[i],m=num48(v[0]),la=[],parti=[];
+ for(let j=L.length-1;j>i;j--)for(const t of L[j][4]){const f=t.split('|')[2],e=f?num48(f):1e9;if(e>m)la.push(txt48(t));else if(e===m)parti.push(txt48(t))}
+ const li=a=>'<ul>'+a.map(t=>'<li>'+t+'</li>').join('')+'</ul>';
+ return '<div class="tete48"><b>'+v[0]+'</b><div><strong>'+txt48(v[2])+'</strong><small>'+v[1]+(i?'':' · '+tr('version actuelle','stumm a-vremañ'))+'</small></div></div>'+
+  '<h3>'+tr('Nouveautés','Nevezioù')+'</h3>'+li(v[3].map(txt48))+
+  (parti.length?'<h3>'+tr('Retiré','Lamet')+'</h3>'+li(parti):'')+
+  (la.length?'<h3>'+tr('Déjà dans le jeu','Er c’hoari dija')+'</h3><p class="deja48">'+la.reverse().map(t=>'<span>'+t+'</span>').join('')+'</p>':'')+
+  '<div class="suiv48">'+(i<L.length-1?btn('v48_'+(i+1),'‹ '+L[i+1][0]):'<i></i>')+(i?btn('v48_'+(i-1),L[i-1][0]+' ›'):'<i></i>')+'</div>'
+}
+function vers48(){return '<div class="v48"><div class="liste48" role="group" aria-label="'+tr('Versions','Stummoù')+'">'+VERS48.L.map((v,i)=>'<button data-act="v48_'+i+'" aria-pressed="'+(i===VERS48.i)+'" class="'+(i===VERS48.i?'sel':'')+'">'+v[0]+'</button>').join('')+'</div><div class="fiche48">'+fiche48(VERS48.i)+'</div></div>'}
+// la version choisie reste visible dans la liste, sans bouger le reste de la fenêtre
+function cale48v(doux){
+ const l=$('#box .liste48'),b=l&&l.children[VERS48.i];if(!b)return;const h=l.scrollWidth>l.clientWidth+2,o={behavior:doux&&!calm31()?'smooth':'auto'};
+ if(h)o.left=b.offsetLeft-l.offsetLeft-(l.clientWidth-b.offsetWidth)/2;else o.top=b.offsetTop-l.offsetTop-(l.clientHeight-b.offsetHeight)/2;l.scrollTo(o)
+}
+const _d48Panel=panel;panel=function(id,...a){const r=_d48Panel(id,...a);if(id==='vers48')cale48v();return r};
+const _d48Ui=ui;ui=function(a,...z){
+ if(a==='vers48'){initSound();VERS48.de=modal;VERS48.i=0;panel('vers48');beep(520,.03,.03);return}
+ if(typeof a==='string'&&/^v48_\d+$/.test(a)&&modal==='vers48'){
+  const i=+a.slice(4),avant=VERS48.i;if(i===avant)return;VERS48.i=i;beep(i<avant?620:480,.03,.03);
+  const box=$('#box'),f=box.querySelector('.fiche48');[...box.querySelector('.liste48').children].forEach((b,j)=>{b.className=j===i?'sel':'';b.setAttribute('aria-pressed',j===i)});
+  f.innerHTML=fiche48(i);box.scrollTop=0;cale48v(true);
+  if(!calm31())try{calme36(f);entre36({children:f.children,getBoundingClientRect:()=>box.getBoundingClientRect()},i>avant?1:-1,0,60,180)}catch(e){warn28('version48',e)}
+  return
+ }
+ return _d48Ui(a,...z)
+};
+{const st=document.createElement('style');st.textContent=
+ '#box#box .v48{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 24px;align-items:start}'+
+ '#box#box .liste48{position:sticky;top:0;display:flex;flex-direction:column;gap:0;max-height:calc(100dvh - 118px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y}#box .liste48::-webkit-scrollbar{display:none}'+
+ '#box#box .liste48 button{flex:none;margin:0;min-height:44px;padding:0 12px;font-size:19px;text-align:left;background:none;border:0;border-left:2px solid #343740;color:#b8bec4;font-variant-numeric:tabular-nums}#box#box .liste48 button.sel{background:#f4f5f9;border-color:#f4f5f9;color:#05060a}'+
+ '#box .tete48{display:flex;gap:16px;align-items:center;padding:0 0 12px;border-bottom:1px solid #ffffff24}#box .tete48>b{font-weight:400;font-size:46px;line-height:1;color:#f4f5f9;font-variant-numeric:tabular-nums}#box .tete48 strong{display:block;font-weight:400;font-size:21px;line-height:1.15;color:#f4f5f9}#box .tete48 small{display:block;margin-top:4px;font-size:14px;color:#8f96a3}'+
+ '#box .fiche48 h3{margin:16px 0 6px;font-weight:400;font-size:15px;color:#8fa5ff}#box .fiche48 ul{margin:0;padding:0;list-style:none}#box .fiche48 li{position:relative;padding:5px 0 5px 18px;font-size:17px;line-height:1.3;color:#e6e8ee;text-wrap:pretty}#box .fiche48 li::before{content:"";position:absolute;left:2px;top:.86em;width:6px;height:6px;background:#8fa5ff}'+
+ '#box .deja48{display:flex;flex-wrap:wrap;gap:6px;margin:0}#box .deja48 span{padding:4px 8px;border:1px solid #ffffff24;font-size:14px;line-height:1.2;color:#b8bec4}'+
+ '#box .suiv48{display:flex;justify-content:space-between;gap:12px;margin:20px 0 4px}#box#box .suiv48 button{margin:0;width:auto;min-width:96px;min-height:44px;font-size:17px;text-align:center}'+
+ '#box#box .set28 .on i{color:#1c3fc4}#box#box .set28 button{min-height:48px}@media(orientation:landscape){#box#box .pane28 .set28{grid-template-columns:1fr 1fr}}'+
+ '#ui45 .bas45 button.ver48{margin-left:auto;color:#8f96a3;font-variant-numeric:tabular-nums}'+
+ '@media(orientation:portrait) and (max-width:699px){#box#box .v48{display:block}#box#box .liste48,#box#box .liste48 *{touch-action:pan-x}#box#box .liste48{flex-direction:row;overflow:auto hidden;max-height:none;margin:0 0 16px;background:#0a0b10;z-index:2}#box#box .liste48 button{min-width:54px;padding:0 8px;text-align:center;border-left:0;border-bottom:2px solid #343740}#ui45 .bas45 button.ver48{margin-left:0}}';
+document.head.append(st)}
+window.__obaytarV48d={VERS48,fiche48};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
