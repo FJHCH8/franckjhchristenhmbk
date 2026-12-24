@@ -1,6 +1,6 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><title>OBAYTAR · Koun</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="description" content="Obaytar · Koun — Ours contre dauphins. Jeu 2D en français et en breton.">
+<meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="color-scheme" content="dark"><meta name="darkreader-lock"><meta name="description" content="Obaytar · Destyarkazu — Ours contre dauphins. Jeu 2D en français et en breton.">
 <style>
 @font-face{font-family:Pix;src:url("/ecritures/obaytar-04-pixel.woff2") format("woff2");font-display:swap}
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -602,7 +602,7 @@ footer i{animation:glow 1.15s ease-in-out infinite alternate}
 #context.kill29{background:#8e1f1a!important;border-color:#ff7a68!important;color:#fff!important}
 </style></head>
 <body>
-<div id="boot" class="layer"><canvas id="drapeau34" role="img" aria-label="Fjord"></canvas><div><canvas id="titre42" width="86" height="18" role="img" aria-label="Obaytar"></canvas><div id="ligne34"><span>KOUN</span><span id="pct">0 %</span></div><div id="meter" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100"><canvas id="barre34"></canvas></div><small id="phase">...</small><noscript>JavaScript requis</noscript></div></div>
+<div id="boot" class="layer"><canvas id="drapeau34" role="img" aria-label="Fjord"></canvas><div><canvas id="titre42" width="86" height="18" role="img" aria-label="Obaytar"></canvas><div id="ligne34"><span>DESTYARKAZU</span><span id="pct">0 %</span></div><div id="meter" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100"><canvas id="barre34"></canvas></div><small id="phase">...</small><noscript>JavaScript requis</noscript></div></div>
 <script>// le monogramme du drapeau de l'armée de Gayel, trait par trait
 const TRAITS42=[[80,80,860,80],[80,80,80,1240],[80,1240,340,1240],[340,80,340,1240],[600,80,600,1240],[860,80,860,1240],[1120,80,1120,1240],[80,660,1120,660],[600,80,340,370],[340,370,600,660],[600,80,1120,660],[860,370,600,660],[340,660,600,1240],[1120,660,860,1240],[1380,80,1640,80],[1380,80,1380,660],[1380,660,1640,1240],[1640,1240,1640,1110],[1640,80,1120,660]];
 (()=>{
@@ -2367,6 +2367,7 @@ const row=(a,t)=>'<div class="row"><span>'+a+'</span><small>'+t+'</small></div>'
 // ---------------------------------------------------------------- Obaytar 4.8 • (d) la page « Version » : chaque version, ses nouveautés, ce qu'il y avait déjà et ce qui a été retiré
 // [numéro, date, titre, nouveautés, ce qui reste ensuite dans le jeu] ; textes « français|breton », un troisième champ = version où la chose a disparu
 const VERS48={i:0,de:'',L:[
+['5.4','24/12/2026','Destyarkazuarkuan|Destyarkazuarkuan',['Une seule radio pour toute l’île : Destyarkazuarkuan. Un bouton : allumée ou éteinte, et ton choix reste d’un véhicule à l’autre|Ur radio hepken evit an enez a-bezh : Destyarkazuarkuan. Un nozelenn : war enaou pe lazhet, ha da zibab a chom eus ur c’harr d’egile','La ville porte son nom : Destyarkazu, et son quartier Koun|He anv he deus kêr : Destyarkazu, hag he c’harter Koun'],['Destyarkazuarkuan|Destyarkazuarkuan','Destyarkazu|Destyarkazu']],
 ['5.3','24/12/2026','Les gros hélicoptères|Ar biñsaskell vras',['Un seul gros appareil par camp, à deux rotors : toute l’équipe est assise dedans|Ur biñsaskell vras hepken dre gamp, div rod-nij : ar skipailh a-bezh a zo azezet e-barzh','Il dépose quatre ou six soldats, puis va plus loin déposer les suivants|Lakaat a ra pevar pe c’hwec’h soudard, ha mont pelloc’h da lakaat ar re all','La rampe s’ouvre au sol, les cordes tombent là où il n’y a pas de H|Digeriñ a ra an nor a-dreñv war an douar, kouezhañ a ra ar c’herdin lec’h n’eus H ebet','L’appareil de Peepo redessiné ; celui de l’hôpital porte le cheval blanc|Biñsaskell Peepo adtreset ; hini an ospital a zoug ar marc’h gwenn','Musiques réparées : elles ne sautent plus, et Joan Petit se joue aussi quand c’est toi qu’on exécute|Sonerezh reizhet : ne lamm ket ken, ha Joan Petit a vez c’hoariet ivez pa vezez lazhet'],['hélicoptères|biñsaskelloù','équipe|skipailh']],
 ['5.2','24/12/2026','Deux tanks|Daou dank',['Un tank par camp, l’un ancien et riveté, l’autre moderne|Un tank dre gamp, unan kozh ha rivet, egile a-vremañ','Un équipage : conducteur, tireur, chef qui sort la tête, et une place de plus|Ur skipailh : blenier, tenner, ar penn a zav e benn, hag ur plas ouzhpenn','Le canon recule, éclaire la rue et se recharge plus vite à plusieurs|Ar c’hanol a gil, a sklêrijenn ar straed hag a vez karget buanoc’h a-stroll','Les chenilles marquent le sol ; détruit, la tourelle saute|Ar chadennoù a verk an douar ; distrujet, an dourell a lamm'],['tanks|tankoù','équipage|skipailh']],
 ['5.1','24/12/2026','La reddition|En em reiñ',['L’arme est posée au sol, puis on tombe à genoux, les mains en l’air|Lakaet eo an arm war an douar, ha war an daoulin, an daouarn er vann','Mains sur la nuque pendant la fouille, menottes dans le dos|An daouarn war ar c’hilpenn e-pad ar furch, grabanoù er c’hein','Le garde marche derrière, une main sur l’épaule|Ar gward a gerzh a-dreñv, e zorn war ar skoaz','Une escouade qui se rend attend à genoux, chacun son tour|Ur skipailh en em ro a c’hortoz war an daoulin, pep hini d’e dro','Même animation et même sanction pour tout le monde|Memes fiñv ha memes kastiz evit an holl'],['reddition|en em reiñ','menottes|grabanoù']],
@@ -2395,7 +2396,7 @@ const VERS48={i:0,de:'',L:[
 ['2.8','23/12/2026','L’interface refaite|An etrefas adc’hraet',['Le même soldat dans le menu et dans la partie|An hevelep soudard el lañser hag er c’hrogad','De vrais arbres, qui cachent et font de l’ombre|Gwez gwir, a guzh hag a ra skeud','La vraie carte de l’île, l’aide en onglets|Gwir gartenn an enez, ar skoazell dre ivinelloù'],['aide en onglets|skoazell dre ivinelloù']],
 ['2.7','23/12/2026','Little Black Angel|Little Black Angel',['La chanson joue en pause et en fin de partie|Ar ganaouenn a son en ehan hag e fin ar c’hrogad','Lampadaires, phares et incendies éclairent la nuit|Lampoù ha tangwalloù a sklêrijenn an noz','Un écran de fin plein écran|Ur skramm fin bras'],['« Little Black Angel »']],
 ['2.6','21/12/2026','Prendre la ville|Kemer kêr',['Hisse ton drapeau sur les bâtiments pour gagner des points|Sav da vanniel war ar savadurioù evit gounit poentoù','Chaque choc se voit sur la carrosserie|Gwelet e vez pep stok war ar c’harr','La dépanneuse remorque, l’atelier répare en trente secondes|Ar c’harr-dibann a stlej, ar stal a ratre e tregont eilenn','Un écran pour choisir son soldat|Ur skramm evit dibab e soudard'],['prise de quartier|kemer karterioù','dépanneuse et atelier|karr-dibann ha stal']],
-['2.5','21/12/2026','Le son de la guerre|Son ar brezel',['De vrais tirs enregistrés, proches ou lointains|Tennoù gwir enrollet, tost pe bell','Les cris et la vue qui se trouble quand on agonise|Kriadennoù ha gweled strobet e-pad an tremenvan','Radio Sarajevo dans les véhicules|Radio Sarajevo er c’hirri'],['vrais tirs|tennoù gwir','Radio Sarajevo']],
+['2.5','21/12/2026','Le son de la guerre|Son ar brezel',['De vrais tirs enregistrés, proches ou lointains|Tennoù gwir enrollet, tost pe bell','Les cris et la vue qui se trouble quand on agonise|Kriadennoù ha gweled strobet e-pad an tremenvan','Radio Sarajevo dans les véhicules|Radio Sarajevo er c’hirri'],['vrais tirs|tennoù gwir','Radio Sarajevo|Radio Sarajevo|5.4']],
 ['2.4','20/12/2026','Le jeu sort sur le site|Embannet eo ar c’hoari',['Obaytar est ouvert à tous dans la page Outils|Digor eo Obaytar d’an holl er bajenn Ostilhoù','Sirènes et gyrophares sur les jeeps|C’hwitelloù ha gouleier war ar jeepoù','Un soldat tué contre un mur finit assis|Ur soudard lazhet ouzh ur voger a chom azezet','Les traîtres ne sont plus soignés|Ne vez ket pareet an treitourien ken'],['gyrophares|gouleier-tro']],
 ['2.3','20/12/2026','Rien que des soldats|Soudarded hepken',['Six jeeps militaires conduites par des soldats|C’hwec’h jeep bleinet gant soudarded','Une base avancée au sud|Un diazlec’h er su','Plus aucun civil sur la carte|Civil ebet ken war ar gartenn'],['jeeps de l’armée|jeepoù an arme','base avancée|diazlec’h']],
 ['2.2','20/12/2026','Les murs tombent|Kouezhañ a ra ar mogerioù',['Une explosion ouvre un mur, on entre par le trou|Un tarzhadenn a zigor ur voger, mont a reer dre an toull','Un intérieur différent pour chaque bâtiment|Un diabarzh disheñvel e pep savadur','Les corps se décomposent, les pansements rougissent|Breinañ a ra ar c’horfoù','L’alarme nucléaire|An alarm nukleel'],['murs qui s’ouvrent|mogerioù a zigor','alarme nucléaire|alarm nukleel']],
@@ -2804,7 +2805,7 @@ function depart(){
 }
 function armAction(a){
  if(mode!=='home')return false;
- if(a==='photo'){panel('photo');$('#box').innerHTML='<div class="cap"><h2>BKUTT // 01</h2>'+btn('back','×')+'</div><img id="print" alt="BKUTT · Koun">';$('#print').src=photoPrint.src;$('#box').setAttribute('aria-label','BKUTT');return true}
+ if(a==='photo'){panel('photo');$('#box').innerHTML='<div class="cap"><h2>BKUTT // 01</h2>'+btn('back','×')+'</div><img id="print" alt="BKUTT · Destyarkazu">';$('#print').src=photoPrint.src;$('#box').setAttribute('aria-label','BKUTT');return true}
 
  if(!/^(pick|take)[0-6]$/.test(a))return false;
  initSound();swapFrom=kitChoice[kit];swapAt=performance.now()/1000;
@@ -6147,7 +6148,7 @@ panel=function(id){
  _v13Panel(id);
  if(id==='team'){
   const pl=$('#box .places');
-  if(pl&&!$('#box .dropNote'))pl.insertAdjacentHTML('beforebegin','<p class="dropNote">'+tr('Atterrissage : n’importe où sur Koun. Premier secteur :','Diskenn : forzh pelec’h e Koun. Kentañ takad :')+'</p>')
+  if(pl&&!$('#box .dropNote'))pl.insertAdjacentHTML('beforebegin','<p class="dropNote">'+tr('Atterrissage : n’importe où dans Destyarkazu. Premier secteur :','Diskenn : forzh pelec’h e Destyarkazu. Kentañ takad :')+'</p>')
  }
  if(id&&!wasOpen){sh.classList.remove('v13open');void sh.offsetWidth;sh.classList.add('v13open');setTimeout(()=>sh.classList.remove('v13open'),520)}
 };
@@ -15174,7 +15175,7 @@ setInterval(()=>{if(RADIO25.on&&(mode!=='match'||isPaused||!me||!me.car||me.dead
 const _v25Panel=panel;
 panel=function(id,...a){
  const r=_v25Panel(id,...a);
- if(id==='help'){const box=$('#box');if(box&&!box.querySelector('.cred25'))box.insertAdjacentHTML('beforeend','<p class="xpHelp cred25">'+tr('2.5 · Sons : coups de feu tirés de The Free Firearm Sound Library (domaine public, CC0). Cris, râles, os et douilles : « Oculus Audio Pack 01 » par Oculus VR, LLC (<a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">source</a>), licence <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> ; sons découpés, ralentis, saturés et mixés. Radio Sarajevo : « La Signorina di Sarajevo ». Sirènes : d’après des enregistrements de daveincamas (CC BY) et guitarguy1985 (CC0), freesound.org.','2.5 · Sonioù : tennoù eus The Free Firearm Sound Library (CC0). Garmoù, hirvoudoù, eskern ha kartouchennoù : « Oculus Audio Pack 01 » gant Oculus VR, LLC (<a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">mammenn</a>), aotre <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> ; sonioù troc’het ha kemmet. Radio Sarajevo : « La Signorina di Sarajevo ».')+'</p>')}
+ if(id==='help'){const box=$('#box');if(box&&!box.querySelector('.cred25'))box.insertAdjacentHTML('beforeend','<p class="xpHelp cred25">'+tr('2.5 · Sons : coups de feu tirés de The Free Firearm Sound Library (domaine public, CC0). Cris, râles, os et douilles : « Oculus Audio Pack 01 » par Oculus VR, LLC (<a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">source</a>), licence <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> ; sons découpés, ralentis, saturés et mixés. Radio Destyarkazuarkuan : « La Signorina di Sarajevo ». Sirènes : d’après des enregistrements de daveincamas (CC BY) et guitarguy1985 (CC0), freesound.org.','2.5 · Sonioù : tennoù eus The Free Firearm Sound Library (CC0). Garmoù, hirvoudoù, eskern ha kartouchennoù : « Oculus Audio Pack 01 » gant Oculus VR, LLC (<a href="https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/" target="_blank" rel="noopener">mammenn</a>), aotre <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> ; sonioù troc’het ha kemmet. Radio Destyarkazuarkuan : « La Signorina di Sarajevo ».')+'</p>')}
  return r
 };
 // ------------------------------------------------ branchements : début de partie, boucle de jeu
@@ -21009,7 +21010,7 @@ const _b33bHud=updateHUD;updateHUD=function(...a){const r=_b33bHud(...a);
  if(MED33.el&&!MED33.el.hidden&&(now>MED33.off+.26||now<MED33.at-1||me.dead||mode!=='match'))MED33.el.hidden=true;else if(MED33.el&&!MED33.el.hidden)MED33.el.classList.toggle('out',now>MED33.off);
  if(me&&mode==='match'){const f=$('#fire'),q=UI31.am||'1';if(f&&f._a!==q){f._a=q;f.style.setProperty('--am31',q);f.classList.toggle('low',!!me.slot&&+q<=.25&&!me.reload);f.classList.toggle('rl',me.reload>0)}
   const e=$('#equip');if(e&&e._c!==me.slot){e._c=me.slot;e.style.setProperty('--cap33',me.slot?capacity[me.slot]:1)}
-  const y=$('#gcycle15');if(y&&!y.querySelector('svg'))y.innerHTML=pix33('swap')+'<small>'+tr('Changer','Cheñch')+'</small>';const z=$('#siren');if(z)z.classList.toggle('on33',!!(me.car&&me.car.siren));const w=$('#radio25');if(w&&!w.hidden&&!w.querySelector('svg'))w.innerHTML=pix33('radio')+'<small>'+(String(RADIO25.lbl||'').replace(/^\S+\s*/,'').replace(/^radio\s+/i,'').split(' ')[0]||'Radio')+'</small>';const l=$('#reloadBtn');if(l)l.classList.toggle('go',!!me.slot&&!me.mag[me.slot])}
+  const y=$('#gcycle15');if(y&&!y.querySelector('svg'))y.innerHTML=pix33('swap')+'<small>'+tr('Changer','Cheñch')+'</small>';const z=$('#siren');if(z)z.classList.toggle('on33',!!(me.car&&me.car.siren));const w=$('#radio25');if(w&&!w.hidden&&!w.querySelector('svg'))w.innerHTML=pix33('radio')+'<small>Radio</small>';const l=$('#reloadBtn');if(l)l.classList.toggle('go',!!me.slot&&!me.mag[me.slot])}
  return r};
 const _b33bStart=start;start=function(...a){MED33.n=0;MED33.at=-9;MED33.hd=-9;MED33.foe=null;if(MED33.el)MED33.el.hidden=true;const r=_b33bStart(...a);const p=$('#pause');if(p&&!p.querySelector('svg'))p.innerHTML=pix33('pause');return r};
 FIX27.push('med33');
@@ -25728,6 +25729,25 @@ function masque53(k,h,left,top){
 }
 const _b53Haut=hauteurs40;hauteurs40=function(left,top){const O=_b53Haut(left,top),k=LU40.Ok;try{for(const h of helis17)masque53(k,h,left,top);for(const h of taxis20)masque53(k,h,left,top);if(evac&&E53.h&&E53.e===evac)masque53(k,E53.h,left,top)}catch(e){k.setTransform(1,0,0,1,0,0);warn28('hélico lumière',e)}return O};
 window.__obaytarV53={H53,gros53,pose53,coque53,leger53};
+// ---------------------------------------------------------------- Obaytar 5.4 • une seule radio sur l'île, Destyarkazuarkuan : allumée ou éteinte, rien d'autre
+const VILLE54='Destyarkazu',RADIO54='Destyarkazuarkuan',RAD54={dit:0,vu:'',on:(()=>{try{return localStorage.getItem('obaytar.2.radio54')!=='0'}catch{return true}})()};
+STATIONS18.splice(0,STATIONS18.length,{name:RADIO54,real:true,bpm:60,wave:'sine',scale:[0],root:220});
+PIX33.radio0='#........##.|.#......##...|..#..##.....|####.#######|#....#.....#|#.##..#.###.#|#.###..#...#|#.####..#.#.#|#.####...#..#|#.........#.#|###########.|...........#';
+const allume54=()=>RAD54.on;
+radioOn18=function(){const on=RAD54.on=!RAD54.on;try{localStorage.setItem('obaytar.2.radio54',on?'1':'0')}catch{}toast(RADIO54+' · '+(on?tr('allumée','war enaou'):tr('éteinte','lazhet')),1.6);if(canSound())nz({v:1,lp:6000,bus:null,wet:0,pan:0},sfx.currentTime,{type:'bandpass',f:on?1200:2500,f2:on?2500:700,q:.6,dur:on?.35:.14,v:.05});bouton54()};
+function bouton54(){
+ const w=$('#radio25');if(!w||w.hidden)return;const on=allume54(),k=(on?1:0)+(br?'br':'fr');if(RAD54.vu===k&&w.querySelector('.r54'))return;RAD54.vu=k;
+ w.innerHTML=pix33(on?'radio':'radio0')+'<small class="r54">Radio</small>';w.classList.toggle('on54',on);w.setAttribute('aria-pressed',on);w.setAttribute('aria-label',tr('Radio ','Radio ')+RADIO54)
+}
+radioTick18=function(){
+ const la=mode==='match'&&me&&me.car&&!me.dead&&!me.down&&!isPaused,on=!!la&&!muted&&allume54();
+ if(!radio18)radio18={k:0,step:0,next:0,pat:[],on:false};radio18.on=on;radioBtn25(!!la);bouton54();real25(on);
+ // la première fois qu'on l'entend dans la partie, son nom s'affiche
+ if(on&&RADIO25.on&&!RAD54.dit){RAD54.dit=1;toast(RADIO54,2)}
+};
+const _r54Start=start;start=function(...a){RAD54.dit=0;return _r54Start(...a)};
+{const st=document.createElement('style'),B='#hud#hud#hud#hud#hud ';st.textContent=B+'#radio25.on54{background:#f4f5f8!important;color:#0a0c12!important}'+B+'#radio25.on54 small{color:#0a0c12!important}'+B+'#radio25:not(.on54) :is(svg,small){opacity:.62}';document.head.append(st)}
+window.__obaytarV54r={allume54,RAD54};
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
 </body></html>
