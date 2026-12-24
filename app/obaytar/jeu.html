@@ -23302,12 +23302,12 @@ function tombePaul41(x,y){
  // la stèle de granit clair : un toit à deux pentes, son nom gravé
  const w=33,h=27,X0=x-16,Y0=y-h;b(X0-2,y+1,w+6,3,'#05080d66');
  pix22(X0-1,Y0-7,w+2,h+9,(X,Y)=>{const u=X-x,v=Y-(Y0-6),m=v*3.1;if(v<0||abs(u)>min(17,m+2)||Y>y+1)return 0;if(abs(u)>min(16,m)||Y===y+1)return C22('#0b0e11');const g=(vn22(X*1.3,Y,6)-.5)*.22;return sh32p(MAR34,.72-u*.014+g+(v<3||abs(u)>min(14,m-2)?.12:0)-(Y>y-4?.18:0),X,Y)});
- word('PAUL',x+1,Y0+7,'#2a2622',9);word('BRYÓGOK',x+1,Y0+18,'#2a2622',9);
+ word('PAUL',x+1,Y0+6,'#2a2622',9);word('BRYÓGOK',x+1,Y0+16,'#2a2622',9);
  // une ruche gravée, le pot de miel, les pots vides
  b(x-3,Y0-4,7,1,'#b98a2c');b(x-4,Y0-3,9,1,'#d8a63c');
  b(X0-7,y-6,8,8,'#0b0e11');b(X0-6,y-5,6,6,'#e0a024');b(X0-6,y-5,6,1,'#ffd76a');b(X0-6,y-7,6,2,'#c43a4a');b(X0-5,y-3,4,2,'#fff2cc');
  // son ruban rouge et vert à fil d'or, noué à la pierre
- b(X0+w-6,Y0+18,8,3,'#0b0e11');b(X0+w-5,Y0+19,6,1,'#c22f38');b(X0+w-1,Y0+20,2,9,'#c22f38');b(X0+w+1,Y0+21,2,7,'#2f8a46');b(X0+w,Y0+20,1,8,'#e0b040');
+ b(X0+w-6,Y0+21,8,3,'#0b0e11');b(X0+w-5,Y0+22,6,1,'#c22f38');b(X0+w-1,Y0+23,2,6,'#c22f38');b(X0+w+1,Y0+23,2,5,'#2f8a46');b(X0+w,Y0+23,1,5,'#e0b040');
  b(X0+w+3,y-3,3,5,'#0b0e11');b(X0+w+4,y-2,1,3,'#e8d9b0');CIM34.bg.push({x:X0+w+4,y:y-3});
  solid22(x-16,y-5,33,8,'deco')
 }
