@@ -2558,7 +2558,7 @@ function openFilm(){
   // la langue du jeu en grand, la traduction dessous
   deux41(avis.querySelector('h2'),'utá',tr('18 ans et plus','18 vloaz hag ouzhpenn'));
   deux41(avis.querySelector('p'),'Orngòsko, semá u yoskoz ozengsulaney.',tr('Ce film montre la guerre, le sang et la mort.','Er film-mañ e weler ar brezel, ar gwad hag ar marv.'));
-  oui.textContent=vu?tr('Revoir le film','Adwelet ar film'):tr('Regarder','Sellet');
+  deux41(oui,'Lanisgan',vu?tr('Revoir le film','Adwelet ar film'):tr('Regarder','Sellet'));
   oui.onclick=async e=>{e.stopPropagation();avis.hidden=true;passer.hidden=false;
    if(vu)try{await loadPrologue();if(finished){releaseFilm();return}}catch{if(!finished){avis.hidden=false;passer.hidden=true;oui.textContent=tr('Réessayer','Klask en-dro')}return}
    run()};
