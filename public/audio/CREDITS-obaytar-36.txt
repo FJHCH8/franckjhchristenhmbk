@@ -1,6 +1,6 @@
 Obaytar 3.6 — voix de synthèse
 
-obaytar-36-peepo-fr.mp3, obaytar-36-peepo-br.mp3, obaytar-41-rites.mp3 (Peepo et une partie de la foule)
+obaytar-65-pibo-fr.mp3, obaytar-65-pibo-br.mp3, obaytar-41-rites.mp3 (Pibo et une partie de la foule)
   Voix Piper « fr_FR-siwis-medium », entraînée sur le corpus SIWIS French Speech Synthesis Database
   https://datashare.is.ed.ac.uk/handle/10283/2353
   Licence : Creative Commons Attribution 4.0 International (CC BY 4.0)
