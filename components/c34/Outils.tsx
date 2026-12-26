@@ -27,7 +27,7 @@ export function Outils({ base }: { base: string }) {
           <em>v{VERSION_OBAYTAR}</em>
         </figcaption>
         <a className="c-ou-pochette" href="/obaytar" aria-label={t("Jouer")}>
-          <img src="/obaytar-pochette.webp" width={1280} height={720} alt={t("Pochette du jeu Obaytar : Gayel et Dzibsi sous la pluie")} loading="lazy" decoding="async" draggable={false} />
+          <img src="/obaytar-pochette.webp" width={1280} height={720} alt={t("Pochette du jeu Obaytar : Gayel et Zhepsi sous la pluie")} loading="lazy" decoding="async" draggable={false} />
         </a>
         <a className="c-ou-jouer" href="/obaytar">
           <span aria-hidden="true">▶</span>

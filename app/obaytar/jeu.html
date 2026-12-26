@@ -965,7 +965,7 @@ const stats=[{gap:.36,dmg:40,range:34,recoil:0,pen:0,rel:0},{gap:.32,dmg:26,rang
 const mark=['#e8e4cb','#f9d79c','#ffbe6b','#e98857','#c1ccdc','#81e0d9','#c9a8ef'];
 let mode='home',modal='',isPaused=false,side=0,prefs=[[0,0,0,0,0],[1,0,0,1,1]],units=[],me,gypsy,particles=[],bolts=[],scores=[0,0],now=0,flight=0,shake=0,hurt=0,focus=null,CAM35={x:0,y:0},camX=0,camY=0,viewW=0,viewH=0,aimX=0,aimY=0,trigger=false,mouseAim=false,joy={x:0,y:0},shoot={x:0,y:0},keys=new Set(),toastEnd=0,talkEnd=0,speech=0,alive=true,matchEnd=false,heard=false,blood=true,muted=false,br=false,record=0;
 function tr(a,b){return br?b:a}
-const points=[[439,687],[621,948]],pilots=[['Gayel','Dzibsi','Armyel','Hanck','Jack','Frangá'],['Frédi','Málo','Apossnoyel','Nunu','Pazvik','Dzems']];
+const points=[[439,687],[621,948]],pilots=[['Gayel','Zhepsi','Armay','Hanck','Jack','Franck'],['Fredi','Málo','Apossnoyel','Nunnu','Pazvik','Yemz']];
 const crates=[[762,170,7],[525,462,8],[712,522,6],[496,975,5],[297,1140,7],[787,1019,3],[777,1099,8],[418,642,2],[462,681,1],[438,715,7],[326,601,3],[291,533,4],[349,468,6],[513,560,5],[488,402,8],[730,429,4],[756,255,1],[798,132,7],[646,223,6],[605,660,3],[531,738,8],[790,684,2],[908,684,7],[945,481,4],[880,807,5],[597,926,2],[640,920,1],[637,988,7],[569,973,3],[704,941,4],[777,1084,7],[427,925,6],[376,1052,8],[515,1138,2],[314,1157,5],[243,893,4],[482,855,3],[688,818,8],[706,1207,6],[896,1150,5],[264,694,7]];
 const cars=[[492,711,0],[618,1013,1],[316,491,1],[926,867,0],[751,1230,0],[915,335,1],[290,949,0]];
 function nearestFree(x,y,r=7,vehicle=false){
@@ -2367,9 +2367,9 @@ const row=(a,t)=>'<div class="row"><span>'+a+'</span><small>'+t+'</small></div>'
 // ---------------------------------------------------------------- Obaytar 4.8 • (d) la page « Version » : chaque version, ses nouveautés, ce qu'il y avait déjà et ce qui a été retiré
 // [numéro, date, titre, nouveautés, ce qui reste ensuite dans le jeu] ; textes « français|breton », un troisième champ = version où la chose a disparu
 const VERS48={i:0,de:'',L:[
-['6.5','26/12/2026','L’île du roi|Enezenn ar roue',['Le couteau, les grenades et les fumigènes se déposent aussi à l’entrée de Dasteorguaska|Ar gontell, ar greunadennoù hag ar mogedennoù a zo lakaet er gward ivez e dor Dasteorguaska','Les gardes marchent à la vitesse des soldats, t’encerclent sans jamais te toucher et attendent que tu te rendes|Ar warded a gerzh ken buan hag ar soudarded, kelc’hiañ a reont ac’hanout hep da stekiñ morse hag e c’hortozont ma’z i en em rentañ','L’arène refaite : gradins à coussins bleus, parapet à pointes d’or, deux pavillons, estrade pavée, vraies flammes ; la tête d’un condamné a sa vraie taille|Adsavet eo an arena : skaonioù gant goubennerioù glas, begoù aour, div savadenn, leurenn baveet, flammoù gwir ; penn an hini barnet en deus e vent gwir','Une corniche de pierre gagnée sur la mer : deux véhicules se croisent derrière l’arène, sans toucher le sable|Ur c’hae maen gounezet war ar mor : daou garr a c’hell en em groaziañ a-dreñv an arena, hep stekiñ ouzh an traezh','Des balustrades de marbre et des chaînes d’or portent de petites lanternes bleues, allumées la nuit|Rampoù marmor ha chadennoù aour a zoug letern bihan glas, enaouet en noz','Les bains du roi : bassin bleu à étoile d’or, becs dorés, deux kiosques, transats face à la mer|Kibelloù ar roue : poull glas gant ur steredenn aour, genoù aour, div deltenn, gwelevoù dirak ar mor','La caserne des gardes : cinq lits, une longue table, un poêle ; ils dorment, mangent, s’entraînent et prennent leur tour à la porte. La cloche les réveille|Kazarn ar warded : pemp gwele, un daol hir, ur fornigell ; kousket, debriñ, embreger ha gward dirak an nor. Dihunet int gant ar c’hloc’h','Deux roseraies avec fontaine, un étang et ses trois cygnes, une petite maison au toit d’herbe : lit clos, cheminée, vaisselier, horloge|Div roz-liorzh gant feunteun, ul lenn gant tri alarc’h, un ti bihan gant un doenn c’heot : gwele-kloz, siminal, listrier, horolaj','Les avions sont redessinés : chasseur en piqué, trois bombardiers en formation, leurs bombes sifflent ; un hurlement de moteur les annonce|Adtreset eo ar c’hirri-nij : brezelier o plavañ, teir bombezer a-strollad, o bombezennoù a c’hwitell ; yudadenn ar c’heflusker a embann anezho','Les hélicoptères décollent droit, piquent du nez, penchent dans les virages et freinent avant de se poser|Ar biñsaskelloù a sav sonn, a stou o fri, a gostez er c’hornioù hag a vrek a-raok en em lakaat','Aucune bombe, aucun missile, aucun colis ne tombe plus sur l’île du roi|Bombezenn ebet, misil ebet, pakad ebet ne gouezh ken war enezenn ar roue','Tout le monde monte et descend pour de vrai : le roi, ses gardes, les chefs et les nettoyeurs ouvrent la portière, entrent, s’assoient, et on les voit assis sous le toit de verre|An holl a bign hag a ziskenn da vat : ar roue, e warded, ar bennoù hag an naeterien a zigor an nor, a ya e-barzh, a azez, hag o gwelout a reer azezet dindan an doenn wer','Tous ceux qui roulent sans toit se voient : dans la jeep, le fourgon ouvert, la limousine au toit de verre, la voiture de la garde et la tourelle du char, chacun avec sa tête et sa coiffe|An holl re a ruilh hep toenn a weler : er jeep, er c’harr-samm digor, el limouzin he zoenn wer, e karr ar ward hag e tourell an tank, pep hini gant e benn hag e dog','Les tours du pont restent debout quand tu passes dessous, les phares ne brûlent plus le marbre en plein jour, les vignes s’arrêtent avant les rochers et les barrières font le tour des champs|Tourioù ar pont a chom en o sav pa dremenez dindan, ne zev ket mui ar gouleier ar marbr e-kreiz an deiz, ar gwini a baouez a-raok ar c’herreg hag ar c’hleuzioù koad a ra tro ar parkeier','Destyarkazuarkuan passe un onzième morceau : DITD, qu’on n’entend que dans le jeu|Destyarkazuarkuan a skign un unnekvet tamm : DITD, na vez klevet nemet er c’hoari','Le château se remplit : têtes de cerf, d’élan et de sanglier, peaux de bête, crâne de mammouth, dents de narval, salon de chasse, grand escalier et les huit drapeaux|Leuniañ a ra ar c’hastell : pennoù kirvi, elan ha moc’h-gouez, krec’hin loened, klopenn mamout, dent narval, sal hemolc’h, skalier bras hag an eizh banniel','Un vrai rempart de pierre à la place de la grille : chemin de ronde, sentinelles, et des tours de guet dont les projecteurs balaient la campagne la nuit|Ur gwir ramparzh maen e-lec’h ar gael : hent-ged, gedourien, ha tourioù-ged a skub ar maezioù gant o gouleier en noz','Une fontaine aux six cygnes d’or, sa broderie de fleurs, un parvis de marbre redessiné et quatre paons qui font la roue|Ur feunteun gant c’hwec’h alarc’h aour, he brodadur bleunioù, ul leur varbr adtreset ha pevar faun o tispakañ o lost'],['Dasteorguaska|Dasteorguaska','Arène|Arena','Avions|Kirri-nij','Gardes|Gwarded']],
-['6.4.1','26/12/2026','Les prénoms du pays|Anvioù ar vro',['Les prénoms étrangers sont adaptés à la langue du pays : Pibo, Pazvik Òzyang, Pól BRYÓGOK et Dzibsi|An anvioù estren a zo lakaet e yezh ar vro : Pibo, Pazvik Òzyang, Pól BRYÓGOK ha Dzibsi','Les soldats aussi : Armyel, Pató, Flogón, Frangá, Kéni, Mentá, Dzón, Pitzoun, Frédi, Bisgvi, Dzems, Karamyel, Lilá|Ar soudarded ivez : Armyel, Pató, Flogón, Frangá, Kéni, Mentá, Dzón, Pitzoun, Frédi, Bisgvi, Dzems, Karamyel, Lilá','Le commandant dit son nouveau nom à la radio|Ar c’homandant a lavar e anv nevez er radio'],['Prénoms|Anvioù','Radio|Radio']],
-['6.4','26/12/2026','La garde du roi|Gward ar roue',['Les gardes du roi peuvent être blessés et tués : un peu plus solides qu’un soldat, un vrai corps au sol, la relève prend le poste plus tard|Gwarded ar roue a c’hell bezañ gloazet ha lazhet : un tamm solutoc’h eget ur soudard, ur c’horf gwir war an douar, ar re all a gemer o lec’h diwezhatoc’h','Franck, Pibo et Dzibsi : on voit les coups, ils ne meurent jamais|Franck, Pibo ha Dzibsi : gwelet e vez an taolioù, ne varvont morse','Toucher un garde, c’est toute l’île royale qui te cherche : la cloche sonne, ils t’encerclent, chacun à sa place|Stekiñ ouzh ur gward, hag an enezenn a-bezh a glask ac’hanout : ar c’hloc’h a son, kelc’hiet out, pep hini en e lec’h','Range ton arme et ils te prennent vivant ; sinon ils tirent. Ensuite, c’est l’arène|Renk da arm hag e vi kemeret bev ; a-hend-all e tennont. Goude-se emañ an arena','La cour des voitures du roi : dix-huit places sous une arcade de marbre et d’ardoise bleue, bornes d’or aux deux portes|Porzh kirri ar roue : triwec’h plas dindan ur wareg varmor ha maen-glas, bonnoù aour ouzh an div zor','Les voitures de la garde : blanches, le blason en jaune, quatre fauteuils de cuir sous un toit de verre, gyrophares bleus et blancs, sirène ultra moderne|Kirri ar ward : gwenn, an ardamez e melen, peder c’hador ler dindan un doenn wer, gouleier glas ha gwenn, ur sirenenn nevez-flamm','Quatre gardes par voiture : ils descendent, te cherchent, remontent, et la voiture rentre en marche arrière à sa place|Pevar gward dre garr : diskenn a reont, klask a reont ac’hanout, pignat a reont en-dro, hag ar c’harr a zistro war e gil d’e blas','Les voitures des deux polices du roi sont garées à côté : vert et blanc pour la campagne, bleu et blanc pour Odse|Kirri div boliserezh ar roue zo parket e-kichen : gwer ha gwenn evit ar maezioù, glas ha gwenn evit Odse','La couronne de Franck est redessinée : fleurons à perles, bandeau serti, velours bleu ; la même au portail, à la tribune, au trône et sur le lit|Kurunenn Franck a zo bet adtreset : perlez, mein prizius ha voulouz glas ; an hini memes war ar porched, en dribunenn, war an tron ha war ar gwele','Le roi Franck est redessiné : son visage, ses yeux noisette et vert, sa cape bleue bordée d’hermine ; à peine plus grand que les autres|Adtreset eo ar roue Franck : e zremm, e zaoulagad kraoñ-gwer, e vantell c’hlas gant erminig ; un tammig brasoc’h eget ar re all','Tout le monde a la même taille : gardes, bourreau, chevaux et soldats, debout comme couchés|Ar memes ment en deus an holl : gwarded, bourrev, kezeg ha soudarded, en o sav pe gourvezet','Un condamné garde ses habits jusqu’au bout : veste, écharpe, brassard, ceinture et casque|Mirout a ra an den barnet e zilhad betek ar fin : chupenn, skerb, brec’hwisk, gouriz ha tog','Dzibsi ne laisse plus son nom à un soldat ennemi quand l’hélicoptère te dépose|Dzibsi ne ro ket ken e anv d’ur soudard enebour pa zisken ar viñsaskell ac’hanout'],['Gardes|Gwarded','Véhicules|Kirri','Bugs|Drein']],
+['6.5','26/12/2026','L’île du roi|Enezenn ar roue',['Le couteau, les grenades et les fumigènes se déposent aussi à l’entrée de Dasteorguaska|Ar gontell, ar greunadennoù hag ar mogedennoù a zo lakaet er gward ivez e dor Dasteorguaska','Les gardes marchent à la vitesse des soldats, t’encerclent sans jamais te toucher et attendent que tu te rendes|Ar warded a gerzh ken buan hag ar soudarded, kelc’hiañ a reont ac’hanout hep da stekiñ morse hag e c’hortozont ma’z i en em rentañ','L’arène refaite : gradins à coussins bleus, parapet à pointes d’or, deux pavillons, estrade pavée, vraies flammes ; la tête d’un condamné a sa vraie taille|Adsavet eo an arena : skaonioù gant goubennerioù glas, begoù aour, div savadenn, leurenn baveet, flammoù gwir ; penn an hini barnet en deus e vent gwir','Une corniche de pierre gagnée sur la mer : deux véhicules se croisent derrière l’arène, sans toucher le sable|Ur c’hae maen gounezet war ar mor : daou garr a c’hell en em groaziañ a-dreñv an arena, hep stekiñ ouzh an traezh','Des balustrades de marbre et des chaînes d’or portent de petites lanternes bleues, allumées la nuit|Rampoù marmor ha chadennoù aour a zoug letern bihan glas, enaouet en noz','Les bains du roi : bassin bleu à étoile d’or, becs dorés, deux kiosques, transats face à la mer|Kibelloù ar roue : poull glas gant ur steredenn aour, genoù aour, div deltenn, gwelevoù dirak ar mor','La caserne des gardes : cinq lits, une longue table, un poêle ; ils dorment, mangent, s’entraînent et prennent leur tour à la porte. La cloche les réveille|Kazarn ar warded : pemp gwele, un daol hir, ur fornigell ; kousket, debriñ, embreger ha gward dirak an nor. Dihunet int gant ar c’hloc’h','Deux roseraies avec fontaine, un étang et ses trois cygnes, une petite maison au toit d’herbe : lit clos, cheminée, vaisselier, horloge|Div roz-liorzh gant feunteun, ul lenn gant tri alarc’h, un ti bihan gant un doenn c’heot : gwele-kloz, siminal, listrier, horolaj','Les avions sont redessinés : chasseur en piqué, trois bombardiers en formation, leurs bombes sifflent ; un hurlement de moteur les annonce|Adtreset eo ar c’hirri-nij : brezelier o plavañ, teir bombezer a-strollad, o bombezennoù a c’hwitell ; yudadenn ar c’heflusker a embann anezho','Les hélicoptères décollent droit, piquent du nez, penchent dans les virages et freinent avant de se poser|Ar biñsaskelloù a sav sonn, a stou o fri, a gostez er c’hornioù hag a vrek a-raok en em lakaat','Aucune bombe, aucun missile, aucun colis ne tombe plus sur l’île du roi|Bombezenn ebet, misil ebet, pakad ebet ne gouezh ken war enezenn ar roue','Tout le monde monte et descend pour de vrai : le roi, ses gardes, les chefs et les nettoyeurs ouvrent la portière, entrent, s’assoient, et on les voit assis sous le toit de verre|An holl a bign hag a ziskenn da vat : ar roue, e warded, ar bennoù hag an naeterien a zigor an nor, a ya e-barzh, a azez, hag o gwelout a reer azezet dindan an doenn wer','Tous ceux qui roulent sans toit se voient : dans la jeep, le fourgon ouvert, la limousine au toit de verre, la voiture de la garde et la tourelle du char, chacun avec sa tête et sa coiffe|An holl re a ruilh hep toenn a weler : er jeep, er c’harr-samm digor, el limouzin he zoenn wer, e karr ar ward hag e tourell an tank, pep hini gant e benn hag e dog','Les tours du pont restent debout quand tu passes dessous, les phares ne brûlent plus le marbre en plein jour, les vignes s’arrêtent avant les rochers et les barrières font le tour des champs|Tourioù ar pont a chom en o sav pa dremenez dindan, ne zev ket mui ar gouleier ar marbr e-kreiz an deiz, ar gwini a baouez a-raok ar c’herreg hag ar c’hleuzioù koad a ra tro ar parkeier','Destyarkazuarkuan passe un onzième morceau : DITD, qu’on n’entend que dans le jeu|Destyarkazuarkuan a skign un unnekvet tamm : DITD, na vez klevet nemet er c’hoari','Le château se remplit : têtes de cerf, d’élan et de sanglier, peaux de bête, crâne de mammouth, dents de narval, salon de chasse, grand escalier et les huit drapeaux|Leuniañ a ra ar c’hastell : pennoù kirvi, elan ha moc’h-gouez, krec’hin loened, klopenn mamout, dent narval, sal hemolc’h, skalier bras hag an eizh banniel','Un vrai rempart de pierre à la place de la grille : chemin de ronde, sentinelles, et des tours de guet dont les projecteurs balaient la campagne la nuit|Ur gwir ramparzh maen e-lec’h ar gael : hent-ged, gedourien, ha tourioù-ged a skub ar maezioù gant o gouleier en noz','Une fontaine aux six cygnes d’or, sa broderie de fleurs, un parvis de marbre redessiné et quatre paons qui font la roue|Ur feunteun gant c’hwec’h alarc’h aour, he brodadur bleunioù, ul leur varbr adtreset ha pevar faun o tispakañ o lost','Sur l’île du roi, les véhicules se croisent à droite, se rangent ou reculent pour laisser passer : plus aucun ne passe sur un autre|War enezenn ar roue e tremen ar c’hirri a-zehou, e tostaont ouzh ar riblenn pe e kilont evit leuskel tremen : hini ebet ne dremen ken war unan all','Pour une exécution, le roi quitte son trône à pied avec sa garde, longe l’allée, s’assoit dans sa loge, puis rentre au château ; le condamné le suit, mains liées, entre deux gardes|Evit ul lazhadenn e kuita ar roue e dron war droad gant e ward, heuliañ a ra an alez, azezañ a ra en e lojenn, ha distreiñ a ra d’ar c’hastell ; an hini barnet a heuilh, e zaouarn ereet, etre daou ward','L’arène s’appelle Göraudaya, la caserne des gardes Tsorskobyeka : gravé en or sur les façades et sur la carte|Göraudaya eo anv an arena, Tsorskobyeka hini kazarn ar warded : engravet en aour war an talbennoù ha war ar gartenn','Les prénoms du pays pour tous : Gayel, Zhepsi, Armay, Hanck, Jack, Franck, Fredi, Málo, Apossnoyel, Nunnu, Pazvik, Yemz, Genni, Vrede, Yón, Sharka, Sleipner, Selyo, Za, Ulgung, Teodor, Addal, Kásalan et Otiza|Anvioù ar vro evit an holl : Gayel, Zhepsi, Armay, Hanck, Jack, Franck, Fredi, Málo, Apossnoyel, Nunnu, Pazvik, Yemz, Genni, Vrede, Yón, Sharka, Sleipner, Selyo, Za, Ulgung, Teodor, Addal, Kásalan hag Otiza','Le pont est repavé en pierre chaude, les véhicules restent nets dans les virages, et l’équipe de l’île vient chercher les corps jusque dans le vestibule|Adpavezet eo ar pont gant mein tomm, sklaer e chom ar c’hirri er c’hornioù, ha skipailh an enezenn a zeu da gerc’hat ar c’horfoù betek er porched'],['Dasteorguaska|Dasteorguaska','Göraudaya|Göraudaya','Avions|Kirri-nij','Gardes|Gwarded']],
+['6.4.1','26/12/2026','Les prénoms du pays|Anvioù ar vro',['Les prénoms étrangers sont adaptés à la langue du pays : Pibo, Pazvik Òzyang, Pól BRYÓGOK et Zhepsi|An anvioù estren a zo lakaet e yezh ar vro : Pibo, Pazvik Òzyang, Pól BRYÓGOK ha Zhepsi','Les soldats aussi ont leur prénom du pays|Ar soudarded ivez o deus o anv e yezh ar vro','Le commandant dit son nouveau nom à la radio|Ar c’homandant a lavar e anv nevez er radio'],['Prénoms|Anvioù','Radio|Radio']],
+['6.4','26/12/2026','La garde du roi|Gward ar roue',['Les gardes du roi peuvent être blessés et tués : un peu plus solides qu’un soldat, un vrai corps au sol, la relève prend le poste plus tard|Gwarded ar roue a c’hell bezañ gloazet ha lazhet : un tamm solutoc’h eget ur soudard, ur c’horf gwir war an douar, ar re all a gemer o lec’h diwezhatoc’h','Franck, Pibo et Zhepsi : on voit les coups, ils ne meurent jamais|Franck, Pibo ha Zhepsi : gwelet e vez an taolioù, ne varvont morse','Toucher un garde, c’est toute l’île royale qui te cherche : la cloche sonne, ils t’encerclent, chacun à sa place|Stekiñ ouzh ur gward, hag an enezenn a-bezh a glask ac’hanout : ar c’hloc’h a son, kelc’hiet out, pep hini en e lec’h','Range ton arme et ils te prennent vivant ; sinon ils tirent. Ensuite, c’est l’arène|Renk da arm hag e vi kemeret bev ; a-hend-all e tennont. Goude-se emañ an arena','La cour des voitures du roi : dix-huit places sous une arcade de marbre et d’ardoise bleue, bornes d’or aux deux portes|Porzh kirri ar roue : triwec’h plas dindan ur wareg varmor ha maen-glas, bonnoù aour ouzh an div zor','Les voitures de la garde : blanches, le blason en jaune, quatre fauteuils de cuir sous un toit de verre, gyrophares bleus et blancs, sirène ultra moderne|Kirri ar ward : gwenn, an ardamez e melen, peder c’hador ler dindan un doenn wer, gouleier glas ha gwenn, ur sirenenn nevez-flamm','Quatre gardes par voiture : ils descendent, te cherchent, remontent, et la voiture rentre en marche arrière à sa place|Pevar gward dre garr : diskenn a reont, klask a reont ac’hanout, pignat a reont en-dro, hag ar c’harr a zistro war e gil d’e blas','Les voitures des deux polices du roi sont garées à côté : vert et blanc pour la campagne, bleu et blanc pour Odse|Kirri div boliserezh ar roue zo parket e-kichen : gwer ha gwenn evit ar maezioù, glas ha gwenn evit Odse','La couronne de Franck est redessinée : fleurons à perles, bandeau serti, velours bleu ; la même au portail, à la tribune, au trône et sur le lit|Kurunenn Franck a zo bet adtreset : perlez, mein prizius ha voulouz glas ; an hini memes war ar porched, en dribunenn, war an tron ha war ar gwele','Le roi Franck est redessiné : son visage, ses yeux noisette et vert, sa cape bleue bordée d’hermine ; à peine plus grand que les autres|Adtreset eo ar roue Franck : e zremm, e zaoulagad kraoñ-gwer, e vantell c’hlas gant erminig ; un tammig brasoc’h eget ar re all','Tout le monde a la même taille : gardes, bourreau, chevaux et soldats, debout comme couchés|Ar memes ment en deus an holl : gwarded, bourrev, kezeg ha soudarded, en o sav pe gourvezet','Un condamné garde ses habits jusqu’au bout : veste, écharpe, brassard, ceinture et casque|Mirout a ra an den barnet e zilhad betek ar fin : chupenn, skerb, brec’hwisk, gouriz ha tog','Zhepsi ne laisse plus son nom à un soldat ennemi quand l’hélicoptère te dépose|Zhepsi ne ro ket ken e anv d’ur soudard enebour pa zisken ar viñsaskell ac’hanout'],['Gardes|Gwarded','Véhicules|Kirri','Bugs|Drein']],
 ['6.3','26/12/2026','La hache du roi|Bouc’hal ar roue',['La décapitation est refaite du début à la fin : la hache tombe, la tête roule dans le panier, le bourreau pousse le corps hors du billot|Adsavet eo an dibennañ penn-da-benn : kouezhañ a ra ar vouc’hal, ruilhal a ra ar penn er baner, ha bountet eo ar c’horf diwar ar bloc’h gant ar bourrev','Il prend la tête, fait le tour de l’arène devant tout le monde, la jette par terre et s’en va ; si c’est la tienne, tu vois tout|Kemer a ra ar penn, ober a ra tro an arena dirak an holl, e deurel a ra d’an douar ha mont kuit ; mar d’eo da hini e welez pep tra','Le bourreau : robe noire aux fils rouges et dorés, peau de bête, hache d’acier au manche de bois|Ar bourrev : sae zu gant neud ruz hag aour, kroc’hen loen, bouc’hal dir gant un troad koad','Les corps, les cous et les têtes sont redessinés en volume ; plus aucun bras ne s’allonge|Adtreset eo ar c’horfoù, ar gouzougoù hag ar pennoù ; brec’h ebet ne hir ken','Quatre équipes de nettoyage pour l’île du roi, en blanc et bleu : une est appelée avant chaque exécution, les autres ramassent les morts de l’île|Peder skipailh naetaat evit enez ar roue, e gwenn ha glas : unan a vez galvet a-raok pep lazhadenn, ar re all a zastum tud varv an enez','Un fourgon et une citerne par équipe, sirène à elle, gyrophares, lances à eau et balais ; le sable, le billot et le panier ressortent propres|Ur c’harr-samm hag ur sitern dre skipailh, he siren dezhi, gouleier-tro, fustoù-dour ha balaennoù ; naet e teu an traezh, ar bloc’h hag ar baner','La patrouille du roi contourne les véhicules et les corps|Patrouilh ar roue a ra tro d’ar c’hirri ha d’ar c’horfoù','Les parachutes ont une vraie voile ; la caisse d’un mort tombe à côté de lui, plus sur lui|Ur wir ouel o deus ar barashutoù ; kest un den marv a gouezh en e gichen, n’eo ket mui warnañ','Les flaques ont une vraie forme et s’arrêtent au trottoir ; les messages ne se posent plus l’un sur l’autre|Ur stumm gwirion o deus ar poulloù-dour hag ehanañ a reont ouzh ar riblenn-straed ; ne c’holo ket mui ar c’hemennadennoù an eil egile','Au volant, le tableau de bord montre ton vrai véhicule et ses bosses|Pa vlenier e tiskouez an daolenn da garr gwir hag e vosou','Sur un appareil lent, l’image ne devient plus blanche en plein jour|War un ardivink gorrek ne wenn ket mui ar skeudenn en deiz'],['Exécutions|Lazhadennoù','Château|Kastell','Bugs|Beugoù']],
 ['6.2','25/12/2026','Les visites de Dasteorguaska|Gweladennoù Dasteorguaska',['Le château porte son nom, Dasteorguaska : en or sur la façade, sur la carte, et quand on passe les grilles|Bremañ en deus ar c’hastell e anv, Dasteorguaska : en aour war an talbenn, war ar gartenn, ha pa dremener ar c’hloueroù','Après une exécution, les deux chefs ne partent plus toujours en hélico : une fois sur deux, leurs limousines les mènent au château|Goude ul lazhadenn ne ya ket mui atav an daou bennrener kuit gant ar viñs-nij : ur wech diwar ziv, o limousinoù a gas anezho d’ar c’hastell','Ils saluent le roi, puis s’assoient face à face dans la salle du conseil, autour de la carte de l’île|Saludiñ a reont ar roue, ha neuze ec’h azezont tal-ouzh-tal er sal guzul, en-dro da gartenn an enez','Leur hélico se pose au jardin, coupe ses pales, puis repart seul chercher des soldats|O biñs-nij a bled el liorzh, a baouez e balioù, hag a zistro e-unan da gerc’hat soudarded','Franck sort en ville : limousine blanche, deux voitures de garde, sirène royale|Franck a ya e kêr : limousin wenn, daou garr gward, siren ar roue','Il descend devant son monument, au bassin d’Östéka ou sur la tombe de Pól ; les soldats baissent les armes sur son passage|Diskenn a ra dirak e vonumant, e poull Östéka pe war bez Pól ; ar soudarded a izela o armoù pa dremen','La garde repousse ceux qui s’approchent trop ; au bout de trois fois, elle les saisit|Ar ward a vount ar re a dosta re ; d’an trede gwech e pak anezho','Trois rampes d’antimissiles protègent le château : aucune bombe ne l’atteint|Teir ramp eneb-misiloù a ziwall ar c’hastell : bombezenn ebet na dizh anezhañ','Les rondes de la garde marchent l’une derrière l’autre, loin des voitures|Gwarded ar patrouilh a gerzh an eil war-lerc’h egile, pell diouzh ar c’hirri'],['Château|Kastell','Véhicules|Kirri']],
 ['6.1','25/12/2026','L’arène du roi|Arena ar roue',['Des exécutions publiques au billot, dans l’arène de Frangánk : tambours, bourreau à la grande hache, deux gardes qui mènent le condamné|Lazhadennoù foran war ar bloc’h, en arena Frangánk : taboulinoù, ur bourrev gant ur vouc’hal vras, daou ward o kas an hini barnet','Le public entre, monte et s’assoit sur les gradins ; toi aussi, « S’asseoir » te mène à ta place|An dud a zeu tre, a bign hag a azez war an derezioù ; te ivez, « Azezañ » a gas ac’hanout d’az plas','Franck regarde depuis sa loge ; Joan Petit joue avant et après|Franck a sell eus e log ; Joan Petit a son a-raok ha goude','Tirer au château mène désormais au billot ; trop près du roi, c’est la balle ou la hache|Tennañ er c’hastell a gas bremañ d’ar bloc’h ; re dost d’ar roue, an tenn pe ar vouc’hal','Quatre vasques de feu éclairent le sable la nuit|Peder bailhad tan a sklêrijenn an traezh en noz','Une vraie entrée à Frangánk : place ronde, grands drapeaux, allée jusqu’au hall éclairé ; deux portes de côté en plus|Un antre gwir e Frangánk : ur blasenn ront, bannieloù bras, un alez betek ar sal sklêrijennet ; div zor all war ar c’hostezioù','Les gardes et les chevaux du roi sont redessinés : debout, sans chapeau, huit robes différentes|Adtreset eo gwarded ha kezeg ar roue : war o sav, hep tog, eizh liv disheñvel','La campagne vit : moulin, ruches, moutons, épouvantails, coquelicots et bleuets dans les blés|Bev eo ar maezioù : ur vilin, ruskennoù, deñved, spontailhoù, roz-moc’h ha glizin en ed','Les véhicules ne se traversent plus et reculent pour laisser passer ; le fourgon de la prison arrive toujours|Ne dremen ket mui ar c’hirri an eil dre egile hag e kilont evit lezel hent ; karr ar prizon a erru bepred','Un seul message à la fois, des repères qui ne se touchent plus, moins de sang sur toute la rue|Ur gemennadenn hepken war un dro, merkoù na stokont ket mui, nebeutoc’h a wad war ar straed'],['Château|Kastell','Exécutions|Lazhadennoù']],
@@ -2919,8 +2919,8 @@ let minutes=+getPref('minutes',10),seenFilm=getPref('vue09',false);
 if(!durations.includes(minutes))minutes=10;
 const paints=['#546149','#796956','#405b7a','#ccccc1','#555745','#8e4533'],vehicleHP=[145,130,148,171,250,176];
 const carNames=()=>br?['JIP','PICK-UP','POLIS','AMBULAÑS','KAMIONETENN','POMPERIEN']:['JEEP','PICK-UP','POLICE','AMBULANCE','FOURGON','POMPIERS'];
-pilots[0].push('Kéni','Fred','Dzón','Sharka','Sleipner','Selyo');
-pilots[1].push('Za','Ulkun','Teodor','Addal','Kásalan','Otiza');
+pilots[0].push('Genni','Vrede','Yón','Sharka','Sleipner','Selyo');
+pilots[1].push('Za','Ulgung','Teodor','Addal','Kásalan','Otiza');
 for(let i=0;i<12;i++){
  let v=voices[i].slice();v[1]*=i%2?.91:1.074;voices.push(v);
  if(levels.length<24)levels.push(100)
@@ -4005,7 +4005,7 @@ eliminate=function(o,p){
  stampCorpse(o);
  if(p===me&&o.team!==side)hitstop=.048;
  if(p&&o){
-  const label=(p===o?o.train32?tr('Le train','An tren'):tr('Hors zone','Er-maez'):p.name)+'  ✦  '+o.name;
+  const label=(p===o?o.train32?tr('Le train','An tren'):tr('Hors zone','Er-maez'):p.name||tr('Garde du roi','Gward ar roue'))+'  ✦  '+o.name;
   killFeed.unshift({txt:label,col:colors[p.team],t:now});
   if(killFeed.length>4)killFeed.pop()
  }
@@ -7315,7 +7315,7 @@ drawEffects=function(){_v15Effects4();
  const m=mission15;if(m?.kind==='hostage'&&!m.done&&m.hostage&&!calme34()&&visible(m.hostage,30)){const h=m.hostage;if(!TR46.on&&!SAC34.on)etq46(tr('OTAGE','DALC’HET'),h.x,h.y-40,'#fff',{rouge:1,fixe:1});for(const s of [-1,1])b(h.x+s*3-1,h.y-12,3,2,'#c9ced2')}
 };
 const _v15Render4=render;
-render=function(t){_v15Render4(t);if(mode==='match'&&me&&!me.prison){drawReplay();const tg=missionMarker();if(tg&&!calme34()&&!visible(tg,10)){const a=atan2(tg.y-me.y,tg.x-me.x),r=min(viewW,viewH)*.42,[x,y]=slide27(viewW/2+cos(a)*r,viewH/2+sin(a)*r,12);c.save();c.translate(x,y);c.rotate(a);c.restore();tip27(x+cos(a)*14,y+sin(a)*14,a,'#ffd25a',5);b(R(x)-10,R(y)-10,20,20,'#ffd25a');b(R(x)-9,R(y)-9,18,18,'#0a0b0e');b(R(x)-1,R(y)-6,3,8,'#ffd25a');b(R(x)-1,R(y)+4,3,3,'#ffd25a')}}};
+render=function(t){_v15Render4(t);if(mode==='match'&&me&&!me.prison){drawReplay();const tg=missionMarker();if(tg&&!calme34()&&!visible(tg,10)){const a=atan2(tg.y-me.y,tg.x-me.x),z81=bord81(a),[x,y]=slide27(z81[0],z81[1],12);c.save();c.translate(x,y);c.rotate(a);c.restore();tip27(x+cos(a)*14,y+sin(a)*14,a,'#ffd25a',5);b(R(x)-10,R(y)-10,20,20,'#ffd25a');b(R(x)-9,R(y)-9,18,18,'#0a0b0e');b(R(x)-1,R(y)-6,3,8,'#ffd25a');b(R(x)-1,R(y)+4,3,3,'#ffd25a')}}};
 const _v15Use=use;
 use=function(){const m=mission15;if(m?.kind==='hostage'&&!m.done&&dist(me,m.hostage)<26&&!me.car&&!me.dead){m.prog=max(m.prog,.5);return}_v15Use()};
 addEventListener('keydown',e=>{if(e.repeat||!playing()||flight)return;if(e.key.toLowerCase()==='u'&&squadOffer15)squadDemand()});
@@ -7555,7 +7555,7 @@ v13Shadows=function(){
 };
 window.__obaytarV16a={get fill(){return fill16},get corners(){return roadCorners16}};
 
-// ---------------------------------------------------------------- Obaytar 1.6 • (b) menu : Gayel et Dzibsi comme sur la pochette, champ de blé qui ondule
+// ---------------------------------------------------------------- Obaytar 1.6 • (b) menu : Gayel et Zhepsi comme sur la pochette, champ de blé qui ondule
 const H16={hash:(x,y)=>{let h=(x*374761393+y*668265263)>>>0;h=(h^(h>>>13))*1274126177>>>0;return (h^(h>>>16))/4294967296}};
 function poly16(pts,col){c.fillStyle=col;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fill()}
 function stitch16(x0,y0,x1,y1,n,col='#2a1a0e'){for(let i=0;i<=n;i++){const x=R(x0+(x1-x0)*i/n),y=R(y0+(y1-y0)*i/n);b(x-1,y,3,1,col);b(x,y-1,1,3,col)}}
@@ -7706,7 +7706,7 @@ armTick=function(t){
    c.save();c.globalAlpha=fade;c.drawImage(heroes16,ox,breath+dy);c.translate(ox,0);
    // écharpe qui flotte au vent
    for(let i=0;i<28;i++){const k=i/28,x=R(138-i*2.2),y=R(108+i*1.1+sin(t*7-i*.35)*(1+k*3.4)+dy+breath),hh=R(10-k*4);b(x-1,y-1,4,hh+2,'#1c2e1a');b(x,y,3,hh,i%6===0?'#335a30':'#3e6b3a');b(x,y,3,2,'#5a8f4e');b(x,y+hh-1,3,1,'#2a4a28');if(i===27)for(let f=0;f<4;f++)b(x-2,y+f*2+1,3,1,'#3e6b3a')}
-   // clignement des yeux de Gayel et Dzibsi
+   // clignement des yeux de Gayel et Zhepsi
    if((t%4.6)<.12){b(129,52+breath+dy,9,6,'#e6e0d2');b(163,52+breath+dy,9,6,'#e6e0d2');b(129,57+breath+dy,9,1,'#3a2216');b(163,57+breath+dy,9,1,'#3a2216');b(245,71+breath+dy,6,5,'#9b9a94');b(245,74+breath+dy,6,1,'#3a3a38')}else if(((t+1.3)%5.2)>.12){b(247,71+breath+dy,3,3,'#0c0806');b(248,71+breath+dy,1,1,'#f4f6ee')}else b(245,73+breath+dy,6,1,'#3a3a38');
    c.restore();
    // blé du premier plan, devant les jambes
@@ -8180,7 +8180,7 @@ window.__obaytarV16d={SIREN16,kind16,release16,okCell16};
 // ---------------------------------------------------------------- Obaytar 1.7 • (a) héliportage, chiens et lapins, marques, conduite
 // ------------------------------------------------ Chiens et lapins soldats (d'après les peluches)
 const SP17={dog:{fur:'#d9be92',ear:'#8b5631'},rabbit:{fur:'#efe6d1',ear:'#efe6d1'}};
-const SP17_NAMES={dog:[['Pató','Pitzoun'],['Bisgvi','Karamyel']],rabbit:[['Flogón','Mentá'],['Coton','Lilá']]};
+
 function head17(p,animal,lit,dark,mid){
  const k=p.sp17,blink=(now+p.id*.37)%3.7<.085||p.dead;
  if(k==='dog'){
@@ -8402,7 +8402,7 @@ start=function(...a){
  const r=_v17Start(...a);
  // chiens et lapins
  const plan=[[3,'dog',0],[15,'dog',1],[4,'rabbit',0],[13,'rabbit',1],[9,'dog',0],[21,'dog',1],[10,'rabbit',0],[22,'rabbit',1]];
- for(const [id,k,j] of plan){const u=units[id];if(!u||u===me||u===gypsy||u.horse)continue;u.sp17=k;u.name=SP17_NAMES[k][u.team][j]}
+ for(const [id,k,j] of plan){const u=units[id];if(!u||u===me||u===gypsy||u.horse)continue;u.sp17=k}
  for(const m of motors){m.brand17=null;m.sirenPitch=0;brand17(m)}
  const ems=motors.filter(m=>m.sirenKind16!=null);const rest=[...SIREN16.keys()].filter(k=>![0,6,2,12].includes(k)).sort(()=>Math.random()-.5);
  ems.forEach((m,i)=>m.sirenKind16=i<4?[0,6,2,12][i]:rest[(i-4)%rest.length]);
@@ -10256,7 +10256,7 @@ window.__obaytarV20b={get bunkers(){return bunkers20},get nuke(){return nuke20},
 // p : hauteur/débit · lo : graves (dB) · pk : [Hz, dB] couleur · hi : aigus (dB) · hp/lp : bande passante · dr : voix éraillée · vb : vibrato · air : souffle
 const VP20=[
  {p:1.00,lo:2, pk:[2600,3], hi:1, hp:90, lp:9000, dr:0,  vb:0,   air:0},   // 0  Gayel : neutre, posé
- {p:1.17,lo:-3,pk:[3100,5], hi:4, hp:170,lp:11000,dr:0,  vb:0,   air:.05}, // 1  Dzibsi : clair, vif
+ {p:1.17,lo:-3,pk:[3100,5], hi:4, hp:170,lp:11000,dr:0,  vb:0,   air:.05}, // 1  Zhepsi : clair, vif
  {p:.83, lo:6, pk:[380,5],  hi:-3,hp:55, lp:5600, dr:.35,vb:0,   air:0},   // 2  Armyel : très grave, rocailleux
  {p:1.08,lo:0, pk:[1150,7], hi:-2,hp:150,lp:5200, dr:0,  vb:0,   air:0},   // 3  Hanck : nasal
  {p:.93, lo:3, pk:[2200,2], hi:5, hp:80, lp:12000,dr:0,  vb:0,   air:.08}, // 4  Jack : soufflé, sifflant
@@ -17042,7 +17042,7 @@ furnished=function(o){
   const g=c.createRadialGradient(x,y,0,x,y,q);g.addColorStop(0,k[3]+'3c');g.addColorStop(.6,k[3]+'14');g.addColorStop(1,'#04060a44');c.fillStyle=g;c.fillRect(r.x,r.y,r.w,r.h);c.restore();
   b(r.x,r.y,r.w,2,'#00000040');b(r.x,r.y+2,r.w,3,'#00000022');b(r.x,r.y,2,r.h,'#00000030')}
  for(const q of P.cuts)for(const v of q.gs){const hw=q.k==='x'?16:14;if(q.k==='x'){b(q.at,v-hw,5,hw*2,'#4a3826');b(q.at,v-hw,1,hw*2,'#7a6040');b(q.at+4,v-hw,1,hw*2,'#2e2218')}else{b(v-hw,q.at,hw*2,5,'#4a3826');b(v-hw,q.at,hw*2,1,'#7a6040');b(v-hw,q.at+4,hw*2,1,'#2e2218')}}
- for(const g of G)if(!g.shut){if(g.s==='n'||g.s==='s'){const y=g.s==='n'?o.y:o.y+o.h-7;b(g.a,y,g.z-g.a,7,'#54504a');for(let i=g.a+1;i<g.z-1;i+=3)b(i,y+1,1,5,'#3a3733');b(g.x-11,g.s==='n'?y+9:y-9,22,7,'#33302c');b(g.x-10,(g.s==='n'?y+9:y-9)+1,20,5,'#5a4a3a')}
+ for(const g of G)if(!g.shut){if(g.s==='n'||g.s==='s'){const y=g.s==='n'?o.y:o.y+o.h-7;b(g.a,y,g.z-g.a,7,'#54504a');for(let i=g.a+1;i<g.z-1;i+=3)b(i,y+1,1,5,'#3a3733');if(o.id<49){b(g.x-11,g.s==='n'?y+9:y-9,22,7,'#33302c');b(g.x-10,(g.s==='n'?y+9:y-9)+1,20,5,'#5a4a3a')}}
   else{const x=g.s==='w'?o.x:o.x+o.w-7;b(x,g.a,7,g.z-g.a,'#54504a');for(let i=g.a+1;i<g.z-1;i+=3)b(x+1,i,5,1,'#3a3733')}}
 };
 roomParts19=(f=>function(r){const P=plan29(r);return P?P.rooms:f(r)})(roomParts19);
@@ -18661,7 +18661,7 @@ function paths30(){
   for(;d<176;d+=2){const X=g.x+dx*d,Y=g.y+dy*d;if(rooms.some(q=>q!==o&&inside(q,X,Y,8))||HS30.some(q=>inside(q,X,Y,6))||sdAt22(X,Y)<34)break;if(street30(X,Y)<1||PADS30.some(q=>inside(q,X,Y,2))||pathE30(X,Y)<0||Y>560&&Y<812&&X>2424&&X<2584){hit=true;break}}
   end=hit?d:min(d,46);lanes29.push({x:g.x,y:g.y,s:g.s,o,len:max(44,end)});if(end<8)continue;
   const hw=13,r=rect(R(dx?(dx>0?g.x:g.x-end):g.x-hw),R(dy?(dy>0?g.y:g.y-end):g.y-hw),R(dx?end:hw*2),R(dy?end:hw*2));KEEP30.push(r);
-  if(hard30(r.x+r.w/2,r.y+r.h/2))continue;
+  if(hard30(r.x+r.w/2,r.y+r.h/2)||o.id===49)continue;
   pix22(r.x,r.y,r.w,r.h,(X,Y)=>{const e=dx?min(Y-r.y,r.y+r.h-1-Y):min(X-r.x,r.x+r.w-1-X);return e<1?P30.pv[3]:tex30('court',X,Y,(X&255)|(Y&255)<<8)});walks.push(r)}}
 }
 // ------------------------------------------------ le marché de la cour : étals rayés, cageots, terrasses
@@ -24336,12 +24336,12 @@ function pose46(l,Z){const p=pt42(Z,l.s+24),q=pt42(Z,l.s-24);l.m.x=(p.x+q.x)/2;l
 // une place autour de la voiture : f vers l'avant, d vers le trottoir
 const pres46=(l,f,d)=>{const a=l.m.angle,g=l.g||1;return {x:l.m.x+cos(a)*f-sin(a)*d*g,y:l.m.y+sin(a)*f+cos(a)*d*g}};
 function roule46(Z,dt){
- let av=null;for(const l of TR46.lim){if(l.st!=='roule'&&l.st!=='rentre'){av=l;continue}
+ if(arriere80(Z,dt))return;let av=null;for(const l of TR46.lim){if(l.st!=='roule'&&l.st!=='rentre'){av=l;continue}
   let v=min(l.vm||185,Z.va[cl(F(l.s/20),0,Z.va.length-1)],Math.sqrt(2*62*max(0,l.but-l.s-.4)));if(av)v=min(v,max(0,av.v+(av.s-l.s-(l.ec||118))*1.4));
   // quelqu'un ou une voiture devant : on attend, sans klaxonner
   const a=l.m.angle,ux=cos(a),uy=sin(a),dev=(o,w)=>{const x=o.x-l.m.x,y=o.y-l.m.y,f=x*ux+y*uy;return f>30&&f<100&&abs(-x*uy+y*ux)<w};let bl=false;
   for(const u of units)if(!u.car&&!u.dead&&!u.prison&&!u.heli17&&dev(u,20)){bl=true;if(u!==me&&!u.ch46){const s=-(u.x-l.m.x)*uy+(u.y-l.m.y)*ux<0?-1:1,X=u.x-uy*s*62*dt,Y=u.y+ux*s*62*dt;if(free(X,Y,5)){u.x=X;u.y=Y;u.walking=true;u.phase=(u.phase||0)+dt*8}}}
-  for(const m of motors)if(!m.repair&&dev(m,24)&&!(m.fil37&&abs(m.speed||0)>6))bl=true;l.bl=bl?(l.bl||0)+dt:0;if(bl&&l.bl<6&&l.but-l.s>14)v=0;
+  for(const m of motors)if(!m.repair&&dev(m,24)&&!(m.fil37&&abs(m.speed||0)>6))bl=true;l.bl=bl?(l.bl||0)+dt:0;if(bl&&l.bl<6&&l.but-l.s>14)v=0;if(l.but-l.s>10){const o=limo80(l,Z,dt),q=o.m;l.at80=q?(l.at80||0)+dt:0;if(q&&!(l.at80>25&&!visible(l.m,160))){const d=max(0,q.d-22);v=min(v,q.q&&q.q.mot&&l.at80>3?12:d<5?0:Math.sqrt(2*62*d))}}
   l.v=max(0,l.v+cl(v-l.v,-150*dt,64*dt));l.s=max(l.s,min(l.but,l.s+l.v*dt));if(l.but-l.s<.8){l.s=l.but;l.v=0}pose46(l,Z);l.fr=v<l.v-6;av=l;
   if(visible(l.m,160)&&canSound()&&now>(l.son||0)){l.son=now+.34;const s=spatial(l.m);if(s.v){os(s,sfx.currentTime,{f:46+l.v*.12,f2:44+l.v*.12,dur:.4,v:.05,atk:.08});nz(s,sfx.currentTime,{type:'lowpass',f:220+l.v,dur:.4,v:.035,atk:.1})}}}
 }
@@ -25088,7 +25088,7 @@ function vehic49(m,P,dmg,drv,mv){
  const mod=m.mod49,[hx,hy]=GAB49x[mod],neuf=mod[1]==='1',D=m.dm26,tr=mv?F((now*abs(m.speed)*.3)%4):0,D32=m.d32||{st:m.garde48||0},lh=mod==='a0'?24:mod==='f0'?26:27;
  if(drv)for(const i of [-8,8]){if(D&&D.lamp[i<0?0:1])continue;const g=c.createLinearGradient(hx,0,hx+62,0),col=neuf?'#e4eeff':'#ffe2a4';g.addColorStop(0,col+'3c');g.addColorStop(1,col+'00');c.globalAlpha=jour79();c.fillStyle=g;c.beginPath();c.moveTo(lh,i-2);c.lineTo(hx+62,i-17);c.lineTo(hx+62,i+17);c.lineTo(lh,i+2);c.fill();c.globalAlpha=1}
  ROUES49[mod].forEach(([x,y],i)=>{for(const j of [-1,1]){c.save();c.translate(x,j*y);if(!i&&D32.st)c.rotate(D32.st*.8);box(-6,-3,12,6,'#101413','#2a2e2e');for(let k=-5+tr;k<6;k+=4)b(k,-3+(j<0?0:5),2,1,neuf?'#3a3f3f':'#8d979c');c.restore()}});
- c.translate(-(D32.ac||0)*1.5,-(D32.at||0)*2);c.imageSmoothingEnabled=liss79(m.angle||0);c.drawImage(caisseV49(mod,mod[0]==='a'?m.teint49||0:m.camo23||0),-38,-20);c.imageSmoothingEnabled=false;
+ c.translate(-(D32.ac||0)*1.5,-(D32.at||0)*2);net81(caisseV49(mod,mod[0]==='a'?m.teint49||0:m.camo23||0),-38,-20,m.angle||0);c.imageSmoothingEnabled=false;
  // le ciel glisse sur les vitres et la tôle
  {const s=((m.x*.6+m.y*.4)%110+110)%110-55;c.save();c.globalAlpha=neuf?.12:.07;c.beginPath();c.rect(-hx+2,-hy+3,2*hx-4,2*hy-6);c.clip();c.fillStyle='#e6f2ff';c.beginPath();c.moveTo(s,-hy);c.lineTo(s+8,-hy);c.lineTo(s-2,hy);c.lineTo(s-10,hy);c.fill();c.restore()}
  // derrière le pare-brise, on devine l'équipage
@@ -25137,7 +25137,7 @@ function caisse49(k){
    const w=27,x0=M-32,cu=V.or?['#0e2260','#1b3fa8','#2f5ad0']:['#5a4a34','#b9a582','#e6d8b8'],so=V.or?'#d9cdb0':'#3a2c20';
    b(x0-1,Y0-9,w+2,19,'#04070c');b(x0-1,Y0-9,w+2,1,V.or?A:'#8d9aa2');b(x0-1,Y0+9,w+2,1,V.or?a:'#5a666e');b(x0,Y0-8,w,17,so);b(x0,Y0-8,w,1,mix(so,-40));
    b(x0,Y0-8,4,17,cu[0]);b(x0+1,Y0-7,3,15,cu[1]);for(const j of [-7,1]){b(x0+4,Y0+j,7,7,cu[0]);b(x0+4,Y0+j,7,6,cu[1]);b(x0+4,Y0+j,7,1,cu[2]);b(x0+7,Y0+j+3,1,1,V.or?A:'#7d6a48')}
-   b(x0+17,Y0-3,5,7,'#3a2210');b(x0+17,Y0-3,5,1,'#b98e60');b(x0+18,Y0-1,1,2,'#e8f6ff');b(x0+20,Y0+1,1,2,'#e8f6ff');b(x0+w-3,Y0-7,2,15,cu[1]);b(x0+w-3,Y0-7,1,15,cu[2]);
+   b(x0+18,Y0-6,3,13,'#2c1a0c');b(x0+18,Y0-6,1,13,'#7a5230');b(x0+20,Y0-6,1,13,V.or?a:'#8a6a44');b(x0+w-3,Y0-7,2,15,cu[1]);b(x0+w-3,Y0-7,1,15,cu[2]);
    const z0=N-5,z1=N+13;b(z0,Y0-10,z1-z0,21,'#05080c');b(z0+1,Y0-9,z1-z0-1,19,'#23180f');b(z0+1,Y0-9,3,19,cu[0]);b(z0+2,Y0-9,2,19,cu[1]);for(const j of [-9,1]){b(z0+4,Y0+j,6,8,cu[0]);b(z0+4,Y0+j+1,6,6,cu[1]);b(z0+4,Y0+j+1,6,1,cu[2])}
    b(z1-3,Y0-9,3,19,'#4a2f18');b(z1-3,Y0-9,1,19,'#8a5a30');oval(z1-4,Y0-5,1,3,'#0a0d10');b(z0,Y0-10,z1-z0,1,V.or?A:'#8d9aa2');b(z0,Y0+10,z1-z0,1,V.or?a:'#5a666e');
    if(V.or)blason49(N+30,Y0)}
@@ -25152,7 +25152,7 @@ limousine46=function(l){
  c.save();c.translate(R(x),R(y)+(mv?.3*sin(now*17):0));c.rotate(a);c.imageSmoothingEnabled=false;
  if(al){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=jour79();for(const j of [-8,8]){const g=c.createLinearGradient(L,0,L+68,0);g.addColorStop(0,'#ffecac30');g.addColorStop(1,'#ffecac00');c.fillStyle=g;c.beginPath();c.moveTo(L,j);c.lineTo(L+68,j-16);c.lineTo(L+68,j+16);c.fill()}c.restore()}
  if(l.porte>.02){const g=l.g||1,or=royale49(l);c.save();c.translate(pm,g*12);c.rotate(PI+(-g)*(1.15*l.porte));const P7=LIV49[l.liv49??(l.k?1:0)].p;b(-1,-2,17,5,'#020304');b(0,-1,15,3,P7[4]);b(4,0,9,1,'#7fa6b8');b(4,0,3,1,'#cfe6ee');b(0,g>0?-1:1,15,1,or?'#e8c25c':P7[5]);b(1,-1,2,3,or?'#c89a34':P7[3]);c.restore();b(pa,g>0?9:-12,15,3,'#05070a');b(pa+1,g>0?9:-11,13,2,or?'#1b3fa8':'#5a3a22')}
- c.imageSmoothingEnabled=liss79(a);c.drawImage(caisse49(l.liv49??(l.k?1:0)),-L-6,-20);c.imageSmoothingEnabled=false;salon79(l);
+ net81(caisse49(l.liv49??(l.k?1:0)),-L-6,-20,a);c.imageSmoothingEnabled=false;salon79(l);
  {const s=((x*.7+y*.5)%90+90)%90-45;c.save();c.globalAlpha=.16;c.beginPath();c.rect(-32-E,-8,45+2*E,17);c.clip();c.fillStyle='#dff0ff';c.beginPath();c.moveTo(s,-9);c.lineTo(s+9,-9);c.lineTo(s+1,9);c.lineTo(s-8,9);c.fill();c.restore()}
  if(al)for(const j of [-8,8])glow(L,j,7,'#fff2c4');if(l.fr&&al||!al&&l.t<1)for(const j of [-9,9]){b(-L,j-2,2,4,'#ff4a34');glow(-L-1,j,7,'#ff4a2a')}
  if(l.f49>.02)try{bleu49(l,L)}catch(e){warn28('lumières royales',e)}
@@ -25478,13 +25478,13 @@ function tank52(m){
  c.translate(0,R(m.spring||0));c.save();c.rotate(a);c.translate(-kb*1.6*cos(ta-a),-kb*1.6*sin(ta-a));
  if(E.length&&!mort)for(const i of [-7,7]){const g=c.createLinearGradient(30,0,96,0),q=neuf?'#e4eeff':'#ffe2a4';g.addColorStop(0,q+'3c');g.addColorStop(1,q+'00');c.globalAlpha=jour79();c.fillStyle=g;c.beginPath();c.moveTo(28,i-2);c.lineTo(96,i-17);c.lineTo(96,i+17);c.lineTo(28,i+2);c.fill();c.globalAlpha=1}
  const L=((m.tread||0)%5+5)%5;for(const s of [-1,1]){const Y=s*14.5;b(-32,R(Y)-4,64,9,'#050604');b(-33,R(Y)-2,66,5,'#050604');for(let i=-31+L;i<31;i+=5){b(R(i),R(Y)-3,3,7,mort?'#1c1a18':'#3c423f');b(R(i),R(Y)-3,1,7,mort?'#2a2622':'#7b8580');b(R(i)+1,R(Y),1,1,'#14181a')}}
- c.imageSmoothingEnabled=liss79(a);c.drawImage(caisse52(mod,k),-44,-28);c.imageSmoothingEnabled=false;
+ net81(caisse52(mod,k),-44,-28,a);c.imageSmoothingEnabled=false;
  const D=cl(1-m.hp/m.maxHP,0,1);if(!mort)for(let i=0;i<R(D*14);i++){const X=R((hz49(i*7+3,m.id52||1)-.5)*52),Y=R((hz49(i*3+1,(m.id52||1)+5)-.5)*20);b(X-1,Y-1,3,3,'#0c0d0a');b(X,Y,1,1,'#8f9ba2')}
  if(mort){c.globalAlpha=.72;c.fillStyle='#0b0a09';chem49(-31,-12,62,24,3);c.fill();c.globalAlpha=1;oval(-2,0,10,9,'#050403');oval(-2,0,7,6,mort<30?'#5a1c08':'#120c08');if(mort<30)oval(-2,0,4+sin(now*9),3,'#e8742a')}
  c.restore();
  // la tourelle ; soufflée, elle retombe à côté de la caisse
  c.save();if(mort){const t=min(mort,1.15),h=max(0,62*t-54*t*t),u=t/1.15;c.translate(-20*u*cos(a+1.1),-20*u*sin(a+1.1)-h);c.rotate(ta+u*2.4)}else{c.rotate(a);c.translate(-2,0);c.rotate(ta-a);c.translate(-kb*4,0)}
- c.imageSmoothingEnabled=liss79(ta);c.drawImage(tourelle52(mod,k),-28,-22);c.imageSmoothingEnabled=false;if(mort){c.globalAlpha=.6;oval(-2,0,11,9,'#0b0a09');c.globalAlpha=1}
+ net81(tourelle52(mod,k),-28,-22,ta);c.imageSmoothingEnabled=false;if(mort){c.globalAlpha=.6;oval(-2,0,11,9,'#0b0a09');c.globalAlpha=1}
  // le chef de char sort la tête quand rien ne tire dessus
  if(!mort&&E.length>2){const q=E[2];c.save();c.translate(-4,-4);c.rotate(-ta);const w=sin(now*.7+(m.id52||0))*1.4;oval(0,0,6,6,'#0a0d08');c.rotate(ta+w*.12);dessus79(qui79(q),0,0,0);c.restore()}else if(!mort){b(-8,-8,8,2,'#7a8a5e');b(-8,-6,8,5,OLIV49P52(k));b(-5,-4,2,2,'#0c0f0a')}
  if(m.kick>0&&LU40.on)LU40.fx.push([x+cos(ta)*48,y+sin(ta)*48,240,'#ffc070',m.kick*2.6,12]);
@@ -26266,8 +26266,8 @@ function sac61(x,y,n){x=R(x);y=R(y)+1;const L=[1,2,3,4,5,5,6,6,6,6,5,4],g=n>2?1:
 // le talkie-walkie : l'antenne, le bouton rouge qui s'allume
 function talkie61(p,x,y,f){x=R(x);y=R(y);const on=(p.gt||0)>1&&(p.gt||0)<1.9;b(x-3,y-8,6,10,ink);b(x-2,y-7,4,8,'#39414a');b(x-2,y-7,1,8,'#5b6671');b(x-2,y-6,4,1,'#98a5b0');b(x-1,y,2,1,'#6f7b86');b(x+(f>0?-2:2),y-12,1,6,ink);b(x,y-3,1,1,on?'#ff3b30':'#7a1d1a');if(on){b(x-1,y-3,3,1,'#ff3b30');b(x,y-4,1,3,'#ff3b30');b(x,y-3,1,1,'#ffe4e0');const k=(now*2.2)%1;c.save();c.globalAlpha*=(1-k)*.8;c.strokeStyle='#ffffff';c.lineWidth=1;c.beginPath();c.arc(x+(f>0?-2:2),y-12,3+k*9,-2.4,-.7);c.stroke();c.restore()}}
 // ------------------------------------------------ l'égout : une petite bouche de fonte, un trou où seul le sang descend
-function egout61(e){const x=R(e.x),y=R(e.y),u=e.ou||0;oval(x,y,9,6,'#0b0e10');oval(x,y,8,5,'#4a5358');oval(x,y,7,4,'#0b0e10');if(u>.02){oval(x,y,6,4,'#020304');b(x-3,y-2,6,1,'#1d2326');b(x-3,y+1,6,1,'#14191b');if(e.rouge>now){c.save();c.globalAlpha*=min(1,(e.rouge-now)/2);oval(x,y+1,5,3,'#4a0c0c');c.restore()}}
- const X=R(x+14*u),Y=R(y-1*u);if(u>.02)oval(X+1,Y+2,8,5,'#04060a66');oval(X,Y+(u>.1?1:0),7,5,'#0b0e10');oval(X,Y,6,4,'#59636a');oval(X,Y,5,3,'#3d464c');for(const d of [-3,-1,1,3])b(X+d,Y-2,1,5,'#59636a');b(X-4,Y,9,1,'#59636a');b(X-3,Y-3,5,1,'#8b979e')}
+function egout61(e){const x=R(e.x),y=R(e.y),u=e.ou||0;oval(x,y,9,6,'#0b0e10');oval(x,y,8,5,'#30373b');oval(x,y,7,4,'#0b0e10');if(u>.02){oval(x,y,6,4,'#020304');b(x-3,y-2,6,1,'#1d2326');b(x-3,y+1,6,1,'#14191b');if(e.rouge>now){c.save();c.globalAlpha*=min(1,(e.rouge-now)/2);oval(x,y+1,5,3,'#4a0c0c');c.restore()}}
+ const X=R(x+14*u),Y=R(y-1*u);if(u>.02)oval(X+1,Y+2,8,5,'#04060a66');oval(X,Y+(u>.1?1:0),7,5,'#0b0e10');oval(X,Y,6,4,'#3b4449');oval(X,Y,5,3,'#262c30');for(const d of [-3,-1,1,3])b(X+d,Y-2,1,5,'#3b4449');b(X-4,Y,9,1,'#3b4449');b(X-3,Y-3,5,1,'#5a656b')}
 // le sang poussé par la brosse : une nappe qui roule devant elle
 function tas61(t){if(!blood||t.k<.04)return;const x=R(t.x),y=R(t.y),r=3+5*Math.sqrt(min(1.6,t.k)),w=sin(now*9)*.6;oval(x-t.hx*3,y-t.hy*2,r+1,r*.6+.5,'#4a0a0bb0');oval(x,y,r+w,r*.62,'#7d1214');oval(x+t.hx*2,y+t.hy*1.4,r*.74,r*.44,'#a51d1c');b(R(x+t.hx*3-2),R(y-r*.25),3,1,'#e2605a');b(R(x+t.hx*4+1),R(y+1),1,1,'#c23a35')}
 // ------------------------------------------------ le fourgon : noir mat, sans gyrophare, sans sirène, le signe rouge sur le toit
@@ -26405,7 +26405,7 @@ function hors61(v,x,y){const C=cos(v.a),Z=sin(v.a),dx=x-v.x,dy=y-v.y,u=dx*C+dy*Z
 function place61(T0,D,a,z,m,fixe){if(!fixe&&D.e==='porte')for(let n=0;n<3;n++){const X=cos(D.a)*22,Y=sin(D.a)*20;let q=null;for(const s of [-1,1])q=q||hors61(T0.v,D.x+X*s,D.y+Y*s);if(!q)break;D.x+=q[0];D.y+=q[1]}D.h=D.e==='porte'?7+.6*sin(D.t*7):D.h;const X=cos(D.a)*22,Y=sin(D.a)*20;for(const [p,s] of [[a,-1],[z,1]]){const q=fixe||D;p.x=q.x+X*s;p.y=q.y+Y*s+1;p.face=-s;p.m='porte';p.k=.12;p.hm=max(0,D.h-7);p.walking=m>.03;p.phase+=m*.21;p.dos=s*Y>8}}
 // où est la bouche d'égout : sur la chaussée, près du trottoir, loin du fourgon et des corps
 function bouche61(T0){const v=T0.v,q0=ar61(T0,64),z=T0.z,old=KAS61.pl.filter(e=>H(e.x-z.x,e.y-z.y)<210&&!dans61(v,e.x,e.y,62,32)&&H(e.x-q0.x,e.y-q0.y)>34).sort((a,b)=>H(a.x-z.x,a.y-z.y)-H(b.x-z.x,b.y-z.y))[0];if(old)return old;
- let m=null;for(let r=24;r<230;r+=12)for(let k=0;k<18;k++){const a=k*T/18+r,x=R(z.x+cos(a)*r),y=R(z.y+sin(a)*r),e=street30(x,y);if(e>-9||e<-24||!free(x,y,10)||dans61(v,x,y,62,32)||H(x-q0.x,y-q0.y)<34||T0.l.some(o=>H(o.cx-x,o.cy-y)<30))continue;const n=r+abs(e+13)*2;if(!m||n<m.n)m={x,y,n}}
+ let m=null;for(let r=24;r<230;r+=12)for(let k=0;k<18;k++){const a=k*T/18+r,x=R(z.x+cos(a)*r),y=R(z.y+sin(a)*r),e=street30(x,y);if(e>-9||e<-24||y>2890&&y<3470&&abs(x-900)<112||!free(x,y,10)||dans61(v,x,y,62,32)||H(x-q0.x,y-q0.y)<34||T0.l.some(o=>H(o.cx-x,o.cy-y)<30))continue;const n=r+abs(e+13)*2;if(!m||n<m.n)m={x,y,n}}
  if(!m)return null;const e={x:m.x,y:m.y,ou:0,rouge:0};KAS61.pl.push(e);if(KAS61.pl.length>14)KAS61.pl.shift();return e}
 const fer61=(p,k=1)=>{if(!canSound())return;const s=spatial(p),t=sfx.currentTime;if(s.v<.02)return;nz(s,t,{type:'bandpass',f:900,f2:420,q:1.4,dur:.7*k,v:.16,atk:.05});os(s,t+.62*k,{type:'triangle',f:210,f2:150,dur:.35,v:.16});os(s,t+.62*k,{f:523,f2:498,dur:.5,v:.05})};
 // le tas suit la brosse
@@ -26643,9 +26643,9 @@ const _b54Pose=pose35;pose35=function(g,a){if(a[1]===3){const o=a[2];g.drawImage
 // ------------------------------------------------ le pont : tablier de pierre, parapets, bastions ronds avec leurs lanternes
 function pont55(){const P=DOM55.pont,y1=3292,cx=P.x+P.w/2;
  for(const [w,a] of [[17,.13],[12,.15],[7,.17]])b(P.x+P.w,P.y+18,w,y1-P.y-20,'rgba(4,18,28,'+a+')');
- const B=[3036,3104];for(const y of B)for(const s of [-1,1]){const X=cx+s*(P.w/2-2);oval(X+8,y+6,22,19,'#04121c66');oval(X,y,20,18,ink);pix22(X-20,y-18,41,37,(q,z)=>{const d=H((q-X)/19,(z-y)/17);if(d>1)return 0;return d>.78?sh32p(PAV55,.8-(q-X)*.008+(z-y)*-.008+(hn22(q,z)-.5)*.14,q,z):d>.72?sh32p(PAV55,.16,q,z):sh32p(PAV55,.56+(hn22(q,z)-.5)*.16,q,z)})}
- pix22(P.x,P.y,P.w,P.h,(X,Y)=>{const u=X-P.x,e=min(u,P.w-1-u),s=sdAt22(X,Y);if(s>16&&(e<18))return 0;if(e>=18){return 0}const n=(hn22(X,Y)-.5)*.12+(vn22(X,Y,14)-.5)*.16;const nb=B.some(z=>abs(z-Y)<14);if(e<1)return nb?sh32p(PAV55,.56+n,X,Y):C22('#0b0e11');if(e<6&&!nb)return sh32p(PAV55,(e===5?.24:.86-(u>50?.1:0))+(Y%22===0?-.3:0)+n,X,Y);if(e===17)return sh32p(PAV55,.2,X,Y);return sh32p(PAV55,((F(Y/9)+F(e/6))&1?.6:.7)+(Y%9===0?-.2:0)+n,X,Y)});
- pix22(P.x+18,P.y-4,P.w-36,y1-P.y+20,(X,Y)=>{const u=X-P.x-18,al=abs(X-cx),n=(hn22(X,Y)-.5)*.16+(vn22(X,Y,16)-.5)*.16,j=F(Y/8),i=F((u+(j&1)*6)/12);if(al>30)return sh32p(OR34,.55+n,X,Y);if(al>25)return sh32p(BLR55,.44+n,X,Y);if(Y%8===0||(u+(j&1)*6)%12===0)return sh32p(PAV55,.2+n,X,Y);return sh32p(PAV55,.48+(hn22(i,j)-.5)*.24+n,X,Y)});
+ const B=[3036,3104];for(const y of B)for(const s of [-1,1]){const X=cx+s*(P.w/2-2);oval(X+8,y+6,22,19,'#04121c66');oval(X,y,20,18,ink);pix22(X-20,y-18,41,37,(q,z)=>{const d=H((q-X)/19,(z-y)/17);if(d>1)return 0;return d>.78?sh32p(PAV55,.6-(q-X)*.008+(z-y)*-.008+(hn22(q,z)-.5)*.14,q,z):d>.72?sh32p(PAV55,.16,q,z):sh32p(PAV55,.4+(hn22(q,z)-.5)*.14,q,z)})}
+ pix22(P.x,P.y,P.w,P.h,(X,Y)=>{const u=X-P.x,e=min(u,P.w-1-u),s=sdAt22(X,Y);if(s>16&&(e<18))return 0;if(e>=18){return 0}const n=(hn22(X,Y)-.5)*.12+(vn22(X,Y,14)-.5)*.16;const nb=B.some(z=>abs(z-Y)<14);if(e<1)return nb?sh32p(PAV55,.56+n,X,Y):C22('#0b0e11');if(e<6&&!nb)return sh32p(PAV55,(e===5?.2:.5-(u>50?.1:0))+(Y%22===0?-.2:0)+n,X,Y);if(e===17)return sh32p(PAV55,.2,X,Y);return sh32p(PAV55,((F(Y/9)+F(e/6))&1?.3:.37)+(Y%9===0?-.15:0)+n*.8,X,Y)});
+ pix22(P.x+18,P.y-4,P.w-36,y1-P.y+20,(X,Y)=>{const u=X-P.x-18,al=abs(X-cx),n=(hn22(X,Y)-.5)*.16+(vn22(X,Y,16)-.5)*.16,j=F(Y/8),i=F((u+(j&1)*6)/12);if(al>30)return sh32p(OR34,.55+n,X,Y);if(al>25)return sh32p(BLR55,.44+n,X,Y);if(Y%8===0||(u+(j&1)*6)%12===0)return sh32p(PAV55,.2+n,X,Y);return sh32p(PAV55,.24+(hn22(i,j)-.5)*.17+n*.7,X,Y)});
  for(const y of B)for(const s of [-1,1])pose55(cx+s*(P.w/2+4),y+3,lampe55(),{feu:1})}
 // ------------------------------------------------ la tranchée face à la mer : caillebotis, parois de rondins, sacs de sable
 const TR55=[[[1050,3354],[1060,3354],[1060,3322],[1150,3322],[1150,3354],[1240,3354],[1240,3322],[1330,3322],[1330,3354],[1420,3354],[1420,3322],[1524,3322]],[[1195,3354],[1195,3426]]];
@@ -26866,7 +26866,7 @@ function blas57(x,y){if(!BL57){BL57=cv(17,21);drawIn(BL57,()=>{for(let j=0;j<21;
 const _b57Toit=roofDraw29;roofDraw29=function(o){if(o.id!==49)return _b57Toit(o);try{chateau57()}catch(e){warn28('château',e)}};
 const _b57Spr=roofSprite29;roofSprite29=function(o,f){if(o.id!==49)return _b57Spr(o,f);const C=CH57;return C.spr||(C.spr={w:o.w,h:o.h,at:1e9,cv:cv(8,8)})};
 const _b57Pose=pose35;pose35=function(g,a){if(a[1]===0&&a[2].id===49){g.drawImage(doux57(IMG57.ch),CH57.X,CH57.Y);return}return _b57Pose(g,a)};
-const _b57Noms=noms35;noms35=function(){const N=_b57Noms();N.splice(1,0,{n:'Dasteorguaska',x:CH57.cx,y:CH57.by-150,or:1},{n:'Frangánk',x:1150,y:3700,q:1});return N};
+const _b57Noms=noms35;noms35=function(){const N=_b57Noms();N.splice(1,0,{n:'Dasteorguaska',x:CH57.cx,y:CH57.by-150,or:1},{n:'Göraudaya',x:1230,y:4640},{n:'Tsorskobyeka',x:2836,y:4650},{n:'Frangánk',x:1150,y:3700,q:1});return N};
 const _b57Stage=stage29;stage29=function(list){
  const r=_b57Stage(list),C=CH57,o=C.o;if(!o||mode!=='match')return r;const L0=camX-viewW/2,T0=camY-viewH/2,vis=(x,y,w,h)=>x<L0+viewW&&x+w>L0&&y<T0+viewH&&y+h>T0;if(!vis(C.X,C.Y,C.W,C.H))return r;
  try{if(!r.some(q=>q.r29===o))r.push({r29:o,y:o.y+o.h-3});const p=ouvert57();if(p<.004)return r;murs57(r,vis);
@@ -27017,7 +27017,7 @@ function assis57(){if(RA57)return RA57;const F0=franck57(),e=.4,W=R(F0.w*e)+6,H0
  return RA57={k:t,w:W,h:H0,x:W>>1}}
 const ROI57={x:2080,y:3686,on:true};
 function roi57(){const r=assis57(),u=observer(),t=now;c.drawImage(r.k,ROI57.x-r.x,ROI57.y-r.h+5);
- if(sin(t*.7)>.985||sin(t*.43+1)>.992)b(ROI57.x-3,ROI57.y-r.h+18,7,1,'#a87860');if(u&&H(u.x-ROI57.x,u.y-ROI57.y)<240)etq46('FRANCK',ROI57.x,ROI57.y-r.h-12,'#ffe39a',{fixe:1})}
+ if(sin(t*.7)>.985||sin(t*.43+1)>.992)b(ROI57.x-3,ROI57.y-r.h+18,7,1,'#a87860');if(u&&H(u.x-ROI57.x,u.y-ROI57.y)<240)etq46(tr('ROI FRANCK','ROUE FRANCK'),ROI57.x,ROI57.y-r.h-12,'#ffe39a',{fixe:1})}
 // ------------------------------------------------ où ils se tiennent
 function postes57(){
  const L=[],P=(x,y,f,o={})=>L.push({id:L.length,x,y,hx:x,hy:y,hf:f,f,c:[0,3,1,2,4,6,7,5][(L.length>>1)%8],m:'garde',k:0,ph:0,t:L.length*1.3,cl:0,bl:2+Math.random()*4,name:'Garde',...o});
@@ -27116,12 +27116,12 @@ window.__obaytarV60d={GD57,DEP57,SAI57,ROI57,saisir57,gard57,franck57,assis57};
 const _d57PF=start;start=function(...a){const r=_d57PF(...a);try{for(let i=doors.length-1;i>=0;i--)if(doors[i].room===49||MS75[doors[i].room]||chez57(doors[i].x,doors[i].y,14))doors.splice(i,1)}catch(e){warn28('portes du roi',e)}return r};
 // ---------------------------------------------------------------- le château (5) : les gens de la maison, le bal, la sirène du roi, le nom des quartiers
 // plus un cheval dans l'armée : les chevaux gardent le roi. Sleipner a rejoint le ranch de Franck
-pilots[0][10]='Vil';
+
 const _e57Start=start;start=function(...a){const r=_e57Start(...a);for(const u of units)if(u.horse&&!u.mount)u.horse=false;
  // ni bidon ni caisse perdue sur la propriété royale
  for(let i=barrels.length-1;i>=0;i--)if(barrels[i].y>3000&&(domaine57(barrels[i].x,barrels[i].y)||H((barrels[i].x-1100)/240,1)<1.2))barrels.splice(i,1);
  for(let i=caches.length-1;i>=0;i--)if(domaine57(caches[i].x,caches[i].y))caches.splice(i,1);
- for(const h of HOR57)if(h.c===0){h.nom='SLEIPNER';break}
+ for(const h of HOR57)if(h.c===0){h.nom='ÒODSE';break}
  GENS62.length=0;QUA62.k='';return r};
 // ------------------------------------------------ leurs tenues, leurs gestes
 const tenue62={
@@ -27237,24 +27237,24 @@ const VAS63=[[1130,4638],[1330,4638],[1152,4718],[1308,4718]];
 function vasque63(x,y){const n=nuit57();oval(x+2,y+1,11,4,'#05080d66');b(x-6,y-2,12,4,ink);b(x-5,y-1,10,2,'#d8a63c');b(x-3,y-14,6,13,ink);b(x-2,y-14,4,12,'#2242b4');b(x-2,y-14,1,12,'#4a72e8');b(x-3,y-8,6,2,'#d8a63c');oval(x,y-16,9,5,ink);oval(x,y-17,8,4,'#d8a63c');oval(x,y-18,7,2.6,'#3a2012');b(x-6,y-16,3,1,'#ffe39a');
  for(let i=0;i<7;i++){const q=4+abs(sin(now*(6+i%4)+i*1.7+x))*(11-abs(i-3)*2);b(R(x-7+i*2),R(y-17-q),2,R(q)+1,i%3===0?'#fff0a0':i%3===1?'#ffb03a':'#ff6a1a')}for(let i=0;i<3;i++){const k=(now*.55+i/3+x*.13)%1;dot(R(x+sin(now*2+i*3)*6),R(y-26-k*26),k<.7?'#ffd07a':'#8a3a1a')}
  if(LU40.on)LU40.fx.push([x,y-18,n>.3?120:54,'#ff9a40',(n>.3?.95:.3)*(.9+.1*sin(now*13+x)),20]);else glow(x,y-18,40,'#ff9a40')}
-function pose63(){const a=OBJ55.findIndex(o=>o.x===1230&&o.y===4500),d=OBJ55.find(o=>o.x===1230&&o.y===4516);if(!d||!IMG57.at||!IMG57.at.complete||!IMG57.at.naturalWidth)return;if(a>=0)OBJ55.splice(a,1);const roi=!!AR63.ph&&AR63.ph!=='noir';d.s=loge63(roi);d.voile=0;AR63.lo=1}
+function pose63(){const a=OBJ55.findIndex(o=>o.x===1230&&o.y===4500),d=OBJ55.find(o=>o.x===1230&&o.y===4516);if(!d||!IMG57.at||!IMG57.at.complete||!IMG57.at.naturalWidth)return;if(a>=0)OBJ55.splice(a,1);d.s=loge63(false);d.voile=0;AR63.lo=1}
 // ------------------------------------------------ le déroulé
 const CRIM63=[['entré armé chez le roi','aet gant armoù e ti ar roue'],['a tiré dans les jardins du roi','en deus tennet e liorzhoù ar roue'],['a volé un cheval du roi','en deus laeret ur marc’h d’ar roue'],['a touché à la statue du roi','en deus stoket ouzh delwenn ar roue']];
 const va63=(ph)=>{AR63.ph=ph;AR63.t=0},une63=(id,t,f)=>{if(AR63.t>=t&&!AR63.fait[AR63.ph+id]){AR63.fait[AR63.ph+id]=1;f()}};
 function ouvre63(v,moi){const A=AR63;if(A.pub.length)vide63();Object.assign(A,{v,moi,t:0,axe:2.9,bow:0,k:0,tete:null,fait:{},sang:0,crime:CRIM63[F(Math.random()*CRIM63.length)]});
  A.G=[0,1].map(i=>({id:200+i,x:(moi?1400:1484)+(i?17:-17),y:moi?4793:4444,f:1,c:i?1:0,m:'garde',k:0,ph:i*2,t:i,cl:0}));A.B={x:X63+25,y:Y63-2,f:-1,a:2.9,ph:0,m:'garde'};A.M=[[1170,4611],[1211,4601],[1249,4601],[1290,4611]].map((q,i)=>{const p=joueur50(i);p.id=990+i;[p.x,p.y]=q;p.face=i<2?1:-1;return p});
- ROI57.on=false;const o=obj63();if(o){o.s63=o.s;o.s=billot63()}public63(moi||!visible({x:1230,y:4640},190));AR63.next=now+230}
-function ferme63(){const A=AR63,o=obj63();if(o&&o.s63){o.s=o.s63;o.s63=null}ROI57.on=true;if(A.v){A.v.ar63=0;A.v.o36=null}if(A.moi)document.body.classList.remove('rite34','noir34');A.ph='';A.v=null;A.moi=false;A.G=[];A.B=null;A.M=[];A.tete=null;vide63()}
+ const o=obj63();if(o){o.s63=o.s;o.s=billot63()}public63(moi||!visible({x:1230,y:4640},190));AR63.next=now+230}
+function ferme63(){const A=AR63,o=obj63();if(o&&o.s63){o.s=o.s63;o.s63=null}if(A.v){A.v.ar63=0;A.v.o36=null}if(A.moi)document.body.classList.remove('rite34','noir34');A.ph='';A.v=null;A.moi=false;A.G=[];A.B=null;A.M=[];A.tete=null;vide63()}
 function juge63(){ // le joueur, pris au château : le noir, puis l'entrée de l'arène
- const u=me;if(AR63.ph)ferme63();lache57();AR63.as=null;AR63.v=u;AR63.moi=true;va63('noir');u.ar63=1;DEP57.sac=null;resetInput();document.body.classList.add('rite34','noir34');toast(tr('Franck t’envoie à l’arène','Kaset out d’an arena gant Franck'),2.6)}
-function condamne63(){const L=units.filter(u=>u!==me&&u!==gypsy&&libre37(u)&&!u.car&&!u.cuff&&!u.k29&&!u.sac34&&!u.chef46&&!visible(u,80)&&dist(u,me)>420);if(!L.length)return;const u=L[F(Math.random()*L.length)];ouvre63(u,false);va63('annonce');cloche34({x:1230,y:4600},130,.2);toast(tr('Exécution à l’arène · viens t’asseoir','Lazhadenn en arena · deus da azezañ'),3.4)}
+ const u=me;if(AR63.ph)ferme63();lache57();AR63.as=null;AR63.v=u;AR63.moi=true;va63('noir');u.ar63=1;DEP57.sac=null;resetInput();document.body.classList.add('rite34','noir34');toast(tr('Franck t’envoie à Göraudaya','Kaset out da Göraudaya gant Franck'),2.6)}
+function condamne63(){const L=units.filter(u=>u!==me&&u!==gypsy&&libre37(u)&&!u.car&&!u.cuff&&!u.k29&&!u.sac34&&!u.chef46&&!visible(u,80)&&dist(u,me)>420);if(!L.length)return;const u=L[F(Math.random()*L.length)];ouvre63(u,false);va63('annonce');cloche34({x:1230,y:4600},130,.2);toast(tr('Exécution à Göraudaya · viens t’asseoir','Lazhadenn e Göraudaya · deus da azezañ'),3.4)}
 const TR63=[...SENT63,[1230,4746],[1186,4714],[1176,4668],[1198,4640],[X63,Y63-13]];
 function scene63(dt){
- const A=AR63,v=A.v;if(!A.ph)return;A.t+=dt;if(A.t>60){ferme63();return}if(matchEnd||SAC34.on&&SAC34.moi||flight){ferme63();return}
+ const A=AR63,v=A.v;if(!A.ph)return;A.t+=dt;if(A.t>(A.ph==='annonce'?140:60)){ferme63();return}if(matchEnd||SAC34.on&&SAC34.moi||flight){ferme63();return}
  if(v&&A.ph!=='fin'&&(!units.includes(v)||v.dead)){ferme63();return}
  const B=A.B;foule63(dt);for(const g of [...A.G]){g.t+=dt;g.bl=(g.bl||2)-dt;g.cl=g.bl<0?1:0;if(g.bl<-.12)g.bl=2+Math.random()*4}
  if(A.ph==='noir'){v.walking=false;if(A.t>1){ouvre63(v,true);va63('entree');A.p={x:1400,y:4794};v.j63=6;setTimeout(()=>document.body.classList.remove('noir34'),60)}return}
- if(A.ph==='annonce'){if(A.t%5<dt&&A.t>4)bruit36('tambour',{x:1230,y:4600},.6);if(A.t>13&&(!EQ68.att||EQ68.att.st==='attend')||A.t>34){va63('entree');v.ar63=1;if(v.aiding)releaseHelp(v);A.p={x:1484,y:4444};v.j63=1;toast(v.name+' · '+tr(...A.crime),3.4)}return}
+ if(A.ph==='annonce'){if(A.t%5<dt&&A.t>4)bruit36('tambour',{x:1230,y:4600},.6);if(pret81(A)){va63('entree');v.ar63=1;if(v.aiding)releaseHelp(v);A.p={x:v.x,y:v.y};v.j63=1;toast(v.name+' · '+tr(...A.crime),3.4)}return}
  const cote=(i,X,Y,m)=>{const g=A.G[i];if(!g)return;const d=H(X-g.x,Y-g.y);if(d>1.6){const q=min(d,(A.ph==='entree'?64:46)*dt);g.ph+=q*.2;if(abs(X-g.x)>3)g.f=X<g.x?-1:1;g.x+=(X-g.x)/d*q;g.y+=(Y-g.y)/d*q;g.m='marche'}else{g.m=m;g.f=m==='saisit'||m==='garde'?(X<X63?1:-1):g.f}};
  v.hp=max(v.hp,20);v.safe=.14;v.target=v.asked=v.orders=null;v.down=false;v.slot=0;v.reload=0;v.stun=max(v.stun||0,.2);v.kx=v.ky=0;v.car=null;v.walking=false;v.fall29=v.k29=null;if(A.ph==='entree'){const q=A.p;q.phase=v.phase;q.face=v.face;v.j63=suit63(q,TR63,v.j63,lutte44(A.t)>.35?16:40,dt);v.x=q.x;v.y=q.y;v.phase=q.phase;v.face=q.face;v.walking=v.j63<TR63.length}v.px=v.x;v.py=v.y;
  if(A.ph==='entree'){v.face=v.j63<SENT63.length+2?(v.face||1):v.x<X63?1:-1;const h=v.j63>=TR63.length;cote(0,v.x-17,v.y-1,'saisit');cote(1,v.x+17,v.y-1,'saisit');for(const g of A.G)g.q68=0;if(A.t%1.06<dt)bruit36('tambour',v,.7);if(h){v.face=1;v.x=X63;v.y=Y63-13;va63('genou');sayLater(27,v)}return}
@@ -27287,15 +27287,14 @@ const _f63Cible=targetFor;targetFor=function(p,...a){const r=_f63Cible(p,...a);r
 const K73=1;let nu73=p=>nu63(p);const nu63=p=>({...p,style:[p.style?.[0]||0,0,0,p.style?.[3]||0,p.style?.[4]||0],slot:0});
 const _f63Sol=soldier;soldier=function(p,t,...a){const A=AR63;if(mode!=='match'||!p)return _f63Sol(p,t,...a);
  if(p===me&&A.as&&A.as.st==='assis'){assis63(p,t,()=>_f63Sol(p,t,...a));return}
- if(p===A.v&&p.ar63&&A.ph&&A.ph!=='noir'&&A.ph!=='annonce'){const n=nu63(p);if(A.ph==='entree')posed29(p,{k:0,arms:'lie36',rot:.06*lutte44(A.t)},t,()=>_f63Sol(n,t,...a));else if(A.bow<=.45)posed29(p,{k:A.k*.95,arms:'lie36',rot:0,y:-9*A.bow},t,()=>_f63Sol(n,t,...a));return}
+ if(p===A.v&&p.ar63&&A.ph&&A.ph!=='noir'&&(A.ph!=='annonce'||p.m81)){const n=nu63(p);if(A.ph==='entree'||A.ph==='annonce')posed29(p,{k:0,arms:'lie36',rot:.06*lutte44(A.t)},t,()=>_f63Sol(n,t,...a));else if(A.bow<=.45)posed29(p,{k:A.k*.95,arms:'lie36',rot:0,y:-9*A.bow},t,()=>_f63Sol(n,t,...a));return}
  return _f63Sol(p,t,...a)};
-const _f63Stage=stage29;stage29=function(list){const r=_f63Stage(list),A=AR63;if(mode!=='match'||camY+viewH/2<4380)return r;const lo=A.ph&&A.ph!=='noir'?'r':'v';if(A.lo!==lo){pose63();if(A.lo===1)A.lo=lo}
+const _f63Stage=stage29;stage29=function(list){const r=_f63Stage(list),A=AR63;if(mode!=='match'||camY+viewH/2<4380)return r;const lo='v';if(A.lo!==lo){pose63();if(A.lo===1)A.lo=lo}
  for(const [x,y] of VAS63)if(visible({x,y},130))r.push({y,d29(){vasque63(x,y)}});
  for(const p of A.pub){if(p.parti||!visible(p,40)||p.w63>0&&!p.la&&!p.dep)continue;r.push({y:p.y,d29(){if(!p.im63)image63(p);if(p.la||p.dep&&p.w63>0){const e=foule63.cri&&now-foule63.cri,deb=e<3.4&&e>.12+p.i%7*.09&&p.i%3!==1;c.drawImage(deb?p.id63:p.im63,R(p.x)-28,R(p.y)-60-(sin(now*1.3+p.i*2.1)>.9?1:0));return}
    c.save();c.translate(R(p.x),R(p.y));oval(0,1,10,3.4,'#05080d55');posed29(p,{k:0,arms:'civ63'},now,()=>{_f63Sol(p,now);if(p.i%9===0||p.i%9===4){c.save();c.scale(p.face||1,1);coiffe62(p,p.i%9?'cuisine':'menage');c.restore()}});c.restore()}})}
  if(!A.ph||A.ph==='noir')return r;
- {const u=observer();r.push({y:4517,d29(){if(sin(now*.7)>.985)b(1227,4462,7,1,'#a87860');if(u&&H(u.x-1230,u.y-4504)<250)etq46('FRANCK',1230,4444,'#ffe39a',{fixe:1})}})}
- for(const g of A.G)if((A.ph!=='annonce')&&visible(g,60))r.push({y:g.y,d29(){c.save();c.translate(R(g.x),R(g.y));gard57(g);c.restore()}});
+ for(const g of A.G)if((A.ph!=='annonce'||A.v&&A.v.m81)&&visible(g,60)&&(!chez57(g.x,g.y)||ouvert57()>.02))r.push({y:g.y,d29(){c.save();c.translate(R(g.x),R(g.y));gard57(g);c.restore()}});
  if(A.B&&visible(A.B,80))r.push({y:Y63+(A.B.mn?.15:.6),d29(){const B=A.B;c.save();c.translate(R(B.x),R(B.y));bour63({...B,eff:B.mn?B.eff||0:A.ph==='coup'||A.ph==='apres'?2:A.ph==='leve'?-R(sm31(1.2,2.4,A.t)):0});c.restore()}});
  for(const p of A.M)if(visible(p,50)){const j=jeu63();p.bt50=j?batt50():null;p.jeu50=j;r.push({y:p.y,d29(){image50(p)}})}
  return r};
@@ -27316,19 +27315,19 @@ const TOI64=rp32('#13206e','#1b37a0','#2a4fc8','#4068dc','#5f86ec','#8aa9f6');
 const ell64=(X,Y,x,y,rx,ry)=>{const u=(X-x)/rx,v=(Y-y)/ry,q=H(u,v);return q<.02?ry:q*(1-q)/H(u/rx,v/ry)};
 // le pavage du roi : pierre claire, bande bleue, filet d'or, rosace au centre
 function pave64(X,Y,x,y,n){const j=F(Y/8),i=F((X+(j&1)*8)/16),dx=X-x+.5,dy=(Y-y+.5)*1.5,d=H(dx,dy);
- if(d<40){if(d>38)return sh32p(OR34,.62+n,X,Y);if(d>32)return sh32p(BLR55,.42+n,X,Y);if(d>30.5)return sh32p(OR34,.5+n,X,Y);const p=((atan2(dy,dx)/T*16+32)%1),k=F(atan2(dy,dx)/T*16+32)&1;return d<30*(1-abs(p-.5)*1.5)?sh32p(k?BLR55:PAV55,(k?.48:.8)-(p>.5?.14:0)+n,X,Y):sh32p(PAV55,.6+n,X,Y)}
- return Y%8===0||(X+(j&1)*8)%16===0?sh32p(PAV55,.22+n,X,Y):sh32p(PAV55,.5+(hn22(i,j)-.5)*.22+n,X,Y)}
+ if(d<40){if(d>38)return sh32p(OR34,.62+n,X,Y);if(d>32)return sh32p(BLR55,.42+n,X,Y);if(d>30.5)return sh32p(OR34,.5+n,X,Y);const p=((atan2(dy,dx)/T*16+32)%1),k=F(atan2(dy,dx)/T*16+32)&1;return d<30*(1-abs(p-.5)*1.5)?sh32p(k?BLR55:PAV55,(k?.48:.5)-(p>.5?.14:0)+n,X,Y):sh32p(PAV55,.34+n,X,Y)}
+ return Y%8===0||(X+(j&1)*8)%16===0?sh32p(PAV55,.14+n*.8,X,Y):sh32p(PAV55,.27+(hn22(i,j)-.5)*.17+n*.7,X,Y)}
 // une place ovale traversée par l'allée : l'allée garde ses bandes, l'anneau s'ouvre pour elle
 function place64(X,Y,P){const dx=abs(X-P.x+.5),n=(hn22(X,Y)-.5)*.12+(vn22(X,Y,19)-.5)*.14,E=ell64(X,Y,P.x,P.y,P.rx,P.ry),S=Y>=P.a&&Y<P.z?50-dx:-1,al=S>0&&dx<32;
- if(E<=0&&S<=0)return 0;if(E>0&&!(al&&E<13)){if(S<=0||E>=1.5&&!(S>0&&E<4)){if(E<1.5)return sh32p(PAV55,.16,X,Y);if(E<5)return sh32p(PAV55,.88+n,X,Y)}if(E<10)return sh32p(BLR55,.44+n,X,Y);if(E<12)return sh32p(OR34,.6+n,X,Y);return pave64(X,Y,P.x,P.y,n)}
- if(S<1.5)return sh32p(PAV55,.16,X,Y);if(S<5)return sh32p(PAV55,.88+n,X,Y);if(dx>=25&&dx<31)return sh32p(BLR55,.44+n,X,Y);if(dx>=31&&dx<33)return sh32p(OR34,.6+n,X,Y);return pave64(X,Y,-9e3,-9e3,n)}
+ if(E<=0&&S<=0)return 0;if(E>0&&!(al&&E<13)){if(S<=0||E>=1.5&&!(S>0&&E<4)){if(E<1.5)return sh32p(PAV55,.16,X,Y);if(E<5)return sh32p(PAV55,.54+n,X,Y)}if(E<10)return sh32p(BLR55,.44+n,X,Y);if(E<12)return sh32p(OR34,.6+n,X,Y);return pave64(X,Y,P.x,P.y,n)}
+ if(S<1.5)return sh32p(PAV55,.16,X,Y);if(S<5)return sh32p(PAV55,.66+n,X,Y);if(dx>=25&&dx<31)return sh32p(BLR55,.44+n,X,Y);if(dx>=31&&dx<33)return sh32p(OR34,.6+n,X,Y);return pave64(X,Y,-9e3,-9e3,n)}
 const PONT64={x:900,y:2980,rx:80,ry:38,a:2890,z:3036},GRIL64={x:900,y:3410,rx:92,ry:50,a:3330,z:3410};
 function tete64(){
  const R0=road30(900,3150).r;if(!R0||!R0.roi)return;
  // deux serviettes de plage laissent la place : on remet le sable
  for(const [x,y,w,h,s] of [[812,2954,15,20,17],[984,2992,14,20,14]])c.drawImage(c.canvas,x+s,y,w,h,x,y,w,h);
  pix22(806,2888,188,150,(X,Y)=>{let q=road30(X,Y);const mien=q.r===R0;q=road30(X,Y,R0);const e=q.r?q.e:999,bord=q.r?q.r.sw:0;
-  if(e<0)return mien?asph30(q,X,Y,(X&255)|(Y&255)<<8):0;const v=place64(X,Y,PONT64);if(!v)return 0;if(e<2.5)return sh32p(PAV55,.95,X,Y);
+  if(e<0)return mien?asph30(q,X,Y,(X&255)|(Y&255)<<8):0;const v=place64(X,Y,PONT64);if(!v)return 0;if(e<2.5)return sh32p(PAV55,.7,X,Y);
   if(abs(X-900)>50&&e<bord+3)return 0;return v});
 }
 function grille64(){const fl=['#f4f6ff','#c8d4f4','#ffd86a','#6b90ee','#3a62d6'];
@@ -27577,7 +27576,7 @@ function debout67(k){if(RD67[k])return RD67[k];const F0=franck57(),e=.36,W=R(F0.
  drawIn(t,()=>{const x=R(4+36*e)-5;b(x,3,11,4,ink);b(x+1,4,9,2,'#e0b04a');b(x+1,4,9,1,'#ffe39a');for(const q of [0,4,8]){b(x+q,1,3,3,ink);b(x+q+1,2,1,2,'#ffe08a')}b(x+5,4,1,1,'#2a4fc8')});
  return RD67[k]={k:t,w:W,h:H0,x:R(4+36*e),by:R(h(159))}}
 function roi67(){const V=CV67,k=V.w?F(V.phs)&3:0,s=debout67(k),x=R(V.x),y=R(V.y),n=V.nod||0;oval(x,y+1,11,3.6,'#05080d66');c.save();c.translate(x,y-(V.w&&(k&1)?1:0));if(V.f<0)c.scale(-1,1);if(n>.02){c.drawImage(s.k,0,24,s.w,s.h-24,-s.x,-s.by+24,s.w,s.h-24);c.drawImage(s.k,0,0,s.w,24,-s.x,-s.by+R(n*2),s.w,24)}else c.drawImage(s.k,-s.x,-s.by);c.restore();
- const u=observer();if(u&&H(u.x-V.x,u.y-V.y)<260)etq46('FRANCK',V.x,V.y-62,'#ffe39a',{fixe:1})}
+ const u=observer();if(u&&H(u.x-V.x,u.y-V.y)<260)etq46(tr('ROI FRANCK','ROUE FRANCK'),V.x,V.y-62,'#ffe39a',{fixe:1})}
 // ------------------------------------------------ le cortège : garage, cour, pont, ville, puis retour ; un seul long trajet
 const LIEUX67=[{n:'monument',x:1211,y:2712,p:[[1211,2684],[1211,2536]],m:['devant son monument','dirak e vonumant']},{n:'osteka',x:1856,y:2220,p:[[1856,2194],[1856,2150],[1868,2122]],m:['au bassin d’Östéka','e poull Östéka']},{n:'paul',x:736,y:228,p:[[720,261],[640,264],[640,318],[676,318],[874,322]],m:['sur la tombe de Pól','war bez Pól']}];
 // une promenade à pied : une ligne, et l'endroit où l'on en est ; la garde marche deux devant, deux derrière
@@ -27595,9 +27594,9 @@ function cible67(s){CV67.L.forEach((l,i)=>{l.but=s+(1-i)*EC67;l.st='rentre'})}
 function sors67(force){
  const V=CV67;if(V.on||!force&&occupe67())return false;const q=LIEUX67[V.n%LIEUX67.length],Z=trajet67(q);V.n++;if(!Z){V.next=20;return false}
  const G=GD57.l.filter(g=>g.roi).slice(0,4);if(G.length<4)return false;ROI57.on=false;
- Object.assign(V,{on:true,ph:'descend',t:0,Z,lieu:q,G,x:2080,y:3708,f:1,w:0,phs:0,av:0,tir:0,vu:0,nod:0});G.forEach((g,i)=>{g.cv67=1;g.in67=null;g.k=0;g.r67=i});V.Q=ligne67([[2080,3708],[2080,4338]]);V.s=0;
+ Object.assign(V,{on:true,ph:'descend',t:0,Z,lieu:q,G,x:2080,y:3691,f:1,w:0,phs:0,av:0,tir:0,vu:0,nod:0});G.forEach((g,i)=>{g.cv67=1;g.in67=null;g.k=0;g.r67=i});V.Q=ligne67([[2080,3691],[2080,4338]]);V.s=0;
  V.L=[0,1,2].map(i=>({k:0,i,roi67:1,ec:EC67,muet67:i>0,liv49:i===1?3:1,m:{x:0,y:0,angle:0},s:60-i*EC67,v:0,vm:150,but:0,u:null,ch:{dead:0,dans46:i!==1,cv67:1},porte:0,st:'rentre',t:0,arr67:[Z.s2+(1-i)*EC67]}));cible67(Z.s1);for(const l of V.L)pose46(l,Z);return true}
-function rentre67(net){const V=CV67;if(!V.on&&!net)return;for(const g of V.G){g.cv67=0;g.in67=null;g.sai=g.sai||0;if(!g.sai){g.x=g.hx;g.y=g.hy;g.m='garde';g.f=g.hf}}V.on=false;V.ph='';V.L=[];V.G=[];V.Z=null;V.next=230+Math.random()*60;if(!AR63.ph)ROI57.on=true}
+function rentre67(net){const V=CV67;if(!V.on&&!net)return;for(const g of V.G){g.cv67=0;g.in67=null;g.sai=g.sai||0;if(!g.sai){g.x=g.hx;g.y=g.hy;g.m='garde';g.f=g.hf}}V.on=false;V.ph='';V.L=[];V.G=[];V.Z=null;V.next=230+Math.random()*60;ROI57.on=true}
 // marcher tout droit, s'arrêter devant quelqu'un
 function pas67(o,x,y,v,dt){const dx=x-o.x,dy=y-o.y,d=H(dx,dy);if(d<1.4){o.x=x;o.y=y;return true}const m=min(d,v*dt);o.x+=dx/d*m;o.y+=dy/d*m;if(abs(dx)>4)o.f=dx<0?-1:1;return false}
 const FORM67=[[-28,-9],[28,-9],[-28,15],[28,15]];
@@ -27627,7 +27626,7 @@ function cortege67(dt){
   if(V.ph==='aller'&&!V.vu&&V.y<3240){V.vu=1;const o=observer();if(o&&!SAC34.on)toast(tr('Le roi Franck vient en ville · '+V.lieu.m[0],'Emañ ar roue Franck o tont e kêr · '+V.lieu.m[1]),3.2)}
   for(const l of L)l.vm=loin?215:150;
   if(arrive67()||V.t>110){if(V.t>110)for(const l of L){l.s=l.but;l.v=0;pose46(l,Z)}const al=V.ph==='aller';V.ph=al?'arrive':'arrivec';V.t=0;if(al)cote(V.lieu.p[0][0],V.lieu.p[0][1]);else cote(2080,4300);for(const l of L)l.st='garde'}return}
- if(V.ph==='arrive'||V.ph==='arrivec'){if(descends67(dt)){const al=V.ph==='arrive';V.ph=al?'va':'rentre';V.t=0;V.nod=0;V.s=0;V.Q=ligne67(al?[[V.x,V.y],...V.lieu.p]:[[V.x,V.y],[2080,4322],[2080,3708]])}return}
+ if(V.ph==='arrive'||V.ph==='arrivec'){if(descends67(dt)){const al=V.ph==='arrive';V.ph=al?'va':'rentre';V.t=0;V.nod=0;V.s=0;V.Q=ligne67(al?[[V.x,V.y],...V.lieu.p]:[[V.x,V.y],[2080,4322],[2080,3691]])}return}
  if(V.ph==='va'){L[1].porte=max(0,L[1].porte-dt*2);if(marche67(dt,loin?90:50)){V.ph='place';V.t=0}return} // à pied jusqu'au lieu
  if(V.ph==='place'){ // il regarde le lieu, incline la tête ; la garde en carré
   V.w=0;escorte67(dt);const e=(V.t-2.5)%4.5;V.nod=V.t>2.5&&V.t<11&&e<1.3?sin(e/1.3*PI):0;if(V.t>1&&V.t<11)V.f=F(V.t/3.7)%2?1:-1;if(V.t>(SAC34.on?3:12)){V.ph='revient';V.t=0;V.nod=0;V.s=0;V.Q=ligne67([...V.lieu.p].reverse())}return}
@@ -27635,7 +27634,7 @@ function cortege67(dt){
  if(V.ph==='rentre'){ // la cour, la galerie, le trône ; les voitures filent au garage
   if(V.t>.5&&L.length&&L[0].st==='garde'){L.forEach((l,i)=>{l.st='rentre';l.but=Z.L-6-i*2;l.vm=150});L[1].ch.dans46=false}if(L[1])L[1].porte=max(0,L[1].porte-dt*2);
   const f=marche67(dt,loin?150:54);V.L=L.filter(l=>l.m.y>4040||l.m.x<2700);
-  if(f){V.w=0;V.ph='fini';V.t=0;ROI57.on=!AR63.ph;for(const g of V.G)g.cv67=0;V.G=[]}return}
+  if(f){V.w=0;V.ph='fini';V.t=0;ROI57.on=true;for(const g of V.G)g.cv67=0;V.G=[]}return}
  if(V.ph==='fini'){V.L=L.filter(l=>l.m.y>4040||l.m.x<2700);if(!V.L.length||V.t>40)rentre67()}
 }
 // au château et derrière le roi, on se range en file, bien droit
@@ -28005,7 +28004,7 @@ const _68Scene=scene63;scene63=function(dt){const A=AR63;if(!A.ph||!ph68.test(A.
   if(blood&&A.t<2.6){const w=1-A.t/2.8,u=.25+.75*max(0,sin(A.t*12.6)),gx=-chute68(A.t)*17;for(const s of [-1,1])if(Math.random()<dt*62*w*u)drop21(X63+gx+s*2.4+(Math.random()-.5),Y63-6,7,s*(4+Math.random()*10)*w,(26+80*w*u)*(.7+Math.random()*.4),(34+92*w*u)*(.7+Math.random()*.4))}
   if(blood&&A.t%.2<dt)stampBlood(X63+(Math.random()-.5)*16,Y63+10+Math.random()*9,2.4+Math.random()*3,'#7a1714b8');
   if(A.t>2.9){const u=v,f0=killFeed[0];u.ar63=0;u.y=Y63-5;u.x=X63-23;u.hp=0;u.safe=0;u.face=1;u.pending16=u.cause16={kind:'hache',d:12,a:PI,roi63:1};const iv=u.inv,n0=heads16.length;u.inv=(iv||[]).map(()=>0);u.imp34={pose:[0,5,9.5,5.5,20.5,5.6,-6,3,-12,2,-5,3.5,-11.5,2,6,10,.5,9,5,11,0,9.5],vx:-14,vz:0,vy:0};try{downUnit(u,u);if(u.down)eliminate(u,u)}catch(e){warn28('arène',e)}finally{u.inv=iv}
-   if(heads16.length>n0)heads16.length=n0;reste68(u);if(killFeed[0]&&killFeed[0]!==f0)killFeed[0].txt=tr('Arène','Arena')+'  ✦  '+u.name+'  ·  '+tr('DÉCAPITÉ','DIBENNET');if(A.moi){A.moi=false;voit68()}A.v=null;A.id68=u.id;A.C68=Object.assign(A.B,{et:0,te:0,tete:null,an:null,ar:0,at:0,eff:0,inc:0,ro:0,mo:u===me,v68:null});A.B=null;va63('tour')}return}
+   if(heads16.length>n0)heads16.length=n0;reste68(u);if(killFeed[0]&&killFeed[0]!==f0)killFeed[0].txt='Göraudaya  ✦  '+u.name+'  ·  '+tr('DÉCAPITÉ','DIBENNET');if(A.moi){A.moi=false;voit68()}A.v=null;A.id68=u.id;A.C68=Object.assign(A.B,{et:0,te:0,tete:null,an:null,ar:0,at:0,eff:0,inc:0,ro:0,mo:u===me,v68:null});A.B=null;va63('tour')}return}
  if(A.ph==='tour'){ecart();if(tour68(dt)||A.t>40){if(C.tete)jete68(C,1);C.et=0;C.te=0;C.mn=null;va63('nettoie')}return}
  // il retourne à sa hache, l'arrache au billot et l'essuie ; l'équipe de l'île prend le relais
  part68(C,dt);
@@ -28205,7 +28204,7 @@ const pres68=(x,y)=>{const {N}=graphe68();let m=-1,d=1e9;for(let i=0;i<N.length;
 function chemin68(x,y,a,X,Y,Az){
  const {N,A}=graphe68(),s=pres68(x+cos(a)*46,y+sin(a)*46).i,e=pres68(X-(Az==null?0:cos(Az)*70),Y-(Az==null?0:sin(Az)*70)).i,D=new Map(),P=new Map(),an=(p,q)=>{let d=q-p;while(d>PI)d-=T;while(d<-PI)d+=T;return abs(d)},cl0=(i,j)=>i*4096+j,O=[[0,-1,s,a]];let fin=null;D.set(cl0(4095,s),0);
  while(O.length){let k=0;for(let i=1;i<O.length;i++)if(O[i][0]<O[k][0])k=i;const [d,p,i,cap]=O.splice(k,1)[0],key=cl0(p<0?4095:p,i);if(d>(D.get(key)??1e9))continue;if(i===e){fin=key;break}
-  for(const [j,l] of A[i]){if(j===p)continue;const w=l<3?cap:atan2(N[j][1]-N[i][1],N[j][0]-N[i][0]),g=an(cap,w);let q=d+l+(g>1.75?1500:g>1.1?90:0);if(j===e&&Az!=null&&an(w,Az)>1.75)q+=900;const z=cl0(i,j);if(q<(D.get(z)??1e9)){D.set(z,q);P.set(z,key);O.push([q,i,j,w])}}}
+  for(const [j,l] of A[i]){if(j===p)continue;const w=l<16?cap:atan2(N[j][1]-N[i][1],N[j][0]-N[i][0]),g=an(cap,w);let q=d+l+(g>1.75?4200:g>1.1?90:0);if(j===e&&Az!=null&&an(w,Az)>1.75)q+=3600;const z=cl0(i,j);if(q<(D.get(z)??1e9)){D.set(z,q);P.set(z,key);O.push([q,i,j,w])}}}
  if(fin==null)return null;const L=[];for(let k=fin;k!=null;k=P.get(k))L.push(N[k%4096]);return L.reverse().map(q=>[q[0],q[1]])
 }
 // une ligne brisée → une trajectoire arrondie, un point tous les six pixels
@@ -28243,12 +28242,12 @@ function avance68(T0,dt,vm){ // renvoie vrai quand on y est
  if(T0.ec>(T0.ecv||92))T0.ec=max(T0.ecv||92,T0.ec-T0.vit*dt*.3);else if(T0.ec<(T0.ecv||92))T0.ec=min(T0.ecv,T0.ec+T0.vit*dt*.5);
  const x0=w.x,y0=w.y;pose68v(v,T0.L,T0.s);pose68v(w,T0.L,T0.s-T0.ec);v.v=T0.vit;w.v=dt>0?min(90,H(w.x-x0,w.y-y0)/dt):0;moteur61(T0);return r<1.2}
 // ------------------------------------------------ à qui le tour
-const ile68m=(x,y)=>y>3230&&!(x>1552&&x<2608&&y>3632&&y<4226),arn68=(x,y)=>H((x-1230)/215,(y-4640)/190)<1;
+const ile68m=(x,y)=>y>3230&&!(x>1552&&x<2608&&y>3632&&y<4226&&!(y>3990&&x>1873&&x<2288)),arn68=(x,y)=>H((x-1230)/215,(y-4640)/190)<1;
 const libre68=o=>o.k==='corps'&&!o.eau&&!o.jet61&&!(o.non61>now)&&!o.eq61&&now-o.t0>(KAS61.vite?1:8)&&ile68m(o.cx,o.cy)&&!(AR63.ph&&arn68(o.cx,o.cy));
 // où s'arrêter : sur la route, à deux pas des corps, jamais dessus
 function arret68(L,g,d0){let m=null;const n=L.length-1;let lim=n;for(let i=d0;i<n;i++){const [x,y]=L[i];if(COR43.some(o=>!o.eau&&H(o.cx-x,(o.cy-y)*1.1)<34)){lim=i-11;break}}for(let i=d0;i<=lim;i++){const [x,y]=L[i],d=min(...g.map(o=>H(o.cx-x,o.cy-y)));if(!m||d<m.d-1)m={d,i}}return m&&m.d<420?m:null}
 function mission68(){
- if(now<EQ68.te||matchEnd||flight||CV67.on||nuke20)return;EQ68.te=now+1.5;const L=COR43.filter(libre68);if(!L.length)return;
+ if(now<EQ68.te||matchEnd||flight||CV67.on&&CV67.L.length||nuke20)return;EQ68.te=now+1.5;const L=COR43.filter(libre68);if(!L.length)return;
  // une équipe est déjà là : elle prend aussi ce corps ; si elle remonte ou repart, on attend qu'elle ait dégagé
  for(let i=L.length-1;i>=0;i--){const o=L[i],t=EQ68.T.find(t=>t.st!=='gare'&&t.mis==='corps'&&t.z&&(H(o.cx-t.z.x,o.cy-t.z.y)<250||H(o.cx-t.v.x,o.cy-t.v.y)<210));if(!t)continue;L.splice(i,1);if(/vient|ramasse/.test(t.st)&&t.l.length<8){o.eq61=1;t.l.push(o)}}if(!L.length)return;
  const a=L.reduce((m,o)=>o.t0<m.t0?o:m),g=L.filter(o=>H(o.cx-a.cx,o.cy-a.cy)<230).slice(0,6);if(EQ68.T.filter(t=>t.st!=='gare').length>1)return;
@@ -28446,7 +28445,7 @@ function fusil69(x,y){b(x-8,y-3,17,4,ink);b(x-7,y-2,6,2,'#6d4427');b(x-1,y-2,9,1
 // deux os de quatre pixels et quart : la main n'est jamais plus loin que huit pixels de l'épaule
 const O69=4.2,bras69=(x0,y0,x1,y1,k,k1,main,s)=>{const [X,Y]=borne44(x0,y0,x1,y1,O69*2-.1),[ex,ey]=knee32(x0,y0,X,Y,O69,s||(X>=x0+2?-1:1));trait44(x0,y0,ex,ey,ink,6);trait44(ex,ey,X,Y,ink,5);trait44(x0,y0,ex,ey,k,4);trait44(ex,ey,X,Y,k,3);if(k1)line(R(x0)-1,R(y0)-2,R(ex)-1,R(ey)-2,k1,1);main(R(X),R(Y));return [X,Y]};
 const sabot69=(X,Y)=>{b(X-3,Y-2,5,5,ink);b(X-2,Y-2,3,1,'#f0c654');b(X-2,Y-1,3,2,'#5b4d68');b(X-2,Y-1,3,1,'#7d6e8c')};
-const queue69=(P,x,y,t,g=0)=>{const s=sin(t*1.9)*1.3,X=x-3-s*.5-g*3,Y=y+5-g*2,X2=x-4-s-g*5,Y2=y+10-g*4;line(x-1,y-1,X-1,Y-1,ink,5);line(X-1,Y-1,X2-1,Y2-1,ink,4);line(x,y,X,Y,P[4],3);line(X,Y,X2,Y2,P[4],2);line(x,y+1,X,Y,P[5],1)};
+const queue69=(P,x,y,t,g=0)=>{const w=sin(t*1.9)*.8,Q=[[x+1,y],[x-1.6-g*1.6,y+1.4-g*.6],[x-2.8-w*.4-g*3,y+4.6-g*1.6],[x-2.6-w-g*4.2,y+8.6-g*3.2]];line(...Q[0],...Q[1],ink,4);line(...Q[1],...Q[2],ink,4);line(...Q[2],...Q[3],ink,3);line(...Q[0],...Q[1],P[4],2);line(...Q[1],...Q[2],P[4],2);line(...Q[2],...Q[3],P[4],1);b(R(Q[1][0]),R(Q[1][1])+1,1,2,P[5])};
 gard57=function(o){
  const i=o.c%8,P=ROB65[i],f=o.f<0?-1:1,m=o.m||'garde',ph=o.ph||0,wk=m==='marche'||m==='court'||m==='libre'||m==='monte',ru=m==='court',st=wk?sin(ph):0,ct=wk?cos(ph)*(m==='monte'?1.7:1):0,[b0,b1,b2,b3]=BL_57,[g0,g1,g2,g3]=ORG57,t=(o.t||0)+o.c,k=o.k||0;
  c.save();c.scale(f,1);oval(0,1,9,3,'#05080d5c');queue69(P,-7,-8,t,abs(st)*.5);
@@ -28529,8 +28528,8 @@ function franck69r(o){const m=o.m||'debout',t=o.t||0,wk=m==='marche',q=wk?((R((o
 // assis sur son trône : une image pour la tribune, et le dessin vivant pour la salle
 assis57=function(){if(RA57)return RA57;const k=cv(48,58);drawIn(k,()=>{c.translate(24,48);franck69r({m:'assis',f:1,t:0})});return RA57={k,w:48,h:58,x:24,by:48}};
 const vie_roi69=u=>{const t=now,cl=sin(t*.7)>.985||sin(t*.43+1)>.992,d=u&&H(u.x-ROI57.x,u.y-ROI57.y)<260?cl69((u.x-ROI57.x)/40):R(sin(t*.23)*.8);return {t,cl,hx:d}},cl69=v=>v<-1?-1:v>1?1:R(v);
-roi57=function(){const u=observer();c.save();c.translate(ROI57.x,ROI57.y+1);franck69r({m:'assis',f:1,...vie_roi69(u)});c.restore();if(u&&H(u.x-ROI57.x,u.y-ROI57.y)<240)etq46('FRANCK',ROI57.x,ROI57.y-46,'#ffe39a',{fixe:1})};
-roi67=function(){const V=CV67,n=V.nod||0,t=now;c.save();c.translate(R(V.x),R(V.y));franck69r({m:V.w?'marche':n>.02?'salue':'debout',ph:(V.phs||0)*1.5,f:V.f,t,cl:sin(t*.7)>.985||sin(t*.43+1)>.992,n,k:n});c.restore();const u=observer();if(u&&H(u.x-V.x,u.y-V.y)<260)etq46('FRANCK',V.x,V.y-48,'#ffe39a',{fixe:1})};
+roi57=function(){const u=observer();c.save();c.translate(ROI57.x,ROI57.y+1);franck69r({m:'assis',f:1,...vie_roi69(u)});c.restore();if(u&&H(u.x-ROI57.x,u.y-ROI57.y)<240)etq46(tr('ROI FRANCK','ROUE FRANCK'),ROI57.x,ROI57.y-46,'#ffe39a',{fixe:1})};
+roi67=function(){const V=CV67,n=V.nod||0,t=now;c.save();c.translate(R(V.x),R(V.y));franck69r({m:V.w?'marche':n>.02?'salue':'debout',ph:(V.phs||0)*1.5,f:V.f,t,cl:sin(t*.7)>.985||sin(t*.43+1)>.992,n,k:n});c.restore();const u=observer();if(u&&H(u.x-V.x,u.y-V.y)<260)etq46(tr('ROI FRANCK','ROUE FRANCK'),V.x,V.y-48,'#ffe39a',{fixe:1})};
 // ------------------------------------------------ le bourreau : la même robe, la même hache, à la taille des autres ; dessiné en grand puis ramené au pixel, la tête garde la mesure des gardes
 const G69={g:null,k:null};
 function reduit69(S,w,h,s){const W=R(w*s),V=R(h*s),k=cv(W,V),g=ctx(k),I=g.createImageData(W,V),O=new Uint32Array(I.data.buffer),q=[[0,0],[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]],v=[0,0,0,0,0],op=p=>p>>>24>150;
@@ -28658,7 +28657,7 @@ function retour69(dt){for(const g of GD57.l)if(g.ret69&&!g.ch69&&!g.sai){const t
 const _69Tick=tick;tick=function(dt){const r=_69Tick(dt);if(mode==='match'&&me&&!isPaused&&!matchEnd)try{const d=min(.05,dt||.016);releve69();ecrase69();chasse69(d);retour69(d);if(GUE69.terre&&SAI57.ph==='court'&&!me.car){me.kx=me.ky=0;me.walking=false;me.x=GUE69.mx??=me.x;me.y=GUE69.my??=me.y;me.cd=max(me.cd||0,.3)}else GUE69.mx=GUE69.my=undefined;if(GUE69.terre&&!SAI57.ph&&!AR63.moi)GUE69.terre=0;for(let i=HAL69.length-1;i>=0;i--)if(now-HAL69[i].t>90)HAL69.splice(i,1)}catch(e){warn28('chasse royale',e)}return r};
 const _69Start=start;start=function(...a){REL69.length=HAL69.length=0;Object.assign(GUE69,{on:0,fin:0,terre:0,tues:0,al:0,cri:0,lp:0,t2:0,tir:0,pl:0,q:null,fx:0,mx:undefined,my:undefined});PLA69.length=0;return _69Start(...a)};
 const _69Sol=soldier;soldier=function(p,t,...a){if(p===me&&GUE69.terre&&SAI57.ph==='court'&&mode==='match'){const k=sm31(0,.35,now-GUE69.terre);c.save();try{posed29(p,{k:k*.8,arms:'lie36',rot:0},t,()=>_69Sol(p,t,...a))}finally{c.restore()}return}return _69Sol(p,t,...a)};
-// ---------------------------------------------------------------- 6.4 (c) Franck, Pibo et Dzibsi : on voit les coups, ils ne meurent jamais
+// ---------------------------------------------------------------- 6.4 (c) Franck, Pibo et Zhepsi : on voit les coups, ils ne meurent jamais
 const PLA69=[];
 function franck69(z){
  const L=[];if(ROI57.on)L.push(['roi',ROI57.x,ROI57.y,15]);const V=CV67;if(V.on&&V.f!=null&&!V.lim)L.push(['roi',V.x,V.y,15]);
@@ -28668,7 +28667,7 @@ function franck69(z){
 const sang69=(x,y)=>{if(blood)for(const w of PLA69){const k=1-sm31(70,110,now-w.t);if(k<=0)continue;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const h=hn22(i+w.s,j*3+w.s);if(i*i+j*j>w.r*w.r*(.5+h)*k)continue;b(R(x+w.x)+i,R(y+w.y)+j,1,1,h>.5?'#7d1a15':'#5a100d')}}};
 const _69Roi=roi57;roi57=function(...a){const r=_69Roi(...a);if(PLA69.length)sang69(ROI57.x,ROI57.y);return r};
 const _69Roi7=roi67;roi67=function(...a){const r=_69Roi7(...a);if(PLA69.length)sang69(CV67.x,CV67.y);return r};
-const immortel69=o=>!!o&&(o.name==='Dzibsi'||o.name==='Pibo')&&o!==me;
+const immortel69=o=>!!o&&(o.name==='Zhepsi'||o.name==='Pibo')&&o!==me;
 const _69Mal=damage;damage=function(o,d,p,...a){if(immortel69(o)&&mode==='match'&&!o.car&&!o.dead&&!o.down){const h=o.hp;if(h-d<14){if(h>14||now-(o.im69||-9)>.25){o.im69=now;o.hp=max(o.hp,d+14)}const r=_69Mal(o,d,p,...a);o.hp=max(9,min(o.hp,14));return r}}return _69Mal(o,d,p,...a)};
 const _69Bas=downUnit;downUnit=function(o,p,...a){if(immortel69(o)&&mode==='match'&&!o.ar63&&!o.sac34){o.hp=max(9,o.hp||0);o.down=false;o.dead=0;o.stun=max(o.stun||0,.5);if(blood)stampBlood(o.x,o.y+2,6,'#6d1714c8');return}return _69Bas(o,p,...a)};
 window.__obaytarV69={GUE69,GD57,blesse69,guerre69,REL69,PLA69};
@@ -28782,7 +28781,7 @@ function car69(q){const v=q.v;if(!visible(v,110))return;const a=v.a,mv=abs(v.v)>
  c.save();c.translate(R(v.x),R(v.y)+(mv?.35*sin(now*19+q.num):0));c.rotate(a);c.imageSmoothingEnabled=liss79(a);
  if(q.feux>.02){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=q.feux*jour79();c.fillStyle='#fff3d81c';for(const j of [-9,9]){c.beginPath();c.moveTo(38,j);c.lineTo(122,j-19);c.lineTo(122,j+19);c.fill()}c.restore()}
  for(const s of [-1,1])for(const x of [7,-6]){const o77=q.p77?q.p77[(x>0?0:2)+(s>0?1:0)]:0;if(o77<.03)continue;b(x-11,s>0?10:-13,11,3,'#05070a');b(x-10,s>0?10:-12,9,2,q.k==='garde'?'#efe3c8':'#6b4a2c');c.save();c.translate(x,s*13);c.rotate(-s*(PI-1.15*o77)*1);b(0,-1,11,3,'#0a0d12');b(1,s>0?-1:0,9,1,q.k==='garde'?'#ffffff':q.k==='odse'?'#3c68d2':'#339357');b(2,s>0?0:-1,6,1,'#c98f2a');c.restore()}
- c.drawImage(im69(q.k),-42,-23);if(q.k==='garde'&&q.st!=='gare'&&q.in>0)assis77(q);rampe69(q.k,G>.5,now+q.num*.7);
+ net81(im69(q.k),-42,-23,a);if(q.k==='garde'&&q.st!=='gare'&&q.in>0)assis77(q);rampe69(q.k,G>.5,now+q.num*.7);
  if(q.feux>.05){for(const j of [-9,9])glow(37,j,6,'#fff2d8');for(const j of [-10,10]){b(-35,j-2,1,4,v.v<8?'#ff3524':'#8a1a14');glow(-36,j,v.v<8?6:3,v.v<-2?'#f4f2ea':'#ff3020')}}
  c.restore();
  if(G>.05){const C=cos(a),Z=sin(a),F0=FEU69[q.k],n=F0.l.length;c.save();c.globalCompositeOperation='lighter';F0.l.forEach(([l,col],i)=>{const w=max(0,Math.sin((now+q.num*.7)*9+(i%2)*PI+(i>=n/2?.7:0)))**2;if(w<.05)return;const X=v.x+C*F0.x-Z*l,Y=v.y+Z*F0.x+C*l,z=20+18*w;c.globalAlpha=G*w*(LU40.on?.75:1);c.drawImage(flare49(col),X-z/2,Y-z/2,z,z)});c.restore()}}
@@ -28892,7 +28891,7 @@ saisie57=function(dt){
   if(S.t<.55){u.x=S.x;u.y=S.y;u.walking=false}else{S.rp-=dt;if(S.rp<=0||!S.way){S.rp=.3;S.way=routeStep({x:S.x,y:S.y,car:null},S.but)||S.but}const dx=S.way.x-S.x,dy=S.way.y-S.y,d=H(dx,dy);if(d>2){const s=min(d,38*dt),X=S.x+dx/d*s,Y=S.y+dy/d*s;if(free(X,S.y,5))S.x=X;if(free(S.x,Y,5))S.y=Y;if(abs(dx)>3)u.face=dx<0?-1:1;u.walking=true}else u.walking=false;u.x=S.x;u.y=S.y}
   // le cercle avance avec toi, à la même distance
   if(now>S.pl){S.pl=now+.25;S.cx=S.x;S.cy=S.y;places71(S,S.cx,S.cy,64)}for(const g of S.g){const q=g.sl71!=null&&S.Q[g.sl71];if(!q){if(dist(g,u)>90)cours69(g,u,V71,dt);else calme71(g,dt);continue}const l=H(q.x-g.x,q.y-g.y);if(l>5){cours69(g,q,V71,dt);if(g.m==='court'){g.m='marche'}g.k=0}else{calme71(g,dt);g.f=u.x<g.x?-1:1}}
-  if(S.t>3.6){const k=S.k,p=k==='roi'&&!S.v71;if(p){S.v71=1;lache57();toast(tr('Tu peux partir · la prochaine fois, c’est l’arène','Gallout a rez mont · ar wech a zeu, an arena eo'),3.4)}else juge63()}}
+  if(S.t>3.6){const k=S.k,p=k==='roi'&&!S.v71;if(p){S.v71=1;lache57();toast(tr('Tu peux partir · la prochaine fois, c’est Göraudaya','Gallout a rez mont · ar wech a zeu, Göraudaya eo'),3.4)}else juge63()}}
 };
 // lever la main dans le château : la garde se referme tout de suite
 const _71Guerre=guerre69;guerre69=function(k,g){const r=_71Guerre(k,g);if(me&&!me.car&&!SAI57.ph&&GUE69.on&&chez57(me.x,me.y))saisir57('garde');return r};
@@ -28905,7 +28904,7 @@ const _71Sol=soldier;soldier=function(p,t,...a){const S=SAI57;if(p!==me||mode!==
 const _71Stage=stage29;stage29=function(list){const r=_71Stage(list);if(mode==='match')for(const q of SOL71)if(visible(q,30))r.push({y:q.y-6,d29(){const e=min(1,(now-q.t)/.3);c.save();c.translate(R(q.x),R(q.y-12*(1-e*e)));c.scale(.8,.8);try{posee57(q.s)}catch{}c.restore()}});return r};
 const _71Start=start;start=function(...a){SOL71.length=0;Object.assign(SAI57,{v71:0,l71:0,rip:0,Q:null,cl71:0});DEP57.ok=0;document.body.classList.remove('rend71');return _71Start(...a)};
 // ------------------------------------------------ les lustres s'effacent dès qu'il y a quelqu'un dessous, debout ou couché
-lustres57=function(a,t){const s=sp57('lustre'),L=[observer(),...proches67(),...units.filter(u=>!u.car&&chez57(u.x,u.y)),...GD57.l,...ragdolls,...COR71()];for(const [x,y] of LUM57){if(!visible({x,y:y-60},90))continue;let pres=1;for(const u of L){if(!u)continue;const X=u.x-x,Y=u.y-y+58;if(abs(X)>70||abs(Y)>78)continue;const d=H(X,Y*.86),m=u===L[0]?.12:.3;pres=min(pres,cl(m+(d-30)/34,m,1))}
+lustres57=function(a,t){const s=sp57('lustre'),L=[observer(),...proches67(),...units.filter(u=>!u.car&&chez57(u.x,u.y)),...GD57.l,...ragdolls,...COR71()];for(const [x,y] of LUM57){if(x===2080&&y>4100||!visible({x,y:y-60},90))continue;let pres=1;for(const u of L){if(!u)continue;const X=u.x-x,Y=u.y-y+58;if(abs(X)>70||abs(Y)>78)continue;const d=H(X,Y*.86),m=0;pres=min(pres,cl((d-30)/34,m,1))}
  const k=LU71.get(x+'-'+y)??pres,v=k+(pres-k)*.12;LU71.set(x+'-'+y,v);c.save();c.globalAlpha=a*.92*v;const X=x+sin(t*.6+x)*1.1;c.drawImage(s.k,R(X-s.x),y-52-s.by);for(let i=0;i<9;i++){const g=i/9*T+.2;b(R(X+cos(g)*22),R(y-70+sin(g)*14)-(F(t*9+i)%2),1,2,'#fff0b8')}c.restore()}};
 const LU71=new Map(),COR71=()=>COR43.filter(q=>q&&q.x>CH57.x&&q.x<CH57.x+CH57.w&&q.y>CH57.y&&q.y<CH57.by);
 window.__obaytarV71={SAI57,DEP57,rends71,pres71,arm71};
@@ -29430,8 +29429,8 @@ assis77=function(q){for(let j=0;j<4;j++){if(q.eq[j]||q.mort&&q.mort[j])continue;
 let TP79=null;
 function trou79(o,s,a){const u=observer(),t=cl((1-a)/.66,0,1),X=R(o.x-s.x),Y=R(o.y-s.by);if(!u||t<.02){c.drawImage(s.k,X,Y);return}
  if(!TP79||TP79.width<s.w||TP79.height<s.h)TP79=cv(max(s.w,TP79?.width||0),max(s.h,TP79?.height||0));const g=TP79.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;g.clearRect(0,0,TP79.width,TP79.height);g.drawImage(s.k,0,0);
- g.globalCompositeOperation='destination-out';const x=u.x-X,y=u.y-16-Y,r=34,D=g.createRadialGradient(x,y,r*.55,x,y,r);D.addColorStop(0,'rgba(0,0,0,'+(.9*t).toFixed(3)+')');D.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=D;g.fillRect(x-r,y-r,2*r,2*r);g.globalCompositeOperation='source-over';c.drawImage(TP79,0,0,s.w,s.h,X,Y,s.w,s.h)}
-function haut79(o,s,a){if(!o.t79){trou79(o,s,a);return}const q=tours79();c.drawImage(q.k,R(o.x-q.x),R(o.y-q.by));if(a>.02){c.globalAlpha*=a;c.drawImage(s.k,o.x-s.x,o.y-s.by);c.globalAlpha/=a}}
+ g.globalCompositeOperation='destination-out';const x=u.x-X,y=u.y-16-Y,r=38,D=g.createRadialGradient(x,y,r*.62,x,y,r);D.addColorStop(0,'rgba(0,0,0,'+t.toFixed(3)+')');D.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=D;g.fillRect(x-r,y-r,2*r,2*r);g.globalCompositeOperation='source-over';c.drawImage(TP79,0,0,s.w,s.h,X,Y,s.w,s.h)}
+function haut79(o,s,a){if(!o.t79){trou79(o,s,a);return}const q=tours79();c.drawImage(q.k,R(o.x-q.x),R(o.y-q.by));a=cl((a-.36)/.6,0,1);if(a>.02){c.globalAlpha*=a;c.drawImage(s.k,o.x-s.x,o.y-s.by);c.globalAlpha/=a}}
 // ------------------------------------------------ les vignes : ceps tordus, feuilles, vraies grappes sous les feuilles
 function vigne79(v){return spr55('vigne79'+v,46,30,3,26,(x,y)=>{const D=F(v/2)%2; // blanc ou noir
   b(x,y-1,41,3,'#05080d44');for(const X of [x,x+38]){b(X-1,y-20,4,21,ink);b(X,y-19,2,19,'#92694a');b(X,y-19,1,19,'#b98a62')}b(x+2,y-17,36,1,'#7d868e');b(x+2,y-10,36,1,'#5d666e');
@@ -29574,6 +29573,206 @@ const _78Vit=vit38;vit38=function(dt){const r=_78Vit(dt);for(const o of BET38.l)
 const _78Bete=bete38;bete38=function(o){if(o.k!=='paon78')return _78Bete(o);const x=R(o.x),y=R(o.y),q=o.ro>now?min(1,(o.ro-now)*2.2,(7-(o.ro-now))*2.2):0,p=q>.05?'roue':o.bec&&!o.go?'bec':'pose',s=sp38(o.k,p);oval(x,y,p==='roue'?11:9,2,'#05080d55');
  c.save();c.translate(x+(p==='roue'?R(sin(now*22)*.5*q):0),0);if(o.f<0)c.scale(-1,1);const h=o.go?(F(o.ph)&1):0;if(p==='roue'){const w=s.width,e=max(6,R(w*(.35+.65*q)));c.drawImage(s,-(e>>1),y-s.height+1,e,s.height)}else c.drawImage(s,-(s.width>>1)-4,y-s.height+1-h);c.restore();if(o.feu)flame27(o.x,o.y,10,1,o.ph)};
 window.__obaytarV78={PEA78,TRO78,FAN78,remp78,sol78,HOM78};
+
+// ---------------------------------------------------------------- Obaytar 6.5 • (k) la circulation sur l'île : on se croise à droite, on se range, on recule ; deux véhicules ne se touchent jamais
+const RT80={t:-1,L:[],sw:new Map()};
+const bt80=(x,y,a,hx,hy)=>({x,y,c:cos(a),s:sin(a),hx,hy});
+const dim80=E=>E.r68?[42,15]:E.bx!=null?[37,13]:[42,15];
+const ang80=a=>{while(a>PI)a-=T;while(a<-PI)a+=T;return a};
+const pr80=E=>(E.bx!=null?(E.st==='va'?6:2):E.mis==='arene'?5:E.st==='vient'?4:3)+(E.num||0)*.01;
+const pose80=(L,s)=>{const a=pt68(L,s-21),z=pt68(L,s+21);return {x:(a[0]+z[0])/2,y:(a[1]+z[1])/2,a:atan2(z[1]-a[1],z[0]-a[0])}};
+// tous les véhicules du monde ; ceux du roi savent où ils vont, les autres occupent leur place
+const act80=()=>[...EQ68.T.filter(t=>t.st!=='gare'),...GV69.T.filter(q=>q.st!=='gare')];
+function autres80(E){const L=[];
+ for(const t of EQ68.T)if(t!==E&&t.st==='gare')for(const v of [t.v,t.T1.v])L.push({E:t,v,a:v.a,hx:41,hy:14,vit:0,rou:false,pr:0}); // celles qui attendent à leur poste comptent aussi
+ for(const t of act80()){if(t===E)continue;const [hx,hy]=dim80(t),r=t.but-t.s>8&&/va|vient|entre|part|sort|rentre/.test(t.st)&&!t.rec80;L.push({E:t,v:t.v,a:t.v.a,hx,hy,vit:t.vit||0,rou:r,pr:pr80(t)});if(t.T1)L.push({E:t,v:t.T1.v,a:t.T1.v.a,hx,hy,vit:t.vit||0,rou:r,pr:pr80(t),q:1})}
+ for(const l of limos67())if(l!==E&&l.m.x>0)L.push({E:l,v:l.m,a:l.m.angle||0,hx:demi49(l),hy:13,vit:l.v||0,rou:(l.st==='roule'||l.st==='rentre')&&l.but-l.s>8,pr:9,lim:1});
+ for(const m of motors)if(!m.fix22h)L.push({E:m,v:m,a:m.angle||0,hx:m.hx46||(m.tank?31:CAR_HX[m.type|0]||24),hy:m.hy46||(m.tank?20:CAR_HY[m.type|0]||14),vit:abs(m.speed||0),rou:false,pr:1,mot:1});
+ for(const t of KAS61.T)if(!t.r68&&t.st!=='loin')L.push({E:t,v:t.v,a:t.v.a,hx:41,hy:15,vit:abs(t.v.v||0),rou:false,pr:1});
+ return L}
+const rail80=l=>TR46.lim.includes(l)?(TR46.ZR||TR46.Z):CV67.Z;
+// le couloir qu'il va balayer, un gabarit tous les dix-huit pixels
+function couloir80(O,D=270){const k=O.E;let e=RT80.sw.get(k);if(e&&now-e.t<.1)return e.P;const P=[];if(O.rou){const n=min(D,k.but-k.s);if(O.lim){const Z=rail80(k);if(Z)for(let d=0;d<=n;d+=18){const p=route36(Z,k.s+d),f=k.l80?k.l80.c:0,a=atan2(p.dy,p.dx);P.push({x:p.x-sin(a)*f,y:p.y+cos(a)*f,a,d})}}else for(let d=0;d<=n;d+=18)P.push({...pose80(k.L,k.s+d),d})}RT80.sw.set(k,{t:now,P});return P}
+// ------------------------------------------------ de vrais virages : la corniche rejoint la piste, on fait le tour au lieu de pivoter ; les coins s'arrondissent
+const _80Graphe=graphe68;graphe68=function(){const deja=EQ68.G,G=_80Graphe();if(!deja){const {N,A}=G,pres=(x,y,id)=>{let m=-1,d=1e9;for(let i=0;i<N.length;i++){if(N[i][2]!==id)continue;const e=H(N[i][0]-x,N[i][1]-y);if(e<d){d=e;m=i}}return m},K=[pres(985,4844,'Rq')];for(const [x,y] of [[950,4838],[930,4814]]){N.push([x,y,'Rq']);A.push([]);K.push(N.length-1)}K.push(pres(930,4768,'Rw'));for(let i=1;i<K.length;i++)if(K[i]>=0&&K[i-1]>=0){const d=H(N[K[i]][0]-N[K[i-1]][0],N[K[i]][1]-N[K[i-1]][1]);A[K[i]].push([K[i-1],d]);A[K[i-1]].push([K[i],d])}}return G};
+const pas80=P=>{const o=[P[0]];let [x,y]=P[0],r=6;for(let i=1;i<P.length;i++){const [X,Y]=P[i];let d=H(X-x,Y-y);while(d>=r){x+=(X-x)*r/d;y+=(Y-y)*r/d;d-=r;r=6;o.push([x,y])}r-=d;x=X;y=Y}if(H(x-o[o.length-1][0],y-o[o.length-1][1])>.5)o.push([x,y]);return o};
+function arrondi80(E){const L=E.L,n=L.length,i0=max(0,F(E.s/6)+7),fb=pt68(L,E.but);if(n-i0<24)return;let P=L.map(p=>[p[0],p[1]]),bouge=false;
+ // un demi-tour sur place devient une vraie boucle, si la place existe
+ for(let i=i0+12;i<P.length-14;i++){const a=atan2(P[i-2][1]-P[i-9][1],P[i-2][0]-P[i-9][0]),z=atan2(P[i+9][1]-P[i+2][1],P[i+9][0]-P[i+2][0]);if(abs(ang80(z-a))<2.5)continue;const S=P[i-12],C=cos(a),Z=sin(a);let K=null;for(const R0 of [44,38])for(const g of [1,-1]){if(K)break;const q=[S];const pt=(f,l)=>[S[0]+C*f-Z*l*g,S[1]+Z*f+C*l*g];q.push(pt(20,6),pt(40,R0*.7));for(let t=80;t>=-80;t-=20)q.push(pt(74+cos(t*PI/180)*R0,sin(t*PI/180)*R0));q.push(pt(40,-R0*.7),pt(20,-6));if(q.every(([x,y])=>free(x,y,17,true)&&street30(x,y)<34))K=q}
+  if(K){let j=i+1;while(j<P.length-2&&H(P[j][0]-S[0],P[j][1]-S[1])>8&&j<i+30)j++;P=[...P.slice(0,i-12),...pas80(trace68([...K,P[j]])),...P.slice(j+1)];bouge=true;i+=40}else i+=16}
+ const m=P.length,Q=P.map(p=>[p[0],p[1]]);for(let g=0;g<2;g++){const O=Q.map(p=>[p[0],p[1]]);for(let i=i0;i<m-8;i++){const k=min(7,i-i0,m-8-i);if(k<1)continue;let x=0,y=0,w=0;for(let j=-k;j<=k;j++){const v=k+1-abs(j);x+=O[i+j][0]*v;y+=O[i+j][1]*v;w+=v}Q[i]=[x/w,y/w]}}
+ const f=Q.map((q,i)=>H(q[0]-P[i][0],q[1]-P[i][1])<1.5?1:free(q[0],q[1],17,true)&&street30(q[0],q[1])<4?1:0);for(let i=0;i<m;i++)if(H(Q[i][0]-P[i][0],Q[i][1]-P[i][1])>=1.5)bouge=true;if(!bouge)return;
+ for(let i=0;i<m;i++){let k=1;for(let j=max(0,i-8);j<=min(m-1,i+8);j++)if(!f[j])k=min(k,abs(i-j)/8);Q[i]=[P[i][0]+(Q[i][0]-P[i][0])*k,P[i][1]+(Q[i][1]-P[i][1])*k]}
+ const N=[...Q.slice(0,i0),...pas80(Q.slice(i0))],fin=E.but>(n-1)*6-30;let b0=0;if(fin)b0=(N.length-1)*6-((n-1)*6-E.but);else{let w=1e9;for(let i=i0;i<N.length;i++){const e=H(N[i][0]-fb[0],N[i][1]-fb[1])+abs(i*6-E.but)*.04;if(e<w){w=e;b0=i*6}}}
+ E.L=N;E.but=max(E.s+1,b0)}
+// ------------------------------------------------ la trajectoire se décale : à droite (positif) ou à gauche, en douceur ; tout ce qui suit passe au même endroit
+function base80(E){let B=E.b80;if(B&&B.L===E.L)return B;const v=E.v;let L=E.L;
+ // un nouveau trajet : on garde derrière soi le chemin déjà fait, pour pouvoir reculer
+ if(B&&E.s80!=null&&B.L.length>4){const p=pt68(B.L,E.s80),z=pose80(L,E.s);if(H(p[0]-v.x,p[1]-v.y)<16&&abs(ang80(z.a-v.a))<.7){let m=0,w=1e9;const io=min(B.L.length-1,F(E.s80/6));for(let i=max(0,io-60);i<=io;i++){const e=H(B.L[i][0]-L[0][0],B.L[i][1]-L[0][1]);if(e<w){w=e;m=i}}if(w<9&&m>2){const av=B.L.slice(max(0,m-90),m);L=[...av,...L];E.L=L;E.s+=av.length*6;E.but+=av.length*6}}}
+ arrondi80(E);L=E.L;
+ const n=L.length;B=E.b80={L,P:L.map(p=>[p[0],p[1]]),d:new Float32Array(n),r:new Float32Array(n),t:0,at:-9};B.N=B.P.map((p,i,a)=>{const q=a[max(0,i-2)],z=a[min(n-1,i+2)],l=H(z[0]-q[0],z[1]-q[1])||1;return [-(z[1]-q[1])/l,(z[0]-q[0])/l]});E.rec80=null;
+ // on s'arrête pour travailler : jamais au milieu, toujours au bord droit de la route
+ if(E.st==='vient'&&E.mis==='corps'){const i1=max(F(E.s/6)+14,F((E.but-(E.ecv||92)-66)/6)),e=F(E.but/6);for(const d of [28,24,20,16,12]){let ok=true;for(let i=i1+8;ok&&i<=e;i+=4)ok=sol80(gab80(B,()=>d,i*6),42,30);if(!ok)continue;for(let i=0;i<n;i++)B.r[i]=i<i1?0:d*sm31(0,12,i-i1);for(let i=0;i<n;i++)if(B.r[i])fixe80(B,i,B.r[i]);break}}
+ return B}
+function fixe80(B,i,d){B.d[i]=d;const p=B.P[i],q=B.N[i];B.L[i]=[p[0]+q[0]*d,p[1]+q[1]*d]}
+const pd80=(B,f,s)=>{const n=B.P.length-1,p=pt68(B.P,s),i=cl(R(s/6),0,n),d=f(i),q=B.N[i];return [p[0]+q[0]*d,p[1]+q[1]*d]};
+const gab80=(B,f,s)=>{const a=pd80(B,f,s-21),z=pd80(B,f,s+21);return {x:(a[0]+z[0])/2,y:(a[1]+z[1])/2,a:atan2(z[1]-a[1],z[0]-a[0])}};
+// le sol porte-t-il un véhicule ici ? pas de mur, pas d'arbre, pas d'eau, et pas plus d'un demi-gabarit dans l'herbe
+function sol80(p,hx,m=20){const C=cos(p.a),Z=sin(p.a);if(street30(p.x,p.y)>m)return false;for(const k of [8-hx,0,hx-8])if(!free(p.x+C*k,p.y+Z*k,13,true))return false;return true}
+// aller vers le décalage c à partir de l'indice i0 (vers l'avant si s=1, vers l'arrière si s=-1)
+const pente80=(B,i0,c,s=1)=>{const n=B.d.length,q=B.d[cl(i0,0,n-1)],m=max(5,abs(c-q)/1.25);return i=>{const k=(i-i0)*s;return k<=0?B.d[i]:q+(c-q)*sm31(0,m,k)}};
+// ce que l'on rencontre d'ici à N pixels, avec le décalage f : le premier obstacle, et à quelle distance
+function rencontre80(E,B,f,D,O,o={}){const [hx,hy]=dim80(E),r=min(D,E.but-E.s+4);for(const q of O)if(q.rou&&!q.q){const v=E.v;q.der=couloir80(q).some(w=>H(w.x-v.x,w.y-v.y)<34&&cos(ang80(w.a-v.a))>.35)} // il arrive derrière nous, dans notre sens
+ for(let d=o.d0||0;d<=r;d+=15){const p=gab80(B,f,E.s+d),A=bt80(p.x,p.y,p.a,hx+4,hy+2);
+  if(o.sol&&d>6&&!sol80(p,hx))return {sol:1,d};
+  for(const q of O){if(o.sauf===q.E)continue;const dx=q.v.x-p.x,dy=q.v.y-p.y;if(abs(dx)<100&&abs(dy)<100&&sat22e(A,bt80(q.v.x,q.v.y,q.a,q.hx,q.hy),2)){if(q.mot&&q.vit>12&&cos(ang80(q.a-p.a))>.3)continue;return {q,d}}
+   if(!q.rou||q.q||q.der||!(q.pr>pr80(E)||o.tous))continue;if(H(dx,dy)>430)continue;for(const w of couloir80(q)){if(abs(w.x-p.x)>90||abs(w.y-p.y)>90)continue;const c0=cos(ang80(w.a-p.a));if(c0>.35)continue;if(sat22e(A,bt80(w.x,w.y,w.a,q.hx,q.hy),1)){if(c0>-.35&&(d<8||w.d>150))continue;return {q,d,w,face:c0<-.35}}}}}
+ return null}
+const file80=[18,22,26,30,34,38,-18,-22,-26,-30,-34,-38],bord80=[12,-12,16,-16,20,-20,24,-24,28,-28,32,-32,36,-36,40,-40];
+function decide80(E,B,O){ // toutes les cent millisecondes : passer, se décaler, attendre, reculer
+ const i0=F((E.s+24)/6),n=B.d.length,m=rencontre80(E,B,i=>B.d[i],250,O),pose=f=>{for(let i=i0+1;i<n;i++)if(B.d[i]!==f(i))fixe80(B,i,f(i));B.at=now;RT80.sw.delete(E)};
+ if(!m){ // la voie est libre : on revient doucement au milieu
+  if(now-B.at>.9&&(()=>{for(let i=i0+2;i<min(n,i0+60);i+=4)if(abs(B.d[i]-B.r[i])>1)return true;return false})()){const q=B.d[i0],k0=max(5,abs(q)/1.25),f=i=>i<=i0?B.d[i]:B.r[i]+(q-B.r[i0])*(1-sm31(0,k0,i-i0));if(!rencontre80(E,B,f,210,O,{sol:1,tous:1}))pose(f)}
+  return null}
+ const q=m.q,mob=q.rou&&q.vit>8,dos=mob&&!m.face&&cos(ang80(q.a-gab80(B,i=>B.d[i],E.s+m.d).a))>.3;if(dos)return m; // il roule devant nous : on le suit
+ if(now-B.at>.5&&m.d>14){
+  // face à face entre deux véhicules du roi : chacun se range à sa droite
+  if(m.face&&q.E.b80&&q.E.L===q.E.b80.L){const K=q.E,G=K.b80,j0=F((K.s+24)/6);for(const [a,z] of [[17,17],[20,20],[12,24],[24,12]]){const f=pente80(B,i0,a),g=pente80(G,j0,z);if(rencontre80(E,B,f,230,O.filter(o=>o.E!==K),{sol:1})||rencontre80(K,G,g,230,autres80(K).filter(o=>o.E!==E),{sol:1}))continue;
+    // les deux couloirs ne se touchent plus
+    const A=[],Z=[],[hx,hy]=dim80(E),[kx,ky]=dim80(K);for(let d=-(E.T1?E.ec:0);d<=min(260,E.but-E.s);d+=22){const p=gab80(B,f,E.s+d);A.push(bt80(p.x,p.y,p.a,hx,hy))}for(let d=-(K.T1?K.ec:0);d<=min(260,K.but-K.s);d+=22){const p=gab80(G,g,K.s+d);Z.push(bt80(p.x,p.y,p.a,kx,ky))}if(A.some(a=>Z.some(z=>abs(a.x-z.x)<100&&abs(a.y-z.y)<100&&sat22e(a,z,1))))continue;
+    pose(f);for(let i=j0+1;i<G.d.length;i++)if(G.d[i]!==g(i))fixe80(G,i,g(i));G.at=now;RT80.sw.delete(K);return null}}
+  if(!mob||m.face)for(const c1 of m.face?file80:bord80){const f=pente80(B,i0,c1),D=min(E.but-E.s,m.d+130);if(!rencontre80(E,B,f,D,O,{sol:1})){pose(f);return null}}}
+ return m}
+// reculer : jusqu'à un endroit où l'autre peut passer
+function recule80(E,B,O,K){const [hx,hy]=dim80(E),e=E.T1?E.ec:0,ir=F((E.s-e-24)/6),W=couloir80(K).filter(w=>w.d<=270);if(!W.length||ir<6)return false;
+ const gene=(p,m)=>W.some(w=>abs(w.x-p.x)<100&&abs(w.y-p.y)<100&&sat22e(bt80(p.x,p.y,p.a,hx,hy),bt80(w.x,w.y,w.a,K.hx,K.hy),m));
+ for(let j=3;j<=min(95,ir-2);j+=3)for(const c1 of [0,20,28,34,40,-20,-28,-34,-40]){const f=c1===0?i=>B.d[i]:pente80(B,ir,c1,-1),s=E.s-j*6;const P=[gab80(B,f,s)];if(e)P.push(gab80(B,f,s-e));if(P.some(p=>gene(p,5)))continue;let ok=true;for(let d=0;ok&&d<=j*6;d+=18)for(const k of e?[0,e]:[0]){const p=gab80(B,f,E.s-d-k),A=bt80(p.x,p.y,p.a,hx+2,hy+1);if(c1&&!sol80(p,hx,30)||O.some(o=>abs(o.v.x-p.x)<100&&abs(o.v.y-p.y)<100&&o!==K&&!(o.E===K.E&&d<20)&&sat22e(A,bt80(o.v.x,o.v.y,o.a,o.hx,o.hy),1))){ok=false;break}}if(!ok)continue;
+  if(c1)for(let i=0;i<ir;i++)fixe80(B,i,f(i));E.rec80={s,K:K.E,t:now};RT80.sw.delete(E);bruit36('bois',E.v,.4);return true}
+ return false}
+// quelqu'un à pied devant le capot : on attend, les autres s'écartent
+function pieton80(E,v,dt,ar=1){const C=cos(v.a)*ar,Z=sin(v.a)*ar;let g=null;for(const u of units){if(u.car||u.dead||u.down||u.heli17||u.prison||u.ar63)continue;const x=u.x-v.x,y=u.y-v.y,f=x*C+y*Z,l=-x*Z+y*C;if(!(f>30&&f<92&&abs(l)<24))continue;if(u===me){g=u;continue}g=g||u;if(!u.ch46){const s=(l<0?-1:1)*66*dt,X=u.x-Z*s,Y=u.y+C*s;if(free(X,Y,5)){u.x=X;u.y=Y;u.walking=true;u.phase=(u.phase||0)+dt*8}}}
+ if(!g)for(const u of GD57.l){if(u.eq68||u.sai&&u.sai!==0)continue;const x=u.x-v.x,y=u.y-v.y,f=x*C+y*Z,l=-x*Z+y*C;if(f>34&&f<80&&abs(l)<20)return u}
+ if(!g)for(const u of pied81()){const x=u.x-v.x,y=u.y-v.y,f=x*C+y*Z,l=-x*Z+y*C;if(f>30&&f<84&&abs(l)<24)return u}return g}
+// avancer d'un pas sans jamais entrer dans une autre tôle ; une voiture vide, on la pousse au pas
+function cogne80(E,p,O,moi){const [hx,hy]=dim80(E),A=bt80(p.x,p.y,p.a,hx,hy);let m=0,mo=true;for(const q of O){if(q.v===moi||abs(q.v.x-p.x)>100||abs(q.v.y-p.y)>100)continue;const h=sat22e(A,bt80(q.v.x,q.v.y,q.a,q.hx,q.hy),1);if(h&&h.d>m){m=h.d;mo=!!q.mot}}return m?{d:m,mo}:null}
+function roule80(E,ds,O){ // renvoie ce qui a vraiment été parcouru
+ if(!ds)return 0;const v=E.v,p=pose80(E.L,E.s+ds),h=cogne80(E,p,O,v);if(h){const a=cogne80(E,{x:v.x,y:v.y,a:v.a},O,v);if(!(a&&h.d<a.d-1e-4)){if(!(h.mo&&(E.bl||0)>2.4&&h.d<5))return 0;ds=cl(ds,-.25,.25)}}
+ E.s+=ds;return ds}
+function conduit80(E,dt,vm,acc,fre){
+ const B=base80(E),T1=E.T1,v=E.v,O=autres80(E);E.s80=E.s;E.rec80??=null;
+ if(!(now<(E.n80||0))){E.n80=now+.1+.02*((E.num||0)%3);if(E.rec80){const K=E.rec80.K,o=O.find(q=>q.E===K&&!q.q);if(E.s<=E.rec80.s+1){const W=o&&o.rou?couloir80(o):[],[hx,hy]=dim80(E);let g=false;for(let d=0;!g&&d<=190;d+=18){const p=pose80(E.L,E.s+d),A=bt80(p.x,p.y,p.a,hx+4,hy+2);g=O.some(q=>q.E===K&&abs(q.v.x-p.x)<100&&abs(q.v.y-p.y)<100&&sat22e(A,bt80(q.v.x,q.v.y,q.a,q.hx,q.hy),1))||W.some(w=>abs(w.x-p.x)<100&&abs(w.y-p.y)<100&&cos(ang80(w.a-p.a))<.35&&sat22e(A,bt80(w.x,w.y,w.a,o.hx,o.hy),1))}if(!g||now-E.rec80.t>40){E.rec80=null;B.at=now}}}
+  else{E.ob80=decide80(E,B,O);if(E.ob80&&E.ob80.q&&E.ob80.d<70&&(E.att80=(E.att80||0)+.12)>1){const q=E.ob80.q,K=q.E;
+   // qui recule ? le moins pressé ; s'il ne peut pas, l'autre
+   if(q.rou&&!q.mot&&!(K.rec80)){if(q.pr>pr80(E)){if(!recule80(E,B,O,q)){E.ko80=now;}}else if(q.lim||now-(K.ko80||-9)<1.5)recule80(E,B,O,q)}}else if(!E.ob80)E.att80=0}}
+ // la vitesse voulue
+ let ds;const r=E.but-E.s;
+ if(E.rec80){const d=E.s-E.rec80.s,vz=min(38,6+Math.sqrt(max(0,d)*2*22)),g=pieton80(E,T1?T1.v:v,dt,-1);E.vit+=cl((g||d<.6?0:-vz)-E.vit,-dt*40,dt*70);ds=max(-d,E.vit*dt);E.bl=0}
+ else{const g=r>24?pieton80(E,v,dt):null,ob=E.ob80;E.bl=g||ob&&ob.d<40?(E.bl||0)+dt:max(0,(E.bl||0)-dt*2);if(g===me&&E.r68)ecarte61(E,dt);E.g80=g;
+  const a=pt68(E.L,E.s+10),z=pt68(E.L,E.s+44),e=pt68(E.L,E.s+78),vi=ang80(atan2(e[1]-z[1],e[0]-z[0])-atan2(z[1]-a[1],z[0]-a[0]));let c0=min(vm*(1-min(.64,abs(vi)*.78)),max(7,Math.sqrt(max(0,r)*2*acc)));
+  if(g&&(E.bl<5||g===me))c0=0;if(ob){const d=max(0,ob.d-20);c0=min(c0,d<4?(ob.q&&ob.q.mot&&E.bl>2.4?10:0):Math.sqrt(2*fre*.55*d))}
+  E.vit+=cl(c0-E.vit,-dt*fre,dt*acc);ds=min(r,E.vit*dt)}
+ const f=roule80(E,ds,O);if(!f&&abs(ds)>.02)E.vit*=.4;
+ // la remorque du convoi : le deuxième véhicule suit la même trace, à sa propre vitesse
+ if(T1){const w=T1.v,but=E.ecv||92,s1=E.s-E.ec-f;let d1;if(E.rec80)d1=f;else{const q=E.ec+f-but;T1.v1=(T1.v1||0)+cl(max(0,max(0,E.vit)+cl(q*1.1,-24,26))-(T1.v1||0),-dt*fre,dt*acc*1.4);d1=min(T1.v1*dt,max(0,E.ec+f-84))}
+  const a=pose80(E.L,s1),p=pose80(E.L,s1+d1),Q=[...O,{v:E.v,a:pose80(E.L,E.s).a,hx:42,hy:15,E}],me1=pose80(E.L,E.s);Q[Q.length-1].v=me1;const vr=abs(ang80(me1.a-p.a))>.25;if(vr){Q[Q.length-1].hx=47;Q[Q.length-1].hy=19}const h=cogne80(E,p,Q,w);if(h){const k=cogne80(E,a,Q,w);if(!(k&&h.d<k.d-1e-4)){d1=0;T1.v1=0}}
+  E.ec=E.s-(s1+d1);const x0=w.x,y0=w.y;pose68v(v,E.L,E.s);pose68v(w,E.L,E.s-E.ec);w.v=dt>0?min(90,H(w.x-x0,w.y-y0)/dt)*(d1<0?-1:1):0}else pose68v(v,E.L,E.s);
+ v.v=E.vit;E.s80=E.s;moteur61(E);
+ return !E.rec80&&E.but-E.s<1.2&&(!T1||E.ec<(E.ecv||92)+3||(E.fi80=(E.fi80||0)+dt)>4&&!(E.fi80=0))}
+avance68=function(T0,dt,vm){return conduit80(T0,dt,vm,26,70)};
+// une voiture des gardes arrêtée derrière une autre, tout près de toi : on descend là
+avance69=function(q,dt,vm){if(q.st==='va'&&q.vit<4&&me&&(q.g80===me&&q.bl>.5||q.bl>1.4&&!q.rec80&&q.ob80?.q&&!q.ob80.q.rou&&H(me.x-q.v.x,me.y-q.v.y)<330))return true;return conduit80(q,dt,vm,58,120)};
+// ------------------------------------------------ les limousines : elles contournent ce qui est arrêté, et n'entrent dans rien
+function limo80(l,Z,dt){const o=l.l80||(l.l80={f:0,r:0,c:0,n:0,s:l.s,at:-9});const hx=demi49(l),gab=(d,c1)=>{const p=route36(Z,l.s+d),a=atan2(p.dy,p.dx);return {x:p.x-sin(a)*c1,y:p.y+cos(a)*c1,a}};
+ if(now>o.n){o.n=now+.1;const V=TR46.lim,O=autres80(l).filter(q=>!V.includes(q.E)&&!(q.mot&&q.vit>14)),va=(c1,D)=>{for(let d=0;d<=D;d+=15){const u=cl(d/70,0,1),p=gab(d,o.f+(c1-o.f)*u*u*(3-2*u)),A=bt80(p.x,p.y,p.a,hx-1+min(5,d*.12),12+min(3,d*.06));if(c1&&d>30&&!sol80(p,hx,14))return {d,sol:1};for(const q of O)if(abs(q.v.x-p.x)<110&&abs(q.v.y-p.y)<110&&sat22e(A,bt80(q.v.x,q.v.y,q.a,q.hx-(d?0:1),q.hy-(d?0:1)),d?1:0))return {d,q}}return null},D=min(200,max(20,l.but-l.s));
+  const m=va(o.c,D);if(m&&m.q&&now-o.at>.4){for(const c1 of [0,12,-12,16,-16,20,-20,24,-24,28,-28,32,-32])if(c1!==o.c&&!va(c1,min(D,m.d+150))){o.c=c1;o.at=now;break}}else if(!m&&o.c&&now-o.at>1.2&&!va(0,D)){o.c=0;o.at=now}
+  o.m=m&&m.q&&va(o.c,D)||null}
+ return o}
+// trop près pour braquer : tout le cortège recule d'une demi-longueur, puis contourne
+function arriere80(Z,dt){const L=TR46.lim;if(!L.length)return false;if(!(Z.r80>0)){if(now<(Z.n80||0)||!L.every(l=>(l.st==='roule'||l.st==='rentre')&&(l.v||0)<2))return false;const l=L.find(l=>l.at80>2.2&&l.l80&&l.l80.m&&l.l80.m.d<62&&(l.l80.m.q?.vit||0)<4);if(!l)return false;Z.n80=now+5;
+  const z=L[L.length-1],d=58,p=route36(Z,z.s-d/2),a=atan2(p.dy,p.dx),A=bt80(p.x,p.y,a,demi49(z)+d/2+4,15);if(autres80(z).some(q=>!L.includes(q.E)&&sat22e(A,bt80(q.v.x,q.v.y,q.a,q.hx,q.hy),1))||units.some(u=>!u.car&&!u.dead&&abs(u.x-p.x)<90&&H(u.x-p.x,u.y-p.y)<70&&abs(-(u.x-p.x)*sin(a)+(u.y-p.y)*cos(a))<20))return false;Z.r80=d}
+ const d=min(Z.r80,26*dt);Z.r80-=d;for(const l of L){l.s-=d;l.v=0;if(l.l80){l.l80.s=l.s;l.l80.r+=(l.l80.f-l.l80.r)*min(1,d/48)}pose46(l,Z)}if(Z.r80<=.01){Z.r80=0;Z.n80=now+5;for(const l of L)if(l.l80){l.l80.n=0;l.l80.at=-9;l.at80=0}}return true}
+const _80Pose=pose46;pose46=function(l,Z){_80Pose(l,Z);const o=l.l80;if(!o)return;const ds=cl(l.s-o.s,0,30);o.s=l.s;o.f+=cl(o.c-o.f,-ds*.3,ds*.3);o.r+=(o.f-o.r)*min(1,ds/48);if(abs(o.f)<.05&&abs(o.r)<.05)return;const m=l.m,a=m.angle||0,k=(o.f+o.r)/2;m.x-=sin(a)*k;m.y+=cos(a)*k;m.angle=a+atan2(o.f-o.r,48);for(const u of [l.st==='roule'||l.st==='rentre'?l.u:null,l.ch&&l.ch.dans46!==false?l.ch:null])if(u){u.x=u.px=m.x;u.y=u.py=m.y}};
+
+// ---------------------------------------------------------------- Obaytar 6.5 • (j) le roi va aux décapitations à pied, avec sa garde, et il en revient ; le condamné sort du château derrière lui ; personne ne surgit
+// ph : va (du trône à la loge) • entre (il passe par le côté de la loge) • assis • sort • retour
+const AR81={ph:'',t:0,x:1230,f:1,n:0,Q:null,tr:[],c:null,det:0,ob:0},LOG81={x:1230,y:4504,x0:1195,x1:1265,dos:4486},RUE81=4364,ATT81=[1446,4440],
+ POS81=[[1172,4434],[1288,4434],[1152,4439],[1308,4439]];
+const roi81=()=>AR81.ph==='entre'||AR81.ph==='assis'||AR81.ph==='sort';
+// ------------------------------------------------ la loge : le fond est l'image habituelle, trône vide ; le roi est dessiné vivant, puis ce qui est devant lui
+let LF81=null;
+function devant81(){if(LF81)return LF81;const k=cv(84,108),A=ATL57,I=doux57(IMG57.at),D=A.dais,Lg=A.loge;drawIn(k,()=>{c.imageSmoothingEnabled=false;c.drawImage(I,D[0],D[1],80,28,2,0,80,28);c.drawImage(I,D[0],D[1]+61,80,14,2,28,80,14);for(let y=42;y<94;y++)for(const x of [3,69])c.drawImage(I,D[0]+x,D[1]+76+(y-42)%18,8,1,x+2,y,8,1);c.drawImage(I,Lg[0],Lg[1]+43,84,20,0,88,84,20)});return LF81=k}
+function loge81(){const A=AR81,L=LOG81,t=now,as=A.ph==='assis',cl=sin(t*.7)>.985||sin(t*.43+1)>.992,u=observer();
+ c.save();c.beginPath();c.rect(L.x0,4452,L.x1-L.x0,60);c.clip();c.translate(R(A.x),L.y);franck69r({m:as?'assis':A.w?'marche':'debout',ph:(A.phs||0)*1.5,f:as?1:A.f,t,cl,n:A.n,hx:as?R(sin(t*.23)*.8):0});c.restore();c.drawImage(devant81(),L.x-42,4516-106);
+ if(as&&u&&H(u.x-1230,u.y-4504)<250)etq46(tr('ROI FRANCK','ROUE FRANCK'),1230,4444,'#ffe39a',{fixe:1})}
+const _81Stage=stage29;stage29=function(list){const r=_81Stage(list);if(mode!=='match')return r;if(roi81()&&visible({x:1230,y:4470},90))r.push({y:4516.4,d29:loge81});
+ for(const q of PLA81)if(visible(q,80))r.push({y:q.z,d29:()=>nom81(q)});return r};
+// ------------------------------------------------ son chemin : le tapis bleu, la cour, le bord nord de l'allée, et l'arrière de la loge
+function garde81(){const G=GD57.l.filter(g=>g.roi&&!g.sai&&!g.ch69&&!g.eq68).slice(0,4);G.forEach((g,i)=>{g.cv67=1;g.in67=null;g.k=0;g.r67=i;g.ret69=0});return G}
+function prend81(ph,x,y){Object.assign(CV67,{on:true,ph:'descend',t:0,Z:null,L:[],G:garde81(),x,y,f:1,w:0,phs:0,av:0,tir:0,vu:0,nod:0,s:0,att:0,dedans:false});ROI57.on=false;Object.assign(AR81,{ph,t:0,n:0,det:0,ob:0,tr:[]})}
+function part81(){if(AR81.ph||CV67.on||CH67.on||!ROI57.on)return false;prend81('va',2080,3691);CV67.Q=ligne67([[2080,3691],[2080,RUE81],[1262,RUE81],[1230,4392],[1230,LOG81.dos]]);return true}
+// pendant le noir, il s'est déjà installé
+function pose81(){if(CH67.on)return;if(CV67.on&&!AR81.ph)rentre67(true);prend81('assis',1230,4491);CV67.dedans=true;AR81.x=1230;AR81.w=0;CV67.G.forEach((g,i)=>{[g.x,g.y]=POS81[i];g.m='garde';g.f=i&1?-1:1})}
+const lig81=P=>ligne67(P.filter((q,i)=>!i||H(q[0]-P[i-1][0],q[1]-P[i-1][1])>1));
+function rentre81(){const V=CV67,x=V.x,y=V.y;V.Q=lig81(x>2040?[[x,y],[2080,y],[2080,3691]]:y<RUE81-8?[[x,y],[x,RUE81],[2080,RUE81],[2080,3691]]:[[x,y],[x,min(y,4392)],[x+32,RUE81],[2080,RUE81],[2080,3691]]);V.s=0;AR81.ph='retour';AR81.t=0;AR81.det=0}
+function fini81(net){const V=CV67;for(const g of V.G)g.cv67=0;V.on=false;V.dedans=false;V.ph='';V.G=[];V.L=[];V.next=max(V.next||0,80+rnd(40));ROI57.on=true;AR81.ph='';if(net)AR81.tr.length=0}
+// un véhicule sur son chemin : il attend ; s'il ne bouge pas, on passe à côté
+function obst81(x,y,ux,uy,d0,d1,l0){let m=null;for(const q of autres80(null)){const C=abs(cos(q.a)),Z=abs(sin(q.a)),hx=q.hx*C+q.hy*Z,hy=q.hx*Z+q.hy*C,dx=q.v.x-x,dy=q.v.y-y,f=dx*ux+dy*uy,l=abs(-dx*uy+dy*ux),ef=hx*abs(ux)+hy*abs(uy),el=hx*abs(uy)+hy*abs(ux);if(f+ef<d0||f-ef>d1||l>el+l0)continue;if(!m||f-ef<m.d)m={d:f-ef,q,hx,hy}}return m}
+function detour81(o){const V=CV67,Q=V.Q,p=sur67(Q,V.s),fin=[];let s=0;for(let i=1;i<Q.P.length;i++){s+=H(Q.P[i][0]-Q.P[i-1][0],Q.P[i][1]-Q.P[i-1][1]);if(s>V.s+o.d+o.hx*2+40)fin.push(Q.P[i])}if(!fin.length)return;const sg=p.ux<0?-1:1,q=o.q.v,sud=q.y+o.hy+20,nord=q.y-o.hy-18,y=sud<4412?sud:nord;V.Q=lig81([[p.x,p.y],[q.x-sg*(o.hx+22),y],[q.x+sg*(o.hx+18),y],[q.x+sg*(o.hx+46),RUE81],...fin]);V.s=0;AR81.det=1}
+function marche81(dt,v){const V=CV67,p=sur67(V.Q,V.s);if(V.y>4300&&V.y<4400){const o=obst81(p.x,p.y,p.ux,p.uy,6,o81(V),16);if(o){AR81.ob+=dt;V.w=0;escorte67(dt);if(AR81.ob>(o.q.rou?7:2.2)&&abs(p.ux)>.8&&o.d>10){AR81.ob=0;detour81(o)}return false}}AR81.ob=max(0,AR81.ob-dt);const f=marche67(dt,v);if(V.y>4120){const L=AR81.tr,e=L[L.length-1];if(!e||H(e[0]-V.x,e[1]-V.y)>5)L.push([V.x,V.y])}return f}
+const o81=V=>V.w?46:58;
+function roi81t(dt){const A=AR81,V=CV67;A.t+=dt;V.t+=dt;const S=AR63.ph;
+ if(A.ph==='va'){if(!S){rentre81();return}V.ph=V.y<4236?'descend':'a81';const r=V.Q.L-V.s;if(r<104){ // tout près : les gardes prennent leur place, lui passe derrière la loge
+   V.G.forEach((g,i)=>{if(!g.sai&&va57(g,POS81[i][0],POS81[i][1],70,dt)){g.m='garde';g.f=i&1?-1:1}});V.s=min(V.Q.L,V.s+50*dt);V.w=1;V.phs+=dt*6;const p=sur67(V.Q,V.s);V.x=p.x;V.y=p.y;if(abs(p.ux)>.35)V.f=p.ux<0?-1:1;if(V.s>=V.Q.L){V.dedans=true;V.w=0;V.ph='descend';A.ph='entre';A.t=0;A.x=1230-50;A.f=1;A.phs=0;A.w=0}return}
+  marche81(dt,54);return}
+ if(A.ph==='entre'||A.ph==='assis'||A.ph==='sort'){V.x=1230;V.y=4491;V.G.forEach((g,i)=>{if(!g.sai&&va57(g,POS81[i][0],POS81[i][1],70,dt)){g.m='garde';g.f=i&1?-1:1}})}
+ if(A.ph==='entre'){if(A.t<.7)return;if(A.x<1230){A.w=1;A.phs+=dt*6;A.x=min(1230,A.x+44*dt);A.z=A.t;return}A.w=0;A.n=sm31(.35,.7,A.t-A.z)*(1-sm31(1.05,1.4,A.t-A.z));if(A.t-A.z>1.7){A.ph='assis';A.t=0;A.n=0}return}
+ if(A.ph==='assis'){ // un signe de tête : la hache peut monter ; un autre quand on lui montre la tête
+  const T1=S==='leve'?AR63.t:S==='tour'&&AR63.C68&&PAS_68[AR63.C68.et]&&PAS_68[AR63.C68.et][0]==='roi'?AR63.C68.te:-1;A.n=T1<0?0:sm31(.35,.75,T1)*(1-sm31(1.15,1.6,T1));if(!S||S==='fin'&&AR63.t>4.2){A.ph='sort';A.t=0;A.n=0;A.w=0;A.f=1}return}
+ if(A.ph==='sort'){if(A.t<.8)return;if(A.x>1230-50){A.f=-1;A.w=1;A.phs+=dt*6;A.x-=44*dt;A.z=A.t;return}A.w=0;if(A.t-A.z<.6)return;V.dedans=false;V.x=1230;V.y=LOG81.dos;V.f=1;A.tr.length=0;rentre81();return}
+ if(A.ph==='retour'){V.ph=V.y<4236?'descend':'a81';if(marche81(dt,54)){V.w=0;fini81()}}}
+const _81Cort=cortege67;cortege67=function(dt){if(!AR81.ph)return _81Cort(dt);if(matchEnd){rentre67();return}roi81t(dt)};
+const _81Rentre=rentre67;rentre67=function(...a){AR81.ph='';CV67.dedans=false;return _81Rentre(...a)};
+// ------------------------------------------------ le condamné : pris loin des regards, il sort du château derrière le roi, mains liées, entre deux hommes d'armes
+const libre81=()=>units.filter(u=>u!==me&&u!==gypsy&&libre37(u)&&!u.car&&!u.cuff&&!u.k29&&!u.sac34&&!u.chef46&&!u.as67&&!visible(u,80)&&dist(u,me)>300);
+function arrive81(v){ // d'où il vient : le vestibule du château, sinon la route du pont
+ const o=observer(),D=[[2080,4166],[1110,4272]].find(q=>q[0]>2000&&ouvert57()<.02||!visible({x:q[0],y:q[1]},56)&&(!o||q[0]<2000||!chez57(o.x,o.y)));if(!D)return false;const A=AR63;if(v.aiding)releaseHelp(v);v.ar63=1;v.m81=1;v.x=D[0];v.y=D[1];v.px=v.x;v.py=v.y;v.slot=0;v.walking=false;
+ AR81.c={x:v.x,y:v.y,i:0,L:D[0]>2000?[[2080,4240],[2080,RUE81]]:[[1110,4352],[1130,RUE81],[1390,RUE81]],loin:D[0]<2000};A.G.forEach((g,i)=>{g.x=v.x+(i?17:-17);g.y=v.y-1;g.m='marche'});return true}
+function mene81(dt){const A=AR63,v=A.v,C=AR81.c;if(!v||!C)return;v.hp=max(v.hp,20);v.safe=.14;v.target=v.asked=v.orders=null;v.down=false;v.slot=0;v.reload=0;v.stun=max(v.stun||0,.2);v.kx=v.ky=0;v.car=null;v.walking=false;v.fall29=v.k29=null;
+ let q=C.L[C.i];if(!q&&!C.ar){if(!C.fin){C.fin=1;C.L=C.loin?[]:[[1462,RUE81]];C.L.push(C.loin?[1430,4396]:[1452,4392],ATT81);C.i=0;q=C.L[0]}else C.ar=1}
+ if(q){const dx=q[0]-C.x,dy=q[1]-C.y,d=H(dx,dy),ux=dx/(d||1),uy=dy/(d||1),V=CV67,pr=AR81.ph==='va'&&H(V.x-C.x,V.y-C.y)<92&&!C.loin,ob=C.y>4300&&obst81(C.x,C.y,ux,uy,0,34,12);if(!pr&&!ob){const m=min(d,46*dt);C.x+=ux*m;C.y+=uy*m;v.walking=true;v.phase=(v.phase||0)+dt*7;if(abs(dx)>3)v.face=dx<0?-1:1;if(d-m<1)C.i++}}
+ v.x=C.x;v.y=C.y;v.px=v.x;v.py=v.y;const u=me;if(u&&!u.dead&&!u.down&&!u.car&&!AR63.as)pousse67(u,v.x,v.y,20,dt);
+ A.G.forEach((g,i)=>{const n=C.ar?0:1,X=v.x+(i?17:-17),Y=v.y-1,d=H(X-g.x,Y-g.y);g.t+=0;if(d>1.4){const m=min(d,64*dt);g.x+=(X-g.x)/d*m;g.y+=(Y-g.y)/d*m;g.ph+=m*.2;g.m='marche';if(n)g.f=v.face||1}else{g.m=v.walking?'marche':'saisit';if(v.walking){g.ph+=dt*9;g.f=v.face||1}else g.f=i?-1:1}})}
+const _81Scene=scene63;scene63=function(dt){const A=AR63;if(A.ph==='annonce'&&!A.moi){
+  if(!A.v||!A.v.m81&&(A.v.dead||A.v.down||!units.includes(A.v)||!libre37(A.v)||visible(A.v,80)||A.v.car)){const L=libre81();A.v=L[F(Math.random()*L.length)]||null}
+  if(A.v&&!A.v.m81&&(AR81.ph==='va'&&CV67.y>4300||AR81.ph!=='va'&&A.t>3))arrive81(A.v);
+  if(!A.v){A.t+=dt;foule63(dt);if(A.t>60)ferme63();return}}
+ const r=_81Scene(dt);if(A.ph==='annonce'&&A.v&&A.v.m81)mene81(dt);return r};
+const pret81=A=>A.t>110||!!A.v&&!!A.v.m81&&!!AR81.c&&!!AR81.c.ar&&(AR81.ph===''||AR81.ph==='assis')&&(!EQ68.att||EQ68.att.st==='attend'||A.t>90);
+const _81Ouvre=ouvre63;ouvre63=function(v,moi){AR81.c=null;const r=_81Ouvre(v,moi);if(moi)pose81();else part81();return r};
+const _81Ferme=ferme63;ferme63=function(){const v=AR63.v;if(v)v.m81=0;AR81.c=null;return _81Ferme()};
+const _81Start=start;start=function(...a){AR81.ph='';AR81.c=null;AR81.tr.length=0;for(const q of ZON81){q.in=false;q.t=-99}const r=_81Start(...a);for(const u of units)u.m81=0;return r};
+// ------------------------------------------------ les noms gravés : Göraudaya sur les deux pavillons de l'arène, Tsorskobyeka au-dessus de la porte de la caserne ; et on les lit en arrivant
+const PLA81=[],ZON81=[{n:'Göraudaya',fr:'l’arène du roi',br:'arena ar roue',in:false,t:-99,z:u=>H((u.x-1230)/170,(u.y-4668)/138)<1},{n:'Tsorskobyeka',fr:'la caserne des gardes',br:'kazarn ar warded',in:false,t:-99,z:u=>u.x>2712&&u.x<2960&&u.y>4552&&u.y<4850}];
+function lieu81(){const u=me;if(!u||u.dead||flight||u.heli17||u.prison||u.cuff)return;for(const q of ZON81){const d=q.z(u);if(d&&!q.in&&now-q.t>45&&!SAI57.ph&&!AR63.moi&&now-DAS67.t>3.4){q.t=now;q.in=true;toast(q.n+' · '+tr(q.fr,q.br),2.8)}else if(!d)q.in=false}}
+function nom81(q){const p=q.id&&RV29.g.get(q.id)?.p||0,a=cl(1-p*2.4,0,1);if(a<.02)return;const w=q.w,x=q.x,y=q.y;c.save();c.globalAlpha=a;b(x-w-1,y-1,w*2+2,14,'#3a2a10');b(x-w,y,w*2,12,'#d8a63c');b(x-w,y,w*2,1,'#ffe39a');b(x-w+1,y+1,w*2-2,10,'#1d3a9c');b(x-w+1,y+1,w*2-2,2,'#2c50c4');for(const X of [x-w-3,x+w]){b(X,y+3,3,6,'#3a2a10');b(X,y+4,3,4,'#d8a63c')}word(q.n,x+1,y+10,'#0e1c50',q.s);word(q.n,x,y+9,'#ffe39a',q.s);c.restore()}
+PLA81.push({x:1057,y:4712,z:4778.5,w:36,n:'GÖRAUDAYA',s:11},{x:1403,y:4712,z:4778.5,w:36,n:'GÖRAUDAYA',s:11},{x:2836,y:4700,z:4739.5,w:42,n:'TSORSKOBYEKA',s:10,id:50});
+const _81Tick=tick;tick=function(dt){const r=_81Tick(dt);if(mode==='match'&&me&&!isPaused&&!matchEnd)try{lieu81()}catch(e){warn28('noms',e)}return r};
+window.__obaytarV81={AR81,roi81,part81};
+// à pied sur la route : le roi, le condamné et ses deux gardes ; les véhicules s'arrêtent
+function pied81(){const L=[],V=CV67,v=AR63.v;if(V.on&&!V.dedans&&!V.L.length)L.push(V);if(AR63.ph&&v&&(v.m81||AR63.ph==='entree')){L.push(v);for(const g of AR63.G)L.push(g)}return L}
+// ------------------------------------------------ un repère au bord de l'écran, dans la vraie direction
+function bord81(a,m=30){const X=cos(a),Y=sin(a),k=min((viewW/2-m)/max(.001,abs(X)),(viewH/2-m-10)/max(.001,abs(Y)));return [viewW/2+X*k,viewH/2+Y*k]}
+// ------------------------------------------------ un véhicule de biais : tourné pixel par pixel (la couleur la plus présente gagne), le trait noir refermé ; cent vingt caps gardés en mémoire
+const NET81=new WeakMap();let nb81=0;
+function net81(k,dx,dy,a){if(!liss79(a)){c.imageSmoothingEnabled=false;c.drawImage(k,dx,dy);return}
+ let e=NET81.get(k);if(!e||e.dx!==dx){e={S:new Uint32Array(k.getContext('2d').getImageData(0,0,k.width,k.height).data.buffer),dx,M:new Map()};NET81.set(k,e)}
+ const n=120,q=((R(a/T*n)%n)+n)%n;let m=e.M.get(q);if(!m){const w=k.width,h=k.height,r=Math.ceil(max(H(dx,dy),H(w+dx,dy),H(dx,h+dy),H(w+dx,h+dy)))+1;m={r,k:tour81(e.S,w,h,-dx,-dy,q/n*T,r)};if(e.M.size>71)e.M.delete(e.M.keys().next().value);e.M.set(q,m);nb81++}
+ c.save();c.rotate(-a);c.imageSmoothingEnabled=false;c.drawImage(m.k,-m.r,-m.r);c.restore();c.imageSmoothingEnabled=false}
+function tour81(S,w,h,cx,cy,a,r){const D=r*2,k=cv(D,D),g=ctx(k),I=g.createImageData(D,D),O=new Uint32Array(I.data.buffer),C=cos(a),Z=sin(a),q=[0,0,-.3,-.3,.3,-.3,-.3,.3,.3,.3],v=[0,0,0,0,0],noir=0xff0c0705;
+ for(let y=0;y<D;y++)for(let x=0;x<D;x++){const X0=x+.5-r,Y0=y+.5-r,U=X0*C+Y0*Z+cx,V=-X0*Z+Y0*C+cy;if(U<-1||V<-1||U>w+1||V>h+1)continue;let m=0,b0=0;
+  for(let j=0;j<5;j++){const X=X0+q[j*2],Y=Y0+q[j*2+1],u=F(X*C+Y*Z+cx),t=F(-X*Z+Y*C+cy);v[j]=u<0||t<0||u>=w||t>=h?0:S[t*w+u]}
+  for(let j=0;j<5;j++){let n=j?1:1.6;for(let l=0;l<5;l++)if(l!==j&&v[l]===v[j])n++;if(n>b0){b0=n;m=v[j]}}O[y*D+x]=m}
+ const A=O.slice(),nu=z=>{const t=A[z];return (t>>>24)>200&&(t&255)+(t>>>8&255)+(t>>>16&255)>150};for(let y=1;y<D-1;y++)for(let x=1;x<D-1;x++){const j=y*D+x;if((A[j]>>>24)<90&&(nu(j-1)||nu(j+1)||nu(j-D)||nu(j+D)))O[j]=noir}g.putImageData(I,0,0);return k}
 
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
