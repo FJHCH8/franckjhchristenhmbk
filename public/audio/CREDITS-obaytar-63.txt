@@ -1,0 +1,14 @@
+Obaytar 6.3 : sirènes de l'île royale
+
+obaytar-63-royaume.mp3
+  Mélodies fabriquées pour le jeu, à partir du son de quatre enregistrements :
+  - « siren_med.wav » par UncleSigmund, freesound.org/people/UncleSigmund/sounds/117120, licence CC0
+    (« la manivelle »)
+  - « Siren 2.wav » par Benboncan, freesound.org/people/Benboncan/sounds/67358, licence CC BY
+    (« le grand cri »)
+  - « 20070224.siren.flac » par dobroide, freesound.org/people/dobroide/sounds/31482, licence CC BY
+    (« la voix blanche »)
+  - « Siren.wav » par daveincamas, freesound.org/people/daveincamas/sounds/43806, licence CC BY
+    (« les trois appels »)
+  Extraits par la collection ESC-50 (K. J. Piczak), redécoupés, transposés et mixés.
+  La sirène des gardes est entièrement fabriquée pour le jeu.
