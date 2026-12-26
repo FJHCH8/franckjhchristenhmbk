@@ -834,7 +834,7 @@ function soldier(p,t,pose=false){if(p.horse&&!pose)return mustang(p,t);
  b(2,-23,2,3,ink);dot(2,-23,paper);b(-7,-19,2,1,dark);b(-6,-18,2,1,dark);
  if(s[0]===6)tete46(p)
  }
- if(!p.sp17&&s[0]!==6&&!pose&&((t+p.id*.37)%3.7<.085||p.dead||p.fx>.07)){
+ if(!p.sp17&&s[0]!==6&&!pose&&((t+p.id*.37)%3.7<.085||p.dead||p.dort82||p.fx>.07)){
  for(let d of tm?[2]:[-4,6]){let y=tm?-23:-21;b(d,y,2,3,animal);b(d,y+1,2,1,ink)}}
  if(!pose&&s[0]!==6&&p.talking>t&&sin(t*22)>0)b(tm?5:1,tm?-17:-15,tm?6:3,2,'#511c1b');
  if(gear===1){box(-10,-28,19,5,'#525e47','#a3ac85');b(-7,-30,13,3,'#67755b');b(-10,-24,21,2,'#343c30');b(2,-27,4,2,stripe)}
@@ -2105,7 +2105,7 @@ function render(t){
  for(let m of motors)if(visible(m))drawVehicle(m);try{drawTow26()}catch(e){}
 
  for(let p of [...units].sort((a,b)=>a.y-b.y)){
- if(p.prison||!visible(p)||p.car||flight&&p===me||p.team!==side&&smokeScreen(observer(),p)||p.dead&&!p.down&&p.corpse24>now-5)continue;
+ if(p.prison||!visible(p)||p.car||flight&&p===me||p.nd82||p.team!==side&&smokeScreen(observer(),p)||p.dead&&!p.down&&p.corpse24>now-5)continue;
  let x=R(p.x),y=R(p.y);
  oval(x,y+1,11,4,'#060f1644');c.save();c.translate(x,y);
  if(p.down){c.translate(0,1.3*sin(t*4));c.rotate(p.face*(-1.16+.04*sin(t*4)));c.scale(.88,.88);c.translate(0,-2)}else if(p.aiding&&p.aiding.aid){c.scale(1,.74)}else if(p.dead){if(!isFinite(p.dead)||p.dead<11){c.restore();continue}let a=cl((15-p.dead)/.41,0,1);c.rotate(-p.face*(1-(1-a)**3)*1.5);c.scale(1-.27*a,1-.27*a);c.globalAlpha=1-.32*a}
@@ -2367,7 +2367,7 @@ const row=(a,t)=>'<div class="row"><span>'+a+'</span><small>'+t+'</small></div>'
 // ---------------------------------------------------------------- Obaytar 4.8 • (d) la page « Version » : chaque version, ses nouveautés, ce qu'il y avait déjà et ce qui a été retiré
 // [numéro, date, titre, nouveautés, ce qui reste ensuite dans le jeu] ; textes « français|breton », un troisième champ = version où la chose a disparu
 const VERS48={i:0,de:'',L:[
-['6.5','26/12/2026','L’île du roi|Enezenn ar roue',['Le couteau, les grenades et les fumigènes se déposent aussi à l’entrée de Dasteorguaska|Ar gontell, ar greunadennoù hag ar mogedennoù a zo lakaet er gward ivez e dor Dasteorguaska','Les gardes marchent à la vitesse des soldats, t’encerclent sans jamais te toucher et attendent que tu te rendes|Ar warded a gerzh ken buan hag ar soudarded, kelc’hiañ a reont ac’hanout hep da stekiñ morse hag e c’hortozont ma’z i en em rentañ','L’arène refaite : gradins à coussins bleus, parapet à pointes d’or, deux pavillons, estrade pavée, vraies flammes ; la tête d’un condamné a sa vraie taille|Adsavet eo an arena : skaonioù gant goubennerioù glas, begoù aour, div savadenn, leurenn baveet, flammoù gwir ; penn an hini barnet en deus e vent gwir','Une corniche de pierre gagnée sur la mer : deux véhicules se croisent derrière l’arène, sans toucher le sable|Ur c’hae maen gounezet war ar mor : daou garr a c’hell en em groaziañ a-dreñv an arena, hep stekiñ ouzh an traezh','Des balustrades de marbre et des chaînes d’or portent de petites lanternes bleues, allumées la nuit|Rampoù marmor ha chadennoù aour a zoug letern bihan glas, enaouet en noz','Les bains du roi : bassin bleu à étoile d’or, becs dorés, deux kiosques, transats face à la mer|Kibelloù ar roue : poull glas gant ur steredenn aour, genoù aour, div deltenn, gwelevoù dirak ar mor','La caserne des gardes : cinq lits, une longue table, un poêle ; ils dorment, mangent, s’entraînent et prennent leur tour à la porte. La cloche les réveille|Kazarn ar warded : pemp gwele, un daol hir, ur fornigell ; kousket, debriñ, embreger ha gward dirak an nor. Dihunet int gant ar c’hloc’h','Deux roseraies avec fontaine, un étang et ses trois cygnes, une petite maison au toit d’herbe : lit clos, cheminée, vaisselier, horloge|Div roz-liorzh gant feunteun, ul lenn gant tri alarc’h, un ti bihan gant un doenn c’heot : gwele-kloz, siminal, listrier, horolaj','Les avions sont redessinés : chasseur en piqué, trois bombardiers en formation, leurs bombes sifflent ; un hurlement de moteur les annonce|Adtreset eo ar c’hirri-nij : brezelier o plavañ, teir bombezer a-strollad, o bombezennoù a c’hwitell ; yudadenn ar c’heflusker a embann anezho','Les hélicoptères décollent droit, piquent du nez, penchent dans les virages et freinent avant de se poser|Ar biñsaskelloù a sav sonn, a stou o fri, a gostez er c’hornioù hag a vrek a-raok en em lakaat','Aucune bombe, aucun missile, aucun colis ne tombe plus sur l’île du roi|Bombezenn ebet, misil ebet, pakad ebet ne gouezh ken war enezenn ar roue','Tout le monde monte et descend pour de vrai : le roi, ses gardes, les chefs et les nettoyeurs ouvrent la portière, entrent, s’assoient, et on les voit assis sous le toit de verre|An holl a bign hag a ziskenn da vat : ar roue, e warded, ar bennoù hag an naeterien a zigor an nor, a ya e-barzh, a azez, hag o gwelout a reer azezet dindan an doenn wer','Tous ceux qui roulent sans toit se voient : dans la jeep, le fourgon ouvert, la limousine au toit de verre, la voiture de la garde et la tourelle du char, chacun avec sa tête et sa coiffe|An holl re a ruilh hep toenn a weler : er jeep, er c’harr-samm digor, el limouzin he zoenn wer, e karr ar ward hag e tourell an tank, pep hini gant e benn hag e dog','Les tours du pont restent debout quand tu passes dessous, les phares ne brûlent plus le marbre en plein jour, les vignes s’arrêtent avant les rochers et les barrières font le tour des champs|Tourioù ar pont a chom en o sav pa dremenez dindan, ne zev ket mui ar gouleier ar marbr e-kreiz an deiz, ar gwini a baouez a-raok ar c’herreg hag ar c’hleuzioù koad a ra tro ar parkeier','Destyarkazuarkuan passe un onzième morceau : DITD, qu’on n’entend que dans le jeu|Destyarkazuarkuan a skign un unnekvet tamm : DITD, na vez klevet nemet er c’hoari','Le château se remplit : têtes de cerf, d’élan et de sanglier, peaux de bête, crâne de mammouth, dents de narval, salon de chasse, grand escalier et les huit drapeaux|Leuniañ a ra ar c’hastell : pennoù kirvi, elan ha moc’h-gouez, krec’hin loened, klopenn mamout, dent narval, sal hemolc’h, skalier bras hag an eizh banniel','Un vrai rempart de pierre à la place de la grille : chemin de ronde, sentinelles, et des tours de guet dont les projecteurs balaient la campagne la nuit|Ur gwir ramparzh maen e-lec’h ar gael : hent-ged, gedourien, ha tourioù-ged a skub ar maezioù gant o gouleier en noz','Une fontaine aux six cygnes d’or, sa broderie de fleurs, un parvis de marbre redessiné et quatre paons qui font la roue|Ur feunteun gant c’hwec’h alarc’h aour, he brodadur bleunioù, ul leur varbr adtreset ha pevar faun o tispakañ o lost','Sur l’île du roi, les véhicules se croisent à droite, se rangent ou reculent pour laisser passer : plus aucun ne passe sur un autre|War enezenn ar roue e tremen ar c’hirri a-zehou, e tostaont ouzh ar riblenn pe e kilont evit leuskel tremen : hini ebet ne dremen ken war unan all','Pour une exécution, le roi quitte son trône à pied avec sa garde, longe l’allée, s’assoit dans sa loge, puis rentre au château ; le condamné le suit, mains liées, entre deux gardes|Evit ul lazhadenn e kuita ar roue e dron war droad gant e ward, heuliañ a ra an alez, azezañ a ra en e lojenn, ha distreiñ a ra d’ar c’hastell ; an hini barnet a heuilh, e zaouarn ereet, etre daou ward','L’arène s’appelle Göraudaya, la caserne des gardes Tsorskobyeka : gravé en or sur les façades et sur la carte|Göraudaya eo anv an arena, Tsorskobyeka hini kazarn ar warded : engravet en aour war an talbennoù ha war ar gartenn','Les prénoms du pays pour tous : Gayel, Zhepsi, Armay, Hanck, Jack, Franck, Fredi, Málo, Apossnoyel, Nunnu, Pazvik, Yemz, Genni, Vrede, Yón, Sharka, Sleipner, Selyo, Za, Ulgung, Teodor, Addal, Kásalan et Otiza|Anvioù ar vro evit an holl : Gayel, Zhepsi, Armay, Hanck, Jack, Franck, Fredi, Málo, Apossnoyel, Nunnu, Pazvik, Yemz, Genni, Vrede, Yón, Sharka, Sleipner, Selyo, Za, Ulgung, Teodor, Addal, Kásalan hag Otiza','Le pont est repavé en pierre chaude, les véhicules restent nets dans les virages, et l’équipe de l’île vient chercher les corps jusque dans le vestibule|Adpavezet eo ar pont gant mein tomm, sklaer e chom ar c’hirri er c’hornioù, ha skipailh an enezenn a zeu da gerc’hat ar c’horfoù betek er porched'],['Dasteorguaska|Dasteorguaska','Göraudaya|Göraudaya','Avions|Kirri-nij','Gardes|Gwarded']],
+['6.5','26/12/2026','L’île du roi|Enezenn ar roue',['Le couteau, les grenades et les fumigènes se déposent aussi à l’entrée de Dasteorguaska|Ar gontell, ar greunadennoù hag ar mogedennoù a zo lakaet er gward ivez e dor Dasteorguaska','Les gardes marchent à la vitesse des soldats, t’encerclent sans jamais te toucher et attendent que tu te rendes|Ar warded a gerzh ken buan hag ar soudarded, kelc’hiañ a reont ac’hanout hep da stekiñ morse hag e c’hortozont ma’z i en em rentañ','L’arène refaite : gradins à coussins bleus, parapet à pointes d’or, deux pavillons, estrade pavée, vraies flammes ; la tête d’un condamné a sa vraie taille|Adsavet eo an arena : skaonioù gant goubennerioù glas, begoù aour, div savadenn, leurenn baveet, flammoù gwir ; penn an hini barnet en deus e vent gwir','Une corniche de pierre gagnée sur la mer : deux véhicules se croisent derrière l’arène, sans toucher le sable|Ur c’hae maen gounezet war ar mor : daou garr a c’hell en em groaziañ a-dreñv an arena, hep stekiñ ouzh an traezh','Des balustrades de marbre et des chaînes d’or portent de petites lanternes bleues, allumées la nuit|Rampoù marmor ha chadennoù aour a zoug letern bihan glas, enaouet en noz','Les bains du roi : bassin bleu à étoile d’or, becs dorés, deux kiosques, transats face à la mer|Kibelloù ar roue : poull glas gant ur steredenn aour, genoù aour, div deltenn, gwelevoù dirak ar mor','La caserne des gardes : cinq lits, une longue table, un poêle ; ils dorment, mangent, s’entraînent et prennent leur tour à la porte. La cloche les réveille|Kazarn ar warded : pemp gwele, un daol hir, ur fornigell ; kousket, debriñ, embreger ha gward dirak an nor. Dihunet int gant ar c’hloc’h','Deux roseraies avec fontaine, un étang et ses trois cygnes, une petite maison au toit d’herbe : lit clos, cheminée, vaisselier, horloge|Div roz-liorzh gant feunteun, ul lenn gant tri alarc’h, un ti bihan gant un doenn c’heot : gwele-kloz, siminal, listrier, horolaj','Les avions sont redessinés : chasseur en piqué, trois bombardiers en formation, leurs bombes sifflent ; un hurlement de moteur les annonce|Adtreset eo ar c’hirri-nij : brezelier o plavañ, teir bombezer a-strollad, o bombezennoù a c’hwitell ; yudadenn ar c’heflusker a embann anezho','Les hélicoptères décollent droit, piquent du nez, penchent dans les virages et freinent avant de se poser|Ar biñsaskelloù a sav sonn, a stou o fri, a gostez er c’hornioù hag a vrek a-raok en em lakaat','Aucune bombe, aucun missile, aucun colis ne tombe plus sur l’île du roi|Bombezenn ebet, misil ebet, pakad ebet ne gouezh ken war enezenn ar roue','Tout le monde monte et descend pour de vrai : le roi, ses gardes, les chefs et les nettoyeurs ouvrent la portière, entrent, s’assoient, et on les voit assis sous le toit de verre|An holl a bign hag a ziskenn da vat : ar roue, e warded, ar bennoù hag an naeterien a zigor an nor, a ya e-barzh, a azez, hag o gwelout a reer azezet dindan an doenn wer','Tous ceux qui roulent sans toit se voient : dans la jeep, le fourgon ouvert, la limousine au toit de verre, la voiture de la garde et la tourelle du char, chacun avec sa tête et sa coiffe|An holl re a ruilh hep toenn a weler : er jeep, er c’harr-samm digor, el limouzin he zoenn wer, e karr ar ward hag e tourell an tank, pep hini gant e benn hag e dog','Les tours du pont restent debout quand tu passes dessous, les phares ne brûlent plus le marbre en plein jour, les vignes s’arrêtent avant les rochers et les barrières font le tour des champs|Tourioù ar pont a chom en o sav pa dremenez dindan, ne zev ket mui ar gouleier ar marbr e-kreiz an deiz, ar gwini a baouez a-raok ar c’herreg hag ar c’hleuzioù koad a ra tro ar parkeier','Destyarkazuarkuan passe un onzième morceau : DITD, qu’on n’entend que dans le jeu|Destyarkazuarkuan a skign un unnekvet tamm : DITD, na vez klevet nemet er c’hoari','Le château se remplit : têtes de cerf, d’élan et de sanglier, peaux de bête, crâne de mammouth, dents de narval, salon de chasse, grand escalier et les huit drapeaux|Leuniañ a ra ar c’hastell : pennoù kirvi, elan ha moc’h-gouez, krec’hin loened, klopenn mamout, dent narval, sal hemolc’h, skalier bras hag an eizh banniel','Un vrai rempart de pierre à la place de la grille : chemin de ronde, sentinelles, et des tours de guet dont les projecteurs balaient la campagne la nuit|Ur gwir ramparzh maen e-lec’h ar gael : hent-ged, gedourien, ha tourioù-ged a skub ar maezioù gant o gouleier en noz','Une fontaine aux six cygnes d’or, sa broderie de fleurs, un parvis de marbre redessiné et quatre paons qui font la roue|Ur feunteun gant c’hwec’h alarc’h aour, he brodadur bleunioù, ul leur varbr adtreset ha pevar faun o tispakañ o lost','Sur l’île du roi, les véhicules se croisent à droite, se rangent ou reculent pour laisser passer : plus aucun ne passe sur un autre|War enezenn ar roue e tremen ar c’hirri a-zehou, e tostaont ouzh ar riblenn pe e kilont evit leuskel tremen : hini ebet ne dremen ken war unan all','Pour une exécution, le roi quitte son trône à pied avec sa garde, longe l’allée, s’assoit dans sa loge, puis rentre au château ; le condamné le suit, mains liées, entre deux gardes|Evit ul lazhadenn e kuita ar roue e dron war droad gant e ward, heuliañ a ra an alez, azezañ a ra en e lojenn, ha distreiñ a ra d’ar c’hastell ; an hini barnet a heuilh, e zaouarn ereet, etre daou ward','L’arène s’appelle Göraudaya, la caserne des gardes Tsorskobyeka : gravé en or sur les façades et sur la carte|Göraudaya eo anv an arena, Tsorskobyeka hini kazarn ar warded : engravet en aour war an talbennoù ha war ar gartenn','Les prénoms du pays pour tous : Gayel, Zhepsi, Armay, Hanck, Jack, Franck, Fredi, Málo, Apossnoyel, Nunnu, Pazvik, Yemz, Genni, Vrede, Yón, Sharka, Sleipner, Selyo, Za, Ulgung, Teodor, Addal, Kásalan et Otiza|Anvioù ar vro evit an holl : Gayel, Zhepsi, Armay, Hanck, Jack, Franck, Fredi, Málo, Apossnoyel, Nunnu, Pazvik, Yemz, Genni, Vrede, Yón, Sharka, Sleipner, Selyo, Za, Ulgung, Teodor, Addal, Kásalan hag Otiza','Le pont est repavé en pierre chaude, les véhicules restent nets dans les virages, et l’équipe de l’île vient chercher les corps jusque dans le vestibule|Adpavezet eo ar pont gant mein tomm, sklaer e chom ar c’hirri er c’hornioù, ha skipailh an enezenn a zeu da gerc’hat ar c’horfoù betek er porched','La relève : la moitié des soldats dort le jour, l’autre la nuit, dans les maisons, à la clinique et au hangar du port ; un bruit, un cri, et ils se lèvent|Ar c’hemm : hanter ar soudarded a gousk e-pad an deiz, an hanter all en noz, en tiez, er c’hlinikenn hag e karrdi ar porzh ; un trouz, ur griadenn, hag e savont','Une petite cloche de bronze sonne l’échange : trois doubles coups, puis un long ; en ville, c’est Syatsse qui tire la corde|Ur c’hloc’hig arem a son ar c’hemm : teir gwech daou daol, ha unan hir ; e kêr, Syatsse eo a sach ar gordenn','À Tsorskobyeka aussi : les gardes de nuit et de jour échangent leurs postes en se présentant les armes|E Tsorskobyeka ivez : gwarded an noz ha re an deiz a eskemm o fostoù en ur ginnig an armoù','Tous les lits redessinés : bois sculpté, édredons, lits de fer et lits de camp|An holl weleoù adtreset : koad kizellet, golc’hedoù, gweleoù houarn ha gweleoù-kamp'],['Dasteorguaska|Dasteorguaska','Göraudaya|Göraudaya','Avions|Kirri-nij','Gardes|Gwarded']],
 ['6.4.1','26/12/2026','Les prénoms du pays|Anvioù ar vro',['Les prénoms étrangers sont adaptés à la langue du pays : Pibo, Pazvik Òzyang, Pól BRYÓGOK et Zhepsi|An anvioù estren a zo lakaet e yezh ar vro : Pibo, Pazvik Òzyang, Pól BRYÓGOK ha Zhepsi','Les soldats aussi ont leur prénom du pays|Ar soudarded ivez o deus o anv e yezh ar vro','Le commandant dit son nouveau nom à la radio|Ar c’homandant a lavar e anv nevez er radio'],['Prénoms|Anvioù','Radio|Radio']],
 ['6.4','26/12/2026','La garde du roi|Gward ar roue',['Les gardes du roi peuvent être blessés et tués : un peu plus solides qu’un soldat, un vrai corps au sol, la relève prend le poste plus tard|Gwarded ar roue a c’hell bezañ gloazet ha lazhet : un tamm solutoc’h eget ur soudard, ur c’horf gwir war an douar, ar re all a gemer o lec’h diwezhatoc’h','Franck, Pibo et Zhepsi : on voit les coups, ils ne meurent jamais|Franck, Pibo ha Zhepsi : gwelet e vez an taolioù, ne varvont morse','Toucher un garde, c’est toute l’île royale qui te cherche : la cloche sonne, ils t’encerclent, chacun à sa place|Stekiñ ouzh ur gward, hag an enezenn a-bezh a glask ac’hanout : ar c’hloc’h a son, kelc’hiet out, pep hini en e lec’h','Range ton arme et ils te prennent vivant ; sinon ils tirent. Ensuite, c’est l’arène|Renk da arm hag e vi kemeret bev ; a-hend-all e tennont. Goude-se emañ an arena','La cour des voitures du roi : dix-huit places sous une arcade de marbre et d’ardoise bleue, bornes d’or aux deux portes|Porzh kirri ar roue : triwec’h plas dindan ur wareg varmor ha maen-glas, bonnoù aour ouzh an div zor','Les voitures de la garde : blanches, le blason en jaune, quatre fauteuils de cuir sous un toit de verre, gyrophares bleus et blancs, sirène ultra moderne|Kirri ar ward : gwenn, an ardamez e melen, peder c’hador ler dindan un doenn wer, gouleier glas ha gwenn, ur sirenenn nevez-flamm','Quatre gardes par voiture : ils descendent, te cherchent, remontent, et la voiture rentre en marche arrière à sa place|Pevar gward dre garr : diskenn a reont, klask a reont ac’hanout, pignat a reont en-dro, hag ar c’harr a zistro war e gil d’e blas','Les voitures des deux polices du roi sont garées à côté : vert et blanc pour la campagne, bleu et blanc pour Odse|Kirri div boliserezh ar roue zo parket e-kichen : gwer ha gwenn evit ar maezioù, glas ha gwenn evit Odse','La couronne de Franck est redessinée : fleurons à perles, bandeau serti, velours bleu ; la même au portail, à la tribune, au trône et sur le lit|Kurunenn Franck a zo bet adtreset : perlez, mein prizius ha voulouz glas ; an hini memes war ar porched, en dribunenn, war an tron ha war ar gwele','Le roi Franck est redessiné : son visage, ses yeux noisette et vert, sa cape bleue bordée d’hermine ; à peine plus grand que les autres|Adtreset eo ar roue Franck : e zremm, e zaoulagad kraoñ-gwer, e vantell c’hlas gant erminig ; un tammig brasoc’h eget ar re all','Tout le monde a la même taille : gardes, bourreau, chevaux et soldats, debout comme couchés|Ar memes ment en deus an holl : gwarded, bourrev, kezeg ha soudarded, en o sav pe gourvezet','Un condamné garde ses habits jusqu’au bout : veste, écharpe, brassard, ceinture et casque|Mirout a ra an den barnet e zilhad betek ar fin : chupenn, skerb, brec’hwisk, gouriz ha tog','Zhepsi ne laisse plus son nom à un soldat ennemi quand l’hélicoptère te dépose|Zhepsi ne ro ket ken e anv d’ur soudard enebour pa zisken ar viñsaskell ac’hanout'],['Gardes|Gwarded','Véhicules|Kirri','Bugs|Drein']],
 ['6.3','26/12/2026','La hache du roi|Bouc’hal ar roue',['La décapitation est refaite du début à la fin : la hache tombe, la tête roule dans le panier, le bourreau pousse le corps hors du billot|Adsavet eo an dibennañ penn-da-benn : kouezhañ a ra ar vouc’hal, ruilhal a ra ar penn er baner, ha bountet eo ar c’horf diwar ar bloc’h gant ar bourrev','Il prend la tête, fait le tour de l’arène devant tout le monde, la jette par terre et s’en va ; si c’est la tienne, tu vois tout|Kemer a ra ar penn, ober a ra tro an arena dirak an holl, e deurel a ra d’an douar ha mont kuit ; mar d’eo da hini e welez pep tra','Le bourreau : robe noire aux fils rouges et dorés, peau de bête, hache d’acier au manche de bois|Ar bourrev : sae zu gant neud ruz hag aour, kroc’hen loen, bouc’hal dir gant un troad koad','Les corps, les cous et les têtes sont redessinés en volume ; plus aucun bras ne s’allonge|Adtreset eo ar c’horfoù, ar gouzougoù hag ar pennoù ; brec’h ebet ne hir ken','Quatre équipes de nettoyage pour l’île du roi, en blanc et bleu : une est appelée avant chaque exécution, les autres ramassent les morts de l’île|Peder skipailh naetaat evit enez ar roue, e gwenn ha glas : unan a vez galvet a-raok pep lazhadenn, ar re all a zastum tud varv an enez','Un fourgon et une citerne par équipe, sirène à elle, gyrophares, lances à eau et balais ; le sable, le billot et le panier ressortent propres|Ur c’harr-samm hag ur sitern dre skipailh, he siren dezhi, gouleier-tro, fustoù-dour ha balaennoù ; naet e teu an traezh, ar bloc’h hag ar baner','La patrouille du roi contourne les véhicules et les corps|Patrouilh ar roue a ra tro d’ar c’hirri ha d’ar c’horfoù','Les parachutes ont une vraie voile ; la caisse d’un mort tombe à côté de lui, plus sur lui|Ur wir ouel o deus ar barashutoù ; kest un den marv a gouezh en e gichen, n’eo ket mui warnañ','Les flaques ont une vraie forme et s’arrêtent au trottoir ; les messages ne se posent plus l’un sur l’autre|Ur stumm gwirion o deus ar poulloù-dour hag ehanañ a reont ouzh ar riblenn-straed ; ne c’holo ket mui ar c’hemennadennoù an eil egile','Au volant, le tableau de bord montre ton vrai véhicule et ses bosses|Pa vlenier e tiskouez an daolenn da garr gwir hag e vosou','Sur un appareil lent, l’image ne devient plus blanche en plein jour|War un ardivink gorrek ne wenn ket mui ar skeudenn en deiz'],['Exécutions|Lazhadennoù','Château|Kastell','Bugs|Beugoù']],
@@ -4798,7 +4798,7 @@ render=function(t){
   if(p.r29){roofDraw29(p.r29);continue}
   if(p.w29){strip29(p.w29);continue}
   if(p.d29){try{p.d29(t)}catch(e){warn28('scène',e)}continue}
-  if(p.prison&&(!p.prison.v29||p.prison.hide)||p===me&&hosp17||!visible(p)||p.car||flight&&p===me||p.team!==side&&smokeScreen(observer(),p)||p.dead&&!p.down&&p.corpse24>now-5)continue;
+  if(p.prison&&(!p.prison.v29||p.prison.hide)||p===me&&hosp17||!visible(p)||p.car||flight&&p===me||p.nd82||p.team!==side&&smokeScreen(observer(),p)||p.dead&&!p.down&&p.corpse24>now-5)continue;
   let px=R(p.x),py=R(p.y);
   oval(px,py+1,11,4,'#050a1066');
   c.save();c.translate(px,py);
@@ -8182,7 +8182,7 @@ window.__obaytarV16d={SIREN16,kind16,release16,okCell16};
 const SP17={dog:{fur:'#d9be92',ear:'#8b5631'},rabbit:{fur:'#efe6d1',ear:'#efe6d1'}};
 
 function head17(p,animal,lit,dark,mid){
- const k=p.sp17,blink=(now+p.id*.37)%3.7<.085||p.dead;
+ const k=p.sp17,blink=(now+p.id*.37)%3.7<.085||p.dead||p.dort82;
  if(k==='dog'){
   const ear=SP17.dog.ear;
   oval(-1,-22,9,8,ink);oval(-1,-22,8,7,animal);b(-6,-28,9,1,lit);b(-8,-25,2,3,lit);
@@ -8802,7 +8802,7 @@ function ear18(x,y,a,len,wid,col,lit,inner){
 function eyeDog18(x,y,P,blink){oval(x,y,3,3,P.eyePatch);if(blink)b(x-1,y,3,1,ink);else{b(x-1,y-1,2,3,ink);dot(x-1,y-1,'#ffffff')}}
 function eyeRab18(x,y,P,blink){if(blink){b(x-1,y,3,1,P.stitch)}else{b(x-1,y-1,2,3,P.stitch);dot(x-1,y-1,'#ffffff')}}
 function head18(p){
- const k=p.sp17,P=PAL18[k],v=SP18[k]||1,blink=(now+p.id*.37)%3.7<.085||p.dead,sw=p.walking?sin(p.phase*2)*.08:sin(now*1.6+p.id)*.04;
+ const k=p.sp17,P=PAL18[k],v=SP18[k]||1,blink=(now+p.id*.37)%3.7<.085||p.dead||p.dort82,sw=p.walking?sin(p.phase*2)*.08:sin(now*1.6+p.id)*.04;
  if(k==='dog'){
   if(v===1){ // peluche : grosse tête ronde, deux longues oreilles tombantes
    ear18(-8,-26,.42+sw,15,3,P.earDark);
@@ -9218,7 +9218,7 @@ start=function(...a){const r=_v18cStart(...a);slow18=null;radio18=null;matchStat
 window.__obaytarV18c={get slow(){return slow18},get radio(){return radio18},radioOn18,matchStats18,STATIONS18};
 // ---------------------------------------------------------------- Obaytar 1.9 • (a) secours : seul, en équipe ou en véhicule d'urgence, trajets réels
 let tierAt27=[0,0],evacs19=[],plan19At=0;
-const free19=p=>!p.dead&&!p.down&&!p.prison&&!p.aiding&&!p.ev19&&!p.esc19&&!p.horse&&!p.hosp17&&!p.heli17&&!p.cuff&&!p.convoy&&!(p.car&&(p.car.driver!==p||p.car.convoy||p.car.tank));
+const free19=p=>!(p.r82&&p.r82.lit)&&!p.dead&&!p.down&&!p.prison&&!p.aiding&&!p.ev19&&!p.esc19&&!p.horse&&!p.hosp17&&!p.heli17&&!p.cuff&&!p.convoy&&!(p.car&&(p.car.driver!==p||p.car.convoy||p.car.tank));
 function threat19(q){return units.filter(e=>e.team!==q.team&&!e.dead&&!e.down&&!e.prison&&dist(e,q)<240&&sees(e,q))}
 function rescueCar19(p){
  if(p.car&&p.car.driver===p)return p.car;
@@ -21570,7 +21570,7 @@ function croixS34(){const S=cv(64,92);drawIn(S,()=>{bois34(28,4,8,84,1);bois34(4
 const _b34fSol=monument34;monument34=function(){_b34fSol();const x=572,y=740,w=196,h=122;pix22(x,y,w,h,(X,Y)=>{const e=min(X-x,x+w-1-X,Y-y,y+h-1-Y);if(e<1)return C22('#2b2a26');if(e<4)return sh32p(MAR34,.18+(hn22(X>>2,Y>>2)-.5)*.2,X,Y);return tex30('grav',X,Y,(X&255)|(Y&255)<<8)});KEEP30.push(rect(x-34,y-6,w+44,h+10))};
 const _b34fDry=dry30;dry30=function(x,y,...a){return x>560&&x<780&&y>732&&y<868?false:_b34fDry(x,y,...a)};
 // ------------------------------------------------ la chasse : le coupable est S.c, le joueur ou n'importe quel soldat
-const DETTE37=[],NOM37={franck:['le monument de Franck','monumant Franck'],osteka:['Östéka','Östéka'],ragnarok:['Ragnarok','Ragnarok']},libre37=u=>u&&!u.dead&&!u.down&&!u.prison&&!u.heli17&&!u.hosp17&&!u.evacuated&&!u.hostage15;
+const DETTE37=[],NOM37={franck:['le monument de Franck','monumant Franck'],osteka:['Östéka','Östéka'],ragnarok:['Ragnarok','Ragnarok']},libre37=u=>u&&!(u.r82&&u.r82.lit)&&!u.dead&&!u.down&&!u.prison&&!u.heli17&&!u.hosp17&&!u.evacuated&&!u.hostage15;
 const lache37=(u,s,k=1)=>{if(s>0)FX33.guns.push({s,x:u.x+(u.face||1)*9*k,y:u.y+2,h:11,vz:24,vx:(u.face||1)*16*k,vy:5+Math.random()*8,a:0,va:4*k,f:u.face||1,t:now,n:0})};
 sacrilege34=function(lieu='franck',qui=me){
  const S=SAC34,C=qui;if(!C||!me||mode!=='match'||matchEnd||evac||flight||!libre37(C)||C.cuff||C.sac34||C.k29)return;const moi=C===me;
@@ -23068,7 +23068,7 @@ const phares37=m=>{for(const o of motors)if(o!==m&&!o.repair){const x=o.x-m.x,y=
 const _b34rHead=heads29;heads29=function(m){const k=phares37(m);if(k===1)return _b34rHead(m);const g=c.drawImage,A=c;let n=0;A.drawImage=function(s,...z){if(s===HEAD29){A.globalAlpha*=k;n=1}return g.call(A,s,...z)};try{return _b34rHead(m)}finally{delete A.drawImage}};
 window.__obaytarV34r={LOI37,loi37,zone37};
 // ---------------------------------------------------------------- Obaytar 3.4 • (s) l'arrestation ordinaire : on te tient en joue, tu lâches ou tu te bats ; si tu lâches, on te fouille et tu perds tout, jusqu'au couteau
-const nu37=p=>!!(p&&p.inv&&!p.inv[0]),SOM37={moi:40,pnj:34,en:null,n:0,oui:0},COUT37=[];
+const nu37=p=>!!(p&&p.inv&&(!p.inv[0]||p.r82&&p.r82.nu)),SOM37={moi:40,pnj:34,en:null,n:0,oui:0},COUT37=[];
 // qui tient o en joue ? deux fusils suffisent, ou un seul dans le dos, ou un seul quand l'arme est vide
 function joue37(o){const L=units.filter(u=>u!==me&&u.team!==o.team&&!u.dead&&!u.down&&!u.prison&&!u.car&&!u.cuff&&!u.convoy&&!u.horse&&!u.aiding&&!u.k29&&u.slot&&u.mag[u.slot]>0&&dist(u,o)<138&&clear(u,o)).sort((a,z)=>dist(a,o)-dist(z,o)),u=L[0];
  return {L,ok:!!u&&(L.length>1||o.reload>0||dist(u,o)<104&&cos(atan2(u.y-o.y,u.x-o.x)-(o.aim||0))<-.25)}}
@@ -23489,7 +23489,7 @@ const HAUTS39=/^(tlight|lamp30|lant37|busstop|booth|kiosk|billboard|policeSign|m
 const _b34vSpots=flagSpots24a;flagSpots24a=function(o){
  const neuf=o.fl24a===undefined,F2=_b34vSpots(o);if(!neuf||!F2)return F2;const m=o.x+o.w/2,P=decor.filter(d=>HAUTS39.test(d.type)&&d.x>o.x-60&&d.x<o.x+o.w+60&&d.y>o.y-60&&d.y<o.y+o.h+60);
  const V=rooms.filter(q=>q!==o&&q.fl24a&&q.fl24a.spots).flatMap(q=>q.fl24a.spots);
- for(const s of F2.spots){const x0=s.x,k=s.x<m?1:-1;for(let i=0;i<12&&(P.some(d=>abs(d.x-s.x)<27&&d.y>s.y-34&&d.y<s.y+40)||V.some(z=>abs(z.x-s.x)<27&&abs(z.y-s.y)<26));i++)s.x=x0+k*(i+1)*7}return F2};
+ for(const s of F2.spots){const x0=s.x,k=s.x<m?1:-1;for(let i=0;i<12&&(P.some(d=>abs(d.x-s.x)<27&&d.y>s.y-34&&d.y<s.y+40)||V.some(z=>abs(z.x-s.x)<27&&abs(z.y-s.y)<26));i++)s.x=x0+k*(i+1)*7;if(o.id===13&&s.x<1270){s.x=x0;s.y+=74}}return F2};
 // le blessé des nôtres se voit toujours : son repère passe devant les toits et les drapeaux
 const TAG39=[];let tag39=false;
 const _b34vTag=wtag32;wtag32=function(p,x,y,...a){if(!tag39||p.team!==side)return _b34vTag(p,x,y,...a);TAG39.push([p,x,y,...a])};
@@ -29773,6 +29773,172 @@ function tour81(S,w,h,cx,cy,a,r){const D=r*2,k=cv(D,D),g=ctx(k),I=g.createImageD
   for(let j=0;j<5;j++){const X=X0+q[j*2],Y=Y0+q[j*2+1],u=F(X*C+Y*Z+cx),t=F(-X*Z+Y*C+cy);v[j]=u<0||t<0||u>=w||t>=h?0:S[t*w+u]}
   for(let j=0;j<5;j++){let n=j?1:1.6;for(let l=0;l<5;l++)if(l!==j&&v[l]===v[j])n++;if(n>b0){b0=n;m=v[j]}}O[y*D+x]=m}
  const A=O.slice(),nu=z=>{const t=A[z];return (t>>>24)>200&&(t&255)+(t>>>8&255)+(t>>>16&255)>150};for(let y=1;y<D-1;y++)for(let x=1;x<D-1;x++){const j=y*D+x;if((A[j]>>>24)<90&&(nu(j-1)||nu(j+1)||nu(j-D)||nu(j+D)))O[j]=noir}g.putImageData(I,0,0);return k}
+
+// ================================================================ 6.5 (82) : la relève – la moitié des soldats dort le jour, l'autre la nuit
+const REL82={lits:[],maj:-9,ex:null,br:0,ro:0,rs:0,G:[]},SORS82=new Set([2,10,18,28,48,49,50,51]);
+function nuit82(){const s=((sectorTime%600)+600)%600;return s<150||s>=450}
+// les numéros pairs travaillent le jour, les impairs la nuit
+function service82(u){return u.id%2===0!==nuit82()}
+// 0 : au travail ou occupé · 1 : au repos · 2 : on ne bouge personne (trêve, chasse sacrée), mais on ne réveille pas non plus
+function etat82(u){
+ if(rules===3||evac||matchEnd||sectorTime<9||nuke20||rad20||service82(u)||u.team&&u.style&&u.style[0]===6)return 0;
+ if(u.dead||u.down||u.prison||u.aiding||u.car||u.heli17||u.hosp17||u.horse||u.cuff||u.convoy||u.k29||u.wait51||u.hunt29||u.ev19||u.esc19||u.nuke20||u.asked||u.as67||u.ar63||u.m81||u.chef46||u.ch46||u.sac34||u.evacuated||u.orders&&u.orders.until>now)return 0;
+ return SAC34.on||TR46.on?2:1}
+// par où l'on se couche : le pied du lit, sinon un côté
+function acces82(o){
+ if(o.ta82!==undefined&&now-o.ta82<15)return o.ac82;o.ta82=now;o.ac82=null;const B=o.body,cx=B.x+B.w/2,B1=B.y+B.h;
+ const A0=[['p',cx,B1+10,cx,B1+3],['g',B.x-10,B1-6,B.x-3,B1-6],['d',B.x+B.w+10,B1-6,B.x+B.w+3,B1-6]];if(o.type==='cot')A0.push(A0.shift());for(const [k,x,y,ex,ey] of A0)if(free(x,y,7)&&free(ex,ey,1)&&free((x+ex)/2,(y+ey)/2,2)){o.ac82={x,y,k};break}
+ return o.ac82}
+function salle82(o){if(o.sa82===undefined){const r=rooms.find(q=>inside(q,o.x,o.y));o.sa82=o.rm29>0?o.rm29:r?r.id:-1}return o.sa82}
+function lits82(){if(now-REL82.maj<2.5&&REL82.lits.length)return REL82.lits;REL82.maj=now;const L=props.filter(o=>o&&o.body&&(o.type==='bed2'||o.type==='hbed'||o.type==='cot')&&!o.broken&&!SORS82.has(salle82(o)));for(const o of L)if(o.u82&&(!o.u82.r82||o.u82.r82.o!==o))o.u82=null;return REL82.lits=L}
+function choisit82(u){
+ const L=lits82();let m=null,e=1e9;for(const o of L){if(o.u82||o.no82&&o.no82[u.id]>now||!acces82(o))continue;const rm=salle82(o);if(L.some(q=>q.u82&&(salle82(q)===rm&&rm>=0&&q.u82.team!==u.team||abs(q.x-o.x)<19&&abs(q.y-o.y)<20)))continue;
+  const d=dist(u,o)+(o.type==='hbed'?260:0);if(d<e){e=d;m=o}}return m}
+function lache82(u){const r=u.r82;if(!r)return;if(r.o.u82===u)r.o.u82=null;u.nd82=0;u.slot=r.s0;u.r82=null;u.goal=null;u.way=null;u.route=[];u.brain=0;u.repath=0}
+// un bruit, une douleur : debout, l'arme à la main, quelques secondes avant de se recoucher
+function reveille82(u,v=.8){const r=u.r82;if(!r||!r.lit)return;r.al=now+8+rnd(4);if(r.ph!=='leve'){r.ph='leve';r.v=v}else r.v=min(r.v,v)}
+function bruit82(x,y,d){for(const u of units)if(u.r82&&u.r82.lit&&H(u.x-x,u.y-y)<d)reveille82(u)}
+const _82Pense=think;think=function(p,dt){
+ if(mode!=='match'||!p||p===me||p===gypsy)return _82Pense(p,dt);let r=p.r82;
+ if(r&&r.lit){p.walking=false;p.target=p.goal=null;return}
+ const e=etat82(p);if(!e){if(r)lache82(p);return _82Pense(p,dt)}
+ if(e===2||r&&r.al>now){if(r)r.nu=0;return _82Pense(p,dt)}
+ if(!r){if(now<(p.re82||0))return _82Pense(p,dt);const o=choisit82(p);if(!o){p.re82=now+6;return _82Pense(p,dt)}r=p.r82={o,ph:'va',k:0,t:0,al:0,chk:0,s0:p.slot,lit:false,nu:1,v:2};o.u82=p;p.way=null;p.repath=0;if(p.aiding)releaseHelp(p)}
+ r.t+=dt;r.chk-=dt;const a=acces82(r.o);
+ if(r.o.broken||r.o.u82!==p||!a||r.t>170){if(r.t>170)(r.o.no82||(r.o.no82={}))[p.id]=now+120;lache82(p);return}
+ if(r.chk<=0){r.chk=.3+Math.random()*.1;if(targetFor(p,150)||now-(p.lastPain??-9)<1.2){r.al=now+6;r.nu=0;p.slot=r.s0;p.goal=null;p.brain=0;return _82Pense(p,dt)}}
+ r.nu=1;p.slot=0;p.reload=0;p.target=p.threat=null;p.walking=false;p.goal=a;p.brain=.2;
+ if(walkTo(p,a,dt,46)){p.walking=false;p.goal=null;r.ph='couche';r.lit=true;r.k=0;r.x0=p.x;r.y0=p.y;p.kx=p.ky=0}
+};
+// où il est, du bord du lit à l'oreiller : on s'assoit, on pivote, on tire la couverture
+function siege82(o){const B=o.body,a=o.ac82||{k:'p',x:B.x+B.w/2,y:B.y+B.h+10};return a.k==='p'?[B.x+B.w/2,B.y+B.h+5]:a.k==='g'?[B.x-4,B.y+B.h-5]:[B.x+B.w+4,B.y+B.h-5]}
+function pos82(u,r){const o=r.o,B=o.body,a=o.ac82||{x:r.x0,y:r.y0},[sx,sy]=siege82(o),lx=B.x+B.w/2,ly=B.y+B.h*.62,k=r.k,p=sm31(0,.18,k),q=sm31(.34,.62,k),X=r.ph==='leve'?a.x:r.x0,Y=r.ph==='leve'?a.y:r.y0;
+ u.x=u.px=(X+(sx-X)*p)*(1-q)+lx*q;u.y=u.py=(Y+(sy-Y)*p)*(1-q)+ly*q;u.kx=u.ky=0}
+function repos82(dt){
+ for(const u of units){const r=u.r82;if(!r)continue;if(!r.lit){if(u.dead)lache82(u);continue}const o=r.o;
+  if(u.dead&&!u.down||u.prison||u.car||u.heli17||u.hosp17||u.evacuated||u.k29){lache82(u);continue}
+  if(u.down&&r.ph!=='leve'){r.ph='leve';r.v=.5}
+  if(r.ph==='couche'){r.k=min(1,r.k+dt/2.7);if(r.k>.2&&!r.s1){r.s1=1;drap82(u,.05)}if(r.k>.66&&!r.s2){r.s2=1;drap82(u,.08)}if(!etat82(u)){r.ph='leve';r.v=1.6}else if(r.k>=1){r.ph='dort';r.t=0;r.at=0}}
+  else if(r.ph==='dort'){r.t+=dt;u.hp=min(max(u.hp,100),u.hp+1.6*dt);
+   if(o.broken||u.kx*u.kx+u.ky*u.ky>900)reveille82(u,.5);else if(!etat82(u)){if(!r.at)r.at=now+(service82(u)&&!nuke20?1+(u.id*.73)%3.4:.2);if(now>r.at){r.ph='leve';r.v=service82(u)&&!nuke20?2.1:.8;drap82(u,.08)}}else r.at=0}
+  else{r.k-=dt/r.v;if(r.k<=0){r.k=0;const a=o.ac82;if(a&&free(a.x,a.y,5)){u.x=u.px=a.x;u.y=u.py=a.y}u.nd82=0;if(r.al>now&&etat82(u)){r.lit=false;r.ph='va';r.t=0;r.s1=r.s2=0;u.slot=r.s0;u.brain=0;u.way=null}else lache82(u);continue}}
+  pos82(u,r);u.walking=false;u.target=u.goal=null;u.slot=0;u.reload=0;u.stun=0;u.nd82=r.k>=.18&&!u.down?1:0;if(o.ac82)u.face=o.ac82.k==='d'?-1:1}
+ // un coup de feu dans la maison ou devant la fenêtre
+ if(now>REL82.br){REL82.br=now+.2;for(const u of units)if(u.flash>0&&!u.dead)bruit82(u.x,u.y,spot(u.x,u.y)?150:105)}
+ // on les entend respirer
+ const m=me;if(m&&!m.dead&&now>REL82.ro&&canSound()){let g=null,e=85;for(const u of units)if(u.r82&&u.r82.ph==='dort'&&u.r82.lit){const d=dist(u,m);if(d<e&&spot(u.x,u.y)===spot(m.x,m.y)){e=d;g=u}}REL82.ro=now+2.05+Math.random()*.3;
+  if(g){const s=spatial(g),t=sfx.currentTime;REL82.rs=!REL82.rs;REL82.rs?nz(s,t,{f:155,f2:235,q:3,type:'bandpass',dur:1.1,v:.1,atk:.5}):nz(s,t,{f:520,f2:300,q:1,type:'bandpass',dur:1.2,v:.03,atk:.4})}}
+}
+function drap82(p,v){if(!canSound()||!visible(p,40))return;const s=spatial(p),t=sfx.currentTime;nz(s,t,{f:2600,f2:900,q:.6,type:'bandpass',dur:.34,v,atk:.09});nz(s,t+.16,{f:1500,f2:700,q:.6,type:'bandpass',dur:.28,v:v*.7,atk:.06})}
+// ------------------------------------------------ les lits, redessinés à la taille de ceux qui y dorment
+const LIT82={},COU82=[['#5a1c2a','#7f2a3a','#a23c4c','#e8cf9a'],['#1c3566','#2b4d8e','#4169b0','#e9dcc0'],['#24462f','#356343','#4d8258','#e6d6a8'],['#7a4d16','#a56d22','#c98f38','#f6e6c0']];
+function draplit82(t,n){
+ const id=t+n;if(LIT82[id])return LIT82[id];const bed=t==='bed2',cot=t==='cot',w=bed?22:cot?16:18,h=bed?35:cot?30:34,A=cv(w,h),Q=cv(w,h),R0=cv(w,h),x1=w,B1=h;
+ drawIn(A,()=>{
+  if(bed){ // bois tourné, chevet sculpté
+   b(0,3,x1,B1-3,ink);b(3,0,x1-6,4,ink);b(1,1,3,2,ink);b(x1-4,1,3,2,ink);b(4,1,x1-8,2,'#a06c3e');b(1,4,x1-2,6,'#7a4a2a');b(1,4,x1-2,1,'#b07c4a');b(5,5,x1-10,3,'#5c3620');b(R(x1/2)-1,2,2,2,OR50);b(1,3,2,2,'#c89058');b(x1-3,3,2,2,'#c89058');
+   b(1,10,1,B1-13,'#7a4a2a');b(x1-2,10,1,B1-13,'#5c3620');b(1,B1-4,x1-2,3,'#7a4a2a');b(1,B1-4,x1-2,1,'#a06c3e');b(2,9,x1-4,B1-13,'#e9e2d2');b(x1-4,9,2,B1-13,'#cfc6b2')}
+  else if(cot){ // lit de camp : toile kaki sur châssis de frêne
+   b(1,2,x1-2,B1-3,ink);b(0,4,2,3,ink);b(x1-2,4,2,3,ink);b(0,B1-6,2,3,ink);b(x1-2,B1-6,2,3,ink);b(2,3,x1-4,B1-5,'#6d7048');b(2,3,1,B1-5,'#b58a56');b(x1-3,3,1,B1-5,'#8f6a40');b(2,3,x1-4,1,'#b58a56');b(2,B1-3,x1-4,1,'#8f6a40');b(3,4,x1-6,B1-8,'#7f8256')}
+  else{ // lit de fer laqué
+   b(0,2,x1,B1-2,ink);b(1,3,x1-2,4,'#dfe5e8');b(1,3,x1-2,1,'#ffffff');for(let i=3;i<x1-3;i+=3)b(i,4,1,3,'#8f9aa2');b(1,7,1,B1-9,'#c4ccd2');b(x1-2,7,1,B1-9,'#9aa3aa');b(1,B1-4,x1-2,3,'#c4ccd2');b(1,B1-4,x1-2,1,'#ffffff');b(2,7,x1-4,B1-11,'#f2f5f6');b(x1-4,7,2,B1-11,'#d5dde1')}
+  const py=bed?10:cot?4:8,pw=x1-(cot?6:6);b(3,py,pw,8,'#b9b09c');b(3,py,pw,7,'#fbf8f0');b(3,py,1,1,'#d9d1bf');b(2+pw,py,1,1,'#d9d1bf');b(4,py+5,pw-2,1,'#e6dfce');b(R(x1/2)-2,py+2,4,2,'#efe8d8')});
+ const [k0,k1,k2,k3]=t==='hbed'?['#4f8397','#79b0c4','#a5d2e0','#ffffff']:cot?['#3f4440','#59605a','#767e74','#a33a32']:COU82[n%4],y0=bed?18:cot?11:16,x0=bed?2:cot?2:1,W0=x1-x0*2,Y1=B1-(bed?4:cot?2:4);
+ const couv=relief=>{b(x0,y0,W0,Y1-y0,k1);for(let y=y0;y<Y1;y++)for(let x=x0;x<x0+W0;x++){const u=(x-x0)/(W0-1)*2-1,v=(y-y0)/(Y1-y0),m=bed&&((F((x-x0)/4)+F((y-y0)/4))&1);let l=m?.55:0;
+    if(relief){const r=.92-.3*v,d=abs(u)/r;l+=d<1?(d<.45?1.1-u*.5:.25-u*.9):-.9;if(v>.86)l+=d<.8?.6:0}else l-=u*.35;b(x,y,1,1,l>1.05?k2:l>.62?mix(k1,14):l<-.55?k0:l<-.2?mix(k1,-14):k1)}
+   if(relief){b(R(x1/2)-1,y0+4,1,Y1-y0-7,k0);dot(R(x1/2)-3,Y1-3,k2);dot(R(x1/2)+2,Y1-3,k2)}
+   if(cot)b(x0,Y1-5,W0,2,k3);if(bed)b(x0,Y1-1,W0,1,k0);b(x0,y0,W0,3,'#fbf8f0');b(x0,y0+2,W0,1,'#cfc7b4');b(x0,y0,1,3,'#ddd5c2')};
+ drawIn(Q,()=>couv(false));drawIn(R0,()=>couv(true));
+ return LIT82[id]={A,Q,R:R0,w,h,y0,Y1,dy:bed?9:cot?7:6}}
+// le dormeur : lui-même, sans casque ni arme, les yeux fermés ; et assis au bord du lit
+function dormeur82(u){
+ const cle=[u.sp17,u.style.join(),u.coat23,u.role].join('|');if(u.do82&&u.do82.c===cle)return u.do82;
+ const q={...u,style:[u.style[0],u.style[1],u.style[2],u.style[3],0],role:0,r82:null,walking:false,slot:-1,inv:[0,0,0,0,0,0,0],mag:[],ammo:[],face:1,fx:0,flash:0,swing:0,talking:0,safe:0,stun:0,recoil:0,recover:0,sway:0,reload:0,dead:0,down:false,hp:100,phase:0,m43:null,throwTime:0,h63:null,dort82:1},t=100,D=cv(56,64),S=cv(56,72);
+ drawIn(D,()=>{c.translate(28,54);soldier(q,t)});q.dort82=0;q.as63=1;drawIn(S,()=>{c.translate(28,60);assis63(q,0,()=>posed29(q,{k:0,y:0,rot:0,arms:'assis82'},t,()=>soldier(q,t)))});
+ return u.do82={c:cle,D,S}}
+ARMS29.assis82=p=>{arm29(p,-5,-12,-5,-6);arm29(p,5,-12,6,-6)};Object.assign(PEN44,{assis82:.01});
+function lit82(o){
+ const B=o.body,s=draplit82(o.type,F(o.x*7+o.y*3)%4),X=R(B.x+B.w/2-s.w/2),Y=R(B.y)-s.dy,u=o.u82&&o.u82.nd82&&o.u82.r82?.o===o?o.u82:null,r=u&&u.r82,k=r?r.k:0;
+ b(X+2,Y+6,s.w,s.h-4,'#05080d3c');c.drawImage(s.A,X,Y);
+ if(!u){c.drawImage(s.Q,X,Y);return}
+ const d=dormeur82(u),[sx,sy]=siege82(o),q=sm31(.34,.62,k),cv0=sm31(.62,.96,k),h0=s.Y1-s.y0,res=k>=1&&sin(now*1.5+u.id)>.2?1:0;
+ const plie=()=>{b(X+1,Y+s.Y1-6,s.w-2,6,ink);c.drawImage(s.R,2,s.y0+3,s.w-4,5,X+2,Y+s.Y1-6,s.w-4,5);b(X+2,Y+s.Y1-6,s.w-4,1,'#fbf8f0')};
+ if(q>=.5){const g=(1-q)*2;c.save();c.beginPath();if(q<1)c.rect(X-14,Y-30,s.w+28,30+s.Y1);else{c.rect(X-12,Y-30,s.w+24,31+s.y0);c.rect(X+1,Y+s.y0+1,s.w-2,s.Y1-s.y0-1)}c.clip();c.translate(R(B.x+B.w/2+(sx-B.x-B.w/2)*g*.4),R(Y+s.y0+17+g*7));c.drawImage(d.D,-28,-54);c.restore();
+  // la couverture monte des pieds au menton
+  const v=R(h0*cv0);if(v<6)plie();else{c.drawImage(s.R,0,s.Y1-v,s.w,v,X,Y+s.Y1-v,s.w,v);if(v<h0){b(X+2,Y+s.Y1-v,s.w-4,2,'#fbf8f0');b(X+2,Y+s.Y1-v+2,s.w-4,1,'#05080d55')}}
+  if(res)c.drawImage(s.R,2,s.y0,s.w-4,F(h0*.55),X+2,Y+s.y0-1,s.w-4,F(h0*.55))}
+ else{const g=q*2;plie();c.drawImage(d.S,R(sx+(B.x+B.w/2-sx)*g)-28,R(sy+(Y+s.Y1-6-sy)*g)-58)}
+ // ses bottes l'attendent au bord du lit
+ if(k>.42){const bx=R(sx)+(o.ac82?.k==='d'?1:-5),by=R(sy)+(o.ac82?.k==='p'?-1:1);for(const i of [0,5]){b(bx+i-1,by-4,4,6,ink);b(bx+i,by-3,2,3,'#4a3a2c');b(bx+i,by,3,1,'#2c2018')}}}
+const _82Meuble=furniture;furniture=function(o){
+ if(o&&o.f17&&(o.type==='bed2'||o.type==='hbed'||o.type==='cot')&&!(o.hp17<F17[o.type][3])&&mode==='match'){const G=RV29.g.get(o.rm29);if(G&&G.p<.004)return;return lit82(o)}return _82Meuble(o)};
+// trois lits de camp dans le hangar du port, pour l'armée de l'est
+const _82Meub=furnish18;furnish18=function(...a){const r=_82Meub(...a);try{const o=rooms.find(q=>q.id===7);if(o)for(const x of [2319,2345,2371]){const q={x,y:2440,type:'cot'},z=rect(x-5,2430,10,20);if(!props.some(p=>p.body&&!(p.body.x>z.x+z.w+5||p.body.x+p.body.w<z.x-5||p.body.y>z.y+z.h||p.body.y+p.body.h<z.y-6)))lay29(o,q)}if(o)renav15(o.x,o.y,o.w,o.h)}catch(e){warn28('lits',e)}return r};
+// ------------------------------------------------ on peut les frapper dans leur lit ; ils se réveillent
+const _82Casse=smash;smash=function(a,...z){const u=a&&a.u82;if(u&&u.r82&&u.r82.lit&&mode==='match'){const q=bolts.find(z0=>z0.p&&z0.p!==u&&z0.x>a.body.x-7&&z0.x<a.body.x+a.body.w+7&&z0.y>a.body.y-7&&z0.y<a.body.y+a.body.h+7);if(q){u.safe=0;damage(u,stats[q.i]?.dmg||20,q.p)}reveille82(u,.6)}return _82Casse(a,...z)};
+const _82Frap=strike;strike=function(p,a,...z){const n=p?.cd||0,r=_82Frap(p,a,...z);if(p&&!p.slot&&p.cd>n&&mode==='match')for(const u of units)if(u!==p&&u.r82&&u.r82.lit&&u.r82.k>.3&&u.team!==p.team&&H(u.x-p.x,u.y-p.y)<32&&cos(atan2(u.y-p.y,u.x-p.x)-a)>.2){u.safe=0;damage(u,nu37(p)?12:stats[0].dmg,p);break}return r};
+const _82Mal=damage;damage=function(o,d,p,...a){const r=_82Mal(o,d,p,...a);if(o&&o.r82&&o.r82.lit&&d>0)reveille82(o,.55);return r};
+const _82Boum=explode15;explode15=function(x,y,...a){const r=_82Boum(x,y,...a);if(mode==='match')bruit82(x,y,330);return r};
+// ------------------------------------------------ la petite cloche de bronze : ding-ding, ding-ding, ding-ding… dong
+const CLO82=[{x:1288,y:1260,a:0,v:0,ti:0,s:null},{x:2775,y:4753,a:0,v:0,ti:0,s:null}],CP82=[[0,1],[.46,.92],[1.5,1],[1.96,.92],[3,1],[3.46,.92],[4.75,1.12]],SY82={x:1261,y:1259,k:0,peur:0,n:0,p:null};
+function timbre82(o,f,v,long=1){
+ if(!canSound())return;const s=spatial(o),t=sfx.currentTime,O=observer(),d=O?H(O.x-o.x,O.y-o.y):0,loin=.085*cl(1.25-d/4200,.3,1);
+ if(s.v<loin){const p=cl((o.x-(O?.x||0))/700,-.7,.7);s.v=loin;s.lp=max(s.lp||0,2600-min(1500,d*.5));s.bus=distantBus;s.wet=.62;s.pan=p}
+ // bourdon, fondamentale (deux voix qui battent), tierce mineure, quinte, nominale et partiels hauts
+ for(const [m,g,q] of [[.5,.32,3.4],[1,.62,2.6],[1.0032,.5,2.5],[1.2,.42,1.9],[1.5,.2,1.2],[2,.55,1.25],[2.007,.3,1.1],[2.66,.2,.62],[3.01,.18,.5],[4.17,.12,.3],[5.43,.07,.2]])os(s,t,{f:f*m,dur:q*long,v:v*g,atk:.002});
+ nz(s,t,{f:5200,q:.8,type:'bandpass',dur:.03,v:v*.5,atk:.001});nz(s,t,{f:1900,q:2,type:'bandpass',dur:.05,v:v*.35,atk:.001})}
+function sonne82(i){const C=CLO82[i];C.s={t:now,n:0}}
+function cloches82(dt){
+ for(const [i,C] of CLO82.entries()){
+  if(C.s){const e=now-C.s.t;while(C.s&&C.s.n<CP82.length&&e>=CP82[C.s.n][0]){const [,g]=CP82[C.s.n];C.v+=(C.a>=0?-1:1)*3.4*g;C.ti=now;timbre82({x:C.x,y:C.y-20},i?880:1046,i?.1*g:.14*g,C.s.n===6?1.5:1);C.s.n++}if(C.s.n>=CP82.length&&e>7)C.s=null}
+  C.v+=(-58*C.a-1.9*C.v)*dt;C.a=cl(C.a+C.v*dt,-.75,.75);if(!C.s&&abs(C.a)<.004&&abs(C.v)<.03)C.a=C.v=0}
+}
+let CK82=null;
+function dessus82(){if(CK82)return CK82;const B0=cv(15,15),P0=cv(34,50);
+ drawIn(B0,()=>{const K=['#5e3c10','#8a5c1c','#b8842c','#e0b04c','#ffe39a'];b(6,0,3,2,ink);b(7,0,1,2,K[2]);const L=[[5,5],[4,7],[3,9],[3,9],[3,9],[3,9],[2,11],[2,11],[1,13]];b(5,1,5,1,ink);L.forEach(([x,w],i)=>{b(x-1,i+2,w+2,1,ink);b(x,i+2,w,1,K[1]);b(x+1,i+2,max(1,F(w*.3)),1,K[3]);b(x+1+F(w*.3),i+2,F(w*.3),1,K[2]);b(x+w-1,i+2,1,1,K[0])});b(4,4,1,4,K[4]);b(2,8,11,1,K[0]);b(0,11,15,1,ink);b(6,12,3,2,ink);b(7,12,1,1,'#9aa3aa')});
+ drawIn(P0,()=>{const w1='#3f2716',w2='#6b4428',w3='#8f6038';for(const x of [4,25]){b(x,16,5,32,ink);b(x+1,16,3,32,w2);b(x+1,16,1,32,w3);b(x+3,16,1,32,w1);b(x-1,44,7,5,ink);b(x,45,5,3,'#8d8a84');b(x,45,5,1,'#b9b5ac')}b(2,13,30,5,ink);b(3,14,28,3,w2);b(3,14,28,1,w3);line(8,22,12,18,ink,3);line(25,22,21,18,ink,3);line(8,22,12,18,w2,1);line(25,22,21,18,w2,1);
+  for(let i=0;i<11;i++){const x=16-i*1.5,w=2+i*3;b(R(x)-1,2+i,w+2,1,ink);b(R(x),2+i,w,1,i%3===2?'#34414e':'#4d5f70');b(R(x),2+i,max(1,F(w*.34)),1,i%3===2?'#4d5f70':'#6d8296')}b(0,12,34,1,ink);b(16,0,2,3,ink);b(16,0,1,2,OR50)});
+ return CK82={B0,P0}}
+function cloche82(i){const C=CLO82[i],K=dessus82(),x=C.x,y=C.y,m=i?1:-1;{oval(x+2,y,15,3,'#05080d66');c.drawImage(K.P0,x-17,y-48);c.save();c.translate(x,y-30);net81(K.B0,-7,-1,C.a);c.restore();
+  // la corde passe sur la poulie et pend du côté du sonneur
+  const t=C.s?tire82(C):0,X=x+m*11,yb=y-(i?16:13)+t;line(X,y-31,X,yb,'#0d0a0c',3);line(X,y-31,X,yb,'#d8bd8a',1);b(X-2,yb,4,3,ink);b(X-1,yb,2,2,i?'#2346ad':'#a33a32');b(X-2,y-33,4,4,ink);b(X-1,y-32,2,2,'#9aa3aa');
+  const g=x-m*13-(m>0?5:0)+(m>0?0:0);if(nuit60()>.4){b(g,y-28,5,7,ink);b(g+1,y-27,3,5,'#ffd890');glow(g+2,y-25,16,'#ffc070');if(LU40.on)LU40.fx.push([g+2,y-22,95,'#ffcf8a',.5,18])}else{b(g,y-28,5,7,ink);b(g+1,y-27,3,5,'#8fa6b4')}}}
+// Syatsse, qui sonne la relève : assis sur son tabouret, il se lève quand l'heure approche et prend la corde
+const SYP82=()=>SY82.p||(SY82.p={...civil63(2),id:1990,name:'Syatsse',team:0,sp17:'dog',style:[1,0,0,0,0],h63:1,rb63:false,face:1});
+ARMS29.syat82=(p,t)=>{const [a,z]=HAB63[p.h63];b(-7,-16,14,10,a);b(-7,-16,3,10,z);b(-3,-16,6,2,'#f3eee2');b(-1,-14,1,7,OR50);b(-7,-8,14,1,'#2c2018');b(-1,-8,2,1,OR50);const m=p.as63,v=p.z82||0,q=m?[arm29(p,-5,-12,-4,-6),arm29(p,5,-12,5,-6)]:p.co82?[arm29(p,-5,-12,1,-13+v),arm29(p,5,-12,11,-15+v)]:[arm29(p,-5,-12,-6,-6),arm29(p,5,-12,7,-6)];for(const h of q)doigts50(p,R(h[0]),R(h[1]))};Object.assign(PEN44,{syat82:.01});
+function casq82(){b(-8,-33,15,5,ink);b(-7,-32,13,3,'#23406e');b(-7,-32,13,1,'#3f6399');b(-8,-29,17,2,ink);b(2,-29,7,1,'#141a22');b(-1,-32,2,2,OR50)}
+function syatsse82(){const S=SY82,p=SYP82(),k=S.k,t=now;
+ b(1256,1255,10,3,ink);b(1257,1255,8,2,'#8f6038');b(1257,1258,2,5,ink);b(1263,1258,2,5,ink);
+ const des=()=>posed29(p,{k:0,y:0,rot:0,arms:'syat82'},t,()=>{soldier(p,t);c.save();c.scale(p.face||1,1);casq82();c.restore()});p.dort82=0;p.walking=false;
+ if(k<.3){p.as63=1;p.dort82=nuit60()>.5&&!S.peur&&sin(t*.21)>-.2?1:0;c.save();c.translate(1261,1263);assis63(p,t,des);c.restore();p.as63=0;return}
+ const X=1261+5*sm31(.3,1,k);oval(R(X),1262,10,3,'#05080d5c');p.walking=k<1;p.phase=k*9;p.co82=k>=1&&S.peur<=now?1:0;p.z82=S.ti||0;c.save();c.translate(R(X),1261);if(S.peur>now){posed29(p,{k:.9,y:0,rot:0,arms:'nuque37'},t,()=>{soldier(p,t);c.save();c.scale(p.face||1,1);casq82();c.restore()})}else des();c.restore()}
+// la main tire juste avant le coup
+function tire82(C){const e=now-C.s.t;let v=0;for(const [q] of CP82){const d=e-q;if(d>-.2&&d<.26)v=max(v,d<0?(d+.2)/.2:1-d/.26)}return R(v*4)}
+function sonneur82(dt){const S=SY82,C=CLO82[0],s=((sectorTime%600)+600)%600,pres=s>143&&s<150||s>443&&s<450||C.s&&now-C.s.t<6.4||S.peur>now;S.k=cl(S.k+(pres?dt:-dt)/1.5,0,1);
+ S.ti=C.s?tire82(C):0;
+ const u=me;if(u&&!u.dead&&!u.car&&!u.prison&&H(u.x-1263,u.y-1260)<40)pousse67(u,1263,1260,12,dt)}
+// il a peur des coups de feu ; comme Gypsy, on ne peut pas le tuer
+function peur82(){const S=SY82;for(const u of units)if(u.flash>0&&H(u.x-1263,u.y-1260)<110)S.peur=now+3.5;for(const z of bolts)if(abs(z.x-1262)<8&&abs(z.y-1255)<14&&now-(S.tb||-9)>.4){S.tb=now;S.peur=now+5;if(blood)burst(1262,1246,'#963e31',5);z.left=0}}
+// ------------------------------------------------ la relève des gardes du roi : trois postes de l'entrée échangent avec Tsorskobyeka
+const BAR82={x:2836,y:4772};
+function gardes82(){REL82.G=[];if(GUE69.on||SAI57.ph||AR63.moi||!GD57.l.length)return;const pris=g=>g.sai||g.cv67||g.ch69||g.ret69||g.aut69||g.hs69||g.eq68||g.mo69||g.tir57,
+  P=GD57.l.filter(g=>g.r75==null&&!g.tr&&!g.roi&&!g.haie&&g.hx!=null&&!pris(g)).sort((a,z)=>H(a.x-BAR82.x,a.y-BAR82.y)-H(z.x-BAR82.x,z.y-BAR82.y)).slice(0,3),R0=[...DOR75.l,...GD57.l.filter(g=>g.r75!=null&&!pris(g))].slice(0,3);
+ P.forEach((a,i)=>{const r=R0[i];if(r)REL82.G.push({r,a,n:r.r75,ph:0,t:-i*2.2,d:0})})}
+function garde82(dt){const L=REL82.G;if(!L.length)return;if(GUE69.on||matchEnd){for(const q of L)if(q.ph<3&&q.ph>0&&q.r.r75==null){q.r.r75=q.n;q.r.e75={lib:1};q.r.hx=2836;q.r.hy=4770}REL82.G=[];return}
+ for(let i=L.length-1;i>=0;i--){const q=L[i],{r,a}=q;q.t+=dt;if(q.t<0)continue;if(r.hs69||a.hs69||r.sai||a.sai||q.t>150){L.splice(i,1);continue}
+  if(q.ph===0){if(DOR75.l.includes(r)){if(r.e75)r.e75.rev=1;if(q.t>3.2)debout75(r);continue}const d=[[17,5],[-17,5],[0,16]].find(([x,y])=>libre69(a.hx+x,a.hy+y))||[12,4];q.d=d;r.r75=null;r.e75=null;r.hf=a.hf;r.hx=a.hx+d[0];r.hy=a.hy+d[1];r.ret69=1;q.ph=1;q.t=0}
+  else if(q.ph===1){if(!r.ret69){q.ph=2;q.t=0}}
+  else if(q.ph===2){a.m=r.m='present';a.f=r.x<a.x?-1:1;r.f=-a.f;if(q.t>1.5){q.ph=3;q.t=0;for(const k of ['i','v','porte','bar','depot','rang','dr'])[r[k],a[k]]=[a[k],r[k]];r.hx=a.hx;r.hy=a.hy;r.hf=a.hf;a.hx=2836;a.hy=4770;a.r75=q.n;a.e75={lib:1};a.d75=0;a.m='marche';a.ret69=1}}
+  else if(q.ph===3){if(q.t>1.1&&!q.p){q.p=1;r.ret69=1}if(!a.ret69&&q.p&&!r.ret69)L.splice(i,1)}}}
+// ------------------------------------------------ l'heure tourne
+function heure82(dt){
+ const n=nuit82();if(REL82.ex===null){REL82.ex=n;return}
+ if(n!==REL82.ex){REL82.ex=n;if(rules!==3&&!evac&&!matchEnd){sonne82(0);sonne82(1);CLO82[1].s.t+=.25;gardes82();if(!flight&&me&&!me.dead)toast(n?tr('La cloche sonne la relève · l’équipe de nuit prend son poste','Seniñ a ra ar c’hloc’h · skipailh an noz a gemer e bost'):tr('La cloche sonne la relève · l’équipe de jour prend son poste','Seniñ a ra ar c’hloc’h · skipailh an deiz a gemer e bost'),3.4)}}}
+const _82Tick=tick;tick=function(dt){const r=_82Tick(dt);if(mode==='match'&&me&&!isPaused)try{const d=min(.05,dt||.016);heure82(d);repos82(d);cloches82(d);sonneur82(d);peur82();garde82(d);const S=CLO82[1].s;if(S&&!GUE69.on){const g=GD57.l.find(q=>q.r75!=null&&H(q.x-2800,q.y-4752)<4);if(g&&!g.sai){g.m='saisit';g.f=-1}}}catch(e){warn28('relève',e)}return r};
+const _82Start=start;start=function(...a){REL82.ex=null;REL82.maj=-9;REL82.lits=[];REL82.G=[];REL82.br=REL82.ro=0;for(const C of CLO82){C.a=C.v=0;C.s=null}SY82.k=0;SY82.peur=0;for(const u of units){u.r82=null;u.nd82=0}const r=_82Start(...a);for(const u of units){u.r82=null;u.nd82=0;u.re82=0;u.do82=null}return r};
+const _82Plante=plante55;plante55=function(...a){const r=_82Plante(...a);solid22(1276,1253,23,7,'cloche82');solid22(2763,4746,23,7,'cloche82');return r};
+const _82Stage=stage29;stage29=function(list){const r=_82Stage(list);if(mode!=='match')return r;if(visible({x:1275,y:1245},60)){r.push({y:1260,d29:()=>cloche82(0)});r.push({y:1261.5,d29:syatsse82});const u=me;if(u&&!u.dead&&!flight&&H(u.x-1270,u.y-1262)<74)etq46('SYATSSE',1263,1222,'#ffd084',{fixe:1})}if(visible({x:2775,y:4735},50))r.push({y:4753.5,d29:()=>cloche82(1)});return r};
+window.__obaytarV82={REL82,CLO82,SY82,etat82,lits82,choisit82,service82,nuit82,sonne82,gardes82,reveille82};
 
 window.__obaytarV13={get convoys(){return convoys},arrest,decor,rooms:v13Placed,showAd,get pubBusy(){return pubBusy},sirenVoices};
 </script>
