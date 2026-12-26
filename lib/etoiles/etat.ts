@@ -38,7 +38,12 @@ export type CommandeRow = {
   t: number;
   /** l'empreinte du mot de passe du suivi (« sel:sha256 ») ; le mot de passe lui-même n'est jamais gardé */
   mdp?: string;
+  /** la carte cadeau qui a payé (une partie de) la commande : son numéro et le montant, en euros */
+  carte?: { id: string; montant: number };
 };
+
+/** Une carte cadeau de Pulpys Store : ce qu'il reste dessus, et ses usages (voir lib/cartes.ts ; jamais son code). */
+export type CarteRow = { reste: number; bloquee: boolean; usages: { t: number; montant: number; numero: number }[] };
 
 export type Etat = {
   etoiles: Etoile[];
@@ -50,6 +55,7 @@ export type Etat = {
   medias: Record<string, MediaRow>;
   avis: Avis[];
   commandes: CommandeRow[];
+  cartes: Record<string, CarteRow>;
 };
 
 const FILE = path.join(process.cwd(), ".data", "etat.json");
@@ -57,7 +63,7 @@ const MEDIA = path.join(process.cwd(), ".data", "media");
 const BLOB_ETAT = "etat.json";
 
 function empty(): Etat {
-  return { etoiles: semence(), coeurs: {}, sessions: {}, totpStep: 0, ip: {}, global: freshBucket(), medias: {}, avis: [], commandes: [] };
+  return { etoiles: semence(), coeurs: {}, sessions: {}, totpStep: 0, ip: {}, global: freshBucket(), medias: {}, avis: [], commandes: [], cartes: {} };
 }
 
 function normalize(value: Etat): Etat {
@@ -93,6 +99,7 @@ function normalize(value: Etat): Etat {
     medias: value.medias ?? {},
     avis: Array.isArray(value.avis) ? value.avis : [],
     commandes: Array.isArray(value.commandes) ? value.commandes : [],
+    cartes: value.cartes ?? {},
   };
 }
 

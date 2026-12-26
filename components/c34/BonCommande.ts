@@ -27,6 +27,9 @@ export type Bon = {
   remise?: string;
   noteNoel?: string;
   majoration?: string;
+  /** ce que la carte cadeau a payé ; regle : elle a tout payé */
+  carte?: string;
+  regle?: boolean;
   total: string;
   mensualites?: string;
   paiement: string;
@@ -268,6 +271,7 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { marque: stri
   };
   total("Sous-total", b.sousTotal);
   if (b.remise) total("Remise Noël −10 %", b.remise, ROUGE);
+  if (b.carte) total("Carte cadeau", b.carte, ROUGE);
   if (b.majoration) total("Majoration ×1,2 + frais", b.majoration, GRIS, 16);
   y += 8;
   ctx.fillStyle = NOIR;
@@ -312,7 +316,7 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { marque: stri
   ctx.strokeStyle = ROUGE;
   ctx.lineWidth = 2;
   ctx.font = T(13, 700);
-  const statut = "EN ATTENTE DE PAIEMENT";
+  const statut = b.regle ? "RÉGLÉ PAR CARTE CADEAU" : "EN ATTENTE DE PAIEMENT";
   const ws = ctx.measureText(statut).width + 34;
   ctx.strokeRect(M + 1, yg + 1, ws, 34);
   ctx.fillStyle = ROUGE;
@@ -321,9 +325,7 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { marque: stri
   ctx.font = T(15);
   ctx.fillStyle = GRIS;
   const modalites = [
-    "Paiement par virement bancaire.",
-    "Les coordonnées du virement sont envoyées",
-    "par e-mail, sous 12 h.",
+    ...(b.regle ? ["La carte cadeau a tout payé :", "aucun virement à faire.", ""] : ["Paiement par virement bancaire.", "Les coordonnées du virement sont envoyées", "par e-mail, sous 12 h."]),
     ...(b.noteNoel ? ["", ...couper(ctx, b.noteNoel, xt - M - 40)] : []),
   ];
   modalites.forEach((l, k) => {
@@ -399,7 +401,7 @@ function dessiner(ctx: CanvasRenderingContext2D, b: Bon, polices: { marque: stri
     ctx.fillStyle = GRIS;
     espace(ctx, "POUR PULPYS STORE", L - M, y + sh + 38, 3, true);
   }
-  y += 140;
+  y += 164;
 
   // ---- le pied de page
   ctx.fillStyle = NOIR;

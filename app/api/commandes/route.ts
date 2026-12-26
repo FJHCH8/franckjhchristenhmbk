@@ -3,7 +3,8 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto
 import { blocked, deviceHash, freshBucket, noteFail, plainText } from "@/lib/edit/securite";
 import { clientIp, origineOk, reponse, sessionValide } from "@/lib/edit/http";
 import { readEtat, updateEtat, type CommandeRow } from "@/lib/etoiles/etat";
-import { enPaquets, FORMAT_CODE, FORMAT_MDP, type SuiviPublic } from "@/lib/commandes";
+import { auCentime, carteDe, CARTES, ligneCarte } from "@/lib/cartes";
+import { enPaquets, FORMAT_CODE, FORMAT_MDP, saisieCarte, type CartePublique, type SuiviPublic } from "@/lib/commandes";
 import { verrouLecture } from "@/lib/lecture";
 import { connexionDe, marquerOmbre, statutRequete } from "@/lib/sanctions";
 
@@ -30,7 +31,7 @@ const mdpOk = (c: CommandeRow, mdp: string) => {
   return a.length === b.length && timingSafeEqual(a, b);
 };
 
-const publicDe = (c: CommandeRow): SuiviPublic => ({ code: c.code, numero: c.numero, articles: c.articles, total: c.total, etape: c.etape, annulee: c.annulee, journal: c.journal });
+const publicDe = (c: CommandeRow): SuiviPublic => ({ code: c.code, numero: c.numero, articles: c.articles, total: c.total, etape: c.etape, annulee: c.annulee, journal: c.journal, ...(c.carte ? { carte: c.carte.montant } : {}) });
 
 /**
  * Le suivi des commandes. En mode édition, GET ?tout=1 rend toutes les commandes, pour que Franck les fasse avancer.
@@ -42,7 +43,8 @@ export async function GET(req: Request) {
   const etat = await readEtat();
   if (url.searchParams.get("tout") === "1") {
     if (!(await sessionValide(req.headers.get("cookie"), req.headers.get("user-agent") ?? ""))) return reponse({ erreur: "Requête refusée." }, 403);
-    return reponse({ edition: true, commandes: [...etat.commandes].sort((a, b) => b.t - a.t).map(publicDe) });
+    const cartes: CartePublique[] = CARTES.map((c) => ({ id: c.id, valeur: c.valeur, ...ligneCarte(etat, c.id) }));
+    return reponse({ edition: true, commandes: [...etat.commandes].sort((a, b) => b.t - a.t).map(publicDe), cartes });
   }
   // l'ancien suivi par le seul code : seulement à une page du site (même origine, accord, pas un ordinateur fermé)
   const refus = await verrouLecture(req);
@@ -106,14 +108,18 @@ export async function POST(req: Request) {
   const appareil = typeof body.appareil === "string" ? body.appareil : "";
   const articles = (Array.isArray(body.articles) ? body.articles : []).map((a) => plainText(a, 60)).filter(Boolean).slice(0, 20);
   const total = plainText(body.total, 48);
+  // la carte cadeau (facultative) : son code, et ce qu'il y a à payer
+  const codeCarte = typeof body.carte === "string" ? saisieCarte(body.carte.slice(0, 40)) : "";
+  const aPayer = auCentime(Math.max(0, Math.min(100_000, Number(body.montant) || 0)));
   if (!(numero >= 1000 && numero <= 9999) || !APPAREIL.test(appareil) || !articles.length || !total) return reponse({ erreur: "Commande incomplète." }, 400);
   // dans l'ombre : un code et un mot de passe semblent donnés, mais la commande n'est pas gardée
   if (s.ombre) {
+    if (codeCarte) return reponse({ erreur: "Ce code de carte n’est pas bon." }, 409);
     return reponse({ ok: true, code: tirerCode(numero), mdp: tirerMdp() });
   }
   const ip = clientIp(req);
   const auteur = deviceHash(appareil, "commande");
-  return updateEtat((etat) => {
+  return updateEtat(async (etat) => {
     const now = Date.now();
     etat.ip[`cmd:${ip}`] ??= freshBucket();
     const bucket = etat.ip[`cmd:${ip}`]!;
@@ -126,18 +132,36 @@ export async function POST(req: Request) {
     if (deja) {
       const mdp = tirerMdp();
       deja.mdp = empreinte(mdp);
-      return reponse({ ok: true, code: deja.code, mdp });
+      return reponse({ ok: true, code: deja.code, mdp, ...(deja.carte ? { carte: deja.carte.montant } : {}) });
+    }
+    // la carte cadeau est débitée avec la commande, ou la commande n'est pas prise
+    let carte: CommandeRow["carte"];
+    if (codeCarte) {
+      etat.ip[`carte:${ip}`] ??= freshBucket();
+      const essais = etat.ip[`carte:${ip}`]!;
+      if (blocked(essais, now)) return reponse({ erreur: "Trop d’essais. Réessayez dans un quart d’heure." }, 429);
+      const c = await carteDe(codeCarte);
+      const ligne = c ? ligneCarte(etat, c.id) : null;
+      if (!c || !ligne || ligne.bloquee) {
+        noteFail(essais, now, 6);
+        return reponse({ erreur: "Ce code de carte n’est pas bon." }, 409);
+      }
+      const montant = auCentime(Math.min(ligne.reste, aPayer));
+      if (montant <= 0) return reponse({ erreur: "Cette carte est déjà utilisée." }, 409);
+      ligne.reste = auCentime(ligne.reste - montant);
+      ligne.usages.push({ t: now, montant, numero });
+      carte = { id: c.id, montant };
     }
     let code = "";
     do code = tirerCode(numero);
     while (etat.commandes.some((c) => c.code === code));
     const mdp = tirerMdp();
-    etat.commandes.push({ code, numero, articles, total, etape: 0, annulee: false, journal: [now], auteur, t: now, mdp: empreinte(mdp) });
+    etat.commandes.push({ code, numero, articles, total, etape: 0, annulee: false, journal: [now], auteur, t: now, mdp: empreinte(mdp), ...(carte ? { carte } : {}) });
     // on garde au plus 1000 commandes : partent d'abord les plus anciennes livrées ou annulées, puis les plus anciennes
     while (etat.commandes.length > MAX) {
       const k = etat.commandes.findIndex((c) => c.annulee || c.etape >= 5);
       etat.commandes.splice(k >= 0 ? k : 0, 1);
     }
-    return reponse({ ok: true, code, mdp });
+    return reponse({ ok: true, code, mdp, ...(carte ? { carte: carte.montant } : {}) });
   });
 }

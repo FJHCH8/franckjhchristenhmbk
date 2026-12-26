@@ -400,6 +400,7 @@ html.c34-actif .c34 a.ps-ajoute[href^="mailto:"] { color: #fff !important; }
 .c34 .ps-recu-ligne > b { flex: none; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .c34 .ps-recu-ligne > b > span { display: inline-block; animation: ps-chiffre .3s var(--ps-e) both; }
 .c34 .ps-recu-noel > span, .c34 .ps-recu-noel > b { color: var(--ps-or); }
+.c34 .ps-recu-carte > :is(span, b) { color: #fff0c2; }
 .c34 .ps-recu-petit { font-size: 11.5px; }
 .c34 .ps-recu-total { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--ps-filet); align-items: center; }
 .c34 .ps-recu-total > span { color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .14em !important; text-transform: uppercase; }
@@ -429,6 +430,23 @@ html.c34-actif .c34 a.ps-ajoute[href^="mailto:"] { color: #fff !important; }
 .c34 .ps-champ :is(input, textarea)::placeholder { color: var(--ps-gris2); }
 html:root .c34 .ps-champ :is(input, textarea):focus-visible { outline: none; }
 .c34 .ps-champ :is(input, textarea):focus { box-shadow: inset 0 0 0 1px var(--ps-rouge), 0 0 0 3px rgba(255, 59, 48, .13); }
+/* la carte cadeau : le code et son bouton ; acceptée, la carte apparaît (une petite carte noire au néon) */
+.c34 .ps-p-form > .ps-groupe:nth-child(n + 4) { --k: 3; }
+.c34 .ps-cadeau-saisie { display: flex; gap: 0; margin: 0; }
+.c34 .ps-cadeau-saisie input { flex: 1; min-width: 0; letter-spacing: .04em; font-size: 16px; }
+.c34 .ps-cadeau-saisie input[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--ps-rouge); }
+.c34 .ps-cadeau-saisie button { flex: none; min-width: 92px; padding: 0 14px; color: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: var(--ps-rouge); box-shadow: inset 0 0 0 1px #ff6a5f; transition: opacity .25s, filter .2s, background .25s; }
+.c34 .ps-cadeau-saisie button:active { filter: brightness(.88); }
+.c34 .ps-cadeau-saisie button:disabled { color: var(--ps-gris); background: #0b0b0b; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); cursor: default; }
+.c34 .ps-cadeau { display: flex; align-items: center; gap: 16px; padding: 14px 14px 14px 18px; background: linear-gradient(100deg, rgba(255, 59, 48, .2), rgba(255, 59, 48, .03) 58%), #050202; box-shadow: inset 0 0 0 1px rgba(255, 106, 95, .55); animation: ps-devoile .5s var(--ps-e) both; }
+.c34 .ps-cadeau .nn-logo { flex: none; width: 58px; }
+.c34 .ps-cadeau > span:not(.nn-logo) { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.c34 .ps-cadeau b { font-size: 24px; line-height: 1; font-weight: 700; color: #fff0c2; font-variant-numeric: tabular-nums; }
+.c34 .ps-cadeau small { font-size: 11.5px; color: var(--ps-gris); font-variant-numeric: tabular-nums; }
+.c34 .ps-cadeau-msg { color: var(--ps-rouge-clair); }
+html:root .c34 .pu-panneau .pu-cadeau { display: grid; gap: 12px; }
+html:root .c34 .pu-panneau .pu-cadeau small { display: block; margin-top: 6px; font-size: 11.5px; color: var(--ps-gris); }
+html:root .c34 .pu-panneau .pu-cadeau .pu-suivi-articles { margin-top: 0; padding-top: 0; border-top: 0; }
 .c34 .ps-p-lois { min-height: 46px; padding: 0 12px !important; border: 0 !important; background: var(--ps-fond); box-shadow: inset 0 0 0 1px var(--ps-cadre); }
 .c34 .ps-p-lois > span { font-size: 12px !important; }
 .c34 .ps-p-groupe .ps-lois .pu-lois { padding: 12px 2px 4px; }

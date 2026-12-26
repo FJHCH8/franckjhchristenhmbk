@@ -29,7 +29,12 @@ export type SuiviPublic = {
   annulee: boolean;
   /** l'heure de chaque étape franchie (journal[k] : l'étape k) */
   journal: number[];
+  /** ce qu'une carte cadeau a payé, en euros */
+  carte?: number;
 };
+
+/** une carte cadeau, vue du mode édition (jamais son code : le site ne le connaît pas) */
+export type CartePublique = { id: string; valeur: number; reste: number; bloquee: boolean; usages: { t: number; montant: number; numero: number }[] };
 
 /** le code de suivi : « 4821-5739-2046 », 12 chiffres (le numéro du ticket, puis huit au hasard) ;
  *  ou l'ancien « 4821-K7QX » (lettres et chiffres sans ceux qui se confondent : 0/O, 1/I/L) */
@@ -38,6 +43,11 @@ export const LETTRES_CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
 /** le mot de passe du suivi : « 7305-1948-26371 », 13 chiffres ; ou l'ancien « R7M-4KQ » */
 export const FORMAT_MDP = /^(?:[0-9]{4}-[0-9]{4}-[0-9]{5}|[A-HJKMNP-Z2-9]{3}-[A-HJKMNP-Z2-9]{3})$/;
+
+/** le code d'une carte cadeau : « XXXX-XXXX-XXXX-XXXX », 16 signes sans ceux qui se confondent */
+export const FORMAT_CARTE = /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/;
+/** pendant la saisie (ou d'un collage) : en majuscules, un tiret tous les quatre signes */
+export const saisieCarte = (v: string) => enPaquets(v.toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 16), [4, 4, 4, 4]);
 
 /** des chiffres en paquets (« 482157392046 » → « 4821-5739-2046 ») ; s'il en manque, le dernier paquet reste court */
 export function enPaquets(chiffres: string, tailles: number[]) {

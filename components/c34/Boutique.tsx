@@ -16,8 +16,9 @@ import { bonDeCommande, type Bon } from "./BonCommande";
 import { Livraison, numeroArticle } from "./Livraison";
 import { policeBoutique, Vignette } from "./Vignette";
 import { Compteur } from "./Compteur";
+import { LogoArches } from "./Neon";
 import { useTraduire } from "@/components/Locale";
-import { ajouterSuivi, demanderSuivis, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CODE, FORMAT_MDP, lireSuivis, normaliserCode, normaliserMdp, saisieEnPaquets, type SuiviPublic } from "@/lib/commandes";
+import { ajouterSuivi, demanderSuivis, DERNIERE, ecrireSuivis, ETAPES, ETAPES_AIDE, FORMAT_CARTE, FORMAT_CODE, FORMAT_MDP, lireSuivis, normaliserCode, normaliserMdp, saisieCarte, saisieEnPaquets, type CartePublique, type SuiviPublic } from "@/lib/commandes";
 import "./boutique.css";
 
 export const EMAIL_BOUTIQUE = "franckjhchristen@gmail.com";
@@ -528,6 +529,7 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
   const t = useTraduire();
   const [liste, setListe] = useState<SuiviPublic[] | null>(null);
   const [toutes, setToutes] = useState<SuiviPublic[] | null>(null);
+  const [cartes, setCartes] = useState<CartePublique[]>([]);
   const [jeton, setJeton] = useState("");
   const [saisie, setSaisie] = useState("");
   const [mdp, setMdp] = useState("");
@@ -553,7 +555,10 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
         setJeton(s.jeton);
         return fetch("/api/commandes?tout=1", { credentials: "same-origin" })
           .then((r) => r.json())
-          .then((d: { commandes?: SuiviPublic[] }) => setToutes(d.commandes ?? []));
+          .then((d: { commandes?: SuiviPublic[]; cartes?: CartePublique[] }) => {
+            setToutes(d.commandes ?? []);
+            setCartes(d.cartes ?? []);
+          });
       })
       .catch(() => undefined);
   }, []);
@@ -579,11 +584,12 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
       })
       .catch(() => setMsg(t("Pas de connexion. Réessayez.")));
   };
-  const agir = async (code: string, action: "avancer" | "reculer" | "annuler" | "retablir" | "supprimer") => {
+  const agir = async (code: string, action: "avancer" | "reculer" | "annuler" | "retablir" | "supprimer" | "bloquer-carte" | "debloquer-carte") => {
     const r = await fetch("/api/edition/commandes", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", "x-edition-jeton": jeton }, body: JSON.stringify({ code, action }) });
-    const d = (await r.json().catch(() => ({}))) as { jeton?: string };
+    const d = (await r.json().catch(() => ({}))) as { jeton?: string; erreur?: string };
     if (d.jeton) setJeton(d.jeton);
-    if (r.ok) alerteEas(t("Commande mise à jour"), code, "PLP-SUI");
+    if (r.ok) alerteEas(action.endsWith("-carte") ? "Carte cadeau mise à jour" : t("Commande mise à jour"), action.endsWith("-carte") ? `N° ${code}` : code, "PLP-SUI");
+    else if (d.erreur) alerteEas(t("Commande"), t(d.erreur), "PLP-SUI");
     charger();
   };
   const carte = (c: SuiviPublic, k: number, edition: boolean) => {
@@ -617,6 +623,7 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
             </ol>
             <p className="pu-suivi-articles">
               {c.articles.map((a) => t(a)).join(" · ")} — <b>{c.total}</b>
+              {c.carte ? ` (${t("Carte cadeau")} : −${euros(c.carte)})` : null}
             </p>
             {edition && jeton ? (
               <div className="pu-avis-mod pu-suivi-mod">
@@ -683,6 +690,31 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
             {t("Toutes les commandes")} · {toutes.filter((c) => !c.annulee && c.etape < DERNIERE).length} {t("en cours")}
           </p>
           {toutes.length ? <ul className="pu-suivi-liste">{toutes.map((c, k) => carte(c, k, true))}</ul> : <p className="pu-aide">{t("Aucune commande pour l’instant.")}</p>}
+          {cartes.length ? (
+            <>
+              <p className="pu-lab">Cartes cadeaux</p>
+              <ul className="pu-suivi-liste">
+                {cartes.map((c) => (
+                  <li key={c.id} className={`pu-suivi-carte ouverte${c.bloquee ? " annulee" : ""}`}>
+                    <div className="pu-suivi-corps pu-cadeau">
+                      <p className="pu-suivi-articles">
+                        N° {c.id} · {euros(c.valeur)} — <b>{c.bloquee ? "Bloquée" : c.reste <= 0 ? "Utilisée" : `reste ${euros(c.reste)}`}</b>
+                        {c.usages.map((u, i) => (
+                          <small key={i}>
+                            {quand(u.t)} · N° {u.numero} : {u.montant < 0 ? "+" : "−"}
+                            {euros(Math.abs(u.montant))}
+                          </small>
+                        ))}
+                      </p>
+                      <button type="button" className="pu-bt pu-bt-rouge" onClick={() => agir(c.id, c.bloquee ? "debloquer-carte" : "bloquer-carte")}>
+                        {c.bloquee ? "Débloquer" : "Bloquer"}
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
         </>
       ) : (
         <>
@@ -1015,7 +1047,7 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
   };
   const [nom, setNom] = useState("");
   const [demande, setDemande] = useState("");
-  const [fois, setFois] = useState(1);
+  const [foisChoisi, setFois] = useState(1);
   const [accord, setAccord] = useState(false);
   const [lois, setLois] = useState(false);
   const [envoye, setEnvoye] = useState(false);
@@ -1029,12 +1061,39 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
   const prixConnus = panier.map(prixLigne);
   const base = prixConnus.reduce<number>((s, p) => s + (p ?? 0), 0);
   const devis = prixConnus.some((p) => p === null);
-  const frais = fraisDe(fois);
   // Noël : −10 % dès 100 € (les devis aussi profitent de la remise)
   const [noel] = useState(() => noelEnCours());
   const remise = noel && base >= NOEL.seuil ? base * NOEL.remise : 0;
   const net = base - remise;
-  const total = fois > 1 ? net * MAJORATION + frais : net;
+  // La carte cadeau : le code part au serveur (qui n'en a que l'empreinte), il répond ce qu'il reste dessus. Elle
+  // paie d'abord ; ce qui reste à payer peut encore l'être en plusieurs fois.
+  const [codeCarte, setCodeCarte] = useState("");
+  const [carteOk, setCarteOk] = useState<{ code: string; reste: number } | null>(null);
+  const [carteMsg, setCarteMsg] = useState("");
+  const [attend, setAttend] = useState<"" | "carte" | "commande">("");
+  const champCarte = useRef<HTMLDivElement>(null);
+  const carte = carteOk ? Math.min(carteOk.reste, net) : 0;
+  const du = Math.round((net - carte) * 100) / 100;
+  const toutRegle = carte > 0 && du === 0 && !devis;
+  const fois = toutRegle ? 1 : foisChoisi;
+  const frais = fraisDe(fois);
+  const total = fois > 1 ? du * MAJORATION + frais : du;
+  const essayerCarte = async () => {
+    if (attend || !FORMAT_CARTE.test(codeCarte)) return;
+    setAttend("carte");
+    setCarteMsg("");
+    try {
+      const r = await fetch("/api/cartes", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: codeCarte }) });
+      const d = (await r.json().catch(() => ({}))) as { reste?: number; erreur?: string };
+      if (r.ok && d.reste) {
+        setCarteOk({ code: codeCarte, reste: d.reste });
+        setCodeCarte("");
+      } else setCarteMsg(t(d.erreur || "Requête refusée."));
+    } catch {
+      setCarteMsg(t("Pas de connexion. Réessayez."));
+    }
+    setAttend("");
+  };
   const echeance = total / fois;
   const pret = panier.length > 0 && nom.trim() && demande.trim() && accord;
   const date = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(ticket.date);
@@ -1057,7 +1116,8 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
       ...(suivi ? [`Suivi de commande : ${suivi}`] : []),
       "",
       `Nom : ${nom.trim()}`,
-      `Total : ${euros(total)}${devis ? " + sur devis" : ""}${fois > 1 ? `, en ${fois} mensualités` : ""}`,
+      ...(carte ? [`Carte cadeau : −${euros(carte)}`] : []),
+      `Total : ${euros(total)}${devis ? " + sur devis" : ""}${fois > 1 ? `, en ${fois} mensualités` : ""}${toutRegle ? " (réglé par carte cadeau)" : ""}`,
     ].join("\n");
     return `mailto:${EMAIL_BOUTIQUE}?subject=${encodeURIComponent("Commande")}&body=${encodeURIComponent(court)}`;
   };
@@ -1096,10 +1156,12 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
       sousTotal: `${euros(base)}${devis ? " + devis" : ""}`,
       remise: remise ? `−${euros(remise)}` : undefined,
       noteNoel: !remise && noel && devis ? "Noël : −10 % si le total, devis compris, atteint 100 €" : undefined,
-      majoration: fois > 1 ? `${euros(net * (MAJORATION - 1))} + ${euros(frais)}` : undefined,
+      majoration: fois > 1 ? `${euros(du * (MAJORATION - 1))} + ${euros(frais)}` : undefined,
+      carte: carte ? `−${euros(carte)}` : undefined,
+      regle: toutRegle,
       total: `${euros(total)}${devis ? " + devis" : ""}`,
       mensualites: fois > 1 ? `${fois} mensualités de ${euros(echeance)}, une par mois` : undefined,
-      paiement: fois > 1 ? `Virement, ${fois} mensualités` : "Virement, en une fois",
+      paiement: toutRegle ? "Carte cadeau" : fois > 1 ? `Virement, ${fois} mensualités` : "Virement, en une fois",
       conditions: LOIS,
       email: EMAIL_BOUTIQUE,
     };
@@ -1134,28 +1196,59 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
     }
   };
   /** « Commander » : le formulaire se replie, le reçu remonte et reçoit son code de suivi, puis les deux gestes. */
-  const commander = () => {
-    if (!pret || etape !== "form") return;
-    defile.current?.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    setEtape("detache");
-    setCommandee(vivant);
-    vider();
+  const commander = async () => {
+    if (!pret || etape !== "form" || attend) return;
     // la commande reçoit son code de suivi (les noms des articles en français : c'est ce que Franck lit)
-    fetch("/api/commandes", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ numero: ticket.n, appareil: appareil(), total: `${euros(total)}${devis ? " + devis" : ""}${fois > 1 ? ` · ${fois} mois` : ""}`, articles: panier.map((l) => article(l.id).nom) }),
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { code?: string; mdp?: string } | null) => {
-        if (!d?.code || !FORMAT_CODE.test(d.code)) return;
-        setSuivi(d.code);
-        if (d.mdp && FORMAT_MDP.test(d.mdp)) setMotSuivi(d.mdp);
-        ajouterSuivi(d.code, 0, d.mdp);
-      })
-      .catch(() => undefined);
-    window.setTimeout(() => setEtape("pret"), 900);
+    const envoyer = () =>
+      fetch("/api/commandes", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ numero: ticket.n, appareil: appareil(), total: `${euros(total)}${devis ? " + devis" : ""}${fois > 1 ? ` · ${fois} mois` : ""}`, articles: panier.map((l) => article(l.id).nom), ...(carteOk && carte ? { carte: carteOk.code, montant: net } : {}) }),
+      });
+    const recevoir = (d: { code?: string; mdp?: string } | null) => {
+      if (!d?.code || !FORMAT_CODE.test(d.code)) return;
+      setSuivi(d.code);
+      if (d.mdp && FORMAT_MDP.test(d.mdp)) setMotSuivi(d.mdp);
+      ajouterSuivi(d.code, 0, d.mdp);
+    };
+    const detacher = () => {
+      defile.current?.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      setEtape("detache");
+      setCommandee(vivant);
+      vider();
+      window.setTimeout(() => setEtape("pret"), 900);
+    };
+    if (!carteOk || !carte) {
+      detacher();
+      envoyer()
+        .then((r) => (r.ok ? r.json() : null))
+        .then(recevoir)
+        .catch(() => undefined);
+      return;
+    }
+    // avec une carte cadeau, on attend que le serveur l'ait débitée : sans sa réponse, le ticket ne se détache pas
+    // (réessayer ne la débite pas deux fois : le serveur reconnaît le ticket)
+    setAttend("commande");
+    setCarteMsg("");
+    const refus = (m: string) => {
+      setCarteMsg(m);
+      champCarte.current?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    };
+    try {
+      const r = await envoyer();
+      const d = (await r.json().catch(() => ({}))) as { code?: string; mdp?: string; erreur?: string };
+      if (r.ok && d.code) {
+        recevoir(d);
+        detacher();
+      } else {
+        if (r.status === 409) setCarteOk(null);
+        refus(t(d.erreur || "Requête refusée."));
+      }
+    } catch {
+      refus(t("Pas de connexion. Réessayez."));
+    }
+    setAttend("");
   };
   const ligneRecu = (nomL: ReactNode, val: ReactNode, cls = "") => (
     <div className={`ps-recu-ligne${cls ? ` ${cls}` : ""}`}>
@@ -1189,7 +1282,9 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
               <p className="ps-fini-titre">N° {ticket.n}</p>
               <p className="ps-fini-txt">
                 {envoye
-                  ? t("E-mail ouvert. Joignez le bon de commande et envoyez : réponse sous 12 h avec les coordonnées du virement.")
+                  ? toutRegle
+                    ? t("E-mail ouvert. Joignez le bon de commande et envoyez : réponse sous 12 h.")
+                    : t("E-mail ouvert. Joignez le bon de commande et envoyez : réponse sous 12 h avec les coordonnées du virement.")
                   : t("1. Enregistrez le bon de commande (PDF). 2. Envoyez l’e-mail « Commande » avec le bon en pièce jointe.")}
               </p>
               {suivi ? (
@@ -1274,7 +1369,8 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
                   {t("Plus que")} {euros(NOEL.seuil - base)} {t("pour −10 % (Noël)")}
                 </p>
               ) : null}
-              {fois > 1 ? ligneRecu(`${t("Majoration")} ×1,2 + ${t("frais")}`, `${euros(net * (MAJORATION - 1))} + ${euros(frais)}`, "ps-recu-petit") : null}
+              {carte ? ligneRecu(t("Carte cadeau"), <span key={carte}>−{euros(carte)}</span>, "ps-recu-carte") : null}
+              {fois > 1 ? ligneRecu(`${t("Majoration")} ×1,2 + ${t("frais")}`, `${euros(du * (MAJORATION - 1))} + ${euros(frais)}`, "ps-recu-petit") : null}
               {ligneRecu(t("Total"), <span key={`${total}-${fois}`}>{totalTexte}</span>, "ps-recu-total")}
               {fois > 1 ? ligneRecu(`${fois} ${t("mensualités de")}`, euros(echeance), "ps-recu-petit") : null}
             </div>
@@ -1286,32 +1382,91 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
                 <h3 className="ps-sur ps-sur-petit">
                   <i aria-hidden="true" />
                   <span>{t("Paiement")}</span>
-                  <em className="ps-oblig">{t("Virement")}</em>
+                  <em className="ps-oblig">{toutRegle ? t("Carte cadeau") : t("Virement")}</em>
                 </h3>
-                <div className="ps-segments" role="radiogroup" aria-label={t("Paiement")}>
-                  {[1, 3, 6, 12, 24].map((f) => (
-                    <button key={f} type="button" role="radio" aria-checked={f === fois} className={f === fois ? "on" : ""} onClick={() => setFois(f)}>
-                      {f === 1 ? "×1" : t(`${f} mois`)}
-                    </button>
-                  ))}
-                </div>
-                <div className="ps-mois">
-                  <span className="ps-pas ps-pas-petit">
-                    <button type="button" aria-label={t("Un mois de moins")} disabled={fois <= 1} onClick={() => setFois((f) => Math.max(1, f - 1))}>
+                {toutRegle ? (
+                  <p className="ps-p-aide">{t("Votre carte cadeau règle toute la commande : aucun virement à faire.")}</p>
+                ) : (
+                  <>
+                    <div className="ps-segments" role="radiogroup" aria-label={t("Paiement")}>
+                      {[1, 3, 6, 12, 24].map((f) => (
+                        <button key={f} type="button" role="radio" aria-checked={f === fois} className={f === fois ? "on" : ""} onClick={() => setFois(f)}>
+                          {f === 1 ? "×1" : t(`${f} mois`)}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="ps-mois">
+                      <span className="ps-pas ps-pas-petit">
+                        <button type="button" aria-label={t("Un mois de moins")} disabled={fois <= 1} onClick={() => setFois((f) => Math.max(1, f - 1))}>
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 12h12" />
+                          </svg>
+                        </button>
+                        <Compteur v={fois} />
+                        <button type="button" aria-label={t("Un mois de plus")} disabled={fois >= FOIS_MAX} onClick={() => setFois((f) => Math.min(FOIS_MAX, f + 1))}>
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 6v12M6 12h12" />
+                          </svg>
+                        </button>
+                      </span>
+                      <output aria-live="polite">{fois === 1 ? t("En une fois") : `${fois} ${t("mensualités")}`}</output>
+                    </div>
+                    <p className="ps-p-aide">{fois > 1 ? `${fois} ${t("mensualités, une par mois")} : ${t("prix")} ×1,2 + ${frais} € ${t("de frais")}, ${t("soit")} ${euros(echeance)} ${t("par mois")}.` : t("En une fois, sans frais.")}</p>
+                  </>
+                )}
+              </div>
+              <div ref={champCarte} className="ps-groupe ps-p-groupe">
+                <h3 className="ps-sur ps-sur-petit">
+                  <i aria-hidden="true" />
+                  <span>{t("Carte cadeau")}</span>
+                </h3>
+                {carteOk ? (
+                  <div className="ps-cadeau" role="status">
+                    <LogoArches className="nn-pose" mot={false} />
+                    <span>
+                      <b>−{euros(carte)}</b>
+                      <small>
+                        {t("Reste sur la carte")} : {euros(carteOk.reste - carte)}
+                      </small>
+                    </span>
+                    <button type="button" className="ps-carre" onClick={() => setCarteOk(null)} aria-label={t("Retirer")} title={t("Retirer")}>
                       <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M6 12h12" />
+                        <path d="m7 7 10 10M17 7 7 17" />
                       </svg>
                     </button>
-                    <Compteur v={fois} />
-                    <button type="button" aria-label={t("Un mois de plus")} disabled={fois >= FOIS_MAX} onClick={() => setFois((f) => Math.min(FOIS_MAX, f + 1))}>
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 6v12M6 12h12" />
-                      </svg>
+                  </div>
+                ) : (
+                  <form
+                    className="ps-champ ps-cadeau-saisie"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void essayerCarte();
+                    }}
+                  >
+                    <input
+                      value={codeCarte}
+                      onChange={(e) => {
+                        setCodeCarte(saisieCarte(e.target.value));
+                        setCarteMsg("");
+                      }}
+                      placeholder="XXXX-XXXX-XXXX-XXXX"
+                      aria-label={t("Code de la carte")}
+                      aria-invalid={!!carteMsg}
+                      autoCapitalize="characters"
+                      autoComplete="off"
+                      autoCorrect="off"
+                      spellCheck={false}
+                    />
+                    <button type="submit" disabled={!FORMAT_CARTE.test(codeCarte) || !!attend}>
+                      {attend === "carte" ? "…" : t("Utiliser")}
                     </button>
-                  </span>
-                  <output aria-live="polite">{fois === 1 ? t("En une fois") : `${fois} ${t("mensualités")}`}</output>
-                </div>
-                <p className="ps-p-aide">{fois > 1 ? `${fois} ${t("mensualités, une par mois")} : ${t("prix")} ×1,2 + ${frais} € ${t("de frais")}, ${t("soit")} ${euros(echeance)} ${t("par mois")}.` : t("En une fois, sans frais.")}</p>
+                  </form>
+                )}
+                {carteMsg ? (
+                  <p className="ps-p-aide ps-cadeau-msg" role="alert">
+                    {carteMsg}
+                  </p>
+                ) : null}
               </div>
               <div className="ps-groupe ps-p-groupe">
                 <label className="ps-champ">
@@ -1373,7 +1528,7 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
               ) : null}
             </div>
           ) : panier.length ? (
-            <button type="button" className={`ps-ajoute ps-commander${etape === "detache" ? " fait" : ""}`} disabled={!pret || etape !== "form"} onClick={commander}>
+            <button type="button" className={`ps-ajoute ps-commander${etape === "detache" ? " fait" : ""}`} disabled={!pret || etape !== "form" || attend === "commande"} aria-busy={attend === "commande"} onClick={() => void commander()}>
               <span>{t("Commander")}</span>
               <em key={totalTexte}>{totalTexte}</em>
             </button>
