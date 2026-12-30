@@ -1,0 +1,333 @@
+let draft = null,
+  qIndex = 0,
+  dirty = false,
+  sketch,
+  loadedURLs = [];
+const maxBytes = 3 * 1024 * 1024;
+function releaseMedia() {
+  loadedURLs.forEach((url) => URL.revokeObjectURL(url));
+  loadedURLs = [];
+}
+function objectURL(blob) {
+  const url = URL.createObjectURL(blob);
+  loadedURLs.push(url);
+  return url;
+}
+async function showMedia(file, target) {
+  if (!file || !target) return;
+  target.textContent = "Chargement du média…";
+  let url;
+  try {
+    if (file instanceof Blob) url = objectURL(file);
+    else {
+      const blocks = [];
+      for (let index = 0; index < file.parts; index++) {
+        const part = await api("media", { id: file.id, token: file.token, index });
+        if (!target.isConnected) return;
+        blocks.push(part);
+        target.textContent = "Chargement · " + Math.round((100 * (index + 1)) / file.parts) + " %";
+      }
+      url = objectURL(new Blob(blocks, { type: file.type }));
+    }
+    const kind = file.type.split("/")[0],
+      tag = kind === "image" ? "img" : kind;
+    const element = document.createElement(tag);
+    if (tag === "img") element.alt = "Illustration du quiz";
+    else {
+      element.controls = true;
+      element.playsInline = true;
+      element.preload = "metadata";
+    }
+    element.onerror = () => {
+      target.textContent = "Ce fichier ne peut pas être lu sur cet appareil.";
+    };
+    element.src = url;
+    target.replaceChildren(element);
+  } catch (e) {
+    target.textContent = e.message;
+  }
+}
+async function upload(file) {
+  if (!(file instanceof Blob)) return file;
+  const id = crypto.randomUUID(),
+    parts = Math.ceil(file.size / maxBytes);
+  for (let index = 0; index < parts; index++) {
+    $("#saving").textContent = `Envoi du média · ${index + 1}/${parts}`;
+    await api("upload", { id, index }, file.slice(index * maxBytes, (index + 1) * maxBytes));
+  }
+  return { id, type: file.type, parts };
+}
+function drawing(target, change = () => {}) {
+  target.innerHTML = `<canvas width="840" height="420" aria-label="Zone de dessin"></canvas>
+    <div class="palette">${["#f7f5ff", "#b68aff", "#ff7a91", "#6fe5b2", "#ffcf59", "#70caff"].map((col, i) => `<button type="button" aria-label="${["Blanc", "Violet", "Rose", "Vert", "Jaune", "Bleu"][i]}" aria-pressed="${i === 0}" style="--ink:${col}" data-ink="${col}"></button>`).join("")}
+    ${circle("undo", "back", "Annuler le trait")}${circle("wipe", "bin", "Effacer le dessin")}</div>`;
+  const canvas = $("canvas", target),
+    ctx = canvas.getContext("2d");
+  let pointer = null,
+    ink = "#f7f5ff",
+    strokes = [];
+  function render() {
+    ctx.fillStyle = "#08080a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.lineWidth = 7;
+    for (const stroke of strokes) {
+      ctx.beginPath();
+      ctx.strokeStyle = stroke.ink;
+      for (const [x, y] of stroke.points) ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+  }
+  function move(e) {
+    if (pointer !== e.pointerId) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = ((e.clientX - rect.x) * 840) / rect.width,
+      y = ((e.clientY - rect.y) * 420) / rect.height;
+    const points = strokes.at(-1).points;
+    if (!points.length) points.push([x - 0.05, y]);
+    points.push([x, y]);
+    render();
+  }
+  canvas.onpointerdown = (e) => {
+    if (pointer !== null) return;
+    pointer = e.pointerId;
+    canvas.setPointerCapture(pointer);
+    strokes.push({ ink, points: [] });
+    move(e);
+    change();
+  };
+  canvas.onpointermove = move;
+  canvas.onlostpointercapture =
+    canvas.onpointerup =
+    canvas.onpointercancel =
+      (e) => {
+        if (pointer === e.pointerId) pointer = null;
+      };
+  target.onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.ink) {
+      ink = b.dataset.ink;
+      $$("[data-ink]", target).forEach((btn) => btn.setAttribute("aria-pressed", String(btn === b)));
+    } else {
+      if (b.dataset.do === "wipe") strokes = [];
+      else strokes.pop();
+      render();
+      change();
+    }
+  };
+  render();
+  return { has: () => strokes.length > 0, image: () => canvas.toDataURL("image/png") };
+}
+function blank() {
+  return {
+    text: "",
+    kind: "choice",
+    options: ["", "", "", ""],
+    right: 0,
+    accepted: [],
+    info: "",
+    media: null,
+    model: null,
+  };
+}
+function editQuiz(quiz) {
+  releaseMedia();
+  dirty = false;
+  qIndex = 0;
+  draft = quiz || { title: "", art: 0, published: true, questions: [blank()] };
+  draft.password = "";
+  draft.removeLock = false;
+  editor();
+}
+function mediaPicker(kind, label, imagesOnly = false) {
+  const media = draft.questions[qIndex][kind];
+  return `<div class="multimedia">
+    <div class="strip"><label class="filepick">${icon("plus", 18)}${label}<input type="file" data-media="${kind}" accept="${imagesOnly ? "image/*" : "image/*,video/*,audio/*"}"></label>
+    ${media ? `<button type="button" data-do="unfile" data-slot="${kind}" aria-label="Retirer ce média">${icon("bin", 18)}</button>` : ""}</div>
+    <div class="viewer" data-view="${kind}"></div></div>`;
+}
+function editor(keepPosition = false) {
+  const top = modal.scrollTop;
+  releaseMedia();
+  const q = draft.questions[qIndex],
+    n = draft.questions.length;
+  openModal(
+    `<h2 id="modal-title">${draft.id ? "Modifier le quiz" : "Créer un quiz"}</h2>
+  <form id="edit" novalidate>
+    <label class="field">Titre du quiz<input maxlength="80" name="title" placeholder="Nom du quiz" value="${esc(draft.title)}"></label>
+    <fieldset><legend>Couverture</legend><div class="art-picker">${[
+      "Culture générale",
+      "Géographie",
+      "Cinéma",
+      "Jeux vidéo",
+      "Histoire",
+      "Musique",
+    ]
+      .map(
+        (name, i) => `<label>
+    <input type="radio" name="art" value="${i}" ${draft.art === i ? "checked" : ""}><img src="${art({ art: i })}" alt="${name}"></label>`,
+      )
+      .join("")}</div></fieldset>
+    <details ${draft.password || draft.removeLock ? "open" : ""}><summary>${icon("lock", 17)}${draft.locked ? "Modifier le mot de passe" : "Protéger ce quiz par mot de passe"}</summary>
+      <label class="field">Mot de passe des joueurs<input type="password" maxlength="160" autocomplete="new-password" name="password" placeholder="${draft.locked ? "Vide pour conserver le mot de passe" : "Facultatif"}" value="${esc(draft.password)}"></label>
+      ${draft.locked ? `<label class="check"><input type="checkbox" name="removeLock" ${draft.removeLock ? "checked" : ""}>Retirer le mot de passe</label>` : ""}
+      <p class="note">Utilise un mot de passe différent de celui de ton espace créateur.</p>
+    </details>
+    <div class="strip questionbar"><strong>Question ${qIndex + 1} sur ${n}</strong><div class="row">
+      ${circle("qprev", "left", "Question précédente", qIndex === 0 ? "disabled" : "")}
+      ${circle("qnext", "right", "Question suivante", qIndex === n - 1 ? "disabled" : "")}
+      ${circle("qremove", "bin", "Supprimer la question", n === 1 ? "disabled" : "")}
+    </div></div>
+    <textarea name="text" rows="2" maxlength="400" aria-label="Question" placeholder="Écris ta question…">${esc(q.text)}</textarea>
+    ${mediaPicker("media", "Photo, vidéo ou musique")}
+    <div class="segments full">${["choice", "text", "draw"].map((type, i) => `<button type="button" data-do="type" data-value="${type}" aria-pressed="${q.kind === type}">${["QCM", "Texte", "Dessin"][i]}</button>`).join("")}</div>
+    ${
+      q.kind === "choice"
+        ? `<p class="note">Indique deux à quatre choix et coche la bonne réponse.</p>
+    <div class="opt-fields">${Array.from(
+      { length: 4 },
+      (
+        _,
+        i,
+      ) => `<div><label class="pick-right"><input type="radio" name="right" value="${i}" ${q.right === i ? "checked" : ""} aria-label="La réponse ${i + 1} est correcte"><span>${icon("tick", 16)}</span></label>
+      <input maxlength="120" name="opt" aria-label="Réponse ${i + 1}" placeholder="Réponse ${i + 1}" value="${esc(q.options[i])}"></div>`,
+    ).join("")}</div>`
+        : q.kind === "text"
+          ? `<label class="field">Réponses acceptées<textarea name="accepted" rows="3" placeholder="Une réponse par ligne, 15 maximum">${esc(q.accepted.join("\n"))}</textarea></label>`
+          : `<p class="note">Le joueur dessinera au doigt. Ajoute un modèle ou décris les critères de réussite pour qu’il puisse se corriger.</p>${mediaPicker("model", "Ajouter un modèle à comparer", true)}`
+    }
+    <label class="field">${q.kind === "draw" ? "Critères de réussite" : "Explication (facultatif)"}<textarea rows="2" name="info" maxlength="600" placeholder="Après la réponse…">${esc(q.info)}</textarea></label>
+    <button class="btn secondary full" type="button" data-do="qadd" ${n >= 30 ? "disabled" : ""}>${icon("plus", 19)}Ajouter une question</button>
+    <div id="error" role="alert"></div><div id="saving" role="status"></div>
+    <div class="editor-buttons"><button type="button" class="btn secondary" data-do="save-draft">${draft.id && draft.published ? "Dépublier" : "Brouillon"}</button>
+    <button class="btn primary">${draft.id && draft.published ? "Mettre à jour" : "Publier"}</button></div>
+  </form>`,
+    "editor",
+  );
+  if (keepPosition) modal.scrollTop = top;
+  $("#edit").oninput = (e) => {
+    dirty = true;
+    if (e.target.type !== "file") sync();
+  };
+  for (const picker of $$("[data-media]", modal))
+    picker.onchange = () => {
+      const file = picker.files[0];
+      if (!file) return;
+      if (!file.size || file.size > 20 * maxBytes) return err("Choisis un fichier de 60 Mo maximum.");
+      if (
+        !/^(image\/(jpeg|png|gif|webp|avif)|video\/(mp4|webm|quicktime)|audio\/(mpeg|mp4|x-m4a|aac|ogg|wav|x-wav|webm|flac))$/.test(
+          file.type,
+        ) ||
+        (picker.dataset.media === "model" && !file.type.startsWith("image/"))
+      )
+        return err("Choisis une image JPEG, PNG ou WebP, une vidéo MP4 ou WebM, ou un son MP3, M4A ou WAV.");
+      sync();
+      q[picker.dataset.media] = file;
+      dirty = true;
+      editor(true);
+    };
+  for (const target of $$("[data-view]", modal)) showMedia(q[target.dataset.view], target);
+}
+function sync() {
+  const data = new FormData($("#edit"));
+  draft.title = data.get("title");
+  draft.password = data.get("password");
+  draft.art = +data.get("art");
+  draft.removeLock = data.has("removeLock");
+  const q = draft.questions[qIndex];
+  q.text = data.get("text");
+  q.info = data.get("info");
+  if (q.kind === "choice") {
+    q.options = data.getAll("opt");
+    q.right = +data.get("right");
+  }
+  if (q.kind === "text") q.accepted = data.get("accepted").split("\n");
+}
+async function saveDraft(published) {
+  sync();
+  if (!draft.title.trim()) return err("Donne un titre au quiz.");
+  const clean = [];
+  for (const [i, q] of draft.questions.entries()) {
+    const invalid = (message) => {
+      qIndex = i;
+      editor();
+      err(message);
+    };
+    if (!q.text.trim()) return invalid("Il manque la question.");
+    const options = q.options.map((v) => v.trim()).filter(Boolean),
+      right = options.indexOf(q.options[q.right]?.trim());
+    if (
+      q.kind === "choice" &&
+      (right < 0 || options.length < 2 || new Set(options.map((x) => x.toLowerCase())).size !== options.length)
+    )
+      return invalid("Choisis au moins deux réponses distinctes et coche la bonne.");
+    const accepted = q.accepted.map((v) => v.trim()).filter(Boolean);
+    if (q.kind === "text" && (!accepted.length || accepted.length > 15 || accepted.some((x) => x.length > 200)))
+      return invalid("Indique 1 à 15 réponses de 200 caractères maximum.");
+    if (q.kind === "draw" && !q.info.trim() && !q.model)
+      return invalid("Indique comment évaluer le dessin ou ajoute un modèle.");
+    clean.push({ ...q, options, right, accepted, model: q.kind === "draw" ? q.model : null });
+  }
+  const form = $("#edit");
+  for (const input of $$("button,input,textarea", form)) input.disabled = true;
+  try {
+    for (const [i, q] of clean.entries()) {
+      for (const key of ["media", "model"])
+        if (q[key] instanceof Blob) {
+          const result = await upload(q[key]);
+          draft.questions[i][key] = q[key] = result;
+        }
+    }
+    $("#saving").textContent = "Enregistrement…";
+    adopt(await api("save", { ...draft, published, questions: clean }));
+    dirty = false;
+    draft = null;
+    releaseMedia();
+    library(true);
+    toast(published ? "Quiz publié" : "Brouillon enregistré");
+  } catch (e) {
+    editor(true);
+    if (e.status === 401) {
+      signin("resume");
+      return;
+    }
+    err(e.message);
+  }
+}
+function editAction(action, btn) {
+  if (action === "continue-edit") {
+    editor();
+    return;
+  }
+  if (action === "discard") {
+    dirty = false;
+    draft = null;
+    releaseMedia();
+    modal.close();
+    modal.replaceChildren();
+    return;
+  }
+  if (action === "save-draft") return working(() => saveDraft(false));
+  if (!$("#edit", modal)) return;
+  sync();
+  if (action === "qprev") qIndex--;
+  else if (action === "qnext") qIndex++;
+  else if (action === "qadd") {
+    draft.questions.push(blank());
+    qIndex = draft.questions.length - 1;
+    dirty = true;
+  } else if (action === "qremove") {
+    draft.questions.splice(qIndex, 1);
+    qIndex = Math.min(qIndex, draft.questions.length - 1);
+    dirty = true;
+  } else if (action === "type") {
+    draft.questions[qIndex].kind = btn.dataset.value;
+    dirty = true;
+  } else if (action === "unfile") {
+    draft.questions[qIndex][btn.dataset.slot] = null;
+    dirty = true;
+  } else return;
+  editor(true);
+  if (action === "qadd") $("[name=text]", modal).focus();
+}

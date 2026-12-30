@@ -1,0 +1,196 @@
+import { after } from "next/server";
+import { origineOk } from "@/lib/edit/http";
+import { verrouLecture } from "@/lib/lecture";
+import { statutRequete } from "@/lib/sanctions";
+import { login, isCreator, sessionCookie, throttle, ticket, validTicket, lock, unlock, type Lock } from "./auth";
+import { read, write, discard, Problem } from "./store";
+
+type Media = { id: string; type: string; parts: number };
+type Question = {
+  text: string;
+  kind: string;
+  info: string;
+  options: string[];
+  right: number;
+  accepted: string[];
+  media: Media | null;
+  model: Media | null;
+};
+type Quiz = {
+  id: string;
+  title: string;
+  art: number;
+  published: boolean;
+  questions: Question[];
+  version: string;
+  guard?: Lock;
+};
+type Input = Record<string, unknown>;
+const indexPath = "quizzes.json";
+const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
+const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
+  Response.json(data, { headers: { ...headers, ...extra }, status });
+const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const mediaType =
+  /^(image\/(jpeg|png|gif|webp|avif)|video\/(mp4|webm|quicktime)|audio\/(mpeg|mp4|x-m4a|aac|ogg|wav|x-wav|webm|flac))$/;
+const piece = (id: string, n: number) => "media/" + id + "/" + n;
+function check(value: unknown, msg = "Données invalides."): asserts value {
+  if (!value) throw new Problem(msg);
+}
+function text(value: unknown, n: number, empty = false) {
+  check(typeof value === "string" && value.length <= n && (empty || value.trim().length));
+  return value.trim();
+}
+function media(value: unknown): Media | null {
+  if (!value) return null;
+  const m = value as Input;
+  check(typeof m.id === "string" && uuid.test(m.id) && typeof m.type === "string" && mediaType.test(m.type));
+  const parts = Number(m.parts);
+  check(Number.isInteger(parts) && parts >= 1 && parts <= 20);
+  return { id: m.id, type: m.type, parts };
+}
+function question(input: unknown): Question {
+  check(input && typeof input === "object");
+  const q = input as Input;
+  const kind = text(q.kind, 12);
+  check(["choice", "text", "draw"].includes(kind));
+  const result: Question = {
+    kind,
+    text: text(q.text, 400),
+    info: text(q.info || "", 600, true),
+    media: media(q.media),
+    model: null,
+    options: [],
+    right: 0,
+    accepted: [],
+  };
+  if (kind === "choice") {
+    check(Array.isArray(q.options) && q.options.length >= 2 && q.options.length <= 4);
+    result.options = q.options.map((v) => text(v, 120));
+    check(new Set(result.options.map((a) => a.toLowerCase())).size === result.options.length);
+    check(typeof q.right === "number" && Number.isInteger(q.right) && q.right >= 0 && q.right < result.options.length);
+    result.right = q.right;
+  } else if (kind === "text") {
+    check(Array.isArray(q.accepted) && q.accepted.length > 0 && q.accepted.length <= 15);
+    result.accepted = q.accepted.map((a) => text(a, 200));
+  } else {
+    result.model = media(q.model);
+    check(
+      (result.model?.type.startsWith("image/") || !result.model) && (result.model || result.info),
+      "Ajoute un modèle ou une explication pour le dessin.",
+    );
+  }
+  return result;
+}
+function parts(list: Quiz[]) {
+  return list.flatMap((q) =>
+    q.questions.flatMap((item) =>
+      [item.media, item.model].flatMap((m) => (m ? Array.from({ length: m.parts }, (_, i) => piece(m.id, i)) : [])),
+    ),
+  );
+}
+function display(q: Quiz) {
+  return {
+    id: q.id,
+    version: q.version,
+    title: q.title,
+    art: q.art,
+    published: q.published,
+    locked: !!q.guard,
+    count: q.questions.length,
+    kinds: Array.from(new Set(q.questions.map((x) => x.kind))),
+  };
+}
+function grant(m: Media | null) {
+  return m && { ...m, token: ticket(m.id) };
+}
+async function request(req: Request) {
+  if (!origineOk(req)) throw new Problem("Requête refusée.", 403);
+  const type = req.headers.get("content-type") || "";
+  if (Number(req.headers.get("content-length")) > 3145728) throw new Problem("Fichier trop volumineux.", 413);
+  if (await verrouLecture(req)) throw new Problem("Rouvre la page du site pour continuer.", 403);
+  const status = await statutRequete(req);
+  if (status.ban || status.ombre) throw new Problem("Accès refusé.", 403);
+  const owner = isCreator(req);
+  if (type === "application/octet-stream") {
+    if (!owner) throw new Problem("Reconnecte-toi pour ajouter ce média.", 401);
+    const id = req.headers.get("x-media-id") || "",
+      idx = Number(req.headers.get("x-part"));
+    check(uuid.test(id) && Number.isInteger(idx) && idx >= 0 && idx < 20);
+    const bytes = Buffer.from(await req.arrayBuffer());
+    check(bytes.length && bytes.length <= 3145728);
+    await write(piece(id, idx), bytes);
+    return json({ saved: true });
+  }
+  check(type.startsWith("application/json"));
+  const body: Input = await req.json().catch(() => null);
+  check(body && typeof body === "object");
+  const action = body.action;
+  if (action === "logout") return json({ owner: false }, 200, { "Set-Cookie": sessionCookie(req, false) });
+  if (action === "login") {
+    await login(req, body);
+    return json({ owner: true }, 200, { "Set-Cookie": sessionCookie(req, true) });
+  }
+  if (action === "media") {
+    const id = text(body.id, 36),
+      i = Number(body.index);
+    check(uuid.test(id) && Number.isInteger(i) && i >= 0 && i < 20);
+    if (!owner && !validTicket(id, body.token)) throw new Problem("Accès au média expiré. Rouvre le quiz.", 403);
+    const p = await read(piece(id, i));
+    if (!p) throw new Problem("Média introuvable.", 404);
+    return new Response(new Uint8Array(p.data), {
+      headers: { ...headers, "Content-Type": "application/octet-stream" },
+    });
+  }
+  if (!owner && !["list", "open"].includes(String(action))) throw new Problem("Connecte-toi à l’espace créateur.", 401);
+  const file = await read(indexPath);
+  const quizzes: Quiz[] = file ? JSON.parse(file.data.toString()) : [];
+  if (action === "list") return json({ owner, quizzes: quizzes.filter((q) => owner || q.published).map(display) });
+  const old = quizzes.find((q) => q.id === body.id);
+  if (action === "open") {
+    if (!old || (!old.published && !owner)) throw new Problem("Ce quiz n’est pas disponible.", 404);
+    if (!owner && old.guard) {
+      throttle(req, old.id);
+      await unlock(body.password, old.guard);
+    }
+    return json({
+      ...display(old),
+      questions: old.questions.map((q) => ({ ...q, media: grant(q.media), model: grant(q.model) })),
+    });
+  }
+  if (!owner) throw new Problem("Accès réservé au créateur.", 403);
+  check(action === "save" || action === "remove");
+  if (body.id && (!old || old.version !== body.version))
+    throw new Problem("Cette version n’est plus à jour. Rouvre le quiz.", 409);
+  const updated = quizzes.filter((q) => q !== old);
+  if (action === "save") {
+    check(Array.isArray(body.questions) && body.questions.length >= 1 && body.questions.length <= 30);
+    const art = Number(body.art);
+    check(Number.isInteger(art) && art >= 0 && art < 6);
+    const guard = body.password ? await lock(body.password) : body.removeLock ? undefined : old?.guard;
+    const item: Quiz = {
+      id: old?.id || crypto.randomUUID(),
+      title: text(body.title, 80),
+      published: body.published === true,
+      art,
+      guard,
+      questions: body.questions.map(question),
+      version: crypto.randomUUID(),
+    };
+    updated.unshift(item);
+  } else check(old);
+  await write(indexPath, Buffer.from(JSON.stringify(updated)), file?.etag);
+  const keep = new Set(parts(updated)),
+    dropped = parts(old ? [old] : []).filter((p) => !keep.has(p));
+  if (dropped.length) after(() => discard(dropped).catch(() => undefined));
+  return json({ owner: true, quizzes: updated.map(display) });
+}
+export async function POST(req: Request) {
+  try {
+    return await request(req);
+  } catch (e) {
+    return e instanceof Problem
+      ? json({ error: e.message }, e.status)
+      : json({ error: "Le serveur ne répond pas. Réessaie dans un instant." }, 503);
+  }
+}
