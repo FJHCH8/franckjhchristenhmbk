@@ -228,6 +228,7 @@ document.addEventListener("click", async (e) => {
   const a = btn.dataset.do,
     id = btn.closest("[data-id]")?.dataset.id;
   if (!["option", "sound", "win", "miss"].includes(a)) pop();
+  if (visitAction(a, btn)) return;
   switch (a) {
     case "sound":
       sound = !sound;
@@ -271,23 +272,17 @@ document.addEventListener("click", async (e) => {
       working(async () => {
         await refresh();
         home();
+        tour?.catalog();
         if (!problem) toast("Liste des quiz actualisée");
       });
       break;
     case "format": {
       const [g, name, msg] = formats[+btn.dataset.n];
       openModal(
-        `<h2 id="modal-title">${name}</h2><p>${msg}</p><button class="btn primary full" data-do="dismiss">Compris</button>`,
+        `<h2 id="modal-title">${name}</h2><p>${msg}</p>${g === "pen" ? '<button class="btn secondary full" data-do="practice-draw">Essayer le dessin</button>' : ""}<button class="btn primary full" data-do="dismiss">Compris</button>`,
       );
       break;
     }
-    case "pibo":
-      burst(e.clientX || innerWidth * 0.7, e.clientY || innerHeight * 0.32, 26);
-      toast("Colonel Pibo Razgema");
-      break;
-    case "explore":
-      $("#catalog").scrollIntoView({ block: "start", behavior: motion.matches ? "instant" : "smooth" });
-      break;
     case "random":
       select(shuffle(quizzes.filter((q) => q.published))[0]);
       break;
@@ -380,11 +375,15 @@ document.addEventListener("click", async (e) => {
 });
 async function init() {
   const wanted = new URLSearchParams(location.search).get("quiz");
-  header.innerHTML = `<div class="wrap bar"><div class="brand row"><img src="${assets}signe.svg" alt="">Smevaydessi</div></div>`;
-  main.innerHTML =
-    '<div class="opening"><img src="/media/obaytar-46-peepo.webp" alt="Colonel Pibo Razgema"><p>Chargement…</p></div>';
-  await refresh();
+  const initial = refresh();
   home();
+  await initial;
+  firstLoad = false;
+  if (screen === "home") {
+    navbar();
+    updateCatalog();
+  } else if (!modal.open && screen === "library") library();
+  if (modal.open || screen !== "home") return;
   if (activation) return owner ? library(true) : signin();
   if (wanted) {
     history.replaceState(null, "", location.pathname);

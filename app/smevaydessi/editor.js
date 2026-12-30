@@ -179,6 +179,14 @@ function editor(keepPosition = false) {
       ${circle("qnext", "right", "Question suivante", qIndex === n - 1 ? "disabled" : "")}
       ${circle("qremove", "bin", "Supprimer la question", n === 1 ? "disabled" : "")}
     </div></div>
+    <div class="arrange">
+      <label class="goto-question">
+       <select aria-label="Aller à une question">${draft.questions.map((item, i) => `<option value="${i}" ${i === qIndex ? "selected" : ""}>${i + 1} · ${esc(item.text.trim().slice(0, 42) || "Nouvelle question")}</option>`).join("")}</select>${icon("down", 17)}
+      </label>
+      ${circle("move-earlier", "upArrow", "Déplacer la question avant", qIndex === 0 ? "disabled" : "")}
+      ${circle("move-later", "downArrow", "Déplacer la question après", qIndex === n - 1 ? "disabled" : "")}
+      ${circle("duplicate", "copy", "Dupliquer la question", n >= 30 ? "disabled" : "")}
+    </div>
     <textarea name="text" rows="2" maxlength="400" aria-label="Question" placeholder="Écris ta question…">${esc(q.text)}</textarea>
     ${mediaPicker("media", "Photo, vidéo ou musique")}
     <div class="segments full">${["choice", "text", "draw"].map((type, i) => `<button type="button" data-do="type" data-value="${type}" aria-pressed="${q.kind === type}">${["QCM", "Texte", "Dessin"][i]}</button>`).join("")}</div>
@@ -206,7 +214,14 @@ function editor(keepPosition = false) {
     "editor",
   );
   if (keepPosition) modal.scrollTop = top;
+  $(".goto-question select", modal).onchange = (e) => {
+    sync();
+    qIndex = Number(e.target.value);
+    editor(true);
+    $(".goto-question select", modal).focus({ preventScroll: true });
+  };
   $("#edit").oninput = (e) => {
+    if (e.target.tagName === "SELECT") return;
     dirty = true;
     if (e.target.type !== "file") sync();
   };
@@ -270,7 +285,7 @@ async function saveDraft(published) {
     clean.push({ ...q, options, right, accepted, model: q.kind === "draw" ? q.model : null });
   }
   const form = $("#edit");
-  for (const input of $$("button,input,textarea", form)) input.disabled = true;
+  for (const input of $$("button,input,textarea,select", form)) input.disabled = true;
   try {
     for (const [i, q] of clean.entries()) {
       for (const key of ["media", "model"])
@@ -313,7 +328,20 @@ function editAction(action, btn) {
   sync();
   if (action === "qprev") qIndex--;
   else if (action === "qnext") qIndex++;
-  else if (action === "qadd") {
+  else if (action === "move-earlier" || action === "move-later") {
+    const next = qIndex + (action === "move-earlier" ? -1 : 1);
+    if (next < 0 || next >= draft.questions.length) return;
+    const [current] = draft.questions.splice(qIndex, 1);
+    draft.questions.splice(next, 0, current);
+    qIndex = next;
+    dirty = true;
+  } else if (action === "duplicate") {
+    if (draft.questions.length >= 30) return;
+    const q = draft.questions[qIndex];
+    const copy = { ...q, options: [...q.options], accepted: [...q.accepted] };
+    draft.questions.splice(++qIndex, 0, copy);
+    dirty = true;
+  } else if (action === "qadd") {
     draft.questions.push(blank());
     qIndex = draft.questions.length - 1;
     dirty = true;
@@ -329,5 +357,11 @@ function editAction(action, btn) {
     dirty = true;
   } else return;
   editor(true);
-  if (action === "qadd") $("[name=text]", modal).focus();
+  if (action === "qadd" || action === "duplicate") {
+    const text = $("[name=text]", modal);
+    text.focus();
+    if (action === "duplicate") text.select();
+  }
+  if (action === "move-earlier" || action === "move-later")
+    $(".goto-question select", modal).focus({ preventScroll: true });
 }

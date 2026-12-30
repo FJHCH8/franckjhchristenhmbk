@@ -12,6 +12,15 @@ const esc = (value) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
   );
 const glyphs = {
+  frame: '<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/>',
+  unframe: '<path d="M8 3v6H2m20 0h-6V3M2 15h6v6m8 0v-6h6"/>',
+  down: '<path d="m5 9 7 7 7-7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.6 20a7.5 6 0 0 1 14.8 0"/>',
+  menu: '<path d="M3 8h18M3 16h18"/>',
+  pause: '<path d="M8 5v14m8-14v14" stroke-width="4"/>',
+  upArrow: '<path d="M12 20V4m-7 7 7-7 7 7"/>',
+  downArrow: '<path d="M12 4v16m-7-7 7 7 7-7"/>',
+  eye: '<path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/>',
   home: '<path d="M3 9.5 12 2l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',
   layers: '<path d="m12 3 10 5-10 5L2 8zM2 12.5l10 5 10-5M2 17l10 5 10-5"/>',
   history: '<path d="M3 4v5h5M3 9a9 9 0 1 1 .3 7M12 7v5l3 2"/>',
@@ -82,6 +91,7 @@ function toast(message) {
 function openModal(html, cls = "") {
   modal.className = cls;
   modal.innerHTML = circle("dismiss", "cross", "Fermer") + html;
+  passwordButtons();
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
   ($("[autofocus]", modal) || $("button", modal))?.focus({ preventScroll: true });
@@ -139,7 +149,7 @@ function burst(x = innerWidth / 2, y = innerHeight * 0.45, n = 30) {
     const s = document.createElement("i"),
       a = Math.random() * 6.28,
       d = (0.25 + Math.random()) * Math.min(380, innerWidth / 2);
-    s.style.cssText = `top:${y}px;left:${x}px;background:${["#b28bff", "#ffdb52", "#ff77ae", "#7de6ff", "#fff"][i % 5]}`;
+    s.style.cssText = `top:${y}px;left:${x}px;background:${["#ffbd68", "#ffdc91", "#fff2c7", "#99bbff", "#fff"][i % 5]}`;
     $("#effects").append(s);
     const dx = Math.cos(a) * d,
       dy = Math.sin(a) * d - 80;
@@ -156,24 +166,27 @@ function burst(x = innerWidth / 2, y = innerHeight * 0.45, n = 30) {
 }
 function navbar(playing = false) {
   const nav = [
-    ["home", "home", "Accueil"],
-    ["library", "heart", "Favoris"],
-    ["history", "history", "Historique"],
+    ["home", "Accueil"],
+    ["explore", "Quiz"],
+    ["library", "Favoris"],
+    ["history", "Historique"],
   ];
   header.innerHTML = `<div class="wrap bar">
-    <button class="brand" data-do="${playing ? "quit" : "home"}"><img width="34" height="40" alt="" src="${assets}signe.svg">Smevaydessi</button>
-    ${playing ? "" : `<nav>${nav.map(([a, g, t]) => `<button data-do="${a}" ${screen === a ? 'aria-current="page"' : ""}>${icon(g, 18)}${t}</button>`).join("")}</nav>`}
+    <button class="brand" data-do="${playing ? "quit" : "home"}" aria-label="Smevaydessi · ${playing ? "Quitter" : "Accueil"}"><img width="34" height="40" alt="" src="${assets}signe.svg"><span>Smevaydessi</span></button>
+    ${playing ? "" : `<nav aria-label="Navigation principale">${nav.map(([a, t]) => `<button data-do="${a}" ${screen === a ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`}
     <div class="row tools">${circle("sound", sound ? "volume" : "muted", sound ? "Couper le son" : "Activer le son")}
       ${
         playing
           ? `<button class="btn small secondary" data-do="quit">${icon("cross", 18)}Quitter</button>`
-          : `<button class="btn small white" data-do="account">${icon(owner ? "pen" : "lock", 18)}<span>${owner ? "Mon espace" : "Connexion"}</span></button>`
+          : `<button class="btn small profile" data-do="account">${icon(owner ? "pen" : "user", 18)}<span>${owner ? "Mon espace" : "Connexion"}</span></button>${circle("menu", "menu", "Menu")}`
       }
     </div></div>`;
 }
 function page(next, contents, playing = false) {
   modal.close();
   modal.replaceChildren();
+  stopVisit();
+  document.body.dataset.screen = next;
   screen = next;
   navbar(playing);
   main.className = "wrap " + next;
@@ -230,6 +243,7 @@ async function api(action, fields = {}, upload) {
     : { "Content-Type": "application/json" };
   const r = await fetch(endpoint, {
     method: "POST",
+    ...(action === "list" && typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(12000) } : {}),
     cache: "no-store",
     headers,
     body: upload || JSON.stringify({ action, ...fields }),
@@ -264,70 +278,75 @@ function adopt(data) {
   quizzes = data.quizzes;
   problem = "";
 }
+let latestQuery = 0;
 async function refresh() {
+  const query = ++latestQuery;
   try {
-    adopt(await api("list"));
+    const data = await api("list");
+    if (query === latestQuery) adopt(data);
   } catch (e) {
-    problem = e.message;
+    if (query === latestQuery)
+      problem = e.name === "TimeoutError" ? "Le chargement des quiz a pris trop de temps." : e.message;
   }
 }
+let firstLoad = true;
 function home() {
   releaseMedia();
-  const items = quizzes.filter((q) => q.published);
   page(
     "home",
-    `<section class="hero">
-    <div class="intro">
-      <h1>Prêt à <span>jouer ?<svg viewBox="0 0 265 22" preserveAspectRatio="none" aria-hidden="true"><path d="M3 18Q118 -11 261 10Q133 2 6 21Z" fill="currentColor"/></svg></span></h1>
-      <p>${items.length ? "Choisis un quiz et relève le défi du colonel Pibo Razgema en solo." : "Aucun quiz publié pour le moment. Le colonel Pibo Razgema t’attend pour la première partie."}</p>
-      <div class="main-actions">
-        ${
-          items.length
-            ? `<button class="btn primary" data-do="explore">${icon("play")}Jouer en solo</button>
-        <button class="btn secondary" data-do="random">${icon("dice")}Au hasard</button>`
-            : `<button class="btn primary" data-do="create">${icon("plus", 22)}Créer un quiz</button>
-        <button class="btn secondary" data-do="refresh">${icon("back")}Actualiser</button>`
-        }
+    `<section class="journey" aria-label="Visite du château de Dasteorguaska">
+    <div class="cinema">
+      <div class="scene-slot" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="lead">
+        <div class="eyebrow"><i></i>Quiz en solo<i></i></div>
+        <h1 aria-label="Smevaydessi">${Array.from("Smevaydessi", (l, i) => `<span aria-hidden="true" style="--i:${i}">${l}</span>`).join("")}</h1>
+        <div class="entrance"><button class="btn primary" data-do="explore">${icon("layers", 18)}Voir les quiz</button><button class="btn secondary" data-do="pibo">${piboPortrait}Comment jouer ?</button></div>
       </div>
-      ${problem ? `<p style="color:var(--bad);font-size:1rem" role="alert">${esc(problem)}</p>` : ""}
-    </div>
-    <div class="stage">
-      <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
-      ${[
-        [5, 63, 5],
-        [42, 3, 4],
-        [97, 48, 3],
-        [85, 87, 6],
-        [66, 96, 3],
-        [28, 93, 4],
-        [96, 13, 5],
-        [13, 90, 3],
-        [30, 4, 3],
-        [1, 25, 4],
-        [93, 70, 4],
-        [86, 19, 6],
-        [63, 6, 6],
-        [15, 66, 8],
-        [9, 39, 14],
-        [25, 17, 17],
-        [83, 62, 18],
-      ]
-        .map(([x, y, r], i) => `<b style="left:${x}%;top:${y}%;width:${r}px;animation-delay:-${i * 0.61}s"></b>`)
-        .join("")}
-      <button class="portrait" data-do="pibo" aria-label="Colonel Pibo Razgema"><img src="/media/obaytar-46-peepo.webp" width="192" height="180" alt="Colonel Pibo Razgema" fetchpriority="high"></button>
+      <div class="stops" role="group" aria-label="Étapes de la visite">
+        ${routeRooms.map((_, i) => `<button data-do="room" data-n="${i}" aria-label="${chapterName(i)}" ${!i ? 'aria-current="step"' : ""}><span>${chapterName(i)}</span></button>`).join("")}
+      </div>
+      <div class="hud">
+        <div class="where"><div class="ordinal"><span class="step-index">01</span> / 06</div><div class="step-name">Château de Dasteorguaska</div></div>
+        <button data-do="next-room" class="down-cue"><span>Défiler pour entrer</span>${icon("down", 21)}</button>
+        <div class="projection">${circle("tour-auto", "play", "Lancer la visite", 'aria-pressed="false"')}${circle("look", "frame", "Masquer l’interface", 'aria-pressed="false"')}</div>
+      </div>
     </div>
   </section>
-  ${items.length ? `<section id="catalog"><div class="strip"><h2>Les quiz</h2><label class="search">${icon("search", 18)}<input type="search" placeholder="Rechercher" aria-label="Rechercher un quiz"></label></div><div class="grid">${items.map(card).join("")}</div></section>` : ""}
-  <section class="guide"><h2>Comment répondre ?</h2>
-    <div class="types">${formats.map(([g, name, msg], i) => `<button data-do="format" data-n="${i}"><i>${icon(g, 32)}</i><strong>${name}</strong>${icon("right", 19)}</button>`).join("")}</div>
+  <section id="catalog" class="wrap" tabindex="-1" aria-labelledby="list-title">
+  </section>
+  <section class="guide wrap"><h2>Comment répondre ?</h2>
+    <div class="types">${formats.map(([g, name], i) => `<button data-do="format" data-n="${i}"><i>${icon(g, 28)}</i><strong>${name}</strong>${icon("right", 19)}</button>`).join("")}</div>
+    <button class="back-to-palace" data-do="home">${icon("down", 18)}Retour au château</button>
   </section>`,
   );
+  mountVisit();
+  updateCatalog();
+}
+function updateCatalog() {
+  if (screen !== "home") return;
+  if (firstLoad) {
+    $("#catalog").innerHTML = '<p role="status">Chargement des quiz…</p>';
+    return;
+  }
+  const items = quizzes.filter((q) => q.published);
+  const cta = items.length
+    ? `<button class="btn primary" data-do="explore">${icon("play", 18)}Jouer en solo</button>`
+    : `<button class="btn primary" data-do="create">${icon("plus", 21)}Créer un quiz</button>`;
+
+  $(".entrance .primary").outerHTML = cta;
+  $("#catalog").innerHTML = `    <div class="strip"><h2 id="list-title">Les quiz</h2>
+      ${items.length ? `<div class="row">${items.length > 1 ? circle("random", "dice", "Choisir un quiz au hasard") : ""}<label class="search">${icon("search", 18)}<input type="search" placeholder="Rechercher" aria-label="Rechercher un quiz"></label></div>` : circle("refresh", "back", "Actualiser les quiz")}
+    </div>
+    ${problem ? `<p class="trouble" role="alert">${esc(problem)} <button data-do="refresh">Réessayer</button></p>` : ""}
+    ${items.length ? `<div class="grid">${items.map(card).join("")}</div>` : `<div class="awaiting">${piboPortrait}<div><h3>${problem ? "Chargement impossible" : "Aucun quiz publié pour l’instant"}</h3><p>${problem ? "Réessaie dans quelques instants." : "Le colonel Pibo Razgema t’attend pour la première partie."}</p></div>${cta}</div>`}
+`;
   if (items.length)
     $("#catalog input").oninput = (e) => {
-      const term = e.target.value.toLocaleLowerCase("fr");
+      const term = normal(e.target.value);
       $("#catalog .grid").innerHTML =
         items
-          .filter((q) => q.title.toLocaleLowerCase("fr").includes(term))
+          .filter((q) => normal(q.title).includes(term))
           .map(card)
           .join("") || "<p>Aucun résultat.</p>";
     };
