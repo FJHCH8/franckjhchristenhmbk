@@ -46,6 +46,7 @@ function question() {
     <div id="feedback" aria-live="polite"></div></section>`,
     true,
   );
+  showBackdrop(q.background || (!q.backgroundOff && run.background));
   if (q.media) showMedia(q.media, $("#attachment"));
   if (q.kind === "draw") sketch = drawing($(".board"));
   started = Date.now();
@@ -87,6 +88,8 @@ function answer(value) {
   clearInterval(clock);
   run.locked = true;
   run.done = true;
+  const playing = $("#attachment :is(video,audio)");
+  if (playing && !playing.paused) playing.pause();
   const win =
     q.kind === "choice"
       ? value === q.right
@@ -101,6 +104,7 @@ function answer(value) {
     burst(innerWidth / 2, innerHeight * 0.42, 30);
   } else run.wrong.push(q);
   pop(win ? "right" : "wrong");
+  $("#score").classList.add("scored");
   $("#score").textContent = fmt.format(run.total) + " pts";
   if (q.kind === "choice") {
     $(".jokers")?.remove();
@@ -123,12 +127,13 @@ function answer(value) {
     $("#response>h2").remove();
   }
   $("#feedback").innerHTML =
-    `<div class="feedback ${win ? "success" : "miss"}"><h2>${win ? "Bien joué ! +" + fmt.format(points) + " pts" : "Raté !"}</h2><p>${q.kind === "draw" ? "" : esc(q.info)}</p>
-    <button class="btn primary" data-do="advance">${run.index + 1 === run.questions.length ? "Voir les résultats" : "Question suivante"}${icon("play", 18)}</button></div>`;
+    `<div class="feedback ${win ? "success" : "miss"}"><div class="applause">${piboPortrait}<h2>${win ? (run.streak >= 3 ? run.streak + " de suite !" : "Bien joué !") + " +" + fmt.format(points) + " pts" : "On continue !"}</h2></div><p>${q.kind === "draw" ? "" : esc(q.info)}</p>
+    <button class="btn primary" data-do="advance">${run.preview ? "Revenir à l’éditeur" : run.index + 1 === run.questions.length ? "Voir les résultats" : "Question suivante"}${icon("play", 18)}</button></div>`;
   $("#feedback").scrollIntoView({ block: "nearest", behavior: motion.matches ? "instant" : "smooth" });
 }
 function advance() {
   if (!run?.done) return;
+  if (run.preview) return resumeEditor();
   if (++run.index < run.questions.length) {
     run.done = false;
     question();
@@ -153,13 +158,14 @@ function advance() {
   }
   page(
     "result",
-    `<section class="results playfield narrow"><div class="prize">${icon("cup", 56)}</div>
+    `<section class="results playfield narrow"><div class="prize">${piboPortrait}${icon("cup", 38)}</div>
     <p>${esc(run.title)}</p><h1>${run.correct === total ? "Sans faute !" : run.correct >= total / 2 ? "Bien joué !" : "Partie terminée"}</h1>
     <div class="stats"><strong>${fmt.format(run.total)}<small>Points</small></strong><strong>${run.correct}/${total}<small>Bonnes réponses</small></strong><strong>${Math.round((100 * run.correct) / total)} %<small>Réussite</small></strong></div>
     <div class="actions"><button class="btn secondary" data-do="home">Accueil</button><button class="btn primary" data-do="replay">${icon("back")}Rejouer</button></div>
     ${run.wrong.length ? '<button class="minor" data-do="retry">Rejouer mes erreurs</button>' : ""}</section>`,
   );
   pop("end");
+  showBackdrop(run.background);
   if (run.correct) burst(innerWidth * 0.5, innerHeight * 0.33, 68);
 }
 function dismiss() {
@@ -219,6 +225,7 @@ document.addEventListener("submit", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (modal.open || screen !== "game" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (e.target.closest?.(".lc,.media-player,input,textarea")) return;
   if (/^[1-4]$/.test(e.key)) $$(".option")[Number(e.key) - 1]?.click();
   if (e.key === "Escape") $('[data-do="quit"]')?.click();
 });
@@ -233,8 +240,10 @@ document.addEventListener("click", async (e) => {
     case "sound":
       sound = !sound;
       save("audio", sound);
+      if (!sound) silenceWeather();
+      tour?.wake();
       btn.innerHTML = icon(sound ? "volume" : "muted");
-      btn.title = sound ? "Couper le son" : "Activer le son";
+      btn.title = sound ? "Couper les effets sonores" : "Activer les effets sonores";
       btn.setAttribute("aria-label", btn.title);
       pop("right");
       break;
@@ -340,6 +349,7 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "quit":
+      if (run?.preview) return resumeEditor();
       confirmBox("Quitter la partie ?", "Le score en cours ne sera pas enregistré.", "leave", "Quitter");
       break;
     case "leave":

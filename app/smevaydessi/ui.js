@@ -89,6 +89,7 @@ function toast(message) {
   }, 3200);
 }
 function openModal(html, cls = "") {
+  for (const player of $$("audio,video")) if (!player.paused) player.pause();
   modal.className = cls;
   modal.innerHTML = circle("dismiss", "cross", "Fermer") + html;
   passwordButtons();
@@ -144,7 +145,7 @@ function pop(kind = "tap") {
   }
 }
 function burst(x = innerWidth / 2, y = innerHeight * 0.45, n = 30) {
-  if (motion.matches) return;
+  if (motion.matches || !Element.prototype.animate) return;
   for (let i = 0; i < n; i++) {
     const s = document.createElement("i"),
       a = Math.random() * 6.28,
@@ -174,15 +175,19 @@ function navbar(playing = false) {
   header.innerHTML = `<div class="wrap bar">
     <button class="brand" data-do="${playing ? "quit" : "home"}" aria-label="Smevaydessi · ${playing ? "Quitter" : "Accueil"}"><img width="34" height="40" alt="" src="${assets}signe.svg"><span>Smevaydessi</span></button>
     ${playing ? "" : `<nav aria-label="Navigation principale">${nav.map(([a, t]) => `<button data-do="${a}" ${screen === a ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`}
-    <div class="row tools">${circle("sound", sound ? "volume" : "muted", sound ? "Couper le son" : "Activer le son")}
+    <div class="row tools">${circle("sound", sound ? "volume" : "muted", sound ? "Couper les effets sonores" : "Activer les effets sonores")}
       ${
         playing
-          ? `<button class="btn small secondary" data-do="quit">${icon("cross", 18)}Quitter</button>`
+          ? `<button class="btn small secondary" data-do="quit">${run?.preview ? icon("left", 18) + "Éditeur" : icon("cross", 18) + "Quitter"}</button>`
           : `<button class="btn small profile" data-do="account">${icon(owner ? "pen" : "user", 18)}<span>${owner ? "Mon espace" : "Connexion"}</span></button>${circle("menu", "menu", "Menu")}`
       }
     </div></div>`;
 }
 function page(next, contents, playing = false) {
+  if (screen === "game" || screen === "result") {
+    releaseMedia();
+    if (next !== "game" && next !== "result") run = null;
+  }
   modal.close();
   modal.replaceChildren();
   stopVisit();
@@ -237,12 +242,13 @@ const formats = [
 ];
 let activation = /^#creation=([\w-]{110})$/.exec(location.hash)?.[1] || "";
 if (activation) history.replaceState(null, "", location.pathname + location.search);
-async function api(action, fields = {}, upload) {
+async function api(action, fields = {}, upload, signal) {
   const headers = upload
     ? { "Content-Type": "application/octet-stream", "X-Media-Id": fields.id, "X-Part": String(fields.index) }
     : { "Content-Type": "application/json" };
   const r = await fetch(endpoint, {
     method: "POST",
+    signal,
     ...(action === "list" && typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(12000) } : {}),
     cache: "no-store",
     headers,
@@ -294,22 +300,22 @@ function home() {
   releaseMedia();
   page(
     "home",
-    `<section class="journey" aria-label="Visite du château de Dasteorguaska">
+    `<section class="journey" aria-label="Visite du château de Dasteguarska">
     <div class="cinema">
       <div class="scene-slot" aria-hidden="true"></div>
       <div class="vignette" aria-hidden="true"></div>
       <div class="lead">
         <div class="eyebrow"><i></i>Quiz en solo<i></i></div>
-        <h1 aria-label="Smevaydessi">${Array.from("Smevaydessi", (l, i) => `<span aria-hidden="true" style="--i:${i}">${l}</span>`).join("")}</h1>
-        <div class="entrance"><button class="btn primary" data-do="explore">${icon("layers", 18)}Voir les quiz</button><button class="btn secondary" data-do="pibo">${piboPortrait}Comment jouer ?</button></div>
+        <h1 aria-label="Smevaydessi"><img class="pibo-logo" src="/media/smevaydessi/pibo.svg" alt="" width="935" height="128"></h1>
+        <div class="entrance"><button class="btn primary" data-do="explore">${icon("layers", 18)}Voir les quiz</button><button class="btn secondary" data-do="pibo">${icon("info", 18)}Comment jouer ?</button></div>
       </div>
       <div class="stops" role="group" aria-label="Étapes de la visite">
-        ${routeRooms.map((_, i) => `<button data-do="room" data-n="${i}" aria-label="${chapterName(i)}" ${!i ? 'aria-current="step"' : ""}><span>${chapterName(i)}</span></button>`).join("")}
+        ${routeRooms.map((_, i) => `<button data-do="room" data-n="${i}" aria-label="${i + 1} · ${chapterName(i)}" ${!i ? 'aria-current="step"' : ""}><span>${chapterName(i)}</span></button>`).join("")}
       </div>
       <div class="hud">
-        <div class="where"><div class="ordinal"><span class="step-index">01</span> / 06</div><div class="step-name">Château de Dasteorguaska</div></div>
+        <div class="where"><div class="ordinal"><span class="step-index">01</span> / 06</div><div class="step-name">Dasteguarska</div></div>
         <button data-do="next-room" class="down-cue"><span>Défiler pour entrer</span>${icon("down", 21)}</button>
-        <div class="projection">${circle("tour-auto", "play", "Lancer la visite", 'aria-pressed="false"')}${circle("look", "frame", "Masquer l’interface", 'aria-pressed="false"')}</div>
+        <div class="projection"><button type="button" class="climate-button" data-do="climate" aria-label="Heure et météo" title="Heure et météo"><span class="sky-symbol">${icon("clock", 18)}</span><time></time></button>${circle("tour-auto", "play", "Lancer la visite", 'aria-pressed="false"')}${circle("look", "frame", "Masquer l’interface", 'aria-pressed="false"')}</div>
       </div>
     </div>
   </section>

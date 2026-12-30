@@ -1,10 +1,20 @@
 // Une seule scène pour toute la session. Le catalogue et les quiz ne dépendent pas du moteur 3D.
 let tour, projection;
-const chapterName = (i) => (i === 0 ? "Château de Dasteorguaska" : routeRooms[i][0]);
+const chapterName = (i) => routeRooms[i][0];
 const piboPortrait =
   '<img src="/media/obaytar-46-peepo.webp" width="36" height="34" alt="Colonel Pibo Razgema" draggable="false">';
 function visitAction(action, button) {
   switch (action) {
+    case "climate":
+      openClimate();
+      return true;
+    case "climate-set":
+      setClimate(button);
+      return true;
+    case "climate-close":
+      dismiss();
+      tour?.wake();
+      return true;
     case "menu":
       openModal(`<h2 id="modal-title">Smevaydessi</h2><div class="mobile-links">
         ${[
@@ -53,7 +63,7 @@ function visitAction(action, button) {
         <p>Choisis un quiz et joue à ton rythme. Si le quiz est privé, saisis le mot de passe du créateur.</p>
         <div class="help-list">${formats.map(([g, name, msg]) => `<div>${icon(g, 23)}<div><strong>${name}</strong><p>${msg}</p></div></div>`).join("")}</div>
         <p>Chaque bonne réponse rapporte 1 000 points. Enchaîne-les pour obtenir jusqu’à 250 points de bonus par question.</p>
-        <button class="btn primary full" data-do="explore">Voir les quiz ${icon("right")}</button>`,
+        <button class="btn primary full" data-do="explore">Voir les quiz ${icon("right")}</button><a class="save-logo" href="/media/smevaydessi/pibo.svg" download="Smevaydessi-Pibo.svg">Télécharger le logo de Pibo</a>`,
         "guide-modal",
       );
       break;
@@ -173,10 +183,12 @@ function palaceStage() {
   const sky = canvasNode(scene, "dawn");
   let view = canvasNode(scene, "world");
   const glow = canvasNode(scene, "sparkles");
+  const firmament = makeFirmament(sky),
+    showRain = precipitation(canvasNode(scene, "showers"));
+  let previousSky = "";
   let renderer,
     air,
     presented,
-    ratio = 0,
     stale = true,
     attempt = 0,
     failed = false,
@@ -306,12 +318,12 @@ function palaceStage() {
     paint(cam, t, width, height, moving, still, resize) {
       if (failed) return;
       const aspect = width / height;
-      if (!ratio || Math.abs(ratio - aspect) > 0.18) {
-        ratio = aspect;
-        const background = skyDawn(aspect);
-        sky.width = background.width;
-        sky.height = background.height;
-        sky.getContext("2d").drawImage(background, 0, 0);
+      const light = (cam.climate = currentClimate(t, still));
+      firmament(light, aspect);
+      hearWeather(cam);
+      if (previousSky !== light.key) {
+        stale = true;
+        previousSky = light.key;
       }
       if (!renderer) start();
       if (!renderer) return;
@@ -340,6 +352,7 @@ function palaceStage() {
       }
       if (air && presented && (t >= nextFX || stale || still || gpu || moving || resize)) {
         air(presented, t);
+        showRain(cam, t, glow.width, glow.height);
         nextFX = t + 0.04;
       }
     },
@@ -400,6 +413,7 @@ function mountVisit() {
     if (reading && body.classList.contains("cinema-mode")) toggleCinema();
     hidden = scroll > range + height + 8;
     if (!hidden) wake();
+    else silenceWeather();
   }
   function measure() {
     width = Math.max(1, stage.clientWidth);
@@ -528,6 +542,9 @@ function mountVisit() {
     }
     if (!idle || moving) wake();
   }
+  const refreshClock = setInterval(() => {
+    if (!hidden) wake();
+  }, 15000);
   tour = {
     wake,
     next,
@@ -537,6 +554,8 @@ function mountVisit() {
     toggleCinema,
     dispose() {
       stopAuto();
+      clearInterval(refreshClock);
+      silenceWeather();
       life.abort();
       cancelAnimationFrame(frame);
       observer?.disconnect();
@@ -585,8 +604,10 @@ function mountVisit() {
     mx = my = 0;
   });
   listen(document, "visibilitychange", () => {
-    if (document.hidden) stopAuto();
-    else wake();
+    if (document.hidden) {
+      stopAuto();
+      silenceWeather();
+    } else wake();
   });
   listen(window, "pageshow", measure);
   listen(document, "keydown", (e) => {

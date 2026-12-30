@@ -8,12 +8,16 @@ const lerp = (a, b, u) => a + (b - a) * u;
 function lens(p, aspect, dx = 0, dy = 0, t = 0) {
   // Les points intermédiaires préservent la hauteur libre au-dessus de la fontaine et sous les arcades.
   const portrait = 1 - smoothStep(0.55, 1.35, aspect);
+  // Le nom entier reste visible à Ostiba, même avec la parallaxe sur écran vertical.
+  const gateDistance = cap(36 + (96 + 18 * smoothStep(0.55, 1, aspect)) / aspect, 148, 275);
+  const align = (1 - smoothStep(0.93, 1.58, aspect)) * smoothStep(0.285, 0.352, p) * (1 - smoothStep(0.375, 0.446, p));
+  dx *= 1 - 0.88 * align;
   const keys = [
     [0, -65, 241, 1145, -0.165, 0.971],
     [0.09, -99, 214, 846, -0.124, 0.98],
     [0.207, -39, 149, 489, -0.087, 1.09],
     [0.27, 2, 111, 330, -0.084, 1.13],
-    [0.365, 0, 38, 148, 0.073, 1.13],
+    [0.365, 0, 38 + 10 * portrait, gateDistance, 0.073, 1.13],
     [0.44, 0, 28, 66, 0.037, 1.23],
     [0.51, 0, 24, 2, 0.048, 1.23],
     [0.56, 1, 25, -40, 0.051, 1.24],
@@ -55,10 +59,15 @@ function lens(p, aspect, dx = 0, dy = 0, t = 0) {
   const open = smoothStep(0.376, 0.493, p) * 1.58;
   return { eye, vec: [c, 0, s, -s * u, v, c * u, s * v, u, -c * v], span, aspect, p, open, t };
 }
-function skyDawn(aspect = 1.5) {
+function skyDawn(aspect = 1.5, climate = { day: 0.5, amber: 1, rain: 0, fog: 0, x: 0.3, y: 0.42 }) {
+  const { day, amber, rain, fog, x: sx, y: sy } = climate;
+  const overcast = cap(rain * 0.84 + fog * 0.58),
+    clear = 1 - overcast;
+  const silver = (1 - day) * (1 - amber),
+    dusk = amber * clear;
   const c = document.createElement("canvas"),
-    w = (c.width = 544),
-    h = (c.height = 272),
+    w = (c.width = 688),
+    h = (c.height = 344),
     g = c.getContext("2d");
   let seed = 932;
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -86,30 +95,46 @@ function skyDawn(aspect = 1.5) {
         v = j / h,
         x = u * 4.8 + 9,
         y = v * 6.28 + 0.5 * Math.sin(4 * u);
-      const d = Math.hypot(((u - 0.305) * aspect) / 0.65, v - 0.419);
+      const d = Math.hypot(((u - sx) * aspect) / 0.65, v - sy);
       let density = 0,
         f = 1;
       for (let n = 0; n < 6; n++) {
         density += noise(x * f, y * f) * (0.529 / f);
         f *= 1.87;
       }
-      const cloud = smoothStep(0.304, 0.677, density + 0.079 * Math.cos(v * 10) - Math.max(0, v - 0.58) * 0.25);
-      const back = Math.exp(-d * 3.48),
-        glow = Math.exp(-d * 10),
-        fire = Math.exp(-d * 29) + 1.18 * Math.exp(-d * d * 880);
-      const grain = (rand() - 0.5) * 8 + 6 * noise(x * 32, y * 35);
-      const light = 0.62 + 0.44 * smoothStep(0.08, 0.42, v);
-      const opacity = (1 - 0.63 * cloud) * light;
-      const edge = (1 - Math.abs(cloud * 2 - 1)) * (0.3 + back);
-      const horizon = Math.exp(-Math.abs(v - 0.472) * 6.8);
-      data[k++] = (13 + 85 * horizon + 214 * back + 212 * glow) * opacity + 19 * edge + fire * 300 + grain;
-      data[k++] = (33 + 58 * horizon + 124 * back + 157 * glow) * opacity + 17 * edge + fire * 229 + grain;
-      data[k++] = (73 + 37 * horizon + 29 * back + 62 * glow) * opacity + 22 * edge + fire * 153 + grain;
+      const cloud = smoothStep(
+        0.323,
+        0.666,
+        density + 0.066 * Math.cos(v * 10) - Math.max(0, v - 0.58) * 0.25 + overcast * 0.145,
+      );
+      const back = Math.exp(-d * 4.12),
+        disc = 1 - smoothStep(0.017, 0.02, d);
+      const edge = 4 * cloud * (1 - cloud);
+      const horizon = Math.exp(-Math.abs(v - 0.54) * 4.65);
+      const illumination = 0.22 + 0.78 * day;
+      const solar = (0.9 * day + 0.24 * silver + amber) * clear;
+      const glow = (Math.exp(-d * 17) * 0.94 + Math.exp(-d * d * 920) * 1.7) * solar;
+      const grain = (rand() - 0.5) * 5 + 3 * noise(x * 32, y * 35);
+      const opacity = 1 - cloud * (0.38 + 0.36 * overcast);
+      const light = back * (0.35 + 0.65 * clear);
+      const sun = glow * opacity + disc * (silver + 0.94 * day) * clear;
+      const star = rand() > 0.99855 ? rand() * 230 * silver * clear * (1 - cloud) : 0;
+      const vapor = illumination * (12 + 58 * edge + 48 * cloud + 100 * fog) * (1 - 0.68 * rain);
+      const lum = grain + star + vapor * cloud + fog * 61 * illumination;
+      const warmth = dusk * (back * 172 + 64 * horizon);
+      data[k++] = lum + (5 + day * 37 + illumination * 131 * horizon + warmth + light * 82 + sun * 315) * opacity;
+      data[k++] =
+        lum + (12 + day * 89 + illumination * 104 * horizon + warmth * 0.5 + light * 83 + sun * 271) * opacity;
+      data[k++] =
+        lum +
+        (31 + day * 126 + illumination * 65 * horizon + light * 79 + sun * (293 - 126 * dusk) + silver * back * 39) *
+          opacity;
       data[k++] = 255;
     }
   g.putImageData(pixels, 0, 0);
   for (let q = 0; q < 5; q++) {
-    g.fillStyle = ["#7b625c75", "#594f58a8", "#393845ca", "#242c38df", "#141b25"][q];
+    const land = (1 - q * 0.14) * (0.31 + day * 0.69);
+    g.fillStyle = `rgba(${Math.floor(land * (81 + 60 * dusk))},${Math.floor(land * 115)},${Math.floor(land * 146)},${0.38 + q * 0.155})`;
     g.beginPath();
     g.moveTo(-2, h);
     for (let i = 0; i <= w; i++)
@@ -165,6 +190,22 @@ function palaceGPU(canvas, mesh, mat) {
  precision highp sampler2DArray;
  uniform sampler2DArray material;
  uniform sampler2D mirror;
+ uniform vec4 climate;
+ uniform vec4 solar;
+ uniform highp sampler2DShadow shadeMap;
+ uniform mat3 sunBasis;
+ float shadowAt(vec3 p,float normalDot) {
+  vec3 q=.5+.5*((p-vec3(0.,64.,200.))*sunBasis);
+  if(min(q.x,q.y)<.003||max(q.x,q.y)>.997)return 1.;
+  q.z-=.00028+.00039*(1.-abs(normalDot));
+  vec2 stepSize=.66/vec2(textureSize(shadeMap,0));
+  return .25*(texture(shadeMap,q+vec3(stepSize,0.))+
+              texture(shadeMap,q-vec3(stepSize,0.))+
+              texture(shadeMap,q+vec3(stepSize.x,-stepSize.y,0.))+
+              texture(shadeMap,q+vec3(-stepSize.x,stepSize.y,0.)));
+ }
+ float hash2(vec2 p) {vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+ float clouds(vec2 p) {vec2 a=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(hash2(a),hash2(a+vec2(1,0)),u.x),mix(hash2(a+vec2(0,1)),hash2(a+vec2(1,1)),u.x),u.y);}
  uniform vec3 eye;
  uniform float pass;
  uniform vec2 screen;
@@ -181,15 +222,57 @@ function palaceGPU(canvas, mesh, mat) {
    V/=dist;
    bool inside=point.z<-.6&&point.y<136.&&abs(point.x)<208.;
    bool metal=id==1.||id==2.;
+   float day=climate.x,amber=climate.y,rain=climate.z,fog=climate.w;
+   float flash=solar.x,wet=clamp(rain*1.6,0.,1.);
+   vec3 L=normalize(-sunBasis[2]);
+   bool lamp=light.r>1.3&&light.b<.72;
+   bool pane=id==18.||id==19.;
+   vec3 sunTint=mix(vec3(1.,.98,.92),vec3(1.,.61,.3),amber);
    vec3 N=normalize(cross(dFdx(point),dFdy(point)));
+   if(!inside){
+     float exposure=day*(1.-rain*.54);
+     float sunDot=max(0.,dot(N,L));
+     float visibility=1.;
+     if(solar.w>.001&&!pane&&!lamp)visibility=mix(1.,shadowAt(point,dot(N,L)),solar.w);
+     sunDot*=visibility;
+     float occlusion=smoothstep(.15,26.,point.y);
+     if(!lamp&&!pane){
+       vec3 sky=mix(vec3(.48,.61,.92),vec3(1.47,1.3,1.06),exposure);
+       sky+=sunTint*(.12+exposure*.68+amber*.47)*sunDot*(.65+.35*occlusion);
+       sky+=vec3(.39,.15,.025)*amber;
+       col*=sky*mix(vec3(.57,.65,.76),vec3(1.),visibility)+flash*vec3(1.09,1.27,1.58);
+       if(id==6.||id==5.||id==7.){
+        float sx=abs(point.x),z=point.z;
+        float ped=length(max(abs(vec2(sx-132.,abs(z-417.)-97.))-vec2(27.,17.),vec2(0.)));
+        float base=length(max(abs(vec2(sx-300.,z-106.))-vec2(27.,17.),vec2(0.)));
+        float shade=min(min(ped,base),abs(length(vec2(sx-201.,z-679.))-38.));
+        col*=.51+.49*smoothstep(0.,14.,shade);
+        if(id==6.)col*=.89+.19*clouds(point.xz*.068);
+       }
+       if(id==4.||id==3.||id==8.||id==5.){
+          col*=1.-wet*.21;
+          vec3 shineDir=reflect(-V,N);
+          float spec=pow(max(0.,dot(shineDir,L)),mix(11.,52.,wet));
+          float edge=pow(1.-abs(dot(N,V)),3.);
+          col+=.31*sunTint*spec*(.2+.65*wet+.25*day)+edge*vec3(.07,.12,.17)*wet;
+       }
+     }
+     if(id==18.){
+       float blinds=.75+.25*cos(floor((point.x+4.)*.037)*13.+floor((point.y+5.)*.025)*3.);
+       vec3 glass=vec3(.37,.57,.91)*paint.r*(.64+.33*abs(N.y)+.24*cos(point.x*.016));
+       col=mix(col*blinds,glass,day*(1.-amber*.68)*.83);
+     }
+   }
    if(metal||id==4.||id==8.||id==31.){
      vec3 env=reflect(-V,N);
-     float shine=pow(max(0.,dot(env,normalize(vec3(-.72,.47,.56)))),18.);
+     float shine=pow(max(0.,dot(env,(inside?normalize(vec3(-.72,.47,.56)):L))),18.);
      float glint=pow(max(0.,1.-abs(dot(N,V))),4.);
      col+=vec3(1.,.72,.37)*(shine+.18*glint)*(metal?1.:.42);
      if(metal)col+=vec3(.18,.10,.045)*pow(.5+.5*cos(env.y*19.+env.x*7.),4.);
    }
    if(inside){
+     col*=1.+day*vec3(.045,.127,.21);
+     if(id==19.)col=mix(col,col*vec3(.66,.83,1.06),day*.79);
      float ax=abs(point.x);
      float occlusion=.68+.32*smoothstep(0.,14.,point.y);
      if(point.y>1.&&point.y<105.&&id!=19.&&id!=0.){
@@ -208,16 +291,42 @@ function palaceGPU(canvas, mesh, mat) {
      }
      col+=vec3(.075,.054,.03)*smoothstep(80.,490.,dist);
    }else{
-     float haze=clamp((dist-280.)*.000155,0.,.49);
-     float sun=pow(max(0.,dot(V,normalize(vec3(.33,-.1,1.)))),15.);
-     col=mix(col,mix(vec3(.10,.19,.33),vec3(.73,.41,.26),sun),haze);
-     
-     col+=vec3(.90,.44,.12)*sun*haze*.25;
+     if(pass>0.&&rain>.015&&point.y<.46&&(id==5.||id==32.||id==7.)){
+       vec2 q=gl_FragCoord.xy/screen;
+       float puddle=smoothstep(.24,.76,clouds(point.xz*.047)+.21*clouds(point.xz*.31));
+       float fresnel=pow(1.-clamp(V.y,0.,1.),2.);
+       vec2 refraction=(paint.rg-vec2(.5))*.012;
+       refraction+=.0018*vec2(sin(point.z*2.+lens.w*6.),sin(point.x+point.z*4.-lens.w*8.));
+       vec4 reflected=texture(mirror,q+refraction);
+       vec3 sky=mix(vec3(.08,.14,.25),vec3(.41,.5,.61),day);
+       col=mix(col,mix(sky,reflected.rgb,reflected.a),wet*(.07+.45*puddle)*(.35+fresnel*.65));
+     }
+     float haze=1.-exp(-max(0.,dist-90.)*(.000117+.00154*fog));
+     float sun=pow(max(0.,dot(V,normalize(vec3(.5-solar.y,-.1,1.)))),15.);
+     vec3 air=mix(vec3(.086,.157,.298),vec3(.61,.74,.85),day);
+     air=mix(air,vec3(.93,.50,.23),sun*amber*.92);
+     air+=flash*vec3(.5,.62,.79)+vec3(.13)*fog;
+     col=mix(col,air,min(.87,haze));
      if(point.y>2.&&abs(point.x)<162.&&point.z>-.6&&point.z<55.){
        float d=length(vec3(abs(point.x)-48.,point.y-38.,point.z-26.));
        col+=vec3(.97,.44,.09)*exp(-d*.063);
      }
-     if(id==19.&&point.z>300.&&point.z<461.&&abs(point.x)<61.){
+     if(id==35.){
+        vec2 st=point.xz;
+        float rip=clouds(st*.134+vec2(lens.w*.67,0.))-.5;
+        float blend=pow(1.-clamp(V.y,0.,1.),2.);
+        vec3 pool=mix(vec3(.016,.09,.157),vec3(.047,.35,.53),day);
+        col=pool+vec3(.17,.18,.18)*rip;
+        float distanceFromEdge=length(vec2(st.x,(st.y-679.)*2.7));
+        col+=vec3(.12,.25,.23)*smoothstep(80.,160.,distanceFromEdge);
+        if(pass>0.){
+          vec2 offset=vec2(rip*.004,.009*rip+.0035*sin(st.y*2.+lens.w));
+          vec4 reflection=texture(mirror,gl_FragCoord.xy/screen+offset);
+          col=mix(col,reflection.rgb,reflection.a*(.22+.48*blend));
+        }
+        col+=vec3(.8,.83,.85)*smoothstep(.42,.51,rip)*(.22+.46*day);
+      }
+      if(id==19.&&point.z>300.&&point.z<461.&&abs(point.x)<61.){
        vec2 q=point.xz-vec2(0.,379.);
        float ripple=sin(length(q)*1.48-lens.w*4.)+.7*sin(q.x*.64+q.y*1.26-lens.w*3.3);
        col=mix(vec3(.045,.15,.25),vec3(.43,.58,.67),.4+.22*ripple);
@@ -245,12 +354,12 @@ function palaceGPU(canvas, mesh, mat) {
    result=vec4(col,1.);
  }`;
   const program = gl.createProgram();
-  function attach(type, src) {
+  function attach(type, src, target = program) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, src);
     gl.compileShader(shader);
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program, shader);
+    gl.attachShader(target, shader);
     gl.deleteShader(shader);
   }
   attach(gl.VERTEX_SHADER, vs);
@@ -259,10 +368,9 @@ function palaceGPU(canvas, mesh, mat) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   const loc = Object.fromEntries(
-    ["eye", "basis", "lens", "pass", "screen", "material", "mirror"].map((key) => [
-      key,
-      gl.getUniformLocation(program, key),
-    ]),
+    ["eye", "basis", "lens", "pass", "screen", "material", "mirror", "climate", "solar", "shadeMap", "sunBasis"].map(
+      (key) => [key, gl.getUniformLocation(program, key)],
+    ),
   );
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -309,6 +417,189 @@ function palaceGPU(canvas, mesh, mat) {
   gl.bindTexture(gl.TEXTURE_2D, empty);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  // Une carte de profondeur pour les ombres portées sur les jardins et la façade.
+  const shadowVS = `#version 300 es
+   layout(location=0) in vec3 pos;
+   layout(location=1) in vec3 tex;
+   uniform mat3 sunBasis;
+   out vec3 uv;
+   void main(){
+    gl_Position=vec4((pos-vec3(0.,64.,200.))*sunBasis,1.);
+    uv=tex;
+   }`;
+  const shadowFS = `#version 300 es
+   precision highp float;
+   precision highp sampler2DArray;
+   uniform sampler2DArray material;
+   in vec3 uv;
+   void main(){ if(texture(material,uv).a<.45)discard; }
+  `;
+  const shadows = gl.createProgram();
+  attach(gl.VERTEX_SHADER, shadowVS, shadows);
+  attach(gl.FRAGMENT_SHADER, shadowFS, shadows);
+  gl.linkProgram(shadows);
+  if (!gl.getProgramParameter(shadows, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(shadows));
+  const shBasis = gl.getUniformLocation(shadows, "sunBasis");
+  const shadeMap = gl.createTexture(),
+    shadowBuffer = gl.createFramebuffer(),
+    size = 1536;
+  gl.uniform1i(loc.shadeMap, 3);
+  gl.activeTexture(gl.TEXTURE3);
+  gl.bindTexture(gl.TEXTURE_2D, shadeMap);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, size, size);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowBuffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadeMap, 0);
+  gl.drawBuffers([gl.NONE]);
+  gl.readBuffer(gl.NONE);
+  const allowShadow = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.activeTexture(gl.TEXTURE1);
+  let prevDirection = "",
+    matrix;
+  function paintShadows(a, outside) {
+    const cycle = Math.round(a.x * 640),
+      alt = Math.round((0.46 - a.y) * 500);
+    const key = cycle + "_" + alt;
+    const power = allowShadow && outside ? cap(a.day + 0.39 * a.amber) * (1 - 0.8 * a.rain) * (1 - 0.8 * a.fog) : 0;
+    if (!matrix || key !== prevDirection) {
+      const U = (cycle / 640 - 0.5) * 4.7,
+        H = 0.26 + alt * 0.0074,
+        V = 0.4,
+        len = Math.hypot(U, H, V);
+      const x = U / len,
+        y = H / len,
+        z = V / len,
+        d = Math.hypot(x, z);
+      matrix = new Float32Array([
+        z / d / 847,
+        0,
+        -x / d / 847,
+        (-x * y) / d / 885,
+        d / 885,
+        (-y * z) / d / 885,
+        -x / 1750,
+        -y / 1750,
+        -z / 1750,
+      ]);
+      gl.uniformMatrix3fv(loc.sunBasis, false, matrix);
+      if (power > 0.001) {
+        prevDirection = key;
+        gl.useProgram(shadows);
+        gl.uniformMatrix3fv(shBasis, false, matrix);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, shadowBuffer);
+        gl.viewport(0, 0, size, size);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.POLYGON_OFFSET_FILL);
+        gl.polygonOffset(1.4, 1.1);
+        for (const group of mesh.ranges) if (group.far >= 4000) gl.drawArrays(gl.TRIANGLES, group.first, group.count);
+        gl.disable(gl.POLYGON_OFFSET_FILL);
+        gl.useProgram(program);
+      } else prevDirection = "";
+    }
+    return power;
+  }
+
+  // Bloom en deux passes. On isole les hautes lumières avant la diffusion à plusieurs échelles.
+  const bloomVS = `#version 300 es
+   out vec2 coord;
+   void main(){
+    coord=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+    gl_Position=vec4(coord*2.-1.,0.,1.);
+   }`;
+  const bloomFS = `#version 300 es
+   precision highp float;
+   in vec2 coord;
+   uniform sampler2D capture;
+   uniform float intensity;
+   out vec4 glow;
+   void main(){
+    if(intensity<0.){
+      vec2 d=.72/vec2(textureSize(capture,0));
+      vec3 color=vec3(0.);
+      for(int i=0;i<4;i++){
+       vec2 delta=d*vec2((i==0||i==2)?-1.:1.,i<2?-1.:1.);
+       vec3 c=texture(capture,coord+delta).rgb;
+       color+=c*smoothstep(.57,.967,max(c.r,max(c.b*.8,c.g)))*.25;
+      }
+      glow=vec4(color,1.);
+    }else{
+      vec3 c=textureLod(capture,coord,1.1).rgb*.34+
+             textureLod(capture,coord,2.4).rgb*.43+
+             textureLod(capture,coord,3.8).rgb*.23;
+      glow=vec4(c*intensity,max(c.r,max(c.b,c.g))*intensity);
+    }
+   }`;
+  const lights = gl.createProgram();
+  attach(gl.VERTEX_SHADER, bloomVS, lights);
+  attach(gl.FRAGMENT_SHADER, bloomFS, lights);
+  gl.linkProgram(lights);
+  if (!gl.getProgramParameter(lights, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(lights));
+  const strength = gl.getUniformLocation(lights, "intensity"),
+    capture = gl.getUniformLocation(lights, "capture");
+  const source = gl.createTexture(),
+    bright = gl.createTexture(),
+    bloomFbo = gl.createFramebuffer();
+  let bw = 0,
+    bh = 0;
+  function lightPass(power) {
+    const w = canvas.width,
+      h = canvas.height,
+      sw = Math.max(1, w >> 2),
+      sh = Math.max(1, h >> 2);
+    if (w < 8 || h < 8) return;
+    gl.activeTexture(gl.TEXTURE2);
+    if (w !== bw || h !== bh) {
+      bw = w;
+      bh = h;
+      for (const img of [source, bright]) {
+        gl.bindTexture(gl.TEXTURE_2D, img);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, img === source ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA8,
+          img === source ? w : sw,
+          img === source ? h : sh,
+          0,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          null,
+        );
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, bloomFbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, bright, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    gl.useProgram(lights);
+    gl.disable(gl.DEPTH_TEST);
+    gl.bindTexture(gl.TEXTURE_2D, source);
+    gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
+    gl.uniform1i(capture, 2);
+    gl.uniform1f(strength, -1);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, bloomFbo);
+    gl.viewport(0, 0, sw, sh);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, w, h);
+    gl.bindTexture(gl.TEXTURE_2D, bright);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.uniform1f(strength, power);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE_MINUS_DST_COLOR, gl.ONE);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.DEPTH_TEST);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.useProgram(program);
+  }
   function pass(cam, reflect) {
     gl.bindTexture(gl.TEXTURE_2D, reflect ? empty : tex);
     gl.bindFramebuffer(gl.FRAMEBUFFER, reflect ? fbo : null);
@@ -325,8 +616,13 @@ function palaceGPU(canvas, mesh, mat) {
       gl.uniformMatrix3fv(loc.basis, false, cam.vec);
       gl.uniform4f(loc.lens, cam.span, cam.aspect, cam.open, cam.t);
       gl.uniform2f(loc.screen, canvas.width, canvas.height);
-      if (cam.eye[2] < 55) pass(cam, true);
+      const a = cam.climate || { day: 0.5, amber: 1, rain: 0, fog: 0, flash: 0, x: 0.3, y: 0.42 };
+      gl.uniform4f(loc.climate, a.day, a.amber, a.rain, a.fog);
+      const shade = paintShadows(a, cam.eye[2] > 0);
+      gl.uniform4f(loc.solar, a.flash, a.x, a.y, shade);
+      if (cam.eye[2] < 55 || cam.eye[2] > 610 || a.rain > 0.015) pass(cam, true);
       pass(cam, false);
+      lightPass(cam.eye[2] < 55 ? 0.32 : 0.46 - a.day * 0.17 + a.fog * 0.23);
     },
   };
 }
@@ -339,7 +635,17 @@ function palaceCPU(canvas, mesh, mat) {
   const curve = Uint8ClampedArray.from({ length: 1536 }, (_, i) =>
     i < 185 ? i : 185 + 70 * (1 - Math.exp((185 - i) / 70)),
   );
-  let pixels, depth, w, h, cx, cy, f, rgba;
+  let pixels,
+    depth,
+    w,
+    h,
+    cx,
+    cy,
+    f,
+    rgba,
+    mist = 0,
+    exposure = 0,
+    warmth = 0;
   const textures = mat.all.map((c) => {
     const a = [];
     for (let d = 256; d >= 4; d /= 2) {
@@ -358,6 +664,8 @@ function palaceCPU(canvas, mesh, mat) {
     C = point(),
     P = point(),
     Q = point();
+  const blur = document.createElement("canvas"),
+    blurCtx = blur.getContext("2d", { willReadFrequently: true });
   const near = 0.48;
   function cut(dst, a, b) {
     const t = (near - a.d) / (b.d - a.d);
@@ -405,10 +713,15 @@ function palaceCPU(canvas, mesh, mat) {
       v1 = b.v * z1 * d,
       u2 = c.u * z2 * d,
       v2 = c.v * z2 * d;
-    const fog = 0.00013 * cap((a.d + b.d + c.d) / 3 - 360, 0, 2600),
-      r = 76 * fog,
-      g = 98 * fog,
-      blue = 143 * fog;
+    const distance = (a.d + b.d + c.d) / 3;
+    const fog = cap(
+        0.000105 * cap(distance - 280, 0, 2900) + mist * (1 - Math.exp(-0.0012 * Math.max(distance - 72, 0))),
+        0,
+        0.84,
+      ),
+      r = (26 + exposure * 125 + warmth * 66 + mist * 26) * fog,
+      g = (44 + exposure * 133 + mist * 36) * fog,
+      blue = (78 + exposure * 128 + mist * 35) * fog;
     const color = 1 - fog;
     const ar = a.r * color,
       ag = a.g * color,
@@ -468,6 +781,10 @@ function palaceCPU(canvas, mesh, mat) {
       rgba.fill(0);
     }
     f = h / cam.span;
+    const weather = cam.climate || { day: 0.46, amber: 1, fog: 0, rain: 0 };
+    mist = weather.fog * cap(cam.eye[2] / 60);
+    exposure = weather.day * (1 - 0.46 * weather.rain);
+    warmth = weather.amber;
     const [ex, ey, ez] = cam.eye,
       M = cam.vec,
       cs = Math.cos(cam.open),
@@ -498,6 +815,22 @@ function palaceCPU(canvas, mesh, mat) {
       p.r = verts[i + 6];
       p.g = verts[i + 7];
       p.b = verts[i + 8];
+      const id = verts[i + 5];
+      if (verts[i + 2] >= -0.6 || verts[i + 1] > 136 || Math.abs(verts[i]) > 208) {
+        if (id === 18) {
+          p.r *= 1 - 0.68 * exposure;
+          p.g *= 1 - 0.42 * exposure;
+          p.b *= 1 + 0.31 * exposure;
+        } else if (m !== 4 && id !== 19) {
+          const fill = 1 - 0.12 * weather.rain;
+          p.r *= fill * (0.61 + 1.23 * exposure + 0.39 * warmth);
+          p.g *= fill * (0.71 + 0.97 * exposure + 0.18 * warmth);
+          p.b *= fill * (0.98 + 0.38 * exposure);
+        }
+      } else {
+        p.g *= 1 + 0.11 * exposure;
+        p.b *= 1 + 0.18 * exposure;
+      }
     };
     for (let k = mesh.ranges.length - 1; k >= 0; k--) {
       const r = mesh.ranges[k];
@@ -514,6 +847,26 @@ function palaceCPU(canvas, mesh, mat) {
       }
     }
     g.putImageData(pixels, 0, 0);
+    if (w * h > 300000) {
+      const x = Math.ceil(w / 10),
+        y = Math.ceil(h / 10);
+      if (blur.width !== x || blur.height !== y) {
+        blur.width = x;
+        blur.height = y;
+      }
+      blurCtx.clearRect(0, 0, x, y);
+      blurCtx.drawImage(canvas, 0, 0, x, y);
+      const image = blurCtx.getImageData(0, 0, x, y),
+        b = image.data;
+      for (let i = 0; i < b.length; i += 4) b[i + 3] *= cap((Math.max(b[i], b[i + 1]) - 146) / 92);
+      blurCtx.putImageData(image, 0, 0);
+      g.save();
+      g.globalCompositeOperation = "screen";
+      g.globalAlpha = 0.27;
+      if ("filter" in g) g.filter = "blur(9px)";
+      g.drawImage(blur, 0, 0, w, h);
+      g.restore();
+    }
   }
   return { gpu: false, draw };
 }
@@ -559,7 +912,9 @@ function atmosphere(canvas, mesh) {
         Y = h / 2 - q * (x * b[3] + y * b[4] + z * b[5]);
       if (X < 0 || Y < 0 || X > w || Y > h) continue;
       const s = Math.min(q * r, h * 0.31);
-      c.globalAlpha = cap(power * (0.93 + 0.07 * Math.sin(time * 4 + x + y)));
+      c.globalAlpha = cap(
+        power * (ez > 0 ? 1 - (cam.climate?.day || 0) * 0.62 : 1) * (0.93 + 0.07 * Math.sin(time * 4 + x + y)),
+      );
       c.drawImage(halo, X - s, Y - s, 2 * s, 2 * s);
     }
 
@@ -584,7 +939,7 @@ function atmosphere(canvas, mesh) {
         }
       }
     }
-    const amount = 0.18 + 0.43 * smoothStep(0.25, 0.68, cam.p);
+    const amount = 0.18 * (1 - (cam.climate?.rain || 0)) + 0.43 * smoothStep(0.25, 0.68, cam.p);
     for (let i = 0; i < dust.length; i++) {
       const [x, y, z] = dust[i],
         depth = 17 + ((z + ez * 0.085 + 88) % 210);

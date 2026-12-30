@@ -10,17 +10,23 @@ export async function GET() {
     "index.html",
     "style.css",
     "palace.css",
+    "player.css",
+    "site.css",
     "surfaces.js",
     "castle.js",
     "render.js",
+    "weather.js",
     "journey.js",
     "ui.js",
+    "media.js",
     "editor.js",
     "play.js",
   ];
-  const [html, css, palace, ...scripts] = await Promise.all(files.map((name) => readFile(join(folder, name), "utf8")));
+  const [html, css, palace, player, site, ...scripts] = await Promise.all(
+    files.map((name) => readFile(join(folder, name), "utf8")),
+  );
   const page = html
-    .replace("/* STYLE */", () => css + "\n" + palace)
+    .replace("/* STYLE */", () => [css, palace, player, site].join("\n"))
     .replace("/* CODE */", () => scripts.join("\n;\n"));
   return new Response(page, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 }

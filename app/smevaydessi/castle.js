@@ -2,12 +2,12 @@
 // Dans le repère du château, x = abscisse du jeu - 2080, z = ordonnée - 4220.
 // y est la hauteur reconstruite. La promenade suit l'axe du portail sud jusqu'au trône.
 const routeRooms = [
-  ["Dasteorguaska", 0, 2080, 4220],
-  ["Jardins royaux", 0.207, 2080, 4599],
-  ["Parvis", 0.365, 2080, 4330],
-  ["Vestibule", 0.56, 2080, 4166],
-  ["Galerie des glaces", 0.747, 2080, 3988],
-  ["Salle du trône", 1, 2080, 3682],
+  ["Dasteguarska", 0, 2080, 4220],
+  ["Dastésparasu", 0.207, 2080, 4599],
+  ["Ostiba", 0.365, 2080, 4330],
+  ["Skera", 0.56, 2080, 4166],
+  ["Skera", 0.747, 2080, 3988],
+  ["Daste", 1, 2080, 3682],
 ];
 function buildPalace(materials) {
   const { PI, sin, cos, sqrt, max, min, abs, hypot } = Math,
@@ -547,7 +547,83 @@ function buildPalace(materials) {
     }
   }
   function grounds() {
-    slab(0, -1.4, 330, 2850, 2510, "grass", 0.91, 31, 34);
+    slab(0, -1.4, 330, 2850, 2510, "grass", 1.17, 31, 34);
+    // Bassin en contrebas et ses deux pavillons sur le quai sud de la carte.
+    pavement(0, -0.87, 561, 84, 112, "paving", 1.18, 1, 2, 16);
+    pavement(0, -0.69, 679, 506, 167, "paving", 1.14, 8, 3, 22);
+    round(0, 679, -0.52, 159, 1.4, 159, "marble", 1.32, 52, 16, 1, 0.4);
+    round(0, 679, 1.4, 159, 1.4, 149, "gilt", 1.62, 52, 32, 1, 0.4);
+    round(0, 679, 1.4, 149, 0.17, 148, "slate", 1.4, 52, 32, 1, 0.4);
+    round(0, 679, 0.15, 148, 0.15, 0, "pool", 1.35, 52, 12, 4, 0.4);
+    for (const s of [-1, 1]) {
+      const x = 201 * s;
+      profile(
+        x,
+        679,
+        [
+          [-1, 39],
+          [3, 39, "marble"],
+          [4, 36, "gilt"],
+          [6, 34, "marble"],
+          [6, 0, "slate"],
+        ],
+        24,
+        1.35,
+      );
+      for (let j = 0; j < 8; j++) {
+        const u = x + 27 * sin((j * T) / 8),
+          v = 679 + 27 * cos((j * T) / 8);
+        profile(
+          u,
+          v,
+          [
+            [6, 4],
+            [10, 4, "gilt"],
+            [11, 2.4, "marble"],
+            [53, 2.1, "flute"],
+            [56, 4, "gold"],
+          ],
+          8,
+          1.53,
+        );
+      }
+      profile(
+        x,
+        679,
+        [
+          [55, 34],
+          [58, 36, "gilt"],
+          [61, 36, "slate"],
+          [63, 35, "gold"],
+          [74, 31, "slate", 1.3, 6],
+          [82, 24, "slate", 1.4, 5],
+          [90, 13, "slate", 1.31, 4],
+          [92, 5, "gilt"],
+          [99, 0, "gold"],
+        ],
+        24,
+        1.25,
+      );
+      for (let i = 0; i < 8; i++) {
+        const a = (i * T) / 8;
+        let old;
+        for (const [h, r] of [
+          [63, 35.6],
+          [74, 31.8],
+          [82, 24.8],
+          [90, 13.7],
+          [92, 5.4],
+        ]) {
+          const pt = [x + r * cos(a), h, 679 + r * sin(a)];
+          if (old) rod(old, pt, 0.66, "gold", 1.84);
+          old = pt;
+        }
+      }
+      orb(x, 45, 679, 4, 8, "window", 1.83, 7);
+      light(x, 46, 679, 62, 0.93);
+      for (let i = 0; i < 6; i++) lantern(s * (12 + 29 * i), 0, 754, 0.67);
+      for (const z of [530, 557, 584]) box(s * 43, 0, z, 4, 5, 21, "hedge", 1.38);
+    }
     pavement(0, -0.8, 253, 189, 505, "paving", 1.22, 2, 6, 12);
     pavement(0, -0.65, 66, 800, 132, "paving", 1.18, 13, 2, 11);
     pavement(0, -0.44, 170, 1550, 75, "paving", 0.78, 22, 1, 16);
@@ -555,7 +631,8 @@ function buildPalace(materials) {
       slab(x, -0.34, 215, 5, 430, "ornament", 1, 1, 18);
       slab(x + 4, -0.31, 215, 1, 430, "gold", 1, 1, 22);
     }
-    slab(0, -0.28, 71, 86, 86, "rose", 1.24);
+    slab(0, -0.28, 71, 92, 92, "compass", 1.58);
+    slab(0, -0.23, 379, 316, 160, "scrollbed", 1.44);
     for (let s of [-1, 1]) {
       for (let [x, z, w, h] of [
         [372, 283, 236, 110],
@@ -563,17 +640,18 @@ function buildPalace(materials) {
         [500, 86, 187, 94],
       ]) {
         let a = x * s;
+        slab(a, 0, z, w - 4, h - 4, "parterre", 1.55);
         for (let j of [-1, 1]) {
           box(a + (j * w) / 2, -1, z, 6, 9, h, "hedge", 1.12, 3);
           box(a, -1, z + (j * h) / 2, w, 9, 6, "hedge", 1.1, 4);
-          for (let i = 0; i < 12; i++) {
-            let x0 = a + j * (w / 4) + cos((i * PI) / 6) * w * 0.17,
-              z0 = z + sin((i * PI) / 6) * h * 0.29;
-            box(x0, 0, z0, 15, 7, 10, "hedge", 1.1);
+          for (let i = 0; i < 16; i++) {
+            let x0 = a + j * (w / 4) + cos((i * PI) / 8) * w * 0.19,
+              z0 = z + sin((i * PI) / 8) * h * 0.34;
+            orb(x0, 1.3, z0, 6.6, 4.7, "hedge", 1.37, 5);
           }
         }
       }
-      for (const z of [40, 122, 207, 268, 345, 460, 581, 686]) {
+      for (const z of [40, 122, 207, 268, 345, 460, 581]) {
         lantern(110 * s, 0, z, 1.08);
         box(110 * s, -1, z, 12, 4, 12, "stone");
       }
@@ -584,7 +662,9 @@ function buildPalace(materials) {
           z,
           [
             [0, 8],
-            [12, 11, "marble"],
+            [1.4, 9, "gold"],
+            [11, 11, "slate", 1.7],
+            [12, 11, "gold"],
             [16, 13, "gilt"],
             [17, 4, "hedge"],
             [23, 3, "wood"],
@@ -592,6 +672,20 @@ function buildPalace(materials) {
           8,
         );
         orb(s * x, 29, z, 11, 15, "hedge", 1, 9);
+      }
+      for (const u of [56, 151, 248, 363]) {
+        profile(
+          s * u,
+          119,
+          [
+            [0, 5],
+            [2, 6, "gold"],
+            [10, 7, "marble"],
+            [11, 8, "gilt"],
+          ],
+          9,
+        );
+        for (let j = 0; j < 3; j++) orb(u * s, 16 + j * 7, 119, 7.3 - j * 1.51, 7.2, "hedge", 1.45, 8);
       }
       for (let x = 162; x <= 800; x += 77) lantern(s * x, 0, 208, 0.88);
       for (const z of [310, 505]) {
@@ -605,11 +699,11 @@ function buildPalace(materials) {
         tree(x, z, 76 + rand() * 138, rand() > 0.42);
       }
       for (let i = 0; i < 14; i++) {
-        tree(s * (208 + rand() * 40), 226 + i * 36, 58 + rand() * 40, true);
+        tree(s * (208 + rand() * 40 + (i > 10 ? 105 : 0)), 226 + i * 36, 58 + rand() * 40, true);
         tree(s * (488 + rand() * 65), 172 + i * 48, 80 + rand() * 82, rand() > 0.4);
       }
       for (let i = 0; i < 14; i++) {
-        const x = s * (245 + rand() * 640),
+        const x = s * (300 + rand() * 640),
           z = 595 + rand() * 225;
         tree(x, z, 98 + rand() * 162, rand() > 0.56);
       }
@@ -699,6 +793,7 @@ function buildPalace(materials) {
         box(s * x, 25, z, 57, 3, 36, "gilt");
         box(s * x, 28, z, 60, 4, 38, "marble");
         horse(s * x, 32, z, s, "gold");
+        wall(s * x, 6, z + 17.15, 12, 14, "shield", 1.56);
       }
   }
   function tree(x, z, h, fir) {
@@ -820,7 +915,7 @@ function buildPalace(materials) {
       w = x2 - x1,
       d = z2 - z1;
     pavement(x, 0, z, w, d, "floor", 1.13, w / 53, d / 53, 11);
-    pavement(x, 0.12, z, width, d, "carpet", 1.12, 1, d / 53, 10);
+    pavement(x, 0.12, z, width, d, "carpet", 1.42, 1, d / 53, 10);
     slab(x, h + 0.1, z, w + 1, d + 1, "wood", 0.89, Math.round(w / 48), Math.round(d / 47));
     for (let i = 0; i <= 4; i++) box(x, h - 2, z1 + i * d * 0.25, w, 2, 3, "gilt", 0.97, w / 45);
     for (const s of [-1, 1]) {
@@ -860,7 +955,7 @@ function buildPalace(materials) {
   // Chambre d'entrée de 414 × 95 et galerie de 184 × 251.
   room(-207, 207, -107, -0.5, 110, 48);
   portico(-102, 42, 207, 110);
-  slab(0, 0.17, -54, 84, 67, "rose", 1.28);
+  slab(0, 0.17, -54, 78, 78, "compass", 1.22);
   for (let s of [-1, 1]) {
     for (let z of [-18, -70]) column(s * 128, z, 110, 8);
     box(96 * s, 0, -94, 44, 19, 12, "wood");
@@ -875,6 +970,20 @@ function buildPalace(materials) {
     for (let s of [-1, 1]) column(s * 82, z, 108, 7.8);
     arch(0, 43, z + 2, 71, 6, "marble", 1.04, 30, 6);
     arch(0, 43, z + 2.25, 71, 1, "gold", 1.44, 30);
+  }
+  // Paires de pavillons dans l'ordre des travées de la carte.
+  function standard(x, y, z, idx) {
+    const s = x > 0 ? 1 : -1;
+    rod([x + s * 17, y + 18, z], [x - s * 15, y + 18, z], 0.74, "gold", 1.54);
+    orb(x - s * 16, y + 18, z, 1.4, 1.4, "gold", 1.74, 7);
+    wall(x, y, z, 29, 17, "flag" + idx, 1.56);
+    wall(x, y - 0.88, z, 29, 1.11, "gilt", 1.51);
+    for (let j = -2; j <= 2; j++) rod([x + 6 * j, y, z], [x + 6 * j, y - 2, z], 0.25, "gold", 1.32);
+  }
+  for (const s of [-1, 1]) {
+    standard(59 * s, 43, -154, s < 0 ? 6 : 7);
+    standard(59 * s, 43, -244, s < 0 ? 4 : 5);
+    standard(59 * s, 43, -340, s < 0 ? 2 : 3);
   }
   for (let z of [-205, -258, -145, -319]) for (let s of [-1, 1]) lantern(s * 74, 0, z, 1.25);
   for (let z of [-180, -290]) chandelier(0, z, 17, 71, 108);
@@ -891,7 +1000,8 @@ function buildPalace(materials) {
       column(i * 175, z, 136, 9);
       column(i * 90, z + 10, 136, 9);
     }
-    slab(i * 135, 0.2, -420, 76, 86, "rose", 1.1);
+    slab(i * 135, 0.2, -420, 76, 86, "compass", 1.15);
+    standard(70 * i, 54, -515, i < 0 ? 0 : 1);
     chandelier(i * 135, -420, 24, 82, 136);
     for (let j = -1; j < 2; j++) {
       box(135 * i + j * 20, 0, -554, 19, 13, 24, "wood");
@@ -935,7 +1045,28 @@ function buildPalace(materials) {
       rod([s * 67, 54, -520], [s * 79, 57, -520], 1.53, "gold", 1.25);
     }
   wall(0, 109, -509, 171, 13, "ornament", 1.09, 6, 1);
-  wall(0, 91, -559, 24, 26, "shield", 1.42);
+  wall(0, 94, -559, 24, 24, "shield", 1.42);
+  // Couronne du trône avec fleurons en or.
+  profile(
+    0,
+    -549,
+    [
+      [79, 11],
+      [81, 12, "gilt"],
+      [82, 11, "gold"],
+      [84, 11, "gold"],
+    ],
+    20,
+    1.5,
+  );
+  for (let i = 0; i < 12; i++) {
+    const a = (i * T) / 12,
+      x = 11 * cos(a),
+      z = -549 + 11 * sin(a),
+      h = 88 + (i % 2) * 3;
+    rod([x, 82, z], [x * 1.21, h, z + (z + 549) * 0.2], 1.23, "gold", 1.45);
+    orb(x * 1.21, h, z + (z + 549) * 0.2, 1.32, 1.82, "gold", 1.78, 7);
+  }
 
   box(0, 13, -538, 36, 13, 24, "wood");
   box(0, 13, -538, 39, 2, 27, "gilt", 1.22);

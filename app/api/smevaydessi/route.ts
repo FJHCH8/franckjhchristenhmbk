@@ -7,6 +7,8 @@ import { read, write, discard, Problem } from "./store";
 
 type Media = { id: string; type: string; parts: number };
 type Question = {
+  background?: Media | null;
+  backgroundOff?: boolean;
   text: string;
   kind: string;
   info: string;
@@ -17,6 +19,8 @@ type Question = {
   model: Media | null;
 };
 type Quiz = {
+  background?: Media | null;
+  shade?: number;
   id: string;
   title: string;
   art: number;
@@ -49,6 +53,11 @@ function media(value: unknown): Media | null {
   check(Number.isInteger(parts) && parts >= 1 && parts <= 20);
   return { id: m.id, type: m.type, parts };
 }
+function photo(value: unknown) {
+  const m = media(value);
+  check(!m || m.type.startsWith("image/"), "Seule une image peut servir de fond.");
+  return m;
+}
 function question(input: unknown): Question {
   check(input && typeof input === "object");
   const q = input as Input;
@@ -59,6 +68,8 @@ function question(input: unknown): Question {
     text: text(q.text, 400),
     info: text(q.info || "", 600, true),
     media: media(q.media),
+    background: photo(q.background),
+    backgroundOff: q.backgroundOff === true,
     model: null,
     options: [],
     right: 0,
@@ -83,11 +94,13 @@ function question(input: unknown): Question {
   return result;
 }
 function parts(list: Quiz[]) {
-  return list.flatMap((q) =>
-    q.questions.flatMap((item) =>
-      [item.media, item.model].flatMap((m) => (m ? Array.from({ length: m.parts }, (_, i) => piece(m.id, i)) : [])),
+  return [
+    ...new Set(
+      list
+        .flatMap((q) => [q.background, ...q.questions.flatMap((item) => [item.media, item.model, item.background])])
+        .flatMap((m) => (m ? Array.from({ length: m.parts }, (_, i) => piece(m.id, i)) : [])),
     ),
-  );
+  ];
 }
 function display(q: Quiz) {
   return {
@@ -101,7 +114,7 @@ function display(q: Quiz) {
     kinds: Array.from(new Set(q.questions.map((x) => x.kind))),
   };
 }
-function grant(m: Media | null) {
+function grant(m: Media | null | undefined) {
   return m && { ...m, token: ticket(m.id) };
 }
 async function request(req: Request) {
@@ -155,7 +168,14 @@ async function request(req: Request) {
     }
     return json({
       ...display(old),
-      questions: old.questions.map((q) => ({ ...q, media: grant(q.media), model: grant(q.model) })),
+      background: grant(old.background),
+      shade: old.shade ?? 55,
+      questions: old.questions.map((q) => ({
+        ...q,
+        background: grant(q.background),
+        media: grant(q.media),
+        model: grant(q.model),
+      })),
     });
   }
   if (!owner) throw new Problem("Accès réservé au créateur.", 403);
@@ -172,6 +192,8 @@ async function request(req: Request) {
       id: old?.id || crypto.randomUUID(),
       title: text(body.title, 80),
       published: body.published === true,
+      background: photo(body.background),
+      shade: typeof body.shade === "number" ? Math.max(25, Math.min(85, Math.round(body.shade))) : 55,
       art,
       guard,
       questions: body.questions.map(question),

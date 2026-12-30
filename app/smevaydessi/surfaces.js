@@ -151,7 +151,7 @@ function palaceMaterials() {
   make(
     "grass",
     () => {
-      block("#535435");
+      block("#536b36");
       for (let i = 0; i < 8000; i++) {
         const x = rand() * 256,
           y = rand() * 256;
@@ -339,12 +339,12 @@ function palaceMaterials() {
     block("#0c1e39");
     border(6);
     c.textAlign = "center";
-    c.font = "bold 105px Georgia, serif";
+    c.font = 'bold 161px Georgia, "Times New Roman", "DejaVu Serif", serif';
     c.fillStyle = "#ffdd8e";
     c.save();
-    c.translate(128, 166);
-    c.scale(216 / c.measureText("DASTEORGUASKA").width, 1);
-    c.fillText("DASTEORGUASKA", 0, 0);
+    c.translate(128, 192);
+    c.scale(232 / c.measureText("ДАСТЕОРГЎАСКА").width, 1);
+    c.fillText("ДАСТЕОРГЎАСКА", 0, 0);
     c.restore();
   });
   make(
@@ -494,6 +494,111 @@ function palaceMaterials() {
       block(fade(true, "#281206aa", "#43241405", "#b7986c00", "#22150d12", "#23160988"));
     },
     6,
+  );
+  // Rose à huit branches du parvis et du vestibule.
+  make(
+    "compass",
+    () => {
+      dot(gold(), 128, 128, 127);
+      dot("#103570", 128, 128, 120);
+      dot("#efe6ce", 128, 128, 115);
+      c.save();
+      c.translate(128, 128);
+      c.rotate(0.17);
+      for (let i = 0; i < 8; i++) {
+        c.rotate(Math.PI / 4);
+        line("#b7954e", 1, 0, 0, -13, -39, 0, -112, 13, -39, 0, 0);
+        for (const s of [-1, 1]) {
+          c.fillStyle = s === 1 ? "#12358a" : "#5572bf";
+          c.beginPath();
+          c.moveTo(0, 0);
+          c.lineTo(s * 11, -38);
+          c.lineTo(0, -110);
+          c.closePath();
+          c.fill();
+        }
+      }
+      c.restore();
+      dot(gold(), 128, 128, 7);
+      for (let i = 0; i < 4000; i++) dot("#5232150c", rand() * 256, rand() * 256, rand() * 1.25);
+    },
+    12,
+  );
+  make(
+    "parterre",
+    () => {
+      block("#31512b");
+      rim("#8eaf58", 5, 7, 9, 242, 237);
+      for (const s of [-1, 1]) {
+        c.save();
+        c.translate(128, 128);
+        c.scale(s, 1);
+        for (const d of [-1, 1]) {
+          c.save();
+          c.scale(1, d);
+          line("#bea46c", 9, 0, 0, 105, 104);
+          line("#f6d696", 3, 0, 0, 105, 104);
+          line("#557f42", 24, 20, 7, 71, 7, 96, 26);
+          for (let j = 0; j < 800; j++) {
+            const a = j * 0.034,
+              u = a / 27;
+            const x = 67 + Math.cos(a) * u * 44;
+            const y = 43 + Math.sin(a) * u * 25;
+            dot(["#829fff", "#3659b2", "#f8efbe", "#82a646"][j % 4], x + rand() * 3, y + rand() * 4, rand() * 3);
+          }
+          for (let i = 0; i < 65; i++) dot(i % 2 ? "#fbe396" : "#68883c", 12 + rand() * 22, 44 + rand() * 57, 4);
+          c.restore();
+        }
+        c.restore();
+      }
+      dot(gold(), 128, 128, 29);
+      dot("#133d55", 128, 128, 21);
+      dot("#79bdc8", 128, 128, 12);
+    },
+    38,
+  );
+  make(
+    "scrollbed",
+    () => {
+      for (const [w, h, color] of [
+        [126, 126, "#c6af7e"],
+        [124, 122, "#274619"],
+        [121, 118, "#42752e"],
+      ]) {
+        c.beginPath();
+        c.ellipse(128, 128, w, h, 0, 0, Math.PI * 2);
+        c.fillStyle = color;
+        c.fill();
+      }
+      for (const s of [-1, 1])
+        for (const j of [-1, 1]) {
+          let px, py;
+          for (let i = 0; i <= 180; i++) {
+            const a = i / 15,
+              rad = i / 4.5;
+            const x = 128 + s * (72 + rad * Math.sin(a)),
+              y = 128 + j * (42 + rad * 1.55 * Math.cos(a));
+            if (i > 0) line(i < 90 ? "#accfff" : "#ece8b6", 6, px, py, x, y);
+            px = x;
+            py = y;
+            for (let k = 0; k < 5; k++)
+              dot(i < 90 ? "#466ac1" : "#b9bf5b", x + rand() * 6, y + rand() * 7, rand() * 3.5);
+          }
+        }
+    },
+    34,
+  );
+  make(
+    "pool",
+    () => {
+      block(fade(true, "#27629b", "#4696ad", "#295584"));
+      for (let i = 0; i < 3800; i++) {
+        const x = rand() * 256,
+          y = rand() * 256;
+        line(i % 2 ? "#b6efff49" : "#00244c49", 0.45 + rand(), x, y, x + 12 * rand(), y + rand() * 1.5);
+      }
+    },
+    7,
   );
   return { all, index };
 }

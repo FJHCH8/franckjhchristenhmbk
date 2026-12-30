@@ -4,7 +4,15 @@ let draft = null,
   sketch,
   loadedURLs = [];
 const maxBytes = 3 * 1024 * 1024;
+const downloads = new Set();
 function releaseMedia() {
+  downloads.forEach((c) => c.abort());
+  downloads.clear();
+  for (const player of $$("audio,video")) {
+    player.onerror = null;
+    if (!player.paused) player.pause();
+    player.removeAttribute("src");
+  }
   loadedURLs.forEach((url) => URL.revokeObjectURL(url));
   loadedURLs = [];
 }
@@ -12,40 +20,6 @@ function objectURL(blob) {
   const url = URL.createObjectURL(blob);
   loadedURLs.push(url);
   return url;
-}
-async function showMedia(file, target) {
-  if (!file || !target) return;
-  target.textContent = "Chargement du média…";
-  let url;
-  try {
-    if (file instanceof Blob) url = objectURL(file);
-    else {
-      const blocks = [];
-      for (let index = 0; index < file.parts; index++) {
-        const part = await api("media", { id: file.id, token: file.token, index });
-        if (!target.isConnected) return;
-        blocks.push(part);
-        target.textContent = "Chargement · " + Math.round((100 * (index + 1)) / file.parts) + " %";
-      }
-      url = objectURL(new Blob(blocks, { type: file.type }));
-    }
-    const kind = file.type.split("/")[0],
-      tag = kind === "image" ? "img" : kind;
-    const element = document.createElement(tag);
-    if (tag === "img") element.alt = "Illustration du quiz";
-    else {
-      element.controls = true;
-      element.playsInline = true;
-      element.preload = "metadata";
-    }
-    element.onerror = () => {
-      target.textContent = "Ce fichier ne peut pas être lu sur cet appareil.";
-    };
-    element.src = url;
-    target.replaceChildren(element);
-  } catch (e) {
-    target.textContent = e.message;
-  }
 }
 async function upload(file) {
   if (!(file instanceof Blob)) return file;
@@ -141,7 +115,7 @@ function editQuiz(quiz) {
   editor();
 }
 function mediaPicker(kind, label, imagesOnly = false) {
-  const media = draft.questions[qIndex][kind];
+  const media = kind === "quizBackdrop" ? draft.background : draft.questions[qIndex][kind];
   return `<div class="multimedia">
     <div class="strip"><label class="filepick">${icon("plus", 18)}${label}<input type="file" data-media="${kind}" accept="${imagesOnly ? "image/*" : "image/*,video/*,audio/*"}"></label>
     ${media ? `<button type="button" data-do="unfile" data-slot="${kind}" aria-label="Retirer ce média">${icon("bin", 18)}</button>` : ""}</div>
@@ -169,6 +143,10 @@ function editor(keepPosition = false) {
     <input type="radio" name="art" value="${i}" ${draft.art === i ? "checked" : ""}><img src="${art({ art: i })}" alt="${name}"></label>`,
       )
       .join("")}</div></fieldset>
+    <fieldset class="wallpaper"><legend>Décor du quiz</legend>
+     ${mediaPicker("quizBackdrop", "Photo de fond du quiz", true)}
+     <label class="shade">Voile noir <input type="range" min="25" max="85" step="5" name="shade" value="${draft.shade ?? 55}"><output>${draft.shade ?? 55} %</output></label>
+    </fieldset>
     <details ${draft.password || draft.removeLock ? "open" : ""}><summary>${icon("lock", 17)}${draft.locked ? "Modifier le mot de passe" : "Protéger ce quiz par mot de passe"}</summary>
       <label class="field">Mot de passe des joueurs<input type="password" maxlength="160" autocomplete="new-password" name="password" placeholder="${draft.locked ? "Vide pour conserver le mot de passe" : "Facultatif"}" value="${esc(draft.password)}"></label>
       ${draft.locked ? `<label class="check"><input type="checkbox" name="removeLock" ${draft.removeLock ? "checked" : ""}>Retirer le mot de passe</label>` : ""}
@@ -189,6 +167,9 @@ function editor(keepPosition = false) {
     </div>
     <textarea name="text" rows="2" maxlength="400" aria-label="Question" placeholder="Écris ta question…">${esc(q.text)}</textarea>
     ${mediaPicker("media", "Photo, vidéo ou musique")}
+    ${mediaPicker("background", "Fond de cette question", true)}
+    ${draft.background && !q.background ? `<label class="check"><input type="checkbox" name="backgroundOff" ${q.backgroundOff ? "checked" : ""}>Fond noir pour cette question</label>` : ""}
+    ${q.background ? '<p class="note">Cette photo remplace le fond du quiz ici.</p>' : ""}
     <div class="segments full">${["choice", "text", "draw"].map((type, i) => `<button type="button" data-do="type" data-value="${type}" aria-pressed="${q.kind === type}">${["QCM", "Texte", "Dessin"][i]}</button>`).join("")}</div>
     ${
       q.kind === "choice"
@@ -206,6 +187,7 @@ function editor(keepPosition = false) {
           : `<p class="note">Le joueur dessinera au doigt. Ajoute un modèle ou décris les critères de réussite pour qu’il puisse se corriger.</p>${mediaPicker("model", "Ajouter un modèle à comparer", true)}`
     }
     <label class="field">${q.kind === "draw" ? "Critères de réussite" : "Explication (facultatif)"}<textarea rows="2" name="info" maxlength="600" placeholder="Après la réponse…">${esc(q.info)}</textarea></label>
+    <button class="btn secondary full" type="button" data-do="preview-q">${icon("play", 17)}Tester cette question</button>
     <button class="btn secondary full" type="button" data-do="qadd" ${n >= 30 ? "disabled" : ""}>${icon("plus", 19)}Ajouter une question</button>
     <div id="error" role="alert"></div><div id="saving" role="status"></div>
     <div class="editor-buttons"><button type="button" class="btn secondary" data-do="save-draft">${draft.id && draft.published ? "Dépublier" : "Brouillon"}</button>
@@ -226,27 +208,58 @@ function editor(keepPosition = false) {
     if (e.target.type !== "file") sync();
   };
   for (const picker of $$("[data-media]", modal))
-    picker.onchange = () => {
-      const file = picker.files[0];
+    picker.onchange = async () => {
+      let file = picker.files[0];
       if (!file) return;
       if (!file.size || file.size > 20 * maxBytes) return err("Choisis un fichier de 60 Mo maximum.");
+      if (/^image\/hei[cf]$/i.test(file.type) || (!file.type && /\.hei[cf]$/i.test(file.name))) {
+        try {
+          const image = await createImageBitmap(file);
+          const scale = Math.min(1, 2560 / Math.max(image.width, image.height));
+          const surface = document.createElement("canvas");
+          surface.width = Math.max(1, Math.round(image.width * scale));
+          surface.height = Math.max(1, Math.round(image.height * scale));
+          surface.getContext("2d").drawImage(image, 0, 0, surface.width, surface.height);
+          image.close();
+          file = await new Promise((resolve) => surface.toBlob(resolve, "image/jpeg", 0.94));
+          if (!file) throw Error();
+        } catch {
+          if (picker.isConnected) err("Ce navigateur ne lit pas le format HEIC. Choisis une copie JPEG ou PNG.");
+          return;
+        }
+        if (!picker.isConnected || busy) return;
+      }
       if (
         !/^(image\/(jpeg|png|gif|webp|avif)|video\/(mp4|webm|quicktime)|audio\/(mpeg|mp4|x-m4a|aac|ogg|wav|x-wav|webm|flac))$/.test(
           file.type,
         ) ||
-        (picker.dataset.media === "model" && !file.type.startsWith("image/"))
+        (picker.dataset.media !== "media" && !file.type.startsWith("image/"))
       )
-        return err("Choisis une image JPEG, PNG ou WebP, une vidéo MP4 ou WebM, ou un son MP3, M4A ou WAV.");
+        return err(
+          picker.dataset.media !== "media"
+            ? "Choisis une photo JPEG, PNG, GIF, AVIF ou WebP."
+            : "Choisis une image JPEG, PNG ou WebP, une vidéo MP4 ou WebM, ou un son MP3, M4A ou WAV.",
+        );
       sync();
-      q[picker.dataset.media] = file;
+      if (picker.dataset.media === "quizBackdrop") draft.background = file;
+      else {
+        q[picker.dataset.media] = file;
+        if (picker.dataset.media === "background") q.backgroundOff = false;
+      }
       dirty = true;
       editor(true);
     };
-  for (const target of $$("[data-view]", modal)) showMedia(q[target.dataset.view], target);
+  for (const target of $$("[data-view]", modal))
+    showMedia(target.dataset.view === "quizBackdrop" ? draft.background : q[target.dataset.view], target);
+  modal.style.setProperty("--veil", String((draft.shade ?? 55) / 100));
 }
 function sync() {
   const data = new FormData($("#edit"));
   draft.title = data.get("title");
+  draft.shade = Number(data.get("shade"));
+  $(".shade output", modal).textContent = draft.shade + " %";
+  modal.style.setProperty("--veil", String(draft.shade / 100));
+  draft.questions[qIndex].backgroundOff = data.has("backgroundOff");
   draft.password = data.get("password");
   draft.art = +data.get("art");
   draft.removeLock = data.has("removeLock");
@@ -259,11 +272,20 @@ function sync() {
   }
   if (q.kind === "text") q.accepted = data.get("accepted").split("\n");
 }
-async function saveDraft(published) {
+function resumeEditor() {
+  if (!run?.preview || !draft) return;
+  const pos = run.position;
+  clearInterval(clock);
+  library(true);
+  editor();
+  modal.scrollTop = pos;
+}
+async function saveDraft(published, preview = false) {
   sync();
-  if (!draft.title.trim()) return err("Donne un titre au quiz.");
+  if (!preview && !draft.title.trim()) return err("Donne un titre au quiz.");
   const clean = [];
   for (const [i, q] of draft.questions.entries()) {
+    if (preview && i !== qIndex) continue;
     const invalid = (message) => {
       qIndex = i;
       editor();
@@ -284,13 +306,31 @@ async function saveDraft(published) {
       return invalid("Indique comment évaluer le dessin ou ajoute un modèle.");
     clean.push({ ...q, options, right, accepted, model: q.kind === "draw" ? q.model : null });
   }
+  if (preview) {
+    start({
+      title: "Aperçu · " + (draft.title.trim() || "Question " + (qIndex + 1)),
+      art: draft.art,
+      preview: true,
+      position: modal.scrollTop,
+      questions: clean,
+      background: draft.background,
+      shade: draft.shade,
+    });
+    return;
+  }
   const form = $("#edit");
   for (const input of $$("button,input,textarea,select", form)) input.disabled = true;
   try {
+    const stored = new Map();
+    const once = async (file) => {
+      if (!stored.has(file)) stored.set(file, await upload(file));
+      return stored.get(file);
+    };
+    if (draft.background instanceof Blob) draft.background = await once(draft.background);
     for (const [i, q] of clean.entries()) {
-      for (const key of ["media", "model"])
+      for (const key of ["media", "model", "background"])
         if (q[key] instanceof Blob) {
-          const result = await upload(q[key]);
+          const result = await once(q[key]);
           draft.questions[i][key] = q[key] = result;
         }
     }
@@ -323,6 +363,7 @@ function editAction(action, btn) {
     modal.replaceChildren();
     return;
   }
+  if (action === "preview-q") return working(() => saveDraft(false, true));
   if (action === "save-draft") return working(() => saveDraft(false));
   if (!$("#edit", modal)) return;
   sync();
@@ -353,7 +394,8 @@ function editAction(action, btn) {
     draft.questions[qIndex].kind = btn.dataset.value;
     dirty = true;
   } else if (action === "unfile") {
-    draft.questions[qIndex][btn.dataset.slot] = null;
+    if (btn.dataset.slot === "quizBackdrop") draft.background = null;
+    else draft.questions[qIndex][btn.dataset.slot] = null;
     dirty = true;
   } else return;
   editor(true);
