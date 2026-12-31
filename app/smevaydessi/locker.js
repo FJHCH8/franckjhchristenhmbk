@@ -1,33 +1,50 @@
 let closetTab = "style",
   displayOutfit = 0,
-  previewAct = 0;
+  previewAct = 0,
+  previewLength = 6;
 const closetTabs = { style: "Tenues", quests: "Défis", awards: "Médailles", data: "Données" };
 function peepoChip() {
   const e = evolution(peepo);
   return `<button type="button" class="pp-chip" data-do="peepo" title="Mon Peepo" aria-label="Mon Peepo, niveau ${e.level}" style="${ppColors(peepoOutfits[e.gear])}">${piboPortrait}<span>Niv. ${e.level}</span><b style="width:${e.progress}%"></b></button>`;
 }
+function dancePrefs() {
+  return `<label class="setting-row">Chorégraphie<select data-setting="dance">${danceStyles.map(([name], i) => `<option value="${i}" ${preferences.dance === i ? "selected" : ""}>${name}</option>`).join("")}</select></label>
+ <small data-routine>${danceStyles[preferences.dance][1]}</small>`;
+}
 function pepPrefs(inCloset = false) {
   return `<section class="pp-options">
     ${modeToggle("cabaret", "Cabaret de Peepo")}
-    <small>Peepo retire sa tenue au fil des bonnes réponses. Final en pixel art avec un bandeau. ${inCloset ? "Touche Peepo pour essayer." : "Aperçu dans Mon Peepo."}</small>
+    <small>Peepo retire sa tenue au fil des bonnes réponses. Final en pixel art avec un bandeau.</small>
+    <div class="dance-choice" ${preferences.cabaret ? "" : "hidden"}>${dancePrefs()}${inCloset ? "<small>Choisis le nombre de questions sous Peepo, puis touche-le pour avancer.</small>" : "<small>Essaie chaque numéro dans Mon Peepo.</small>"}</div>
     ${modeToggle("snark", "Répliques piquantes")}
     <small>Autoriser les insultes du colonel en cas d’erreur.</small>
     ${modeToggle("translate", "Traduire les répliques")}
  </section>`;
 }
 function wardrobeStage() {
-  const item = peepoOutfits[displayOutfit];
+  const active = preferences.cabaret && closetTab === "style";
+  const move = active ? choreography(previewAct, previewLength, preferences.dance) : null;
+  const outfit = move ? stageCostume(displayOutfit, move) : displayOutfit;
+  const item = peepoOutfits[outfit];
   const preview = displayOutfit > evolution(peepo).level - 1;
   return `<section class="pp-stage ${previewAct ? "is-show" : ""}" style="${ppColors(item)}">
    <div class="pp-velvet" aria-hidden="true"></div>
    <div class="pp-constellation" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="left:${4 + ((i * 23) % 92)}%;top:${10 + ((i * i * 3) % 66)}%;animation-delay:-${i * 0.39}s"></i>`).join("")}</div>
-   <div class="pp-drape l" aria-hidden="true">${sealIcon(displayOutfit)}</div><div class="pp-drape r" aria-hidden="true">${sealIcon(displayOutfit)}</div>
+   <div class="pp-drape l" aria-hidden="true">${sealIcon(outfit)}</div><div class="pp-drape r" aria-hidden="true">${sealIcon(outfit)}</div>
    <div class="pp-aura" aria-hidden="true"></div><div class="pp-floor" aria-hidden="true"></div>
-   <button type="button" data-do="pp-salute" class="pp-star" aria-label="${preferences.cabaret && closetTab === "style" ? "Passer au mouvement suivant" : "Faire saluer Peepo"}">${mascot(displayOutfit, previewAct, previewAct > 0)}</button>
-   <div class="pp-stage-title" aria-live="polite"><small>${previewAct ? "Cabaret · " + previewAct + " / 6" : (preview ? "Aperçu · " : "") + roomTitles[displayOutfit]}</small>
-    <h3>${previewAct ? showLabels[previewAct] : item.name}</h3></div>
+   <button type="button" data-do="pp-salute" class="pp-star" aria-label="${preferences.cabaret && closetTab === "style" ? "Passer au mouvement suivant" : "Faire saluer Peepo"}">${mascot(outfit, move?.step || 0, previewAct > 0, move)}</button>
+   <div class="pp-stage-title" aria-live="polite"><small>${previewAct ? danceStyles[preferences.dance][0] + " · " + previewAct + " / " + previewLength : (preview ? "Aperçu · " : "") + roomTitles[displayOutfit]}</small>
+    <h3>${previewAct ? move.title : item.name}</h3></div>
    ${circle("pp-prev", "left", "Tenue précédente")}${circle("pp-next", "right", "Tenue suivante")}
  </section>`;
+}
+function rehearsal() {
+  if (!preferences.cabaret || closetTab !== "style") return "";
+  return `<div class="pp-demo">
+ <div><label for="pp-length">Essai</label><select id="pp-length" aria-label="Nombre de questions pour l’essai">${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${i + 1 === previewLength ? "selected" : ""}>${countText(i + 1)}</option>`).join("")}</select>
+ <button type="button" class="rewind" data-do="pp-rewind" title="Recommencer" aria-label="Recommencer l’essai">${icon("back", 16)}</button>
+ <button type="button" data-do="pp-salute" aria-label="Simuler une bonne réponse">${icon("play", 14)}${previewAct}/${previewLength}</button></div>
+ <input id="pp-position" type="range" min="0" max="${previewLength}" value="${previewAct}" aria-label="Bonnes réponses simulées"></div>`;
 }
 function closetStyle() {
   const state = evolution(peepo);
@@ -118,19 +135,28 @@ function drawCloset(focus = null) {
   modal.dataset.tab = closetTab;
   modal.classList.toggle("pp-still", !preferences.effects);
   for (const b of $$(".pp-tabs button", modal)) b.setAttribute("aria-pressed", String(b.dataset.tab === closetTab));
-  $(".pp-left", area).innerHTML = wardrobeStage() + xpMeter(peepo);
+  $(".pp-left", area).innerHTML = wardrobeStage() + rehearsal() + xpMeter(peepo);
   $(".pp-right", area).innerHTML = { style: closetStyle, quests: closetQuests, awards: closetAwards, data: savePanel }[
     closetTab
   ]();
   modal.scrollTop = y;
   if (focus) $(focus, modal)?.focus({ preventScroll: true });
 }
+function showMove(n) {
+  previewAct = n;
+  $(".pp-stage", modal).outerHTML = wardrobeStage();
+  $("#pp-position", modal).value = n;
+  $(".pp-demo [data-do=pp-salute]", modal).innerHTML = icon("play", 14) + n + "/" + previewLength;
+  const btn = $("#pp-try", modal);
+  btn.innerHTML =
+    icon("play", 17) + (n === previewLength ? "Recommencer" : n ? "Mouvement suivant" : "Essayer le cabaret");
+}
+modal.addEventListener("input", (e) => {
+  if (e.target.id === "pp-position") showMove(Number(e.target.value));
+});
 function previewNumber() {
   if (preferences.cabaret && closetTab === "style") {
-    previewAct = (previewAct + 1) % 7;
-    $(".pp-stage", modal).outerHTML = wardrobeStage();
-    const btn = $("#pp-try", modal);
-    if (btn) btn.innerHTML = icon("play", 17) + (previewAct ? "Mouvement suivant" : "Essayer le cabaret");
+    showMove((previewAct + 1) % (previewLength + 1));
     return;
   }
   const actor = $(".pp-actor", modal);
@@ -150,7 +176,14 @@ function previewNumber() {
 }
 modal.addEventListener("change", (e) => {
   if (!modal.classList.contains("pp-dialog")) return;
-  if (e.target.id === "pp-auto") {
+  if (e.target.id === "pp-length") {
+    previewLength = Number(e.target.value);
+    previewAct = 0;
+    drawCloset("#pp-length");
+  } else if (e.target.dataset.setting === "dance") {
+    previewAct = 0;
+    drawCloset('[data-setting="dance"]');
+  } else if (e.target.id === "pp-auto") {
     commitPeepo({ ...peepo, uniform: e.target.checked ? -1 : evolution(peepo).gear });
     displayOutfit = evolution(peepo).gear;
     drawCloset("#pp-auto");
@@ -191,6 +224,9 @@ function lockerAction(a, btn) {
       if (displayOutfit >= evolution(peepo).level) return true;
       commitPeepo({ ...peepo, uniform: displayOutfit });
       break;
+    case "pp-rewind":
+      showMove(0);
+      return true;
     case "pp-salute": {
       const fromPreview = btn.id === "pp-try";
       previewNumber();

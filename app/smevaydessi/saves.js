@@ -24,6 +24,14 @@ function checkProfile(raw) {
       raw.kinds.every((k) => ["choice", "text", "draw", "order", "zone"].includes(k)),
   );
   p.kinds = Array.from(new Set(raw.kinds));
+  if (raw.victories !== undefined) {
+    mustFit(
+      Array.isArray(raw.victories) &&
+        raw.victories.length <= trials.length &&
+        raw.victories.every((id) => trials.some((item) => item[0] === id)),
+    );
+    p.victories = [...new Set(raw.victories)];
+  }
   mustFit(Array.isArray(raw.dates) && raw.dates.length <= 7 && raw.daily);
   p.dates = raw.dates.map((n) => wholeNumber(n, 1e6));
   for (const k of Object.keys(p.daily)) p.daily[k] = wholeNumber(raw.daily[k], 1e9);
@@ -54,9 +62,14 @@ function checkFile(raw) {
       date: wholeNumber(r.date, 8640000000000000),
       correct: wholeNumber(r.correct, count),
       count,
-      total: wholeNumber(r.total, 1750 * count),
+      total: wholeNumber(r.total, (r.mode === "combo" ? 5000 : 1750) * count),
       mode: modeInfo(r.mode).id,
     };
+    for (const key of ["bank", "rival"])
+      if (r[key] !== undefined) {
+        mustFit(prefChoices[key].includes(r[key]));
+        rec[key] = r[key];
+      }
     if (r.version) rec.version = r.version;
     if (r.seconds !== undefined) rec.seconds = wholeNumber(r.seconds, 120, 1);
     if (r.lives !== undefined) rec.lives = wholeNumber(r.lives, 5, 1);

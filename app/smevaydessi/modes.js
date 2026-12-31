@@ -1,4 +1,12 @@
 // Les préférences sont locales. Aucun média, mot de passe ou corrigé n’y est stocké.
+Object.assign(glyphs, {
+  sprint: '<path d="M4 3h16M4 21h16M6 3v5l5 4-5 4v5m12-18v5l-5 4 5 4v5M9 7h6m-6 11h6"/>',
+  turbo: '<path d="M3 19a10 10 0 1 1 18 0H3ZM12 15l4-7M6 13h1m11 0h-1M8 8l1 1"/><circle cx="12" cy="15" r="1.5"/>',
+  duo: '<circle cx="7" cy="6" r="3"/><circle cx="17" cy="18" r="3"/><path d="M3 14c0-3 1-4 4-4M21 10c0 3-1 4-4 4M5 21 19 3"/>',
+  exam: '<path d="M6 4H4v18h16V4h-2M9 2h6v4H9zM8 11h8m-8 5h5"/>',
+  redo: '<path d="M3 12a9 9 0 1 1 3 6.7M3 5v7h7M12 9v6m-3-3h6"/>',
+  castle: '<path d="M2 21V5h3v3h3V5h2v7h4V5h2v3h3V5h3v16h-8v-4a2 2 0 0 0-4 0v4z"/>',
+});
 const modes = [
   {
     id: "classic",
@@ -24,6 +32,60 @@ const modes = [
     glyph: "history",
     detail: "Les questions ratées reviennent jusqu’à ce que tu les réussisses. Aucun score enregistré.",
   },
+  {
+    id: "sprint",
+    name: "Sprint",
+    glyph: "sprint",
+    detail:
+      "Un seul chrono pour tout le quiz. Chaque réussite ajoute 5 s. Le temps s’arrête pendant les corrections et les chargements.",
+  },
+  {
+    id: "turbo",
+    name: "Turbo",
+    glyph: "turbo",
+    detail:
+      "Départ à 20 s par question. Retire 2 s par réussite, récupère 3 s par erreur. Le chrono varie de 5 à 20 s.",
+  },
+  {
+    id: "duel",
+    name: "Duel",
+    glyph: "duo",
+    detail:
+      "Contre Peepo en solo. Réponds juste avant lui pour marquer la manche. Même en retard, tu peux encore gagner les points du quiz.",
+  },
+  {
+    id: "combo",
+    name: "Combo",
+    glyph: "flame",
+    detail: "Chaque réussite de suite augmente le multiplicateur de 1, jusqu’à ×5. Une erreur te ramène à ×1.",
+  },
+  {
+    id: "rebound",
+    name: "Rebond",
+    glyph: "redo",
+    detail: "Après une erreur, tente une deuxième réponse pour 500 points. La première erreur interrompt ta série.",
+  },
+  {
+    id: "memory",
+    name: "Mémoire",
+    glyph: "eye",
+    detail:
+      "Mémorise la question et ses médias avant de découvrir les réponses. Seule la photo à pointer reste visible.",
+  },
+  {
+    id: "exam",
+    name: "Examen",
+    glyph: "exam",
+    detail:
+      "Sans indice ni joker. Les corrections, le score et Peepo attendent la fin. Tu évalues toi-même tes dessins.",
+  },
+  {
+    id: "palace",
+    name: "Palais",
+    glyph: "castle",
+    detail:
+      "Rejoins le trône avec deux vies. Chaque erreur coûte une vie. Une salle sans faute en rend une, jusqu’à trois.",
+  },
 ];
 const modeInfo = (id) => modes.find((mode) => mode.id === id) || modes[0];
 const prefDefaults = {
@@ -38,10 +100,20 @@ const prefDefaults = {
   large: false,
   effects: true,
   cabaret: false,
+  dance: 0,
+  bank: 60,
+  rival: 10,
   snark: false,
   translate: true,
 };
-const prefChoices = { seconds: [15, 30, 45, 60, 90, 120], lives: [1, 3, 5], limit: [0, 5, 10, 15, 20] };
+const prefChoices = {
+  dance: [0, 1, 2, 3],
+  bank: [30, 60, 90, 120],
+  rival: [5, 10, 15, 20, 30],
+  seconds: [15, 30, 45, 60, 90, 120],
+  lives: [1, 3, 5],
+  limit: Array.from({ length: 31 }, (_, i) => i),
+};
 function getPreferences() {
   const prefs = read("settings", {}) || {};
   const out = { ...prefDefaults, mode: modeInfo(prefs.mode).id };
@@ -60,17 +132,38 @@ function modeToggle(key, title) {
 }
 function modeDetails() {
   const current = modeInfo(preferences.mode);
+  if (current.id === "sprint" || current.id === "duel")
+    return `<p>${current.detail}</p>${current.id === "sprint" ? modeSelect("bank", "Réserve de temps", " s") : modeSelect("rival", "Temps de Peepo", " s")}`;
   return `<p>${current.detail}</p>${current.id === "chrono" ? modeSelect("seconds", "Temps par défaut", " s") + "<small>La durée fixée par le créateur est prioritaire.</small>" : current.id === "survival" ? modeSelect("lives", "Vies au départ") : ""}`;
+}
+const modeColors = {
+  classic: "#bad4ff",
+  chrono: "#ffdb8d",
+  survival: "#ff9aab",
+  review: "#a2edc6",
+  sprint: "#ffb888",
+  turbo: "#fee56e",
+  duel: "#bcaaff",
+  combo: "#ff978a",
+  rebound: "#9ceeeb",
+  memory: "#cdb8ff",
+  exam: "#c7d7e9",
+  palace: "#ffda89",
+};
+function jokerPreference() {
+  if (["memory", "exam"].includes(preferences.mode))
+    return `<label class="setting-row muted-option">Sans jokers en ${modeInfo(preferences.mode).name}<input type="checkbox" role="switch" disabled></label>`;
+  return modeToggle("jokers", "Jokers et indices");
 }
 function modePanel() {
   return `<section class="mode-panel" aria-label="Mode et réglages">
-  <div class="mode-grid">${modes.map((m) => `<button type="button" class="mode-choice" data-do="choose-mode" data-mode="${m.id}" aria-pressed="${m.id === preferences.mode}">${icon(m.glyph, 21)}${m.name}<i>${icon("tick", 13)}</i></button>`).join("")}</div>
-  <div class="mode-details" aria-live="polite">${modeDetails()}</div>
+  <div class="mode-grid" role="group" aria-label="Choisir le mode de jeu">${modes.map((m) => `<button type="button" class="mode-choice" data-do="choose-mode" data-mode="${m.id}" style="--mark:${modeColors[m.id]}" aria-pressed="${m.id === preferences.mode}">${icon(m.glyph, 21)}${m.name}<i>${icon("tick", 13)}</i></button>`).join("")}</div>
+  <div class="mode-details" aria-live="polite">${modeDetails()}${trialCard(preferences.mode)}</div>
   <details class="tuning"><summary>${icon("sliders", 19)}Réglages de la partie ${icon("down", 18)}</summary>
-    ${modeSelect("limit", "Questions")}
+    ${modeSelect("limit", "Questions maximum")}
     ${modeToggle("random", "Mélanger les questions")}
     ${modeToggle("mix", "Mélanger les choix du QCM")}
-    ${modeToggle("jokers", "Jokers et indices")}
+    <div class="joker-setting">${jokerPreference()}</div>
     ${modeToggle("large", "Agrandir le texte")}
     ${modeToggle("effects", "Animations de jeu")}
     ${pepPrefs()}
@@ -83,7 +176,7 @@ glyphs.sliders =
   '<path d="M3 6h3m4 0h11m-18 6h10m4 0h4M3 18h4m4 0h10"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/>';
 function showModes() {
   openModal(
-    `<div class="guide-head">${piboPortrait}<div><small>Smevaydessi · Solo</small><h2 id="modal-title">Modes de jeu</h2></div></div>
+    `<div class="guide-head">${piboPortrait}<div><small>Solo · ${modes.length} modes</small><h2 id="modal-title">Modes de jeu</h2></div></div>
  ${modePanel()}<button class="btn primary full" data-do="dismiss">${icon("tick", 18)}Terminé</button>
  <button class="minor" data-do="pibo">${icon("info", 16)}Comment jouer ?</button>`,
     "mode-dialog",
@@ -94,10 +187,16 @@ modal.addEventListener("change", (e) => {
   const key = field.dataset.setting;
   if (!Object.hasOwn(prefDefaults, key)) return;
   preferences[key] = field.type === "checkbox" ? field.checked : Number(field.value);
+  const danceChoice = $(".dance-choice", modal);
+  if (danceChoice && key === "cabaret") danceChoice.hidden = !field.checked;
+  if (danceChoice && key === "dance") $("[data-routine]", danceChoice).textContent = danceStyles[preferences.dance][1];
   save("settings", preferences);
 });
 function modeAction(action, btn) {
   switch (action) {
+    case "memorized":
+      recallQuestion();
+      break;
     case "modes":
       showModes();
       break;
@@ -105,7 +204,8 @@ function modeAction(action, btn) {
       preferences.mode = modeInfo(btn.dataset.mode).id;
       save("settings", preferences);
       for (const el of $$(".mode-choice", modal)) el.setAttribute("aria-pressed", String(el === btn));
-      $(".mode-details", modal).innerHTML = modeDetails();
+      $(".mode-details", modal).innerHTML = modeDetails() + trialCard(preferences.mode);
+      $(".joker-setting", modal).innerHTML = jokerPreference();
       break;
     case "reset-prefs":
       preferences = { ...prefDefaults };
@@ -154,6 +254,7 @@ function start(data, subset, cache = new Map()) {
   const conf = { ...preferences };
   if (data.preview) Object.assign(conf, { mode: "classic", mix: true, random: false, limit: 0, jokers: true });
   if (subset) Object.assign(conf, { mode: "review", limit: 0 });
+  if (conf.mode === "exam" || conf.mode === "memory") conf.jokers = false;
   const source = subset || data.questions;
   const questions = (conf.random ? shuffle(source) : source).slice(0, conf.limit || source.length);
   run = {
@@ -172,7 +273,14 @@ function start(data, subset, cache = new Map()) {
     longest: 0,
     wrong: [],
     review: [],
-    lives: conf.lives,
+    lives: conf.mode === "palace" ? 2 : conf.lives,
+    bank: conf.bank * 1000,
+    turbo: 20,
+    duel: 0,
+    roomClear: true,
+    recoveries: 0,
+    rescued: 0,
+    firstErrors: 0,
     joker: conf.jokers,
     rescue: conf.jokers,
     duration: 0,
@@ -208,11 +316,19 @@ function tickClock() {
   if (el.textContent !== durationText(seconds)) el.textContent = durationText(seconds);
   const low = !!run.limitMs && seconds <= 5;
   el.closest("span").classList.toggle("running-out", low);
+  if (run.mode === "duel") duelTick();
   if (run.limitMs && !seconds) answer(null, true);
 }
 function startClock(q) {
   run.elapsed = 0;
-  run.limitMs = run.mode === "chrono" ? (q.seconds || run.conf.seconds) * 1000 : 0;
+  run.limitMs =
+    run.mode === "sprint"
+      ? run.bank
+      : run.mode === "turbo"
+        ? run.turbo * 1000
+        : run.mode === "chrono"
+          ? (q.seconds || run.conf.seconds) * 1000
+          : 0;
   run.tick = null;
   clock = setInterval(tickClock, 120);
   if (document.hidden) pauseGame();
@@ -226,7 +342,7 @@ function orderMarkup(q, order) {
  <div class="actions"><button class="btn secondary" data-do="undo-step" disabled>${icon("back", 16)}Annuler</button><button class="btn primary" data-do="check-order" disabled>Valider</button></div></div>`;
 }
 function orderAction(action, btn) {
-  if (!run || run.locked || screen !== "game") return;
+  if (!run || run.locked || run.studying || screen !== "game") return;
   const seq = run.sequence,
     size = run.questions[run.index].options.length;
   if (action === "check-order") return seq.length === size && answer(seq.slice());

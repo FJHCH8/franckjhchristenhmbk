@@ -70,6 +70,7 @@ const awardList = [
   ["Fidèle au poste", "Jouer trois jours de suite", "history", (p) => p.longestDays >= 3],
   ["Centurion", "Donner cent bonnes réponses", "cup", (p) => p.correct >= 100],
   ["Couronne de Daste", "Atteindre le niveau six", "crown", (p) => p.xp >= 1500],
+  ...trials.map(([mode, name, desc, glyph]) => [name, desc, glyph, (p) => p.victories.includes(mode)]),
 ];
 glyphs.crown = '<path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11H4Zm1 4h14"/>';
 glyphs.download = '<path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/>';
@@ -94,6 +95,7 @@ function freshPeepo() {
     lastLife: 0,
     quests: 0,
     kinds: [],
+    victories: [],
     days: 0,
     longestDays: 0,
     dates: [],
@@ -163,7 +165,7 @@ function migratePeepo() {
     p.correct += r.correct;
     p.attempts += r.count;
     p.points += r.total;
-    if (r.correct === r.count) p.perfect++;
+    if (r.correct === r.count && r.mode !== "rebound") p.perfect++;
     if (Number.isFinite(r.date)) markDay(p, todayNumber(new Date(r.date)));
   }
   p.xp = 10 * (p.games + p.correct) + 20 * p.perfect;
@@ -196,7 +198,10 @@ function earnPeepo(session) {
     had = unlockedAwards(p);
   const today = todayNumber(),
     d = p.daily.day === today ? { ...p.daily } : emptyDay(today);
-  const perfect = session.correct === session.count;
+  const perfect = session.correct === session.count && !session.firstErrors;
+  const challenge = trials.find((item) => item[0] === session.mode);
+  if (challenge && challenge[4](session) && !p.victories.includes(session.mode))
+    p.victories = [...p.victories, session.mode];
   const base = 10 + session.correct * 10 + (perfect ? 20 : 0);
   p.games++;
   p.points += session.total;

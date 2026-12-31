@@ -65,9 +65,11 @@ function visitAction(action, button) {
         `<div class="guide-head">${piboPortrait}<div><small>Colonel Pibo Razgema</small><h2 id="modal-title">Comment jouer ?</h2></div></div>
         <p>Choisis ton mode et un quiz. Les médias se chargent avant le départ. Si le quiz est privé, saisis le mot de passe du créateur.</p>
         <div class="help-list">${formats.map(([g, name, msg]) => `<div>${icon(g, 23)}<div><strong>${name}</strong><p>${msg}</p></div></div>`).join("")}</div>
-        <p>Chaque bonne réponse rapporte 1 000 points. Enchaîne-les pour obtenir jusqu’à 250 points de bonus par question. En Chrono, la rapidité rapporte jusqu’à 500 points de plus. En Révision, tu peux recommencer sans affecter ton historique.</p>
+        <p>Une bonne réponse vaut 1 000 points, avec jusqu’à 250 points de série. Chrono et Turbo ajoutent jusqu’à 500 points de vitesse. En Combo, le multiplicateur remplace ces bonus. En Rebond, une seconde tentative réussie vaut 500 points et ne compte pas comme un sans-faute. En Révision, tu peux recommencer sans affecter ton historique.</p>
         <h3>Règles de Peepo</h3>
         <p>Sur les quiz publiés, gagne 10 XP par partie terminée, 10 XP par bonne réponse et 20 XP de plus pour un sans-faute. Chaque défi terminé ajoute un bonus. En Révision et en aperçu, tu ne gagnes ni XP ni médaille. Le vestiaire, les répliques et le cabaret n’influencent pas ton score.</p>
+        <p>Le cabaret est facultatif. En mode Sur mesure, Peepo retire tout sur une question réussie ou une pièce à la fois sur deux à six questions. Sur les quiz longs, il fait des feintes entre deux retraits. Seules tes réussites le font avancer. En Examen, tu vois Peepo à la correction.</p>
+        <button class="btn secondary full" data-do="peepo">${icon("play", 16)}Essayer dans Mon Peepo</button>
         <div class="pp-rules">${backupRules}</div>
         <button class="btn secondary full" data-do="peepo" data-tab="data">${icon("download", 16)}Gérer mes sauvegardes</button>
         <button class="btn primary full" data-do="explore">Voir les quiz ${icon("right")}</button><a class="save-logo" href="/media/smevaydessi/pibo.svg?v=4" download="Smevaydessi-Pibo.svg">Logo de Peepo et son symbole (SVG)</a><a class="save-logo" href="/media/smevaydessi/signe.svg?v=4" download="Smevaydessi.svg">Logo de Smevaydessi (SVG)</a>`,

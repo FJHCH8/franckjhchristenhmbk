@@ -52,17 +52,101 @@ const ppBack = `<path fill="#111411" d="M12 8h16v1h4v4h2v3h1v6h-3v2h-3v1h4v2h2v4
  <path fill="#8ad863" d="M13 12h5v1h-5Zm-2 2h2v1h-2Zm2 20h3v1h-3Zm10 0h3v1h-3Z"/>`;
 const ppHeadTop = `<path fill="#14171b" d="M9 9h2V7h6v2h6V7h6v2h2v6H9Z"/><path fill="#4abd49" d="M10 10h2V8h4v2h8V8h4v2h2v5H10Z"/><path fill="#92d36e" d="M12 9h3v1h-3Zm13 0h2v1h-2Z"/>`;
 const finalLine = "Òtobi apashi rabosó.";
-function mascot(gear = evolution(peepo).gear, step = 0, animate = false) {
+// Une chorégraphie est calculée à partir des réussites, jamais de l'index
+// de la question. Une erreur ou une pause ne rejoue pas le dernier mouvement.
+const danceStyles = [
+  [
+    "Sur mesure",
+    "Une pièce par réussite sur 2 à 6 questions. Au-delà, Peepo alterne gestes et retraits. Tout part d’un coup sur une question.",
+  ],
+  ["Suspense", "Peepo fait durer le spectacle. Un sans-faute et toute la tenue s’envole à la fin."],
+  [
+    "Rappels",
+    "Un nouveau numéro toutes les six réussites. Peepo pioche dans tes tenues débloquées pour chaque rappel.",
+  ],
+  ["Fête", "Le final se débloque à 75 % de bonnes réponses, arrondi au supérieur. Ensuite, Peepo danse."],
+];
+const kits = [
+  [1, 2, 3, 4, 5, 6],
+  [1, 2, 3, 4, 5, 6],
+  [2, 6],
+  [2, 5, 6],
+  [1, 2, 5, 6],
+  [1, 2, 4, 5, 6],
+  [1, 2, 3, 4, 5, 6],
+];
+const feints = [
+  [],
+  ["Il salue la foule", "Un doigt sur la visière", "Il redresse sa casquette", "Faux départ !"],
+  ["Il lisse son revers", "Un bouton résiste", "Il ajuste sa veste", "Presque…"],
+  ["Il attrape le nœud", "Il tire sur sa cravate", "Il la remet droite", "Encore un peu…"],
+  ["Il retrousse sa manche", "Il tire sur son col", "Un bouton de moins", "Il prend la pose"],
+  ["Il vérifie sa poche", "Les mains sur les hanches", "Un pas de côté", "Il prend son élan"],
+  ["Il hésite…", "Il lève la main", "Un petit salut", "Roulement de tambour…"],
+];
+function choreography(correct, count, style = 0, win = true) {
+  const goal = style === 3 ? Math.ceil(count * 0.75) : count;
+  const round = style === 2 ? Math.floor(Math.max(0, correct - 1) / 6) : 0;
+  const span = style === 2 ? Math.min(6, count - 6 * round) : goal;
+  const n = Math.max(0, Math.min(span, correct - 6 * round));
+  const kit = kits[style === 1 ? 6 : Math.min(6, span)];
+  const beat = (x) => (style === 1 ? (x === span ? kit.length : 0) : Math.floor((kit.length * x) / span));
+  const placed = beat(n),
+    previous = beat(Math.max(0, n - 1));
+  const step = kit[placed - 1] || 0;
+  const toss = win && correct <= goal ? kit.slice(previous, placed) : [];
+  const pose = win && n > 0 && !toss.length && step < 6 ? (style === 1 ? 1 + ((n - 1) % 6) : kit[placed]) : 0;
+  const variant = (n - 1 + 4) % 4;
+  const title = !win
+    ? "Peepo attend la suite"
+    : correct > goal
+      ? "Tour d’honneur"
+      : pose
+        ? feints[pose][variant]
+        : toss.length > 1
+          ? "Tout d’un coup !"
+          : showLabels[step];
+  return { kit, step, toss, pose, variant, round, goal, title };
+}
+function stageCostume(gear, move) {
+  return move.round ? (gear + move.round) % evolution(peepo).level : gear;
+}
+function handOnOutfit({ pose, variant }) {
+  if (!pose) return "";
+  const [x, y] = [
+    [0, 0],
+    [9, 9],
+    [13, 26],
+    [19, 27],
+    [14, 25],
+    [11, 33],
+    [8, 28],
+  ][pose];
+  const sleeve = pose <= 2 ? "var(--fabric)" : pose <= 4 ? "#f3edda" : "#3f9936";
+  const reach = pose === 1 ? "M6 29L1 24V20L9 10" : `M5 31L${x} ${y}`;
+  const arm = `<g class="pp-elbow">
+  <path d="${reach}" stroke="#11161b" stroke-linejoin="round" stroke-width="6"/><path d="${reach}" stroke="${sleeve}" stroke-linejoin="round" stroke-width="4"/>
+  <g transform="translate(${x},${y})"><path d="M-3 -2h1v-1h5v5h-1v1h-5Z" fill="#121919"/><path fill="#5bc251" d="M-2 -1h1v-1h3v3h-1v1h-3Z"/><path fill="#b5ec7b" d="M0 -2h2v1H0Z"/></g></g>`;
+  return ppLayer(
+    `<g transform="${variant % 2 ? "translate(40 0) scale(-1 1)" : "translate(0 0)"}">${arm}</g>${variant === 3 && pose !== 3 ? arm : ""}`,
+    "pp-hand",
+  );
+}
+function mascot(gear = evolution(peepo).gear, step = 0, animate = false, move = null) {
   const o = peepoOutfits[gear];
-  function layer(index, paths, cls = "") {
-    if (step >= index && !(animate && step === index)) return "";
-    return ppLayer(paths, cls + (step === index ? " pp-away" : ""));
+  const kit = move?.kit || kits[6];
+  const tossed = move?.toss || (animate && step ? [step] : []);
+  const flying = (index) => tossed.includes(index);
+  const showing = (index) => kit.includes(index) && (step < index || flying(index));
+  const motionClass = (index) => (flying(index) ? " pp-away pp-fly-" + index : "");
+  function layer(index, paths) {
+    return showing(index) ? ppLayer(paths, motionClass(index)) : "";
   }
-  const hat = step === 0 || (animate && step === 1);
+  const hat = showing(1);
   const med = peepo.medal;
-  return `<span class="pp-actor ${step === 6 ? "pp-finale" : ""} ${animate ? "pp-salute" : ""}" role="img" aria-label="Peepo · ${step === 6 ? finalLine : step ? "Cabaret" : o.name}" style="${ppColors(o)}">
+  return `<span class="pp-actor ${step === 6 ? "pp-finale" : ""} ${animate ? "pp-salute" : ""} ${move?.pose ? "pp-feint v" + move.variant : ""} ${tossed.length > 1 ? "pp-burst" : ""}" role="img" aria-label="Peepo · ${step === 6 ? finalLine : step ? "Cabaret" : o.name}" style="${ppColors(o)}">
   <span class="pp-front">
-   ${ppLayer(ppBody)}
+   ${ppLayer(ppBody, move?.pose ? (move.variant === 3 && move.pose !== 3 ? "pp-both-up" : move.variant % 2 ? "pp-right-up" : "pp-left-up") : "")}
    ${layer(6, ppBoxers)}
    ${layer(5, ppTrousers)}
    ${layer(4, ppShirt)}
@@ -70,8 +154,9 @@ function mascot(gear = evolution(peepo).gear, step = 0, animate = false) {
    ${layer(2, ppCoat + ppDecor[gear])}
    ${ppLayer(ppHeadTop)}
    <span class="pp-mask"></span>
-   ${hat ? `<span class="pp-cap ${step === 1 ? "pp-away" : ""}"></span>` : ""}
+   ${hat ? `<span class="pp-cap ${motionClass(1)}"></span>` : ""}
    ${hat && gear > 0 ? layer(1, `<path fill="var(--ink)" d="M11 5h18v1h2v3H9V6h2Z"/><path fill="var(--fabric)" d="M11 5h16v1h3v2H10V6h1Z"/><path fill="var(--trim)" d="M10 8h20v1H10Zm9-2h2v4h-2Z"/>${gear === 5 ? '<path fill="#f5c753" d="M13 3h2v2h3V2h1V1h2v1h1v3h3V3h2v4H13Z"/><path fill="#cf4353" d="M19 4h2v2h-2Z"/>' : ""}`) : ""}
+   ${move ? handOnOutfit(move) : ""}
    ${step < 2 && med >= 0 ? `<span class="pp-pin">${icon(awardList[med][2], 13)}</span>` : ""}
    ${step === 6 ? `<b class="pp-banner">${finalLine}</b>` : ""}
   </span>
@@ -87,22 +172,21 @@ const showLabels = [
   "Dernier rempart",
   "Le grand final",
 ];
-function actStep(correct, count) {
-  if (!correct) return 0;
-  const index = (correct - 1) % 6;
-  return Math.min(6, Math.floor((6 * (index + 1)) / Math.min(6, count - correct + index + 1)));
+function cabaretView(correct, count, win, conf = run.conf) {
+  const move = choreography(correct, count, conf.dance, win);
+  const gear = stageCostume(evolution(peepo).gear, move);
+  return `<div class="pp-cast">${mascot(gear, move.step, win, move)}
+  <small>${move.title}</small><div class="act-meter" aria-label="${correct} bonnes réponses sur ${count}"><i><b style="width:${Math.min(100, (correct * 100) / move.goal)}%"></b></i>${correct} / ${count}</div></div>`;
 }
 function peepoReaction(win, msg) {
-  const step = run.conf.cabaret ? actStep(run.correct, run.count) : 0;
-  const costume =
-    (evolution(peepo).gear + (run.conf.cabaret ? Math.floor(Math.max(0, run.correct - 1) / 6) : 0)) %
-    evolution(peepo).level;
   const words = win
     ? ["Dharuares", "Je suis fier de toi."]
     : run.conf.snark
       ? ["Òbayved", "Tu es une grosse merde."]
       : null;
+  const avatar = run.conf.cabaret
+    ? cabaretView(run.correct, run.count, win)
+    : `<div class="pp-cast">${mascot(evolution(peepo).gear, 0, win)}</div>`;
   return `<div class="applause pp-reaction ${run.conf.cabaret ? "pp-show" : ""}">
- <div class="pp-cast">${mascot(costume, step, win)}${step ? `<small>${showLabels[step]}</small>` : ""}</div>
- <div>${words ? `<span class="pp-says">${words[0]}${run.conf.translate ? `<small>${words[1]}</small>` : ""}</span>` : ""}<h2>${msg}</h2></div></div>`;
+    ${avatar}<div>${words ? `<span class="pp-says">${words[0]}${run.conf.translate ? `<small>${words[1]}</small>` : ""}</span>` : ""}<h2>${msg}</h2></div></div>`;
 }

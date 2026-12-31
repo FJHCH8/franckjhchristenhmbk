@@ -20,6 +20,9 @@ function question(ready) {
   run.locked = false;
   run.done = false;
   run.ready = ready;
+  run.studying = run.mode === "memory";
+  run.secondTry = false;
+  const exam = run.mode === "exam";
   const q = run.questions[run.index];
   const indices = q.options.map((_, i) => i);
   const options = run.conf.mix || q.kind === "order" ? shuffle(indices) : indices;
@@ -33,14 +36,16 @@ function question(ready) {
     "game",
     `<section class="playfield"><div class="strip scoreboard">
     <div class="game-name"><img src="${art(run)}" alt=""><span>${esc(run.title)}</span></div>
-    <div class="row">${run.streak >= 2 ? `<span class="combo">${icon("bolt", 16)}×${run.streak}</span>` : ""}<strong id="score">${fmt.format(run.total)} pts</strong></div></div>
+    <div class="row">${!exam && run.streak >= 2 ? `<span class="combo">${icon("bolt", 16)}×${run.streak}</span>` : ""}<strong id="score">${exam ? "—" : fmt.format(run.total) + " pts"}</strong></div></div>
     <div class="strip progress-label">
       <span>${run.practice ? "Maîtrisées " + run.correct + " / " + run.count : modeInfo(run.mode).name + " · " + (run.index + 1) + " / " + run.count}</span>
-      ${run.mode === "survival" ? `<span class="lives">${icon("heart", 17)}<b id="hearts">${run.lives}</b></span>` : ""}
+      ${["survival", "palace"].includes(run.mode) ? `<span class="lives">${icon("heart", 17)}<b id="hearts">${run.lives}</b></span>` : ""}
       <span>${icon("clock", 18)}<b id="elapsed" role="timer">0:00</b></span></div>
     <div class="meter"><div style="transform:scaleX(${progress})"></div></div>
+    ${challengePanel(q)}
     <h1 class="prompt">${esc(q.text)}</h1><div class="viewer" id="attachment"></div>
-    <div id="response">${
+    ${run.studying ? `<button class="btn primary memorize" data-do="memorized">${icon("eye", 18)}J’ai mémorisé</button>` : ""}
+    <div id="response" ${run.studying ? "hidden" : ""}>${
       q.kind === "choice"
         ? `<div class="answers">${options.map((i, position) => `<button data-do="option" data-i="${i}" class="option c${position}"><b>${"ABCD"[position]}</b><span>${esc(q.options[i])}</span></button>`).join("")}</div>`
         : q.kind === "text"
@@ -63,7 +68,8 @@ function question(ready) {
     else if (ready.media.tagName === "IMG") target.append(ready.media);
     else mountPlayer(target, ready.media, ready.media.tagName === "VIDEO");
   }
-  if (q.kind === "draw") sketch = drawing($(".board"));
+  if (run.studying && q.kind === "zone") $("#attachment .zone-photo").disabled = true;
+  if (q.kind === "draw" && !run.studying) sketch = drawing($(".board"));
   startClock(q);
 }
 function half() {
@@ -100,7 +106,7 @@ function compare(timedOut = false) {
   $("#response").scrollIntoView({ block: "nearest" });
 }
 function answer(value, timedOut = false) {
-  if (!run || run.done || screen !== "game" || modal.open) return;
+  if (!run || run.done || run.studying || screen !== "game" || modal.open) return;
   const q = run.questions[run.index];
   if (run.locked && q.kind !== "draw") return;
   clearInterval(clock);
@@ -110,10 +116,7 @@ function answer(value, timedOut = false) {
     if (q.kind === "draw") compare(true);
     value = null;
   }
-  run.locked = true;
-  run.done = true;
-  run.duration += run.elapsed;
-  $(".jokers")?.remove();
+  const exam = run.mode === "exam";
   const playing = $("#attachment :is(video,audio)");
   if (playing && !playing.paused) playing.pause();
   const comparable = (s) => (q.accents ? s.normalize("NFC").toLowerCase().trim().replace(/\s+/g, " ") : normal(s));
@@ -128,15 +131,20 @@ function answer(value, timedOut = false) {
           : q.kind === "zone"
             ? insideZone(value, q.zone, run.ready.media)
             : value === true);
-  const speed = run.limitMs ? Math.round(500 * Math.max(0, 1 - run.elapsed / run.limitMs)) : 0;
-  const points = win ? 1000 + speed + 50 * Math.min(5, run.streak) : 0;
-  run.streak = win ? run.streak + 1 : 0;
+  if (!win && run.mode === "rebound" && !run.secondTry) return tryAgain(q, value);
+  run.locked = true;
+  run.done = true;
+  run.duration += run.limitMs ? Math.min(run.elapsed, run.limitMs) : run.elapsed;
+  $(".jokers")?.remove();
+  $("#feedback").replaceChildren();
+  const points = answerPoints(win);
+  run.streak = win && !run.secondTry ? run.streak + 1 : 0;
   run.longest = Math.max(run.streak, run.longest);
   run.total += points;
   if (win) {
     run.correct++;
     if (run.practice) run.wrong = run.wrong.filter((item) => item !== q);
-    burst(innerWidth / 2, innerHeight * 0.42, 30);
+    if (!exam) burst(innerWidth / 2, innerHeight * 0.42, 30);
   } else {
     if (!run.wrong.includes(q)) run.wrong.push(q);
     if (run.mode === "survival") {
@@ -145,7 +153,8 @@ function answer(value, timedOut = false) {
     }
     if (run.practice) run.questions.splice(run.index + 3, 0, q);
   }
-  run.end = run.lives === 0 || run.index + 1 >= run.questions.length;
+  const notice = challengeResult(win, timedOut);
+  run.end = run.lives === 0 || run.expired || run.index + 1 >= run.questions.length;
   const expected =
     q.kind === "choice"
       ? q.options[q.right]
@@ -167,7 +176,23 @@ function answer(value, timedOut = false) {
               ? "Repère dans la zone"
               : "Repère hors zone"
             : "Autoévaluation";
-  run.review.push({ q, win, expected, given, points, elapsed: run.elapsed });
+  run.review.push({
+    q,
+    win,
+    expected:
+      exam && q.kind === "zone"
+        ? "Centre à " + Math.round(q.zone.x * 100) + " % de la gauche et " + Math.round(q.zone.y * 100) + " % du haut"
+        : expected,
+    given,
+    points,
+    elapsed: run.elapsed,
+    secondTry: run.secondTry,
+  });
+  if (exam) return examRecorded();
+  if (run.mode === "memory") {
+    $(".prompt").textContent = q.text;
+    $("#attachment").hidden = false;
+  }
   pop(win ? "right" : "wrong");
   $("#score").classList.add("scored");
   $("#score").textContent = fmt.format(run.total) + " pts";
@@ -212,7 +237,7 @@ function answer(value, timedOut = false) {
           ? "On la reverra !"
           : "On continue !";
   $("#feedback").innerHTML =
-    `<div class="feedback ${win ? "success" : "miss"}">${peepoReaction(win, msg)}<p>${q.kind === "draw" ? "" : esc(q.info)}</p>
+    `<div class="feedback ${win ? "success" : "miss"}">${peepoReaction(win, msg)}${notice ? `<div class="challenge-note">${notice}</div>` : ""}<p>${q.kind === "draw" ? "" : esc(q.info)}</p>
     <button class="btn primary" data-do="advance">${run.preview ? "Revenir à l’éditeur" : run.end ? "Voir les résultats" : "Question suivante"}${icon("play", 18)}</button>
     ${run.practice && !run.end ? '<button class="minor" data-do="finish-review">Terminer la révision</button>' : ""}</div>`;
   $("#feedback").scrollIntoView({
@@ -236,13 +261,7 @@ function finish() {
   if (!run.practice && run.published) {
     const best = records
       .filter(
-        (r) =>
-          r.id === run.id &&
-          r.version === run.version &&
-          r.count === total &&
-          r.mode === run.mode &&
-          (run.mode !== "survival" || r.lives === run.conf.lives) &&
-          (run.mode !== "chrono" || r.seconds === run.conf.seconds),
+        (r) => r.id === run.id && r.version === run.version && r.count === total && r.mode === run.mode && sameRules(r),
       )
       .map((r) => r.total);
     if (best.length && run.total > Math.max(...best))
@@ -260,6 +279,7 @@ function finish() {
         mode: run.mode,
         lives: run.conf.lives,
         seconds: run.conf.seconds,
+        ...(run.mode === "sprint" ? { bank: run.conf.bank } : run.mode === "duel" ? { rival: run.conf.rival } : {}),
       },
       ...records,
     ].slice(0, 20);
@@ -270,26 +290,32 @@ function finish() {
     ? run.correct === total
       ? "Tout est maîtrisé !"
       : "Fin de la révision"
-    : run.correct === total
-      ? "Sans faute !"
-      : run.correct >= total / 2
-        ? "Bien joué !"
-        : "Partie terminée";
+    : run.expired
+      ? "Temps écoulé !"
+      : run.mode === "palace" && !run.lives
+        ? "Parcours interrompu"
+        : run.correct === total
+          ? run.firstErrors
+            ? "Tout rattrapé !"
+            : "Sans faute !"
+          : run.correct >= total / 2
+            ? "Bien joué !"
+            : "Partie terminée";
   page(
     "result",
-    `<section class="results playfield narrow"><div class="prize pp-prize">${mascot()}${icon("cup", 38)}</div>
-    <p>${esc(run.title)} · ${mode.name}</p><h1>${title}</h1>${record}
+    `<section class="results playfield narrow">${resultMascot()}
+    <p>${esc(run.title)} · ${mode.name}</p><h1>${title}</h1>${resultBanner()}${record}
     <div class="stats"><strong>${fmt.format(run.total)}<small>Points</small></strong><strong>${run.correct}/${total}<small>${run.practice ? "Maîtrisées" : "Réussies"}</small></strong><strong>${rate} %<small>Précision</small></strong></div>
     <p class="summary-bits">${icon("bolt", 16)}Meilleure série ×${run.longest} ${icon("clock", 16)}${durationText(Math.round(run.duration / 1000))}</p>
     <div class="actions"><button class="btn secondary" data-do="home">Accueil</button><button class="btn primary" data-do="replay">${icon("back")}Rejouer</button></div>
     ${run.wrong.length ? '<button class="minor" data-do="retry">Réviser mes erreurs</button>' : ""}
     ${rewardView(reward)}
-    <details class="recap"><summary>${icon("layers", 18)}Détail des réponses ${icon("down", 18)}</summary>
+    <details class="recap" ${run.mode === "exam" ? "open" : ""}><summary>${icon("layers", 18)}Détail des réponses ${icon("down", 18)}</summary>
       ${run.review
         .map(
-          ({ q, win, given, expected, points }, i) => `<article>
+          ({ q, win, given, expected, points, secondTry }, i) => `<article>
       <strong class="${win ? "green" : "red"}">${icon(win ? "tick" : "cross", 18)}${i + 1}. ${esc(q.text)}</strong>
-      <p>${esc(given)} · +${points} pts</p>
+      <p>${esc(given)}${secondTry ? " · 2ᵉ essai" : ""} · +${points} pts</p>
       ${win || !expected ? "" : `<p>Réponse attendue · ${esc(expected)}</p>`}
       ${q.info ? `<small>${esc(q.info)}</small>` : ""}</article>`,
         )
@@ -361,7 +387,7 @@ document.addEventListener("submit", (e) => {
 document.addEventListener("keydown", (e) => {
   if (modal.open || screen !== "game" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   if (e.target.closest?.(".lc,.media-player,input,textarea")) return;
-  if (/^[1-4]$/.test(e.key)) $$(".option,.order-step")[Number(e.key) - 1]?.click();
+  if (!run?.studying && /^[1-4]$/.test(e.key)) $$(".option,.order-step")[Number(e.key) - 1]?.click();
   if (e.key.toLowerCase() === "p") pauseGame();
   if (e.key === "Escape") $('[data-do="quit"]')?.click();
 });

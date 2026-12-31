@@ -23,6 +23,7 @@ export async function GET() {
     "media.js",
     "editor.js",
     "modes.js",
+    "challenges.js",
     "saves.js",
     "peepo.js",
     "costumes.js",

@@ -780,3 +780,287 @@ main.loading:after,
     grid-column: span 3;
   }
 }
+
+/* Douze règles solo, une seule grille, avec le défi de la partie active. */
+body dialog:is(.setup, .mode-dialog) {
+  width: min(616px, 94vw);
+  padding: clamp(17px, 3vw, 31px);
+}
+.mode-panel {
+  margin: 18px 0;
+}
+.mode-panel .mode-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.mode-grid .mode-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 70px;
+  font-size: 13px;
+  font-weight: 500;
+  gap: 7px;
+  padding: 8px 2px;
+}
+.mode-grid .mode-choice > svg {
+  width: 21px;
+  height: 21px;
+}
+.mode-grid .mode-choice i {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: none;
+  border: 0;
+  color: var(--mark);
+  display: grid;
+}
+.mode-grid .mode-choice[aria-pressed="true"] i {
+  background: none;
+  color: var(--mark);
+}
+.mode-grid .mode-choice i svg {
+  width: 13px;
+  height: 13px;
+}
+.mode-grid .mode-choice[aria-pressed="true"] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mark) 15%, #080b10), #0f131c);
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--mark) 55%, #07090d),
+    inset 0 0 33px #fff1;
+}
+.mode-details .trial {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #ffdd91;
+  border-left: 2px solid currentColor;
+  background: #ffdd910a;
+  padding: 9px 10px;
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.mode-details .trial.earned {
+  color: var(--good);
+  background: #a1f0c10a;
+}
+.mode-details .trial small {
+  margin-top: 3px;
+  font-size: 11px;
+}
+.mode-details .trial svg,
+.challenge svg {
+  flex: none;
+}
+.mode-details p {
+  margin: 0;
+}
+.game .challenge,
+.challenge-summary,
+.challenge-note,
+.another-try,
+.sealed {
+  font-family: var(--c34-texte);
+}
+.game .challenge {
+  max-width: 620px;
+  width: fit-content;
+  margin: 16px auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 9px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  background: color-mix(in srgb, var(--tone) 8%, #080b12);
+  color: var(--tone);
+}
+.game :is(#attachment, #response)[hidden] {
+  display: none !important;
+}
+.game .challenge + .prompt {
+  margin-top: 20px;
+  scroll-margin-top: 100px;
+}
+.game .challenge:is(.ch-duel, .ch-palace) {
+  width: 100%;
+  flex-wrap: wrap;
+}
+.ch-duel span,
+.ch-memory span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ch-duel span img {
+  width: 26px;
+  height: auto;
+  image-rendering: pixelated;
+}
+.ch-duel .duel-bar {
+  flex: 1;
+  background: #08090f;
+  height: 6px;
+}
+.ch-duel .duel-bar b {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, #ff928a, #ffe095, #d1b3ff);
+  transition: transform 0.125s linear;
+}
+.ch-duel small {
+  width: 100%;
+  color: #e3defb;
+  line-height: 1.3;
+}
+.ch-palace .path-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+}
+.ch-palace span {
+  font-size: 12px;
+}
+.path-strip span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #ffffff24;
+  color: #838b98;
+  transition: background 0.3s;
+}
+.path-strip svg {
+  width: 13px;
+  height: 13px;
+}
+.path-strip .here {
+  background: #ffdc91;
+  color: #211a0d;
+  animation: correct-hop 0.42s var(--ease);
+}
+.path-strip .past {
+  color: var(--tone);
+  background: #fbd88c15;
+  border-color: #fbd88c66;
+}
+.ch-combo .factor {
+  display: inline-grid;
+  place-items: center;
+  min-height: 28px;
+  min-width: 36px;
+  border: 1px solid #ffffff3a;
+  background: #080a10;
+  color: #b8c5d8;
+}
+.ch-combo .factor.on {
+  background: var(--tone);
+  color: #110f10;
+  border-color: var(--tone);
+}
+.ch-combo .factor.on:not(:has(+ .on)) {
+  animation: correct-hop 0.42s var(--ease);
+}
+.challenge-note,
+.results .challenge-summary {
+  color: #ffdc91;
+  font-size: 14px;
+  text-align: center;
+  margin: 15px auto 10px;
+  line-height: 1.5;
+}
+.results .recital {
+  --pp-size: 124px;
+  margin: 0 auto 15px;
+}
+.feedback .another-try,
+.game #feedback .another-try {
+  margin: 22px auto 10px;
+  line-height: 1.55;
+  font-size: 14px;
+  color: #ffdc91;
+  text-align: center;
+}
+.joker-setting .muted-option {
+  color: #b6bdd0;
+  cursor: default;
+}
+.game .sealed {
+  color: #ccc4ed;
+}
+.game .memorize {
+  margin: 16px auto;
+}
+.game .second-try {
+  animation: correct-hop 0.42s var(--ease);
+}
+@media (max-width: 570px) {
+  .mode-panel .mode-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mode-grid .mode-choice {
+    min-height: 58px;
+    font-size: clamp(11px, 3.2vw, 13px);
+    padding: 6px 1px;
+    gap: 5px;
+  }
+  .mode-grid .mode-choice > svg {
+    width: 18px;
+    height: 18px;
+  }
+  .mode-grid .mode-choice i {
+    top: 3px;
+    right: 3px;
+  }
+  .mode-panel {
+    margin: 14px 0;
+  }
+  .mode-details p,
+  .game .challenge,
+  .challenge-note,
+  .results .challenge-summary {
+    font-size: 12px;
+  }
+  .game .challenge {
+    gap: 7px;
+    padding: 8px 10px;
+  }
+  .game .ch-palace > span {
+    width: 100%;
+    font-size: 11px;
+  }
+  .game .ch-duel small {
+    font-size: 11px;
+  }
+  .mode-details {
+    margin: 14px 0;
+  }
+  .mode-details .setting-row {
+    margin-top: 5px;
+  }
+  .mode-details .trial {
+    padding: 7px;
+    margin-top: 8px;
+  }
+  .tuning summary {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game .challenge,
+  .game .challenge * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
