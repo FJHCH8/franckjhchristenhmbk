@@ -14,9 +14,8 @@ export async function GET() {
     "site.css",
     "modes.css",
     "peepo.css",
-    "surfaces.js",
-    "castle.js",
-    "render.js",
+    "packs.css",
+    "domaine.js",
     "weather.js",
     "journey.js",
     "ui.js",
@@ -29,13 +28,15 @@ export async function GET() {
     "costumes.js",
     "locker.js",
     "preload.js",
+    "packs.js",
+    "wonders.js",
     "play.js",
   ];
-  const [html, css, palace, player, site, modes, peepo, ...scripts] = await Promise.all(
+  const [html, css, palace, player, site, modes, peepo, packs, ...scripts] = await Promise.all(
     files.map((name) => readFile(join(folder, name), "utf8")),
   );
   const page = html
-    .replace("/* STYLE */", () => [css, palace, player, site, modes, peepo].join("\n"))
+    .replace("/* STYLE */", () => [css, palace, player, site, modes, peepo, packs].join("\n"))
     .replace("/* CODE */", () => scripts.join("\n;\n"));
   return new Response(page, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 }

@@ -15,7 +15,8 @@ function checkProfile(raw) {
   mustFit(raw?.schema === 1);
   const p = freshPeepo();
   for (const key of Object.keys(p)) {
-    if (typeof p[key] === "number" && !["medal", "uniform"].includes(key)) p[key] = wholeNumber(raw[key], 1e13);
+    if (typeof p[key] === "number" && !["medal", "uniform"].includes(key))
+      p[key] = wholeNumber(key === "faithful" ? (raw[key] ?? 0) : raw[key], 1e13);
   }
   mustFit(p.correct <= p.attempts && p.perfect <= p.games && p.days <= p.longestDays);
   mustFit(
@@ -31,6 +32,20 @@ function checkProfile(raw) {
         raw.victories.every((id) => trials.some((item) => item[0] === id)),
     );
     p.victories = [...new Set(raw.victories)];
+  }
+  // Absents des sauvegardes d’avant les collections.
+  if (raw.relics != null) {
+    mustFit(Array.isArray(raw.relics) && raw.relics.length <= 6);
+    p.relics = [...new Set(raw.relics.map((n) => wholeNumber(n, 5)))];
+  }
+  if (raw.stars != null) {
+    mustFit(Array.isArray(raw.stars) && raw.stars.length <= 40);
+    p.stars = raw.stars.map((n) => wholeNumber(n ?? 0, 3));
+  }
+  if (raw.jour != null) {
+    const { day, marks, streak } = raw.jour;
+    mustFit(Array.isArray(marks) && marks.length === 8 && marks.every((v) => typeof v === "boolean"));
+    p.jour = { day: wholeNumber(day, 1e6), marks: marks.slice(), streak: wholeNumber(streak, 1e6, 1) };
   }
   mustFit(Array.isArray(raw.dates) && raw.dates.length <= 7 && raw.daily);
   p.dates = raw.dates.map((n) => wholeNumber(n, 1e6));

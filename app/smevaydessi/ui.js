@@ -59,7 +59,10 @@ const icon = (name, size = 20) =>
   `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${glyphs[name]}</svg>`;
 const circle = (a, glyph, desc, extra = "") =>
   `<button type="button" class="circle" data-do="${a}" aria-label="${desc}" title="${desc}" ${extra}>${icon(glyph)}</button>`;
-const art = (quiz) => assets + quiz.art + ".webp";
+const art = (quiz) => {
+  const cover = quiz.cover || packOf(quiz.id)?.cover;
+  return assets + (cover ? "c-" + cover + ".webp?v=1" : quiz.art + ".webp");
+};
 const prefix = "smevaydessi.solo.";
 function read(key, fallback, session = false) {
   try {
@@ -185,6 +188,8 @@ function navbar(playing = false) {
     </div></div>`;
 }
 function page(next, contents, playing = false) {
+  const inGame = (name) => name === "game" || name === "loading";
+  if (header.childElementCount && !(inGame(next) && inGame(screen))) sweep();
   if (["game", "loading", "result"].includes(screen)) {
     clearInterval(clock);
     sketch = null;
@@ -204,15 +209,17 @@ function page(next, contents, playing = false) {
   main.focus({ preventScroll: true });
 }
 function card(q) {
-  const liked = likes.includes(q.id);
-  return `<article class="card" data-id="${q.id}">
+  const liked = likes.includes(q.id),
+    stars = q.builtin ? peepo.stars[q.n - 1] || 0 : 0;
+  return `<article class="card ${stars === 3 ? "golden" : ""}" data-id="${q.id}">
     <button data-do="select" class="cover" aria-label="Jouer à ${esc(q.title)}">
       <div class="art"><img src="${art(q)}" alt="" width="570" height="426" draggable="false"></div>
       <h3>${esc(q.title)}</h3>
-      <div class="meta">${icon("layers", 16)}${countText(q.count)}<i></i>${!q.published ? "Brouillon" : q.locked ? icon("lock", 15) + " Privé" : "Solo"}</div>
+      ${q.about ? `<p class="about">${q.about}</p>` : ""}
+      <div class="meta">${icon("layers", 16)}${countText(q.count)}<i></i>${q.builtin ? starRow(stars) : !q.published ? "Brouillon" : q.locked ? icon("lock", 15) + " Privé" : "Solo"}</div>
     </button>
     <button class="like" data-do="like" aria-label="Favori · ${esc(q.title)}" aria-pressed="${liked}">${icon("heart", 18)}</button>
-    ${owner ? `<div class="manage"><button data-do="edit">${icon("pen", 16)} Modifier</button>${circle("delete", "bin", "Supprimer")}</div>` : ""}
+    ${owner && !q.builtin ? `<div class="manage"><button data-do="edit">${icon("pen", 16)} Modifier</button>${circle("delete", "bin", "Supprimer")}</div>` : ""}
   </article>`;
 }
 function confirmBox(title, text, action, confirm) {
@@ -238,7 +245,7 @@ let busy = false,
   selected,
   afterLogin = "studio",
   pendingDelete;
-const getQuiz = (id) => quizzes.find((q) => q.id === id);
+const getQuiz = (id) => quizzes.find((q) => q.id === id) || packOf(id);
 const formats = [
   ["choice", "Choix multiple", "Sélectionne la bonne réponse parmi deux à quatre propositions."],
   [
@@ -314,19 +321,22 @@ function home() {
   releaseMedia();
   page(
     "home",
-    `<section class="journey" aria-label="Visite du château de Dasteguarska">
+    `<section class="journey" aria-label="Visite du château de Dasteorguaska">
     <div class="cinema">
       <div class="scene-slot" aria-hidden="true"></div>
       <div class="vignette" aria-hidden="true"></div>
       <div class="lead">
         <h1 aria-label="Smevaydessi"><button type="button" class="pp-open" data-do="peepo" aria-label="Ouvrir le vestiaire de Peepo"><img class="pibo-logo" src="/media/smevaydessi/pibo.svg?v=4" alt="" width="504" height="230"></button><span class="signature">Smevaydessi</span></h1>
         <div class="entrance"><button class="btn primary" data-do="explore">${icon("layers", 18)}Voir les quiz</button><button class="btn secondary" data-do="modes">${icon("pad", 20)}Modes de jeu</button></div>
+        <button type="button" class="today-chip" data-do="daily"></button>
       </div>
+      ${newYear() ? `<p class="greeting">${newYear()}</p>` : ""}
+      <button type="button" class="hidden-seal" data-do="take-seal" aria-label="Un sceau d’or" hidden><i>${icon("seal", 25)}</i></button>
       <div class="stops" role="group" aria-label="Étapes de la visite">
         ${routeRooms.map((_, i) => `<button data-do="room" data-n="${i}" aria-label="${i + 1} · ${chapterName(i)}" ${!i ? 'aria-current="step"' : ""}><span>${chapterName(i)}</span></button>`).join("")}
       </div>
       <div class="hud">
-        <div class="where"><div class="ordinal"><span class="step-index">01</span> / 06</div><div class="step-name">Dasteguarska</div></div>
+        <div class="where"><div class="ordinal"><span class="step-index">01</span> / 06</div><div class="step-name">Dasteorguaska</div>${sealTally()}</div>
         <button data-do="next-room" class="down-cue"><span>Défiler pour entrer</span>${icon("down", 21)}</button>
         <div class="projection"><button type="button" class="climate-button" data-do="climate" aria-label="Heure et météo" title="Heure et météo"><span class="sky-symbol">${icon("clock", 18)}</span><time></time></button>${circle("tour-auto", "play", "Lancer la visite", 'aria-pressed="false"')}${circle("look", "frame", "Masquer l’interface", 'aria-pressed="false"')}</div>
       </div>
@@ -345,35 +355,42 @@ function home() {
 }
 function updateCatalog() {
   if (screen !== "home") return;
-  if (firstLoad) {
-    $("#catalog").innerHTML = '<p role="status">Chargement des quiz…</p>';
-    return;
-  }
-  const items = quizzes.filter((q) => q.published);
-  const cta = items.length
-    ? `<button class="btn primary" data-do="explore">${icon("play", 18)}Jouer en solo</button>`
-    : `<button class="btn primary" data-do="create">${icon("plus", 21)}Créer un quiz</button>`;
-
-  $(".entrance .primary").outerHTML = cta;
-  $("#catalog").innerHTML = `    <div class="strip"><h2 id="list-title">Les quiz</h2>
-      ${items.length ? `<div class="row">${items.length > 1 ? circle("random", "dice", "Choisir un quiz au hasard") : ""}<label class="search">${icon("search", 18)}<input type="search" placeholder="Rechercher" aria-label="Rechercher un quiz"></label></div>` : circle("refresh", "back", "Actualiser les quiz")}
+  const done = dailyDone();
+  $(".today-chip").innerHTML =
+    icon("calendar", 16) +
+    `<span>Quiz du jour</span><b>${done ? done.marks.filter(Boolean).length + " / 8" : dailyStreak() ? icon("flame", 14) + dailyStreak() : "Nouveau"}</b>`;
+  const groups = (term = "") => {
+    const match = (q) => normal(q.title + " " + (q.about || "")).includes(term);
+    const mine = quizzes.filter((q) => q.published && match(q)),
+      built = packs.filter(match);
+    const group = (title, side, list) =>
+      list.length
+        ? `<div class="strip group-title"><h3>${title}</h3>${side}</div><div class="grid">${list.map(card).join("")}</div>`
+        : "";
+    return (
+      group("Les quiz de Franck", "", mine) +
+        group("Les collections", `<span class="star-total">${icon("star", 16)}${totalStars(peepo)} / ${packs.length * 3}</span>`, built) ||
+      '<p class="nothing">Aucun résultat.</p>'
+    );
+  };
+  const mine = quizzes.some((q) => q.published);
+  $("#catalog").innerHTML = `<div class="strip"><h2 id="list-title">Les quiz</h2>
+      <div class="row">${circle("random", "dice", "Choisir un quiz au hasard")}<label class="search">${icon("search", 18)}<input type="search" placeholder="Rechercher" aria-label="Rechercher un quiz"></label></div>
     </div>
     ${problem ? `<p class="trouble" role="alert">${esc(problem)} <button data-do="refresh">Réessayer</button></p>` : ""}
-    ${items.length ? `<div class="grid">${items.map(card).join("")}</div>` : `<div class="awaiting">${piboPortrait}<div><h3>${problem ? "Chargement impossible" : "Aucun quiz publié pour l’instant"}</h3><p>${problem ? "Réessaie dans quelques instants." : "Le colonel Pibo Razgema t’attend pour la première partie."}</p></div>${cta}</div>`}
-`;
-  if (items.length)
-    $("#catalog input").oninput = (e) => {
-      const term = normal(e.target.value);
-      $("#catalog .grid").innerHTML =
-        items
-          .filter((q) => normal(q.title).includes(term))
-          .map(card)
-          .join("") || "<p>Aucun résultat.</p>";
-    };
+    ${dailyCard()}
+    ${owner && !mine && !firstLoad ? `<div class="awaiting">${piboPortrait}<div><h3>Aucun quiz publié pour l’instant</h3><p>Le colonel Pibo Razgema attend ton premier quiz.</p></div><button class="btn primary" data-do="create">${icon("plus", 21)}Créer un quiz</button></div>` : ""}
+    <div id="groups">${groups()}</div>`;
+  rise($$("#catalog .today-card, #catalog .card, .guide .types button"));
+  $("#catalog input").oninput = (e) => {
+    const term = normal(e.target.value);
+    $("#catalog .today-card").hidden = !!term;
+    $("#groups").innerHTML = groups(term);
+  };
 }
 function library(studio = false) {
   if (studio && !owner) return signin();
-  const list = studio ? quizzes : quizzes.filter((q) => likes.includes(q.id));
+  const list = studio ? quizzes : [...quizzes, ...packs].filter((q) => likes.includes(q.id));
   page(
     studio ? "studio" : "library",
     `<section class="block">
@@ -412,9 +429,11 @@ function signin(target = "studio") {
 }
 function select(q) {
   if (!q) return toast("Ce quiz est indisponible.");
+  if (q.daily) return dailyDialog();
   selected = q;
   openModal(
-    `<div class="quiz-heading"><img src="${art(q)}" alt=""><div><h2 id="modal-title">${esc(q.title)}</h2><small>${countText(q.count)} · Solo</small></div></div>
+    `<div class="quiz-heading"><img src="${art(q)}" alt=""><div><h2 id="modal-title">${esc(q.title)}</h2><small>${countText(q.count)} · ${q.builtin ? starRow(peepo.stars[q.n - 1] || 0, 15) : "Solo"}</small></div></div>
+    ${q.about ? `<p>${q.about}</p>` : ""}
     <form id="start">${modePanel()}
     ${q.locked && !owner ? '<label class="field">Mot de passe du quiz<input type="password" name="password" required autocomplete="off" maxlength="160"></label>' : ""}
     <div id="error" role="alert"></div><button class="btn primary full">${icon("play")}Jouer en solo</button></form>

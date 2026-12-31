@@ -252,6 +252,8 @@ function modeAction(action, btn) {
 }
 function start(data, subset, cache = new Map()) {
   const conf = { ...preferences };
+  if (data.daily || data.against !== undefined)
+    Object.assign(conf, { mode: "classic", random: false, limit: 0, jokers: false, mix: !data.daily });
   if (data.preview) Object.assign(conf, { mode: "classic", mix: true, random: false, limit: 0, jokers: true });
   if (subset) Object.assign(conf, { mode: "review", limit: 0 });
   if (conf.mode === "exam" || conf.mode === "memory") conf.jokers = false;

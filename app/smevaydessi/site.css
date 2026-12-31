@@ -290,20 +290,20 @@ body dialog,
 .stops button[aria-current]::before {
   box-shadow: 0 0 15px #8aa8ff88;
 }
-.landscape .dawn {
-  transform-origin: 50% 50%;
-  animation: drift-sky 64s ease-in-out infinite alternate;
+.landscape .world {
+  image-rendering: pixelated;
 }
-.landscape .showers {
-  mix-blend-mode: screen;
+.landscape .still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.9s var(--ease);
 }
-@keyframes drift-sky {
-  from {
-    transform: scale(1.045) translateX(-1.5%);
-  }
-  to {
-    transform: scale(1.045) translateX(1.5%);
-  }
+.landscape .still.on {
+  opacity: 1;
 }
 @keyframes crest-arrive {
   0% {

@@ -16,7 +16,11 @@ function shuffle(values) {
   }
   return copy;
 }
+// Un guillemet ou un point d’interrogation ne passe jamais seul à la ligne.
+const unbroken = (s) => s.replace(/([«÷×−+=]) /g, "$1\u00a0").replace(/ ([»?!:;…÷×−+=%])/g, "\u00a0$1");
 function question(ready) {
+  if (countIn(() => question(ready))) return;
+  const before = run.practice ? run.shown || 0 : run.index / run.count;
   run.locked = false;
   run.done = false;
   run.ready = ready;
@@ -41,9 +45,12 @@ function question(ready) {
       <span>${run.practice ? "Maîtrisées " + run.correct + " / " + run.count : modeInfo(run.mode).name + " · " + (run.index + 1) + " / " + run.count}</span>
       ${["survival", "palace"].includes(run.mode) ? `<span class="lives">${icon("heart", 17)}<b id="hearts">${run.lives}</b></span>` : ""}
       <span>${icon("clock", 18)}<b id="elapsed" role="timer">0:00</b></span></div>
-    <div class="meter"><div style="transform:scaleX(${progress})"></div></div>
+    <div class="meter"><div style="--from:${before};transform:scaleX(${progress})"></div></div>
     ${challengePanel(q)}
-    <h1 class="prompt">${esc(q.text)}</h1><div class="viewer" id="attachment"></div>
+    <h1 class="prompt">${esc(unbroken(q.text))
+      .split(" ")
+      .map((word, i) => `<span style="--i:${Math.min(i, 16)}">${word}</span>`)
+      .join(" ")}</h1><div class="viewer" id="attachment"></div>
     ${run.studying ? `<button class="btn primary memorize" data-do="memorized">${icon("eye", 18)}J’ai mémorisé</button>` : ""}
     <div id="response" ${run.studying ? "hidden" : ""}>${
       q.kind === "choice"
@@ -60,6 +67,9 @@ function question(ready) {
     <div id="feedback" aria-live="polite"></div></section>`,
     true,
   );
+  run.shown = progress;
+  main.dataset.kind = q.kind;
+  main.dataset.heat = exam ? 0 : Math.min(3, Math.floor(run.streak / 3) + Number(run.streak > 1 && run.streak < 3));
   main.classList.toggle("big-type", run.conf.large);
   showBackdrop(q.background || (!q.backgroundOff && run.background), ready.background);
   if (ready.media) {
@@ -193,9 +203,10 @@ function answer(value, timedOut = false) {
     $(".prompt").textContent = q.text;
     $("#attachment").hidden = false;
   }
-  pop(win ? "right" : "wrong");
+  if (win) climb(run.streak || 1);
+  else pop("wrong");
   $("#score").classList.add("scored");
-  $("#score").textContent = fmt.format(run.total) + " pts";
+  countUp($("#score"), run.total - points, run.total, 850, (n) => fmt.format(n) + " pts");
   if (q.kind === "choice") {
     $$(".option").forEach((button) => {
       button.disabled = true;
@@ -224,6 +235,7 @@ function answer(value, timedOut = false) {
     $("#response .actions")?.remove();
     $("#response>h2")?.remove();
   }
+  flyPoints(points);
   if (run.practice) $(".progress-label span").textContent = "Maîtrisées " + run.correct + " / " + run.count;
   const msg = win
     ? (run.streak >= 3 ? run.streak + " de suite !" : "Bien joué !") + " +" + fmt.format(points) + " pts"
@@ -249,8 +261,19 @@ function advance() {
   if (!run?.done) return;
   if (run.preview) return resumeEditor();
   if (run.end) return finish();
-  run.index++;
-  prepareQuestion();
+  if (run.turning) return;
+  const session = run;
+  const next = () => {
+    if (run !== session || screen !== "game") return;
+    session.turning = false;
+    session.index++;
+    prepareQuestion();
+  };
+  if (calm()) return next();
+  // La question s’efface vers le haut avant que la suivante arrive.
+  session.turning = true;
+  $(".playfield").classList.add("leaving");
+  setTimeout(next, 170);
 }
 function finish() {
   run.ready = null;
@@ -304,9 +327,10 @@ function finish() {
   page(
     "result",
     `<section class="results playfield narrow">${resultMascot()}
-    <p>${esc(run.title)} · ${mode.name}</p><h1>${title}</h1>${resultBanner()}${record}
-    <div class="stats"><strong>${fmt.format(run.total)}<small>Points</small></strong><strong>${run.correct}/${total}<small>${run.practice ? "Maîtrisées" : "Réussies"}</small></strong><strong>${rate} %<small>Précision</small></strong></div>
+    <p>${esc(run.title)} · ${mode.name}</p><h1>${title}</h1>${run.practice ? "" : starRow(starsFor(run), 34, "big")}${resultBanner()}${record}
+    <div class="stats"><strong><b class="total">${fmt.format(run.total)}</b><small>Points</small></strong><strong>${run.correct}/${total}<small>${run.practice ? "Maîtrisées" : "Réussies"}</small></strong><strong><b class="rate">${rate} %</b><small>Précision</small></strong></div>
     <p class="summary-bits">${icon("bolt", 16)}Meilleure série ×${run.longest} ${icon("clock", 16)}${durationText(Math.round(run.duration / 1000))}</p>
+    ${resultExtras()}
     <div class="actions"><button class="btn secondary" data-do="home">Accueil</button><button class="btn primary" data-do="replay">${icon("back")}Rejouer</button></div>
     ${run.wrong.length ? '<button class="minor" data-do="retry">Réviser mes erreurs</button>' : ""}
     ${rewardView(reward)}
@@ -322,7 +346,9 @@ function finish() {
         .join("")}
     </details></section>`,
   );
-  pop("end");
+  finale(run.correct / total);
+  countUp($(".stats .total"), 0, run.total, 1300);
+  countUp($(".stats .rate"), 0, rate, 1300, (n) => n + " %");
   showBackdrop(run.background);
   if (run.correct) burst(innerWidth * 0.5, innerHeight * 0.33, 68);
 }
@@ -378,7 +404,9 @@ document.addEventListener("submit", (e) => {
         editQuiz();
       } else library(true);
     } else if (form.id === "start") {
-      const dataQuiz = await api("open", { id: selected.id, password: data.get("password") });
+      const dataQuiz = selected.builtin
+        ? { ...(await openPack(selected, selected.draw)), ...(selected.draw === undefined ? {} : { against: selected.against }) }
+        : await api("open", { id: selected.id, password: data.get("password") });
       form.reset();
       start(dataQuiz);
     }
@@ -397,7 +425,7 @@ document.addEventListener("click", async (e) => {
   const a = btn.dataset.do,
     id = btn.closest("[data-id]")?.dataset.id;
   if (!["option", "sound", "win", "miss"].includes(a)) pop();
-  if (visitAction(a, btn) || modeAction(a, btn) || lockerAction(a, btn)) return;
+  if (packAction(a, btn) || visitAction(a, btn) || modeAction(a, btn) || lockerAction(a, btn)) return;
   switch (a) {
     case "sound":
       sound = !sound;
@@ -455,7 +483,7 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "random":
-      select(shuffle(quizzes.filter((q) => q.published))[0]);
+      select(shuffle([...quizzes.filter((q) => q.published), ...packs])[0]);
       break;
     case "select":
       select(getQuiz(id));
@@ -542,7 +570,9 @@ document.addEventListener("click", async (e) => {
       advance();
       break;
     case "replay":
-      start(run.source, null, run.cache);
+      // Une collection se rejoue avec de nouvelles questions, un défi ou le quiz du jour avec les mêmes.
+      if (run.n && run.against === undefined) working(async () => start(await openPack(packOf(run.id))));
+      else start(run.source, null, run.cache);
       break;
     case "retry":
       start(run.source, run.wrong, run.cache);
@@ -552,18 +582,23 @@ document.addEventListener("click", async (e) => {
   }
 });
 async function init() {
-  const wanted = new URLSearchParams(location.search).get("quiz");
+  const query = new URLSearchParams(location.search);
+  const wanted = query.get("quiz"),
+    challenge = readChallenge(query.get("defi"));
   const initial = refresh();
   home();
   await initial;
   firstLoad = false;
   if (screen === "home") {
     navbar();
-    updateCatalog();
+    if (quizzes.length || problem || owner) updateCatalog();
   } else if (!modal.open && screen === "library") library();
   if (modal.open || screen !== "home") return;
   if (activation) return owner ? library(true) : signin();
-  if (wanted) {
+  if (challenge) {
+    history.replaceState(null, "", location.pathname);
+    challengeDialog(challenge);
+  } else if (wanted) {
     history.replaceState(null, "", location.pathname);
     if (getQuiz(wanted)) select(getQuiz(wanted));
     else toast("Ce quiz est indisponible.");

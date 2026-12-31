@@ -1,5 +1,5 @@
 // Une seule scène pour toute la session. Le catalogue et les quiz ne dépendent pas du moteur 3D.
-let tour, projection;
+let tour, projection, visitSeen;
 const chapterName = (i) => routeRooms[i][0];
 const piboPortrait =
   '<img src="/media/obaytar-46-peepo.webp" width="36" height="34" alt="Colonel Pibo Razgema" draggable="false">';
@@ -101,6 +101,8 @@ function passwordButtons() {
   }
 }
 function stopVisit() {
+  skyForced = null;
+  showUntil = 0;
   tour?.dispose();
   tour = null;
   document.body.classList.remove("cinema-mode", "at-list", "inside-castle");
@@ -111,259 +113,138 @@ function canvasNode(parent, name) {
   parent.append(c);
   return c;
 }
-// Sur les ordinateurs sans WebGL le rendu logiciel reste hors du fil de l'interface.
-// Une image en cours et seulement la toute dernière position en attente.
-function canOffload() {
-  return window.OffscreenCanvas && window.Worker && OffscreenCanvas.prototype.transferToImageBitmap;
-}
-function createWorker(code) {
-  const source = [
-    '"use strict"; const document={createElement:()=>new OffscreenCanvas(1,1)};',
-    palaceMaterials.toString(),
-    buildPalace.toString(),
-    code,
-  ].join("\n");
-  const url = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
-  try {
-    return new Worker(url);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-function offscreenRenderer(canvas, done) {
-  const source = [
-    "const cap=" + cap.toString() + ",lerp=" + lerp.toString() + ";",
-    palaceCPU.toString(),
-    `const surface=new OffscreenCanvas(1,1),mat=palaceMaterials(),mesh=buildPalace(mat),cpu=palaceCPU(surface,mesh,mat);
-     postMessage({lights:mesh.lights});
-     onmessage=({data:{cam,w,h}})=>{
-       if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h}
-       cpu.draw(cam);
-       const bitmap=surface.transferToImageBitmap();
-       postMessage({bitmap,cam},[bitmap])
-     };`,
-  ].join("\n");
-  const worker = createWorker(source);
-  const ctx = canvas.getContext("2d", { alpha: true });
-  let pending = null,
-    running = false;
-  function submit() {
-    if (!pending || running) return;
-    running = true;
-    worker.postMessage(pending);
-    pending = null;
-  }
-  worker.onmessage = ({ data }) => {
-    if (data.lights) {
-      done({ lights: data.lights });
-      return;
-    }
-    const { bitmap, cam } = data;
-    if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
-    }
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(bitmap, 0, 0);
-    bitmap.close();
-    done({ cam });
-    running = false;
-    submit();
-  };
-  worker.onerror = (e) => {
-    e.preventDefault();
-    worker.terminate();
-    done({ failed: true });
-  };
-  return {
-    gpu: false,
-    draw(cam, w, h) {
-      pending = { cam, w, h };
-      submit();
-    },
-    dispose() {
-      worker.terminate();
-    },
-  };
-}
+// La scène du domaine. Si l’appareil ne sait pas dessiner en 3D, la visite se fait en six tableaux.
 function palaceStage() {
   const scene = document.createElement("div");
   scene.className = "landscape";
-  const sky = canvasNode(scene, "dawn");
   let view = canvasNode(scene, "world");
-  const glow = canvasNode(scene, "sparkles");
-  const firmament = makeFirmament(sky),
-    showRain = precipitation(canvasNode(scene, "showers"));
-  let previousSky = "";
-  let renderer,
-    air,
-    presented,
-    stale = true,
-    attempt = 0,
-    failed = false,
-    ready = false;
-  function showFrame(cam) {
-    presented = cam;
-    if (!ready) {
-      ready = true;
-      scene.classList.add("ready");
-    }
+  let engine,
+    kit,
+    asked = false,
+    still,
+    ready = false,
+    lost = 0,
+    grain = 0,
+    slow = 0,
+    frames = 0,
+    lastPaint = 0,
+    lastKey = "";
+  const slot = () => $(".scene-slot");
+  function reveal() {
+    if (ready) return;
+    ready = true;
+    scene.classList.add("ready");
+    slot()?.classList.add("shown");
+  }
+  // Les tableaux : une image par étape, portrait ou paysage, qui se fondent l’une dans l’autre.
+  function pictures() {
+    if (still) return;
+    engine = null;
+    view.remove();
+    const layers = [0, 1].map(() => {
+      const img = new Image();
+      img.className = "still";
+      img.alt = "";
+      scene.append(img);
+      return img;
+    });
+    let shown = -1,
+      top = 0;
+    still = (cam) => {
+      let i = 0;
+      while (i < routeRooms.length - 1 && cam.p >= (routeRooms[i][1] + routeRooms[i + 1][1]) * 0.5) i++;
+      const name = i + (cam.aspect < 1 ? "-tel" : "");
+      if (name === shown) return;
+      shown = name;
+      top ^= 1;
+      const next = layers[top],
+        before = layers[top ^ 1];
+      next.onload = () => {
+        if (shown !== name) return;
+        next.classList.add("on");
+        before.classList.remove("on");
+        reveal();
+      };
+      next.src = "/media/smevaydessi/vue-" + name + ".webp?v=1";
+    };
     tour?.wake();
   }
-  function local(gpu, mat = palaceMaterials(), mesh = buildPalace(mat)) {
-    air = atmosphere(glow, { lights: mesh.lights });
-    const engine = gpu ? palaceGPU(view, mesh, mat) : palaceCPU(view, mesh, mat);
-    if (!engine) throw Error("Contexte indisponible");
-    return {
-      gpu,
-      draw(cam, w, h) {
-        if (view.width !== w || view.height !== h) {
-          view.width = w;
-          view.height = h;
-        }
-        engine.draw(cam);
-        showFrame(cam);
-      },
-    };
-  }
-  function start(forceCPU = false) {
-    const current = ++attempt;
-    if (!forceCPU)
-      try {
-        if (
-          view.getContext("webgl2", {
-            alpha: true,
-            antialias: true,
-            premultipliedAlpha: true,
-            powerPreference: "low-power",
-          })
-        ) {
-          view.addEventListener("webglcontextlost", (e) => {
-            e.preventDefault();
-            if (attempt === current) recover();
-          });
-          if (canOffload()) {
-            // Les textures et la géométrie se construisent en dehors du fil de défilement.
-            const worker = createWorker(`const mat=palaceMaterials(),mesh=buildPalace(mat);
-           const all=mat.all.map(c=>c.transferToImageBitmap());
-           postMessage({mesh,all},[mesh.vertices.buffer,...all]);`);
-            renderer = {
-              gpu: true,
-              draw() {},
-              dispose() {
-                worker.terminate();
-              },
-            };
-            const finish = (data) => {
-              worker.terminate();
-              if (current !== attempt) return;
-              try {
-                renderer = data ? local(true, { all: data.all }, data.mesh) : local(true);
-                stale = true;
-                tour?.wake();
-              } catch {
-                recover();
-              } finally {
-                data?.all.forEach((image) => image.close());
-              }
-            };
-            worker.onmessage = (e) => finish(e.data);
-            worker.onerror = (e) => {
-              e.preventDefault();
-              finish();
-            };
-          } else renderer = local(true);
-          return;
-        }
-      } catch {
-        recover();
-        return;
-      }
-    if (canOffload())
-      try {
-        renderer = offscreenRenderer(view, (data) => {
-          if (current !== attempt) return;
-          if (data.failed) fallback();
-          else if (data.lights) air = atmosphere(glow, data);
-          else showFrame(data.cam);
-        });
-        return;
-      } catch {}
-    fallback();
-  }
-  function fallback() {
+  async function start() {
+    asked = true;
+    let probe;
     try {
-      renderer = local(false);
-      stale = true;
+      probe = document.createElement("canvas").getContext("webgl2");
+      const powerful = probe && probe.getParameter(probe.MAX_TEXTURE_SIZE) >= 2300;
+      probe?.getExtension("WEBGL_lose_context")?.loseContext();
+      if (!powerful) return pictures();
+      kit = await royalKit((v) => slot()?.style.setProperty("--load", String(v)));
+      open();
+    } catch {
+      pictures();
+    }
+  }
+  function open() {
+    try {
+      engine = royalEngine(view, kit);
+      if (!engine) return pictures();
+      lastKey = "";
+      view.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+        engine = null;
+        if (++lost > 2) return pictures();
+        setTimeout(() => {
+          const replacement = document.createElement("canvas");
+          replacement.className = "world";
+          view.replaceWith(replacement);
+          view = replacement;
+          open();
+        }, 400);
+      });
       tour?.wake();
     } catch {
-      failed = true;
-      scene.classList.add("unavailable");
-      tour?.wake();
+      pictures();
     }
   }
-  function recover() {
-    renderer?.dispose?.();
-    const replacement = document.createElement("canvas");
-    replacement.className = "world";
-    view.replaceWith(replacement);
-    view = replacement;
-    stale = true;
-    start(true);
-    tour?.wake();
-  }
-  let previousP = -1,
-    previousW = 0,
-    previousH = 0,
-    nextFX = 0;
   return {
     scene,
     get gpu() {
-      return !!renderer?.gpu;
+      return !!engine;
     },
-    get failed() {
-      return failed;
+    get ready() {
+      return ready;
     },
-    paint(cam, t, width, height, moving, still, resize) {
-      if (failed) return;
-      const aspect = width / height;
-      const light = (cam.climate = currentClimate(t, still));
-      firmament(light, aspect);
+    failed: false,
+    paint(cam, t, width, height, moving, idle) {
+      const light = (cam.climate = currentClimate(t, idle));
       hearWeather(cam);
-      if (previousSky !== light.key) {
-        stale = true;
-        previousSky = light.key;
-      }
-      if (!renderer) start();
-      if (!renderer) return;
-      const gpu = renderer.gpu;
-      const budget = gpu ? (moving ? 1060000 : 1660000) : moving ? 243000 : 1290000;
-      const dpr = Math.min(window.devicePixelRatio || 1, gpu ? 2 : 1.55, Math.sqrt(budget / (width * height)));
-      const w = Math.round(width * dpr),
-        h = Math.round(height * dpr);
-      if (resize || glow.width < 2) {
-        const d = Math.min(1.3, Math.sqrt(640000 / (width * height)));
-        glow.width = Math.round(width * d);
-        glow.height = Math.round(height * d);
-        stale = true;
-      }
-      if (stale || (gpu && (!still || moving)) || w !== previousW || h !== previousH || previousP !== cam.p) {
-        stale = false;
-        previousP = cam.p;
-        previousW = w;
-        previousH = h;
-        try {
-          renderer.draw(cam, w, h);
-        } catch {
-          if (gpu) recover();
-          else failed = true;
+      if (!asked) start();
+      if (still) return still(cam);
+      if (!engine) return;
+      // Un point de la scène couvre un nombre entier de points de l’écran : le dessin reste net.
+      const dpr = window.devicePixelRatio || 1;
+      if (!grain) grain = dpr >= 1.5 ? 2 : 1;
+      while (grain < 5 && ((width * dpr) / grain) * ((height * dpr) / grain) > 1150000) grain++;
+      const w = Math.max(2, Math.round((width * dpr) / grain)),
+        h = Math.max(2, Math.round((height * dpr) / grain));
+      const now = performance.now();
+      if (!idle && now - lastPaint < 250) {
+        frames++;
+        if (now - lastPaint > 34) slow++;
+        if (frames >= 50) {
+          if (slow > 30 && grain < Math.max(3, dpr * 1.5)) grain++;
+          frames = slow = 0;
         }
       }
-      if (air && presented && (t >= nextFX || stale || still || gpu || moving || resize)) {
-        air(presented, t);
-        showRain(cam, t, glow.width, glow.height);
-        nextFX = t + 0.04;
+      lastPaint = now;
+      const key = [w, h, cam.p, light.key].join();
+      if (idle && !moving && key === lastKey) return;
+      lastKey = key;
+      if (view.width !== w || view.height !== h) {
+        view.width = w;
+        view.height = h;
       }
+      engine.draw(cam, 1);
+      reveal();
     },
   };
 }
@@ -404,7 +285,8 @@ function mountVisit() {
     touchY = 0,
     autoStart = 0,
     autoP = 0,
-    timeout = 0;
+    timeout = 0,
+    flight = motion.matches || visitSeen || window.scrollY > 40 ? 1 : 0;
   const stageButton = (btn, label, glyph) => {
     btn.title = label;
     btn.setAttribute("aria-label", label);
@@ -538,7 +420,13 @@ function mountVisit() {
     const parallax = !idle && projection.gpu;
     dx += ((parallax ? mx : 0) - dx) * (1 - Math.exp(-dt * 4));
     dy += ((parallax ? my : 0) - dy) * (1 - Math.exp(-dt * 4));
-    const cam = lens(p, width / height, dx, dy, reduced ? 0 : clock);
+    if (flight < 1 && projection.ready && !modal.open) {
+      flight = reduced ? 1 : Math.min(1, flight + (dt / 6.4) * (target > 0.004 ? 3.2 : 1));
+      if (flight === 1) visitSeen = true;
+      if (chapter === 0) location.textContent = flight < 0.72 ? "Kástuva" : chapterName(0);
+    }
+    const cam = lens(p, width / height, dx, dy, reduced ? 0 : clock, flight);
+    if (!reduced || flight === 1) wonders(cam, now, width, height, flight < 1);
     projection.paint(cam, clock, width, height, moving, idle, newSize);
     newSize = false;
     if (projection.failed) {

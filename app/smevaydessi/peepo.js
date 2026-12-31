@@ -71,6 +71,10 @@ const awardList = [
   ["Centurion", "Donner cent bonnes réponses", "cup", (p) => p.correct >= 100],
   ["Couronne de Daste", "Atteindre le niveau six", "crown", (p) => p.xp >= 1500],
   ...trials.map(([mode, name, desc, glyph]) => [name, desc, glyph, (p) => p.victories.includes(mode)]),
+  // Les médailles sont repérées par leur rang : toujours ajouter les nouvelles à la fin.
+  ["Garde des sceaux", "Trouver les six sceaux cachés dans le château", "seal", (p) => p.relics.length >= 6],
+  ["Rendez-vous royal", "Jouer le quiz du jour sept jours de suite", "calendar", (p) => p.faithful >= 7],
+  ["Constellation", "Gagner quinze étoiles dans les collections", "star", (p) => totalStars(p) >= 15],
 ];
 glyphs.crown = '<path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11H4Zm1 4h14"/>';
 glyphs.download = '<path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/>';
@@ -94,8 +98,12 @@ function freshPeepo() {
     points: 0,
     lastLife: 0,
     quests: 0,
+    faithful: 0,
     kinds: [],
     victories: [],
+    relics: [],
+    stars: [],
+    jour: null,
     days: 0,
     longestDays: 0,
     dates: [],
@@ -225,6 +233,7 @@ function earnPeepo(session) {
   p.daily = d;
   p.quests += cleared.length;
   p.xp += base + bonus;
+  keepPack(p, session);
   const badges = unlockedAwards(p).filter((n) => !had.includes(n));
   commitPeepo(p);
   return (session.reward = { before, after: evolution(p), badges, cleared, bonus, base });
