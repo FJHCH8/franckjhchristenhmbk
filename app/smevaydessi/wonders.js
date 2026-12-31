@@ -511,17 +511,20 @@ async function scoreCard() {
   c.fillStyle = "#04060c";
   c.fillRect(0, 0, 1080, 1350);
   c.imageSmoothingEnabled = false;
-  if (cover) c.drawImage(cover, 0, 0, cover.width, cover.height, 0, 0, 1080, 807);
-  const veil = c.createLinearGradient(0, 330, 0, 810);
-  veil.addColorStop(0, "#04060c00");
-  veil.addColorStop(1, "#04060c");
-  c.fillStyle = veil;
-  c.fillRect(0, 330, 1080, 490);
+  if (cover) c.drawImage(cover, 0, 0, cover.width, cover.height, 33, 33, 1014, 758);
+  const shade = (from, to, start, end) => {
+    const veil = c.createLinearGradient(0, from, 0, to);
+    veil.addColorStop(0, start);
+    veil.addColorStop(1, end);
+    c.fillStyle = veil;
+    c.fillRect(0, from, 1080, to - from);
+  };
+  shade(340, 660, "#04060c00", "#04060c");
+  c.fillRect(0, 659, 1080, 200);
   c.strokeStyle = "#e2b64a";
   c.lineWidth = 6;
   c.strokeRect(33, 33, 1014, 1284);
   c.imageSmoothingEnabled = true;
-  if (logo) c.drawImage(logo, 690, 66, 320, 146);
   c.textAlign = "center";
   const line = (value, y, size, color, font = title, wide = 940) => {
     c.fillStyle = color;
@@ -550,6 +553,7 @@ async function scoreCard() {
       c.fillRect(x, y, size, 8);
     }
   });
+  if (logo && marks.length <= per) c.drawImage(logo, 436, 1140, 208, 95);
   line(location.host + "/smevaydessi", 1278, 30, "#a7adba", text);
   const blob = await new Promise((done) => el.toBlob(done, "image/png"));
   const file = new File([blob], "Smevaydessi-score.png", { type: "image/png" });

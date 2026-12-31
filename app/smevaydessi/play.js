@@ -598,6 +598,9 @@ async function init() {
   if (challenge) {
     history.replaceState(null, "", location.pathname);
     challengeDialog(challenge);
+  } else if (query.has("jour")) {
+    history.replaceState(null, "", location.pathname);
+    select(dailyQuiz());
   } else if (wanted) {
     history.replaceState(null, "", location.pathname);
     if (getQuiz(wanted)) select(getQuiz(wanted));

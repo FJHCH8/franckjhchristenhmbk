@@ -1,4 +1,4 @@
-/* La page Outils (components/c34/Outils.tsx) : Obaytar est sorti, les autres outils arrivent. */
+/* La page Outils (components/c34/Outils.tsx) : Obaytar et Smevaydessi sont sortis, les autres outils arrivent. */
 .c-outils-page { --b: #f4f5f9; --e: cubic-bezier(.22, 1, .36, 1); min-height: calc(100svh - 120px); display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 28px; padding: calc(var(--haut, 64px) + 24px) var(--gout, 16px) 48px; text-align: left; }
 @keyframes c-ou-vient { from { opacity: 0; transform: translateY(12px); } }
@@ -8,12 +8,12 @@
 .c-ou-texte > :nth-child(3) { animation-delay: .24s; }
 .c-ou-texte > :nth-child(4) { animation-delay: .36s; }
 /* le surtitre des mentions légales : numéro dans un carré blanc, nom espacé, filet */
-.c-ou-sur { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font: 500 11px var(--c34-texte, monospace); letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+.c-outils-page .c-ou-sur { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font: 500 11px var(--c34-texte, monospace); letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.7); }
 .c-ou-sur b { display: grid; place-items: center; flex: none; height: 26px; padding: 0 6px; background: var(--b); color: #000; font: 400 20px/1 var(--c34-titre, monospace); letter-spacing: 0; }
 .c-ou-sur::after { content: ""; flex: 1; height: 1.5px; background: rgba(255,255,255,.16); }
-.c-ou-texte h1 { margin: 0; font: 400 clamp(40px, 11vw, 64px)/.95 var(--c34-titre, monospace); color: var(--b); }
-.c-ou-p { margin: 12px 0 0; font: 400 13.5px/1.55 var(--c34-texte, monospace); color: #c9ccd6; }
-.c-ou-barre { display: flex; gap: 4px; margin: 22px 0 0; }
+.c-outils-page .c-ou-texte h1 { margin: 0; font: 400 clamp(34px, 9.4vw, 60px)/.98 var(--c34-titre, monospace); color: var(--b); }
+.c-outils-page .c-ou-p { margin: 12px 0 0; font: 400 13.5px/1.55 var(--c34-texte, monospace); color: #c9ccd6; }
+.c-outils-page .c-ou-barre { display: flex; gap: 4px; margin: 22px 0 0; }
 .c-ou-barre i { flex: 1; height: 8px; background: rgba(255,255,255,.14); animation: c-ou-charge 2.2s steps(1) infinite; }
 @keyframes c-ou-charge { 0%, 40% { background: var(--b); } 41%, 100% { background: rgba(255,255,255,.14); } }
 @media (prefers-reduced-motion: reduce) { .c-outils-page * { animation: none !important; } }
@@ -30,15 +30,36 @@
   clip-path: inset(0 0 100% 0); animation: c-ou-devoile .9s .25s var(--e) forwards; user-select: none; -webkit-user-drag: none; }
 @keyframes c-ou-devoile { to { clip-path: inset(0); } }
 
-/* Obaytar est sorti : la pochette ouvre le jeu ; le bouton « Jouer » en carré blanc, comme le numéro du surtitre */
+/* Les jeux sortis : la pochette ouvre le jeu ; le bouton « Jouer » en carré blanc, comme le numéro du surtitre */
+.c-ou-sorti + .c-ou-sorti { margin-top: 14px; }
 .c-ou-sorti figcaption em { order: 3; font-style: normal; color: rgba(255,255,255,.45); letter-spacing: .12em; }
 .c-ou-sorti figcaption::after { order: 2; }
-.c-ou-pochette { display: block; position: relative; outline-offset: 3px; }
-.c-ou-pochette::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s var(--e);
-  background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
-.c-ou-pochette:hover::after, .c-ou-pochette:focus-visible::after { opacity: 1; }
-.c-ou-jouer { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0 0; height: 46px; background: var(--b); color: #000;
-  font: 400 22px/1 var(--c34-titre, monospace); letter-spacing: .06em; text-transform: uppercase; text-decoration: none;
+.c-ou-pochette { display: block; position: relative; overflow: hidden; outline-offset: 3px; border: 1.5px solid rgba(255,255,255,.16); }
+.c-ou-cadre { display: block; overflow: hidden; background: #000; }
+/* l'image glisse lentement dans son cadre, sans jamais montrer un bord */
+.c-ou-sorti img { border: 0; scale: 1.07; animation: c-ou-devoile .9s .25s var(--e) forwards, c-ou-glisse 26s .25s ease-in-out infinite alternate; }
+.c-ou-etoiles img { animation-direction: normal, alternate-reverse; }
+@keyframes c-ou-glisse { from { translate: -2.6% -1.2%; } to { translate: 2.6% 1.4%; } }
+/* la pluie d'Obaytar : deux rideaux de gouttes, le proche plus rapide */
+.c-ou-pluie .c-ou-pochette::before, .c-ou-pluie .c-ou-pochette::after { content: ""; position: absolute; inset: -60% -20%; pointer-events: none; rotate: 14deg; }
+.c-ou-pluie .c-ou-pochette::before { background: radial-gradient(1px 13px, #dbe6ff8c 96%, #0000) 0 0 / 43px 118px, radial-gradient(1px 11px, #dbe6ff70 96%, #0000) 21px 53px / 67px 142px; animation: c-ou-tombe .9s linear infinite; --t: 43px 118px, 67px 142px; }
+.c-ou-pluie .c-ou-pochette::after { background: radial-gradient(1px 8px, #dbe6ff50 96%, #0000) 11px 31px / 31px 96px; animation: c-ou-tombe2 1.3s linear infinite; }
+@keyframes c-ou-tombe { from { background-position: 0 0, 21px 53px; } to { background-position: 0 236px, 21px 337px; } }
+@keyframes c-ou-tombe2 { from { background-position: 11px 31px; } to { background-position: 11px 223px; } }
+/* les étincelles d'or du château : des croix de pixels qui s'allument l'une après l'autre */
+.c-ou-pochette > i { position: absolute; width: 4px; height: 4px; margin: -2px; background: #fff6d2; opacity: 0; pointer-events: none; animation: c-ou-brille 4.2s steps(1) infinite;
+  box-shadow: 4px 0 #ffd46b, -4px 0 #ffd46b, 0 4px #ffd46b, 0 -4px #ffd46b; }
+@keyframes c-ou-brille { 0% { opacity: .9; box-shadow: none; } 4% { opacity: 1; box-shadow: 4px 0 #ffd46b, -4px 0 #ffd46b, 0 4px #ffd46b, 0 -4px #ffd46b; }
+  9% { opacity: 1; box-shadow: 4px 0 #ffd46b, -4px 0 #ffd46b, 0 4px #ffd46b, 0 -4px #ffd46b, 8px 0 #e2b64a, -8px 0 #e2b64a, 0 8px #e2b64a, 0 -8px #e2b64a; } 14% { opacity: .8; box-shadow: 4px 0 #ffd46b, -4px 0 #ffd46b, 0 4px #ffd46b, 0 -4px #ffd46b; } 18%, 100% { opacity: 0; box-shadow: none; } }
+.c-outils-page .c-ou-dit { margin: 11px 0 0; font: 400 13.5px/1.55 var(--c34-texte, monospace); color: #c9ccd6; }
+.c-ou-boutons { display: flex; gap: 8px; margin: 12px 0 0; }
+.c-outils-page a.c-ou-jouer { flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; background: var(--b); color: #000;
+  font: 400 22px/1 var(--c34-titre, monospace); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; text-align: center;
   animation: c-ou-vient .6s .9s var(--e) both; }
 .c-ou-jouer span { font-size: 13px; }
+.c-outils-page a.c-ou-jour { background: none; color: var(--lien-clair, #6d8cf0) !important; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.34); letter-spacing: .03em; }
 .c-ou-jouer:focus-visible { outline: 2px solid var(--b); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .c-ou-bientot img { clip-path: none; }
+  .c-ou-pochette > i { opacity: .9; }
+}
