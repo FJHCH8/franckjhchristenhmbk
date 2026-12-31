@@ -176,7 +176,7 @@ function navbar(playing = false) {
   header.innerHTML = `<div class="wrap bar">
     <button class="brand" data-do="${playing ? "quit" : "home"}" aria-label="Smevaydessi · ${playing ? "Quitter" : "Accueil"}"><img width="34" height="40" alt="" src="${assets}signe.svg?v=4"><span>Smevaydessi</span></button>
     ${playing ? "" : `<nav aria-label="Navigation principale">${nav.map(([a, t]) => `<button data-do="${a}" ${screen === a ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`}
-    <div class="row tools">${circle("sound", sound ? "volume" : "muted", sound ? "Couper les effets sonores" : "Activer les effets sonores")}
+    <div class="row tools">${playing ? "" : peepoChip()}${circle("sound", sound ? "volume" : "muted", sound ? "Couper les effets sonores" : "Activer les effets sonores")}
       ${
         playing
           ? `${screen === "game" ? circle("pause-game", "pause", "Pause de la partie") : ""}<button class="btn small secondary" data-do="quit">${run?.preview ? icon("left", 18) + "Éditeur" : icon("cross", 18) + "Quitter"}</button>`
@@ -319,7 +319,7 @@ function home() {
       <div class="scene-slot" aria-hidden="true"></div>
       <div class="vignette" aria-hidden="true"></div>
       <div class="lead">
-        <h1 aria-label="Smevaydessi"><img class="pibo-logo" src="/media/smevaydessi/pibo.svg?v=4" alt="" width="504" height="230"><span class="signature">Smevaydessi</span></h1>
+        <h1 aria-label="Smevaydessi"><button type="button" class="pp-open" data-do="peepo" aria-label="Ouvrir le vestiaire de Peepo"><img class="pibo-logo" src="/media/smevaydessi/pibo.svg?v=4" alt="" width="504" height="230"></button><span class="signature">Smevaydessi</span></h1>
         <div class="entrance"><button class="btn primary" data-do="explore">${icon("layers", 18)}Voir les quiz</button><button class="btn secondary" data-do="modes">${icon("pad", 20)}Modes de jeu</button></div>
       </div>
       <div class="stops" role="group" aria-label="Étapes de la visite">
@@ -399,7 +399,8 @@ function historyPage() {
             .join("")
         : `<div class="empty">${icon("history", 52)}<h2>Aucune partie terminée</h2><p>Ton premier score apparaîtra ici.</p></div>`
     }
-    <p class="note">Les 20 derniers scores sont enregistrés sur cet appareil.</p></section>`,
+    <p class="note">Les 20 derniers scores sont enregistrés sur cet appareil.</p>
+    <button class="btn secondary" data-do="peepo" data-tab="data">${icon("download", 16)}Sauvegarder ma progression</button></section>`,
   );
 }
 function signin(target = "studio") {

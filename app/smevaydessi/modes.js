@@ -37,6 +37,9 @@ const prefDefaults = {
   whole: true,
   large: false,
   effects: true,
+  cabaret: false,
+  snark: false,
+  translate: true,
 };
 const prefChoices = { seconds: [15, 30, 45, 60, 90, 120], lives: [1, 3, 5], limit: [0, 5, 10, 15, 20] };
 function getPreferences() {
@@ -70,6 +73,7 @@ function modePanel() {
     ${modeToggle("jokers", "Jokers et indices")}
     ${modeToggle("large", "Agrandir le texte")}
     ${modeToggle("effects", "Animations de jeu")}
+    ${pepPrefs()}
     ${modeToggle("whole", "Précharger tout le quiz")}
     <small>Sur un appareil avec peu de mémoire, désactive cette option pour charger les médias question par question. Le chrono attend toujours la fin du chargement.</small>
     <button class="minor reset-settings" data-do="reset-prefs" type="button">${icon("back", 16)}Réinitialiser</button>

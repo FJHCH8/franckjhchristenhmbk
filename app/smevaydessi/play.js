@@ -167,7 +167,7 @@ function answer(value, timedOut = false) {
               ? "Repère dans la zone"
               : "Repère hors zone"
             : "Autoévaluation";
-  run.review.push({ q, win, expected, given, points });
+  run.review.push({ q, win, expected, given, points, elapsed: run.elapsed });
   pop(win ? "right" : "wrong");
   $("#score").classList.add("scored");
   $("#score").textContent = fmt.format(run.total) + " pts";
@@ -212,7 +212,7 @@ function answer(value, timedOut = false) {
           ? "On la reverra !"
           : "On continue !";
   $("#feedback").innerHTML =
-    `<div class="feedback ${win ? "success" : "miss"}"><div class="applause">${piboPortrait}<h2>${msg}</h2></div><p>${q.kind === "draw" ? "" : esc(q.info)}</p>
+    `<div class="feedback ${win ? "success" : "miss"}">${peepoReaction(win, msg)}<p>${q.kind === "draw" ? "" : esc(q.info)}</p>
     <button class="btn primary" data-do="advance">${run.preview ? "Revenir à l’éditeur" : run.end ? "Voir les résultats" : "Question suivante"}${icon("play", 18)}</button>
     ${run.practice && !run.end ? '<button class="minor" data-do="finish-review">Terminer la révision</button>' : ""}</div>`;
   $("#feedback").scrollIntoView({
@@ -265,6 +265,7 @@ function finish() {
     ].slice(0, 20);
     save("scores", records);
   }
+  const reward = earnPeepo(run);
   const title = run.practice
     ? run.correct === total
       ? "Tout est maîtrisé !"
@@ -276,12 +277,13 @@ function finish() {
         : "Partie terminée";
   page(
     "result",
-    `<section class="results playfield narrow"><div class="prize">${piboPortrait}${icon("cup", 38)}</div>
+    `<section class="results playfield narrow"><div class="prize pp-prize">${mascot()}${icon("cup", 38)}</div>
     <p>${esc(run.title)} · ${mode.name}</p><h1>${title}</h1>${record}
     <div class="stats"><strong>${fmt.format(run.total)}<small>Points</small></strong><strong>${run.correct}/${total}<small>${run.practice ? "Maîtrisées" : "Réussies"}</small></strong><strong>${rate} %<small>Précision</small></strong></div>
     <p class="summary-bits">${icon("bolt", 16)}Meilleure série ×${run.longest} ${icon("clock", 16)}${durationText(Math.round(run.duration / 1000))}</p>
     <div class="actions"><button class="btn secondary" data-do="home">Accueil</button><button class="btn primary" data-do="replay">${icon("back")}Rejouer</button></div>
     ${run.wrong.length ? '<button class="minor" data-do="retry">Réviser mes erreurs</button>' : ""}
+    ${rewardView(reward)}
     <details class="recap"><summary>${icon("layers", 18)}Détail des réponses ${icon("down", 18)}</summary>
       ${run.review
         .map(
@@ -314,6 +316,8 @@ function dismiss() {
   }
   modal.close();
   modal.innerHTML = "";
+  stagedSave = null;
+  transferId++;
   if (screen === "game" && !run?.locked && !document.hidden) tickClock();
 }
 modal.oncancel = (e) => {
@@ -367,7 +371,7 @@ document.addEventListener("click", async (e) => {
   const a = btn.dataset.do,
     id = btn.closest("[data-id]")?.dataset.id;
   if (!["option", "sound", "win", "miss"].includes(a)) pop();
-  if (visitAction(a, btn) || modeAction(a, btn)) return;
+  if (visitAction(a, btn) || modeAction(a, btn) || lockerAction(a, btn)) return;
   switch (a) {
     case "sound":
       sound = !sound;
@@ -452,7 +456,12 @@ document.addEventListener("click", async (e) => {
       });
       break;
     case "clear":
-      confirmBox("Effacer l’historique ?", "Tes scores seront effacés de cet appareil.", "erase", "Effacer");
+      confirmBox(
+        "Effacer l’historique ?",
+        "La liste des 20 dernières parties sera effacée. Peepo garde son expérience, ses statistiques et ses médailles.",
+        "erase",
+        "Effacer",
+      );
       break;
     case "erase":
       records = [];

@@ -22,7 +22,9 @@ function visitAction(action, button) {
           ["explore", "layers", "Quiz"],
           ["library", "heart", "Favoris"],
           ["history", "history", "Historique"],
+          ["peepo", "medal", "Mon Peepo"],
           ["modes", "pad", "Modes de jeu"],
+          ["pp-rules", "download", "Règles et sauvegarde"],
           ["pibo", "info", "Comment jouer ?"],
         ]
           .map(([a, i, n]) => `<button data-do="${a}">${icon(i)}${n}${icon("right")}</button>`)
@@ -64,6 +66,10 @@ function visitAction(action, button) {
         <p>Choisis ton mode et un quiz. Les médias se chargent avant le départ. Si le quiz est privé, saisis le mot de passe du créateur.</p>
         <div class="help-list">${formats.map(([g, name, msg]) => `<div>${icon(g, 23)}<div><strong>${name}</strong><p>${msg}</p></div></div>`).join("")}</div>
         <p>Chaque bonne réponse rapporte 1 000 points. Enchaîne-les pour obtenir jusqu’à 250 points de bonus par question. En Chrono, la rapidité rapporte jusqu’à 500 points de plus. En Révision, tu peux recommencer sans affecter ton historique.</p>
+        <h3>Règles de Peepo</h3>
+        <p>Sur les quiz publiés, gagne 10 XP par partie terminée, 10 XP par bonne réponse et 20 XP de plus pour un sans-faute. Chaque défi terminé ajoute un bonus. En Révision et en aperçu, tu ne gagnes ni XP ni médaille. Le vestiaire, les répliques et le cabaret n’influencent pas ton score.</p>
+        <div class="pp-rules">${backupRules}</div>
+        <button class="btn secondary full" data-do="peepo" data-tab="data">${icon("download", 16)}Gérer mes sauvegardes</button>
         <button class="btn primary full" data-do="explore">Voir les quiz ${icon("right")}</button><a class="save-logo" href="/media/smevaydessi/pibo.svg?v=4" download="Smevaydessi-Pibo.svg">Logo de Peepo et son symbole (SVG)</a><a class="save-logo" href="/media/smevaydessi/signe.svg?v=4" download="Smevaydessi.svg">Logo de Smevaydessi (SVG)</a>`,
         "guide-modal",
       );
