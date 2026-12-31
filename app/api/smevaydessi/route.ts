@@ -5,13 +5,17 @@ import { statutRequete } from "@/lib/sanctions";
 import { login, isCreator, sessionCookie, throttle, ticket, validTicket, lock, unlock, type Lock } from "./auth";
 import { read, write, discard, Problem } from "./store";
 
-type Media = { id: string; type: string; parts: number };
+type Media = { id: string; type: string; parts: number; bytes?: number };
 type Question = {
   background?: Media | null;
   backgroundOff?: boolean;
   text: string;
   kind: string;
   info: string;
+  hint?: string;
+  seconds?: number;
+  accents?: boolean;
+  zone?: { x: number; y: number; r: number };
   options: string[];
   right: number;
   accepted: string[];
@@ -51,7 +55,9 @@ function media(value: unknown): Media | null {
   check(typeof m.id === "string" && uuid.test(m.id) && typeof m.type === "string" && mediaType.test(m.type));
   const parts = Number(m.parts);
   check(Number.isInteger(parts) && parts >= 1 && parts <= 20);
-  return { id: m.id, type: m.type, parts };
+  const bytes = m.bytes === undefined ? undefined : Number(m.bytes);
+  if (bytes !== undefined) check(Number.isSafeInteger(bytes) && bytes > 0 && Math.ceil(bytes / 3145728) === parts);
+  return { id: m.id, type: m.type, parts, bytes };
 }
 function photo(value: unknown) {
   const m = media(value);
@@ -62,11 +68,16 @@ function question(input: unknown): Question {
   check(input && typeof input === "object");
   const q = input as Input;
   const kind = text(q.kind, 12);
-  check(["choice", "text", "draw"].includes(kind));
+  check(["choice", "text", "draw", "order", "zone"].includes(kind));
+  const seconds = Number(q.seconds ?? 0);
+  check([0, 15, 30, 45, 60, 90, 120].includes(seconds));
   const result: Question = {
     kind,
     text: text(q.text, 400),
     info: text(q.info || "", 600, true),
+    hint: text(q.hint || "", 240, true),
+    seconds,
+    accents: kind === "text" && q.accents === true,
     media: media(q.media),
     background: photo(q.background),
     backgroundOff: q.backgroundOff === true,
@@ -75,15 +86,28 @@ function question(input: unknown): Question {
     right: 0,
     accepted: [],
   };
-  if (kind === "choice") {
+  if (kind === "choice" || kind === "order") {
     check(Array.isArray(q.options) && q.options.length >= 2 && q.options.length <= 4);
     result.options = q.options.map((v) => text(v, 120));
     check(new Set(result.options.map((a) => a.toLowerCase())).size === result.options.length);
-    check(typeof q.right === "number" && Number.isInteger(q.right) && q.right >= 0 && q.right < result.options.length);
-    result.right = q.right;
+    if (kind === "choice") {
+      check(
+        typeof q.right === "number" && Number.isInteger(q.right) && q.right >= 0 && q.right < result.options.length,
+      );
+      result.right = q.right;
+    }
   } else if (kind === "text") {
     check(Array.isArray(q.accepted) && q.accepted.length > 0 && q.accepted.length <= 15);
     result.accepted = q.accepted.map((a) => text(a, 200));
+  } else if (kind === "zone") {
+    check(
+      result.media?.type.startsWith("image/") && q.zone && typeof q.zone === "object",
+      "Place une zone sur une photo.",
+    );
+    const { x, y, r } = q.zone as Input;
+    check(typeof x === "number" && x >= 0 && x <= 1 && typeof y === "number" && y >= 0 && y <= 1);
+    check(typeof r === "number" && r >= 0.03 && r <= 0.3);
+    result.zone = { x, y, r };
   } else {
     result.model = media(q.model);
     check(

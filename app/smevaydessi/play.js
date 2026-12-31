@@ -1,5 +1,4 @@
 let run = null,
-  started = 0,
   clock;
 function normal(s) {
   return s
@@ -17,43 +16,55 @@ function shuffle(values) {
   }
   return copy;
 }
-function start(data) {
-  run = { ...data, index: 0, correct: 0, total: 0, streak: 0, wrong: [], joker: true };
-  question();
-}
-function question() {
-  releaseMedia();
-  clearInterval(clock);
+function question(ready) {
   run.locked = false;
+  run.done = false;
+  run.ready = ready;
   const q = run.questions[run.index];
-  const options = shuffle(q.options.map((_, i) => i));
+  const indices = q.options.map((_, i) => i);
+  const options = run.conf.mix || q.kind === "order" ? shuffle(indices) : indices;
+  const tools = [];
+  if (q.hint && run.conf.jokers) tools.push(`<button data-do="show-hint">${icon("info", 16)}Indice</button>`);
+  if (run.joker && q.kind === "choice" && options.length > 2)
+    tools.push('<button data-do="half">Joker 50 / 50</button>');
+  if (run.rescue && run.mode === "chrono") tools.push(`<button data-do="more-time">${icon("clock", 16)}+10 s</button>`);
+  const progress = run.practice ? run.correct / run.count : (run.index + 1) / run.count;
   page(
     "game",
     `<section class="playfield"><div class="strip scoreboard">
     <div class="game-name"><img src="${art(run)}" alt=""><span>${esc(run.title)}</span></div>
     <div class="row">${run.streak >= 2 ? `<span class="combo">${icon("bolt", 16)}×${run.streak}</span>` : ""}<strong id="score">${fmt.format(run.total)} pts</strong></div></div>
-    <div class="strip progress-label"><span>Question ${run.index + 1} / ${run.questions.length}</span><span>${icon("clock", 18)}<b id="elapsed">0:00</b></span></div>
-    <div class="meter"><div style="transform:scaleX(${(run.index + 1) / run.questions.length})"></div></div>
+    <div class="strip progress-label">
+      <span>${run.practice ? "Maîtrisées " + run.correct + " / " + run.count : modeInfo(run.mode).name + " · " + (run.index + 1) + " / " + run.count}</span>
+      ${run.mode === "survival" ? `<span class="lives">${icon("heart", 17)}<b id="hearts">${run.lives}</b></span>` : ""}
+      <span>${icon("clock", 18)}<b id="elapsed" role="timer">0:00</b></span></div>
+    <div class="meter"><div style="transform:scaleX(${progress})"></div></div>
     <h1 class="prompt">${esc(q.text)}</h1><div class="viewer" id="attachment"></div>
     <div id="response">${
       q.kind === "choice"
-        ? `<div class="answers">${options.map((i, position) => `<button data-do="option" data-i="${i}" class="option c${position}"><b>${"ABCD"[position]}</b><span>${esc(q.options[i])}</span></button>`).join("")}</div>
-      ${run.joker && options.length > 2 ? '<div class="jokers"><button data-do="half">Joker 50 / 50</button></div>' : ""}`
+        ? `<div class="answers">${options.map((i, position) => `<button data-do="option" data-i="${i}" class="option c${position}"><b>${"ABCD"[position]}</b><span>${esc(q.options[i])}</span></button>`).join("")}</div>`
         : q.kind === "text"
-          ? `<form id="written"><label class="field"><input name="answer" aria-label="Ta réponse" maxlength="200" required autocomplete="off" placeholder="Écris ta réponse…"></label><button class="btn primary">Valider</button></form>`
-          : '<div class="board"></div><button data-do="compare" class="btn primary">Valider mon dessin</button>'
+          ? `${q.accents ? '<p class="accent-note">Les accents comptent.</p>' : ""}<form id="written"><label class="field"><input name="answer" aria-label="Ta réponse" maxlength="200" required autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Écris ta réponse…"></label><button class="btn primary">Valider</button></form>`
+          : q.kind === "order"
+            ? orderMarkup(q, options)
+            : q.kind === "zone"
+              ? '<p class="accent-note">Touche l’image pour placer ton repère.</p><button class="btn primary" data-do="check-zone" disabled>Valider ma position</button>'
+              : '<div class="board"></div><button data-do="compare" class="btn primary">Valider mon dessin</button>'
     }</div>
+    <div class="jokers">${tools.join("")}</div><p id="clue" hidden>${esc(q.hint)}</p>
     <div id="feedback" aria-live="polite"></div></section>`,
     true,
   );
-  showBackdrop(q.background || (!q.backgroundOff && run.background));
-  if (q.media) showMedia(q.media, $("#attachment"));
+  main.classList.toggle("big-type", run.conf.large);
+  showBackdrop(q.background || (!q.backgroundOff && run.background), ready.background);
+  if (ready.media) {
+    const target = $("#attachment");
+    if (q.kind === "zone") mountZone(target, ready.media, q, false);
+    else if (ready.media.tagName === "IMG") target.append(ready.media);
+    else mountPlayer(target, ready.media, ready.media.tagName === "VIDEO");
+  }
   if (q.kind === "draw") sketch = drawing($(".board"));
-  started = Date.now();
-  clock = setInterval(() => {
-    const t = Math.floor((Date.now() - started) / 1000);
-    if ($("#elapsed")) $("#elapsed").textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
-  }, 1000);
+  startClock(q);
 }
 function half() {
   if (!run?.joker || run.locked) return;
@@ -65,49 +76,102 @@ function half() {
       b.classList.add("removed");
       b.disabled = true;
     });
-  $(".jokers").remove();
+  $('[data-do="half"]').remove();
   burst(innerWidth * 0.5, innerHeight * 0.6, 14);
 }
-function compare() {
-  if (!sketch?.has()) return toast("Dessine ta réponse avant de la valider.");
+function compare(timedOut = false) {
+  if (!timedOut && !sketch?.has()) return toast("Dessine ta réponse avant de la valider.");
+  freezeClock();
+  if (!timedOut && run.limitMs && run.elapsed >= run.limitMs) return answer(null, true);
   const q = run.questions[run.index],
     img = sketch.image();
   clearInterval(clock);
   run.locked = true;
+  $(".jokers")?.remove();
   $("#response").innerHTML =
     `<div class="compare"><div><h3>Ton dessin</h3><img src="${img}" alt="Ton dessin"></div>${q.model ? '<div><h3>Modèle</h3><div id="model" class="viewer"></div></div>' : ""}</div>
-    <p class="criteria">${esc(q.info)}</p><h2>As-tu réussi ?</h2>
-    <div class="actions"><button data-do="miss" class="btn secondary">Pas cette fois</button><button data-do="win" class="btn primary">${icon("tick")}Oui</button></div>`;
-  if (q.model) showMedia(q.model, $("#model"));
+    <p class="criteria">${esc(q.info)}</p>${
+      timedOut
+        ? ""
+        : `<h2>As-tu réussi ?</h2>
+    <div class="actions"><button data-do="miss" class="btn secondary">Pas cette fois</button><button data-do="win" class="btn primary">${icon("tick")}Oui</button></div>`
+    }`;
+  if (q.model) $("#model").append(run.ready.model);
   $("#response").scrollIntoView({ block: "nearest" });
 }
-function answer(value) {
-  if (!run || run.done) return;
+function answer(value, timedOut = false) {
+  if (!run || run.done || screen !== "game" || modal.open) return;
   const q = run.questions[run.index];
   if (run.locked && q.kind !== "draw") return;
   clearInterval(clock);
+  freezeClock();
+  timedOut ||= !!run.limitMs && run.elapsed >= run.limitMs;
+  if (timedOut) {
+    if (q.kind === "draw") compare(true);
+    value = null;
+  }
   run.locked = true;
   run.done = true;
+  run.duration += run.elapsed;
+  $(".jokers")?.remove();
   const playing = $("#attachment :is(video,audio)");
   if (playing && !playing.paused) playing.pause();
+  const comparable = (s) => (q.accents ? s.normalize("NFC").toLowerCase().trim().replace(/\s+/g, " ") : normal(s));
   const win =
-    q.kind === "choice"
+    !timedOut &&
+    (q.kind === "choice"
       ? value === q.right
       : q.kind === "text"
-        ? q.accepted.some((v) => normal(v) === normal(value))
-        : value;
-  const points = win ? 1000 + 50 * Math.min(5, run.streak) : 0;
+        ? q.accepted.some((v) => comparable(v) === comparable(value))
+        : q.kind === "order"
+          ? value.every((n, i) => n === i)
+          : q.kind === "zone"
+            ? insideZone(value, q.zone, run.ready.media)
+            : value === true);
+  const speed = run.limitMs ? Math.round(500 * Math.max(0, 1 - run.elapsed / run.limitMs)) : 0;
+  const points = win ? 1000 + speed + 50 * Math.min(5, run.streak) : 0;
   run.streak = win ? run.streak + 1 : 0;
+  run.longest = Math.max(run.streak, run.longest);
   run.total += points;
   if (win) {
     run.correct++;
+    if (run.practice) run.wrong = run.wrong.filter((item) => item !== q);
     burst(innerWidth / 2, innerHeight * 0.42, 30);
-  } else run.wrong.push(q);
+  } else {
+    if (!run.wrong.includes(q)) run.wrong.push(q);
+    if (run.mode === "survival") {
+      run.lives--;
+      $("#hearts").textContent = run.lives;
+    }
+    if (run.practice) run.questions.splice(run.index + 3, 0, q);
+  }
+  run.end = run.lives === 0 || run.index + 1 >= run.questions.length;
+  const expected =
+    q.kind === "choice"
+      ? q.options[q.right]
+      : q.kind === "text"
+        ? q.accepted[0]
+        : q.kind === "order"
+          ? q.options.join(" → ")
+          : "";
+  const given = timedOut
+    ? "Temps écoulé"
+    : q.kind === "choice"
+      ? q.options[value]
+      : q.kind === "order"
+        ? value.map((i) => q.options[i]).join(" → ")
+        : q.kind === "text"
+          ? value
+          : q.kind === "zone"
+            ? win
+              ? "Repère dans la zone"
+              : "Repère hors zone"
+            : "Autoévaluation";
+  run.review.push({ q, win, expected, given, points });
   pop(win ? "right" : "wrong");
   $("#score").classList.add("scored");
   $("#score").textContent = fmt.format(run.total) + " pts";
   if (q.kind === "choice") {
-    $(".jokers")?.remove();
     $$(".option").forEach((button) => {
       button.disabled = true;
       const i = +button.dataset.i;
@@ -119,50 +183,116 @@ function answer(value) {
         $("b", button).innerHTML = icon("cross");
       }
     });
-  } else if (q.kind === "text") {
+  } else if (q.kind === "zone") {
+    const photo = $("#attachment .zone-photo");
+    photo.disabled = true;
+    const ring = document.createElement("i");
+    ring.className = "zone-right";
+    photo.append(ring);
+    placePoint(ring, q.zone, run.ready.media);
     $("#response").innerHTML =
-      `<h3 class="${win ? "green" : "red"}">${esc(value)}</h3>${win ? "" : `<p class="criteria">Réponse attendue · ${esc(q.accepted[0])}</p>`}`;
+      `<p class="criteria">${win ? "Repère dans la zone !" : "La zone correcte apparaît en vert."}</p>`;
+  } else if (q.kind === "text" || q.kind === "order") {
+    $("#response").innerHTML =
+      `<h3 class="${win ? "green" : "red"}">${esc(given)}</h3>${win ? "" : `<p class="criteria">Réponse attendue · ${esc(expected)}</p>`}`;
   } else {
-    $("#response .actions").remove();
-    $("#response>h2").remove();
+    $("#response .actions")?.remove();
+    $("#response>h2")?.remove();
   }
+  if (run.practice) $(".progress-label span").textContent = "Maîtrisées " + run.correct + " / " + run.count;
+  const msg = win
+    ? (run.streak >= 3 ? run.streak + " de suite !" : "Bien joué !") + " +" + fmt.format(points) + " pts"
+    : timedOut
+      ? "Temps écoulé !"
+      : run.mode === "survival"
+        ? run.lives
+          ? "Une vie en moins"
+          : "Dernière vie perdue"
+        : run.practice
+          ? "On la reverra !"
+          : "On continue !";
   $("#feedback").innerHTML =
-    `<div class="feedback ${win ? "success" : "miss"}"><div class="applause">${piboPortrait}<h2>${win ? (run.streak >= 3 ? run.streak + " de suite !" : "Bien joué !") + " +" + fmt.format(points) + " pts" : "On continue !"}</h2></div><p>${q.kind === "draw" ? "" : esc(q.info)}</p>
-    <button class="btn primary" data-do="advance">${run.preview ? "Revenir à l’éditeur" : run.index + 1 === run.questions.length ? "Voir les résultats" : "Question suivante"}${icon("play", 18)}</button></div>`;
-  $("#feedback").scrollIntoView({ block: "nearest", behavior: motion.matches ? "instant" : "smooth" });
+    `<div class="feedback ${win ? "success" : "miss"}"><div class="applause">${piboPortrait}<h2>${msg}</h2></div><p>${q.kind === "draw" ? "" : esc(q.info)}</p>
+    <button class="btn primary" data-do="advance">${run.preview ? "Revenir à l’éditeur" : run.end ? "Voir les résultats" : "Question suivante"}${icon("play", 18)}</button>
+    ${run.practice && !run.end ? '<button class="minor" data-do="finish-review">Terminer la révision</button>' : ""}</div>`;
+  $("#feedback").scrollIntoView({
+    block: "nearest",
+    behavior: motion.matches || !run.conf.effects ? "instant" : "smooth",
+  });
 }
 function advance() {
   if (!run?.done) return;
   if (run.preview) return resumeEditor();
-  if (++run.index < run.questions.length) {
-    run.done = false;
-    question();
-    return;
-  }
-  releaseMedia();
-  const total = run.questions.length;
+  if (run.end) return finish();
+  run.index++;
+  prepareQuestion();
+}
+function finish() {
+  run.ready = null;
+  const total = run.count;
+  const rate = Math.round((100 * run.correct) / run.review.length);
+  const mode = modeInfo(run.mode);
+  let record = "";
   if (!run.practice && run.published) {
+    const best = records
+      .filter(
+        (r) =>
+          r.id === run.id &&
+          r.version === run.version &&
+          r.count === total &&
+          r.mode === run.mode &&
+          (run.mode !== "survival" || r.lives === run.conf.lives) &&
+          (run.mode !== "chrono" || r.seconds === run.conf.seconds),
+      )
+      .map((r) => r.total);
+    if (best.length && run.total > Math.max(...best))
+      record = `<p class="record">${icon("medal", 18)}Record des 20 dernières parties !</p>`;
     records = [
       {
         title: run.title,
         id: run.id,
+        version: run.version,
         art: run.art,
         date: Date.now(),
         total: run.total,
         correct: run.correct,
         count: total,
+        mode: run.mode,
+        lives: run.conf.lives,
+        seconds: run.conf.seconds,
       },
       ...records,
     ].slice(0, 20);
     save("scores", records);
   }
+  const title = run.practice
+    ? run.correct === total
+      ? "Tout est maîtrisé !"
+      : "Fin de la révision"
+    : run.correct === total
+      ? "Sans faute !"
+      : run.correct >= total / 2
+        ? "Bien joué !"
+        : "Partie terminée";
   page(
     "result",
     `<section class="results playfield narrow"><div class="prize">${piboPortrait}${icon("cup", 38)}</div>
-    <p>${esc(run.title)}</p><h1>${run.correct === total ? "Sans faute !" : run.correct >= total / 2 ? "Bien joué !" : "Partie terminée"}</h1>
-    <div class="stats"><strong>${fmt.format(run.total)}<small>Points</small></strong><strong>${run.correct}/${total}<small>Bonnes réponses</small></strong><strong>${Math.round((100 * run.correct) / total)} %<small>Réussite</small></strong></div>
+    <p>${esc(run.title)} · ${mode.name}</p><h1>${title}</h1>${record}
+    <div class="stats"><strong>${fmt.format(run.total)}<small>Points</small></strong><strong>${run.correct}/${total}<small>${run.practice ? "Maîtrisées" : "Réussies"}</small></strong><strong>${rate} %<small>Précision</small></strong></div>
+    <p class="summary-bits">${icon("bolt", 16)}Meilleure série ×${run.longest} ${icon("clock", 16)}${durationText(Math.round(run.duration / 1000))}</p>
     <div class="actions"><button class="btn secondary" data-do="home">Accueil</button><button class="btn primary" data-do="replay">${icon("back")}Rejouer</button></div>
-    ${run.wrong.length ? '<button class="minor" data-do="retry">Rejouer mes erreurs</button>' : ""}</section>`,
+    ${run.wrong.length ? '<button class="minor" data-do="retry">Réviser mes erreurs</button>' : ""}
+    <details class="recap"><summary>${icon("layers", 18)}Détail des réponses ${icon("down", 18)}</summary>
+      ${run.review
+        .map(
+          ({ q, win, given, expected, points }, i) => `<article>
+      <strong class="${win ? "green" : "red"}">${icon(win ? "tick" : "cross", 18)}${i + 1}. ${esc(q.text)}</strong>
+      <p>${esc(given)} · +${points} pts</p>
+      ${win || !expected ? "" : `<p>Réponse attendue · ${esc(expected)}</p>`}
+      ${q.info ? `<small>${esc(q.info)}</small>` : ""}</article>`,
+        )
+        .join("")}
+    </details></section>`,
   );
   pop("end");
   showBackdrop(run.background);
@@ -184,6 +314,7 @@ function dismiss() {
   }
   modal.close();
   modal.innerHTML = "";
+  if (screen === "game" && !run?.locked && !document.hidden) tickClock();
 }
 modal.oncancel = (e) => {
   e.preventDefault();
@@ -226,7 +357,8 @@ document.addEventListener("submit", (e) => {
 document.addEventListener("keydown", (e) => {
   if (modal.open || screen !== "game" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   if (e.target.closest?.(".lc,.media-player,input,textarea")) return;
-  if (/^[1-4]$/.test(e.key)) $$(".option")[Number(e.key) - 1]?.click();
+  if (/^[1-4]$/.test(e.key)) $$(".option,.order-step")[Number(e.key) - 1]?.click();
+  if (e.key.toLowerCase() === "p") pauseGame();
   if (e.key === "Escape") $('[data-do="quit"]')?.click();
 });
 document.addEventListener("click", async (e) => {
@@ -235,7 +367,7 @@ document.addEventListener("click", async (e) => {
   const a = btn.dataset.do,
     id = btn.closest("[data-id]")?.dataset.id;
   if (!["option", "sound", "win", "miss"].includes(a)) pop();
-  if (visitAction(a, btn)) return;
+  if (visitAction(a, btn) || modeAction(a, btn)) return;
   switch (a) {
     case "sound":
       sound = !sound;
@@ -350,6 +482,7 @@ document.addEventListener("click", async (e) => {
     }
     case "quit":
       if (run?.preview) return resumeEditor();
+      if (screen === "loading") return home();
       confirmBox("Quitter la partie ?", "Le score en cours ne sera pas enregistré.", "leave", "Quitter");
       break;
     case "leave":
@@ -374,10 +507,10 @@ document.addEventListener("click", async (e) => {
       advance();
       break;
     case "replay":
-      start({ ...run, done: false });
+      start(run.source, null, run.cache);
       break;
     case "retry":
-      start({ ...run, done: false, practice: true, questions: run.wrong });
+      start(run.source, run.wrong, run.cache);
       break;
     default:
       editAction(a, btn);

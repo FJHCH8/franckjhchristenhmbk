@@ -29,7 +29,7 @@ async function upload(file) {
     $("#saving").textContent = `Envoi du média · ${index + 1}/${parts}`;
     await api("upload", { id, index }, file.slice(index * maxBytes, (index + 1) * maxBytes));
   }
-  return { id, type: file.type, parts };
+  return { id, type: file.type, parts, bytes: file.size };
 }
 function drawing(target, change = () => {}) {
   target.innerHTML = `<canvas width="840" height="420" aria-label="Zone de dessin"></canvas>
@@ -101,6 +101,9 @@ function blank() {
     right: 0,
     accepted: [],
     info: "",
+    hint: "",
+    seconds: 0,
+    accents: false,
     media: null,
     model: null,
   };
@@ -166,26 +169,38 @@ function editor(keepPosition = false) {
       ${circle("duplicate", "copy", "Dupliquer la question", n >= 30 ? "disabled" : "")}
     </div>
     <textarea name="text" rows="2" maxlength="400" aria-label="Question" placeholder="Écris ta question…">${esc(q.text)}</textarea>
-    ${mediaPicker("media", "Photo, vidéo ou musique")}
+    <div class="segments full">${["choice", "text", "draw", "order", "zone"].map((type, i) => `<button type="button" data-do="type" data-value="${type}" aria-pressed="${q.kind === type}">${["QCM", "Texte", "Dessin", "Ordre", "Zone"][i]}</button>`).join("")}</div>
+    ${
+      q.kind === "zone"
+        ? `<p class="note">Ajoute une photo ou une carte, puis touche le centre de la bonne réponse. Le cercle vert montre la zone acceptée.</p>
+     ${mediaPicker("media", "Photo ou carte", true)}
+     ${q.media?.type.startsWith("image/") ? `<label class="shade zone-size">Rayon <input type="range" min="3" max="30" step="1" name="radius" value="${Math.round(100 * (q.zone?.r ?? 0.1))}"><output>${Math.round(100 * (q.zone?.r ?? 0.1))} %</output></label>` : ""}`
+        : mediaPicker("media", "Photo, vidéo ou musique")
+    }
     ${mediaPicker("background", "Fond de cette question", true)}
     ${draft.background && !q.background ? `<label class="check"><input type="checkbox" name="backgroundOff" ${q.backgroundOff ? "checked" : ""}>Fond noir pour cette question</label>` : ""}
     ${q.background ? '<p class="note">Cette photo remplace le fond du quiz ici.</p>' : ""}
-    <div class="segments full">${["choice", "text", "draw"].map((type, i) => `<button type="button" data-do="type" data-value="${type}" aria-pressed="${q.kind === type}">${["QCM", "Texte", "Dessin"][i]}</button>`).join("")}</div>
     ${
-      q.kind === "choice"
-        ? `<p class="note">Indique deux à quatre choix et coche la bonne réponse.</p>
+      q.kind === "choice" || q.kind === "order"
+        ? `<p class="note">${q.kind === "order" ? "Inscris deux à quatre éléments dans le bon ordre. Ils seront mélangés en jeu." : "Indique deux à quatre choix et coche la bonne réponse."}</p>${q.kind === "choice" && !q.options.some((v) => v.trim()) ? '<button data-do="true-false" type="button" class="quick-pair">Préremplir Vrai / Faux</button>' : ""}
     <div class="opt-fields">${Array.from(
       { length: 4 },
       (
         _,
         i,
-      ) => `<div><label class="pick-right"><input type="radio" name="right" value="${i}" ${q.right === i ? "checked" : ""} aria-label="La réponse ${i + 1} est correcte"><span>${icon("tick", 16)}</span></label>
+      ) => `<div>${q.kind === "order" ? `<strong class="order-number">${i + 1}</strong>` : `<label class="pick-right"><input type="radio" name="right" value="${i}" ${q.right === i ? "checked" : ""} aria-label="La réponse ${i + 1} est correcte"><span>${icon("tick", 16)}</span></label>`}
       <input maxlength="120" name="opt" aria-label="Réponse ${i + 1}" placeholder="Réponse ${i + 1}" value="${esc(q.options[i])}"></div>`,
     ).join("")}</div>`
         : q.kind === "text"
-          ? `<label class="field">Réponses acceptées<textarea name="accepted" rows="3" placeholder="Une réponse par ligne, 15 maximum">${esc(q.accepted.join("\n"))}</textarea></label>`
-          : `<p class="note">Le joueur dessinera au doigt. Ajoute un modèle ou décris les critères de réussite pour qu’il puisse se corriger.</p>${mediaPicker("model", "Ajouter un modèle à comparer", true)}`
+          ? `<label class="field">Réponses acceptées<textarea name="accepted" rows="3" placeholder="Une réponse par ligne, 15 maximum">${esc(q.accepted.join("\n"))}</textarea></label><label class="check"><input name="accents" type="checkbox" ${q.accents ? "checked" : ""}>Exiger les accents</label>`
+          : q.kind === "zone"
+            ? ""
+            : `<p class="note">Le joueur dessinera au doigt. Ajoute un modèle ou décris les critères de réussite pour qu’il puisse se corriger.</p>${mediaPicker("model", "Ajouter un modèle à comparer", true)}`
     }
+    <label class="field">Indice (facultatif)<input maxlength="240" name="hint" placeholder="À dévoiler sur demande…" value="${esc(q.hint)}"></label>
+    <label class="setting-row question-time">Temps en mode Chrono
+      <select name="seconds">${[0, 15, 30, 45, 60, 90, 120].map((v) => `<option value="${v}" ${v === (q.seconds || 0) ? "selected" : ""}>${v ? v + " s" : "Au choix du joueur"}</option>`).join("")}</select>
+    </label>
     <label class="field">${q.kind === "draw" ? "Critères de réussite" : "Explication (facultatif)"}<textarea rows="2" name="info" maxlength="600" placeholder="Après la réponse…">${esc(q.info)}</textarea></label>
     <button class="btn secondary full" type="button" data-do="preview-q">${icon("play", 17)}Tester cette question</button>
     <button class="btn secondary full" type="button" data-do="qadd" ${n >= 30 ? "disabled" : ""}>${icon("plus", 19)}Ajouter une question</button>
@@ -203,7 +218,8 @@ function editor(keepPosition = false) {
     $(".goto-question select", modal).focus({ preventScroll: true });
   };
   $("#edit").oninput = (e) => {
-    if (e.target.tagName === "SELECT") return;
+    if (e.target.closest(".goto-question")) return;
+    if (e.target.name === "opt") $(".quick-pair", modal)?.remove();
     dirty = true;
     if (e.target.type !== "file") sync();
   };
@@ -241,6 +257,10 @@ function editor(keepPosition = false) {
             : "Choisis une image JPEG, PNG ou WebP, une vidéo MP4 ou WebM, ou un son MP3, M4A ou WAV.",
         );
       sync();
+      if (picker.dataset.media === "media") {
+        if (q.kind === "zone" && !file.type.startsWith("image/")) return err("Choisis une image pour placer la zone.");
+        q.zone = null;
+      }
       if (picker.dataset.media === "quizBackdrop") draft.background = file;
       else {
         q[picker.dataset.media] = file;
@@ -257,7 +277,7 @@ function sync() {
   const data = new FormData($("#edit"));
   draft.title = data.get("title");
   draft.shade = Number(data.get("shade"));
-  $(".shade output", modal).textContent = draft.shade + " %";
+  $(".wallpaper .shade output", modal).textContent = draft.shade + " %";
   modal.style.setProperty("--veil", String(draft.shade / 100));
   draft.questions[qIndex].backgroundOff = data.has("backgroundOff");
   draft.password = data.get("password");
@@ -266,7 +286,19 @@ function sync() {
   const q = draft.questions[qIndex];
   q.text = data.get("text");
   q.info = data.get("info");
-  if (q.kind === "choice") {
+  q.hint = data.get("hint");
+  q.seconds = +data.get("seconds");
+  if (data.has("radius")) {
+    const radius = +data.get("radius");
+    $(".zone-size output", modal).textContent = radius + " %";
+    if (q.zone) {
+      q.zone = { ...q.zone, r: radius / 100 };
+      const marker = $(".zone-right", modal);
+      if (marker) placePoint(marker, q.zone, $(".zone-photo img", modal));
+    }
+  }
+  if (q.kind === "text") q.accents = data.has("accents");
+  if (q.kind === "choice" || q.kind === "order") {
     q.options = data.getAll("opt");
     q.right = +data.get("right");
   }
@@ -299,9 +331,16 @@ async function saveDraft(published, preview = false) {
       (right < 0 || options.length < 2 || new Set(options.map((x) => x.toLowerCase())).size !== options.length)
     )
       return invalid("Choisis au moins deux réponses distinctes et coche la bonne.");
+    if (
+      q.kind === "order" &&
+      (options.length < 2 || new Set(options.map((x) => x.toLowerCase())).size !== options.length)
+    )
+      return invalid("Inscris au moins deux éléments différents dans le bon ordre.");
     const accepted = q.accepted.map((v) => v.trim()).filter(Boolean);
     if (q.kind === "text" && (!accepted.length || accepted.length > 15 || accepted.some((x) => x.length > 200)))
       return invalid("Indique 1 à 15 réponses de 200 caractères maximum.");
+    if (q.kind === "zone" && (!q.media?.type.startsWith("image/") || !q.zone))
+      return invalid("Choisis une photo et touche la zone qui correspond à la bonne réponse.");
     if (q.kind === "draw" && !q.info.trim() && !q.model)
       return invalid("Indique comment évaluer le dessin ou ajoute un modèle.");
     clean.push({ ...q, options, right, accepted, model: q.kind === "draw" ? q.model : null });
@@ -390,10 +429,17 @@ function editAction(action, btn) {
     draft.questions.splice(qIndex, 1);
     qIndex = Math.min(qIndex, draft.questions.length - 1);
     dirty = true;
+  } else if (action === "true-false") {
+    const q = draft.questions[qIndex];
+    if (q.options.some((v) => v.trim())) return toast("Vide les choix avant de les remplacer.");
+    q.options = ["Vrai", "Faux", "", ""];
+    q.right = 0;
+    dirty = true;
   } else if (action === "type") {
     draft.questions[qIndex].kind = btn.dataset.value;
     dirty = true;
   } else if (action === "unfile") {
+    if (btn.dataset.slot === "media") draft.questions[qIndex].zone = null;
     if (btn.dataset.slot === "quizBackdrop") draft.background = null;
     else draft.questions[qIndex][btn.dataset.slot] = null;
     dirty = true;

@@ -12,6 +12,7 @@ export async function GET() {
     "palace.css",
     "player.css",
     "site.css",
+    "modes.css",
     "surfaces.js",
     "castle.js",
     "render.js",
@@ -20,13 +21,15 @@ export async function GET() {
     "ui.js",
     "media.js",
     "editor.js",
+    "modes.js",
+    "preload.js",
     "play.js",
   ];
-  const [html, css, palace, player, site, ...scripts] = await Promise.all(
+  const [html, css, palace, player, site, modes, ...scripts] = await Promise.all(
     files.map((name) => readFile(join(folder, name), "utf8")),
   );
   const page = html
-    .replace("/* STYLE */", () => [css, palace, player, site].join("\n"))
+    .replace("/* STYLE */", () => [css, palace, player, site, modes].join("\n"))
     .replace("/* CODE */", () => scripts.join("\n;\n"));
   return new Response(page, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 }

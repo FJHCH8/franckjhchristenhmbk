@@ -27,14 +27,15 @@ const SAB = (() => {
 })();
 const carre = (l) => l.map(([x, y]) => `M${x + 1} ${y + 1}h1v1h-1z`).join("");
 
-function showBackdrop(file) {
+function showBackdrop(file, ready) {
   if (!file) return;
   const target = document.createElement("div");
   target.className = "quiz-wall";
   target.style.setProperty("--veil", String((run.shade ?? 55) / 100));
   target.setAttribute("aria-hidden", "true");
   main.prepend(target);
-  showMedia(file, target, true);
+  if (ready) target.append(ready);
+  else showMedia(file, target, true);
 }
 async function showMedia(file, target, back = false) {
   if (!file || !target) return;
@@ -60,7 +61,7 @@ async function showMedia(file, target, back = false) {
   try {
     let blob = file;
     if (!(blob instanceof Blob)) {
-      const cached = back && run?.background === file && run.photoBlob;
+      const cached = back && run?.cache?.get(assetKey(file));
       if (cached) blob = cached;
       else {
         const chunks = [];
@@ -70,7 +71,7 @@ async function showMedia(file, target, back = false) {
           if (!back) target.textContent = "Chargement · " + Math.round((chunks.length / file.parts) * 100) + " %";
         }
         blob = new Blob(chunks, { type: file.type });
-        if (back && run.background === file) run.photoBlob = blob;
+        if (back && run?.background === file) run.cache.set(assetKey(file), blob);
       }
     }
     if (!valid()) return;
@@ -81,8 +82,16 @@ async function showMedia(file, target, back = false) {
     if (kind === "image") {
       el.alt = back ? "" : "Image du quiz";
       el.decoding = "async";
-      el.src = src;
-      target.replaceChildren(el);
+      if (target.dataset.view === "media" && draft?.questions[qIndex]?.kind === "zone") {
+        const q = draft.questions[qIndex];
+        el.onload = () => {
+          if (valid()) mountZone(target, el, q, true);
+        };
+        el.src = src;
+      } else {
+        el.src = src;
+        target.replaceChildren(el);
+      }
     } else {
       el.playsInline = true;
       el.preload = "metadata";

@@ -89,6 +89,7 @@ function toast(message) {
   }, 3200);
 }
 function openModal(html, cls = "") {
+  if (screen === "game") freezeClock();
   for (const player of $$("audio,video")) if (!player.paused) player.pause();
   modal.className = cls;
   modal.innerHTML = circle("dismiss", "cross", "Fermer") + html;
@@ -145,7 +146,7 @@ function pop(kind = "tap") {
   }
 }
 function burst(x = innerWidth / 2, y = innerHeight * 0.45, n = 30) {
-  if (motion.matches || !Element.prototype.animate) return;
+  if (motion.matches || run?.conf.effects === false || !Element.prototype.animate) return;
   for (let i = 0; i < n; i++) {
     const s = document.createElement("i"),
       a = Math.random() * 6.28,
@@ -173,20 +174,22 @@ function navbar(playing = false) {
     ["history", "Historique"],
   ];
   header.innerHTML = `<div class="wrap bar">
-    <button class="brand" data-do="${playing ? "quit" : "home"}" aria-label="Smevaydessi · ${playing ? "Quitter" : "Accueil"}"><img width="34" height="40" alt="" src="${assets}signe.svg"><span>Smevaydessi</span></button>
+    <button class="brand" data-do="${playing ? "quit" : "home"}" aria-label="Smevaydessi · ${playing ? "Quitter" : "Accueil"}"><img width="34" height="40" alt="" src="${assets}signe.svg?v=4"><span>Smevaydessi</span></button>
     ${playing ? "" : `<nav aria-label="Navigation principale">${nav.map(([a, t]) => `<button data-do="${a}" ${screen === a ? 'aria-current="page"' : ""}>${t}</button>`).join("")}</nav>`}
     <div class="row tools">${circle("sound", sound ? "volume" : "muted", sound ? "Couper les effets sonores" : "Activer les effets sonores")}
       ${
         playing
-          ? `<button class="btn small secondary" data-do="quit">${run?.preview ? icon("left", 18) + "Éditeur" : icon("cross", 18) + "Quitter"}</button>`
+          ? `${screen === "game" ? circle("pause-game", "pause", "Pause de la partie") : ""}<button class="btn small secondary" data-do="quit">${run?.preview ? icon("left", 18) + "Éditeur" : icon("cross", 18) + "Quitter"}</button>`
           : `<button class="btn small profile" data-do="account">${icon(owner ? "pen" : "user", 18)}<span>${owner ? "Mon espace" : "Connexion"}</span></button>${circle("menu", "menu", "Menu")}`
       }
     </div></div>`;
 }
 function page(next, contents, playing = false) {
-  if (screen === "game" || screen === "result") {
-    releaseMedia();
-    if (next !== "game" && next !== "result") run = null;
+  if (["game", "loading", "result"].includes(screen)) {
+    clearInterval(clock);
+    sketch = null;
+    if (!(screen === "loading" && next === "game")) releaseMedia();
+    if (!["game", "loading", "result"].includes(next)) run = null;
   }
   modal.close();
   modal.replaceChildren();
@@ -195,6 +198,7 @@ function page(next, contents, playing = false) {
   screen = next;
   navbar(playing);
   main.className = "wrap " + next;
+  main.classList.toggle("no-effects", run?.conf.effects === false);
   main.innerHTML = contents;
   window.scrollTo(0, 0);
   main.focus({ preventScroll: true });
@@ -237,7 +241,17 @@ let busy = false,
 const getQuiz = (id) => quizzes.find((q) => q.id === id);
 const formats = [
   ["choice", "Choix multiple", "Sélectionne la bonne réponse parmi deux à quatre propositions."],
-  ["type", "Réponse écrite", "Écris ta réponse au clavier. Les accents et les majuscules ne changent pas le résultat."],
+  [
+    "type",
+    "Réponse écrite",
+    "Écris ta réponse au clavier. Les majuscules sont ignorées. La question précise si les accents comptent.",
+  ],
+  [
+    "layers",
+    "Dans l’ordre",
+    "Touche les éléments dans le bon ordre, puis valide la suite. Tu peux revenir sur tes choix.",
+  ],
+  ["pin", "Zone sur image", "Touche la photo ou la carte pour poser ton repère. Tu peux le déplacer avant de valider."],
   ["pen", "Dessin", "Dessine du bout du doigt, puis compare ton dessin au modèle ou aux consignes du créateur."],
 ];
 let activation = /^#creation=([\w-]{110})$/.exec(location.hash)?.[1] || "";
@@ -305,9 +319,8 @@ function home() {
       <div class="scene-slot" aria-hidden="true"></div>
       <div class="vignette" aria-hidden="true"></div>
       <div class="lead">
-        <div class="eyebrow"><i></i>Quiz en solo<i></i></div>
-        <h1 aria-label="Smevaydessi"><img class="pibo-logo" src="/media/smevaydessi/pibo.svg" alt="" width="935" height="128"></h1>
-        <div class="entrance"><button class="btn primary" data-do="explore">${icon("layers", 18)}Voir les quiz</button><button class="btn secondary" data-do="pibo">${icon("info", 18)}Comment jouer ?</button></div>
+        <h1 aria-label="Smevaydessi"><img class="pibo-logo" src="/media/smevaydessi/pibo.svg?v=4" alt="" width="504" height="230"><span class="signature">Smevaydessi</span></h1>
+        <div class="entrance"><button class="btn primary" data-do="explore">${icon("layers", 18)}Voir les quiz</button><button class="btn secondary" data-do="modes">${icon("pad", 20)}Modes de jeu</button></div>
       </div>
       <div class="stops" role="group" aria-label="Étapes de la visite">
         ${routeRooms.map((_, i) => `<button data-do="room" data-n="${i}" aria-label="${i + 1} · ${chapterName(i)}" ${!i ? 'aria-current="step"' : ""}><span>${chapterName(i)}</span></button>`).join("")}
@@ -323,6 +336,7 @@ function home() {
   </section>
   <section class="guide wrap"><h2>Comment répondre ?</h2>
     <div class="types">${formats.map(([g, name], i) => `<button data-do="format" data-n="${i}"><i>${icon(g, 28)}</i><strong>${name}</strong>${icon("right", 19)}</button>`).join("")}</div>
+    <button class="minor" data-do="pibo">${icon("info", 18)}Comment jouer ?</button>
     <button class="back-to-palace" data-do="home">${icon("down", 18)}Retour au château</button>
   </section>`,
   );
@@ -380,7 +394,7 @@ function historyPage() {
               (
                 r,
               ) => `<button class="line" data-do="select" data-id="${r.id}" ${getQuiz(r.id) ? "" : "disabled"}><img src="${art(r)}" alt="">
-    <span><strong>${esc(r.title)}</strong><small>${new Date(r.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></span><span class="right"><strong>${r.total} pts</strong><small>${r.correct} / ${r.count}</small></span>${icon("right")}</button>`,
+    <span><strong>${esc(r.title)}</strong><small>${esc(modeInfo(r.mode).name)} · ${new Date(r.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></span><span class="right"><strong>${r.total} pts</strong><small>${r.correct} / ${r.count}</small></span>${icon("right")}</button>`,
             )
             .join("")
         : `<div class="empty">${icon("history", 52)}<h2>Aucune partie terminée</h2><p>Ton premier score apparaîtra ici.</p></div>`
@@ -399,9 +413,8 @@ function select(q) {
   if (!q) return toast("Ce quiz est indisponible.");
   selected = q;
   openModal(
-    `<img class="banner" src="${art(q)}" alt=""><h2 id="modal-title">${esc(q.title)}</h2>
-    <p>${countText(q.count)} · Solo</p>
-    <form id="start">
+    `<div class="quiz-heading"><img src="${art(q)}" alt=""><div><h2 id="modal-title">${esc(q.title)}</h2><small>${countText(q.count)} · Solo</small></div></div>
+    <form id="start">${modePanel()}
     ${q.locked && !owner ? '<label class="field">Mot de passe du quiz<input type="password" name="password" required autocomplete="off" maxlength="160"></label>' : ""}
     <div id="error" role="alert"></div><button class="btn primary full">${icon("play")}Jouer en solo</button></form>
     ${q.published ? `<button class="minor" data-do="share">${icon("link")}Partager le lien</button>` : ""}`,
