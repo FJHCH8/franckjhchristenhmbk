@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="26 8 843 1043" fill="none" role="img" aria-labelledby="titre">
+  <title id="titre">Smevaydessi</title>
+  <g stroke="#fff" stroke-width="39" stroke-linecap="square" stroke-linejoin="miter" stroke-miterlimit="3">
+    <path d="M75 122 L177 247 L343 56"/>
+    <path d="M177 247 L336 243 L450 243 L390 392 L333 445 L175 461 Z"/>
+    <path d="M336 243 L333 445 L355 995 M177 247 L333 445 L507 679 L650 679"/>
+    <path d="M333 445 L512 306 L507 679 M650 679 L632 448 L632 291 L750 291"/>
+    <path d="M333 445 L632 448 L748 448 L743 867 M674 865 L805 870"/>
+    <path d="M653 982 L653 936 L818 939 L818 991"/>
+  </g>
+</svg>

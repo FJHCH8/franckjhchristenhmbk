@@ -1,0 +1,60 @@
+/* Le lecteur audio du site (components/c34/Lecteur.tsx) : un sablier en pixels, le même partout. */
+.lc { --lb: #f4f5f9; --lt: rgba(255,255,255,.5); --lf: rgba(255,255,255,.16); --lv: rgba(110,110,110,.42); --lbleu: #9dbcff; --ld: cubic-bezier(.19, 1, .22, 1);
+  position: relative; color: var(--lb); font-family: var(--c34-texte, monospace); border: 1.5px solid var(--lt); background: rgba(8,9,12,.72);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.lc button { -webkit-tap-highlight-color: transparent; font: inherit; }
+.lc .lc-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.lc .lc-sous { display: block; font: 500 9.5px var(--c34-sous, monospace); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc .lc-n { display: grid; place-items: center; flex: none; min-width: 26px; height: 26px; padding: 0 3px; background: var(--lb); color: #000; font: 400 21px/1 var(--c34-titre, monospace); }
+/* les touches : des carrés « seg » collés les uns aux autres */
+.lc .lc-touches { display: flex; flex: none; }
+.lc .lc-bt { display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-width: 42px; height: 42px; padding: 0 10px; margin-left: -1.5px; border: 1.5px solid var(--lt); background: var(--lv); color: var(--lb);
+  transition: background-color .25s var(--ld), color .25s var(--ld), border-color .25s var(--ld); }
+.lc .lc-bt:first-child { margin-left: 0; }
+.lc .lc-bt svg { width: 20px; height: 20px; flex: none; }
+.lc .lc-bt span { font: 600 10px var(--c34-sous, monospace); letter-spacing: .2em; text-transform: uppercase; }
+.lc .lc-jouer.on { background: var(--lb); border-color: var(--lb); color: #000; }
+@media (hover: hover) { .lc .lc-bt:hover { background: var(--lb); border-color: var(--lb); color: #000; } }
+.lc :focus-visible { outline: 2px solid var(--lbleu); outline-offset: 2px; }
+
+/* ---------- Le sablier ---------- */
+.lc-18 { display: flex; align-items: center; gap: 12px; padding: 12px; }
+.lc-18 .sb-socle { flex: none; display: grid; place-items: center; width: 34px; }
+.lc-18 .sb-verre { width: 34px; height: 50px; overflow: visible; transition: filter .3s cubic-bezier(.1, .9, .2, 1); }
+/* le retournement : un demi-tour en six crans, comme une animation pixel */
+.lc-18 .sb-verre.retourne { animation: sb-retourne .66s cubic-bezier(.1, .9, .2, 1) both; }
+@keyframes sb-retourne { from { transform: rotate(-180deg); } to { transform: rotate(0); } }
+.lc-18 .sb-cadre { fill: rgba(255,255,255,.55); transition: fill .3s; }
+.lc-18.joue .sb-cadre { fill: rgba(255,255,255,.78); }
+.lc-18 .sb-reflet { fill: rgba(255,255,255,.9); opacity: .35; }
+.lc-18.joue .sb-reflet { animation: sb-luit 2.4s linear infinite; }
+@keyframes sb-luit { 50% { opacity: .85; } }
+.lc-18 .sb-sable { fill: var(--lb); }
+.lc-18 .sb-grain { fill: var(--lbleu); }
+.lc-18 .sb-filet { fill: var(--lb); animation: sb-filet .24s steps(1) infinite; }
+@keyframes sb-filet { 50% { fill: var(--lbleu); } }
+.lc-18 .sb-col { fill: #fff; animation: sb-clin .3s steps(1) infinite; }
+/* lecture : le verre s'éclaire d'un coup (pas de fondu), pause : il s'éteint d'un cran */
+.lc-18.joue .sb-verre { filter: drop-shadow(0 0 3px rgba(157, 188, 255, .35)); }
+.lc-18 .sb-part { animation: sb-clin .42s steps(1) infinite; }
+.lc-18 .sb-pose { fill: var(--lbleu); }
+.lc-18:not(.joue) .sb-pose { fill: var(--lb); }
+@keyframes sb-clin { 50% { opacity: .2; } }
+/* fini : le tas brille une fois */
+.lc-18.fini .sb-verre { animation: sb-fin 1.2s cubic-bezier(.1, .9, .2, 1) 1; }
+@keyframes sb-fin { 30% { filter: drop-shadow(0 0 6px rgba(157,188,255,.7)); } }
+.lc-18 .sb-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.lc-18 .sb-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lc-18 .sb-t em { font: 400 15px/1 var(--c34-titre, monospace); font-style: normal; color: var(--lbleu); }
+.lc-18 .sb-t b { font: 400 22px/1 var(--c34-titre, monospace); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lc-18 .sb-temps { margin-top: auto; font: 400 28px/1 var(--c34-titre, monospace); font-variant-numeric: tabular-nums; }
+.lc-18 .sb-piste { position: relative; height: 14px; cursor: pointer; touch-action: manipulation; }
+.lc-18 .sb-piste::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--lf); }
+.lc-18 .sb-piste i { position: absolute; left: 0; right: 0; top: 5px; height: 4px; background: var(--lb); transform-origin: left; }
+.lc-18 .sb-piste b { position: absolute; top: 2px; width: 4px; height: 10px; margin-left: -2px; background: var(--lbleu); opacity: 0; transition: opacity .2s; }
+.lc-18.joue .sb-piste b, .lc-18 .sb-piste:hover b { opacity: 1; }
+.lc-18 .lc-touches .lc-bt { min-width: 38px; height: 38px; }
+.lc.compact.lc-18 { padding: 10px; gap: 12px; }
+.lc.compact.lc-18 .sb-socle, .lc.compact.lc-18 .sb-verre { width: 38px; }
+.lc.compact.lc-18 .sb-verre { height: 56px; }
+@media (prefers-reduced-motion: reduce) { .lc-18 .sb-filet, .lc-18 .sb-col, .lc-18 .sb-verre.retourne, .lc-18 .sb-part, .lc-18.joue .sb-reflet, .lc-18.fini .sb-verre { animation: none; } }
