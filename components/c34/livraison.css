@@ -118,7 +118,7 @@ html.c34-actif .c34 .ps-colle .ps-logo { display: grid; width: 100%; --nn-taille
 .c34 .ps-sur-page { margin-bottom: 10px; }
 .c34 .ps-statut { display: flex; align-items: baseline; gap: 8px; margin: 0 0 16px; font-size: 11px !important; line-height: 1.5 !important; letter-spacing: .08em !important; text-transform: uppercase; color: var(--ps-gris); }
 .c34 .ps-statut > span:first-child { flex: none; color: var(--ps-rouge); font-weight: 700; animation: ps-fond .2s steps(1) .8s both; }
-.c34 .ps-statut-txt { min-width: 0; letter-spacing: .08em !important; text-transform: uppercase; animation: ps-tape calc(var(--n, 40) * 16ms) steps(var(--n, 40)) .85s both; }
+.c34 .ps-statut-txt { min-width: 0; text-wrap: balance; letter-spacing: .08em !important; text-transform: uppercase; animation: ps-tape calc(var(--n, 40) * 16ms) steps(var(--n, 40)) .85s both; }
 .c34 .ps-statut-txt::after { content: ""; display: inline-block; width: 7px; height: 12px; margin-left: 6px; vertical-align: -1px; background: var(--ps-rouge); animation: ps-clignote 1.06s steps(1) infinite; }
 
 /* ---------- la recherche : une invite de terminal ---------- */

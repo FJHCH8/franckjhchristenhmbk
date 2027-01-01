@@ -1,0 +1,43 @@
+/* Les pochettes vivantes des jeux (components/c34/Jeux.tsx) */
+.c-pochette { display: block; position: relative; overflow: hidden; border: 1.5px solid rgba(255,255,255,.16); }
+.c-pochette-cadre { display: block; overflow: hidden; background: #000; }
+/* l'image glisse lentement dans son cadre, sans jamais montrer un bord */
+.c-pochette img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; image-rendering: pixelated; background: #000; border: 0; scale: 1.07;
+  clip-path: inset(0 0 100% 0); animation: c-pochette-devoile .9s .25s cubic-bezier(.22, 1, .36, 1) forwards, c-pochette-glisse 26s .25s ease-in-out infinite alternate; user-select: none; -webkit-user-drag: none; }
+.c-pochette.etoiles img { animation-direction: normal, alternate-reverse; }
+@keyframes c-pochette-devoile { to { clip-path: inset(0); } }
+@keyframes c-pochette-glisse { from { translate: -2.6% -1.2%; } to { translate: 2.6% 1.4%; } }
+/* la pluie d'Obaytar : deux rideaux de gouttes, le proche plus rapide */
+.c-pochette.pluie::before, .c-pochette.pluie::after { content: ""; position: absolute; z-index: 1; inset: -60% -20%; pointer-events: none; rotate: 14deg; }
+.c-pochette.pluie::before { background: radial-gradient(1px 13px, #dbe6ff8c 96%, #0000) 0 0 / 43px 118px, radial-gradient(1px 11px, #dbe6ff70 96%, #0000) 21px 53px / 67px 142px; animation: c-pochette-tombe .9s linear infinite; }
+.c-pochette.pluie::after { background: radial-gradient(1px 8px, #dbe6ff50 96%, #0000) 11px 31px / 31px 96px; animation: c-pochette-tombe2 1.3s linear infinite; }
+@keyframes c-pochette-tombe { from { background-position: 0 0, 21px 53px; } to { background-position: 0 236px, 21px 337px; } }
+@keyframes c-pochette-tombe2 { from { background-position: 11px 31px; } to { background-position: 11px 223px; } }
+/* les étincelles d'or du château : des croix de pixels qui s'allument l'une après l'autre */
+.c-pochette > i { position: absolute; z-index: 1; width: 4px; height: 4px; margin: -2px; background: #fff6d2; opacity: 0; pointer-events: none; animation: c-pochette-brille 4.2s steps(1) infinite;
+  box-shadow: 4px 0 #ffd46b, -4px 0 #ffd46b, 0 4px #ffd46b, 0 -4px #ffd46b; }
+@keyframes c-pochette-brille { 0% { opacity: .9; box-shadow: none; } 4% { opacity: 1; box-shadow: 4px 0 #ffd46b, -4px 0 #ffd46b, 0 4px #ffd46b, 0 -4px #ffd46b; }
+  9% { opacity: 1; box-shadow: 4px 0 #ffd46b, -4px 0 #ffd46b, 0 4px #ffd46b, 0 -4px #ffd46b, 8px 0 #e2b64a, -8px 0 #e2b64a, 0 8px #e2b64a, 0 -8px #e2b64a; } 14% { opacity: .8; box-shadow: 4px 0 #ffd46b, -4px 0 #ffd46b, 0 4px #ffd46b, 0 -4px #ffd46b; } 18%, 100% { opacity: 0; box-shadow: none; } }
+
+/* Bienvenue : les deux jeux, la pochette entière est le bouton */
+.c-jx { display: grid; gap: 14px; }
+.c-jx-tuile { display: block; position: relative; overflow: hidden; outline-offset: 3px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.c-jx-tuile::after { content: ""; position: absolute; inset: 1.5px; background: linear-gradient(#0000 34%, rgba(0,0,0,.5) 62%, rgba(0,0,0,.88)); pointer-events: none; }
+.c-jx-bas { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 12px; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 12px; }
+.c34 .c-jx-bas b { font: 400 clamp(32px, 9vw, 46px)/.95 var(--c34-titre, monospace); letter-spacing: 0; color: #f4f5f9; }
+.c34 .c-jx-bas small { grid-column: 1 / -1; font: 400 12.5px/1.45 var(--c34-texte, monospace); color: #d6d9e2; text-wrap: balance; }
+.c34 .c-jx-va { display: inline-flex; align-items: center; gap: 8px; padding: 0 0 4px; font: 400 21px/1 var(--c34-titre, monospace); letter-spacing: .05em; text-transform: uppercase; color: #f4f5f9; }
+.c-jx-va svg { width: 18px; height: 18px; transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+.c-jx-tuile:active .c-jx-va svg { transform: translateX(6px); }
+
+/* La constellation : la fiche d'un jeu */
+.c-ap .c-ap-pochette { display: block; margin: 0 0 12px; }
+.c-ap .c-ap-texte { margin: 0 0 14px; font: 400 13.5px/1.5 var(--c34-texte, monospace); color: #c9ccd6; text-wrap: pretty; }
+.c-ap .c-ap-deux { display: flex; gap: 8px; }
+.c-ap .c-ap-deux > * { flex: 1 1 auto; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .c-pochette img { clip-path: none; animation: none; }
+  .c-pochette::before, .c-pochette::after, .c-pochette > i { animation: none !important; }
+  .c-pochette > i { opacity: .9; }
+}

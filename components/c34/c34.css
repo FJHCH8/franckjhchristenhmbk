@@ -117,10 +117,10 @@
 .c-rech-liste .txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 400; transition: transform .5s var(--spatial); }
 .c-rech-liste .txt small { font: 400 11px var(--c-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--mut2); }
 .c-rech-liste mark { background: none; color: #fff; box-shadow: inset 0 -1px 0 #fff; }
-.c-rech-liste > button > svg:last-child { width: 22px; flex: none; color: #8a8a8a; transition: transform .5s var(--spatial), color .3s; }
+.c-rech-liste > button > svg:last-of-type { width: 22px; flex: none; color: #8a8a8a; transition: transform .5s var(--spatial), color .3s; }
 .c-rech-liste > button.sel .ic { transform: scale(1.06); filter: none; }
 .c-rech-liste > button.sel .txt b { transform: translateX(4px); }
-.c-rech-liste > button.sel > svg:last-child { transform: translateX(6px); color: #fff; }
+.c-rech-liste > button.sel > svg:last-of-type { transform: translateX(6px); color: #fff; }
 
 /* ====================================================================== */
 /* menu plein écran                                                        */
@@ -246,6 +246,13 @@
 .c-et.k6, .c-et.k8 { width: 30px; height: 30px; z-index: 3; }
 .c-et.k6 em { top: 4px; left: 28px; right: auto; translate: 0 0; }
 .c-et.k8 em { top: 26px; left: auto; right: 0; translate: 0 0; }
+/* les deux jeux : Obaytar (à gauche) et Smevaydessi (en bas) */
+.c-et.k5, .c-et.k7 { width: 30px; height: 30px; z-index: 3; }
+.c-et.k5 em { top: 26px; left: auto; right: 10px; translate: 0 0; }
+.c-et.k7 em { top: 26px; }
+/* le ciel en pixels, sous la constellation */
+.c-ciel-vivant { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+.c-coord.fete { color: #ffd46b; }
 .c-et.ici em { color: #fff; }
 .c-indice { position: absolute; left: 50%; bottom: 34px; translate: -50% 0; padding: 6px 12px; border: 1px solid var(--ligne-forte); border-radius: 2px; background: #000; font: 400 11px var(--c-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--mut); white-space: nowrap; animation: x-pulse 3s ease-in-out infinite; }
 .c-legende { margin-top: 16px !important; font-size: 15px; color: var(--mut); }
@@ -544,7 +551,7 @@ html.c34-actif { --c-mono: var(--c-sans); }
 .c-rech-liste .txt b { font: 500 22px/1.2 var(--serif); }
 .c-rech-liste .txt small { font: 600 10px var(--c-sans); letter-spacing: .22em; color: var(--mut2); }
 .c-rech-liste mark { color: var(--fg); background: linear-gradient(transparent 62%, rgba(217,191,140,.38) 62%); box-shadow: none; }
-.c-rech-liste > button.sel > svg:last-child { color: var(--or-clair); }
+.c-rech-liste > button.sel > svg:last-of-type { color: var(--or-clair); }
 
 /* menu */
 .c-menu-liste > * { height: 72px; font: 500 36px var(--serif); letter-spacing: 0; text-transform: none; color: #d9d4ca; border-bottom: 1px solid var(--ligne2); }
@@ -690,7 +697,7 @@ html.c34-actif { --c-mono: var(--c-sans); }
 .c34 .c-rev.vu { transition: opacity .5s ease; }
 .c34 .c-ciel-traits .fond { animation-duration: 1s; }
 .c34 .c-ciel-traits .lueur, .c34 .c-et.ici::after { display: none; }
-.c34 :is(.c-menu-liste > *:hover svg, .x-ev:hover svg, .x-bouton:hover svg, .c-bt:hover svg, .c-rech-liste > button.sel > svg:last-child, .c-rech-liste > button.sel .txt b, .c-l:hover .c-l-nom, .c-l.sel .c-l-nom, .x-ev:hover img, .c-rech-liste > button.sel .ic, .c-audio:hover .c-audio-img, .c-t2:hover img, .c-x:hover, .c-sh-nom:hover .c-sh-logo, .c-sh-param .param-ouvrir:hover svg, .c-rech-loupe:hover svg, .c-et.nav:hover i, .c-lien:hover svg) { transform: none !important; }
+.c34 :is(.c-menu-liste > *:hover svg, .x-ev:hover svg, .x-bouton:hover svg, .c-bt:hover svg, .c-rech-liste > button.sel > svg:last-of-type, .c-rech-liste > button.sel .txt b, .c-l:hover .c-l-nom, .c-l.sel .c-l-nom, .x-ev:hover img, .c-rech-liste > button.sel .ic, .c-audio:hover .c-audio-img, .c-t2:hover img, .c-x:hover, .c-sh-nom:hover .c-sh-logo, .c-sh-param .param-ouvrir:hover svg, .c-rech-loupe:hover svg, .c-et.nav:hover i, .c-lien:hover svg) { transform: none !important; }
 .c34 .c-pt:not(.grand):not(.reduit):hover::before { transform: none; }
 .c34 :is(.x-bouton, .c-bt, .c-play)::before { transition: transform .25s ease; }
 .c34 .c-pts { transition-duration: .35s; }
@@ -962,7 +969,7 @@ video.c-nuages { width: 100%; height: 100%; object-fit: cover; background: #4d8d
 .c34 .c-rech-liste > button.sel .c-rech-n { background: #fff; border-color: #fff; color: #000; }
 .c34 .c-rech-liste .txt b { font: 500 17px/1.25 var(--c-sans); }
 .c34 .c-rech-liste .txt small { font: 600 9px var(--c-sans); letter-spacing: .14em; }
-.c34 .c-rech-liste > button > svg:last-child { width: 18px; }
+.c34 .c-rech-liste > button > svg:last-of-type { width: 18px; }
 .c-rech-compte { margin: 14px 0 0 calc(var(--rw, 300px) / 2); transform: translateX(-50%); padding: 9px 22px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.4); background: #0b0f18; font: 600 11px var(--c-sans); letter-spacing: .14em; text-transform: uppercase; color: #fff; white-space: nowrap; animation: c-dos-leve .4s ease .7s backwards; }
 .c34 .c-rech-fond .c-rien { padding: 6px 4px 12px; }
 @media (prefers-reduced-motion: reduce) { .c-loupe, .c-loupe *, .c34 .c-rech-res, .c-rech-compte { animation: none !important; transition: none !important; } }
@@ -1229,7 +1236,7 @@ html.c34-actif .c34 .c-rech-liste > button { animation-delay: calc(var(--k) * 32
 html.c34-actif .c-rech-compte { animation-delay: .9s; }
 /* le logo glisse doucement pendant que la barre s'installe au milieu */
 html.c34-actif .c34 .c-sh .c-sh-logo { transition: transform .7s var(--ressort, ease), opacity .4s; }
-html.c34-actif .c34 .c-rech-liste > button.sel > svg:last-child { color: #fff; }
+html.c34-actif .c34 .c-rech-liste > button.sel > svg:last-of-type { color: #fff; }
 
 /* =====================================================================
    Un seul style partout : celui du sélecteur « Vidéo | Photo ».

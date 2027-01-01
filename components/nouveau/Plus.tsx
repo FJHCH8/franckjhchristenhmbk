@@ -417,7 +417,8 @@ export function TransitionTeodor({ vers, fin }: { vers: VuePlus; fin: () => void
 
 /* ============================== LA RECHERCHE (Labo : 60, 16, 196) ============================== */
 
-export type Resultat = { titre: string; ou: string; vue: VuePlus; ancre?: string; rubrique?: RubriquePlus; icone: NomIcone };
+/** « lien » : une page à part (les jeux) ; « mots » : d'autres mots qui y mènent, jamais affichés */
+export type Resultat = { titre: string; ou: string; vue: VuePlus; ancre?: string; rubrique?: RubriquePlus; icone: NomIcone; lien?: string; mots?: string };
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 function Surligne({ texte, q }: { texte: string; q: string }) {

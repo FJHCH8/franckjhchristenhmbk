@@ -34,6 +34,8 @@ import { VeilleCommandes } from "@/components/c34/VeilleCommandes";
 import { Volet } from "@/components/c34/Volet";
 import { Lecteur, LecteurFichier } from "@/components/c34/Lecteur";
 import { Outils } from "@/components/c34/Outils";
+import { JEUX, JeuxTuiles, Pochette } from "@/components/c34/Jeux";
+import { CielVivant, useFete } from "@/components/c34/CielVivant";
 import { ARTICLES, Boutique } from "@/components/c34/Boutique";
 import { RadioPanneau, RadioRacine, RadioTemoin } from "@/components/c34/Radio";
 import { QuiStyle } from "@/components/c34/QuiStyles";
@@ -566,6 +568,8 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       { titre: "Projets", ou: "Page", vue: "projets", icone: "folder" },
       { titre: "Outils", ou: "Page", vue: "outils", icone: "build" },
       { titre: "Boutique · Pulpys Shop", ou: "Page", vue: "boutique", icone: "panier" },
+      ...JEUX.map((j) => ({ titre: j.nom, ou: "Jeu", vue: "outils" as Vue, lien: j.lien, icone: "star" as NomIcone, mots: "jeu jeux jouer game quiz " + j.texte })),
+      { titre: "Quiz du jour", ou: "Smevaydessi", vue: "outils", lien: "/smevaydessi?jour", icone: "star", mots: "jeu jeux jouer question" },
       ...ARTICLES.map((a) => ({ titre: a.nom, ou: "Boutique", vue: "boutique" as Vue, icone: "panier" as NomIcone })),
       { titre: "La polymathie", ou: "Bienvenue", vue: "bienvenue", ancre: "c-ecoutes", icone: "folder" },
       { titre: "L’autoromantisme", ou: "Bienvenue", vue: "bienvenue", ancre: "c-ecoutes", icone: "folder" },
@@ -612,7 +616,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
           <span className="x-marque x-logo-place" role="img" aria-label="FJHC" />
         </button>
         <RadioTemoin />
-        <Recherche ouvert={cherche} fermant={rechFerme} ouvrir={() => (setMenu(false), setCherche(true))} fermer={() => fermerRecherche()} index={index} choisir={(r) => fermerRecherche(() => aller(r.vue, r.rubrique ?? null, r.ancre))} />
+        <Recherche ouvert={cherche} fermant={rechFerme} ouvrir={() => (setMenu(false), setCherche(true))} fermer={() => fermerRecherche()} index={index} choisir={(r) => fermerRecherche(() => (r.lien ? window.location.assign(r.lien) : aller(r.vue, r.rubrique ?? null, r.ancre)))} />
         <span className="c-sh-param">
           <Parametres />
         </span>
@@ -736,8 +740,8 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
   const ref = useRef<HTMLInputElement>(null);
   const res = useMemo(() => {
     const m = norm(q.trim());
-    if (!m) return index.filter((r) => r.ou === "Page" || r.icone === "folder").slice(0, 8);
-    return index.filter((r) => norm(`${t(r.titre)} ${r.titre} ${t(r.ou)}`).includes(m)).slice(0, 14);
+    if (!m) return index.filter((r) => r.ou === "Page" || r.lien).slice(0, 9);
+    return index.filter((r) => norm(`${t(r.titre)} ${r.titre} ${t(r.ou)} ${r.mots ?? ""}`).includes(m)).slice(0, 14);
   }, [q, index, t]);
   useEffect(() => {
     if (!ouvert) return;
@@ -763,7 +767,8 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
     if (!b || !sh) return;
     const cx = b.left + b.width / 2 - sh.left;
     const cy = b.top + b.height / 2 - sh.top;
-    const marge = (logo ? logo.right - sh.left : 50) + 16;
+    // sur un téléphone, le logo et les boutons s'effacent pendant la recherche : la barre prend toute la largeur
+    const marge = sh.width < 700 ? 16 : (logo ? logo.right - sh.left : 50) + 16;
     const W = Math.max(180, Math.min(560, sh.width - 2 * marge));
     const mil = sh.width / 2;
     geo.current = { hx: cx + 2.4, hy: cy, mil, W, cx, cy };
@@ -951,7 +956,8 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
 
 function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () => void }) {
   const t = useTraduire();
-  const [ouvert, setOuvert] = useState<Vue | null>(null);
+  const [ouvert, setOuvert] = useState<Vue | (typeof JEUX)[number]["id"] | null>(null);
+  const fete = useFete();
   // la fermeture rejoue l'ouverture à l'envers (le panneau se replie, le viseur s'efface), puis tout se retire
   const [sortie, setSortie] = useState(false);
   const minuterie = useRef(0);
@@ -965,7 +971,7 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
       setSortie(false);
     }, 280);
   }, []);
-  const choisir = (v: Vue) => {
+  const choisir = (v: NonNullable<typeof ouvert>) => {
     window.clearTimeout(minuterie.current);
     setSortie(false);
     if (ouvert === v) fermer();
@@ -987,7 +993,8 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [fermer]);
-  const p = ouvert ? pageDe(ouvert) : null;
+  const jeu = JEUX.find((j) => j.id === ouvert) ?? null;
+  const p = ouvert && !jeu ? pageDe(ouvert as Vue) : null;
   const numero = p ? PAGES_PLUS.indexOf(p) : 0;
   // propositions d'accueil : /test?accueil=1 à 4
   const [style, setStyle] = useState(1);
@@ -1003,8 +1010,9 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
       </div>
       <div className="c-ciel-carte" data-pas="3" onClick={() => ouvert && fermer()}>
         <div className="c-ciel-fond" aria-hidden="true" />
+        <CielVivant fete={fete !== null} />
         <span className="c-fig">FIG. 01 — {t("Constellation").toUpperCase()}</span>
-        <span className="c-coord">RA 17h42 · DEC −23°</span>
+        <span className={`c-coord${fete ? " fete" : ""}`}>{fete ? `${t(fete.texte)}${fete.an ? ` ${fete.an}` : ""}` : "RA 17h42 · DEC −23°"}</span>
         <div className="c-ciel">
           <svg className="c-ciel-traits" viewBox="27.2 17.6 140.9 158.9" preserveAspectRatio="none" aria-hidden="true">
             <defs>
@@ -1017,7 +1025,7 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
             <path className="lueur" d={LIGNE} pathLength={1} />
           </svg>
           {ETOILES.map(([x, y], k) => {
-            const pg = PAGES_PLUS.find((z) => z.etoile === k);
+            const pg = PAGES_PLUS.find((z) => z.etoile === k) ?? JEUX.find((z) => z.etoile === k);
             const style = { left: `${x * 100}%`, top: `${y * 100}%`, "--k": k, "--t": LE_LONG[k] ?? 1 } as CSSProperties;
             if (pg)
               return (
@@ -1097,6 +1105,40 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
           </button>
         </div>
       ) : null}
+      {/* les deux jeux ont leur étoile : la fiche montre la pochette, « Jouer » ouvre le jeu */}
+      {jeu ? (
+        <div className="c-ap pas-on" key={jeu.id} role="dialog" aria-label={jeu.nom}>
+          <div className="c-ap-h">
+            <span className="c-ap-num">0{PAGES_PLUS.length + JEUX.indexOf(jeu)}</span>
+            <div>
+              <small>
+                0{PAGES_PLUS.length + JEUX.indexOf(jeu)} · {t("Jeu")}
+              </small>
+              <b>
+                <Tape texte={jeu.nom} />
+              </b>
+            </div>
+            <button type="button" className="c-x" onClick={fermer} aria-label={t("Fermer")}>
+              <Icone nom="close" />
+            </button>
+          </div>
+          <button type="button" className="c-ap-pochette" onClick={() => window.location.assign(jeu.lien)} aria-label={`${t("Jouer")} · ${jeu.nom}`}>
+            <Pochette jeu={jeu} />
+          </button>
+          <p className="c-ap-texte">{t(jeu.texte)}</p>
+          <div className="c-ap-deux">
+            {jeu.autre ? (
+              <button type="button" className="c-bt" onClick={() => window.location.assign(jeu.autre.lien)}>
+                <span>{t(jeu.autre.nom)}</span>
+              </button>
+            ) : null}
+            <button type="button" className="c-bt c-pri" onClick={() => window.location.assign(jeu.lien)}>
+              <span>{t("Jouer")}</span>
+              <Icone nom="arrow_forward" />
+            </button>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -1156,6 +1198,7 @@ function Bienvenue() {
         </div>
       ),
     },
+    { titre: "Jouer", contenu: <JeuxTuiles /> },
   ];
   return (
     <section className="c-page c-bv c-bv-ecran">
