@@ -20,6 +20,7 @@ import {
 } from "@/lib/edit/securite";
 import { readEtat, updateEtat, type Etat } from "@/lib/etoiles/etat";
 import { condamner } from "@/lib/edit/condamner";
+import { pasConnu, retenir } from "@/lib/edit/panne";
 
 /**
  * L'inactivité : après 5 minutes sans geste, le site demande « Je suis toujours là » et laisse 1 minute
@@ -99,7 +100,7 @@ export async function ouvrirSession(req: Request, code: string) {
     etat.ip[ip] ??= freshBucket();
     const mine = etat.ip[ip];
     const globe = etat.global;
-    const v = verifyTotp(totp, code, etat.totpStep, now);
+    const v = verifyTotp(totp, code, Math.max(etat.totpStep, pasConnu()), now);
     const locked = blocked(mine, now) || blocked(globe, now);
     if (locked || !v.ok) {
       if (!locked) {
@@ -108,7 +109,7 @@ export async function ouvrirSession(req: Request, code: string) {
       }
       // bloqué (ou déjà bloqué et il insiste) : c'est une tentative de forcer l'entrée
       const bloque = locked || blocked(mine, now) || blocked(globe, now);
-      return { ok: false as const, bloque, reste: bloque ? 0 : Math.max(1, ESSAIS - mine.fails) };
+      return { ok: false as const, bloque, reste: bloque ? 0 : Math.max(1, ESSAIS - mine.fails), suite: [etat.totpStep, mine, globe] as const };
     }
     etat.totpStep = v.step;
     noteOk(mine);
@@ -118,8 +119,11 @@ export async function ouvrirSession(req: Request, code: string) {
     etat.sessions[sid] = { exp: now + SESSION_MS, iat: now, jeton, vu: now };
     // la session est signée avec l'empreinte du secret et celle du navigateur
     const token = signSession({ sid, iat: now, exp: now + SESSION_MS, k: kidDe(session), u: empreinteUa(ua, session) }, session);
-    return { ok: true as const, jeton, token };
-  });
+    return { ok: true as const, jeton, token, suite: [v.step, mine, globe] as const };
+  }).catch(() => null);
+  // les sessions vivent dans le stockage : sans lui, l'édition reste fermée, que le code soit bon ou non
+  if (!verdict) return reponse({ erreur: "Le stockage du site est en pause : l’édition rouvrira à son retour." }, 503);
+  retenir(ip, ...verdict.suite);
   if (verdict.ok) return reponse({ ok: true, jeton: verdict.jeton }, 200, sessionCookie(verdict.token));
   if (verdict.bloque) return condamner(req, reponse({ erreur: "Trop de tentatives. Accès condamné.", condamne: true }, 429));
   return reponse({ erreur: "Ce code n’est pas accepté.", reste: verdict.reste }, 401);

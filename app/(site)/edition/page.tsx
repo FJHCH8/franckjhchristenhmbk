@@ -4,6 +4,7 @@ import { QuiBlend } from "@/components/QuiBlend";
 import { ScrollTitle } from "@/components/ScrollTitle";
 import { SmileyMark } from "@/components/TitleMarks";
 import { readEtat, vuePublique } from "@/lib/etoiles/etat";
+import { semence } from "@/lib/etoiles/semence";
 import { pageMetadata } from "@/lib/site";
 
 // Pré-construite et rafraîchie toutes les minutes : la page s'ouvre instantanément ; les citations et projets
@@ -13,7 +14,12 @@ export const revalidate = 60;
 export const metadata = { ...pageMetadata("Édition", "Édition des citations et projets.", "/edition"), robots: { index: false, follow: false } };
 
 export default async function ProjectsPage() {
-  const etoiles = vuePublique(await readEtat());
+  // stockage en panne : pendant la publication du site, la page se construit avec les étoiles du code ; ensuite, la
+  // dernière page construite reste en place jusqu'à son retour
+  const etoiles = await readEtat().then(vuePublique, (e) => {
+    if (process.env.NEXT_PHASE !== "phase-production-build") throw e;
+    return semence();
+  });
   return (
     <main id="contenu" className="projets photo-page">
       <PhotoField name="rose" width={1500} height={2291} focus="46% 34%" />

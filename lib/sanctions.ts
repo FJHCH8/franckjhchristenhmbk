@@ -87,25 +87,42 @@ export function lireSceau(valeur: string | undefined): { n: string; c: string } 
 const vide = (): Registre => ({ bans: {}, ombres: {} });
 let copie: { t: number; r: Registre } | null = null;
 
-async function lire(): Promise<Registre> {
-  try {
-    let texte: string;
-    if (enLigne()) {
-      const r = await get(BLOB, { access: "private", useCache: false });
-      if (!r || r.statusCode !== 200 || !r.stream) return vide();
-      texte = await new Response(r.stream).text();
-    } else texte = await readFile(FICHIER, "utf8");
-    const v = JSON.parse(texte) as Partial<Registre>;
-    return { bans: v.bans ?? {}, ombres: v.ombres ?? {} };
-  } catch {
-    return vide();
+/** Les registres partis de rien (aucun fichier trouvé) : leur écriture crée le fichier, elle n'en remplace jamais un. */
+const neufs = new WeakSet<object>();
+const neuf = <T extends object>(r: T) => (neufs.add(r), r);
+// deux reprises au plus, et un délai : un stockage en panne ne fait pas attendre la page
+process.env.VERCEL_BLOB_RETRIES ??= "2";
+// (un vrai « abort » : sur un simple délai dépassé, le kit recommencerait)
+const delai = (ms: number) => {
+  const arret = new AbortController();
+  setTimeout(() => arret.abort(), ms).unref?.();
+  return arret.signal;
+};
+
+/** Le registre, ou une erreur si le stockage refuse : avant d'écrire, une panne ne doit pas passer pour un registre vide. */
+async function charger(): Promise<Registre> {
+  let texte: string;
+  if (enLigne()) {
+    const r = await get(BLOB, { access: "private", useCache: false, abortSignal: delai(6_000) });
+    if (!r) return neuf(vide());
+    if (r.statusCode !== 200 || !r.stream) throw new Error("registre illisible");
+    texte = await new Response(r.stream).text();
+  } else {
+    const lu = await readFile(FICHIER, "utf8").catch(() => null);
+    if (lu === null) return vide();
+    texte = lu;
   }
+  const v = JSON.parse(texte) as Partial<Registre>;
+  return { bans: v.bans ?? {}, ombres: v.ombres ?? {} };
 }
+/** Stockage en panne : la dernière copie connue (un banni le reste), sinon rien. */
+const lire = () => charger().catch(() => copie?.r ?? vide());
 
 async function ecrire(r: Registre) {
   const texte = JSON.stringify(r);
   if (enLigne()) {
-    await put(BLOB, texte, { access: "private", allowOverwrite: true, addRandomSuffix: false, contentType: "application/json" });
+    await put(BLOB, texte, { access: "private", allowOverwrite: !neufs.has(r), addRandomSuffix: false, contentType: "application/json", abortSignal: delai(15_000) });
+    neufs.delete(r);
     return;
   }
   await mkdir(path.dirname(FICHIER), { recursive: true });
@@ -124,7 +141,11 @@ async function registre(frais = false) {
 let file: Promise<unknown> = Promise.resolve();
 function modifier(fn: (r: Registre, now: number) => boolean | void) {
   const tache = file.then(async () => {
-    const r = await registre(true);
+    const r = await charger().catch((e) => {
+      // stockage en panne : la sanction (ou la levée) vaut au moins sur ce serveur ; rien n'est écrit
+      fn((copie ??= { t: 0, r: vide() }).r, Date.now());
+      throw e;
+    });
     const now = Date.now();
     // les marques finies partent
     for (const [k, v] of Object.entries(r.bans)) if (v.fin <= now) delete r.bans[k];

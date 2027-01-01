@@ -104,22 +104,36 @@ const FICHIER = path.join(process.cwd(), ".data", "bannis.json");
 const BLOB = "bannis.json";
 const enLigne = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 
-async function lire(): Promise<Registre> {
-  try {
-    if (enLigne()) {
-      const r = await get(BLOB, { access: "private", useCache: false });
-      if (!r || r.statusCode !== 200 || !r.stream) return {};
-      return JSON.parse(await new Response(r.stream).text()) as Registre;
-    }
-    return JSON.parse(await readFile(FICHIER, "utf8")) as Registre;
-  } catch {
-    return {};
+/** Les registres partis de rien (aucun fichier trouvé) : leur écriture crée le fichier, elle n'en remplace jamais un. */
+const neufs = new WeakSet<object>();
+const neuf = <T extends object>(r: T) => (neufs.add(r), r);
+// deux reprises au plus, et un délai : un stockage en panne ne fait pas attendre la page
+process.env.VERCEL_BLOB_RETRIES ??= "2";
+// (un vrai « abort » : sur un simple délai dépassé, le kit recommencerait)
+const delai = (ms: number) => {
+  const arret = new AbortController();
+  setTimeout(() => arret.abort(), ms).unref?.();
+  return arret.signal;
+};
+
+/** Le registre, ou une erreur si le stockage refuse : avant d'écrire, une panne ne doit pas passer pour un registre vide. */
+async function charger(): Promise<Registre> {
+  if (enLigne()) {
+    const r = await get(BLOB, { access: "private", useCache: false, abortSignal: delai(6_000) });
+    if (!r) return neuf({});
+    if (r.statusCode !== 200 || !r.stream) throw new Error("registre illisible");
+    return JSON.parse(await new Response(r.stream).text()) as Registre;
   }
+  const lu = await readFile(FICHIER, "utf8").catch(() => null);
+  return lu === null ? {} : (JSON.parse(lu) as Registre);
 }
+/** Stockage en panne : la dernière copie connue, sinon rien. */
+const lire = () => charger().catch((): Registre => copie?.r ?? {});
 
 async function ecrire(r: Registre) {
   if (enLigne()) {
-    await put(BLOB, JSON.stringify(r), { access: "private", allowOverwrite: true, addRandomSuffix: false, contentType: "application/json" });
+    await put(BLOB, JSON.stringify(r), { access: "private", allowOverwrite: !neufs.has(r), addRandomSuffix: false, contentType: "application/json", abortSignal: delai(15_000) });
+    neufs.delete(r);
     return;
   }
   await mkdir(path.dirname(FICHIER), { recursive: true });
@@ -132,7 +146,7 @@ let copie: { t: number; r: Registre } | null = null;
 
 function modifier<T>(fn: (r: Registre, maintenant: number) => T | Promise<T>): Promise<T> {
   const tache = file.then(async () => {
-    const r = await lire();
+    const r = await charger();
     const sortie = await fn(r, Date.now());
     await ecrire(r);
     copie = { t: Date.now(), r };
@@ -230,7 +244,7 @@ export function supprimerDossier(numero: string): Promise<boolean> {
 /** Note une visite (compter = false : on ouvre seulement le dossier, la visite de la page de ban suivra). */
 export function noterVisite(numero: string, deguise: boolean, cause: Cause = "android", compter = true): Promise<Dossier | null> {
   const tache = file.then(async () => {
-    const r = await lire();
+    const r = await charger();
     const maintenant = Date.now();
     let d = r[numero];
     if (!d) {

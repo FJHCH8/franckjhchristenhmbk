@@ -16,6 +16,8 @@ function json(body: unknown, status = 200) {
   return res;
 }
 const REFUS = "Identifiant ou mot de passe incorrect.";
+/** Le stockage ne répond pas : ni oui ni non, quel que soit le code. */
+const PAUSE = "Le stockage du site est en pause : ce code ne peut pas être vérifié pour l’instant.";
 
 /**
  * L'entrée avec un code de secours (pharmacie de la page de ban). Le banni donne l'identifiant et le mot de passe
@@ -25,6 +27,14 @@ const REFUS = "Identifiant ou mot de passe incorrect.";
  * La réponse ne dit jamais si c'est l'identifiant ou le mot de passe qui est faux.
  */
 export async function POST(req: Request) {
+  try {
+    return await entrer(req);
+  } catch {
+    return json({ erreur: PAUSE }, 503);
+  }
+}
+
+async function entrer(req: Request) {
   if (!origineOk(req)) return json({ erreur: "Requête refusée." }, 403);
   let corps: { identifiant?: unknown; motdepasse?: unknown };
   try {

@@ -103,9 +103,23 @@ function normalize(value: Etat): Etat {
   };
 }
 
+/** Les états partis de rien (aucun fichier trouvé) : leur écriture crée le fichier, elle n'en remplace jamais un. */
+const neufs = new WeakSet<object>();
+const neuf = <T extends object>(r: T) => (neufs.add(r), r);
+// deux reprises au plus, et un délai : un stockage en panne ne fait pas attendre la page
+process.env.VERCEL_BLOB_RETRIES ??= "2";
+// (un vrai « abort » : sur un simple délai dépassé, le kit recommencerait)
+const delai = (ms: number) => {
+  const arret = new AbortController();
+  setTimeout(() => arret.abort(), ms).unref?.();
+  return arret.signal;
+};
+
+/** L'état enregistré ; null s'il n'existe pas ; une erreur si le stockage refuse (jamais pris pour un état vide). */
 async function loadBlob(): Promise<Etat | null> {
-  const found = await get(BLOB_ETAT, { access: "private", useCache: false });
-  if (!found || found.statusCode !== 200 || !found.stream) return null;
+  const found = await get(BLOB_ETAT, { access: "private", useCache: false, abortSignal: delai(6_000) });
+  if (!found) return null;
+  if (found.statusCode !== 200 || !found.stream) throw new Error("état illisible");
   const text = await new Response(found.stream).text();
   return JSON.parse(text) as Etat;
 }
@@ -113,10 +127,12 @@ async function loadBlob(): Promise<Etat | null> {
 async function saveBlob(etat: Etat) {
   await put(BLOB_ETAT, JSON.stringify(etat), {
     access: "private",
-    allowOverwrite: true,
+    allowOverwrite: !neufs.has(etat),
     addRandomSuffix: false,
     contentType: "application/json",
+    abortSignal: delai(15_000),
   });
+  neufs.delete(etat);
 }
 
 async function loadFile(): Promise<Etat> {
@@ -151,7 +167,7 @@ function doitEnregistrer(value: Etat) {
 export async function readEtat(): Promise<Etat> {
   if (remote()) {
     const loaded = await loadBlob();
-    if (!loaded) return empty();
+    if (!loaded) return neuf(empty());
     const next = normalize(loaded);
     if (doitEnregistrer(loaded)) await saveBlob(next);
     return next;
@@ -165,7 +181,10 @@ let queue: Promise<unknown> = Promise.resolve();
 export function updateEtat<T>(fn: (etat: Etat) => Promise<T> | T): Promise<T> {
   const run = queue.then(async () => {
     const etat = await readEtat();
+    const avant = JSON.stringify(etat);
     const result = await fn(etat);
+    // rien de changé (un bloqué qui insiste) : rien d'écrit
+    if (JSON.stringify(etat) === avant) return result;
     if (remote()) await saveBlob(etat);
     else await saveFile(etat);
     return result;
