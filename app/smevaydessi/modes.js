@@ -317,6 +317,7 @@ function start(data, subset, cache = new Map()) {
     joker: conf.jokers,
     rescue: conf.jokers,
     duration: 0,
+    heard: new Set(),
   };
   prepareQuestion();
 }
@@ -335,13 +336,19 @@ function pauseGame() {
 function pageLeft() {
   if (!document.hidden || screen !== "game" || !run || run.done || run.locked) return;
   if (run.preview) return pauseGame();
+  forfeit("left");
+}
+// La question en cours est perdue sans réponse.
+function forfeit(why) {
   if (modal.open) {
     modal.close();
     modal.replaceChildren();
   }
+  openAnswers(false);
+  run.held = null;
   // En mode Mémoire, le jeu n’est pas encore monté : il l’est ici, pour montrer la correction dessus.
   if (run.studying) recallQuestion();
-  answer(null, "left");
+  answer(null, why);
 }
 document.addEventListener("visibilitychange", pageLeft);
 const durationText = (seconds) => Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
@@ -353,7 +360,8 @@ function freezeClock() {
 function tickClock() {
   if (screen !== "game" || !run || run.locked || modal.open || document.hidden) return;
   freezeClock();
-  run.tick = performance.now();
+  // Tant que l’enregistrement n’est pas entendu en entier, le temps s’affiche mais ne part pas.
+  run.tick = run.listening ? null : performance.now();
   const seconds = run.limitMs
     ? Math.max(0, Math.ceil((run.limitMs - run.elapsed) / 1000))
     : Math.floor(run.elapsed / 1000);

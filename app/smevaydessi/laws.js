@@ -376,7 +376,9 @@ let awake = null,
   awakeUntil = 0;
 function stayAwake(touched) {
   if (touched) awakeUntil = Date.now() + 300000;
-  const needed = ["loading", "game"].includes(screen) && !document.hidden && Date.now() < awakeUntil;
+  // Un long enregistrement s’écoute sans toucher l’écran : il le garde allumé jusqu’au bout.
+  const hearing = run?.listening && $("#attachment audio")?.paused === false,
+    needed = ["loading", "game"].includes(screen) && !document.hidden && (hearing || Date.now() < awakeUntil);
   if (!needed) {
     awake?.release().catch(() => {});
     awake = null;

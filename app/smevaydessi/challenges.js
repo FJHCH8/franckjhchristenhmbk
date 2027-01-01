@@ -82,7 +82,7 @@ function recallQuestion() {
   if (q.kind === "draw") sketch = drawing($(".board"));
   if (!kinds[q.kind].base) openTurn(q, run.ready);
   $("#challenge").innerHTML = icon("eye", 16) + " Question masquée";
-  $('[data-do="memorized"]').remove();
+  for (const part of $$('[data-do="memorized"], #listen, .unheard')) part.remove();
   $(".prompt").scrollIntoView({ block: "start" });
   $("#response :is(input,button:not(:disabled))")?.focus({ preventScroll: true });
 }
@@ -139,11 +139,13 @@ function progressNote(message) {
 }
 function examRecorded() {
   const field = $("#response"),
-    left = run.review.at(-1).given === "Page quittée";
+    { given } = run.review.at(-1),
+    left = given === "Page quittée";
   $("#attachment").hidden = true;
+  $("#listen")?.remove();
   field.replaceChildren();
   $("#feedback").innerHTML =
-    `<div class="feedback sealed">${icon(left ? "cross" : "tick", 23)}<p>${left ? "Page quittée, question perdue." : "Réponse enregistrée."} ${run.index + 1} / ${run.count}</p>
+    `<div class="feedback sealed">${icon(left ? "cross" : "tick", 23)}<p>${left ? "Page quittée, question perdue." : given === "Question passée" ? "Question passée." : "Réponse enregistrée."} ${run.index + 1} / ${run.count}</p>
  <button class="btn primary" data-do="advance">${run.end ? "Voir la correction" : "Question suivante"}${icon("right", 18)}</button></div>`;
   $("#feedback").scrollIntoView({ block: "nearest" });
 }

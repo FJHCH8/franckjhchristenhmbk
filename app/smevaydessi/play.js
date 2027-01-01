@@ -36,6 +36,11 @@ function question(ready) {
   const indices = q.options.map((_, i) => i);
   const options = run.conf.mix || q.kind === "order" ? shuffle(indices) : indices;
   const spec = kinds[q.kind];
+  // Un enregistrement s’écoute en entier, une seule fois par partie, avant de répondre.
+  run.listening = ready.media?.tagName === "AUDIO" && !spec.ownsMedia && !run.heard.has(assetKey(q.media));
+  const shut = run.listening ? "inert" : "",
+    // Un jeu de gestes ne se montre pas avant l’heure : on ne le joue pas des yeux pendant l’écoute.
+    veil = shut && ["Images", "Réflexes et mémoire"].includes(spec.group) ? 'class="veiled"' : "";
   const tools = [];
   if (q.hint && run.conf.jokers) tools.push(`<button data-do="show-hint">${icon("info", 16)}Indice</button>`);
   if (run.joker && q.kind === "choice" && options.length > 2)
@@ -62,8 +67,9 @@ function question(ready) {
       .split(" ")
       .map((word, i) => `<span style="--i:${Math.min(i, 16)}">${word}</span>`)
       .join(" ")}</h1><div class="viewer" id="attachment"></div>
-    ${run.studying ? `<button class="btn primary memorize" data-do="memorized">${icon("eye", 18)}J’ai mémorisé</button>` : ""}
-    <div id="response" ${run.studying ? "hidden" : ""}>${
+    ${shut ? '<p class="listen" id="listen"><span></span><b></b></p>' : ""}
+    ${run.studying ? `<button class="btn primary memorize" data-do="memorized" ${shut}>${icon("eye", 18)}J’ai mémorisé</button>` : ""}
+    <div id="response" ${veil} ${shut} ${run.studying ? "hidden" : ""}>${
       !spec.base
         ? kindMarkup(q)
         : q.kind === "choice"
@@ -76,7 +82,8 @@ function question(ready) {
                 ? '<p class="accent-note">Touche l’image pour placer ton repère.</p><button class="btn primary" data-do="check-zone" disabled>Valider ma position</button>'
                 : '<div class="board"></div><button data-do="compare" class="btn primary">Valider mon dessin</button>'
     }</div>
-    <div class="jokers">${tools.join("")}</div><p id="clue" hidden>${esc(q.hint)}</p>
+    <div class="jokers" ${shut}>${tools.join("")}</div><p id="clue" hidden>${esc(q.hint)}</p>
+    ${shut ? '<button class="minor unheard" data-do="unheard">Je ne peux pas écouter</button><p class="unseen" id="listened" role="status"></p>' : ""}
     <div id="feedback" aria-live="polite"></div></section>`,
     true,
   );
@@ -102,12 +109,13 @@ function question(ready) {
   closeTurn();
   startClock(q);
   if (!spec.base && !run.studying) openTurn(q, ready);
+  if (run.listening) mustHear(ready.media, q);
   if (!run.studying) showGame();
 }
 // Le jeu dépasse en bas : la page monte juste ce qu’il faut, sans jamais cacher l’énoncé ni le temps du Chrono.
 function showGame() {
   const head = $(run.mode === "chrono" && innerHeight >= 460 ? ".progress-label" : ".prompt"),
-    foot = $(".jokers").childElementCount ? $(".jokers") : $("#response"),
+    foot = $(".unheard") || ($(".jokers").childElementCount ? $(".jokers") : $("#response")),
     top = head.getBoundingClientRect().top - 8,
     low = foot.getBoundingClientRect().bottom + 14 - innerHeight;
   if (low > 0) scrollBy({ top: Math.min(top, low), behavior: "instant" });
@@ -167,15 +175,17 @@ function compare(timedOut = false, left = false) {
   if (q.model) $("#model").append(run.ready.model);
   $("#response").scrollIntoView({ block: "nearest" });
 }
-// lost : true quand le temps est écoulé, "left" quand le joueur a quitté la page.
+// lost : true quand le temps est écoulé, "left" quand le joueur a quitté la page, "unheard" quand il passe
+// un enregistrement qu’il ne peut pas écouter.
 function answer(value, lost = false) {
-  if (!run || run.done || run.studying || screen !== "game" || modal.open) return;
+  if (!run || run.done || run.studying || run.listening || screen !== "game" || modal.open) return;
   const q = run.questions[run.index];
   if (run.locked && q.kind !== "draw") return;
   clearInterval(clock);
   freezeClock();
   const timedOut = lost || (!!run.limitMs && run.elapsed >= run.limitMs),
     left = lost === "left",
+    unheard = lost === "unheard",
     spec = kinds[q.kind];
   if (timedOut) {
     if (q.kind === "draw" && sketch) compare(true);
@@ -199,7 +209,7 @@ function answer(value, lost = false) {
             : q.kind === "zone"
               ? insideZone(value, q.zone, run.ready.media)
               : value === true);
-  if (!win && run.mode === "rebound" && !run.secondTry && !left) return tryAgain(q, value);
+  if (!win && run.mode === "rebound" && !run.secondTry && !left && !unheard) return tryAgain(q, value);
   // Le Combo et le deuxième essai ont leurs propres points : pas de bonus annoncé qui ne serait pas compté.
   const bonus = turn && !spec.base && !run.secondTry && run.mode !== "combo" ? cap(Math.round(turn.bonus), 0, 500) : 0;
   closeTurn();
@@ -207,7 +217,7 @@ function answer(value, lost = false) {
   run.done = true;
   if (left) run.left = (run.left || 0) + 1;
   run.duration += run.limitMs ? Math.min(run.elapsed, run.limitMs) : run.elapsed;
-  $(".jokers")?.remove();
+  for (const part of $$(".jokers, .unheard")) part.remove();
   $("#feedback").replaceChildren();
   const points = answerPoints(win, bonus);
   run.streak = win && !run.secondTry ? run.streak + 1 : 0;
@@ -223,9 +233,9 @@ function answer(value, lost = false) {
       run.lives--;
       $("#hearts").textContent = run.lives;
     }
-    if (run.practice) run.questions.splice(run.index + 3, 0, q);
+    if (run.practice && !unheard) run.questions.splice(run.index + 3, 0, q);
   }
-  const notice = challengeResult(win, timedOut && !left);
+  const notice = challengeResult(win, timedOut && !left && !unheard);
   run.end = run.lives === 0 || run.expired || (!run.endless && run.index + 1 >= run.questions.length);
   const expected = !spec.base
     ? spec.expected(q)
@@ -239,7 +249,9 @@ function answer(value, lost = false) {
   const given = left
     ? "Page quittée"
     : timedOut
-      ? "Temps écoulé"
+      ? unheard
+        ? "Question passée"
+        : "Temps écoulé"
       : !spec.base
         ? spec.given(q, value)
         : q.kind === "choice"
@@ -326,7 +338,9 @@ function answer(value, lost = false) {
     : left
       ? "Page quittée, question perdue"
       : timedOut
-        ? "Temps écoulé !"
+        ? unheard
+          ? "Question passée, zéro point"
+          : "Temps écoulé !"
         : run.lives && run.mode === "endless"
           ? "Une vie en moins"
           : run.mode === "survival" || run.mode === "endless"
@@ -527,6 +541,9 @@ function dismiss() {
   stagedSave = null;
   transferId++;
   if (screen === "game" && !run?.locked && !document.hidden) tickClock();
+  // La pause est finie : l’enregistrement qu’elle avait arrêté reprend.
+  if (run?.held?.isConnected && !document.hidden) run.held.play().catch(() => {});
+  if (run) run.held = null;
 }
 modal.oncancel = (e) => {
   // Un choix de fichier annulé remonte jusqu’ici : il ne ferme pas la fenêtre.
@@ -575,7 +592,8 @@ document.addEventListener("submit", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (modal.open || screen !== "game" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-  if (e.target.closest?.(".lc,.media-player,input,textarea")) return;
+  // Dans le lecteur d’un enregistrement, les touches du jeu marchent aussi : on vient d’appuyer sur Lire.
+  if (e.target.closest?.(".av-film,input:not(.av-seek),textarea")) return;
   if (!run?.studying && /^[1-4]$/.test(e.key)) $$(".option,.order-step")[Number(e.key) - 1]?.click();
   if (e.key.toLowerCase() === "p") pauseGame();
   if (e.key === "Escape") {
@@ -586,7 +604,7 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-do]");
-  if (!btn || btn.disabled || busy) return;
+  if (!btn || btn.disabled || busy || btn.closest("[inert]")) return;
   const a = btn.dataset.do,
     id = btn.closest("[data-id]")?.dataset.id;
   if (!["option", "sound", "win", "miss"].includes(a)) pop();
@@ -745,6 +763,20 @@ document.addEventListener("click", async (e) => {
       break;
     case "skip-clip":
       skipClip();
+      break;
+    case "unheard":
+      if (run?.listening)
+        confirmBox(
+          "Passer cette question ?",
+          "Sans l’écoute, elle compte comme non répondue : zéro point.",
+          "pass",
+          "Passer",
+        );
+      break;
+    case "pass":
+      // L’écoute a pu finir pendant que la fenêtre s’ouvrait : il n’y a plus rien à passer.
+      if (run?.listening) forfeit("unheard");
+      else dismiss();
       break;
     case "read-on":
       $("#feedback").scrollIntoView({ block: "end", behavior: calm() ? "instant" : "smooth" });

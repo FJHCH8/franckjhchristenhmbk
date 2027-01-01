@@ -62,45 +62,63 @@ function prepareQuestion() {
       complete < files.size ? `Médias chargés · ${complete} / ${files.size}` : "Préparation de la lecture…";
   }
   progress();
+  // Le fichier qui a tout arrêté.
+  let broken;
+  async function fetchFile(key, file) {
+    let blob = file;
+    if (file instanceof Blob) done++;
+    else if (file.clip) {
+      blob = await (enough ? Promise.race([fetchClip(file.clip), enough]) : fetchClip(file.clip));
+      if (!valid()) return;
+      done++;
+      if (!blob) {
+        // Un extrait absent n’arrête pas la partie : clipMissing() prendra le relais.
+        complete++;
+        return progress();
+      }
+    } else {
+      const chunks = [];
+      for (let index = 0; index < file.parts; index++) {
+        const limit = setTimeout(() => {
+          broken ??= key;
+          controller.abort("timeout");
+        }, 45000);
+        try {
+          const part = await api("media", { id: file.id, token: file.token, index }, undefined, controller.signal);
+          if (!valid()) return;
+          if (!part.size || (index < file.parts - 1 && part.size !== maxBytes))
+            throw new Error("Fichier incomplet. Vérifie ta connexion.");
+          chunks.push(part);
+          done++;
+          progress();
+        } finally {
+          clearTimeout(limit);
+        }
+      }
+      blob = new Blob(chunks, { type: file.type });
+    }
+    if (!valid()) return;
+    if (!blob.size || (typeof file.bytes === "number" && blob.size !== file.bytes))
+      throw new Error("Fichier incomplet. Vérifie ta connexion.");
+    session.cache.set(key, blob);
+    complete++;
+    progress();
+  }
   async function work() {
     while (valid() && waiting.length) {
       const [key, file] = waiting.shift();
-      let blob = file;
-      if (file instanceof Blob) done++;
-      else if (file.clip) {
-        blob = await (enough ? Promise.race([fetchClip(file.clip), enough]) : fetchClip(file.clip));
-        if (!valid()) return;
-        done++;
-        if (!blob) {
-          // Un extrait absent n’arrête pas la partie : clipMissing() prendra le relais.
-          complete++;
-          progress();
-          continue;
+      try {
+        await fetchFile(key, file);
+      } catch (e) {
+        // Un enregistrement qui manque n’arrête que sa question : elle dira de réessayer ou de passer.
+        const later = !session.preview && file.type.startsWith("audio") && key !== assetKey(q.media || {});
+        if (!valid() || !later) {
+          broken ??= key;
+          throw e;
         }
-      } else {
-        const chunks = [];
-        for (let index = 0; index < file.parts; index++) {
-          const limit = setTimeout(() => controller.abort("timeout"), 45000);
-          try {
-            const part = await api("media", { id: file.id, token: file.token, index }, undefined, controller.signal);
-            if (!valid()) return;
-            if (!part.size || (index < file.parts - 1 && part.size !== maxBytes))
-              throw new Error("Fichier incomplet. Vérifie ta connexion.");
-            chunks.push(part);
-            done++;
-            progress();
-          } finally {
-            clearTimeout(limit);
-          }
-        }
-        blob = new Blob(chunks, { type: file.type });
+        complete++;
+        progress();
       }
-      if (!valid()) return;
-      if (!blob.size || (typeof file.bytes === "number" && blob.size !== file.bytes))
-        throw new Error("Fichier incomplet. Vérifie ta connexion.");
-      session.cache.set(key, blob);
-      complete++;
-      progress();
     }
   }
   async function load() {
@@ -115,6 +133,7 @@ function prepareQuestion() {
           try {
             ready[role] = await readyElement(session.cache.get(key), role, controller.signal);
           } catch (e) {
+            broken ??= key;
             if (valid()) {
               session.cache.delete(key);
               // Un extrait illisible n’est pas gardé : « Réessayer » le télécharge de nouveau.
@@ -131,6 +150,9 @@ function prepareQuestion() {
       if (run !== session || screen !== "loading" || (!valid() && controller.signal.reason !== "timeout")) return;
       const timedOut = controller.signal.reason === "timeout";
       releaseMedia();
+      // Un enregistrement absent ou illisible se réessaie ou se passe, comme un extrait.
+      if (!session.preview && q.media?.type?.startsWith("audio") && broken === assetKey(q.media))
+        return clipLost(q, "Enregistrement indisponible");
       $(".loading-panel").classList.add("load-failed");
       $(".load-heading h1").textContent = "Chargement interrompu";
       $("#load-status").textContent = timedOut

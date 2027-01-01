@@ -139,6 +139,8 @@ function mountPlayer(host, el, video) {
   };
   const fmtTime = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
   const limit = () => (Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 0);
+  // Pendant la première écoute d’un enregistrement, on ne dépasse pas le point atteint (voir mustHear).
+  const roof = () => Math.min(limit(), el.reached ?? Infinity);
   let last = -1,
     spinning = false;
   function tick() {
@@ -148,6 +150,7 @@ function mountPlayer(host, el, video) {
     seek.disabled = !length;
     seek.value = Math.round(pos * 1000);
     seek.style.setProperty("--fill", pos * 100 + "%");
+    seek.style.setProperty("--heard", length ? cap(Math.max(pos, (el.reached ?? 0) / length)) * 100 + "%" : "0%");
     seek.setAttribute("aria-valuetext", time.textContent);
     const n = Math.round(pos * SAB.haut.length);
     if (last !== n) {
@@ -197,7 +200,7 @@ function mountPlayer(host, el, video) {
     }
   }
   function skip(s) {
-    if (limit()) el.currentTime = cap(el.currentTime + s, 0, limit());
+    if (limit()) el.currentTime = cap(el.currentTime + s, 0, roof());
   }
   root.onclick = (e) => {
     if (e.target === el) return toggle();
@@ -237,10 +240,73 @@ function mountPlayer(host, el, video) {
     }
   };
   seek.oninput = () => {
-    if (limit()) el.currentTime = (limit() * Number(seek.value)) / 1000;
+    if (limit()) el.currentTime = Math.min(roof(), (limit() * Number(seek.value)) / 1000);
     tick();
   };
   for (const event of ["play", "pause", "ended", "loadedmetadata", "volumechange"]) el.addEventListener(event, update);
   for (const event of ["timeupdate", "seeked", "durationchange"]) el.addEventListener(event, tick);
   tick();
+}
+
+/* ---- La règle : un enregistrement s’écoute en entier avant de répondre ---- */
+// On suit le point le plus loin entendu, sans saut et avec le son. Le temps de la question attend (tickClock).
+function mustHear(el, q) {
+  const session = run,
+    line = $("#listen"),
+    [words, rest] = line.children;
+  let seen = 0;
+  el.reached = 0;
+  $('#attachment [data-av="next"]').disabled = true;
+  const follow = () => {
+    if (run !== session || !run.listening || !el.isConnected) return;
+    const now = el.currentTime,
+      length = Number.isFinite(el.duration) ? el.duration : 0,
+      far = el.reached + 0.25;
+    // Un saut, ou un passage joué sans le son : retour au point entendu.
+    if (now > far && (el.seeking || (seen > far && !el.muted))) return void (el.currentTime = el.reached);
+    if (now > el.reached && !el.seeking && !el.muted) el.reached = now;
+    seen = now;
+    if (el.reached && ((el.ended && el.reached >= now) || (length && el.reached > length - 0.35)))
+      return openAnswers(true);
+    const need = el.muted ? "mute" : el.paused ? "play" : "",
+      left = Math.min(Math.ceil(length - Math.min(now, el.reached)), Math.floor(length) || 1);
+    line.dataset.need = need;
+    words.textContent =
+      need === "mute"
+        ? "Remets le son pour que ça compte"
+        : !need
+          ? `Écoute jusqu’au bout pour ${run.studying ? "continuer" : "répondre"}`
+          : el.reached
+            ? "Appuie sur Lire pour continuer"
+            : "Appuie sur Lire et écoute jusqu’au bout";
+    rest.textContent = length && (!need || el.reached) ? durationText(left) : "";
+  };
+  for (const event of ["timeupdate", "seeking", "play", "pause", "ended", "volumechange", "durationchange"])
+    el.addEventListener(event, follow);
+  // La lecture casse en route : le même chemin que pour un enregistrement qui n’arrive pas.
+  el.onerror = () => {
+    if (run !== session || !run.listening || !el.isConnected) return;
+    // Abîmé, il n’est pas gardé : « Réessayer » le télécharge de nouveau.
+    run.cache.delete(assetKey(q.media));
+    clipStore.delete(q.clip);
+    clipLost(q, "L’enregistrement s’est arrêté");
+  };
+  follow();
+  // Un iPhone peut refuser de partir seul : la ligne demande alors d’appuyer sur Lire.
+  if (!sound || el.muted) return;
+  if (modal.open) run.held = el;
+  else el.play().catch(() => {});
+}
+// Les réponses s’ouvrent : tout est entendu, ou la question est perdue avant la fin.
+function openAnswers(heard) {
+  if (!run.listening) return;
+  run.listening = false;
+  delete $("#attachment audio").reached;
+  $('#attachment [data-av="next"]').disabled = false;
+  for (const part of $$(".playfield [inert]")) part.removeAttribute("inert");
+  for (const part of $$("#listen, .unheard")) part.classList.add("gone");
+  if (!heard) return;
+  run.heard.add(assetKey(run.questions[run.index].media));
+  $("#listened").textContent = "Écoute terminée. À toi !";
+  tickClock();
 }

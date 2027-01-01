@@ -1206,7 +1206,8 @@ function clipReady(q) {
   const tell = () => {
     if (!run) return;
     run.quiet = el.muted;
-    $(".clip-quiet", host).hidden = !el.muted;
+    // Pendant la première écoute, la ligne au-dessus des réponses le dit déjà.
+    $(".clip-quiet", host).hidden = !el.muted || run.listening;
   };
   el.muted = run.quiet ?? !sound;
   tell();
@@ -1222,27 +1223,43 @@ function tuneClip() {
 // L’extrait n’est pas venu : le temps ne tourne pas, on réessaie ou on reçoit une autre question à la place.
 function clipMissing(q, ready) {
   if (!q.clip || ready.media) return false;
+  clipLost(q, "L’extrait n’est pas arrivé");
+  return true;
+}
+function clipLost(q, title) {
   page(
     "loading",
     `<section class="loading-panel load-failed clip-lost">
-  <div class="load-heading"><h1>L’extrait n’est pas arrivé</h1></div>
+  <div class="load-heading"><h1>${title}</h1></div>
   <p id="load-status" role="status">Vérifie ta connexion, puis réessaie.</p>
-  <p class="clip-choice">Tu peux aussi passer : une autre question prend sa place, et tu ne perds aucun point.</p>
+  <p class="clip-choice">Tu peux aussi passer : ${q.clip || run.builtin ? "une autre question prend sa place" : "la question sort de la partie"}, et tu ne perds aucun point.</p>
   <div id="load-actions"><button class="btn primary" data-do="reload-media">${icon("back", 19)}Réessayer</button><button class="btn secondary" data-do="skip-clip">Passer</button><button class="minor" data-do="quit">Quitter</button></div>
  </section>`,
     true,
   );
   $('[data-do="reload-media"]').focus();
-  return true;
 }
 // Toutes les questions de cet extrait laissent leur place à d’autres, tirées dans les thèmes.
 function skipClip() {
-  const lost = run?.questions[run.index]?.clip;
-  if (screen !== "loading" || !lost) return;
+  const ask = run?.questions[run.index],
+    lost = ask?.clip;
+  if (screen !== "loading" || !ask) return;
   // Un extrait encore attendu ne doit pas revenir au milieu de la question suivante.
   releaseMedia();
-  const rand = seeded((run.seed ?? 1) + 7919 * (run.index + 1)),
-    entries = Object.entries(worldBank).flatMap(([theme, list]) => list.map((entry) => ({ theme, entry }))),
+  const rand = seeded((run.seed ?? 1) + 7919 * (run.index + 1));
+  // Dans une autre collection, un calcul prend la place de l’air. La liste reste la même : Sans fin l’allonge.
+  if (!lost && run.builtin) {
+    run.questions[run.index] = { ...sums(rand, 1)[0], media: null };
+    return prepareQuestion();
+  }
+  // Dans un quiz de Franck, rien ne la remplace : la question sort de la partie.
+  if (!lost) {
+    run.questions = run.questions.filter((q, i) => i < run.index || q !== ask);
+    run.count--;
+    if (run.questions[run.index]) return prepareQuestion();
+    return run.count ? finish() : home();
+  }
+  const entries = Object.entries(worldBank).flatMap(([theme, list]) => list.map((entry) => ({ theme, entry }))),
     asked = [...run.source.questions, ...run.questions].map((q) => q.text),
     used = entries.filter(({ theme, entry }) => asked.includes(worldReady(rand, theme, entry).text));
   run.questions = run.questions.map((q, i) => {

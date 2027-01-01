@@ -94,7 +94,12 @@ function toast(message) {
 }
 function openModal(html, cls = "") {
   if (screen === "game") freezeClock();
-  for (const player of $$("audio,video")) if (!player.paused) player.pause();
+  for (const player of $$("audio,video"))
+    if (!player.paused) {
+      player.pause();
+      // Un enregistrement en cours reprendra à la fin de la pause (dismiss).
+      if (run && player.matches("#attachment audio")) run.held = player;
+    }
   modal.className = cls;
   modal.innerHTML = circle("dismiss", "cross", "Fermer") + html;
   passwordButtons();

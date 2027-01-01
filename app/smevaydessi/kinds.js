@@ -75,7 +75,15 @@ function openTurn(q, ready) {
     submit(value = t.value) {
       if (t.live()) answer(value);
     },
-    live: () => turn === t && !t.over && !!run && !run.locked && screen === "game" && !modal.open && !document.hidden,
+    live: () =>
+      turn === t &&
+      !t.over &&
+      !!run &&
+      !run.locked &&
+      !run.listening &&
+      screen === "game" &&
+      !modal.open &&
+      !document.hidden,
     // Le temps du tour s’arrête pendant une pause : frame, after et every aussi.
     frame: (fn) => painters.push(fn),
     after: (ms, fn) => queue.push({ at: t.time + ms, fn }),
@@ -179,8 +187,9 @@ function rulesHTML() {
   return `<section class="rule-list"><h3>Règles du jeu</h3>
     <ol>
       <li class="strict"><strong>Changer de page : question perdue</strong><p>Autre onglet, autre application, écran verrouillé : dès que tu quittes la page, la question en cours compte comme une erreur. La pause ne la protège pas.</p></li>
+      <li class="strict"><strong>Enregistrement : écoute-le en entier avant de répondre.</strong></li>
       <li><strong>Une question, une réponse</strong><p>Ta première réponse validée compte. Seul le mode Rebond donne un deuxième essai.</p></li>
-      <li><strong>Le chrono attend les médias</strong><p>Il démarre quand la question est affichée en entier et s’arrête pendant les corrections.</p></li>
+      <li><strong>Le chrono attend les médias</strong><p>Il démarre quand la question est affichée en entier, après l’écoute s’il y a un enregistrement, et s’arrête pendant les corrections.</p></li>
       <li><strong>Une partie quittée n’est pas enregistrée</strong><p>Fermer la page avant les résultats fait perdre la partie entière.</p></li>
     </ol></section>
   <section class="rule-list"><h3>Les lois du site</h3><p>Elles s’appliquent ici comme sur tout le site : mêmes avertissements, mêmes bans.</p>

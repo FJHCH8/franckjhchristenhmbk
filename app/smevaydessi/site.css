@@ -747,6 +747,12 @@ input[type="range"] {
   color: white;
   white-space: nowrap;
 }
+.lc .lc-bt:disabled {
+  opacity: 1;
+  color: #6c7486;
+  background: #0c0f17;
+  border-color: var(--lt);
+}
 .lc .av-flip {
   transform: scaleX(-1);
   display: flex;
@@ -758,7 +764,8 @@ input[type="range"] {
 .lc .av-seek {
   -webkit-appearance: none;
   appearance: none;
-  background: linear-gradient(90deg, #cadcff var(--fill), #ffffff36 var(--fill)) 0 50% / 100% 3px no-repeat;
+  background: linear-gradient(90deg, #cadcff var(--fill), #cadcff8c var(--fill) var(--heard), #ffffff36 var(--heard)) 0
+    50% / 100% 3px no-repeat;
   width: 100%;
   height: 24px;
   cursor: pointer;

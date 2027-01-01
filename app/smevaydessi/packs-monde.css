@@ -57,6 +57,13 @@
     gap: 6px;
     margin-bottom: 12px;
   }
+  .viewer.clip ~ .listen {
+    min-height: 26px;
+    margin: -14px auto 7px;
+  }
+  .viewer.clip ~ .jokers {
+    margin-top: 7px;
+  }
   .viewer.clip .lc.lc-18 {
     padding: 8px 14px;
   }
