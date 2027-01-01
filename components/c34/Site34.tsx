@@ -34,7 +34,7 @@ import { VeilleCommandes } from "@/components/c34/VeilleCommandes";
 import { Volet } from "@/components/c34/Volet";
 import { Lecteur, LecteurFichier } from "@/components/c34/Lecteur";
 import { Outils } from "@/components/c34/Outils";
-import { JEUX, JeuxTuiles, Pochette } from "@/components/c34/Jeux";
+import { JEUX, JeuxTuiles, Pochette, nomCourt } from "@/components/c34/Jeux";
 import { CielVivant, useFete } from "@/components/c34/CielVivant";
 import { ARTICLES, Boutique } from "@/components/c34/Boutique";
 import { RadioPanneau, RadioRacine, RadioTemoin } from "@/components/c34/Radio";
@@ -568,7 +568,7 @@ function Site({ depart, base }: { depart: Vue; base: string }) {
       { titre: "Projets", ou: "Page", vue: "projets", icone: "folder" },
       { titre: "Outils", ou: "Page", vue: "outils", icone: "build" },
       { titre: "Boutique · Pulpys Shop", ou: "Page", vue: "boutique", icone: "panier" },
-      ...JEUX.map((j) => ({ titre: j.nom, ou: "Jeu", vue: "outils" as Vue, lien: j.lien, icone: "star" as NomIcone, mots: "jeu jeux jouer game quiz " + j.texte })),
+      ...JEUX.map((j) => ({ titre: j.nom, ou: "Jeu", vue: "outils" as Vue, lien: j.lien, icone: "star" as NomIcone, mots: "jeu jeux jouer game " + (j.id === "choisir" ? "hasard choisir décider hésiter cadran roue tirage лагўар " : "quiz ") + j.texte })),
       { titre: "Quiz du jour", ou: "Smevaydessi", vue: "outils", lien: "/smevaydessi?jour", icone: "star", mots: "jeu jeux jouer question" },
       ...ARTICLES.map((a) => ({ titre: a.nom, ou: "Boutique", vue: "boutique" as Vue, icone: "panier" as NomIcone })),
       { titre: "La polymathie", ou: "Bienvenue", vue: "bienvenue", ancre: "c-ecoutes", icone: "folder" },
@@ -1042,7 +1042,7 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
                 >
                   <b className="c-viseur" aria-hidden="true" />
                   <i />
-                  <em>{t(pg.nom)}</em>
+                  <em>{"lien" in pg ? nomCourt(pg.nom) : t(pg.nom)}</em>
                 </button>
               );
             if (k === 3)
@@ -1105,7 +1105,7 @@ function Accueil({ aller, chercher }: { aller: (v: Vue) => void; chercher: () =>
           </button>
         </div>
       ) : null}
-      {/* les deux jeux ont leur étoile : la fiche montre la pochette, « Jouer » ouvre le jeu */}
+      {/* les jeux ont leur étoile : la fiche montre la pochette, « Jouer » ouvre le jeu */}
       {jeu ? (
         <div className="c-ap pas-on" key={jeu.id} role="dialog" aria-label={jeu.nom}>
           <div className="c-ap-h">

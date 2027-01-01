@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * La page Outils : la grue en 8 bits dans son écran cathodique, puis les deux jeux sortis, Obaytar et Smevaydessi
- * (pochette vivante, « Jouer »), et le panneau d'avertissement FJHC à côté du titre de la page.
+ * La page Outils : la grue en 8 bits dans son écran cathodique, puis les jeux sortis, Obaytar, Smevaydessi et
+ * « Лагўар ебелатисган де? » (pochette vivante, « Jouer »), et le panneau d'avertissement FJHC à côté du titre de la page.
  * Les autres outils arrivent ensuite (la barre de chargement).
  * La version de /test (base = "/test") est celle qu'on personnalisera en premier ; elle montre la même chose tant qu'elle n'a pas son contenu.
  */
@@ -49,7 +49,7 @@ export function Outils({ base }: { base: string }) {
           {/* le panneau d'avertissement FJHC, à côté du titre */}
           <PanneauDanger className="c-ou-signe" />
         </p>
-        <h1>{t("Deux jeux sont sortis")}</h1>
+        <h1>{t("Trois jeux sont sortis")}</h1>
         <p className="c-ou-p">{t("Les autres outils arrivent bientôt.")}</p>
         <p className="c-ou-barre" aria-hidden="true">
           {Array.from({ length: 12 }, (_, i) => (

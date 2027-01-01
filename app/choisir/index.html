@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#d5d4d2">
+  <meta name="color-scheme" content="light">
+  <title>Лагўар ебелатисган де? — Le jeu qui t’aide à choisir</title>
+  <meta name="description" content="Tu hésites ? Écris jusqu’à trente choix : l’aiguille du cadran décide pour toi. Après, il va dormir.">
+  <link rel="canonical" href="https://franckjhchristen.com/choisir">
+  <link rel="icon" type="image/png" sizes="180x180" href="/media/choisir/icone.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/media/choisir/icone.png">
+  <link rel="preload" href="/media/choisir/etroit-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/media/choisir/etroit-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/media/choisir/lui.webp" as="image">
+  <style>/* STYLE */</style>
+</head>
+<body>
+  <div class="vague" id="vague-mur" aria-hidden="true"></div>
+  <header class="haut">
+    <a class="rond" id="sortir" href="/outils"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></a>
+    <button type="button" class="rond" id="son"></button>
+  </header>
+  <main>
+    <div class="scene" id="scene"></div>
+    <section class="comptoir" id="comptoir"><div class="vague" id="vague-comptoir" aria-hidden="true"></div><div id="panneau"></div></section>
+  </main>
+  <dialog id="modal"></dialog>
+  <noscript>Active JavaScript pour jouer.</noscript>
+  <script type="application/json" id="laws">/* LOIS */</script>
+  <script type="application/json" id="mots">/* MOTS */</script>
+  <script>
+    (() => {
+    'use strict';
+    /* CODE */
+    })();
+  </script>
+</body>
+</html>
