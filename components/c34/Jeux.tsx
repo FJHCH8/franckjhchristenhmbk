@@ -9,7 +9,7 @@ import { useTraduire } from "@/components/Locale";
 import "./jeux.css";
 
 /** la version du jeu publiée (app/obaytar/jeu.html) */
-const VERSION_OBAYTAR = "6.5";
+const VERSION_OBAYTAR = "6.5.1";
 
 export const JEUX = [
   {
