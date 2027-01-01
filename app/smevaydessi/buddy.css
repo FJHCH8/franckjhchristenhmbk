@@ -1,0 +1,236 @@
+/* Les pantins en pixels de Peepo */
+.doll {
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* ---- Pendant la partie : Peepo marche sur la barre de progression ---- */
+.game .walk {
+  height: 0;
+  margin-top: 46px;
+  z-index: 2;
+}
+.walk .buddy {
+  position: absolute;
+  left: -12px;
+  bottom: -14px;
+  max-width: none;
+}
+/* Ce que le doigt touche quand il touche Peepo. */
+.buddy-pad {
+  position: absolute;
+  left: -24px;
+  bottom: -2px;
+  width: 48px;
+  height: 50px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-height: 600px) {
+  .game .walk {
+    margin-top: 32px;
+  }
+  .walk .buddy {
+    left: -12px;
+    bottom: -10.5px;
+  }
+  .buddy-pad {
+    width: 44px;
+    height: 44px;
+    left: -22px;
+  }
+}
+
+/* ---- À la correction : la toile déborde de son cadre pour laisser passer les grands gestes ---- */
+.pp-live {
+  width: 104px;
+  height: 104px;
+  justify-content: flex-end;
+}
+.pp-live .doll {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  margin-left: -124px;
+  max-width: none;
+  /* Ce qui monte trop haut s’efface au lieu de passer sur les réponses. */
+  mask-image: linear-gradient(#0000 54px, #000 63px);
+}
+.pp-live:has(.pp-as) {
+  height: 110px;
+}
+.pp-live:has(.pp-as) .doll {
+  bottom: 14px;
+  mask-image: linear-gradient(#0000 73px, #000 83px);
+}
+/* De la place pour les antennes, les plumets, la trompette et les bulles. */
+.applause:has(.pp-live) {
+  padding-top: 12px;
+  gap: clamp(14px, 4.9vw, 22px);
+}
+.miss .applause:has(.pp-live) {
+  gap: clamp(16px, 7.5vw, 34px);
+}
+.feedback .applause:has(.pp-live) h2 {
+  text-wrap: balance;
+}
+@media (max-width: 389px) {
+  .feedback .applause:has(.pp-live) h2 {
+    font-size: 1.5rem;
+  }
+}
+.pp-live .pp-as {
+  position: relative;
+  white-space: nowrap;
+  font-size: 12px;
+  animation: pp-named 0.4s 0.95s var(--ease) backwards;
+}
+.applause:has(.pp-live) > div:last-child {
+  position: relative;
+  min-width: 0;
+}
+@keyframes pp-named {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---- Au bilan : Peepo en costume à côté de la coupe, puis le costume trouvé ---- */
+.pp-prized {
+  position: relative;
+  display: block;
+  width: 110px;
+  height: 104px;
+}
+.pp-prized .doll {
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  translate: -50% 0;
+  max-width: none;
+}
+.pp-gift {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  margin-top: 14px;
+  background: linear-gradient(100deg, #2a2110, #11131b 62%);
+  border: 1px solid #ffdc9159;
+}
+.pp-gift .doll {
+  flex: none;
+  margin: -14px -8px 0 -10px;
+}
+.pp-gift > div {
+  min-width: 0;
+  padding: 12px 12px 12px 0;
+}
+.pp-gift small {
+  display: block;
+  color: #ffdc91;
+  font-size: 12px;
+}
+.pp-gift strong {
+  display: block;
+  margin: 3px 0 10px;
+  font: 400 1.7rem/1.05 var(--heading);
+  color: #fff;
+}
+.pp-gift .btn {
+  min-height: 44px;
+  padding-inline: 14px;
+  font-size: 11px;
+  gap: 7px;
+}
+
+/* ---- Dans l’armoire : la malle aux costumes ---- */
+.pp-trunk {
+  border-top: 1px solid var(--pp-edge, #ffffff20);
+  padding-top: 14px;
+  margin-bottom: 14px;
+}
+.pp-trunk .pp-collection strong {
+  font: 400 1.5rem/1 var(--heading);
+}
+.pp-shelf {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  justify-content: start;
+  gap: 6px;
+  margin: 10px -2px 6px;
+  padding: 2px 2px 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ffdc9166 transparent;
+}
+.pp-shelf > * {
+  position: relative;
+  display: block;
+  width: 68px;
+  height: 72px;
+  padding: 1px;
+  border: 1px solid #ffffff1f;
+  background: #ffffff06;
+}
+.pp-shelf button {
+  border-color: #ffdc9157;
+  background: linear-gradient(#25304a, #131826 78%);
+  cursor: pointer;
+}
+.pp-shelf button[aria-pressed="true"] {
+  border-color: #ffdc91;
+  background: linear-gradient(#4a3c1b, #171409 78%);
+  box-shadow: inset 0 0 0 1px #ffdc91;
+}
+.pp-shelf img {
+  display: block;
+  width: 64px;
+  height: 68px;
+  image-rendering: pixelated;
+}
+.pp-shelf button > svg {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  padding: 1px;
+  background: #ffdc91;
+  color: #17130a;
+}
+.pp-star .doll {
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  translate: -50% 0;
+  max-width: none;
+}
+.pp-chip .pp-face {
+  width: 38px;
+  margin: 0 -5px -2px;
+}
+
+/* ---- À l’accueil : Peepo porte son costume dans le logo ---- */
+.pp-open.dressed .pibo-logo {
+  clip-path: inset(-20% -20% -20% 48%);
+}
+.pp-open .pp-hero {
+  position: absolute;
+  left: 20.5%;
+  bottom: 3%;
+  translate: -50% 0;
+  max-width: none;
+  filter: drop-shadow(0 3px 1px #000b);
+  animation: crest-arrive 0.95s 0.1s var(--ease) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-live .pp-as,
+  .pp-open .pp-hero {
+    animation: none;
+  }
+}

@@ -29,16 +29,16 @@ function challengePanel(q) {
       content = `${icon("sprint", 17)} Réserve commune · +5 s si tu réussis`;
       break;
     case "turbo":
-      content = `${icon("turbo", 18)} ${run.turbo} s pour répondre · ${run.turbo === 5 ? "minimum atteint" : "−" + Math.min(run.turbo - 5, 2) + " s si juste"}`;
+      content = `${icon("turbo", 18)} ${run.turbo + extraTime(q) / 1000} s pour répondre · ${run.turbo === 5 ? "minimum atteint" : "−" + Math.min(run.turbo - 5, 2) + " s si juste"}`;
       break;
     case "duel":
-      content = `<span>Toi <b>${run.duel}</b></span><i class="duel-bar"><b id="duel-time"></b></i><span>${piboPortrait} Peepo <b>${run.index - run.duel}</b></span><small id="duel-goal">Bats Peepo en moins de ${run.conf.rival} s</small>`;
+      content = `<span>Toi <b>${run.duel}</b></span><i class="duel-bar"><b id="duel-time"></b></i><span>${piboPortrait} Peepo <b>${run.index - run.duel}</b></span><small id="duel-goal">Bats Peepo en moins de ${run.conf.rival + extraTime(q) / 1000} s</small>`;
       break;
     case "combo":
       content = `${icon("flame", 19)} ${Array.from({ length: 5 }, (_, i) => `<b class="factor ${i <= run.streak ? "on" : ""}">×${i + 1}</b>`).join("")}`;
       break;
     case "memory":
-      content = `<div><span>${icon("eye", 16)} Mémorise la question${q.kind === "zone" ? " · La photo restera visible" : q.media ? " et le média" : ""}</span></div>`;
+      content = `<div><span>${icon("eye", 16)} Mémorise la question${q.kind === "zone" ? " · La photo restera visible" : q.media && !kinds[q.kind].ownsMedia ? " et le média" : ""}</span></div>`;
       break;
     case "rebound":
       content = `${icon("redo", 18)} Deux essais · 1 000 puis 500 pts`;
@@ -49,6 +49,9 @@ function challengePanel(q) {
     case "palace":
       content = palaceSteps();
       break;
+    case "endless":
+      content = endlessPanel(q);
+      break;
   }
   return content
     ? `<div id="challenge" class="challenge ch-${run.mode}" style="--tone:${modeColors[run.mode]}">${content}</div>`
@@ -57,8 +60,9 @@ function challengePanel(q) {
 function duelTick() {
   const bar = $("#duel-time");
   if (!bar) return;
-  const left = Math.max(0, run.conf.rival - run.elapsed / 1000);
-  bar.style.transform = "scaleX(" + left / run.conf.rival + ")";
+  const rival = run.rival / 1000,
+    left = Math.max(0, rival - run.elapsed / 1000);
+  bar.style.transform = "scaleX(" + left / rival + ")";
   const goal = $("#duel-goal");
   const text = left ? "Peepo répond dans " + Math.ceil(left) + " s" : "Peepo a répondu. Vise les points du quiz !";
   if (goal.textContent !== text) goal.textContent = text;
@@ -75,6 +79,7 @@ function recallQuestion() {
   $(".prompt").textContent = q.kind === "zone" ? "Place ton repère de mémoire" : "À toi de répondre";
   $("#response").hidden = false;
   if (q.kind === "draw") sketch = drawing($(".board"));
+  if (!kinds[q.kind].base) openTurn(q, run.ready);
   $("#challenge").innerHTML = icon("eye", 16) + " Question masquée";
   $('[data-do="memorized"]').remove();
   $(".prompt").scrollIntoView({ block: "start" });
@@ -111,6 +116,17 @@ function tryAgain(q, value) {
   }
   progressNote("Essaie encore ! Il te reste une chance.");
   pop("wrong");
+  if (!kinds[q.kind].base) {
+    const { retry } = kinds[q.kind];
+    if (retry) retry(q, value, turn);
+    else {
+      closeTurn();
+      $("#response .kind").replaceChildren();
+      openTurn(q, run.ready);
+    }
+    const check = $('[data-do="check-kind"]');
+    if (check && turn.value === null) check.disabled = true;
+  }
   run.tick = null;
   clock = setInterval(tickClock, 120);
   tickClock();
@@ -121,34 +137,36 @@ function progressNote(message) {
   if (!$("#written")) $("#response").scrollIntoView({ block: "nearest" });
 }
 function examRecorded() {
-  const field = $("#response");
+  const field = $("#response"),
+    left = run.review.at(-1).given === "Page quittée";
   $("#attachment").hidden = true;
   field.replaceChildren();
   $("#feedback").innerHTML =
-    `<div class="feedback sealed">${icon("tick", 23)}<p>Réponse enregistrée. ${run.index + 1} / ${run.count}</p>
+    `<div class="feedback sealed">${icon(left ? "cross" : "tick", 23)}<p>${left ? "Page quittée, question perdue." : "Réponse enregistrée."} ${run.index + 1} / ${run.count}</p>
  <button class="btn primary" data-do="advance">${run.end ? "Voir la correction" : "Question suivante"}${icon("right", 18)}</button></div>`;
   $("#feedback").scrollIntoView({ block: "nearest" });
 }
-function answerPoints(win) {
+function answerPoints(win, bonus = 0) {
   if (!win) return 0;
   if (run.secondTry) return 500;
   if (run.mode === "combo") return 1000 * Math.min(5, run.streak + 1);
   const speed = run.limitMs && run.mode !== "sprint" ? Math.round(500 * Math.max(0, 1 - run.elapsed / run.limitMs)) : 0;
-  return 1000 + speed + 50 * Math.min(5, run.streak);
+  return 1000 + speed + 50 * Math.min(5, run.streak) + bonus;
 }
 // Exécuté une seule fois après la réponse définitive, jamais lors d'un mouvement de prévisualisation.
 function challengeResult(win, timedOut) {
   const last = run.index + 1 === run.questions.length;
   switch (run.mode) {
     case "duel": {
-      const point = win && run.elapsed < run.conf.rival * 1000;
+      const point = win && run.elapsed < run.rival;
       run.duel += Number(point);
       const report = `${point ? "Manche gagnée" : "Manche pour Peepo"} · ${run.duel} à ${run.index + 1 - run.duel}`;
       $("#challenge").innerHTML = icon("duo", 18) + `Toi ${run.duel} · Peepo ${run.index + 1 - run.duel}`;
       return report;
     }
     case "sprint":
-      run.bank = Math.max(0, run.limitMs - run.elapsed) + (win ? 5000 : 0);
+      // Le temps offert pour un geste ne s’ajoute pas à la réserve.
+      run.bank = Math.min(run.bank, Math.max(0, run.limitMs - run.elapsed)) + (win ? 5000 : 0);
       run.expired = timedOut;
       $("#elapsed").textContent = durationText(Math.ceil(run.bank / 1000));
       return timedOut
@@ -165,6 +183,8 @@ function challengeResult(win, timedOut) {
         return "Rattrapée au deuxième essai";
       }
       return "";
+    case "endless":
+      return endlessStep(win);
     case "palace": {
       const completed = last || chamberAt(run.index + 1) !== chamberAt(run.index);
       if (!win) {
@@ -209,6 +229,9 @@ function resultBanner() {
       break;
     case "rebound":
       text = run.rescued + " réponse" + (run.rescued > 1 ? "s rattrapées" : " rattrapée");
+      break;
+    case "endless":
+      text = endlessSummary();
       break;
     case "exam":
       text = "Note · " + fmt.format(Math.round((200 * run.correct) / run.count) / 10) + " / 20";

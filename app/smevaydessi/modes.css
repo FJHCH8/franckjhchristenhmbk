@@ -284,7 +284,7 @@ summary:focus-visible {
   justify-content: center;
   align-items: center;
   margin-inline: auto;
-  min-height: 42px;
+  min-height: 44px;
 }
 #edit .segments {
   display: grid;
@@ -443,6 +443,27 @@ summary:focus-visible {
   background: #3c131c;
   padding: 2px 6px;
 }
+/* Téléphone couché : le jeu prend tout l’écran. Jusqu’à la réponse, le temps qui reste se tient dans le coin. */
+@media (max-height: 459px) and (orientation: landscape) {
+  .playfield:has(.kind):not(:has(.feedback)) .progress-label:has(.limited) {
+    padding-right: 76px;
+  }
+  .playfield:has(.kind):not(:has(.feedback)) .progress-label:has(.limited) ~ .prompt {
+    padding-inline: 76px;
+  }
+  .playfield:has(.kind):not(:has(.feedback)) .progress-label .limited:last-child {
+    position: fixed;
+    z-index: 20;
+    top: max(10px, env(safe-area-inset-top));
+    right: max(var(--gutter), env(safe-area-inset-right));
+    padding: 5px 9px;
+    background: #05060be6;
+    box-shadow: 0 0 0 1px #ffffff2e;
+  }
+  .playfield:has(.kind):not(:has(.feedback)) .progress-label .limited.running-out:last-child {
+    background: #3c131c;
+  }
+}
 .jokers {
   flex-wrap: wrap;
   gap: 8px;
@@ -455,7 +476,7 @@ summary:focus-visible {
   border: 1px solid #9db6ed95;
   background: #080e1cf2;
   border-radius: 0;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 14px;
   gap: 7px;
   font-size: 13px;
@@ -888,7 +909,7 @@ body dialog:is(.setup, .mode-dialog) {
   margin-top: 20px;
   scroll-margin-top: 100px;
 }
-.game .challenge:is(.ch-duel, .ch-palace) {
+.game .challenge:is(.ch-duel, .ch-palace, .ch-endless) {
   width: 100%;
   flex-wrap: wrap;
 }
@@ -978,6 +999,15 @@ body dialog:is(.setup, .mode-dialog) {
   text-align: center;
   margin: 15px auto 10px;
   line-height: 1.5;
+}
+.challenge-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.challenge-note svg {
+  flex: none;
 }
 .results .recital {
   --pp-size: 124px;

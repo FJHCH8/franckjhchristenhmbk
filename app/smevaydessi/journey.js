@@ -64,7 +64,10 @@ function visitAction(action, button) {
       openModal(
         `<div class="guide-head">${piboPortrait}<div><small>Colonel Pibo Razgema</small><h2 id="modal-title">Comment jouer ?</h2></div></div>
         <p>Choisis ton mode et un quiz. Les médias se chargent avant le départ. Si le quiz est privé, saisis le mot de passe du créateur.</p>
-        <div class="help-list">${formats.map(([g, name, msg]) => `<div>${icon(g, 23)}<div><strong>${name}</strong><p>${msg}</p></div></div>`).join("")}</div>
+        ${rulesHTML()}
+        <details class="all-kinds"><summary>${icon("choice", 19)}Les ${kindList().length} types de questions ${icon("down", 18)}</summary><div class="help-list">${kindList()
+          .map((k) => `<div>${icon(k.glyph, 23)}<div><strong>${k.name}</strong><p>${k.rule}</p></div></div>`)
+          .join("")}</div></details>
         <p>Une bonne réponse vaut 1 000 points, avec jusqu’à 250 points de série. Chrono et Turbo ajoutent jusqu’à 500 points de vitesse. En Combo, le multiplicateur remplace ces bonus. En Rebond, une seconde tentative réussie vaut 500 points et ne compte pas comme un sans-faute. En Révision, tu peux recommencer sans affecter ton historique.</p>
         <h3>Règles de Peepo</h3>
         <p>Sur les quiz publiés, gagne 10 XP par partie terminée, 10 XP par bonne réponse et 20 XP de plus pour un sans-faute. Chaque défi terminé ajoute un bonus. En Révision et en aperçu, tu ne gagnes ni XP ni médaille. Le vestiaire, les répliques et le cabaret n’influencent pas ton score.</p>

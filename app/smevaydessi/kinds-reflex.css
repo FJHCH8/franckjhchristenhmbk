@@ -1,0 +1,274 @@
+/* Réflexes et mémoire */
+.rx-stage {
+  position: relative;
+  max-width: 100%;
+  margin: 0 auto;
+  outline: 1px solid #ffffff38;
+  background: #05070d;
+  overflow: hidden;
+}
+.rx-sign {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  margin: 0;
+  padding: 5px 13px 4px;
+  color: #fff;
+  background: #05070de0;
+  border-bottom: 2px solid var(--gold);
+  font: 400 1.5rem/1 var(--heading);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -14px);
+  transition:
+    opacity 0.28s,
+    transform 0.4s var(--ease);
+  pointer-events: none;
+}
+.rx-sign.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.rx-sign.ask,
+.rx-sign.gold {
+  border-color: #ffd46b;
+}
+.rx-sign.good {
+  border-color: var(--good);
+  color: var(--good);
+}
+.rx-sign.bad {
+  border-color: var(--bad);
+  color: #ffd0c9;
+}
+.rx-note {
+  width: fit-content;
+  max-width: 100%;
+  margin: 10px auto 0;
+  padding: 7px 14px;
+  color: #dfe4f0;
+  background: #05070dd9;
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.rx-numbers {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 480px;
+  margin: 12px auto 0;
+}
+.rx-numbers button {
+  --c: var(--gold);
+  min-height: 54px;
+  border: 1px solid #ffffff3d;
+  color: #fff;
+  background: #07090e;
+  font: 400 2rem/1 var(--heading);
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.3s var(--ease);
+}
+.rx-numbers button:disabled:not(.right, .wrong) {
+  color: #ffffff59;
+  border-color: #ffffff1f;
+}
+.rx-numbers button[aria-pressed="true"],
+.rx-numbers .right,
+.rx-numbers .wrong {
+  border-color: var(--c);
+  color: #0a0d14;
+  background: var(--c);
+}
+.rx-numbers button:not(:disabled):active {
+  transform: translateY(2px);
+}
+
+/* Suite royale */
+.hub .rx-sign {
+  top: 50%;
+  margin-top: -16px;
+}
+.rx-pads {
+  position: absolute;
+  inset: 0;
+}
+.rx-pads button {
+  position: absolute;
+  opacity: 0.35;
+  border: 2px solid transparent;
+  background: none;
+  transition: border-color 0.25s;
+}
+.rx-pads button:active:not(:disabled) {
+  transform: none;
+}
+.rx-pads.on button {
+  border-color: #ffffff59;
+}
+.rx-pads button:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+.rx-beads {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px auto 0;
+}
+.rx-beads i {
+  width: 18px;
+  height: 10px;
+  background: #ffffff14;
+  transition: background-color 0.18s;
+}
+.rx-beads i.in {
+  background: #ffffff45;
+}
+.rx-beads i.on {
+  background: var(--gold);
+}
+.rx-beads i.gold {
+  background: #ffd46b;
+}
+.rx-suite {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 14px auto 0;
+}
+.rx-suite i {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--c);
+  color: var(--c);
+  background: #07090e;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.rx-suite i.on,
+.won .rx-suite i {
+  color: #0a0d14;
+  background: var(--c);
+}
+.rx-suite i.slip {
+  outline: 2px solid var(--bad);
+  outline-offset: 3px;
+}
+
+/* Le tambour */
+.drum .rx-sign {
+  top: 27%;
+}
+.rx-drum {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: none;
+}
+.rx-drum:active:not(:disabled) {
+  transform: none;
+}
+.rx-drum:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+/* Le labyrinthe */
+.garden .rx-sign {
+  top: 46%;
+}
+.rx-hud {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  padding: 4px;
+  pointer-events: none;
+}
+.rx-hud > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  color: #fff;
+  background: #05070dd9;
+  font: 400 1.3rem/1 var(--heading);
+}
+.rx-hud b {
+  font-weight: 400;
+}
+.rx-hud .gold {
+  gap: 2px;
+}
+.rx-hud .gold svg {
+  margin-right: 4px;
+}
+.rx-hud .low {
+  color: #1c0705;
+  background: var(--bad);
+}
+.rx-arrows {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 440px;
+  margin: 10px auto 0;
+}
+.rx-arrows button {
+  min-height: 50px;
+  border: 1px solid #ffffff3d;
+  color: var(--gold);
+  background: #07090ee0;
+  transition:
+    background-color 0.15s,
+    transform 0.25s var(--ease);
+}
+.rx-arrows button:active:not(:disabled) {
+  color: #0a0d14;
+  background: var(--gold);
+  transform: translateY(2px);
+}
+
+/* Tir à l’arc */
+.rx-hud .shots {
+  gap: 4px;
+}
+.shots i {
+  width: 11px;
+  height: 11px;
+  background: #ffffff33;
+}
+.shots .now {
+  background: var(--gold);
+}
+.shots .good {
+  background: var(--good);
+}
+.shots .bad {
+  background: var(--bad);
+}
+.rx-hud .wind {
+  color: var(--gold);
+}
+.rx-hud .wind b {
+  display: grid;
+}
+.rx-hud .wind em {
+  color: #fff;
+  font-style: normal;
+}
+.range .rx-sign {
+  top: auto;
+  bottom: 12px;
+  left: 64%;
+}

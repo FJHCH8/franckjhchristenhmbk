@@ -12,6 +12,7 @@ const esc = (value) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
   );
 const glyphs = {
+  multi: '<path d="M3 4h6v6H3zM3 14h6v6H3zM12.500 7H21M12.500 17H21M4.500 17l1.300 1.300L8.500 15.500"/>',
   frame: '<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/>',
   unframe: '<path d="M8 3v6H2m20 0h-6V3M2 15h6v6m8 0v-6h6"/>',
   down: '<path d="m5 9 7 7 7-7"/>',
@@ -124,7 +125,7 @@ function pop(kind = "tap") {
   if (!sound) return;
   try {
     audioCtx ??= new AudioContext();
-    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});
     const [from, to, time] = {
       tap: [460, 290, 0.06],
       right: [540, 1060, 0.21],
@@ -204,6 +205,9 @@ function page(next, contents, playing = false) {
   navbar(playing);
   main.className = "wrap " + next;
   main.classList.toggle("no-effects", run?.conf.effects === false);
+  if (!["game", "loading", "result"].includes(next)) scenery.stop();
+  if (next !== "game") buddy.stop();
+  closeTurn();
   main.innerHTML = contents;
   window.scrollTo(0, 0);
   main.focus({ preventScroll: true });
@@ -213,7 +217,7 @@ function card(q) {
     stars = q.builtin ? peepo.stars[q.n - 1] || 0 : 0;
   return `<article class="card ${stars === 3 ? "golden" : ""}" data-id="${q.id}">
     <button data-do="select" class="cover" aria-label="Jouer à ${esc(q.title)}">
-      <div class="art"><img src="${art(q)}" alt="" width="570" height="426" draggable="false"></div>
+      <div class="art"><img src="${art(q)}" alt="" width="570" height="426" draggable="false">${q.n > 11 && !stars ? '<b class="fresh">Nouveau</b>' : ""}</div>
       <h3>${esc(q.title)}</h3>
       ${q.about ? `<p class="about">${q.about}</p>` : ""}
       <div class="meta">${icon("layers", 16)}${countText(q.count)}<i></i>${q.builtin ? starRow(stars) : !q.published ? "Brouillon" : q.locked ? icon("lock", 15) + " Privé" : "Solo"}</div>
@@ -246,27 +250,16 @@ let busy = false,
   afterLogin = "studio",
   pendingDelete;
 const getQuiz = (id) => quizzes.find((q) => q.id === id) || packOf(id);
-const formats = [
-  ["choice", "Choix multiple", "Sélectionne la bonne réponse parmi deux à quatre propositions."],
-  [
-    "type",
-    "Réponse écrite",
-    "Écris ta réponse au clavier. Les majuscules sont ignorées. La question précise si les accents comptent.",
-  ],
-  [
-    "layers",
-    "Dans l’ordre",
-    "Touche les éléments dans le bon ordre, puis valide la suite. Tu peux revenir sur tes choix.",
-  ],
-  ["pin", "Zone sur image", "Touche la photo ou la carte pour poser ton repère. Tu peux le déplacer avant de valider."],
-  ["pen", "Dessin", "Dessine du bout du doigt, puis compare ton dessin au modèle ou aux consignes du créateur."],
-];
 let activation = /^#creation=([\w-]{110})$/.exec(location.hash)?.[1] || "";
 if (activation) history.replaceState(null, "", location.pathname + location.search);
 async function api(action, fields = {}, upload, signal) {
   const headers = upload
     ? { "Content-Type": "application/octet-stream", "X-Media-Id": fields.id, "X-Part": String(fields.index) }
     : { "Content-Type": "application/json" };
+  // « Failed to fetch » sur Chrome, « Load failed » sur Safari : un seul message, en français.
+  const cut = (e) => {
+    throw e instanceof TypeError ? new Error("Vérifie ta connexion puis réessaie.") : e;
+  };
   const r = await fetch(endpoint, {
     method: "POST",
     signal,
@@ -274,8 +267,8 @@ async function api(action, fields = {}, upload, signal) {
     cache: "no-store",
     headers,
     body: upload || JSON.stringify({ action, ...fields }),
-  });
-  if (r.ok && action === "media") return r.blob();
+  }).catch(cut);
+  if (r.ok && action === "media") return r.blob().catch(cut);
   const data = await r.json().catch(() => ({ error: "Connexion au serveur impossible." }));
   if (!r.ok || data.error) {
     const error = new Error(data.error || "Réessaie dans un instant.");
@@ -344,8 +337,7 @@ function home() {
   </section>
   <section id="catalog" class="wrap" tabindex="-1" aria-labelledby="list-title">
   </section>
-  <section class="guide wrap"><h2>Comment répondre ?</h2>
-    <div class="types">${formats.map(([g, name], i) => `<button data-do="format" data-n="${i}"><i>${icon(g, 28)}</i><strong>${name}</strong>${icon("right", 19)}</button>`).join("")}</div>
+  <section class="guide wrap">
     <button class="minor" data-do="pibo">${icon("info", 18)}Comment jouer ?</button>
     <button class="back-to-palace" data-do="home">${icon("down", 18)}Retour au château</button>
   </section>`,
@@ -362,15 +354,19 @@ function updateCatalog() {
   const groups = (term = "") => {
     const match = (q) => normal(q.title + " " + (q.about || "")).includes(term);
     const mine = quizzes.filter((q) => q.published && match(q)),
-      built = packs.filter(match);
+      // Les collections aux nouveaux jeux passent devant.
+      built = [...packs].sort((a, b) => (b.n > 11) - (a.n > 11)).filter(match);
     const group = (title, side, list) =>
       list.length
         ? `<div class="strip group-title"><h3>${title}</h3>${side}</div><div class="grid">${list.map(card).join("")}</div>`
         : "";
     return (
       group("Les quiz de Franck", "", mine) +
-        group("Les collections", `<span class="star-total">${icon("star", 16)}${totalStars(peepo)} / ${packs.length * 3}</span>`, built) ||
-      '<p class="nothing">Aucun résultat.</p>'
+        group(
+          "Les collections",
+          `<span class="star-total">${icon("star", 16)}${totalStars(peepo)} / ${packs.length * 3}</span>`,
+          built,
+        ) || '<p class="nothing">Aucun résultat.</p>'
     );
   };
   const mine = quizzes.some((q) => q.published);
@@ -379,12 +375,16 @@ function updateCatalog() {
     </div>
     ${problem ? `<p class="trouble" role="alert">${esc(problem)} <button data-do="refresh">Réessayer</button></p>` : ""}
     ${dailyCard()}
+    ${endlessCard()}
+    <button class="endless-card trunk-card" data-do="peepo" data-tab="style"><i>${piboPortrait}</i>
+      <span><strong>Malle aux costumes</strong><small>${peepo.trunk.length} / ${costumeList.length} · un par quiz réussi</small></span>${icon("right", 22)}</button>
+    <div class="reel"><div class="strip group-title"><h3>Les jeux</h3><span>${kindList().length} façons de jouer</span></div><div class="types" data-play>${kindTiles()}</div></div>
     ${owner && !mine && !firstLoad ? `<div class="awaiting">${piboPortrait}<div><h3>Aucun quiz publié pour l’instant</h3><p>Le colonel Pibo Razgema attend ton premier quiz.</p></div><button class="btn primary" data-do="create">${icon("plus", 21)}Créer un quiz</button></div>` : ""}
     <div id="groups">${groups()}</div>`;
-  rise($$("#catalog .today-card, #catalog .card, .guide .types button"));
+  rise($$("#catalog .today-card, #catalog .endless-card, #catalog .card, .guide .types button"));
   $("#catalog input").oninput = (e) => {
     const term = normal(e.target.value);
-    $("#catalog .today-card").hidden = !!term;
+    for (const el of $$("#catalog :is(.today-card, .endless-card, .reel)")) el.hidden = !!term;
     $("#groups").innerHTML = groups(term);
   };
 }
@@ -396,6 +396,7 @@ function library(studio = false) {
     `<section class="block">
     <div class="strip"><h1>${studio ? "Mes quiz" : "Favoris"}</h1>${studio ? circle("logout", "logout", "Déconnexion") : ""}</div>
     ${studio ? `<button class="btn primary" data-do="create">${icon("plus")}Créer un quiz</button>` : ""}
+    ${studio && read("draft", null) ? `<button class="btn secondary" style="margin:12px 0" data-do="resume-draft">${icon("back")}Reprendre le quiz en cours</button>` : ""}
     ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty">${icon(studio ? "layers" : "heart", 44)}<h2>${studio ? "Aucun quiz créé" : "Aucun favori"}</h2><p>${studio ? "Tes brouillons et tes quiz publiés apparaîtront ici." : "Touche le cœur d’un quiz pour le retrouver ici."}</p></div>`}
     </section>`,
   );
@@ -411,7 +412,7 @@ function historyPage() {
               (
                 r,
               ) => `<button class="line" data-do="select" data-id="${r.id}" ${getQuiz(r.id) ? "" : "disabled"}><img src="${art(r)}" alt="">
-    <span><strong>${esc(r.title)}</strong><small>${esc(modeInfo(r.mode).name)} · ${new Date(r.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></span><span class="right"><strong>${r.total} pts</strong><small>${r.correct} / ${r.count}</small></span>${icon("right")}</button>`,
+    <span><strong>${esc(r.title)}</strong><small>${esc(modeInfo(r.mode).name)} · ${new Date(r.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></span><span class="right"><strong>${fmt.format(r.total)} pts</strong><small>${r.correct} / ${r.count}</small></span>${icon("right")}</button>`,
             )
             .join("")
         : `<div class="empty">${icon("history", 52)}<h2>Aucune partie terminée</h2><p>Ton premier score apparaîtra ici.</p></div>`
@@ -430,6 +431,7 @@ function signin(target = "studio") {
 function select(q) {
   if (!q) return toast("Ce quiz est indisponible.");
   if (q.daily) return dailyDialog();
+  if (q.endless) return endlessDialog();
   selected = q;
   openModal(
     `<div class="quiz-heading"><img src="${art(q)}" alt=""><div><h2 id="modal-title">${esc(q.title)}</h2><small>${countText(q.count)} · ${q.builtin ? starRow(peepo.stars[q.n - 1] || 0, 15) : "Solo"}</small></div></div>

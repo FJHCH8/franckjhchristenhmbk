@@ -68,8 +68,8 @@
 }
 @media (max-width: 750px) {
   .pp-chip {
-    height: 41px;
-    min-width: 41px;
+    height: 44px;
+    min-width: 44px;
     padding: 0 6px;
   }
   .pp-chip span {
@@ -84,7 +84,7 @@
     display: block;
   }
   .bar .tools .btn.profile {
-    min-width: 41px;
+    min-width: 44px;
     justify-content: center;
     padding-inline: 0;
   }

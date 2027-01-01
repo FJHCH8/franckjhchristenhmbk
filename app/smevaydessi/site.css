@@ -173,6 +173,10 @@ body dialog,
 .board canvas,
 .btn.secondary,
 .card .art,
+.today-main .art,
+.like,
+.grid .like,
+.palette [data-ink],
 .stats,
 .guide .types button,
 .block .empty,
@@ -969,7 +973,7 @@ input[type="range"] {
     grid-column: 2;
   }
   .bar .tools .btn {
-    min-height: 38px;
+    min-height: 44px;
   }
 }
 @media (hover: hover) {

@@ -1,0 +1,111 @@
+/* Les fonds animés, derrière la partie */
+#scene {
+  position: fixed;
+  z-index: -1;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  background: #000;
+}
+.with-scene #scene {
+  visibility: visible;
+}
+#scene canvas {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: pixelated;
+}
+/* Au résultat, le décor s’efface derrière les chiffres. */
+#scene canvas {
+  transition: opacity 0.6s;
+}
+[data-screen="result"] #scene canvas {
+  opacity: 0.55;
+}
+/* Le décor est sous la page : le corps et la partie deviennent transparents, html reste noir. */
+body.with-scene,
+.with-scene main {
+  background: none;
+}
+
+.with-scene header {
+  background: linear-gradient(#000000a6, #0000);
+}
+
+/* ---- Lire sans effort ---- */
+.with-scene :is(header, main) {
+  text-shadow:
+    0 1px 0 #000,
+    0 0 4px #000,
+    0 0 9px #000c;
+}
+.with-scene .playfield h1.prompt {
+  text-shadow:
+    0 2px 0 #000,
+    2px 0 0 #0009,
+    -2px 0 0 #0009,
+    0 0 6px #000c,
+    0 0 16px #000;
+}
+.with-scene .btn.primary {
+  text-shadow: none;
+}
+.with-scene :is(.progress-label, .kind-tip, .accent-note, .game-name, .criteria) {
+  color: #e9edf6;
+}
+.with-scene .results > p,
+.with-scene .feedback p {
+  color: #d9deea;
+}
+.with-scene .meter {
+  background: #06080ecc;
+  box-shadow: 0 0 0 1px #ffffff2e;
+}
+.with-scene #response .option {
+  background: #06080ed6;
+}
+.with-scene #response .option.right {
+  background: #103427f2;
+}
+.with-scene #response .option.wrong {
+  background: #401d25f2;
+}
+/* Un flou à recalculer à chaque image du décor coûterait cher : un fond plein le remplace. */
+.with-scene :is(header, main) :is(.circle, .btn.secondary, .btn.small, .jokers button) {
+  background: #05060bd9;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.with-scene main.game .feedback {
+  padding: 18px;
+  background: #06080ee0;
+}
+
+/* ---- Les commandes éteintes ---- */
+/* À moitié transparentes, elles laisseraient passer le décor : on les éteint par la couleur. */
+.with-scene #response > .check:disabled {
+  opacity: 1;
+  border-color: #ffffff2e;
+  color: #97a0b4;
+  background: #161a25;
+  box-shadow: 0 4px 0 #0a0c12;
+}
+.with-scene .kind .wt-tool:disabled {
+  opacity: 1;
+  border-color: #ffffff24;
+  color: #dbe4f780;
+}
+.with-scene .kind .wt-tool:disabled svg {
+  opacity: 0.5;
+}
+/* La règle graduée est fine : un fond plein, sans changer la place des choses. */
+.with-scene .k-estimate {
+  background: #06080ec7;
+  box-shadow: 0 0 0 12px #06080ec7;
+}

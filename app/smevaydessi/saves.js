@@ -15,16 +15,16 @@ function checkProfile(raw) {
   mustFit(raw?.schema === 1);
   const p = freshPeepo();
   for (const key of Object.keys(p)) {
-    if (typeof p[key] === "number" && !["medal", "uniform"].includes(key))
-      p[key] = wholeNumber(key === "faithful" ? (raw[key] ?? 0) : raw[key], 1e13);
+    if (typeof p[key] === "number" && !["medal", "uniform", "costume"].includes(key))
+      p[key] = wholeNumber(["faithful", "endless"].includes(key) ? (raw[key] ?? 0) : raw[key], 1e13);
   }
   mustFit(p.correct <= p.attempts && p.perfect <= p.games && p.days <= p.longestDays);
   mustFit(
     Array.isArray(raw.kinds) &&
-      raw.kinds.length <= 5 &&
-      raw.kinds.every((k) => ["choice", "text", "draw", "order", "zone"].includes(k)),
+      raw.kinds.length <= 60 &&
+      raw.kinds.every((k) => typeof k === "string" && k.length <= 12),
   );
-  p.kinds = Array.from(new Set(raw.kinds));
+  p.kinds = Array.from(new Set(raw.kinds)).filter((k) => Object.hasOwn(kinds, k));
   if (raw.victories !== undefined) {
     mustFit(
       Array.isArray(raw.victories) &&
@@ -42,6 +42,11 @@ function checkProfile(raw) {
     mustFit(Array.isArray(raw.stars) && raw.stars.length <= 40);
     p.stars = raw.stars.map((n) => wholeNumber(n ?? 0, 3));
   }
+  if (raw.trunk != null) {
+    mustFit(Array.isArray(raw.trunk) && raw.trunk.length <= 80);
+    p.trunk = [...new Set(raw.trunk.map((n) => wholeNumber(n, 79)))];
+  }
+  p.costume = raw.costume === undefined || !p.trunk.includes(raw.costume) ? -1 : raw.costume;
   if (raw.jour != null) {
     const { day, marks, streak } = raw.jour;
     mustFit(Array.isArray(marks) && marks.length === 8 && marks.every((v) => typeof v === "boolean"));
@@ -69,7 +74,7 @@ function checkFile(raw) {
   );
   const scores = raw.scores.map((r) => {
     mustFit(r && uuid(r.id) && typeof r.title === "string" && r.title.length <= 80 && (!r.version || uuid(r.version)));
-    const count = wholeNumber(r.count, 30, 1);
+    const count = wholeNumber(r.count, r.mode === "endless" ? 9999 : 30, 1);
     const rec = {
       id: r.id,
       title: r.title,
@@ -77,7 +82,7 @@ function checkFile(raw) {
       date: wholeNumber(r.date, 8640000000000000),
       correct: wholeNumber(r.correct, count),
       count,
-      total: wholeNumber(r.total, (r.mode === "combo" ? 5000 : 1750) * count),
+      total: wholeNumber(r.total, (r.mode === "combo" ? 5000 : 2250) * count),
       mode: modeInfo(r.mode).id,
     };
     for (const key of ["bank", "rival"])
@@ -95,7 +100,7 @@ function checkFile(raw) {
   for (const k of Object.keys(settings)) {
     if (!Object.hasOwn(raw.settings, k)) continue;
     const val = raw.settings[k];
-    if (k === "mode") mustFit(modes.some((m) => m.id === val));
+    if (k === "mode") mustFit(modes.some((m) => m.id === val && !m.hidden));
     else if (typeof settings[k] === "boolean") mustFit(typeof val === "boolean");
     else mustFit(prefChoices[k]?.includes(val));
     settings[k] = val;
@@ -152,7 +157,7 @@ const backupRules = `<h3>Comment peux-tu perdre tes données ?</h3>
 <ul><li>Effacer les données du site, réinitialiser ton appareil ou supprimer le navigateur peut effacer ta progression. Le navigateur peut aussi libérer de l’espace.</li>
 <li>En navigation privée, tes données peuvent disparaître dès la fermeture des onglets privés. Si le stockage est bloqué ou plein, les dernières parties peuvent ne pas être enregistrées.</li>
 <li>Sur un autre appareil, profil ou navigateur, ou sur une autre adresse du site, tu retrouveras une progression différente. Reviens ici pour exporter la tienne.</li>
-<li>Fermer la page avant les résultats fait perdre la partie en cours. Les modifications non enregistrées de l’éditeur sont aussi perdues si tu fermes la page.</li></ul>
+<li>Fermer la page avant les résultats fait perdre la partie en cours. Dans l’éditeur, le texte d’un quiz non enregistré reste sur cet appareil\u00a0: reprends-le dans «\u00a0Mes quiz\u00a0». Ses médias pas encore envoyés et son mot de passe sont à remettre.</li></ul>
 <p>Exporte une copie après tes parties. Sans copie extérieure, les données locales effacées ne sont pas récupérables ici.</p>`;
 function savePanel() {
   const prior = read(archiveKey, null);

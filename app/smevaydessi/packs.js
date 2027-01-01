@@ -2,6 +2,7 @@
 // de Franck et ne les remplacent jamais. Les photos viennent d'Obaytar, le jeu du site.
 const packId = (n) => "00000000-0000-4000-8000-0000000000" + String(n).padStart(2, "0");
 const dailyId = packId(99);
+const endlessId = packId(98);
 Object.assign(glyphs, {
   star: '<path d="m12 2.6 2.9 6.2 6.7.8-5 4.6 1.4 6.7-6-3.4-6 3.4 1.4-6.7-5-4.6 6.7-.8Z"/>',
   calendar: '<path d="M3 5h18v16H3zM3 10h18M8 2v5m8-5v5m-8 7h2m4 0h2m-8 4h2"/>',
@@ -48,6 +49,16 @@ function ask(rand, text, options, info = "", more = {}) {
 const write = (text, accepted, info = "", more = {}) => ({ ...emptyAsk, kind: "text", text, accepted, info, ...more });
 const sort = (text, options, info = "", more = {}) => ({ ...emptyAsk, kind: "order", text, options, info, ...more });
 const photo = (name) => ({ picture: name });
+// Une question d’un nouveau type. La graine fixe le tirage : même quiz, même épreuve pour tout le monde.
+const ofKind = (rand, kind, text, data, info = "", more = {}) => ({
+  ...emptyAsk,
+  kind,
+  text,
+  data,
+  info,
+  seed: Math.floor(rand() * 4294967296),
+  ...more,
+});
 const four = (rand, good, all, text, info, more) =>
   ask(
     rand,
@@ -67,18 +78,102 @@ const four = (rand, good, all, text, info, more) =>
 /* ---- Kástuva sur la carte ---- */
 const onMap = (x, y, r) => ({ x: (x + 2112) / 8320, y: (y + 64) / 8896, r });
 const mapPlaces = [
-  ["Pose ton repère sur Dasteorguaska, le château du roi Franck.", 2080, 3930, 0.078, "Le château occupe le centre de Frangánk, au nord de l’île royale.", "Ses toits sont bleu royal."],
-  ["Où se trouve Odse, le vieux village du roi ?", 1650, 5850, 0.13, "Odse a sa place ronde, son puits, son grand marché et deux phares.", "Il est entouré d’eau sur trois côtés."],
-  ["Trouve Göraudaya, l’arène.", 1230, 4640, 0.05, "L’arène est juste au sud-ouest du château, au bord du chenal.", "Cherche un demi-cercle de gradins blancs et bleus."],
-  ["Place Destyarkazu, la grande ville.", 1530, 1450, 0.17, "Destyarkazu occupe l’île du nord, avec le quartier Koun.", "Elle est au nord de la carte."],
-  ["Où est Vazur Garsbika, l’hôtel au bord de la mer ?", -1250, 8240, 0.06, "L’hôtel en U ouvre sa cour et sa piscine sur la mer, tout au sud-ouest.", "Cherche une piscine, tout en bas à gauche."],
-  ["Montre le pont qui relie la ville à l’île royale.", 900, 3170, 0.055, "C’est le seul passage par la route entre la ville et le domaine du roi.", "Il traverse le détroit, entre les deux îles."],
-  ["Où se dresse le phare rouge et blanc d’Odse ?", 2950, 6300, 0.045, "Le phare rouge garde l’est du village, le phare bleu garde l’ouest.", "Regarde à la pointe est du village."],
-  ["Et le phare bleu et blanc ?", 136, 6300, 0.045, "Le phare bleu garde l’ouest d’Odse.", "Il fait face au phare rouge."],
-  ["Place Shlakaskáza, la grande terre du sud.", 1900, 7450, 0.18, "Shlakaskáza longe tout le sud de Kástuva, jusqu’à la grande plaine de l’est.", "C’est la longue bande de terre en bas de la carte."],
-  ["Où se trouve Östéka, l’église aux bulbes colorés ?", 1865, 1810, 0.05, "Östéka est au centre de Destyarkazu, juste au sud-est du grand rond-point.", "Cherche un clocher coloré au milieu de la ville."],
-  ["Trouve Tesheratshorskob, la maison des policiers de mer.", 3448, 4700, 0.05, "La police de mer surveille le chenal, au sud-est du château.", "Elle est au bord de l’eau, à l’est du château."],
-  ["Montre le lac de Destyarkazu.", 580, 1990, 0.05, "Le lac et ses arbres sont à l’ouest de la ville.", "Il est dans la moitié ouest de la ville."],
+  [
+    "Pose ton repère sur Dasteorguaska, le château du roi Franck.",
+    2080,
+    3930,
+    0.078,
+    "Le château occupe le centre de Frangánk, au nord de l’île royale.",
+    "Ses toits sont bleu royal.",
+  ],
+  [
+    "Où se trouve Odse, le vieux village du roi ?",
+    1650,
+    5850,
+    0.13,
+    "Odse a sa place ronde, son puits, son grand marché et deux phares.",
+    "Il est entouré d’eau sur trois côtés.",
+  ],
+  [
+    "Trouve Göraudaya, l’arène.",
+    1230,
+    4640,
+    0.05,
+    "L’arène est juste au sud-ouest du château, au bord du chenal.",
+    "Cherche un demi-cercle de gradins blancs et bleus.",
+  ],
+  [
+    "Place Destyarkazu, la grande ville.",
+    1530,
+    1450,
+    0.17,
+    "Destyarkazu occupe l’île du nord, avec le quartier Koun.",
+    "Elle est au nord de la carte.",
+  ],
+  [
+    "Où est Vazur Garsbika, l’hôtel au bord de la mer ?",
+    -1250,
+    8240,
+    0.06,
+    "L’hôtel en U ouvre sa cour et sa piscine sur la mer, tout au sud-ouest.",
+    "Cherche une piscine, tout en bas à gauche.",
+  ],
+  [
+    "Montre le pont qui relie la ville à l’île royale.",
+    900,
+    3170,
+    0.055,
+    "C’est le seul passage par la route entre la ville et le domaine du roi.",
+    "Il traverse le détroit, entre les deux îles.",
+  ],
+  [
+    "Où se dresse le phare rouge et blanc d’Odse ?",
+    2950,
+    6300,
+    0.045,
+    "Le phare rouge garde l’est du village, le phare bleu garde l’ouest.",
+    "Regarde à la pointe est du village.",
+  ],
+  [
+    "Et le phare bleu et blanc ?",
+    136,
+    6300,
+    0.045,
+    "Le phare bleu garde l’ouest d’Odse.",
+    "Il fait face au phare rouge.",
+  ],
+  [
+    "Place Shlakaskáza, la grande terre du sud.",
+    1900,
+    7450,
+    0.18,
+    "Shlakaskáza longe tout le sud de Kástuva, jusqu’à la grande plaine de l’est.",
+    "C’est la longue bande de terre en bas de la carte.",
+  ],
+  [
+    "Où se trouve Östéka, l’église aux bulbes colorés ?",
+    1865,
+    1810,
+    0.05,
+    "Östéka est au centre de Destyarkazu, juste au sud-est du grand rond-point.",
+    "Cherche un clocher coloré au milieu de la ville.",
+  ],
+  [
+    "Trouve Tesheratshorskob, la maison des policiers de mer.",
+    3448,
+    4700,
+    0.05,
+    "La police de mer surveille le chenal, au sud-est du château.",
+    "Elle est au bord de l’eau, à l’est du château.",
+  ],
+  [
+    "Montre le lac de Destyarkazu.",
+    580,
+    1990,
+    0.05,
+    "Le lac et ses arbres sont à l’ouest de la ville.",
+    "Il est dans la moitié ouest de la ville.",
+  ],
 ];
 const mapQuestions = () =>
   mapPlaces.map(([text, x, y, r, info, hint]) => ({
@@ -119,12 +214,9 @@ function castleQuestions(rand) {
       "Göraudaya est l’arène du domaine royal.",
       photo("arene"),
     ),
-    write(
-      "Comment s’appelle le cheval blanc du roi ?",
-      ["Òodse", "Oodse"],
-      "Il s’appelle Òodse.",
-      { hint: "Son nom ressemble à celui du village Odse." },
-    ),
+    write("Comment s’appelle le cheval blanc du roi ?", ["Òodse", "Oodse"], "Il s’appelle Òodse.", {
+      hint: "Son nom ressemble à celui du village Odse.",
+    }),
     ask(
       rand,
       "Quel animal garde le château ?",
@@ -140,7 +232,12 @@ function castleQuestions(rand) {
     ask(
       rand,
       "Que veut dire FDTU, l’armée du roi ?",
-      ["Frángank Daste Tezornu", "Fjord Daste Tungday Uskob", "Flipör Dasteka Tezor Ulgung", "Fivarkaz Daste Tersho Uma"],
+      [
+        "Frángank Daste Tezornu",
+        "Fjord Daste Tungday Uskob",
+        "Flipör Dasteka Tezor Ulgung",
+        "Fivarkaz Daste Tersho Uma",
+      ],
       "Frángank Daste Tezornu est le nom de l’armée du roi.",
     ),
     ask(
@@ -193,8 +290,20 @@ function gameQuestions(rand) {
       ["Destyarkazuarkuan", "Radio Koun", "Kástuvaoshko", "Fivarkaz FM"],
       "Une seule radio, que l’on allume ou que l’on éteint : Destyarkazuarkuan.",
     ),
-    four(rand, "Odsedzarma", police, "Quelle police veille sur le village d’Odse ?", "Ses voitures sont bleu et blanc."),
-    four(rand, "Òrzeydzarma", police, "Quelle police parcourt la campagne du roi ?", "Ses voitures sont vert et blanc."),
+    four(
+      rand,
+      "Odsedzarma",
+      police,
+      "Quelle police veille sur le village d’Odse ?",
+      "Ses voitures sont bleu et blanc.",
+    ),
+    four(
+      rand,
+      "Òrzeydzarma",
+      police,
+      "Quelle police parcourt la campagne du roi ?",
+      "Ses voitures sont vert et blanc.",
+    ),
     four(rand, "Tesheratshorskob", police, "Quelle police navigue autour de l’île royale ?", "Les policiers de mer."),
     ask(
       rand,
@@ -207,9 +316,23 @@ function gameQuestions(rand) {
     four(rand, "Tungday", jobs, "Qui part pêcher à Odse ?", "Tungday connaît tous les bancs de poissons."),
     four(rand, "Isreza", jobs, "Qui tisse à Odse ?", "Isreza tient l’atelier de tissage."),
     four(rand, "Dinzarus", jobs, "Qui tient l’auberge d’Odse ?", "Dinzarus a toujours une chambre libre."),
-    four(rand, "Östéka", places, "Quelle est cette église ?", "Östéka, avec ses bulbes et ses toits de bois.", photo("osteka")),
+    four(
+      rand,
+      "Östéka",
+      places,
+      "Quelle est cette église ?",
+      "Östéka, avec ses bulbes et ses toits de bois.",
+      photo("osteka"),
+    ),
     four(rand, "Ragnarok", places, "Quel est ce temple ?", "Ragnarok, un temple de bois du Nord.", photo("ragnarok")),
-    four(rand, "Yekalyosta", places, "Quel bâtiment porte cette coupole ?", "Yekalyosta est l’observatoire de la ville.", photo("observatoire")),
+    four(
+      rand,
+      "Yekalyosta",
+      places,
+      "Quel bâtiment porte cette coupole ?",
+      "Yekalyosta est l’observatoire de la ville.",
+      photo("observatoire"),
+    ),
     ask(
       rand,
       "À quel hôtel est cette piscine ?",
@@ -230,12 +353,9 @@ function gameQuestions(rand) {
       ["Du miel", "Des armes", "Des bateaux", "Des chapeaux"],
       "Pól est vendeur de miel.",
     ),
-    write(
-      "Comment s’appelle toute l’île ?",
-      ["Kástuva"],
-      "Kástuva est le nom de l’île et de la commune.",
-      { hint: "Sept lettres. Son train s’appelle Kástuvaoshko." },
-    ),
+    write("Comment s’appelle toute l’île ?", ["Kástuva"], "Kástuva est le nom de l’île et de la commune.", {
+      hint: "Sept lettres. Son train s’appelle Kástuvaoshko.",
+    }),
     ask(
       rand,
       "Que trouve-t-on au milieu de la place ronde d’Odse ?",
@@ -263,7 +383,11 @@ const flagList = [
   ["Roumanie", bands("v", "#002b7f", "#fcd116", "#ce1126"), "Bleu, jaune et rouge."],
   ["Estonie", bands("h", "#0072ce", "#000000", "#ffffff"), "Le ciel, la terre et la neige."],
   ["Lituanie", bands("h", "#fdb913", "#006a44", "#c1272d"), "Jaune, vert et rouge."],
-  ["Lettonie", { bands: ["#9e3039", "#9e3039", "#ffffff", "#9e3039", "#9e3039"], dir: "h" }, "Un rouge sombre, presque brun."],
+  [
+    "Lettonie",
+    { bands: ["#9e3039", "#9e3039", "#ffffff", "#9e3039", "#9e3039"], dir: "h" },
+    "Un rouge sombre, presque brun.",
+  ],
   ["Pologne", bands("h", "#ffffff", "#dc143c"), "Blanc en haut, rouge en bas."],
   ["Ukraine", bands("h", "#0057b7", "#ffd700"), "Le ciel au-dessus des champs de blé."],
   ["Danemark", cross(0.143, "#c8102e", "#ffffff"), "Le Dannebrog, la plus ancienne croix nordique."],
@@ -424,19 +548,84 @@ function wordQuestions(rand, n = 12) {
 /* ---- Oreille royale : les airs sont joués ici même, note par note ---- */
 // [titre, vitesse, "note durée …", précision]. Tous ces airs sont dans le domaine public.
 const tunes = [
-  ["Au clair de la lune", 0.42, "C4 1 C4 1 C4 1 D4 1 E4 2 D4 2 C4 1 E4 1 D4 1 D4 1 C4 3", "Une chanson française du XVIIIᵉ siècle."],
-  ["Frère Jacques", 0.4, "C4 1 D4 1 E4 1 C4 1 C4 1 D4 1 E4 1 C4 1 E4 1 F4 1 G4 2 E4 1 F4 1 G4 2", "On la chante en canon dans le monde entier."],
-  ["L’Ode à la joie", 0.42, "E4 1 E4 1 F4 1 G4 1 G4 1 F4 1 E4 1 D4 1 C4 1 C4 1 D4 1 E4 1 E4 1.5 D4 .5 D4 2", "Beethoven, neuvième symphonie. C’est l’hymne de l’Europe."],
-  ["Ah ! vous dirai-je, maman", 0.42, "C4 1 C4 1 G4 1 G4 1 A4 1 A4 1 G4 2 F4 1 F4 1 E4 1 E4 1 D4 1 D4 1 C4 2", "Mozart en a écrit douze variations."],
-  ["Vive le vent", 0.34, "E4 1 E4 1 E4 2 E4 1 E4 1 E4 2 E4 1 G4 1 C4 1.5 D4 .5 E4 4", "L’air vient de Jingle Bells, 1857."],
-  ["Douce nuit", 0.46, "G4 1.5 A4 .5 G4 1 E4 3 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 B4 3 C5 2 C5 1 G4 3", "Écrite en Autriche, jouée la première fois en 1818."],
-  ["La Marseillaise", 0.5, "D4 .25 D4 .75 D4 .25 G4 1 G4 1 A4 1 A4 1 D5 1.5 B4 .5 G4 .75 G4 .25 B4 .75 G4 .25 E4 1 C5 2 A4 .75 F#4 .25 G4 2", "Rouget de Lisle, 1792."],
-  ["Greensleeves", 0.26, "A4 1 C5 2 D5 1 E5 1.5 F5 .5 E5 1 D5 2 B4 1 G4 1.5 A4 .5 B4 1 C5 2 A4 1 A4 1.5 G#4 .5 A4 1 B4 2 G#4 1 E4 3", "Un air anglais du XVIᵉ siècle."],
-  ["Korobeïniki", 0.38, "E5 1 B4 .5 C5 .5 D5 1 C5 .5 B4 .5 A4 1 A4 .5 C5 .5 E5 1 D5 .5 C5 .5 B4 1.5 C5 .5 D5 1 E5 1 C5 1 A4 1 A4 2", "Une chanson russe de 1861, devenue célèbre avec un jeu de briques."],
-  ["La Lettre à Élise", 0.2, "E5 1 D#5 1 E5 1 D#5 1 E5 1 B4 1 D5 1 C5 1 A4 3 C4 1 E4 1 A4 1 B4 3 E4 1 G#4 1 B4 1 C5 3", "Beethoven, vers 1810."],
-  ["La Petite Musique de nuit", 0.36, "G4 1.5 D4 .5 G4 1.5 D4 .5 G4 .5 D4 .5 G4 .5 B4 .5 D5 2 C5 1.5 A4 .5 C5 1.5 A4 .5 C5 .5 A4 .5 F#4 .5 A4 .5 D4 2", "Mozart, 1787."],
-  ["Sur le pont d’Avignon", 0.32, "F4 1 F4 1 F4 2 G4 1 G4 1 G4 2 A4 1 A#4 1 C5 1 F4 1 E4 1 F4 1 G4 1 C4 1 F4 1 F4 1 F4 2", "Le vrai pont s’arrête au milieu du Rhône."],
-  ["Le Printemps de Vivaldi", 0.4, "E5 1 G#5 1 G#5 1 G#5 1 F#5 .5 E5 .5 B5 3 B5 .5 A5 .5 G#5 1 G#5 1 G#5 1 F#5 .5 E5 .5 B5 3", "La première des Quatre Saisons, publiée en 1725."],
+  [
+    "Au clair de la lune",
+    0.42,
+    "C4 1 C4 1 C4 1 D4 1 E4 2 D4 2 C4 1 E4 1 D4 1 D4 1 C4 3",
+    "Une chanson française du XVIIIᵉ siècle.",
+  ],
+  [
+    "Frère Jacques",
+    0.4,
+    "C4 1 D4 1 E4 1 C4 1 C4 1 D4 1 E4 1 C4 1 E4 1 F4 1 G4 2 E4 1 F4 1 G4 2",
+    "On la chante en canon dans le monde entier.",
+  ],
+  [
+    "L’Ode à la joie",
+    0.42,
+    "E4 1 E4 1 F4 1 G4 1 G4 1 F4 1 E4 1 D4 1 C4 1 C4 1 D4 1 E4 1 E4 1.5 D4 .5 D4 2",
+    "Beethoven, neuvième symphonie. C’est l’hymne de l’Europe.",
+  ],
+  [
+    "Ah ! vous dirai-je, maman",
+    0.42,
+    "C4 1 C4 1 G4 1 G4 1 A4 1 A4 1 G4 2 F4 1 F4 1 E4 1 E4 1 D4 1 D4 1 C4 2",
+    "Mozart en a écrit douze variations.",
+  ],
+  [
+    "Vive le vent",
+    0.34,
+    "E4 1 E4 1 E4 2 E4 1 E4 1 E4 2 E4 1 G4 1 C4 1.5 D4 .5 E4 4",
+    "L’air vient de Jingle Bells, 1857.",
+  ],
+  [
+    "Douce nuit",
+    0.46,
+    "G4 1.5 A4 .5 G4 1 E4 3 G4 1.5 A4 .5 G4 1 E4 3 D5 2 D5 1 B4 3 C5 2 C5 1 G4 3",
+    "Écrite en Autriche, jouée la première fois en 1818.",
+  ],
+  [
+    "La Marseillaise",
+    0.5,
+    "D4 .25 D4 .75 D4 .25 G4 1 G4 1 A4 1 A4 1 D5 1.5 B4 .5 G4 .75 G4 .25 B4 .75 G4 .25 E4 1 C5 2 A4 .75 F#4 .25 G4 2",
+    "Rouget de Lisle, 1792.",
+  ],
+  [
+    "Greensleeves",
+    0.26,
+    "A4 1 C5 2 D5 1 E5 1.5 F5 .5 E5 1 D5 2 B4 1 G4 1.5 A4 .5 B4 1 C5 2 A4 1 A4 1.5 G#4 .5 A4 1 B4 2 G#4 1 E4 3",
+    "Un air anglais du XVIᵉ siècle.",
+  ],
+  [
+    "Korobeïniki",
+    0.38,
+    "E5 1 B4 .5 C5 .5 D5 1 C5 .5 B4 .5 A4 1 A4 .5 C5 .5 E5 1 D5 .5 C5 .5 B4 1.5 C5 .5 D5 1 E5 1 C5 1 A4 1 A4 2",
+    "Une chanson russe de 1861, devenue célèbre avec un jeu de briques.",
+  ],
+  [
+    "La Lettre à Élise",
+    0.2,
+    "E5 1 D#5 1 E5 1 D#5 1 E5 1 B4 1 D5 1 C5 1 A4 3 C4 1 E4 1 A4 1 B4 3 E4 1 G#4 1 B4 1 C5 3",
+    "Beethoven, vers 1810.",
+  ],
+  [
+    "La Petite Musique de nuit",
+    0.36,
+    "G4 1.5 D4 .5 G4 1.5 D4 .5 G4 .5 D4 .5 G4 .5 B4 .5 D5 2 C5 1.5 A4 .5 C5 1.5 A4 .5 C5 .5 A4 .5 F#4 .5 A4 .5 D4 2",
+    "Mozart, 1787.",
+  ],
+  [
+    "Sur le pont d’Avignon",
+    0.32,
+    "F4 1 F4 1 F4 2 G4 1 G4 1 G4 2 A4 1 A#4 1 C5 1 F4 1 E4 1 F4 1 G4 1 C4 1 F4 1 F4 1 F4 2",
+    "Le vrai pont s’arrête au milieu du Rhône.",
+  ],
+  [
+    "Le Printemps de Vivaldi",
+    0.4,
+    "E5 1 G#5 1 G#5 1 G#5 1 F#5 .5 E5 .5 B5 3 B5 .5 A5 .5 G#5 1 G#5 1 G#5 1 F#5 .5 E5 .5 B5 3",
+    "La première des Quatre Saisons, publiée en 1725.",
+  ],
 ];
 const pitch = (name) => {
   const [, step, sharp, octave] = /^([A-G])(#?)(\d)$/.exec(name);
@@ -525,18 +714,12 @@ function earQuestions(rand, n = 12) {
         ],
       },
     ),
-    ask(
-      rand,
-      "Combien de notes entends-tu ?",
-      [count, count + 1, count - 1, count + 2],
-      `Il y en a ${count}.`,
-      {
-        notes: Array.from({ length: count }, (_, i) => [
-          base * 2 ** (steps[Math.floor(rand() * steps.length)] / 12),
-          0.08 + i * 0.27,
-        ]),
-      },
-    ),
+    ask(rand, "Combien de notes entends-tu ?", [count, count + 1, count - 1, count + 2], `Il y en a ${count}.`, {
+      notes: Array.from({ length: count }, (_, i) => [
+        base * 2 ** (steps[Math.floor(rand() * steps.length)] / 12),
+        0.08 + i * 0.27,
+      ]),
+    }),
     ask(
       rand,
       "Cet accord est-il majeur (lumineux) ou mineur (triste) ?",
@@ -547,7 +730,9 @@ function earQuestions(rand, n = 12) {
     ask(
       rand,
       "Quelle gamme entends-tu : elle monte ou elle descend ?",
-      up ? ["Elle descend", "Elle monte", "Elle monte puis descend"] : ["Elle monte puis descend", "Elle monte", "Elle descend"],
+      up
+        ? ["Elle descend", "Elle monte", "Elle monte puis descend"]
+        : ["Elle monte puis descend", "Elle monte", "Elle descend"],
       "",
       {
         notes: (up ? [12, 11, 9, 7, 5, 4, 2, 0] : [0, 2, 4, 5, 7, 5, 4, 2, 0]).map((s, i) => [
@@ -563,21 +748,95 @@ function earQuestions(rand, n = 12) {
 /* ---- Légendes du Nord et de Bretagne ---- */
 function legendQuestions(rand) {
   return [
-    ask(rand, "Comment s’appellent les deux corbeaux d’Odin ?", ["Hugin et Munin", "Geri et Freki", "Sköll et Hati", "Fafnir et Regin"], "Hugin est la pensée, Munin la mémoire. Geri et Freki sont ses loups."),
-    ask(rand, "Quel est le nom du marteau de Thor ?", ["Mjöllnir", "Gungnir", "Gram", "Draupnir"], "Gungnir est la lance d’Odin."),
-    ask(rand, "Quel arbre géant relie les neuf mondes ?", ["Yggdrasil", "Irminsul", "Brocéliande", "Mímir"], "Yggdrasil est un frêne."),
-    ask(rand, "Combien de pattes a Sleipnir, le cheval d’Odin ?", ["Huit", "Six", "Quatre", "Dix"], "Huit pattes, et il galope sur la mer comme dans les airs."),
-    ask(rand, "Qu’est-ce que le Bifröst ?", ["Un pont arc-en-ciel", "Un bateau", "Une épée", "Un hiver sans fin"], "Il relie le monde des hommes à celui des dieux."),
-    ask(rand, "Par quel loup Odin sera-t-il dévoré à la fin du monde ?", ["Fenrir", "Garm", "Hati", "Geri"], "Fenrir est un fils de Loki."),
-    ask(rand, "Quel serpent fait le tour du monde sous la mer ?", ["Jörmungandr", "Nidhögg", "Fafnir", "Kraken"], "Il se mord la queue."),
-    ask(rand, "Quel jour de la semaine porte le nom de Thor ?", ["Jeudi", "Mardi", "Mercredi", "Samedi"], "Torsdag en danois, suédois et norvégien, Thursday en anglais."),
-    ask(rand, "Quelle ville bretonne a été engloutie par la mer ?", ["Ys", "Vannes", "Carnac", "Quimper"], "La ville d’Ys, dans la baie de Douarnenez selon la légende."),
-    ask(rand, "Qui était le roi de la ville d’Ys ?", ["Gradlon", "Arthur", "Marc", "Nominoë"], "Sa fille s’appelle Dahut."),
-    ask(rand, "Qui enferme Merlin dans une prison d’air ?", ["Viviane", "Morgane", "Guenièvre", "Dahut"], "La fée Viviane, dans la forêt de Brocéliande."),
-    ask(rand, "En Bretagne, qui passe la nuit avec sa charrette qui grince ?", ["L’Ankou", "Un korrigan", "Le Bugul-noz", "Merlin"], "L’Ankou vient chercher les morts."),
-    ask(rand, "Qui danse la nuit autour des menhirs ?", ["Les korrigans", "Les Valkyries", "Les trolls", "Les elfes"], "Gare à celui qui entre dans leur ronde."),
-    ask(rand, "Dans quel pays raconte-t-on le Kalevala ?", ["La Finlande", "L’Islande", "Le Danemark", "L’Irlande"], "Son héros Väinämöinen joue du kantele."),
-    sort("Range ces jours danois dans l’ordre de la semaine.", ["Tirsdag (Tyr)", "Onsdag (Odin)", "Torsdag (Thor)", "Fredag (Frigg ou Freyja)"], "En danois et en norvégien, quatre jours portent encore le nom des dieux."),
+    ask(
+      rand,
+      "Comment s’appellent les deux corbeaux d’Odin ?",
+      ["Hugin et Munin", "Geri et Freki", "Sköll et Hati", "Fafnir et Regin"],
+      "Hugin est la pensée, Munin la mémoire. Geri et Freki sont ses loups.",
+    ),
+    ask(
+      rand,
+      "Quel est le nom du marteau de Thor ?",
+      ["Mjöllnir", "Gungnir", "Gram", "Draupnir"],
+      "Gungnir est la lance d’Odin.",
+    ),
+    ask(
+      rand,
+      "Quel arbre géant relie les neuf mondes ?",
+      ["Yggdrasil", "Irminsul", "Brocéliande", "Mímir"],
+      "Yggdrasil est un frêne.",
+    ),
+    ask(
+      rand,
+      "Combien de pattes a Sleipnir, le cheval d’Odin ?",
+      ["Huit", "Six", "Quatre", "Dix"],
+      "Huit pattes, et il galope sur la mer comme dans les airs.",
+    ),
+    ask(
+      rand,
+      "Qu’est-ce que le Bifröst ?",
+      ["Un pont arc-en-ciel", "Un bateau", "Une épée", "Un hiver sans fin"],
+      "Il relie le monde des hommes à celui des dieux.",
+    ),
+    ask(
+      rand,
+      "Par quel loup Odin sera-t-il dévoré à la fin du monde ?",
+      ["Fenrir", "Garm", "Hati", "Geri"],
+      "Fenrir est un fils de Loki.",
+    ),
+    ask(
+      rand,
+      "Quel serpent fait le tour du monde sous la mer ?",
+      ["Jörmungandr", "Nidhögg", "Fafnir", "Kraken"],
+      "Il se mord la queue.",
+    ),
+    ask(
+      rand,
+      "Quel jour de la semaine porte le nom de Thor ?",
+      ["Jeudi", "Mardi", "Mercredi", "Samedi"],
+      "Torsdag en danois, suédois et norvégien, Thursday en anglais.",
+    ),
+    ask(
+      rand,
+      "Quelle ville bretonne a été engloutie par la mer ?",
+      ["Ys", "Vannes", "Carnac", "Quimper"],
+      "La ville d’Ys, dans la baie de Douarnenez selon la légende.",
+    ),
+    ask(
+      rand,
+      "Qui était le roi de la ville d’Ys ?",
+      ["Gradlon", "Arthur", "Marc", "Nominoë"],
+      "Sa fille s’appelle Dahut.",
+    ),
+    ask(
+      rand,
+      "Qui enferme Merlin dans une prison d’air ?",
+      ["Viviane", "Morgane", "Guenièvre", "Dahut"],
+      "La fée Viviane, dans la forêt de Brocéliande.",
+    ),
+    ask(
+      rand,
+      "En Bretagne, qui passe la nuit avec sa charrette qui grince ?",
+      ["L’Ankou", "Un korrigan", "Le Bugul-noz", "Merlin"],
+      "L’Ankou vient chercher les morts.",
+    ),
+    ask(
+      rand,
+      "Qui danse la nuit autour des menhirs ?",
+      ["Les korrigans", "Les Valkyries", "Les trolls", "Les elfes"],
+      "Gare à celui qui entre dans leur ronde.",
+    ),
+    ask(
+      rand,
+      "Dans quel pays raconte-t-on le Kalevala ?",
+      ["La Finlande", "L’Islande", "Le Danemark", "L’Irlande"],
+      "Son héros Väinämöinen joue du kantele.",
+    ),
+    sort(
+      "Range ces jours danois dans l’ordre de la semaine.",
+      ["Tirsdag (Tyr)", "Onsdag (Odin)", "Torsdag (Thor)", "Fredag (Frigg ou Freyja)"],
+      "En danois et en norvégien, quatre jours portent encore le nom des dieux.",
+    ),
   ];
 }
 
@@ -687,31 +946,158 @@ function sums(rand, n = 15) {
 /* ---- Nouvel an ---- */
 function newYearQuestions(rand) {
   return [
-    ask(rand, "Que mange-t-on en Espagne aux douze coups de minuit ?", ["Douze grains de raisin", "Douze huîtres", "Des lentilles", "Un gâteau"], "Un grain à chaque coup de cloche."),
-    ask(rand, "Que fait-on au Danemark à minuit pile ?", ["On saute d’une chaise", "On se jette à l’eau", "On casse un miroir", "On éteint tout"], "On saute dans la nouvelle année."),
-    ask(rand, "Que casse-t-on devant la porte des amis au Danemark ?", ["De la vaisselle", "Des œufs", "Des bouteilles", "Des noix"], "Plus il y a d’assiettes cassées, plus on a d’amis."),
-    ask(rand, "Comment s’appelle le réveillon en Écosse ?", ["Hogmanay", "Samhain", "Beltane", "Burns Night"], "On y chante Auld Lang Syne."),
-    ask(rand, "Combien de coups de cloche sonnent les temples japonais ?", ["108", "12", "31", "365"], "Un pour chacune des 108 passions du bouddhisme."),
-    ask(rand, "Quelle couleur porte-t-on au Brésil ce soir-là ?", ["Le blanc", "Le noir", "Le rouge", "Le violet"], "Le blanc appelle la paix. On saute aussi sept vagues."),
-    ask(rand, "Quel pays entre le premier dans la nouvelle année ?", ["Les Kiribati", "Le Japon", "La Nouvelle-Zélande", "L’Islande"], "Ses îles de l’est sont quatorze heures en avance sur Londres."),
-    ask(rand, "Que veut dire « Bloavezh mat » ?", ["Bonne année en breton", "Joyeux Noël en breton", "Bonne nuit en gallois", "Santé en irlandais"], "Bloavezh mat !"),
-    ask(rand, "Que cache-t-on dans la vassilopita, le gâteau grec du nouvel an ?", ["Une pièce", "Une fève", "Une bague", "Un clou de girofle"], "Celui qui la trouve aura de la chance toute l’année."),
-    ask(rand, "Que veut dire « Gott nytt år » en suédois ?", ["Bonne année", "Bonne nuit", "Bon appétit", "Bon voyage"], "Godt nytår en danois, godt nytt år en norvégien."),
+    ask(
+      rand,
+      "Que mange-t-on en Espagne aux douze coups de minuit ?",
+      ["Douze grains de raisin", "Douze huîtres", "Des lentilles", "Un gâteau"],
+      "Un grain à chaque coup de cloche.",
+    ),
+    ask(
+      rand,
+      "Que fait-on au Danemark à minuit pile ?",
+      ["On saute d’une chaise", "On se jette à l’eau", "On casse un miroir", "On éteint tout"],
+      "On saute dans la nouvelle année.",
+    ),
+    ask(
+      rand,
+      "Que casse-t-on devant la porte des amis au Danemark ?",
+      ["De la vaisselle", "Des œufs", "Des bouteilles", "Des noix"],
+      "Plus il y a d’assiettes cassées, plus on a d’amis.",
+    ),
+    ask(
+      rand,
+      "Comment s’appelle le réveillon en Écosse ?",
+      ["Hogmanay", "Samhain", "Beltane", "Burns Night"],
+      "On y chante Auld Lang Syne.",
+    ),
+    ask(
+      rand,
+      "Combien de coups de cloche sonnent les temples japonais ?",
+      ["108", "12", "31", "365"],
+      "Un pour chacune des 108 passions du bouddhisme.",
+    ),
+    ask(
+      rand,
+      "Quelle couleur porte-t-on au Brésil ce soir-là ?",
+      ["Le blanc", "Le noir", "Le rouge", "Le violet"],
+      "Le blanc appelle la paix. On saute aussi sept vagues.",
+    ),
+    ask(
+      rand,
+      "Quel pays entre le premier dans la nouvelle année ?",
+      ["Les Kiribati", "Le Japon", "La Nouvelle-Zélande", "L’Islande"],
+      "Ses îles de l’est sont quatorze heures en avance sur Londres.",
+    ),
+    ask(
+      rand,
+      "Que veut dire « Bloavezh mat » ?",
+      ["Bonne année en breton", "Joyeux Noël en breton", "Bonne nuit en gallois", "Santé en irlandais"],
+      "Bloavezh mat !",
+    ),
+    ask(
+      rand,
+      "Que cache-t-on dans la vassilopita, le gâteau grec du nouvel an ?",
+      ["Une pièce", "Une fève", "Une bague", "Un clou de girofle"],
+      "Celui qui la trouve aura de la chance toute l’année.",
+    ),
+    ask(
+      rand,
+      "Que veut dire « Gott nytt år » en suédois ?",
+      ["Bonne année", "Bonne nuit", "Bon appétit", "Bon voyage"],
+      "Godt nytår en danois, godt nytt år en norvégien.",
+    ),
   ];
 }
 
 const packs = [
-  { n: 1, title: "Kástuva sur la carte", cover: "carte", count: 12, about: "Pose ton repère sur l’île d’Obaytar vue du ciel.", make: mapQuestions },
-  { n: 2, title: "Dasteorguaska, le château du roi", cover: "chateau", count: 14, about: "Ses salles, son arène, ses gardes.", make: castleQuestions },
-  { n: 3, title: "Obaytar, le grand quiz", cover: "obaytar", count: 15, about: "Les armées, les polices et les habitants de Kástuva.", make: (r) => drawLots(gameQuestions(r), r, 15) },
-  { n: 4, title: "Tavissiv, premiers mots", cover: "tavissiv", count: 12, about: "Les premiers mots de la langue de Franck.", make: wordQuestions },
-  { n: 5, title: "Oreille royale", cover: "oreille", count: 12, about: "Monte le son : des airs à reconnaître.", make: earQuestions },
-  { n: 6, title: "Drapeaux d’Europe", cover: "drapeaux", count: 15, about: "Quatorze drapeaux à reconnaître, un à dessiner.", make: (r) => [...flagQuestions(r), drawFlag] },
-  { n: 7, title: "Légendes du Nord et de Bretagne", cover: "legendes", count: 15, about: "Odin, la ville d’Ys et les korrigans.", make: (r) => drawLots(legendQuestions(r), r) },
-  { n: 8, title: "Dire merci en Europe", cover: "merci", count: 14, about: "Vingt et une façons de dire merci.", make: thanksQuestions },
-  { n: 9, title: "Calcul éclair", cover: "calcul", count: 15, about: "De nouveaux calculs à chaque partie.", make: sums },
-  { n: 10, title: "Nouvel an autour du monde", cover: "nouvelan", count: 10, about: "Raisins, vaisselle cassée et cent huit coups de cloche.", make: (r) => drawLots(newYearQuestions(r), r) },
-  { n: 11, title: "Le grand mélange", cover: "melange", count: 20, about: "Vingt questions au hasard, prises partout.", make: (r) => mixture(r, 20) },
+  {
+    n: 1,
+    title: "Kástuva sur la carte",
+    cover: "carte",
+    count: 12,
+    about: "Pose ton repère sur l’île d’Obaytar vue du ciel.",
+    make: mapQuestions,
+  },
+  {
+    n: 2,
+    title: "Dasteorguaska, le château du roi",
+    cover: "chateau",
+    count: 14,
+    about: "Ses salles, son arène, ses gardes.",
+    make: castleQuestions,
+  },
+  {
+    n: 3,
+    title: "Obaytar, le grand quiz",
+    cover: "obaytar",
+    count: 15,
+    about: "Les armées, les polices et les habitants de Kástuva.",
+    make: (r) => drawLots(gameQuestions(r), r, 15),
+  },
+  {
+    n: 4,
+    title: "Tavissiv, premiers mots",
+    cover: "tavissiv",
+    count: 12,
+    about: "Les premiers mots de la langue de Franck.",
+    make: wordQuestions,
+  },
+  {
+    n: 5,
+    title: "Oreille royale",
+    cover: "oreille",
+    count: 12,
+    about: "Monte le son : des airs à reconnaître.",
+    make: earQuestions,
+  },
+  {
+    n: 6,
+    title: "Drapeaux d’Europe",
+    cover: "drapeaux",
+    count: 15,
+    about: "Quatorze drapeaux à reconnaître, un à dessiner.",
+    make: (r) => [...flagQuestions(r), drawFlag],
+  },
+  {
+    n: 7,
+    title: "Légendes du Nord et de Bretagne",
+    cover: "legendes",
+    count: 15,
+    about: "Odin, la ville d’Ys et les korrigans.",
+    make: (r) => drawLots(legendQuestions(r), r),
+  },
+  {
+    n: 8,
+    title: "Dire merci en Europe",
+    cover: "merci",
+    count: 14,
+    about: "Vingt et une façons de dire merci.",
+    make: thanksQuestions,
+  },
+  {
+    n: 9,
+    title: "Calcul éclair",
+    cover: "calcul",
+    count: 15,
+    about: "De nouveaux calculs à chaque partie.",
+    make: sums,
+  },
+  {
+    n: 10,
+    title: "Nouvel an autour du monde",
+    cover: "nouvelan",
+    count: 10,
+    about: "Raisins, vaisselle cassée et cent huit coups de cloche.",
+    make: (r) => drawLots(newYearQuestions(r), r),
+  },
+  {
+    n: 11,
+    title: "Le grand mélange",
+    cover: "melange",
+    count: 20,
+    about: "Vingt questions au hasard, prises partout.",
+    make: (r) => mixPlus(r, 20),
+  },
 ].map((p) => ({ ...p, id: packId(p.n), art: p.n % 6, builtin: true, published: true, locked: false }));
 
 // Un peu de tout. Les questions de dessin restent dans leur collection.
@@ -751,7 +1137,8 @@ function dailyStreak() {
   const log = dailyLog();
   return log && log.day >= todayNumber() - 1 ? Math.max(1, log.streak | 0) : 0;
 }
-const packOf = (id) => (id === dailyId ? dailyQuiz() : packs.find((p) => p.id === id));
+const packOf = (id) =>
+  id === dailyId ? dailyQuiz() : id === endlessId ? endlessQuiz() : packs.find((p) => p.id === id);
 
 // Les images sont téléchargées seulement quand on joue, une fois chacune.
 async function fetchPicture(name) {
@@ -764,17 +1151,8 @@ async function fetchPicture(name) {
 async function openPack(pack, draw) {
   const seed = pack.daily ? pack.daily * 7919 + 17 : (draw ?? Math.floor(Math.random() * 4294967296));
   const rand = seeded(seed);
-  const list = pack.daily ? mixture(rand, 8) : pack.make(rand);
-  const pictures = new Map();
-  for (const q of list)
-    if (q.picture && !pictures.has(q.picture)) pictures.set(q.picture, fetchPicture(q.picture));
-  const questions = await Promise.all(
-    list.map(async ({ picture, flag, drawnFlag, notes, ...q }) => ({
-      ...q,
-      media: picture ? await pictures.get(picture) : flag ? await paintFlag(flag) : notes ? playOut(notes) : null,
-      ...(drawnFlag ? { model: await paintFlag(drawnFlag) } : {}),
-    })),
-  );
+  if (pack.endless) return openEndless(pack, seed);
+  const questions = await dress(pack.daily ? mixPlus(rand, 8) : pack.make(rand));
   return {
     id: pack.id,
     title: pack.title,
@@ -787,4 +1165,16 @@ async function openPack(pack, draw) {
     published: true,
     questions,
   };
+}
+// Habille une liste de questions : photos, drapeaux et airs deviennent de vrais médias.
+async function dress(list) {
+  const pictures = new Map();
+  for (const q of list) if (q.picture && !pictures.has(q.picture)) pictures.set(q.picture, fetchPicture(q.picture));
+  return Promise.all(
+    list.map(async ({ picture, flag, drawnFlag, notes, ...q }) => ({
+      ...q,
+      media: picture ? await pictures.get(picture) : flag ? await paintFlag(flag) : notes ? playOut(notes) : null,
+      ...(drawnFlag ? { model: await paintFlag(drawnFlag) } : {}),
+    })),
+  );
 }

@@ -4,6 +4,8 @@ Object.assign(glyphs, {
   turbo: '<path d="M3 19a10 10 0 1 1 18 0H3ZM12 15l4-7M6 13h1m11 0h-1M8 8l1 1"/><circle cx="12" cy="15" r="1.5"/>',
   duo: '<circle cx="7" cy="6" r="3"/><circle cx="17" cy="18" r="3"/><path d="M3 14c0-3 1-4 4-4M21 10c0 3-1 4-4 4M5 21 19 3"/>',
   exam: '<path d="M6 4H4v18h16V4h-2M9 2h6v4H9zM8 11h8m-8 5h5"/>',
+  endless:
+    '<path d="M7 7c-3 0-5 2.2-5 5s2 5 5 5c4.5 0 5.500-10 10-10 3 0 5 2.200 5 5s-2 5-5 5c-4.500 0-5.500-10-10-10Z"/>',
   redo: '<path d="M3 12a9 9 0 1 1 3 6.7M3 5v7h7M12 9v6m-3-3h6"/>',
   castle: '<path d="M2 21V5h3v3h3V5h2v7h4V5h2v3h3V5h3v16h-8v-4a2 2 0 0 0-4 0v4z"/>',
 });
@@ -87,6 +89,13 @@ const modes = [
       "Rejoins le trône avec deux vies. Chaque erreur coûte une vie. Une salle sans faute en rend une, jusqu’à trois.",
   },
 ];
+modes.push({
+  id: "endless",
+  name: "Sans fin",
+  glyph: "endless",
+  hidden: true,
+  detail: "Trois vies, des questions à l’infini.",
+});
 const modeInfo = (id) => modes.find((mode) => mode.id === id) || modes[0];
 const prefDefaults = {
   mode: "classic",
@@ -116,7 +125,8 @@ const prefChoices = {
 };
 function getPreferences() {
   const prefs = read("settings", {}) || {};
-  const out = { ...prefDefaults, mode: modeInfo(prefs.mode).id };
+  const known = modeInfo(prefs.mode);
+  const out = { ...prefDefaults, mode: known.hidden ? "classic" : known.id };
   for (const key of Object.keys(out)) {
     if (typeof out[key] === "boolean" && typeof prefs[key] === "boolean") out[key] = prefs[key];
     else if (prefChoices[key]?.includes(prefs[key])) out[key] = prefs[key];
@@ -149,6 +159,7 @@ const modeColors = {
   memory: "#cdb8ff",
   exam: "#c7d7e9",
   palace: "#ffda89",
+  endless: "#ff9ad5",
 };
 function jokerPreference() {
   if (["memory", "exam"].includes(preferences.mode))
@@ -157,7 +168,13 @@ function jokerPreference() {
 }
 function modePanel() {
   return `<section class="mode-panel" aria-label="Mode et réglages">
-  <div class="mode-grid" role="group" aria-label="Choisir le mode de jeu">${modes.map((m) => `<button type="button" class="mode-choice" data-do="choose-mode" data-mode="${m.id}" style="--mark:${modeColors[m.id]}" aria-pressed="${m.id === preferences.mode}">${icon(m.glyph, 21)}${m.name}<i>${icon("tick", 13)}</i></button>`).join("")}</div>
+  <div class="mode-grid" role="group" aria-label="Choisir le mode de jeu">${modes
+    .filter((m) => !m.hidden)
+    .map(
+      (m) =>
+        `<button type="button" class="mode-choice" data-do="choose-mode" data-mode="${m.id}" style="--mark:${modeColors[m.id]}" aria-pressed="${m.id === preferences.mode}">${icon(m.glyph, 21)}${m.name}<i>${icon("tick", 13)}</i></button>`,
+    )
+    .join("")}</div>
   <div class="mode-details" aria-live="polite">${modeDetails()}${trialCard(preferences.mode)}</div>
   <details class="tuning"><summary>${icon("sliders", 19)}Réglages de la partie ${icon("down", 18)}</summary>
     ${modeSelect("limit", "Questions maximum")}
@@ -254,13 +271,19 @@ function start(data, subset, cache = new Map()) {
   const conf = { ...preferences };
   if (data.daily || data.against !== undefined)
     Object.assign(conf, { mode: "classic", random: false, limit: 0, jokers: false, mix: !data.daily });
+  if (data.trying) Object.assign(conf, { mode: "classic", random: false, limit: 0, jokers: false });
+  if (data.endless) Object.assign(conf, { mode: "endless", random: false, limit: 0, jokers: false });
   if (data.preview) Object.assign(conf, { mode: "classic", mix: true, random: false, limit: 0, jokers: true });
   if (subset) Object.assign(conf, { mode: "review", limit: 0 });
   if (conf.mode === "exam" || conf.mode === "memory") conf.jokers = false;
   const source = subset || data.questions;
-  const questions = (conf.random ? shuffle(source) : source).slice(0, conf.limit || source.length);
+  // En mode Sans fin, la liste d’origine s’allonge pendant la partie : elle n’est pas copiée.
+  const endless = !!data.endless && !subset;
+  const questions = endless ? source : (conf.random ? shuffle(source) : source).slice(0, conf.limit || source.length);
   run = {
     ...data,
+    endless,
+    before: endless ? endlessBest() : 0,
     source: data,
     questions,
     count: questions.length,
@@ -275,7 +298,7 @@ function start(data, subset, cache = new Map()) {
     longest: 0,
     wrong: [],
     review: [],
-    lives: conf.mode === "palace" ? 2 : conf.lives,
+    lives: conf.mode === "palace" ? 2 : conf.mode === "endless" ? 3 : conf.lives,
     bank: conf.bank * 1000,
     turbo: 20,
     duel: 0,
@@ -292,15 +315,27 @@ function start(data, subset, cache = new Map()) {
 function pauseGame() {
   if (!run || screen !== "game" || modal.open) return;
   openModal(
-    `<div class="guide-head">${piboPortrait}<div><small>${modeInfo(run.mode).name} · ${run.index + 1} / ${run.questions.length}</small><h2 id="modal-title">Pause</h2></div></div>
-  <p>${esc(run.title)}</p><button class="btn primary full" data-do="dismiss">${icon("play")}Reprendre</button>
+    `<div class="guide-head">${piboPortrait}<div><small>${modeInfo(run.mode).name} · ${run.endless ? "question " + (run.index + 1) : run.index + 1 + " / " + run.questions.length}</small><h2 id="modal-title">Pause</h2></div></div>
+  <p>${esc(run.title)}</p>${run.preview ? "" : `<p class="stay">${icon("eye", 18)}<span>Reste sur cette page : si tu la quittes, la question est perdue, même en pause.</span></p>`}<button class="btn primary full" data-do="dismiss">${icon("play")}Reprendre</button>
+  ${run.endless && run.review.length ? `<button class="btn secondary full" data-do="stop-endless">${icon("cup", 18)}Arrêter et garder mon score</button>` : ""}
   <button class="minor" data-do="quit">${run.preview ? "Revenir à l’éditeur" : "Quitter la partie"}</button>`,
     "game-pause",
   );
 }
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && screen === "game" && !run?.done) pauseGame();
-});
+// Règle du jeu : quitter la page fait perdre la question en cours, même pendant une pause.
+// Rien n’est perdu avant l’affichage de la question, ni une fois la réponse donnée.
+function pageLeft() {
+  if (!document.hidden || screen !== "game" || !run || run.done || run.locked) return;
+  if (run.preview) return pauseGame();
+  if (modal.open) {
+    modal.close();
+    modal.replaceChildren();
+  }
+  // En mode Mémoire, le jeu n’est pas encore monté : il l’est ici, pour montrer la correction dessus.
+  if (run.studying) recallQuestion();
+  answer(null, "left");
+}
+document.addEventListener("visibilitychange", pageLeft);
 const durationText = (seconds) => Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 function freezeClock() {
   if (!run || run.locked || run.tick == null) return;
@@ -325,12 +360,18 @@ function startClock(q) {
   run.elapsed = 0;
   run.limitMs =
     run.mode === "sprint"
-      ? run.bank
+      ? run.bank + extraTime(q)
       : run.mode === "turbo"
-        ? run.turbo * 1000
+        ? run.turbo * 1000 + extraTime(q)
         : run.mode === "chrono"
-          ? (q.seconds || run.conf.seconds) * 1000
-          : 0;
+          ? q.seconds
+            ? q.seconds * 1000
+            : run.conf.seconds * 1000 + extraTime(q)
+          : run.mode === "endless"
+            ? endlessTime() + extraTime(q)
+            : 0;
+  if (["sprint", "duel", "endless"].includes(run.mode)) run.rival = run.conf.rival * 1000 + extraTime(q);
+  $("#elapsed").parentNode.classList.toggle("limited", !!run.limitMs);
   run.tick = null;
   clock = setInterval(tickClock, 120);
   if (document.hidden) pauseGame();

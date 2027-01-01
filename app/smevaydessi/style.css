@@ -442,7 +442,7 @@ dialog {
   color: #fff;
   padding: 30px;
   width: min(480px, 94%);
-  max-width: 94vw;
+  max-width: min(94vw, calc(100vw - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right))));
   max-height: 92dvh;
   overflow: auto;
   overscroll-behavior: contain;
@@ -460,17 +460,17 @@ dialog[open] {
 }
 dialog > .circle:first-child {
   position: absolute;
-  right: 19px;
-  top: 19px;
+  right: 15px;
+  top: 15px;
   z-index: 1;
   background: #101014bb;
   backdrop-filter: blur(12px);
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
 }
 dialog h2 {
   font-size: 1.8rem;
-  padding-right: 34px;
+  padding-right: 42px;
   letter-spacing: -0.033em;
 }
 dialog > p {
@@ -974,21 +974,12 @@ textarea {
     font-size: 0.8rem;
     gap: 4px;
   }
-  .grid .meta i,
-  .grid .meta svg {
+  .grid .meta > svg,
+  .grid .meta > i {
     display: none;
   }
   .grid .meta {
-    display: block;
-  }
-  .grid .meta i:after {
-    content: " ";
-  }
-  .grid .meta i {
-    display: inline-block;
-    height: 3px;
-    width: 3px;
-    vertical-align: middle;
+    justify-content: space-between;
   }
   .grid h3 {
     font-size: 1.07rem;
@@ -1663,10 +1654,21 @@ details[open] summary:after {
   margin-top: 15px;
 }
 .palette [data-ink] {
+  position: relative;
   width: clamp(20px, 6vw, 29px);
   aspect-ratio: 1;
   background: var(--ink);
   border-radius: 50%;
+}
+/* Le doigt a 44 px de haut et tout l’écart entre deux couleurs, sans grossir les pastilles. */
+.palette [data-ink]::after {
+  content: "";
+  position: absolute;
+  inset: -12px calc(clamp(7px, 2.2vw, 14px) / -2);
+}
+.palette .circle {
+  width: 44px;
+  height: 44px;
 }
 .palette [aria-pressed="true"] {
   outline: 2px solid white;
@@ -1748,10 +1750,6 @@ details[open] summary:after {
   }
   #catalog .grid {
     margin-top: 16px;
-  }
-  .palette .circle {
-    width: 35px;
-    height: 35px;
   }
   #response .btn {
     min-height: 48px;

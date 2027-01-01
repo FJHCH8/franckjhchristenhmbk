@@ -20,7 +20,11 @@ function shuffle(values) {
 const unbroken = (s) => s.replace(/([«÷×−+=]) /g, "$1\u00a0").replace(/ ([»?!:;…÷×−+=%])/g, "\u00a0$1");
 function question(ready) {
   if (countIn(() => question(ready))) return;
-  const before = run.practice ? run.shown || 0 : run.index / run.count;
+  const before = run.practice
+    ? run.shown || 0
+    : run.endless
+      ? Math.min(run.shown || 0, (run.correct % 10) / 10)
+      : run.index / run.count;
   run.locked = false;
   run.done = false;
   run.ready = ready;
@@ -30,22 +34,28 @@ function question(ready) {
   const q = run.questions[run.index];
   const indices = q.options.map((_, i) => i);
   const options = run.conf.mix || q.kind === "order" ? shuffle(indices) : indices;
+  const spec = kinds[q.kind];
   const tools = [];
   if (q.hint && run.conf.jokers) tools.push(`<button data-do="show-hint">${icon("info", 16)}Indice</button>`);
   if (run.joker && q.kind === "choice" && options.length > 2)
     tools.push('<button data-do="half">Joker 50 / 50</button>');
   if (run.rescue && run.mode === "chrono") tools.push(`<button data-do="more-time">${icon("clock", 16)}+10 s</button>`);
-  const progress = run.practice ? run.correct / run.count : (run.index + 1) / run.count;
+  const progress = run.endless
+    ? (run.correct % 10) / 10
+    : run.practice
+      ? run.correct / run.count
+      : (run.index + 1) / run.count;
   page(
     "game",
     `<section class="playfield"><div class="strip scoreboard">
     <div class="game-name"><img src="${art(run)}" alt=""><span>${esc(run.title)}</span></div>
     <div class="row">${!exam && run.streak >= 2 ? `<span class="combo">${icon("bolt", 16)}×${run.streak}</span>` : ""}<strong id="score">${exam ? "—" : fmt.format(run.total) + " pts"}</strong></div></div>
-    <div class="strip progress-label">
-      <span>${run.practice ? "Maîtrisées " + run.correct + " / " + run.count : modeInfo(run.mode).name + " · " + (run.index + 1) + " / " + run.count}</span>
-      ${["survival", "palace"].includes(run.mode) ? `<span class="lives">${icon("heart", 17)}<b id="hearts">${run.lives}</b></span>` : ""}
-      <span>${icon("clock", 18)}<b id="elapsed" role="timer">0:00</b></span></div>
+    <div class="walk" aria-hidden="true"></div>
     <div class="meter"><div style="--from:${before};transform:scaleX(${progress})"></div></div>
+    <div class="strip progress-label">
+      <span>${run.practice ? "Maîtrisées " + run.correct + " / " + run.count : run.endless ? "Question " + (run.index + 1) : modeInfo(run.mode).name + " · " + (run.index + 1) + " / " + run.count}</span>
+      ${["survival", "palace", "endless"].includes(run.mode) ? `<span class="lives">${icon("heart", 17)}<b id="hearts">${run.lives}</b></span>` : ""}
+      <span>${icon("clock", 18)}<b id="elapsed" role="timer">0:00</b></span></div>
     ${challengePanel(q)}
     <h1 class="prompt">${esc(unbroken(q.text))
       .split(" ")
@@ -53,15 +63,17 @@ function question(ready) {
       .join(" ")}</h1><div class="viewer" id="attachment"></div>
     ${run.studying ? `<button class="btn primary memorize" data-do="memorized">${icon("eye", 18)}J’ai mémorisé</button>` : ""}
     <div id="response" ${run.studying ? "hidden" : ""}>${
-      q.kind === "choice"
-        ? `<div class="answers">${options.map((i, position) => `<button data-do="option" data-i="${i}" class="option c${position}"><b>${"ABCD"[position]}</b><span>${esc(q.options[i])}</span></button>`).join("")}</div>`
-        : q.kind === "text"
-          ? `${q.accents ? '<p class="accent-note">Les accents comptent.</p>' : ""}<form id="written"><label class="field"><input name="answer" aria-label="Ta réponse" maxlength="200" required autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Écris ta réponse…"></label><button class="btn primary">Valider</button></form>`
-          : q.kind === "order"
-            ? orderMarkup(q, options)
-            : q.kind === "zone"
-              ? '<p class="accent-note">Touche l’image pour placer ton repère.</p><button class="btn primary" data-do="check-zone" disabled>Valider ma position</button>'
-              : '<div class="board"></div><button data-do="compare" class="btn primary">Valider mon dessin</button>'
+      !spec.base
+        ? kindMarkup(q)
+        : q.kind === "choice"
+          ? `<div class="answers">${options.map((i, position) => `<button data-do="option" data-i="${i}" class="option c${position}"><b>${"ABCD"[position]}</b><span>${esc(q.options[i])}</span></button>`).join("")}</div>`
+          : q.kind === "text"
+            ? `${q.accents ? '<p class="accent-note">Les accents comptent.</p>' : ""}<form id="written"><label class="field"><input name="answer" aria-label="Ta réponse" maxlength="200" required autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Écris ta réponse…"></label><button class="btn primary">Valider</button></form>`
+            : q.kind === "order"
+              ? orderMarkup(q, options)
+              : q.kind === "zone"
+                ? '<p class="accent-note">Touche l’image pour placer ton repère.</p><button class="btn primary" data-do="check-zone" disabled>Valider ma position</button>'
+                : '<div class="board"></div><button data-do="compare" class="btn primary">Valider mon dessin</button>'
     }</div>
     <div class="jokers">${tools.join("")}</div><p id="clue" hidden>${esc(q.hint)}</p>
     <div id="feedback" aria-live="polite"></div></section>`,
@@ -71,8 +83,12 @@ function question(ready) {
   main.dataset.kind = q.kind;
   main.dataset.heat = exam ? 0 : Math.min(3, Math.floor(run.streak / 3) + Number(run.streak > 1 && run.streak < 3));
   main.classList.toggle("big-type", run.conf.large);
-  showBackdrop(q.background || (!q.backgroundOff && run.background), ready.background);
-  if (ready.media) {
+  const wall = q.background || (!q.backgroundOff && run.background);
+  if (wall || q.backgroundOff) scenery.stop();
+  else scenery.show(q, run.index);
+  showBackdrop(wall, ready.background);
+  buddy.mount($(".walk"), before, progress);
+  if (ready.media && !spec.ownsMedia) {
     const target = $("#attachment");
     if (q.kind === "zone") mountZone(target, ready.media, q, false);
     else if (ready.media.tagName === "IMG") target.append(ready.media);
@@ -80,8 +96,27 @@ function question(ready) {
   }
   if (run.studying && q.kind === "zone") $("#attachment .zone-photo").disabled = true;
   if (q.kind === "draw" && !run.studying) sketch = drawing($(".board"));
+  closeTurn();
   startClock(q);
+  if (!spec.base && !run.studying) openTurn(q, ready);
+  if (!run.studying) showGame();
 }
+// Le jeu dépasse en bas : la page monte juste ce qu’il faut, sans jamais cacher l’énoncé ni le temps du Chrono.
+function showGame() {
+  const head = $(run.mode === "chrono" && innerHeight >= 460 ? ".progress-label" : ".prompt"),
+    foot = $(".jokers").childElementCount ? $(".jokers") : $("#response"),
+    top = head.getBoundingClientRect().top - 8,
+    low = foot.getBoundingClientRect().bottom + 14 - innerHeight;
+  if (low > 0) scrollBy({ top: Math.min(top, low), behavior: "instant" });
+}
+// Téléphone tourné en plein jeu : l’énoncé remonte en haut, sinon le jeu reste sous l’écran.
+matchMedia("(orientation: landscape)").addEventListener("change", () => {
+  if (screen !== "game" || !run || run.done || innerHeight >= 700) return;
+  if (kinds[run.questions[run.index].kind].base) return;
+  $(run.mode === "chrono" && innerHeight >= 460 ? ".progress-label" : ".prompt")?.scrollIntoView({ block: "start" });
+  // Une grande scène se remet d’abord à la taille du nouvel écran, puis elle se montre en entier.
+  setTimeout(() => $("#response .rx-stage")?.scrollIntoView({ block: "nearest" }), 80);
+});
 function half() {
   if (!run?.joker || run.locked) return;
   run.joker = false;
@@ -95,7 +130,7 @@ function half() {
   $('[data-do="half"]').remove();
   burst(innerWidth * 0.5, innerHeight * 0.6, 14);
 }
-function compare(timedOut = false) {
+function compare(timedOut = false, left = false) {
   if (!timedOut && !sketch?.has()) return toast("Dessine ta réponse avant de la valider.");
   freezeClock();
   if (!timedOut && run.limitMs && run.elapsed >= run.limitMs) return answer(null, true);
@@ -105,7 +140,7 @@ function compare(timedOut = false) {
   run.locked = true;
   $(".jokers")?.remove();
   $("#response").innerHTML =
-    `<div class="compare"><div><h3>Ton dessin</h3><img src="${img}" alt="Ton dessin"></div>${q.model ? '<div><h3>Modèle</h3><div id="model" class="viewer"></div></div>' : ""}</div>
+    `<div class="compare"><div><h3>Ton dessin</h3><img src="${img}" width="840" height="420" style="height:auto;max-width:min(100%,74svh)" alt="Ton dessin"></div>${q.model ? '<div><h3>Modèle</h3><div id="model" class="viewer"></div></div>' : ""}</div>
     <p class="criteria">${esc(q.info)}</p>${
       timedOut
         ? ""
@@ -115,15 +150,19 @@ function compare(timedOut = false) {
   if (q.model) $("#model").append(run.ready.model);
   $("#response").scrollIntoView({ block: "nearest" });
 }
-function answer(value, timedOut = false) {
+// lost : true quand le temps est écoulé, "left" quand le joueur a quitté la page.
+function answer(value, lost = false) {
   if (!run || run.done || run.studying || screen !== "game" || modal.open) return;
   const q = run.questions[run.index];
   if (run.locked && q.kind !== "draw") return;
   clearInterval(clock);
   freezeClock();
-  timedOut ||= !!run.limitMs && run.elapsed >= run.limitMs;
+  const timedOut = lost || (!!run.limitMs && run.elapsed >= run.limitMs),
+    left = lost === "left",
+    spec = kinds[q.kind];
   if (timedOut) {
-    if (q.kind === "draw") compare(true);
+    if (q.kind === "draw" && sketch) compare(true);
+    else if (q.kind === "draw") $("#response").replaceChildren();
     value = null;
   }
   const exam = run.mode === "exam";
@@ -132,22 +171,28 @@ function answer(value, timedOut = false) {
   const comparable = (s) => (q.accents ? s.normalize("NFC").toLowerCase().trim().replace(/\s+/g, " ") : normal(s));
   const win =
     !timedOut &&
-    (q.kind === "choice"
-      ? value === q.right
-      : q.kind === "text"
-        ? q.accepted.some((v) => comparable(v) === comparable(value))
-        : q.kind === "order"
-          ? value.every((n, i) => n === i)
-          : q.kind === "zone"
-            ? insideZone(value, q.zone, run.ready.media)
-            : value === true);
-  if (!win && run.mode === "rebound" && !run.secondTry) return tryAgain(q, value);
+    (!spec.base
+      ? spec.win(q, value)
+      : q.kind === "choice"
+        ? value === q.right
+        : q.kind === "text"
+          ? q.accepted.some((v) => comparable(v) === comparable(value))
+          : q.kind === "order"
+            ? value.every((n, i) => n === i)
+            : q.kind === "zone"
+              ? insideZone(value, q.zone, run.ready.media)
+              : value === true);
+  if (!win && run.mode === "rebound" && !run.secondTry && !left) return tryAgain(q, value);
+  // Le Combo et le deuxième essai ont leurs propres points : pas de bonus annoncé qui ne serait pas compté.
+  const bonus = turn && !spec.base && !run.secondTry && run.mode !== "combo" ? cap(Math.round(turn.bonus), 0, 500) : 0;
+  closeTurn();
   run.locked = true;
   run.done = true;
+  if (left) run.left = (run.left || 0) + 1;
   run.duration += run.limitMs ? Math.min(run.elapsed, run.limitMs) : run.elapsed;
   $(".jokers")?.remove();
   $("#feedback").replaceChildren();
-  const points = answerPoints(win);
+  const points = answerPoints(win, bonus);
   run.streak = win && !run.secondTry ? run.streak + 1 : 0;
   run.longest = Math.max(run.streak, run.longest);
   run.total += points;
@@ -157,35 +202,40 @@ function answer(value, timedOut = false) {
     if (!exam) burst(innerWidth / 2, innerHeight * 0.42, 30);
   } else {
     if (!run.wrong.includes(q)) run.wrong.push(q);
-    if (run.mode === "survival") {
+    if (["survival", "endless"].includes(run.mode)) {
       run.lives--;
       $("#hearts").textContent = run.lives;
     }
     if (run.practice) run.questions.splice(run.index + 3, 0, q);
   }
-  const notice = challengeResult(win, timedOut);
-  run.end = run.lives === 0 || run.expired || run.index + 1 >= run.questions.length;
-  const expected =
-    q.kind === "choice"
+  const notice = challengeResult(win, timedOut && !left);
+  run.end = run.lives === 0 || run.expired || (!run.endless && run.index + 1 >= run.questions.length);
+  const expected = !spec.base
+    ? spec.expected(q)
+    : q.kind === "choice"
       ? q.options[q.right]
       : q.kind === "text"
         ? q.accepted[0]
         : q.kind === "order"
           ? q.options.join(" → ")
           : "";
-  const given = timedOut
-    ? "Temps écoulé"
-    : q.kind === "choice"
-      ? q.options[value]
-      : q.kind === "order"
-        ? value.map((i) => q.options[i]).join(" → ")
-        : q.kind === "text"
-          ? value
-          : q.kind === "zone"
-            ? win
-              ? "Repère dans la zone"
-              : "Repère hors zone"
-            : "Autoévaluation";
+  const given = left
+    ? "Page quittée"
+    : timedOut
+      ? "Temps écoulé"
+      : !spec.base
+        ? spec.given(q, value)
+        : q.kind === "choice"
+          ? q.options[value]
+          : q.kind === "order"
+            ? value.map((i) => q.options[i]).join(" → ")
+            : q.kind === "text"
+              ? value
+              : q.kind === "zone"
+                ? win
+                  ? "Repère dans la zone"
+                  : "Repère hors zone"
+                : "Autoévaluation";
   run.review.push({
     q,
     win,
@@ -205,9 +255,19 @@ function answer(value, timedOut = false) {
   }
   if (win) climb(run.streak || 1);
   else pop("wrong");
+  buddy.mood(win ? "win" : left ? "left" : "lose");
+  scenery.mood(win ? "win" : "lose");
   $("#score").classList.add("scored");
   countUp($("#score"), run.total - points, run.total, 850, (n) => fmt.format(n) + " pts");
-  if (q.kind === "choice") {
+  if (!spec.base) {
+    $("#response .kind-tip")?.remove();
+    $("#response .check")?.remove();
+    const host = $("#response .kind");
+    if (host) {
+      host.classList.add("done", win ? "won" : "lost");
+      spec.reveal?.(q, value, win, turn);
+    }
+  } else if (q.kind === "choice") {
     $$(".option").forEach((button) => {
       button.disabled = true;
       const i = +button.dataset.i;
@@ -238,22 +298,41 @@ function answer(value, timedOut = false) {
   flyPoints(points);
   if (run.practice) $(".progress-label span").textContent = "Maîtrisées " + run.correct + " / " + run.count;
   const msg = win
-    ? (run.streak >= 3 ? run.streak + " de suite !" : "Bien joué !") + " +" + fmt.format(points) + " pts"
-    : timedOut
-      ? "Temps écoulé !"
-      : run.mode === "survival"
-        ? run.lives
+    ? (run.streak < 3 && run.index % 5
+        ? ["Exact\u202f!", "Bravo\u202f!", "C’est ça\u202f!", "Joli coup\u202f!"][(run.index % 5) - 1]
+        : run.streak >= 3
+          ? run.streak + " de suite !"
+          : "Bien joué !") +
+      " +" +
+      fmt.format(points) +
+      " pts"
+    : left
+      ? "Page quittée, question perdue"
+      : timedOut
+        ? "Temps écoulé !"
+        : run.lives && run.mode === "endless"
           ? "Une vie en moins"
-          : "Dernière vie perdue"
-        : run.practice
-          ? "On la reverra !"
-          : "On continue !";
+          : run.mode === "survival" || run.mode === "endless"
+            ? run.lives
+              ? "Une vie en moins"
+              : "Dernière vie perdue"
+            : !run.practice && run.end
+              ? "C’était la dernière\u202f!"
+              : !run.practice && run.index % 4
+                ? ["Pas cette fois\u202f!", "On se relève\u202f!", "La prochaine est pour toi\u202f!"][
+                    (run.index % 4) - 1
+                  ]
+                : run.practice
+                  ? "On la reverra !"
+                  : "On continue !";
   $("#feedback").innerHTML =
-    `<div class="feedback ${win ? "success" : "miss"}">${peepoReaction(win, msg)}${notice ? `<div class="challenge-note">${notice}</div>` : ""}<p>${q.kind === "draw" ? "" : esc(q.info)}</p>
+    `<div class="feedback ${win ? "success" : "miss"}">${peepoReaction(win, msg)}${bonus && win ? `<p class="bonus-line">${icon("spark", 17)}Bonus d’adresse · +${bonus}</p>` : ""}${notice ? `<div class="challenge-note">${notice}</div>` : ""}${win || !expected ? "" : `<p class="unseen">Réponse attendue : ${esc(expected)}</p>`}<p>${q.kind === "draw" ? "" : esc(unbroken(q.info))}</p>
     <button class="btn primary" data-do="advance">${run.preview ? "Revenir à l’éditeur" : run.end ? "Voir les résultats" : "Question suivante"}${icon("play", 18)}</button>
     ${run.practice && !run.end ? '<button class="minor" data-do="finish-review">Terminer la révision</button>' : ""}</div>`;
-  $("#feedback").scrollIntoView({
-    block: "nearest",
+  // Téléphone couché : la correction dessinée reste à l’écran, le bouton est juste dessous.
+  const low = innerHeight < 460 && $("#response .kind");
+  (low || $("#feedback")).scrollIntoView({
+    block: low ? "start" : "nearest",
     behavior: motion.matches || !run.conf.effects ? "instant" : "smooth",
   });
 }
@@ -267,7 +346,21 @@ function advance() {
     if (run !== session || screen !== "game") return;
     session.turning = false;
     session.index++;
-    prepareQuestion();
+    if (!session.endless) return prepareQuestion();
+    // La suite vient parfois du réseau : en l’attendant, un autre appui ne saute pas de question.
+    session.turning = true;
+    const wait = setTimeout(() => {
+      const button = run === session && $('[data-do="advance"]');
+      if (!button) return;
+      button.disabled = true;
+      button.textContent = "La question arrive…";
+      $(".playfield").classList.remove("leaving");
+    }, 700);
+    session.refill().then(() => {
+      clearTimeout(wait);
+      session.turning = false;
+      if (run === session && screen === "game") prepareQuestion();
+    });
   };
   if (calm()) return next();
   // La question s’efface vers le haut avant que la suivante arrive.
@@ -277,6 +370,8 @@ function advance() {
 }
 function finish() {
   run.ready = null;
+  closeTurn();
+  if (run.endless) run.count = Math.max(1, run.review.length);
   const total = run.count;
   const rate = Math.round((100 * run.correct) / run.review.length);
   const mode = modeInfo(run.mode);
@@ -284,7 +379,12 @@ function finish() {
   if (!run.practice && run.published) {
     const best = records
       .filter(
-        (r) => r.id === run.id && r.version === run.version && r.count === total && r.mode === run.mode && sameRules(r),
+        (r) =>
+          r.id === run.id &&
+          r.version === run.version &&
+          (run.endless || r.count === total) &&
+          r.mode === run.mode &&
+          sameRules(r),
       )
       .map((r) => r.total);
     if (best.length && run.total > Math.max(...best))
@@ -317,19 +417,22 @@ function finish() {
       ? "Temps écoulé !"
       : run.mode === "palace" && !run.lives
         ? "Parcours interrompu"
-        : run.correct === total
-          ? run.firstErrors
-            ? "Tout rattrapé !"
-            : "Sans faute !"
-          : run.correct >= total / 2
-            ? "Bien joué !"
-            : "Partie terminée";
+        : run.endless
+          ? endlessTitle()
+          : run.correct === total
+            ? run.firstErrors
+              ? "Tout rattrapé !"
+              : "Sans faute !"
+            : run.correct >= total / 2
+              ? "Bien joué !"
+              : "Partie terminée";
   page(
     "result",
     `<section class="results playfield narrow">${resultMascot()}
-    <p>${esc(run.title)} · ${mode.name}</p><h1>${title}</h1>${run.practice ? "" : starRow(starsFor(run), 34, "big")}${resultBanner()}${record}
+    <p>${run.endless ? "Trois vies, des questions à l’infini" : esc(run.title) + " · " + mode.name}</p><h1>${title}</h1>${run.practice || run.endless ? "" : starRow(starsFor(run), 34, "big")}${run.n && !run.practice && run.count < run.source.questions.length ? '<p class="summary-bits">Les trois étoiles demandent la collection entière.</p>' : ""}${resultBanner()}${record}
     <div class="stats"><strong><b class="total">${fmt.format(run.total)}</b><small>Points</small></strong><strong>${run.correct}/${total}<small>${run.practice ? "Maîtrisées" : "Réussies"}</small></strong><strong><b class="rate">${rate} %</b><small>Précision</small></strong></div>
     <p class="summary-bits">${icon("bolt", 16)}Meilleure série ×${run.longest} ${icon("clock", 16)}${durationText(Math.round(run.duration / 1000))}</p>
+    ${reward ? reward.costumes.map(trunkGift).join("") : ""}
     ${resultExtras()}
     <div class="actions"><button class="btn secondary" data-do="home">Accueil</button><button class="btn primary" data-do="replay">${icon("back")}Rejouer</button></div>
     ${run.wrong.length ? '<button class="minor" data-do="retry">Réviser mes erreurs</button>' : ""}
@@ -341,12 +444,12 @@ function finish() {
       <strong class="${win ? "green" : "red"}">${icon(win ? "tick" : "cross", 18)}${i + 1}. ${esc(q.text)}</strong>
       <p>${esc(given)}${secondTry ? " · 2ᵉ essai" : ""} · +${points} pts</p>
       ${win || !expected ? "" : `<p>Réponse attendue · ${esc(expected)}</p>`}
-      ${q.info ? `<small>${esc(q.info)}</small>` : ""}</article>`,
+      ${q.info ? `<small>${esc(unbroken(q.info))}</small>` : ""}</article>`,
         )
         .join("")}
     </details></section>`,
   );
-  finale(run.correct / total);
+  finale(run.endless ? cap(run.correct / 20) : run.correct / total);
   countUp($(".stats .total"), 0, run.total, 1300);
   countUp($(".stats .rate"), 0, rate, 1300, (n) => n + " %");
   showBackdrop(run.background);
@@ -355,6 +458,8 @@ function finish() {
 function dismiss() {
   if (busy) return;
   if (modal.classList.contains("discard")) return editor(true);
+  // Session expirée pendant l’enregistrement : refermer l’identification ramène au brouillon.
+  if ($("#login") && draft && dirty) return editor();
   if ($("#edit") && dirty) {
     openModal(
       `<h2 id="modal-title">Quitter l’éditeur ?</h2><p>Les changements non enregistrés seront perdus.</p><div class="editor-buttons"><button class="btn secondary" data-do="continue-edit">Reprendre</button><button class="btn danger" data-do="discard">Abandonner</button></div>`,
@@ -373,6 +478,8 @@ function dismiss() {
   if (screen === "game" && !run?.locked && !document.hidden) tickClock();
 }
 modal.oncancel = (e) => {
+  // Un choix de fichier annulé remonte jusqu’ici : il ne ferme pas la fenêtre.
+  if (e.target !== modal) return;
   e.preventDefault();
   dismiss();
 };
@@ -405,7 +512,10 @@ document.addEventListener("submit", (e) => {
       } else library(true);
     } else if (form.id === "start") {
       const dataQuiz = selected.builtin
-        ? { ...(await openPack(selected, selected.draw)), ...(selected.draw === undefined ? {} : { against: selected.against }) }
+        ? {
+            ...(await openPack(selected, selected.draw)),
+            ...(selected.draw === undefined ? {} : { against: selected.against }),
+          }
         : await api("open", { id: selected.id, password: data.get("password") });
       form.reset();
       start(dataQuiz);
@@ -417,7 +527,11 @@ document.addEventListener("keydown", (e) => {
   if (e.target.closest?.(".lc,.media-player,input,textarea")) return;
   if (!run?.studying && /^[1-4]$/.test(e.key)) $$(".option,.order-step")[Number(e.key) - 1]?.click();
   if (e.key.toLowerCase() === "p") pauseGame();
-  if (e.key === "Escape") $('[data-do="quit"]')?.click();
+  if (e.key === "Escape") {
+    // Sans cela, la même touche referme aussitôt la question posée.
+    e.preventDefault();
+    $('[data-do="quit"]')?.click();
+  }
 });
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-do]");
@@ -476,12 +590,21 @@ document.addEventListener("click", async (e) => {
       });
       break;
     case "format": {
-      const [g, name, msg] = formats[+btn.dataset.n];
-      openModal(
-        `<h2 id="modal-title">${name}</h2><p>${msg}</p>${g === "pen" ? '<button class="btn secondary full" data-do="practice-draw">Essayer le dessin</button>' : ""}<button class="btn primary full" data-do="dismiss">Compris</button>`,
-      );
+      kindDialog(btn.dataset.kind);
       break;
     }
+    case "try-kind":
+      working(() => tryKind(btn.dataset.kind));
+      break;
+    case "check-kind":
+      if (turn?.live()) answer(turn.value);
+      break;
+    case "endless":
+      endlessDialog();
+      break;
+    case "stop-endless":
+      stopEndless();
+      break;
     case "random":
       select(shuffle([...quizzes.filter((q) => q.published), ...packs])[0]);
       break;
@@ -571,7 +694,9 @@ document.addEventListener("click", async (e) => {
       break;
     case "replay":
       // Une collection se rejoue avec de nouvelles questions, un défi ou le quiz du jour avec les mêmes.
-      if (run.n && run.against === undefined) working(async () => start(await openPack(packOf(run.id))));
+      if (run.trying) working(() => tryKind(run.trying));
+      else if (run.source.endless) working(async () => start(await openPack(endlessQuiz())));
+      else if (run.n && run.against === undefined) working(async () => start(await openPack(packOf(run.id))));
       else start(run.source, null, run.cache);
       break;
     case "retry":
@@ -582,6 +707,8 @@ document.addEventListener("click", async (e) => {
   }
 });
 async function init() {
+  // Le profil est relu ici : ses médailles dépendent de fichiers chargés après peepo.js.
+  peepo = bootPeepo();
   const query = new URLSearchParams(location.search);
   const wanted = query.get("quiz"),
     challenge = readChallenge(query.get("defi"));

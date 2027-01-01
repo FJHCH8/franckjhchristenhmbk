@@ -2,7 +2,8 @@
 
 /* ---- Étoiles : une à la moitié, deux à 80 %, trois sans faute ---- */
 const starsFor = (s) => {
-  const rate = s.correct / s.count;
+  // « Questions maximum » raccourcit la partie, pas la collection : les étoiles se comptent sur le tout.
+  const rate = s.correct / (s.n ? s.source.questions.length : s.count);
   return rate === 1 && !s.firstErrors ? 3 : rate >= 0.8 ? 2 : rate >= 0.5 ? 1 : 0;
 };
 const totalStars = (p) => p.stars.reduce((sum, n) => sum + (n || 0), 0);
@@ -326,7 +327,7 @@ function countIn(go) {
   const session = run;
   if (session.index || session.countedIn || session.preview || session.practice || calm() || !session.conf.effects) return false;
   session.countedIn = true;
-  const html = `<section class="count-in"><p>${esc(session.title)}</p><small>${modeInfo(session.mode).name} · ${countText(session.count)}</small>
+  const html = `<section class="count-in"><p>${esc(session.title)}</p><small>${session.endless ? "Trois vies, des questions à l’infini" : modeInfo(session.mode).name + " · " + countText(session.count)}</small>
     <div class="count-dial" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle class="count-arc" cx="60" cy="60" r="54" pathLength="1"/></svg><strong>3</strong></div>
     <button class="minor" data-do="skip-count">Passer</button></section>`;
   if (screen === "loading") main.innerHTML = html;
@@ -534,10 +535,12 @@ async function scoreCard() {
     c.fillText(value, 540, y);
   };
   line(s.title, 742, 84, "#ffffff");
-  line(s.daily ? dayName(s.daily) : modeInfo(s.mode).name, 796, 30, "#aecbff", text);
+  const under = s.daily ? dayName(s.daily) : s.endless ? "Trois vies, des questions à l’infini" : modeInfo(s.mode).name;
+  line(under, 796, 30, "#aecbff", text);
   line(s.correct + " / " + s.count, 968, 210, "#ffffff");
   line(fmt.format(s.total) + " points", 1030, 40, "#e2b64a", text);
-  const marks = s.review.map((r) => r.win),
+  // Trois rangées au plus : une longue partie Sans fin montre ses dernières réponses.
+  const marks = s.review.slice(-45).map((r) => r.win),
     per = Math.min(15, marks.length),
     size = 44,
     gap = 12;

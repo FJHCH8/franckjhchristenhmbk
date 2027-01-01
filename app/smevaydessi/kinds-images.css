@@ -1,0 +1,743 @@
+/* Images : image mystère, carte à gratter, puzzle, différences, foule, cartes */
+.k-mystery,
+.k-scratch,
+.k-puzzle,
+.k-differ,
+.k-crowd,
+.k-cards {
+  --im-h: 262px;
+}
+.im-stage {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, calc(var(--im-h) * var(--r)));
+  margin: 0 auto;
+  aspect-ratio: var(--r);
+  background: #05070f;
+  outline: 1px solid #ffffff3d;
+}
+.im-stage:focus-visible {
+  outline: 3px solid var(--gold);
+}
+.im-stage > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.kind canvas.smooth {
+  image-rendering: auto;
+}
+.im-stage > .im-dust {
+  bottom: auto;
+  pointer-events: none;
+}
+.k-scratch .im-stage {
+  overflow: visible;
+}
+.im-tag {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px 3px;
+  color: #fff;
+  background: #05070fc7;
+  font: 400 1.35rem/1 var(--heading);
+}
+.im-tag:empty {
+  display: none;
+}
+
+/* ---- Barre d’état ---- */
+.im-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 30px;
+  margin-bottom: 8px;
+  color: #dfe4ee;
+  font-size: 13px;
+  transition: opacity 0.4s;
+}
+/* Le fond animé passe derrière ces lignes : l’ombre les garde lisibles. */
+.im-label,
+.im-gain,
+.im-left,
+.im-wanted small,
+.im-wanted strong {
+  text-shadow:
+    0 1px 2px #000,
+    0 0 7px #000;
+}
+.im-bar.off {
+  opacity: 0.4;
+}
+.im-label {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.im-label b {
+  color: #fff;
+  font-weight: 500;
+}
+.im-gauge {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  height: 10px;
+  outline: 1px solid #ffffff3d;
+  background: #181c26;
+}
+.im-gauge b {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #c98a24, #ffd46b);
+  transform-origin: left;
+}
+.im-gauge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 8px, #000 8px 10px);
+}
+.im-gain {
+  min-width: 3.1em;
+  color: #ffd46b;
+  font: 400 1.5rem/1 var(--heading);
+  text-align: right;
+  white-space: nowrap;
+}
+.im-label + .im-gain {
+  margin-left: auto;
+}
+.im-left {
+  min-width: 12.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.im-left span {
+  font: inherit;
+}
+.im-left.low {
+  color: var(--bad);
+}
+.im-pips {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+}
+.im-pips i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #ffffff5c;
+  color: transparent;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.im-pips i.spent {
+  border-color: var(--bad);
+  color: #1c0705;
+  background: var(--bad);
+}
+.im-pips svg {
+  stroke-width: 3.4;
+}
+
+/* ---- Réponses ---- */
+.im-opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+#response .im-opt {
+  gap: 11px;
+  min-height: 58px;
+  padding: 8px 10px;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+#response .im-opt b {
+  width: 34px;
+  height: 34px;
+}
+.im-opts .im-opt:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+#response .long .im-opt {
+  font-size: 0.82rem;
+}
+.im-opts.alone {
+  grid-template-columns: minmax(0, 1fr);
+}
+#response .im-opt.right,
+#response .im-opt.wrong {
+  animation: none;
+}
+#response .im-opt.calm {
+  opacity: 0.45;
+}
+
+/* ---- Puzzle ---- */
+.im-look {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #ffffff57;
+  color: #fff;
+  background: #07090ee0;
+  font-size: 12px;
+  white-space: nowrap;
+  transition:
+    transform 0.3s var(--ease),
+    opacity 0.25s;
+}
+.im-look:active {
+  transform: translateY(2px);
+}
+.kind .im-look:disabled {
+  opacity: 0.45;
+}
+.k-puzzle .im-bar {
+  min-height: 44px;
+}
+.k-puzzle.done .im-look {
+  display: none;
+}
+.k-puzzle .im-stage {
+  overflow: visible;
+}
+.im-piece {
+  --x: 0;
+  --y: 0;
+  --dx: 0px;
+  --dy: 0px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / var(--n));
+  height: calc(100% / var(--n));
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  transform: translate3d(calc(var(--x) * 100% + var(--dx)), calc(var(--y) * 100% + var(--dy)), 0);
+}
+.im-piece canvas {
+  width: 100%;
+  height: 100%;
+}
+/* Un cheveu de plus : aucune ligne noire entre deux morceaux soudés. */
+.im-piece.set canvas,
+.whole .im-piece canvas {
+  width: calc(100% + 0.8px);
+  height: calc(100% + 0.8px);
+}
+/* Le bord d’un morceau libre ; il s’efface quand le morceau est soudé. */
+.im-piece::before,
+.im-piece::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.im-piece::before {
+  border: 2px solid #05070f;
+  box-shadow: inset 0 0 0 1px #ffffff52;
+  transition: opacity 0.35s 0.1s;
+}
+.im-piece::after {
+  border: 4px solid #ffd46b;
+  box-shadow: inset 0 0 0 2px #05070fa8;
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.im-piece.set::before {
+  opacity: 0;
+}
+.im-piece.moving,
+.whole .im-piece {
+  transition: transform 0.26s var(--ease);
+}
+.whole .im-piece {
+  transition-duration: 0.5s;
+}
+.im-piece.moving {
+  z-index: 2;
+}
+.im-piece[aria-pressed="true"],
+.im-piece.aim {
+  z-index: 3;
+}
+.im-piece[aria-pressed="true"]::after,
+.im-piece.aim::after {
+  opacity: 1;
+}
+.im-piece.aim::after {
+  border-color: #fff;
+}
+.im-piece.held {
+  z-index: 5;
+  box-shadow: 0 12px 22px #000c;
+}
+.im-piece.held::after {
+  opacity: 1;
+}
+.im-piece:focus-visible {
+  z-index: 4;
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+.im-piece.weld canvas {
+  animation: im-weld 0.6s var(--ease);
+}
+.im-piece.weld::after {
+  border-color: #fff;
+  animation: im-flash 0.6s var(--ease);
+}
+.whole .im-piece::before {
+  opacity: 0;
+  transition-delay: 0.45s;
+}
+.whole .im-piece::after {
+  opacity: 0;
+  animation: none;
+}
+@keyframes im-weld {
+  0% {
+    opacity: 0.35;
+  }
+}
+@keyframes im-flash {
+  0%,
+  20% {
+    opacity: 1;
+  }
+}
+.im-model {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s;
+}
+.im-model canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.im-model.on {
+  opacity: 1;
+}
+.whole .im-model {
+  opacity: 1;
+  transition: opacity 0.3s 0.55s;
+}
+.whole.lost .im-model {
+  transition-delay: 1s;
+}
+/* Le puzzle fini : une lumière traverse l’image. */
+.im-jigsaw.whole::after {
+  content: "";
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 42%, #ffffffb8 50%, transparent 58%) no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+.im-jigsaw.won {
+  outline: 2px solid #ffd46b;
+}
+.im-jigsaw.whole {
+  overflow: hidden;
+}
+.im-jigsaw.won::after {
+  animation: im-shine 0.9s 0.1s var(--ease);
+}
+@keyframes im-shine {
+  from {
+    opacity: 1;
+    transform: translateX(-60%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(60%);
+  }
+}
+
+/* ---- Différences ---- */
+.k-differ {
+  --im-h: 196px;
+}
+.im-pair {
+  display: grid;
+  gap: 8px;
+}
+.im-pair .im-stage {
+  cursor: crosshair;
+}
+.k-differ.tall {
+  --im-h: 262px;
+}
+.k-differ.tall .im-pair {
+  grid-template-columns: 1fr 1fr;
+}
+.im-pair figcaption {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  left: 0;
+  padding: 2px 8px 3px;
+  color: #fff;
+  background: #05070fc7;
+  font: 400 1.15rem/1 var(--heading);
+  pointer-events: none;
+}
+.im-found {
+  display: flex;
+  gap: 4px;
+}
+.im-found i {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #ffffff73;
+  background: #0b0e15;
+  transition: background-color 0.25s;
+}
+.im-found i.on {
+  border-color: var(--good);
+  background: var(--good);
+}
+.im-stage > .im-mark {
+  inset: auto;
+  z-index: 1;
+  height: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 1px 1px #000);
+}
+.im-aim {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  background:
+    linear-gradient(#fff, #fff) 50% 0 / 2px 10px no-repeat,
+    linear-gradient(#fff, #fff) 50% 100% / 2px 10px no-repeat,
+    linear-gradient(#fff, #fff) 0 50% / 10px 2px no-repeat,
+    linear-gradient(#fff, #fff) 100% 50% / 10px 2px no-repeat;
+  outline: 1px solid #000;
+  pointer-events: none;
+}
+
+/* ---- La foule ---- */
+.k-crowd {
+  --im-h: 330px;
+}
+.im-wanted {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  text-align: left;
+}
+.im-wanted > i {
+  flex: none;
+  padding: 3px 4px 0;
+  border: 2px solid #e2b64a;
+  background: linear-gradient(#26345a, #10162a);
+}
+.im-wanted canvas {
+  width: 44px;
+  height: 46px;
+}
+.im-wanted strong {
+  display: block;
+  color: #ffd46b;
+  font: 400 1.6rem/1 var(--heading);
+}
+.im-wanted small {
+  display: block;
+  margin-top: 4px;
+  color: #dfe4ee;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.im-stage > .im-view {
+  inset: auto;
+  top: calc(-100% / 150);
+  left: -0.5%;
+  width: 101%;
+  height: calc(100% * 152 / 150);
+  will-change: transform;
+}
+.k-crowd .im-stage {
+  cursor: pointer;
+}
+
+/* ---- Cartes ---- */
+.im-deck {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 372px;
+  margin: 0 auto;
+  perspective: 900px;
+}
+.im-deck.n8 {
+  max-width: 340px;
+}
+.im-card {
+  position: relative;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  aspect-ratio: 24 / 26;
+  background: none;
+  perspective: 620px;
+  animation: im-deal 0.5s calc(var(--i) * 45ms) var(--ease) backwards;
+}
+@keyframes im-deal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 46px, 120px) rotateX(-38deg);
+  }
+}
+.im-turn,
+.im-turn i {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.im-turn {
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  transition: transform 0.5s var(--ease);
+}
+.im-turn i {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.im-turn canvas {
+  width: 100%;
+  height: 100%;
+}
+.im-face {
+  transform: rotateY(180deg);
+}
+.im-card.up .im-turn {
+  transform: rotateY(180deg);
+}
+.im-card::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0 -4px;
+  background: #0009;
+}
+.im-deck.ready .im-card:not(.up):active .im-turn {
+  transform: rotateY(24deg);
+}
+.im-card:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.im-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--c, transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.im-card.pair {
+  --c: var(--good);
+}
+.im-card.bad {
+  --c: var(--bad);
+}
+.im-card.late {
+  --c: #ffd46b;
+}
+.im-card:is(.pair, .bad, .late) .im-face::after {
+  opacity: 1;
+}
+.im-card.late .im-face::after {
+  transition-delay: var(--wait, 0s);
+}
+.im-card.pair .im-face canvas {
+  animation: im-weld 0.5s var(--ease);
+}
+
+@media (max-height: 800px) {
+  .k-mystery,
+  .k-scratch,
+  .k-differ.tall {
+    --im-h: 232px;
+  }
+  .k-differ {
+    --im-h: 178px;
+  }
+  .k-mystery .im-opts,
+  .k-scratch .im-opts {
+    gap: 8px;
+    margin-top: 10px;
+  }
+  #response .im-opt {
+    min-height: 54px;
+    padding: 6px 10px;
+  }
+}
+@media (max-width: 400px) {
+  .im-deck.n8 {
+    max-width: 312px;
+  }
+  .im-left {
+    min-width: 0;
+  }
+  #response .im-opt {
+    gap: 8px;
+    padding: 6px 8px;
+    font-size: 0.86rem;
+  }
+  #response .im-opt b {
+    width: 30px;
+  }
+  .im-opts.long {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 350px) {
+  .k-differ {
+    --im-h: 160px;
+  }
+  #response .im-opt {
+    gap: 7px;
+    padding: 6px;
+    font-size: 0.78rem;
+  }
+  .im-left span {
+    display: none;
+  }
+  .im-look {
+    gap: 6px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  #response .im-opt b {
+    width: 26px;
+    height: 30px;
+    font-size: 1.35rem;
+  }
+  .im-wanted small {
+    font-size: 11px;
+  }
+  .im-bar {
+    gap: 9px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 620px) {
+  .k-mystery,
+  .k-scratch,
+  .k-puzzle,
+  .k-differ.tall {
+    --im-h: 220px;
+  }
+}
+@media (min-width: 700px) and (min-height: 760px) {
+  .k-mystery,
+  .k-scratch,
+  .k-puzzle,
+  .k-differ.tall {
+    --im-h: 340px;
+  }
+  .k-differ {
+    --im-h: 250px;
+  }
+  .k-crowd {
+    --im-h: 420px;
+  }
+}
+/* Téléphone couché : l’image à gauche, le reste à droite. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .k-mystery,
+  .k-scratch,
+  .k-puzzle,
+  .k-differ,
+  .k-differ.tall,
+  .k-crowd,
+  .k-cards {
+    --im-h: min(68svh, 260px);
+    max-width: 780px;
+  }
+  .k-mystery,
+  .k-scratch {
+    display: grid;
+    grid-template: auto 1fr / 1.25fr 1fr;
+    column-gap: 20px;
+  }
+  .k-mystery .im-stage,
+  .k-scratch .im-stage {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: start;
+  }
+  .k-mystery .im-opts,
+  .k-scratch .im-opts {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 8px;
+    margin-top: 0;
+  }
+  #response .im-opt {
+    min-height: 46px;
+    padding: 4px 10px;
+  }
+  .k-differ {
+    --im-h: 200px;
+  }
+  .im-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+  .k-crowd {
+    display: grid;
+    grid-template-columns: 180px auto;
+    justify-content: center;
+    gap: 20px;
+  }
+  .k-crowd .im-stage {
+    width: calc(var(--im-h) * var(--r));
+  }
+  .im-wanted {
+    flex-wrap: wrap;
+    align-content: start;
+  }
+  .im-wanted .im-pips {
+    margin: 4px 0 0;
+  }
+  .im-deck.n4 {
+    max-width: 400px;
+  }
+  .im-deck.n6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: 560px;
+  }
+  .im-deck.n8 {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    max-width: 720px;
+  }
+}

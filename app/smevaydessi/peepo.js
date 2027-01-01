@@ -66,7 +66,7 @@ const awardList = [
   ["Dernier souffle", "Finir Survie avec une seule vie", "heart", (p) => p.lastLife > 0],
   ["Explorateur", "Réussir une zone sur image", "pin", (p) => p.kinds.includes("zone")],
   ["Calligraphe", "Réussir un dessin", "pen", (p) => p.kinds.includes("draw")],
-  ["Polyvalent", "Réussir les cinq types de réponses", "layers", (p) => p.kinds.length === 5],
+  ["Polyvalent", "Réussir les cinq types classiques", "layers", (p) => baseKinds.every((k) => p.kinds.includes(k))],
   ["Fidèle au poste", "Jouer trois jours de suite", "history", (p) => p.longestDays >= 3],
   ["Centurion", "Donner cent bonnes réponses", "cup", (p) => p.correct >= 100],
   ["Couronne de Daste", "Atteindre le niveau six", "crown", (p) => p.xp >= 1500],
@@ -75,6 +75,16 @@ const awardList = [
   ["Garde des sceaux", "Trouver les six sceaux cachés dans le château", "seal", (p) => p.relics.length >= 6],
   ["Rendez-vous royal", "Jouer le quiz du jour sept jours de suite", "calendar", (p) => p.faithful >= 7],
   ["Constellation", "Gagner quinze étoiles dans les collections", "star", (p) => totalStars(p) >= 15],
+  ["Touche-à-tout", "Réussir douze types de questions différents", "pad", (p) => p.kinds.length >= 12],
+  ["Maître des jeux", "Réussir tous les types de questions", "crown", (p) => p.kinds.length >= kindList().length],
+  ["Vingt-cinq sans fin", "Donner 25 bonnes réponses dans une partie Sans fin", "endless", (p) => p.endless >= 25],
+  ["Centenaire", "Donner 100 bonnes réponses dans une partie Sans fin", "endless", (p) => p.endless >= 100],
+  [
+    "Malle pleine",
+    "Trouver tous les costumes de la malle de Peepo",
+    "cup",
+    (p) => p.trunk.length >= costumeList.length,
+  ],
 ];
 glyphs.crown = '<path d="M4 17 2 6l6 5 4-8 4 8 6-5-2 11H4Zm1 4h14"/>';
 glyphs.download = '<path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/>';
@@ -99,6 +109,9 @@ function freshPeepo() {
     lastLife: 0,
     quests: 0,
     faithful: 0,
+    endless: 0,
+    trunk: [],
+    costume: -1,
     kinds: [],
     victories: [],
     relics: [],
@@ -206,7 +219,8 @@ function earnPeepo(session) {
     had = unlockedAwards(p);
   const today = todayNumber(),
     d = p.daily.day === today ? { ...p.daily } : emptyDay(today);
-  const perfect = session.correct === session.count && !session.firstErrors;
+  // Sans fin s’arrête quand on veut : une seule bonne réponse n’y est pas un sans-faute.
+  const perfect = !session.endless && session.correct === session.count && !session.firstErrors;
   const challenge = trials.find((item) => item[0] === session.mode);
   if (challenge && challenge[4](session) && !p.victories.includes(session.mode))
     p.victories = [...p.victories, session.mode];
@@ -217,6 +231,7 @@ function earnPeepo(session) {
   p.attempts += session.review.length;
   p.correct += session.correct;
   p.combo = Math.max(p.combo, session.longest);
+  if (session.endless) p.endless = Math.max(p.endless, session.correct);
   p.perfect += Number(perfect);
   if (session.mode === "survival" && session.lives === 1 && session.review.length === session.count) p.lastLife++;
   if (session.mode === "chrono") p.fast += session.review.filter((item) => item.win && item.elapsed < 5000).length;
@@ -234,9 +249,10 @@ function earnPeepo(session) {
   p.quests += cleared.length;
   p.xp += base + bonus;
   keepPack(p, session);
+  const costumes = openTrunk(p, session);
   const badges = unlockedAwards(p).filter((n) => !had.includes(n));
   commitPeepo(p);
-  return (session.reward = { before, after: evolution(p), badges, cleared, bonus, base });
+  return (session.reward = { before, after: evolution(p), badges, cleared, bonus, base, costumes });
 }
 function xpMeter(profile, previous) {
   const { level, stars, max, target, progress } = evolution(profile);
