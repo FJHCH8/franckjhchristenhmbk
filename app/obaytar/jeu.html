@@ -31869,10 +31869,10 @@ window.__obaytarV101={arret68:(...a)=>arret68(...a),libre101,bouche101,voie101};
 // ------------------------------------------------ 1. le monde glisse : la caméra garde sa fraction de point, la puce graphique la rattrape (voir SP dans FF40)
 const GL102=[0,0,0,0],TR102=[0,0];let tf102='';
 const _102Trem=tremble40;tremble40=k=>TR102[k]=_102Trem(k);
-// celui qu'on suit porte une marque dans la carte des hauteurs (49 dehors, 155 dedans au lieu de 46 et 152 ; 9 pour son véhicule) : la nuance sait que ce point-là est lui
+// celui qu'on suit porte une marque dans la carte des hauteurs (49 dehors, 155 dedans au lieu de 46 et 152 ; 9 pour son véhicule et pour le sol sous ses pieds) : la nuance sait que ce point-là est lui
 const suivi102=()=>{const u=observer();return !u||u.dead||u.down||u.heli17?null:u.car||u};
 const _102Sil=silhouette43;silhouette43=(k,u,x,y,b0)=>_102Sil(k,u,x,y,u===observer()&&!u.car?b0===152?155:49:b0);
-const _102Haut=hauteurs40;hauteurs40=(l,t)=>{const O=_102Haut(l,t),u=suivi102();if(u){const k=LU40.Ok,o=observer();k.save();k.globalCompositeOperation='lighten';if(o.car){const a=(u.hx46||(u.tank?30:CAR_HX[u.type]||24))+3,z=(u.hy46||(u.tank?18:CAR_HY[u.type]||14))+2;k.fillStyle='rgb(0,0,9)';k.translate(R(u.x)-l,R(u.y)-t);k.rotate(u.angle||0);k.fillRect(-a,-z,2*a,2*z)}else{k.fillStyle='rgb(0,0,49)';k.fillRect(R(u.x)-l-11,R(u.y)-t-3,23,9)}k.restore()}return O};
+const _102Haut=hauteurs40;hauteurs40=(l,t)=>{const O=_102Haut(l,t),u=suivi102();if(u){const k=LU40.Ok,o=observer();k.save();k.globalCompositeOperation='lighten';if(o.car){const a=(u.hx46||(u.tank?30:CAR_HX[u.type]||24))+3,z=(u.hy46||(u.tank?18:CAR_HY[u.type]||14))+2;k.fillStyle='rgb(0,0,9)';k.translate(R(u.x)-l,R(u.y)-t);k.rotate(u.angle||0);k.fillRect(-a,-z,2*a,2*z)}else{k.fillStyle='rgb(0,0,9)';k.fillRect(R(u.x)-l-11,R(u.y)-t-3,23,9)}k.restore()}return O};
 const _102Rendu=rendu40;rendu40=function(l,t){
  const G=LU40,g=G.gl,F0=g&&G.P&&G.P.F;if(!F0||!F0.u.SP)return _102Rendu(l,t);
  const u=observer(),sh=DR32.on?0:shake;let sx=u.x+GL29.off[0]+lookX+CAM35.x+DR32.x+TR102[0]*sh+shakeX-camX,sy=u.y+GL29.off[1]+lookY+CAM35.y+DR32.y+TR102[1]*sh+shakeY-flight*18-camY;
