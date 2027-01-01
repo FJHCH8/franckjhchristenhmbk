@@ -436,6 +436,7 @@ function regarder(ou, ouvert = 1) {
 }
 montrer([], "couverture");
 for (const p of cadran.parts) p.t = p.but;
-document.fonts?.load("800 50px Etroit", "Смева ўáó").then(() => (cadran.bouge = true));
-document.fonts?.load("800 50px Etroit", "Smeva");
+document.fonts?.load("800 50px Etroit", "Смева ў").then(() => (cadran.bouge = true));
+document.fonts?.load("800 50px Etroit", "Aé1");
+document.fonts?.load("800 50px Etroit", "ө");
 requestAnimationFrame(image);

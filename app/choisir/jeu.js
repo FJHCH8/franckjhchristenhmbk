@@ -20,6 +20,32 @@ document.documentElement.lang = langue;
 if (langue !== "fr")
   document.title = `Лагўар ебелатисган де? — ${t("Le jeu du hasard qui t’aide à choisir.").replace(/\.$/, "")}`;
 
+// Ses mots à lui pour tout ce qu'on touche, tels qu'il les a écrits : toujours en grand, leur sens juste en dessous.
+const SIENS = {
+    Oui: "Е",
+    Non: "Ак",
+    Merci: "Дєзат",
+    Miel: "Астрад",
+    "Rien (mes fesses)": "Паайи",
+    "Écris un choix.": "Лагўара басўадаам",
+    Ajouter: "Туммут",
+    "Si tu écris plusieurs choix, je te demande de les séparer avec une virgule.":
+      "Лагўараб слаа басўадаам и чазаб дарўак свамойд спаросдуу.",
+    "Oui ou non.": "Е ак з.",
+    "Pile ou face.": "Барө барсо з.",
+    "De 1 à 6.": "Паа се овамма дас.",
+    "Je voudrais que tu choisisses pour moi.": "Дєзат лагўарекнар.",
+    "Je veux tout supprimer.": "Дей хнезадисган.",
+    "Chaque choix a la même chance.": "Баасте рус дей лагўарасу.",
+    Encore: "Хада",
+    "Je veux changer mes choix.": "Лагўарасби ганакисган.",
+    "Au revoir.": "Аро",
+  },
+  sien = (fr) => `<span class="sien" lang="x-tavissiv">${SIENS[fr]}</span>`,
+  // une espace sépare les deux textes pour les lecteurs d'écran ; une parenthèse passe entière à la ligne
+  deux = (fr) =>
+    `<span class="deux">${sien(fr)} <small>${net(t(fr)).replace(/\(.*\)/, '<span class="bloc">$&</span>')}</small></span>`;
+
 let ecran = "",
   choix = [],
   minuteries = [];
@@ -169,7 +195,7 @@ function accueil() {
   aller(
     "accueil",
     `<h1 class="titre">${phrase("laguar")}</h1>
-    <div class="boutons"><button type="button" class="plaque" data-va="oui">${net(t("Oui"))}</button><button type="button" class="plaque claire" data-va="non">${net(t("Non"))}</button></div>
+    <div class="boutons"><button type="button" class="plaque" data-va="oui">${deux("Oui")}</button><button type="button" class="plaque claire" data-va="non">${deux("Non")}</button></div>
     ${choix.length > 1 ? `<button type="button" class="lien" data-va="reprendre">${net(t("Reprendre ma liste"))} · ${choix.length}</button>` : ""}`,
     () => {
       plusTard(() => regarder("toi", 1.12), 500);
@@ -184,10 +210,8 @@ function quoi() {
   aller(
     "quoi",
     `${phrase("apashi")}
-    <div class="boutons trois">${["Un merci", "Du miel", "Rien du tout"]
-      .map(
-        (x, i) => `<button type="button" class="plaque${i ? " claire" : ""}" data-cadeau="${i}">${net(t(x))}</button>`,
-      )
+    <div class="boutons trois">${["Merci", "Miel", "Rien (mes fesses)"]
+      .map((x, i) => `<button type="button" class="plaque${i ? " claire" : ""}" data-cadeau="${i}">${deux(x)}</button>`)
       .join("")}</div>`,
     () => plusTard(() => dire("apashi", true), 260),
   );
@@ -213,14 +237,15 @@ function liste(gentil = false) {
     "liste",
     `${gentil ? phrase("ebelatina", true) : ""}
     <form class="saisie" id="saisie" autocomplete="off">
-      <input id="nouveau" type="text" enterkeyhint="done" maxlength="${MAX * (LONG + 2)}" autocapitalize="sentences" placeholder="${net(t("Écris un choix"))}" aria-label="${net(t("Écris un choix"))}">
-      <button type="submit" class="plaque">${net(t("Ajouter"))}</button>
+      <label for="nouveau">${sien("Écris un choix.")}</label>
+      <input id="nouveau" type="text" enterkeyhint="done" maxlength="${MAX * (LONG + 2)}" autocapitalize="sentences" placeholder="${net(t("Écris un choix."))}" aria-label="${net(`${SIENS["Écris un choix."]}, ${t("Écris un choix.")}`)}">
+      <button type="submit" class="plaque">${deux("Ajouter")}</button>
     </form>
-    <p class="note" id="note" role="status"></p>
+    <div class="notes"><p class="note" id="note" role="status"></p><p class="conseil" id="conseil">${deux("Si tu écris plusieurs choix, je te demande de les séparer avec une virgule.")}</p></div>
     <div class="modeles" id="modeles"></div>
     <ol class="choix" id="choix"></ol>
-    <div class="barre"><button type="button" class="plaque grande" id="choisir"><span>${net(t("Choisis pour moi"))}</span><b id="compte"></b></button></div>
-    <button type="button" class="lien" data-va="vider" id="vider">${net(t("Tout effacer"))}</button>`,
+    <div class="barre"><button type="button" class="plaque grande" id="choisir">${deux("Je voudrais que tu choisisses pour moi.")} <b id="compte"></b></button></div>
+    <button type="button" class="lien" data-va="vider" id="vider">${deux("Je veux tout supprimer.")}</button>`,
     () => {
       remplir();
       inviter();
@@ -252,9 +277,9 @@ function inviter() {
 addEventListener("resize", inviter);
 document.fonts?.ready.then(inviter);
 const MODELES = [
-  ["Oui ou non", () => [t("Oui"), t("Non")]],
-  ["Pile ou face", () => [t("Pile"), t("Face")]],
-  ["De 1 à 6", () => ["1", "2", "3", "4", "5", "6"]],
+  ["Oui ou non.", () => [t("Oui"), t("Non")]],
+  ["Pile ou face.", () => [t("Pile"), t("Face")]],
+  ["De 1 à 6.", () => ["1", "2", "3", "4", "5", "6"]],
 ];
 const rang = (i) =>
   `<li data-i="${i}"><span class="num"></span>
@@ -286,7 +311,7 @@ function remplir(neufs = 0) {
   compter();
   $("#modeles").innerHTML = choix.length
     ? ""
-    : MODELES.map(([nom], i) => `<button type="button" class="modele" data-modele="${i}">${net(t(nom))}</button>`).join(
+    : MODELES.map(([nom], i) => `<button type="button" class="modele" data-modele="${i}">${deux(nom)}</button>`).join(
         "",
       );
 }
@@ -298,13 +323,17 @@ function compter() {
   $("#choisir").parentNode.classList.toggle("posee", peu);
   $("#vider").hidden = !choix.length;
   const n = $("#note");
-  if (!n.dataset.dit) n.textContent = choix.length ? "" : t("Sépare-les par des virgules pour en mettre plusieurs.");
+  if (!n.dataset.dit) n.textContent = "";
+  // le conseil des virgules reste tant que la liste est vide ; une remarque prend sa place le temps d'être lue
+  $("#conseil").hidden = !!choix.length;
+  $("#conseil").classList.toggle("cache", !!n.dataset.dit);
 }
 function noter(texte) {
   const n = $("#note");
   if (!n) return;
   n.textContent = t(texte);
   n.dataset.dit = "1";
+  $("#conseil").classList.add("cache");
   n.classList.remove("gronde");
   void n.offsetWidth;
   n.classList.add("gronde");
@@ -400,7 +429,7 @@ function tourner() {
   regarder([0.5, -1], 1.6);
   aller(
     "tour",
-    `<p class="passe" id="passe" dir="auto" aria-hidden="true"></p><p class="chance">${net(t("Chaque choix a la même chance."))}</p>`,
+    `<p class="passe" id="passe" dir="auto" aria-hidden="true"></p><p class="chance">${deux("Chaque choix a la même chance.")}</p>`,
   );
   plusTard(() => lancer(noms, gagne), motion.matches ? 300 : 980);
 }
@@ -465,9 +494,9 @@ function reponse(noms, gagne) {
     "reponse",
     `<p class="gagne" style="--un:${em([nom])};--deux:${em(lignes(nom, 2) ?? [nom])}"><span dir="auto">${net(nom)}</span></p>
     ${phrase("lasshan", true)}
-    <div class="boutons"><button type="button" class="plaque" data-va="encore">${net(t("Encore"))}</button><button type="button" class="plaque claire" data-va="liste">${net(t("Changer la liste"))}</button></div>
+    <div class="boutons encore"><button type="button" class="plaque" data-va="encore">${deux("Encore")}</button><button type="button" class="plaque claire" data-va="liste">${deux("Je veux changer mes choix.")}</button></div>
     ${noms.length > 2 ? `<button type="button" class="lien" data-sans="${gagne}">${net(t("Enlever ce choix et relancer"))}</button>` : ""}
-    <button type="button" class="plaque aro" data-va="aro"><span>Аро</span><small>${net(t("Au revoir.").replace(/\.$/, ""))}</small></button>`,
+    <button type="button" class="plaque aro" data-va="aro">${sien("Au revoir.")} <small>${net(t("Au revoir.").replace(/\.$/, ""))}</small></button>`,
     () => {
       // une zone qui existait avant son texte : les lecteurs d'écran annoncent le choix
       $("#annonce").textContent = nom;

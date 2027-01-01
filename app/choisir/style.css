@@ -6,6 +6,14 @@
   src: url(/media/choisir/etroit-cyrillic.woff2) format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
+/* ө et қ de ses mots : tout de suite dans la bonne lettre, sans passer par une autre police */
+@font-face {
+  font-family: Etroit;
+  font-weight: 500 900;
+  font-display: swap;
+  src: url(/media/choisir/etroit-cyrillic-ext.woff2) format("woff2");
+  unicode-range: U+0460-048F, U+0492-04AF, U+04B2-052F;
+}
 @font-face {
   font-family: Etroit;
   font-weight: 500 900;
@@ -283,7 +291,7 @@ main {
   font-size: 18px;
   font-weight: 500;
   line-height: 1.25;
-  text-wrap: pretty;
+  text-wrap: balance;
   opacity: 0.25;
   transition: opacity 0.5s;
 }
@@ -291,11 +299,32 @@ main {
   opacity: 0.82;
 }
 .petit .cyr {
-  font-size: clamp(24px, 6.6vw, 31px);
+  font-size: clamp(22px, 6.6vw, 31px);
 }
 .petit .sens {
   margin-top: 5px;
-  font-size: 16px;
+  font-size: clamp(15px, 4.6vw, 16px);
+}
+
+/* Ses mots en grand, leur sens en dessous */
+.deux {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.deux small {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.sien {
+  font-weight: 800;
+  text-wrap: balance;
+}
+.bloc {
+  display: inline-block;
 }
 
 /* Les touches */
@@ -304,8 +333,16 @@ main {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+/* le dernier cadeau porte une parenthèse : il a un peu plus de place */
 .boutons.trois {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr 1.3fr;
+}
+/* « Хада » est court, l'autre est une phrase */
+.boutons.encore {
+  grid-template-columns: minmax(92px, 0.5fr) 1fr;
+}
+.boutons.encore .plaque {
+  padding-inline: 10px;
 }
 .plaque {
   display: grid;
@@ -343,7 +380,7 @@ main {
 }
 .boutons.trois .plaque {
   font-size: 19px;
-  padding: 8px 4px;
+  padding: 8px 6px;
 }
 .lien {
   align-self: center;
@@ -363,9 +400,14 @@ main {
   grid-template-columns: 1fr auto;
   gap: 10px;
 }
+.saisie label {
+  grid-column: 1 / -1;
+  font-size: 23px;
+  line-height: 1;
+}
 .saisie input {
   min-width: 0;
-  height: 56px;
+  height: 62px;
   padding: 0 14px;
   border: 3px solid var(--fonce);
   border-radius: 0;
@@ -405,17 +447,32 @@ main {
     padding: 0 10px;
   }
 }
+.notes {
+  display: grid;
+  margin: -5px 0 -4px;
+}
+.notes > * {
+  grid-area: 1 / 1;
+}
+.conseil {
+  padding-bottom: 4px;
+  font-size: 18px;
+  line-height: 1.12;
+}
+.conseil.cache {
+  visibility: hidden;
+}
 .note {
   min-height: 22px;
-  margin: -8px 0 -4px;
   font-size: 16px;
   line-height: 22px;
+  text-wrap: balance;
 }
 .note.gronde {
   font-weight: 800;
   color: #7c3a30;
 }
-#panneau.entre > .gronde {
+#panneau.entre .gronde {
   animation: gronde 0.32s var(--vif);
 }
 @keyframes gronde {
@@ -427,17 +484,18 @@ main {
 .modeles {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 .modeles:empty {
   display: none;
 }
 .modele {
-  min-height: 44px;
-  padding: 4px 14px;
+  flex: 1 1 auto;
+  min-height: 52px;
+  padding: 6px;
   border: 2px solid var(--fonce);
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 17px;
+  line-height: 1;
 }
 .modele:active {
   background: var(--fonce);
@@ -523,26 +581,46 @@ main {
 .grande {
   grid-auto-flow: column;
   justify-content: space-between;
+  gap: 10px;
   width: 100%;
   min-height: 62px;
   padding: 8px 18px;
   font-size: 25px;
 }
-.grande span {
-  text-wrap: balance;
+.grande .deux {
+  text-align: left;
 }
-.grande b {
+#compte {
   font-size: 19px;
   font-variant-numeric: tabular-nums;
   opacity: 0.78;
 }
 .grande.pas-encore {
-  background: #8f8d87;
-  box-shadow: 0 5px 0 #6f6d67;
+  background: #6f6d67;
+  box-shadow: 0 5px 0 #55534d;
+}
+.pas-encore #compte {
+  opacity: 1;
 }
 .clavier .barre,
 .barre.posee {
   position: static;
+}
+@media (max-width: 340px) {
+  .grande {
+    padding: 8px 12px;
+    font-size: 23px;
+  }
+  .note {
+    font-size: 15px;
+  }
+  .boutons.trois {
+    grid-template-columns: 1fr 1fr 1.45fr;
+    gap: 8px;
+  }
+  .boutons.trois .plaque {
+    padding-inline: 4px;
+  }
 }
 @media (orientation: landscape) and (max-width: 700px) {
   .grande {
@@ -568,7 +646,8 @@ main {
   margin-top: auto;
   padding-bottom: 8px;
   text-align: center;
-  font-size: 16px;
+  font-size: 19px;
+  line-height: 1.1;
 }
 /* le nom tiré : aussi grand que possible sur une ligne, sinon sur deux qui ne prennent pas plus de hauteur. --un et --deux :
    sa largeur, sur une ligne et sur deux, pour un corps de 1 px ; --corps : le plus grand corps permis */
@@ -611,7 +690,7 @@ main {
   color: #2b2a27;
   box-shadow: 0 5px 0 #0000003d;
 }
-.aro span {
+.aro .sien {
   font-size: 27px;
 }
 .aro small {
@@ -655,6 +734,30 @@ main {
   transition: opacity 0.6s;
 }
 
+@media (max-height: 760px) and (orientation: portrait) {
+  [data-ecran="liste"] #panneau {
+    gap: 16px;
+    padding-top: 18px;
+  }
+}
+/* écran court debout : la liste vide tient presque toujours sans défiler. La scène y est serrée comme clavier ouvert,
+   et la flèche se range sous le bouton du son pour ne cacher aucun numéro */
+@media (max-height: 700px) and (orientation: portrait) {
+  [data-ecran="liste"] .scene,
+  .clavier .scene {
+    height: min(33vw, 19svh);
+  }
+  [data-ecran="liste"] #sortir {
+    transform: translate(52px, 52px);
+  }
+  [data-ecran="liste"] #panneau {
+    gap: 14px;
+    padding-top: 16px;
+  }
+  [data-ecran="reponse"] #panneau {
+    gap: 13px;
+  }
+}
 /* petit écran debout : l'accueil et la réponse tiennent sans défiler */
 @media (max-height: 600px) and (orientation: portrait) {
   [data-ecran="accueil"] #panneau,
@@ -666,13 +769,21 @@ main {
     gap: 8px;
   }
   [data-ecran="reponse"] .plaque {
-    min-height: 50px;
+    min-height: 48px;
   }
   .gagne {
     --corps: min(19vw, 58px);
   }
   .comptoir {
     padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .lien {
+    line-height: 1.2;
+    text-underline-offset: 3px;
+  }
+  .boutons.encore .plaque {
+    padding-block: 6px;
+    font-size: 20px;
   }
 }
 @media (min-width: 700px) and (orientation: portrait) {
@@ -743,11 +854,58 @@ main {
     --corps: 50px;
   }
   [data-ecran="reponse"] #panneau {
-    gap: 8px;
+    gap: 7px;
     padding-top: 50px;
+  }
+  [data-ecran="reponse"] .comptoir {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
   [data-ecran="reponse"] .plaque {
     min-height: 50px;
+  }
+  [data-ecran="reponse"] .lien {
+    line-height: 1.1;
+    text-underline-offset: 3px;
+  }
+  .boutons.encore {
+    grid-template-columns: minmax(74px, 0.3fr) 1fr;
+  }
+  .boutons.encore .plaque {
+    padding: 6px;
+    font-size: 19px;
+  }
+  .boutons.encore small {
+    font-size: 14px;
+  }
+  [data-ecran="liste"] #panneau {
+    gap: 12px;
+    padding-top: 54px;
+  }
+  .notes {
+    margin-top: 0;
+  }
+}
+/* la hauteur manque : la grande touche reste à sa place au lieu de couvrir la liste */
+@media (orientation: landscape) and (max-height: 340px) {
+  .barre {
+    position: static;
+  }
+}
+/* petit téléphone couché : la colonne est étroite, les trois cadeaux se serrent */
+@media (orientation: landscape) and (max-width: 700px) {
+  .comptoir {
+    padding-left: 37px;
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+  .boutons.trois {
+    gap: 6px;
+  }
+  .boutons.trois .plaque {
+    padding: 8px 3px;
+    font-size: 17px;
+  }
+  .boutons.trois small {
+    font-size: 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
