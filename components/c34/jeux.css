@@ -31,6 +31,8 @@
 .c-jx-tuile::after { content: ""; position: absolute; inset: 1.5px; background: linear-gradient(#0000 34%, rgba(0,0,0,.5) 62%, rgba(0,0,0,.88)); pointer-events: none; }
 .c-jx-bas { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 12px; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 12px; }
 .c34 .c-jx-bas b { font: 400 clamp(32px, 9vw, 46px)/.95 var(--c34-titre, monospace); letter-spacing: 0; color: #f4f5f9; }
+/* écran étroit : le nom rapetisse juste assez pour que son plus long mot (« ебелатисган ») laisse sa place à « Jouer → » */
+@media (max-width: 377px) { .c34 .c-jx-bas b { font-size: calc(18vw - 34px); } }
 .c34 .c-jx-bas small { grid-column: 1 / -1; font: 400 12.5px/1.45 var(--c34-texte, monospace); color: #d6d9e2; text-wrap: balance; }
 .c34 .c-jx-va { display: inline-flex; align-items: center; gap: 8px; padding: 0 0 4px; font: 400 21px/1 var(--c34-titre, monospace); letter-spacing: .05em; text-transform: uppercase; color: #f4f5f9; }
 .c-jx-va svg { width: 18px; height: 18px; transition: transform .45s cubic-bezier(.22, 1, .36, 1); }

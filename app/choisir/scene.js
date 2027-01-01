@@ -3,9 +3,11 @@
 const $ = (q, dans = document) => dans.querySelector(q),
   cap = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
   motion = matchMedia("(prefers-reduced-motion: reduce)"),
+  couche = matchMedia("(orientation: landscape)"),
   modal = $("#modal");
-// Pour les lois du site (laws.js) : ici, toute la page est le jeu, taper vite n'est jamais une faute.
-let screen = "game";
+// Pour les lois du site (laws.js) : ici, toute la page est le jeu, taper vite n'est jamais une faute. « result » et
+// non « game » : rien ne se perd à laisser l'écran s'éteindre, le téléphone garde sa veille habituelle.
+let screen = "result";
 
 const COULEURS = ["#767d9f", "#a1ab89", "#d9d7a4", "#ae7f69", "#825d56"],
   // l'encre lisible sur chaque couleur
@@ -34,6 +36,25 @@ const svg = (nom, attrs, dans) => {
   return e;
 };
 
+// L'aiguille : une lame fine raccordée par deux congés à un collier rond, centré sur le pivot. Le collier est un
+// disque : le pied garde la même silhouette à tous les angles, et le socle en cache toujours la moitié basse.
+const AIGUILLE = (() => {
+  const R = 104, // le collier
+    F = 30, // les congés
+    [ax, ay, bx, by] = [9, -322, 52, -94], // le bord droit de la lame, de la pointe vers le pied
+    l = Math.hypot(bx - ax, by - ay),
+    dx = (bx - ax) / l,
+    dy = (by - ay) / l,
+    c = dy * bx - dx * by, // la distance du bord au pivot
+    s = Math.sqrt((R + F) ** 2 - (c + F) ** 2),
+    // le centre du congé : à F du bord de la lame et à F du collier
+    cx = (c + F) * dy - s * dx,
+    cy = -(c + F) * dx - s * dy,
+    [x1, y1] = [cx - F * dy, cy + F * dx], // où le congé quitte la lame
+    [x2, y2] = [(cx * R) / (R + F), (cy * R) / (R + F)], // où il rejoint le collier
+    p = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  return `M${p(-x2, y2)}A${F} ${F} 0 0 0 ${p(-x1, y1)}L${-ax} ${ay}Q0 -340 ${ax} ${ay}L${p(x1, y1)}A${F} ${F} 0 0 0 ${p(x2, y2)}A${R} ${R} 0 1 1 ${p(-x2, y2)}Z`;
+})();
 const OEIL_G = "M-30 283L0 285 45 299 108 306Q117 309 126 323 145 352 144 393 139 447 108 474 74 500 40 503L-30 500Z",
   OEIL_D =
     "M223 385Q232 378 243 366L262 340Q266 334 274 333L380 332Q390 333 397 341L409 354Q427 385 428 423 424 458 411 481 382 515 333 537 308 541 273 537 270 497 253 452 245 424 238 413Z",
@@ -44,7 +65,7 @@ $("#scene").innerHTML = `<svg id="dessin" preserveAspectRatio="none" role="img">
   <defs>
     <linearGradient id="g-anneau" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#454542"/><stop offset=".5" stop-color="#52524e"/><stop offset="1" stop-color="#474744"/></linearGradient>
     <radialGradient id="g-cadran" gradientUnits="userSpaceOnUse" cx="${CX}" cy="${CY}" r="${RAYON}"><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset=".94" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#2b2a27" stop-opacity=".2"/></radialGradient>
-    <linearGradient id="g-aiguille" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4d4d0"/><stop offset=".5" stop-color="#c8c8c4"/><stop offset="1" stop-color="#b4b4af"/></linearGradient>
+    <linearGradient id="g-aiguille" gradientUnits="userSpaceOnUse" x1="-340" y1="0" x2="340" y2="0"><stop offset="0" stop-color="#d6d6d2"/><stop offset=".5" stop-color="#cbcbc7"/><stop offset="1" stop-color="#bdbdb8"/></linearGradient>
     <clipPath id="c-oeil-g"><path d="${OEIL_G}"/></clipPath><clipPath id="c-oeil-d"><path d="${OEIL_D}"/></clipPath>
     <clipPath id="c-bouche"><path d="${LEVRE}L330 836Q250 823 165 834 82 847 0 875L-30 885Z"/></clipPath>
     <clipPath id="c-haut"><rect x="-3000" y="-3000" width="9000" height="3856"/></clipPath>
@@ -56,13 +77,13 @@ $("#scene").innerHTML = `<svg id="dessin" preserveAspectRatio="none" role="img">
     <path id="sous" fill="#fff" fill-opacity=".26"/>
     <g id="ecrits"></g>
     <path id="ombre" fill="#2b2a27" fill-opacity=".58" opacity="0"/>
-    <g id="aiguille"><path d="M-104 0Q-102 -62 -52 -94L-9 -322Q0 -340 9 -322L52 -94Q102 -62 104 0Z" fill="url(#g-aiguille)" stroke="${TRAIT}" stroke-width="7" stroke-linejoin="round"/></g>
+    <g id="aiguille"><path d="${AIGUILLE}" fill="url(#g-aiguille)" stroke="${TRAIT}" stroke-width="7" stroke-linejoin="round"/></g>
+    <ellipse cx="${CX}" cy="${CY + 2}" rx="76" ry="72" fill="#403f3d"/>
     <g id="socle" transform="rotate(.9 ${CX} ${CY})">
       <rect x="-3000" y="836" width="9000" height="43" fill="#403f3d"/><rect x="-3000" y="879" width="9000" height="50" fill="#e6e6e4"/>
       <rect x="-3000" y="929" width="9000" height="46" fill="#bcbcb9"/><rect x="-3000" y="975" width="9000" height="34" fill="#565551"/>
       <rect x="-3000" y="1009" width="9000" height="58" fill="#fff" fill-opacity=".34"/>
     </g>
-    <path d="M${CX - 76} ${CY - 8}A76 72 0 0 1 ${CX + 76} ${CY - 8}Z" fill="#403f3d"/>
   </g>
   <g id="lui">
     <image href="/media/choisir/lui.webp" x="0" y="0" width="720" height="1189"/>
@@ -86,6 +107,7 @@ $("#scene").innerHTML = `<svg id="dessin" preserveAspectRatio="none" role="img">
 const dessin = $("#dessin"),
   lui = $("#lui"),
   aiguille = $("#aiguille"),
+  lumiere = $("#g-aiguille"),
   ecrits = $("#ecrits"),
   sous = $("#sous"),
   ombre = $("#ombre");
@@ -96,7 +118,7 @@ const cadran = {
   genre: "couverture", // ce qui est écrit dessus : « couverture », « rien », « numeros » ou « noms »
   liste: [],
   bouge: true,
-  // l'aiguille : un ressort au repos, un vrai tour quand elle choisit
+  // l'aiguille : au repos elle rejoint sa place en ralentissant, sans la dépasser ; un vrai tour quand elle choisit
   angle: 136.5,
   vitesse: 0,
   but: 136.5,
@@ -163,9 +185,11 @@ const dedans = (x, y, a, b) => {
     marge = (11 / Math.max(r, 60)) * 57.3;
   return r < RAYON - 16 && r > 118 && angle > a + marge && angle < b - marge && y < CY - 20;
 };
-/** La plus grande écriture bien droite qui tient dans la part, comme sur la couverture. */
+/** La plus grande écriture bien droite qui tient dans la part, comme sur la couverture, au-delà de la pointe de
+ *  l'aiguille : arrêtée sur cette part, elle ne passe pas sur le nom. */
 function droit(nom, a, b) {
-  const m = (a + b) / 2;
+  const m = (a + b) / 2,
+    POINTE = 350;
   for (let taille = 78; taille >= 38; taille -= 4)
     for (const n of [1, 2, 3]) {
       const l = lignes(nom, n);
@@ -175,6 +199,7 @@ function droit(nom, a, b) {
       for (let r = 480; r >= 260; r -= 20) {
         const [x, y] = point(m, r);
         if (
+          Math.hypot(Math.max(0, Math.abs(x - CX) - w), Math.max(0, CY - y - h)) > POINTE &&
           [
             [-w, -h],
             [w, -h],
@@ -203,6 +228,8 @@ function texteSvg(mot, x, y, taille, couleur, tourne = 0) {
     },
     ecrits,
   );
+  // l'hébreu et l'arabe s'écrivent de droite à gauche : leur ponctuation reste du bon côté
+  if (/[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(mot)) e.setAttribute("direction", "rtl");
   e.textContent = mot;
   return e;
 }
@@ -219,8 +246,9 @@ function ecrire() {
         m = (a + b) / 2,
         encre = ENCRES[i % 5],
         corde = 2 * 455 * Math.sin(((b - a) * Math.PI) / 360);
-      if (genre === "numeros" || n > 12) {
-        const grand = genre === "numeros",
+      // au-delà de douze choix, ou de six sur un écran étroit, les noms seraient minuscules : leurs numéros
+      if (genre === "numeros" || n > 12 || (n > 6 && dessin.clientWidth < 400)) {
+        const grand = genre === "numeros" || n < 13,
           [x, y] = point(m, grand && n < 13 ? 425 : 505);
         return texteSvg(i + 1, x, y, Math.min(grand ? 104 : 46, corde * 0.78), encre);
       }
@@ -229,14 +257,14 @@ function ecrire() {
         return d.l.forEach((l, k) =>
           texteSvg(l, d.x, d.y + (k - (d.l.length - 1) / 2) * d.taille * 0.92, d.taille, encre),
         );
-      // sinon le nom suit le rayon, et se lit toujours de gauche à droite
+      // sinon le nom suit le rayon, au-delà de la pointe de l'aiguille, et se lit toujours de gauche à droite
       let mot = nom,
         taille = Math.min(50, corde * 0.72);
-      const long = 222;
+      const long = 206;
       if (largeur(mot, taille) > long) taille = Math.max(Math.min(taille, 36), (taille * long) / largeur(mot, taille));
       while (mot.length > 2 && largeur(mot + "…", taille) > long && largeur(mot, taille) > long)
-        mot = mot.slice(0, -1).trimEnd();
-      const [x, y] = point(m, 444);
+        mot = [...mot].slice(0, -1).join("").trimEnd(); // par lettre entière : jamais un demi-émoji
+      const [x, y] = point(m, 452);
       texteSvg(mot === nom ? nom : mot + "…", x, y, taille, encre, m < 90 ? m : m - 180);
     });
   ecrits.style.opacity = 1;
@@ -300,11 +328,14 @@ function dessinerYeux(t) {
 /* ---- La caméra : ce qu'on voit de la scène à chaque écran ---- */
 // [gauche, droite, haut, bas] de ce qui doit se voir, et la hauteur où il se tient
 const PLANS = {
-  couverture: { v: [0, 1323, 6, 1189], y: 0 },
+  couverture: { v: [0, 1360, 6, 1189], y: 0 }, // 37 points de plus que la couverture, pour « Паайитта усле » en entier
   liste: { v: [-424, 1552, 150, 1040], y: 0 },
   tour: { v: [196, 1568, 168, 1600], y: 1062 },
 };
 const camera = { de: null, vers: "couverture", t0: -1e4, y: 0, v: [0, 1323, 1183] };
+// En format couché la scène est une colonne haute : la liste et la réponse gardent la disposition du tour, le cadran
+// au-dessus de lui, au lieu de laisser un grand mur vide.
+const cadrage = () => (camera.vers === "liste" && couche.matches ? "tour" : camera.vers);
 function cadrer(plan) {
   if (camera.vers === plan) return;
   camera.de = [...camera.v, camera.y];
@@ -314,14 +345,15 @@ function cadrer(plan) {
 function filmer(t) {
   const W = dessin.clientWidth || 390,
     H = dessin.clientHeight || 350,
-    { v, y } = PLANS[camera.vers],
+    nom = cadrage(),
+    { v, y } = PLANS[nom],
     u = Math.max((v[1] - v[0]) / W, (v[3] - v[2]) / H), // points de la couverture par point de l'écran
     w = u * W,
     h = u * H,
     // le plan de la couverture garde l'homme au bord gauche ; les autres gardent le cadran au milieu
     vise = [
-      camera.vers === "couverture" ? 0 : (v[0] + v[1] - w) / 2,
-      camera.vers === "tour" ? v[2] - Math.max(0, h - (v[3] - v[2])) * 0.5 : v[3] - h,
+      nom === "couverture" ? 0 : (v[0] + v[1] - w) / 2,
+      nom === "tour" ? v[2] - Math.max(0, h - (v[3] - v[2])) * 0.5 : v[3] - h,
       w,
     ],
     k = motion.matches ? 1 : 1 - (1 - cap((t - camera.t0) / 820)) ** 4,
@@ -368,12 +400,20 @@ function image(t) {
     }
   }
   if (!cadran.tourne) {
-    // au repos, l'aiguille tremble à peine, comme celle d'un vrai appareil
-    const but = cadran.but + (motion.matches || visage.dort ? 0 : Math.sin(t / 190) * 0.35 + Math.sin(t / 67) * 0.22);
-    cadran.vitesse += ((but - cadran.angle) * 150 - cadran.vitesse * 13) * dt;
-    cadran.angle = cap(cadran.angle + cadran.vitesse * dt, 1, 179);
+    // au repos, l'aiguille tremble à peine, comme celle d'un vrai appareil ; quand elle a choisi, elle ne bouge plus
+    const fixe = motion.matches || visage.dort || cadran.genre === "noms",
+      but = cadran.but + (fixe ? 0 : Math.sin(t / 190) * 0.35 + Math.sin(t / 67) * 0.22),
+      // un amortissement juste : elle ralentit jusqu'à sa place, sans la dépasser ni rebondir, quel que soit le pas
+      FREIN = 12,
+      ecart = cadran.angle - but,
+      elan = (cadran.vitesse + FREIN * ecart) * dt,
+      amorti = Math.exp(-FREIN * dt);
+    cadran.vitesse = (cadran.vitesse - FREIN * elan) * amorti;
+    cadran.angle = cap(but + (ecart + elan) * amorti, 1, 179);
   }
   aiguille.setAttribute("transform", `translate(${CX} ${CY}) rotate(${(cadran.angle - 90).toFixed(2)})`);
+  // la lumière vient toujours de la gauche : le collier ne change pas de teinte quand la lame tourne
+  lumiere.setAttribute("gradientTransform", `rotate(${(90 - cadran.angle).toFixed(2)})`);
   const doux = 1 - Math.exp(-dt * 13);
   visage.ouvert += (visage.ouvertBut - visage.ouvert) * doux;
   visage.x += (visage.xBut - visage.x) * doux * 1.2;
@@ -388,7 +428,8 @@ function image(t) {
 }
 /** Regarder : « cadran », « toi », ou un point précis. */
 function regarder(ou, ouvert = 1) {
-  const [x, y] = ou === "cadran" ? [1, 0] : ou === "toi" ? [0.12, 0.1] : ou;
+  // le cadran est à sa droite, ou au-dessus de lui pendant le tour
+  const [x, y] = ou === "cadran" ? (cadrage() === "tour" ? [0.5, -1] : [1, 0]) : ou === "toi" ? [0.12, 0.1] : ou;
   visage.xBut = x;
   visage.yBut = y;
   visage.ouvertBut = ouvert;

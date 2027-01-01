@@ -702,7 +702,8 @@ MOIS.forEach(([fr, de, sv, br], i) => {
 });
 
 function casse(source: string, traduit: string) {
-  const lettres = source.replace(/[^A-Za-zÀ-ÿ]/g, "");
+  // les lettres cyrilliques comptent aussi : « Лагўар ебелатисган де?, pour choisir » garde sa majuscule
+  const lettres = source.replace(/[^A-Za-zÀ-ÿЀ-ӿ]/g, "");
   if (lettres && lettres === lettres.toUpperCase()) return traduit.toUpperCase();
   if (lettres && lettres === lettres.toLowerCase()) return traduit.toLowerCase();
   return traduit;

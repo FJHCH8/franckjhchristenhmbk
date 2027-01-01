@@ -241,15 +241,29 @@
 .c-et.k0 em { top: 4px; left: auto; right: 34px; translate: 0 0; }
 .c-et.k1 em { top: -14px; left: auto; right: 22px; translate: 0 0; }
 .c-et.k2 em { top: -6px; left: 26px; translate: 0 0; }
-.c-et.k3 em { top: 18px; left: -44px; translate: 0 0; }
+.c-et.k3 em { top: 18px; left: auto; right: -6px; translate: 0 0; }
 /* les nouvelles pages : Outils (en bas, au milieu) et Boutique (la dernière étoile, en bas à droite) */
 .c-et.k6, .c-et.k8 { width: 30px; height: 30px; z-index: 3; }
 .c-et.k6 em { top: 4px; left: 28px; right: auto; translate: 0 0; }
-.c-et.k8 em { top: 26px; left: auto; right: 0; translate: 0 0; }
+.c-et.k8 em { top: 26px; left: auto; right: -12px; translate: 0 0; }
 /* les deux jeux : Obaytar (à gauche) et Smevaydessi (en bas) */
 .c-et.k5, .c-et.k7 { width: 30px; height: 30px; z-index: 3; }
 .c-et.k5 em { top: 26px; left: auto; right: 10px; translate: 0 0; }
-.c-et.k7 em { top: 26px; }
+.c-et.k7 em { top: 26px; left: auto; right: 16px; translate: 0 0; }
+/* le troisième jeu, « Лагўар » (tout à gauche, juste au-dessus d'Obaytar) : son nom se pose au-dessus de l'étoile, loin du trait
+   qui descend vers Obaytar ; quand la carte est plus large que haute, la constellation laisse de la place à sa gauche et il s'y range.
+   Sur un petit écran les deux étoiles se serrent : celle-ci s'arrête à mi-chemin d'Obaytar et se rattrape vers le haut,
+   pour que chacune réponde à son propre toucher (--ch : la hauteur de la constellation, plus bas dans ce fichier) */
+.c-et.k4 { width: 30px; height: min(30px, var(--ch, 400px) * .097); z-index: 4; }
+.c-et.k4::after { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: calc(15px - 50%); }
+.c-et.k4 em { top: 50%; translate: -50% -29px; }
+@container (min-aspect-ratio: 19 / 20) { .c-et.k4 em { left: auto; right: 28px; translate: 0 -50%; } }
+/* les étoiles 1, 2 et 3 se serrent aussi : chacune ne prend le toucher que de son côté et s'arrête avant le centre des autres */
+.c-et:is(.k1, .k2, .k3) { --z: min(15px, var(--ch, 400px) * .06); pointer-events: none; }
+.c-et:is(.k1, .k2, .k3)::after { content: ""; position: absolute; inset: 0; pointer-events: auto; }
+.c-et.k1::after { right: calc(50% - var(--z)); bottom: calc(50% - var(--z)); }
+.c-et.k2::after { left: calc(50% - var(--z)); }
+.c-et.k3::after { top: calc(50% - var(--z)); right: calc(50% - var(--z)); }
 /* le ciel en pixels, sous la constellation */
 .c-ciel-vivant { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 .c-coord.fete { color: #ffd46b; }
@@ -968,6 +982,8 @@ video.c-nuages { width: 100%; height: 100%; object-fit: cover; background: #4d8d
 .c-rech-n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid rgba(255,255,255,.55); border-radius: 7px; font: 600 12px var(--c-sans); color: #fff; font-variant-numeric: lining-nums tabular-nums; transition: background .25s, border-color .25s, color .25s; }
 .c34 .c-rech-liste > button.sel .c-rech-n { background: #fff; border-color: #fff; color: #000; }
 .c34 .c-rech-liste .txt b { font: 500 17px/1.25 var(--c-sans); }
+/* le nom d'un jeu ne se coupe jamais : plus long que l'écran (« Лагўар ебелатисган де? » sur un petit téléphone), il passe à la ligne */
+.c34 .c-rech-liste > button.entier .txt b { white-space: normal; text-wrap: balance; }
 .c34 .c-rech-liste .txt small { font: 600 9px var(--c-sans); letter-spacing: .14em; }
 .c34 .c-rech-liste > button > svg:last-of-type { width: 18px; }
 .c-rech-compte { margin: 14px 0 0 calc(var(--rw, 300px) / 2); transform: translateX(-50%); padding: 9px 22px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.4); background: #0b0f18; font: 600 11px var(--c-sans); letter-spacing: .14em; text-transform: uppercase; color: #fff; white-space: nowrap; animation: c-dos-leve .4s ease .7s backwards; }
@@ -2197,11 +2213,12 @@ html.c34-actif .c34 .c-pt-copie { transform: none !important; opacity: 1; visibi
 /* le monogramme du site, en bas de chaque page, au-dessus du copyright */
 .c34 .c-pied-logo { flex: 1 0 100%; display: block; height: 30px; width: auto; margin: 6px auto 22px; color: #fff; }
 
-/* --- la Constellation tient toujours dans sa carte (avant : trop large sur téléphone, des étoiles sortaient du cadre ;
+/* --- la Constellation tient toujours dans sa carte, avec 46 px de chaque côté pour que le mot « Obaytar » y tienne aussi
+       (avant : trop large sur téléphone, des étoiles sortaient du cadre ;
        une fois une étoile touchée, la carte rapetissait et la constellation se tassait en haut) --- */
 .c-accueil .c-ciel-carte { container-type: size; width: min(640px, 100% - 2 * var(--gout)); box-sizing: border-box; }
 .c-accueil:not(.a2) .c-ciel { --ht: 48px; --hb: 78px;
-  --ch: min(100cqh - var(--ht) - var(--hb), (100cqw - 56px) * 158.9 / 140.9);
+  --ch: min(100cqh - var(--ht) - var(--hb), (100cqw - 92px) * 158.9 / 140.9);
   top: calc(var(--ht) + (100cqh - var(--ht) - var(--hb) - var(--ch)) / 2); bottom: auto; height: var(--ch); width: auto;
   transition: top .45s var(--doux, ease), height .45s var(--doux, ease); }
 /* étoile touchée : plus d'indice en bas, la constellation prend toute la place au-dessus du panneau */

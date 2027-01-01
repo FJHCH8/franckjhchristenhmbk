@@ -4,11 +4,12 @@ const MAX = 30,
   CLE_LISTE = "fjhc-choisir",
   MOTS = JSON.parse($("#mots").textContent),
   langue = (() => {
+    // la règle du site : la langue choisie ; le français s'il a été choisi ; sinon l'allemand, celle de tout nouveau visiteur
     try {
       const l = localStorage.getItem("fjch-lang");
-      return MOTS[l] ? l : "fr";
+      return MOTS[l] ? l : ["fr", "tavissiv", "lassavi", "davissiv"].includes(l) ? "fr" : "de";
     } catch {
-      return "fr";
+      return "de";
     }
   })(),
   t = (fr) => MOTS[langue]?.[fr] ?? fr,
@@ -16,17 +17,32 @@ const MAX = 30,
   panneau = $("#panneau"),
   comptoir = $("#comptoir");
 document.documentElement.lang = langue;
+if (langue !== "fr")
+  document.title = `Лагўар ебелатисган де? — ${t("Le jeu du hasard qui t’aide à choisir.").replace(/\.$/, "")}`;
 
 let ecran = "",
   choix = [],
   minuteries = [];
 const plusTard = (f, ms) => minuteries.push(setTimeout(f, ms));
+const pareil = (a, b) => a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
+/** Un nom trop long s'arrête à un mot entier, jamais au milieu d'un émoji, et finit par « … ». */
+const court = (nom) => {
+  if (nom.length <= LONG) return nom;
+  let s = "";
+  for (const l of Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(nom), (g) => g.segment) : [...nom]) {
+    if ((s + l).length > LONG - 1) break;
+    s += l;
+  }
+  const mots = s.replace(/\s+\S*$/, "");
+  return (/^\s/.test(nom.slice(s.length)) || mots.length < LONG * 0.6 ? s.trimEnd() : mots) + "…";
+};
 try {
   const garde = JSON.parse(localStorage.getItem(CLE_LISTE) ?? "[]");
   if (Array.isArray(garde))
     choix = garde
       .filter((x) => typeof x === "string" && x.trim())
-      .map((x) => x.trim().slice(0, LONG))
+      .map((x) => court(x.trim()))
+      .filter((x, i, tous) => tous.findIndex((y) => pareil(x, y)) === i)
       .slice(0, MAX);
 } catch {}
 const garder = () => {
@@ -61,9 +77,12 @@ const phrase = (nom, petit = false) => {
     <span class="sens">${net(t(fr))}</span></button>`;
 };
 /** Il parle : les lettres s'écrivent au rythme de sa voix. */
-function dire(nom) {
+function dire(nom, seul = false) {
   const lettres = [...panneau.querySelectorAll(`[data-dit="${nom}"] .cyr i`)],
     bloc = $(`[data-dit="${nom}"]`, panneau);
+  // de lui-même, il ne redit pas une phrase qu'on vient de lui faire dire, et il ne parle pas à une page cachée
+  if (seul && bloc?.dataset.entendu) return;
+  if (seul && document.hidden) return (lettres.forEach((l) => l.classList.add("la")), bloc?.classList.add("su"));
   bloc?.classList.remove("su");
   parler(nom, (p) => {
     const n = Math.ceil(p * lettres.length);
@@ -78,6 +97,7 @@ function aller(nouveau, html, apres) {
   minuteries = [];
   enCours?.();
   const premier = !ecran;
+  $("#annonce").textContent = "";
   ecran = nouveau;
   document.body.dataset.ecran = nouveau;
   const poser = () => {
@@ -86,6 +106,10 @@ function aller(nouveau, html, apres) {
     scrollTo(0, 0);
     apres?.();
   };
+  // la deuxième tape d'un double appui ne tombe pas sur le nouvel écran
+  panneau.style.pointerEvents = "none";
+  clearTimeout(aller.garde);
+  aller.garde = setTimeout(() => (panneau.style.pointerEvents = ""), 260);
   if (premier || motion.matches) return poser();
   panneau.className = "sort";
   plusTard(poser, 170);
@@ -149,7 +173,7 @@ function accueil() {
     ${choix.length > 1 ? `<button type="button" class="lien" data-va="reprendre">${net(t("Reprendre ma liste"))} · ${choix.length}</button>` : ""}`,
     () => {
       plusTard(() => regarder("toi", 1.12), 500);
-      plusTard(() => dire("laguar"), 620);
+      plusTard(() => dire("laguar", true), 620);
       plusTard(() => regarder("cadran"), 3600);
     },
   );
@@ -165,7 +189,7 @@ function quoi() {
         (x, i) => `<button type="button" class="plaque${i ? " claire" : ""}" data-cadeau="${i}">${net(t(x))}</button>`,
       )
       .join("")}</div>`,
-    () => plusTard(() => dire("apashi"), 260),
+    () => plusTard(() => dire("apashi", true), 260),
   );
 }
 // un merci : il ferme les yeux ; du miel : il les ouvre en grand ; rien : il regarde ailleurs
@@ -189,7 +213,7 @@ function liste(gentil = false) {
     "liste",
     `${gentil ? phrase("ebelatina", true) : ""}
     <form class="saisie" id="saisie" autocomplete="off">
-      <input id="nouveau" type="text" enterkeyhint="done" maxlength="400" autocapitalize="sentences" placeholder="${net(t("Écris un choix"))}" aria-label="${net(t("Écris un choix"))}">
+      <input id="nouveau" type="text" enterkeyhint="done" maxlength="${MAX * (LONG + 2)}" autocapitalize="sentences" placeholder="${net(t("Écris un choix"))}" aria-label="${net(t("Écris un choix"))}">
       <button type="submit" class="plaque">${net(t("Ajouter"))}</button>
     </form>
     <p class="note" id="note" role="status"></p>
@@ -199,20 +223,53 @@ function liste(gentil = false) {
     <button type="button" class="lien" data-va="vider" id="vider">${net(t("Tout effacer"))}</button>`,
     () => {
       remplir();
-      if (gentil) plusTard(() => dire("ebelatina"), 240);
+      inviter();
+      if (gentil) plusTard(() => dire("ebelatina", true), 240);
       plusTard(() => regarder("cadran", 1), gentil ? 3200 : 900);
     },
   );
 }
+/** L'invite du champ se lit toujours en entier : elle rapetisse juste ce qu'il faut, et si cela ne suffit pas la
+ * touche « Ajouter » passe sous le champ. */
+function inviter() {
+  const champ = $("#nouveau");
+  if (!champ) return;
+  const forme = champ.parentNode,
+    s = getComputedStyle(champ),
+    toile = (inviter.toile ??= document.createElement("canvas").getContext("2d")),
+    place = () =>
+      champ.getBoundingClientRect().width -
+      2 * parseFloat(s.borderLeftWidth) -
+      parseFloat(s.paddingLeft) -
+      parseFloat(s.paddingRight) -
+      1;
+  toile.font = `600 100px ${s.fontFamily}`;
+  const large = toile.measureText(champ.placeholder).width / 100; // sa largeur pour un corps de 1 px
+  forme.classList.remove("empile");
+  if (place() / large < 13) forme.classList.add("empile");
+  champ.style.setProperty("--invite", `${cap(place() / large, 12, parseFloat(s.fontSize)).toFixed(1)}px`);
+}
+addEventListener("resize", inviter);
+document.fonts?.ready.then(inviter);
 const MODELES = [
   ["Oui ou non", () => [t("Oui"), t("Non")]],
   ["Pile ou face", () => [t("Pile"), t("Face")]],
   ["De 1 à 6", () => ["1", "2", "3", "4", "5", "6"]],
 ];
 const rang = (i) =>
-  `<li data-i="${i}"><span class="num" style="background:${COULEURS[i % 5]};color:${ENCRES[i % 5]}">${i + 1}</span>
-  <input type="text" value="${net(choix[i])}" maxlength="${LONG}" enterkeyhint="done" aria-label="${i + 1}">
-  <button type="button" class="retirer" aria-label="${net(`${t("Retirer")} ${choix[i]}`)}">${ICONES.croix}</button></li>`;
+  `<li data-i="${i}"><span class="num"></span>
+  <input type="text" dir="auto" value="${net(choix[i])}" maxlength="${LONG}" enterkeyhint="done">
+  <button type="button" class="retirer">${ICONES.croix}</button></li>`;
+/** Le numéro d'un rang, sa couleur, et ce que son champ et sa croix disent aux lecteurs d'écran. */
+function numeroter(li, i) {
+  const num = li.firstElementChild;
+  li.dataset.i = i;
+  num.textContent = i + 1;
+  num.style.background = COULEURS[i % 5];
+  num.style.color = ENCRES[i % 5];
+  $("input", li).setAttribute("aria-label", i + 1);
+  $(".retirer", li).setAttribute("aria-label", `${t("Retirer")} ${choix[i]}`);
+}
 /** Les choix, le dernier écrit en haut, juste sous la saisie. */
 function remplir(neufs = 0) {
   const ol = $("#choix");
@@ -221,6 +278,7 @@ function remplir(neufs = 0) {
     .map((_, i) => rang(i))
     .reverse()
     .join("");
+  for (const li of ol.children) numeroter(li, +li.dataset.i);
   [...ol.children].slice(0, neufs).forEach((li, k) => {
     li.classList.add("neuf");
     li.style.animationDelay = `${k * 45}ms`;
@@ -233,8 +291,11 @@ function remplir(neufs = 0) {
       );
 }
 function compter() {
+  const peu = choix.length < 2;
   $("#compte").textContent = `${choix.length}/${MAX}`;
-  $("#choisir").classList.toggle("pas-encore", choix.length < 2);
+  $("#choisir").classList.toggle("pas-encore", peu);
+  // tant qu'elle ne sert pas, la barre ne colle pas au bas de l'écran : elle cacherait les listes rapides
+  $("#choisir").parentNode.classList.toggle("posee", peu);
   $("#vider").hidden = !choix.length;
   const n = $("#note");
   if (!n.dataset.dit) n.textContent = choix.length ? "" : t("Sépare-les par des virgules pour en mettre plusieurs.");
@@ -255,11 +316,19 @@ function noter(texte) {
     if (ecran === "liste") (compter(), regarder("cadran"));
   }, 2400);
 }
-const pareil = (a, b) => a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
 function ajouter(texte) {
   const noms = texte
-    .split(/\s*[;\n]\s*|\s*,(?!\d)\s*/)
-    .map((x) => x.replace(/\s+/g, " ").trim().slice(0, LONG).trim())
+    // « 1,5 » reste un nombre à virgule ; « 1,2,3 » est une liste
+    .replace(/(^|[^\d,])(\d+),(\d+)(?!\d|,\d)/g, "$1$2\u0001$3")
+    .split(/\s*[;\n,]\s*/)
+    .map((x) =>
+      court(
+        x
+          .replace(/\u0001/g, ",")
+          .replace(/\s+/g, " ")
+          .trim(),
+      ),
+    )
     .filter(Boolean);
   let neufs = 0,
     refus = "";
@@ -275,7 +344,6 @@ function ajouter(texte) {
     garder();
     montrer(choix, "numeros");
     bruits.ajoute(choix.length);
-    cadran.vitesse += 190; // l'appareil reçoit une part : l'aiguille saute
     cadran.but = 90;
     regarder("cadran", 1.5);
     plusTard(() => ecran === "liste" && regarder("cadran"), 700);
@@ -291,16 +359,23 @@ function retirer(i) {
   bruits.retire();
   montrer(choix, "numeros");
   if (!choix.length) cadran.but = 136.5;
-  const haut = li?.offsetHeight ?? 0;
-  if (!li || motion.matches) return remplir();
+  if (!li) return remplir();
+  // les autres rangs prennent tout de suite leur nouveau numéro : une tape pendant que celui-ci s'en va vise le bon
+  // choix, et le champ qu'on vient de toucher reste en place avec son clavier
+  li.removeAttribute("data-i");
   li.classList.add("part");
+  for (const autre of document.querySelectorAll("#choix li[data-i]"))
+    if (+autre.dataset.i > i) numeroter(autre, autre.dataset.i - 1);
+  compter();
+  const fin = () => (li.remove(), choix.length || remplir());
+  if (motion.matches) return fin();
   li.animate(
     [
-      { height: `${haut}px`, opacity: 1 },
-      { height: "0px", opacity: 0 },
+      { height: `${li.offsetHeight}px`, marginBottom: "0px", opacity: 1 },
+      { height: "0px", marginBottom: "-6px", opacity: 0 },
     ],
     { duration: 190, easing: "cubic-bezier(.4,0,.2,1)" },
-  ).onfinish = () => remplir();
+  ).onfinish = fin;
 }
 
 /* ---- 4. L'aiguille choisit ---- */
@@ -313,8 +388,9 @@ function hasard(n) {
   return u[0] % n;
 }
 function tourner() {
-  if (choix.length < 2) return (noter("Il faut au moins deux choix."), $("#nouveau")?.focus());
+  // un champ encore ouvert se range d'abord : un choix vidé s'en va, un doublon reprend son nom
   document.activeElement?.blur();
+  if (choix.length < 2) return (noter("Il faut au moins deux choix."), $("#nouveau")?.focus());
   const noms = [...choix],
     n = noms.length,
     gagne = hasard(n);
@@ -324,7 +400,7 @@ function tourner() {
   regarder([0.5, -1], 1.6);
   aller(
     "tour",
-    `<p class="passe" id="passe" aria-hidden="true"></p><p class="chance">${net(t("Chaque choix a la même chance."))}</p>`,
+    `<p class="passe" id="passe" dir="auto" aria-hidden="true"></p><p class="chance">${net(t("Chaque choix a la même chance."))}</p>`,
   );
   plusTard(() => lancer(noms, gagne), motion.matches ? 300 : 980);
 }
@@ -338,7 +414,9 @@ function lancer(noms, gagne) {
     phase = (angle) => Math.acos(cap((90 - angle) / AMPLE, -1, 1)),
     depart = phase(cap(cadran.angle, 1, 179)),
     tours = motion.matches ? 0 : 7,
-    arrivee = (hasard(2) ? phase(fin) : 2 * Math.PI - phase(fin)) + tours * 2 * Math.PI,
+    // la dernière traversée part du bout le plus éloigné : l'aiguille ne touche jamais un bord pour revenir s'arrêter
+    // juste à côté. Mouvement réduit : le chemin le plus court, sans détour par le bout du cadran.
+    arrivee = motion.matches ? phase(fin) : (fin > 90 ? phase(fin) : 2 * Math.PI - phase(fin)) + tours * 2 * Math.PI,
     duree = motion.matches ? 700 : 6100 + au * 900,
     debut = performance.now(),
     passe = $("#passe");
@@ -377,20 +455,23 @@ function lancer(noms, gagne) {
 function reponse(noms, gagne) {
   const nom = noms[gagne],
     [x, y] = aLEcran(...point(cadran.but, 330)),
-    long = Math.max(nom.length * 0.62, ...nom.split(/\s+/).map((m) => m.length));
+    // sa largeur pour un corps de 1 px, sur une ligne puis sur deux : la feuille de style en tire la taille qui tient
+    em = (l) => Math.max(...l.map((m) => largeur(m, 1))).toFixed(3);
   bruits.choisi();
   cadrer("liste");
   regarder("toi", 1.9);
   allumer(gagne);
   aller(
     "reponse",
-    `<p class="gagne" role="status" style="--long:${long}"><span>${net(nom)}</span></p>
+    `<p class="gagne" style="--un:${em([nom])};--deux:${em(lignes(nom, 2) ?? [nom])}"><span dir="auto">${net(nom)}</span></p>
     ${phrase("lasshan", true)}
     <div class="boutons"><button type="button" class="plaque" data-va="encore">${net(t("Encore"))}</button><button type="button" class="plaque claire" data-va="liste">${net(t("Changer la liste"))}</button></div>
     ${noms.length > 2 ? `<button type="button" class="lien" data-sans="${gagne}">${net(t("Enlever ce choix et relancer"))}</button>` : ""}
     <button type="button" class="plaque aro" data-va="aro"><span>Аро</span><small>${net(t("Au revoir.").replace(/\.$/, ""))}</small></button>`,
     () => {
-      plusTard(() => (regarder("toi", 0.55), dire("lasshan")), 1500);
+      // une zone qui existait avant son texte : les lecteurs d'écran annoncent le choix
+      $("#annonce").textContent = nom;
+      plusTard(() => (regarder("toi", 0.55), dire("lasshan", true)), 1500);
       plusTard(() => regarder("toi", 0.42), 4200);
     },
   );
@@ -408,7 +489,7 @@ function dormir() {
     `${phrase("aro")}
     <div class="boutons"><button type="button" class="plaque" data-va="reveil">${net(t("Le réveiller"))}</button><a class="plaque claire" href="/outils">${net(t("Retour au site"))}</a></div>`,
     () => {
-      plusTard(() => dire("aro"), 300);
+      plusTard(() => dire("aro", true), 300);
       plusTard(() => {
         visage.ouvertBut = 0;
         visage.dort = true;
@@ -469,8 +550,8 @@ document.addEventListener("click", (e) => {
     boutonSon();
     return bruits.tape();
   }
-  if (b.dataset.dit) return dire(b.dataset.dit);
-  if (b.classList.contains("retirer")) return retirer(+b.closest("li").dataset.i);
+  if (b.dataset.dit) return ((b.dataset.entendu = "1"), dire(b.dataset.dit));
+  if (b.classList.contains("retirer")) return b.closest("li[data-i]") && retirer(+b.closest("li").dataset.i);
   if (b.dataset.modele) return (bruits.tape(), ajouter(MODELES[b.dataset.modele][1]().join(";")));
   // un écran qui s'en va ne répond plus
   if (panneau.className === "sort" || performance.now() - dernierVa < 260) return;
@@ -500,21 +581,34 @@ document.addEventListener("submit", (e) => {
   champ.focus();
 });
 document.addEventListener("input", (e) => {
-  const li = e.target.closest("#choix li");
+  const li = e.target.closest("#choix li[data-i]");
   if (!li) return;
   choix[li.dataset.i] = e.target.value.trim() || choix[li.dataset.i];
   garder();
 });
-// un choix vidé à la main s'en va ; sinon il reprend une écriture propre
+// un choix vidé à la main s'en va, un choix devenu le même qu'un autre reprend son nom ; sinon il reprend une écriture
+// propre. Seuls les champs comptent : quitter une croix au clavier ne retire rien.
 document.addEventListener("focusout", (e) => {
   document.body.classList.remove("clavier");
-  const li = e.target.closest?.("#choix li");
+  const li = e.target.matches?.("input") ? e.target.closest("#choix li[data-i]") : null;
   if (!li) return;
-  if (!e.target.value.trim()) retirer(+li.dataset.i);
-  else e.target.value = choix[li.dataset.i];
+  const i = +li.dataset.i;
+  if (!e.target.value.trim()) return retirer(i);
+  if (li.dataset.avant && choix.some((c, k) => k !== i && pareil(c, choix[i]))) {
+    choix[i] = li.dataset.avant;
+    garder();
+    noter("Ce choix est déjà dans la liste.");
+  }
+  e.target.value = choix[i];
+  numeroter(li, i);
 });
-document.addEventListener("focusin", (e) => document.body.classList.toggle("clavier", e.target.matches?.("input")));
+document.addEventListener("focusin", (e) => {
+  const champ = !!e.target.matches?.("input"),
+    li = champ && e.target.closest("#choix li[data-i]");
+  document.body.classList.toggle("clavier", champ);
+  if (li) li.dataset.avant = choix[li.dataset.i];
+});
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && e.target.closest?.("#choix li")) e.target.blur();
+  if (e.key === "Enter" && !e.isComposing && e.target.matches?.("#choix li input")) e.target.blur();
 });
 accueil();

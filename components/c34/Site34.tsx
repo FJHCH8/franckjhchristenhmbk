@@ -740,7 +740,8 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
   const ref = useRef<HTMLInputElement>(null);
   const res = useMemo(() => {
     const m = norm(q.trim());
-    if (!m) return index.filter((r) => r.ou === "Page" || r.lien).slice(0, 9);
+    // sans rien taper : toutes les pages, puis les jeux et le quiz du jour (aucun n'est coupé quand un jeu s'ajoute)
+    if (!m) return index.filter((r) => r.ou === "Page" || r.lien);
     return index.filter((r) => norm(`${t(r.titre)} ${r.titre} ${t(r.ou)} ${r.mots ?? ""}`).includes(m)).slice(0, 14);
   }, [q, index, t]);
   useEffect(() => {
@@ -926,7 +927,14 @@ function Recherche({ ouvert, fermant, ouvrir, fermer, index, choisir }: { ouvert
           <div className="c-rech-res" onClick={(e) => e.stopPropagation()}>
             <div className="c-rech-liste" key={q.trim() ? "r" : "s"}>
               {res.map((r, k) => (
-                <button key={`${r.titre}-${r.ou}-${k}`} type="button" className={k === sel ? "sel" : ""} onPointerEnter={() => setSel(k)} onClick={() => choisir(r)} style={{ "--k": k } as CSSProperties}>
+                <button
+                  key={`${r.titre}-${r.ou}-${k}`}
+                  type="button"
+                  className={`${k === sel ? "sel" : ""}${r.lien ? " entier" : ""}`}
+                  onPointerEnter={() => setSel(k)}
+                  onClick={() => choisir(r)}
+                  style={{ "--k": k } as CSSProperties}
+                >
                   <span className="c-rech-n">{k + 1}</span>
                   <span className="txt">
                     <b>

@@ -1,5 +1,6 @@
 // Les sons : sa voix (cinq petits fichiers), et les bruits de l'appareil fabriqués sur place.
-// Un navigateur ne laisse sortir un son qu'après un premier geste : tout se prépare à la première tape.
+// Un navigateur ne laisse sortir un son qu'après un premier geste : les fichiers sont demandés dès l'arrivée, le reste
+// se prépare à la première tape.
 const CLE_SON = "fjhc-choisir-son",
   PHRASES = {
     laguar: ["Лагўар ебелатисган де?", "Tu veux que je t’aide à choisir ?", 1.63],
@@ -15,22 +16,34 @@ let muet = false,
 try {
   muet = localStorage.getItem(CLE_SON) === "0";
 } catch {}
-const voix = new Map(); // nom → { son, force : le volume toutes les 20 ms }
+const voix = new Map(), // nom → { son, force : le volume toutes les 20 ms }
+  octets = {}; // nom → son fichier, demandé sans attendre : la voix est prête dès la première tape
+for (const nom of Object.keys(PHRASES))
+  octets[nom] = fetch(`/media/choisir/${nom}.mp3`)
+    .then((r) => (r.ok ? r.arrayBuffer() : null))
+    .catch(() => null);
 
+/** iPhone : sans cela le bouton silencieux coupe sa voix et tous les bruits. Son coupé, on laisse la musique du joueur. */
+function sessionSon() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = muet ? "ambient" : "playback";
+  } catch {}
+}
 function preparerSon() {
   if (ctx) return ctx.state === "suspended" || ctx.state === "interrupted" ? ctx.resume().catch(() => {}) : undefined;
   const Contexte = window.AudioContext ?? window.webkitAudioContext;
   if (!Contexte) return;
+  sessionSon();
   ctx = new Contexte();
   sortieSon = ctx.createGain();
   sortieSon.gain.value = muet ? 0 : 1;
   sortieSon.connect(ctx.destination);
   ctx.resume?.().catch(() => {});
   for (const nom of Object.keys(PHRASES))
-    fetch(`/media/choisir/${nom}.mp3`)
-      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
-      .then((b) => new Promise((oui, non) => ctx.decodeAudioData(b, oui, non)))
+    octets[nom]
+      .then((b) => b && new Promise((oui, non) => ctx.decodeAudioData(b, oui, non)))
       .then((son) => {
+        if (!son) return;
         const x = son.getChannelData(0),
           pas = Math.round(son.sampleRate / 50),
           force = [];
@@ -49,22 +62,29 @@ function couper(oui) {
   try {
     localStorage.setItem(CLE_SON, oui ? "0" : "1");
   } catch {}
+  sessionSon();
   if (sortieSon) sortieSon.gain.setTargetAtTime(oui ? 0 : 1, ctx.currentTime, 0.02);
 }
 /** Il dit une phrase : sa voix, sa bouche, et l'avancée de la phrase (0 à 1) pour l'écrire en même temps. */
 function parler(nom, avance) {
   enCours?.();
-  const v = voix.get(nom),
-    duree = (v?.son.duration ?? PHRASES[nom][2]) * 1000,
-    debut = performance.now();
-  let source = null,
+  let v = voix.get(nom),
+    source = null,
     fini = false;
-  if (v && ctx?.state === "running") {
-    source = ctx.createBufferSource();
-    source.buffer = v.son;
-    source.connect(sortieSon);
-    source.start();
-  }
+  const duree = (v?.son.duration ?? PHRASES[nom][2]) * 1000,
+    debut = performance.now(),
+    // sa voix part dès qu'elle le peut, à l'endroit de la phrase où il en est : à la première tape elle finit juste
+    // d'arriver, et au retour sur la page le son se réveille
+    entendre = (depuis) => {
+      if (source || fini || document.hidden || ctx?.state !== "running" || !(v ??= voix.get(nom))) return;
+      try {
+        source = ctx.createBufferSource();
+        source.buffer = v.son;
+        source.connect(sortieSon);
+        source.start(0, Math.min(depuis, v.son.duration));
+      } catch {}
+    };
+  entendre(0);
   const arreter = () => {
     if (fini) return;
     fini = true;
@@ -79,6 +99,7 @@ function parler(nom, avance) {
     if (fini) return false;
     const p = (t - debut) / duree;
     if (p >= 1) return (arreter(), false);
+    entendre((t - debut) / 1000);
     // sans la voix, la bouche suit les syllabes
     const f = v ? (v.force[Math.floor((t - debut) / 20)] ?? 0) : Math.abs(Math.sin((t - debut) / 95));
     visage.bouche += (cap(f * 1.15) - visage.bouche) * 0.45;
@@ -86,7 +107,7 @@ function parler(nom, avance) {
   });
 }
 function note(freq, duree, force, type = "sine", glisse = 0, quand = 0) {
-  if (!ctx || muet || ctx.state !== "running") return;
+  if (!ctx || muet || ctx.state !== "running" || document.hidden) return;
   const t = ctx.currentTime + quand,
     o = ctx.createOscillator(),
     g = ctx.createGain();
