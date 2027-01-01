@@ -436,7 +436,7 @@ function select(q) {
   openModal(
     `<div class="quiz-heading"><img src="${art(q)}" alt=""><div><h2 id="modal-title">${esc(q.title)}</h2><small>${countText(q.count)} · ${q.builtin ? starRow(peepo.stars[q.n - 1] || 0, 15) : "Solo"}</small></div></div>
     ${q.about ? `<p>${q.about}</p>` : ""}
-    <form id="start">${modePanel()}
+    <form id="start">${modePanel(q)}
     ${q.locked && !owner ? '<label class="field">Mot de passe du quiz<input type="password" name="password" required autocomplete="off" maxlength="160"></label>' : ""}
     <div id="error" role="alert"></div><button class="btn primary full">${icon("play")}Jouer en solo</button></form>
     ${q.published ? `<button class="minor" data-do="share">${icon("link")}Partager le lien</button>` : ""}`,

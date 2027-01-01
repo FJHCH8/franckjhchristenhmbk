@@ -30,7 +30,8 @@ function prepareQuestion() {
         if (!files.has(id) && (!session.background || id !== assetKey(session.background))) session.cache.delete(id);
       }
   }
-  const waiting = [...files].filter(([key]) => !session.cache.has(key));
+  const waiting = [...files].filter(([key]) => !session.cache.has(key)),
+    clips = waiting.some(([, file]) => file.clip);
   if (!["loading", "game", "result"].includes(screen)) releaseMedia();
   if (!waiting.length && !roles.length) return question({});
   page(
@@ -40,13 +41,15 @@ function prepareQuestion() {
   <div class="load-heading"><h1>${all ? "Préparation du quiz" : "Préparation de la question"}</h1><strong id="load-percent">0 %</strong></div>
   <progress id="load-progress" max="100" value="0" aria-label="Chargement des médias"></progress>
   <p id="load-status" role="status">Chargement…</p>
-  <div id="load-actions"><button class="minor" data-do="quit">Annuler</button></div>
+  <div id="load-actions">${clips && !all ? '<button class="btn secondary" data-do="skip-clip">Passer</button>' : ""}<button class="minor" data-do="quit">Annuler</button></div>
  </section>`,
     true,
   );
   const controller = new AbortController();
   downloads.add(controller);
   const valid = () => session === run && screen === "loading" && !controller.signal.aborted;
+  // Au départ, dix secondes en tout pour les extraits. Passé ce temps, on joue : ils finissent d’arriver derrière.
+  const enough = clips && all ? new Promise((go) => setTimeout(go, 10000, null)) : null;
   const units = waiting.reduce((n, [, f]) => n + (f.parts || 1), 0) + roles.length;
   let done = 0,
     complete = files.size - waiting.length;
@@ -64,7 +67,17 @@ function prepareQuestion() {
       const [key, file] = waiting.shift();
       let blob = file;
       if (file instanceof Blob) done++;
-      else {
+      else if (file.clip) {
+        blob = await (enough ? Promise.race([fetchClip(file.clip), enough]) : fetchClip(file.clip));
+        if (!valid()) return;
+        done++;
+        if (!blob) {
+          // Un extrait absent n’arrête pas la partie : clipMissing() prendra le relais.
+          complete++;
+          progress();
+          continue;
+        }
+      } else {
         const chunks = [];
         for (let index = 0; index < file.parts; index++) {
           const limit = setTimeout(() => controller.abort("timeout"), 45000);
@@ -98,11 +111,16 @@ function prepareQuestion() {
       await Promise.all(
         roles.map(async ([role, file]) => {
           const key = assetKey(file);
+          if (file.clip && !session.cache.has(key)) return;
           try {
             ready[role] = await readyElement(session.cache.get(key), role, controller.signal);
           } catch (e) {
-            if (valid()) session.cache.delete(key);
-            throw e;
+            if (valid()) {
+              session.cache.delete(key);
+              // Un extrait illisible n’est pas gardé : « Réessayer » le télécharge de nouveau.
+              if (file.clip) clipStore.delete(file.clip);
+            }
+            if (!file.clip || !valid()) throw e;
           }
           done++;
           progress();

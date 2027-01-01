@@ -1021,7 +1021,7 @@ body dialog:is(.setup, .mode-dialog) {
   color: #ffdc91;
   text-align: center;
 }
-.joker-setting .muted-option {
+.mode-panel .muted-option {
   color: #b6bdd0;
   cursor: default;
 }

@@ -166,7 +166,13 @@ function jokerPreference() {
     return `<label class="setting-row muted-option">Sans jokers en ${modeInfo(preferences.mode).name}<input type="checkbox" role="switch" disabled></label>`;
   return modeToggle("jokers", "Jokers et indices");
 }
-function modePanel() {
+// Une collection déjà tirée au sort n’a rien à mélanger : l’interrupteur le dit au lieu de promettre.
+function mixPreference(quiz) {
+  if (quiz?.n === worldN)
+    return '<label class="setting-row muted-option">Questions déjà tirées au sort<input type="checkbox" role="switch" checked disabled></label>';
+  return modeToggle("random", "Mélanger les questions");
+}
+function modePanel(quiz) {
   return `<section class="mode-panel" aria-label="Mode et réglages">
   <div class="mode-grid" role="group" aria-label="Choisir le mode de jeu">${modes
     .filter((m) => !m.hidden)
@@ -178,7 +184,7 @@ function modePanel() {
   <div class="mode-details" aria-live="polite">${modeDetails()}${trialCard(preferences.mode)}</div>
   <details class="tuning"><summary>${icon("sliders", 19)}Réglages de la partie ${icon("down", 18)}</summary>
     ${modeSelect("limit", "Questions maximum")}
-    ${modeToggle("random", "Mélanger les questions")}
+    ${mixPreference(quiz)}
     ${modeToggle("mix", "Mélanger les choix du QCM")}
     <div class="joker-setting">${jokerPreference()}</div>
     ${modeToggle("large", "Agrandir le texte")}
@@ -227,7 +233,7 @@ function modeAction(action, btn) {
     case "reset-prefs":
       preferences = { ...prefDefaults };
       save("settings", preferences);
-      $(".mode-panel", modal).outerHTML = modePanel();
+      $(".mode-panel", modal).outerHTML = modePanel($("#start", modal) && selected);
       $(".tuning", modal).open = true;
       $(".tuning summary", modal).focus();
       break;
@@ -275,6 +281,8 @@ function start(data, subset, cache = new Map()) {
   if (data.endless) Object.assign(conf, { mode: "endless", random: false, limit: 0, jokers: false });
   if (data.preview) Object.assign(conf, { mode: "classic", mix: true, random: false, limit: 0, jokers: true });
   if (subset) Object.assign(conf, { mode: "review", limit: 0 });
+  // Le Test du monde est déjà tiré au sort : mélanger séparerait un extrait de ses questions.
+  if (data.n === worldN) conf.random = false;
   if (conf.mode === "exam" || conf.mode === "memory") conf.jokers = false;
   const source = subset || data.questions;
   // En mode Sans fin, la liste d’origine s’allonge pendant la partie : elle n’est pas copiée.

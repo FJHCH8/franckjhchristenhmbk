@@ -20,6 +20,7 @@ function shuffle(values) {
 const unbroken = (s) => s.replace(/([«÷×−+=]) /g, "$1\u00a0").replace(/ ([»?!:;…÷×−+=%])/g, "\u00a0$1");
 function question(ready) {
   if (countIn(() => question(ready))) return;
+  if (clipMissing(run.questions[run.index], ready)) return;
   const before = run.practice
     ? run.shown || 0
     : run.endless
@@ -80,6 +81,7 @@ function question(ready) {
     true,
   );
   run.shown = progress;
+  run.shownAt = performance.now();
   main.dataset.kind = q.kind;
   main.dataset.heat = exam ? 0 : Math.min(3, Math.floor(run.streak / 3) + Number(run.streak > 1 && run.streak < 3));
   main.classList.toggle("big-type", run.conf.large);
@@ -93,6 +95,7 @@ function question(ready) {
     if (q.kind === "zone") mountZone(target, ready.media, q, false);
     else if (ready.media.tagName === "IMG") target.append(ready.media);
     else mountPlayer(target, ready.media, ready.media.tagName === "VIDEO");
+    if (q.clip) clipReady(q);
   }
   if (run.studying && q.kind === "zone") $("#attachment .zone-photo").disabled = true;
   if (q.kind === "draw" && !run.studying) sketch = drawing($(".board"));
@@ -117,6 +120,20 @@ matchMedia("(orientation: landscape)").addEventListener("change", () => {
   // Une grande scène se remet d’abord à la taille du nouvel écran, puis elle se montre en entier.
   setTimeout(() => $("#response .rx-stage")?.scrollIntoView({ block: "nearest" }), 80);
 });
+// Deux appuis rapides sur « Question suivante » : le second ne répond pas à la question qui vient d’apparaître.
+let strayTap = false;
+function ignoreStray(e) {
+  if (e.type === "pointerdown")
+    strayTap =
+      screen === "game" &&
+      performance.now() - run?.shownAt < 500 &&
+      !!e.target.closest?.(".playfield") &&
+      !e.target.closest(".media-player");
+  // Une réponse au clavier n’est pas un appui : elle passe toujours.
+  if (strayTap && (e.type === "pointerdown" || e.detail)) e.stopPropagation();
+}
+document.addEventListener("pointerdown", ignoreStray, true);
+document.addEventListener("click", ignoreStray, true);
 function half() {
   if (!run?.joker || run.locked) return;
   run.joker = false;
@@ -335,6 +352,39 @@ function answer(value, lost = false) {
     block: low ? "start" : "nearest",
     behavior: motion.matches || !run.conf.effects ? "instant" : "smooth",
   });
+  if (low) setTimeout(pointDown, 650);
+}
+// Téléphone couché : l’explication ne reste jamais sous le bouton. Il manque peu : la page monte d’autant.
+// Il manque beaucoup : un petit bouton le dit et y mène, puis il s’efface.
+function pointDown() {
+  const text = $$("#feedback .feedback > p").at(-1),
+    next = $('#feedback [data-do="advance"]');
+  if (!next || !text?.textContent.trim()) return;
+  const lines = document.createRange();
+  lines.selectNodeContents(text);
+  const missing = () => {
+    const edge = next.getBoundingClientRect();
+    return Math.max(
+      0,
+      ...[...lines.getClientRects()].map((line) =>
+        line.bottom > innerHeight || line.right > edge.left ? line.bottom + 8 - edge.top : 0,
+      ),
+    );
+  };
+  const gap = missing();
+  if (!gap) return;
+  if (gap < 90) return scrollBy({ top: gap, behavior: calm() ? "instant" : "smooth" });
+  text.insertAdjacentHTML(
+    "afterend",
+    `<button class="read-on" data-do="read-on">Explication${icon("down", 16)}</button>`,
+  );
+  const button = $(".read-on");
+  const ended = new AbortController();
+  const look = () => {
+    if (button.isConnected) button.hidden = !missing();
+    else ended.abort();
+  };
+  addEventListener("scroll", look, { passive: true, signal: ended.signal });
 }
 function advance() {
   if (!run?.done) return;
@@ -433,6 +483,7 @@ function finish() {
     <div class="stats"><strong><b class="total">${fmt.format(run.total)}</b><small>Points</small></strong><strong>${run.correct}/${total}<small>${run.practice ? "Maîtrisées" : "Réussies"}</small></strong><strong><b class="rate">${rate} %</b><small>Précision</small></strong></div>
     <p class="summary-bits">${icon("bolt", 16)}Meilleure série ×${run.longest} ${icon("clock", 16)}${durationText(Math.round(run.duration / 1000))}</p>
     ${reward ? reward.costumes.map(trunkGift).join("") : ""}
+    ${worldReport()}
     ${resultExtras()}
     <div class="actions"><button class="btn secondary" data-do="home">Accueil</button><button class="btn primary" data-do="replay">${icon("back")}Rejouer</button></div>
     ${run.wrong.length ? '<button class="minor" data-do="retry">Réviser mes erreurs</button>' : ""}
@@ -545,6 +596,7 @@ document.addEventListener("click", async (e) => {
       sound = !sound;
       save("audio", sound);
       if (!sound) silenceWeather();
+      tuneClip();
       tour?.wake();
       btn.innerHTML = icon(sound ? "volume" : "muted");
       btn.title = sound ? "Couper les effets sonores" : "Activer les effets sonores";
@@ -668,7 +720,9 @@ document.addEventListener("click", async (e) => {
     }
     case "quit":
       if (run?.preview) return resumeEditor();
-      if (screen === "loading") return home();
+      // Une panne au milieu d’une partie : « Quitter » est voisin de « Passer », on demande avant de tout perdre.
+      if (screen === "loading" && !(run?.review.length && $('.load-failed, #load-actions [data-do="skip-clip"]')))
+        return home();
       confirmBox("Quitter la partie ?", "Le score en cours ne sera pas enregistré.", "leave", "Quitter");
       break;
     case "leave":
@@ -688,6 +742,12 @@ document.addEventListener("click", async (e) => {
     case "miss":
     case "win":
       answer(a === "win");
+      break;
+    case "skip-clip":
+      skipClip();
+      break;
+    case "read-on":
+      $("#feedback").scrollIntoView({ block: "end", behavior: calm() ? "instant" : "smooth" });
       break;
     case "advance":
       advance();

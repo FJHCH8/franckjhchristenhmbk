@@ -43,7 +43,8 @@ const baseKinds = ["choice", "text", "order", "zone", "draw"];
 const kindGroups = ["Classiques", "Savoir", "Mots et nombres", "Images", "Réflexes et mémoire"];
 const kindList = () => Object.values(kinds).sort((a, b) => kindGroups.indexOf(a.group) - kindGroups.indexOf(b.group));
 // Les jeux qui demandent des gestes laissent plus de temps en Chrono, Turbo, Sprint et Duel.
-const extraTime = (q) => (kinds[q.kind]?.extra || 0) * 1000;
+// Un extrait à écouter donne le temps de l’entendre.
+const extraTime = (q) => ((kinds[q.kind]?.extra || 0) + (q.clip ? 25 : 0)) * 1000;
 
 /* ---- Un tour de jeu : ce que reçoit chaque type pour vivre pendant la question ---- */
 let turn = null;

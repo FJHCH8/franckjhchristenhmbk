@@ -1173,7 +1173,15 @@ async function dress(list) {
   return Promise.all(
     list.map(async ({ picture, flag, drawnFlag, notes, ...q }) => ({
       ...q,
-      media: picture ? await pictures.get(picture) : flag ? await paintFlag(flag) : notes ? playOut(notes) : null,
+      media: picture
+        ? await pictures.get(picture)
+        : flag
+          ? await paintFlag(flag)
+          : notes
+            ? playOut(notes)
+            : q.clip
+              ? clipFile(q.clip)
+              : null,
       ...(drawnFlag ? { model: await paintFlag(drawnFlag) } : {}),
     })),
   );

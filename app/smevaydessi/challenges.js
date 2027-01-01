@@ -70,6 +70,7 @@ function duelTick() {
 function recallQuestion() {
   if (!run?.studying || screen !== "game" || run.locked || modal.open) return;
   run.studying = false;
+  run.shownAt = performance.now();
   const q = run.questions[run.index];
   const media = $("#attachment :is(audio,video)");
   if (media && !media.paused) media.pause();
