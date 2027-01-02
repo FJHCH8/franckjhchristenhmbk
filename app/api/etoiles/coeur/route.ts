@@ -1,7 +1,7 @@
 import { accordDans } from "@/lib/accord";
 import { deviceHash, freshBucket, noteFail, blocked } from "@/lib/edit/securite";
-import { origineOk, reponse, clientIp } from "@/lib/edit/http";
-import { readEtat, updateEtat } from "@/lib/etoiles/etat";
+import { origineOk, reponse, clientIp, siPause } from "@/lib/edit/http";
+import { blocageConnu, lireEtatPublic, updateEtat } from "@/lib/etoiles/etat";
 import { statutRequete } from "@/lib/sanctions";
 
 export const dynamic = "force-dynamic";
@@ -25,29 +25,31 @@ export async function POST(req: Request) {
   if (!accordDans(req)) return reponse({ erreur: "Requête refusée." }, 403);
   // dans l'ombre : le cœur semble compté, mais n'est pas gardé
   if (s.ombre) {
-    const n = (await readEtat()).coeurs[id]?.n ?? 0;
+    const n = (await lireEtatPublic()).coeurs[id]?.n ?? 0;
     return reponse({ coeurs: n + 1, mien: true });
   }
-  const ip = clientIp(req);
+  const cle = `coeur:${clientIp(req)}`;
+  const trop = () => reponse({ erreur: "Trop de tentatives. Réessayez plus tard." }, 429);
+  if (blocageConnu(cle)) return trop();
   return updateEtat((etat) => {
     const now = Date.now();
-    etat.ip[`coeur:${ip}`] ??= freshBucket();
-    const bucket = etat.ip[`coeur:${ip}`]!;
-    if (blocked(bucket, now)) return reponse({ erreur: "Trop de tentatives. Réessayez plus tard." }, 429);
+    if (blocked(etat.ip[cle] ?? freshBucket(), now)) return trop();
     const etoile = etat.etoiles.find((item) => item.id === id);
     if (!etoile) return reponse({ erreur: "Introuvable." }, 404);
-    etat.coeurs[id] ??= { n: 0, ids: [] };
-    const book = etat.coeurs[id]!;
+    const book = etat.coeurs[id] ?? { n: 0, ids: [] };
     const hash = deviceHash(appareil, id);
+    // déjà donné : rien ne change, rien n'est écrit
     if (!book.ids.includes(hash)) {
+      const bucket = (etat.ip[cle] ??= freshBucket());
       if (book.ids.length > 20000) {
         noteFail(bucket, now, 30);
-        return reponse({ erreur: "Trop de tentatives. Réessayez plus tard." }, 429);
+        return trop();
       }
       book.ids.push(hash);
       book.n += 1;
+      etat.coeurs[id] = book;
       noteFail(bucket, now, 40);
     }
     return reponse({ coeurs: book.n, mien: true });
-  });
+  }).catch(siPause());
 }

@@ -1,4 +1,6 @@
-import { get, put, del, BlobPreconditionFailedError } from "@vercel/blob";
+// Le compte du créateur et les morceaux de médias. La liste des quiz, elle, passe par lib/registre.ts.
+import { get, put, del } from "@vercel/blob";
+import { stockageEnLigne as remote, StockageIndisponible } from "@/lib/registre";
 
 export class Problem extends Error {
   constructor(
@@ -8,42 +10,60 @@ export class Problem extends Error {
     super(message);
   }
 }
-const directory = "smevaydessi/v1/";
-const remote = () => !!process.env.BLOB_READ_WRITE_TOKEN;
-const memory = new Map<string, { data: Buffer; etag: string }>();
-function localOnly() {
-  if (process.env.VERCEL) throw new Problem("Le stockage privé de Smevaydessi est indisponible.", 503);
+export const directory = "smevaydessi/v1/";
+const memory = new Map<string, Buffer>();
+/** Sans jeton : permis sur l’ordinateur de travail seulement (en ligne, avec le jeton, rien à redire). */
+export function localOnly() {
+  if (process.env.VERCEL && !remote()) throw new Problem("Le stockage privé de Smevaydessi est indisponible.", 503);
 }
-export async function read(path: string) {
+const taken = () => new Problem("Le contenu a changé. Recharge la page avant de réessayer.", 409);
+// Après un refus, le stockage n’est plus demandé pendant 5 s, 20 s, 80 s, puis 5 minutes.
+let refusals = 0,
+  restUntil = 0;
+async function ask<T>(wait: number, task: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  if (Date.now() < restUntil) throw new StockageIndisponible();
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), wait);
+  try {
+    const result = await task(stop.signal);
+    refusals = 0;
+    return result;
+  } catch (e) {
+    if (e instanceof Error && /already exists/i.test(e.message)) throw taken();
+    if (Date.now() >= restUntil) restUntil = Date.now() + Math.min(5_000 * 4 ** refusals++, 300_000);
+    throw new StockageIndisponible();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+/** fixed : ce fichier ne change jamais, le cache de Vercel Blob peut répondre à la place du stockage. */
+export async function read(path: string, fixed = false): Promise<Buffer | undefined> {
   if (!remote()) {
     localOnly();
     return memory.get(path);
   }
-  const result = await get(directory + path, { access: "private", useCache: false });
-  if (!result || result.statusCode !== 200) return;
-  return { data: Buffer.from(await new Response(result.stream).arrayBuffer()), etag: result.blob.etag };
+  return ask(20_000, async (abortSignal) => {
+    const result = await get(directory + path, { access: "private", useCache: fixed, abortSignal });
+    if (result?.stream) return Buffer.from(await new Response(result.stream).arrayBuffer());
+  });
 }
-export async function write(path: string, data: Buffer, etag?: string) {
-  const conflict = new Problem("Le contenu a changé. Recharge la page avant de réessayer.", 409);
+/** Crée un fichier. Un fichier qui existe déjà n’est jamais remplacé. */
+export async function write(path: string, data: Buffer) {
   if (!remote()) {
     localOnly();
-    if (memory.get(path)?.etag !== etag) throw conflict;
-    memory.set(path, { data, etag: crypto.randomUUID() });
+    if (memory.has(path)) throw taken();
+    memory.set(path, data);
     return;
   }
-  try {
-    await put(directory + path, data, {
+  await ask(40_000, (abortSignal) =>
+    put(directory + path, data, {
       access: "private",
       addRandomSuffix: false,
-      allowOverwrite: !!etag,
-      ifMatch: etag,
+      allowOverwrite: false,
       contentType: "application/octet-stream",
-    });
-  } catch (e) {
-    if (e instanceof BlobPreconditionFailedError || (e instanceof Error && /already exists/i.test(e.message)))
-      throw conflict;
-    throw e;
-  }
+      abortSignal,
+    }),
+  );
 }
 export async function discard(files: string[]) {
   if (!remote()) {

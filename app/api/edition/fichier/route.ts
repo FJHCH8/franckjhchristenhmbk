@@ -1,4 +1,4 @@
-import { avecEcriture, reponse } from "@/lib/edit/http";
+import { avecEcriture, reponse, uneFois } from "@/lib/edit/http";
 import { LIMITS, plainText, randomId, sniff } from "@/lib/edit/securite";
 import { writeMedia } from "@/lib/etoiles/etat";
 
@@ -20,9 +20,11 @@ export async function POST(req: Request) {
   }
   const asked = plainText(form.get("genre"), 20);
   if (asked && asked !== kind.kind) return reponse({ erreur: "Ce fichier n’est pas accepté." }, 400);
+  // un identifiant neuf à chaque envoi, jamais réutilisé : le contenu d'un média ne change donc jamais
+  const id = randomId(18);
+  const ranger = uneFois(() => writeMedia(id, bytes));
   return avecEcriture(req, async (etat) => {
-    const id = randomId(18);
-    await writeMedia(id, bytes);
+    await ranger();
     etat.medias[id] = { kind: kind.kind, type: kind.type, nom: plainText(file.name, 80) || `fichier.${kind.ext}` };
     return { body: { media: { id, kind: kind.kind, nom: etat.medias[id]!.nom } } };
   });

@@ -43,6 +43,8 @@ export function CielProjets({ initial, titre }: { initial: PublicEtoile[]; titre
   const [menu, setMenu] = useState(false);
   const [form, setForm] = useState({ id: "", titre: "", texte: "", date: "", police: "fraunces" as Police, style: "italic" as StyleTexte, seuil: 0.35, genre: "projet" as GenreEtoile, medias: [] as Media[] });
   const [section, setSection] = useState<string | null>(null);
+  // ce qui n'a pas marché dans le menu d'édition (stockage en pause, réseau) ; la saisie, elle, reste
+  const [mot, setMot] = useState("");
 
   useEffect(() => {
     const load = () => {
@@ -80,6 +82,11 @@ export function CielProjets({ initial, titre }: { initial: PublicEtoile[]; titre
     return () => window.removeEventListener("fjch-edition-ok", onReady);
   }, []);
 
+  function tenter(action: () => Promise<unknown>) {
+    setMot("");
+    action().catch((e: unknown) => setMot(e instanceof TypeError || e instanceof SyntaxError || !(e instanceof Error) ? "Pas de connexion. Réessayez." : e.message));
+  }
+
   async function envoyer(path: string, init: RequestInit) {
     const response = await fetch(path, {
       ...init,
@@ -88,21 +95,23 @@ export function CielProjets({ initial, titre }: { initial: PublicEtoile[]; titre
     });
     const data = (await response.json()) as { jeton?: string; erreur?: string; etoile?: PublicEtoile; media?: Media };
     if (data.jeton) setJeton(data.jeton);
-    if (!response.ok) throw new Error(data.erreur || "refusé");
+    if (!response.ok) throw new Error(data.erreur || "Requête refusée.");
     return data;
   }
 
-  async function sauver(event: React.FormEvent) {
-    event.preventDefault();
+  async function sauver() {
     const body = { ...form, ra: 341.6, dec: 19.5 };
     const data = await envoyer(form.id ? "/api/edition/etoiles" : "/api/edition/etoiles", {
       method: form.id ? "PATCH" : "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (data.etoile) setBorn(data.etoile.id);
-    const fresh = await fetch("/api/etoiles").then((res) => res.json()) as { etoiles: PublicEtoile[] };
-    setEtoiles(fresh.etoiles);
+    // (rien à relire : la copie des visiteurs peut avoir quelques minutes de retard)
+    const etoile = data.etoile;
+    if (etoile) {
+      setBorn(etoile.id);
+      setEtoiles((l) => (l.some((x) => x.id === etoile.id) ? l.map((x) => (x.id === etoile.id ? { ...x, ...etoile } : x)) : [...l, etoile]));
+    }
     setForm({ id: "", titre: "", texte: "", date: "", police: "fraunces", style: "italic", seuil: 0.35, genre: "projet", medias: [] });
   }
 
@@ -258,7 +267,7 @@ export function CielProjets({ initial, titre }: { initial: PublicEtoile[]; titre
           ))}
         </ul>
         {jeton && menu ? (
-          <form className="edition-menu" onSubmit={(event) => void sauver(event)}>
+          <form className="edition-menu" onSubmit={(event) => (event.preventDefault(), tenter(sauver))}>
             <p>Étoiles des projets</p>
             <blockquote className="etoile-texte edition-apercu" data-police={form.police} data-style={form.style}>
               {form.texte || form.titre || "Aperçu"}
@@ -309,12 +318,18 @@ export function CielProjets({ initial, titre }: { initial: PublicEtoile[]; titre
                   if (!file) return;
                   const data = new FormData();
                   data.set("fichier", file);
-                  void envoyer("/api/edition/fichier", { method: "POST", body: data }).then((result) => {
-                    if (result.media) setForm((current) => ({ ...current, medias: [...current.medias, result.media!] }));
+                  tenter(async () => {
+                    const { media } = await envoyer("/api/edition/fichier", { method: "POST", body: data });
+                    if (media) setForm((current) => ({ ...current, medias: [...current.medias, media] }));
                   });
                 }}
               />
             </label>
+            {mot ? (
+              <p role="alert">
+                <T>{mot}</T>
+              </p>
+            ) : null}
             <button type="submit">Enregistrer</button>
             {etoiles.filter((etoile) => etoile.id !== "endurreisen").map((etoile) => (
               <span key={etoile.id} className="edition-ligne">
@@ -338,16 +353,16 @@ export function CielProjets({ initial, titre }: { initial: PublicEtoile[]; titre
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    void envoyer("/api/edition/etoiles", {
-                      method: "DELETE",
-                      headers: { "content-type": "application/json" },
-                      body: JSON.stringify({ id: etoile.id }),
-                    }).then(async () => {
-                      const fresh = (await fetch("/api/etoiles").then((res) => res.json())) as { etoiles: PublicEtoile[] };
-                      setEtoiles(fresh.etoiles);
-                    });
-                  }}
+                  onClick={() =>
+                    tenter(async () => {
+                      await envoyer("/api/edition/etoiles", {
+                        method: "DELETE",
+                        headers: { "content-type": "application/json" },
+                        body: JSON.stringify({ id: etoile.id }),
+                      });
+                      setEtoiles((l) => l.filter((x) => x.id !== etoile.id));
+                    })
+                  }
                 >
                   Supprimer
                 </button>

@@ -13,6 +13,8 @@
  *  3. les fichiers LIBRES (ce que les écrans d'entrée, de ban et Spirit Security affichent avant l'accord) passent ;
  *  4. tous les autres : ni ordinateur fermé, ni banni, et l'accord des lois donné (cookie signé : lib/accord.ts).
  * Un laissez-passer de secours (pharmacie) ou un ban levé par Franck ouvre comme à la page.
+ * Une page demande des dizaines de fichiers : tout ce qui se décide avec les en-têtes et les cookies passe d'abord, et
+ * le registre des sanctions (l'appareil marqué qui a tout effacé) se lit en dernier, dans la copie en mémoire.
  * Réponse refusée : 404 « Not Found » (le fichier a l'air de ne pas exister), noindex.
  * Limite : un en-tête Sec-Fetch-* se falsifie depuis un programme ; et un fichier lu par un navigateur autorisé
  * ne peut pas être rendu impossible à enregistrer (capture, enregistrement d'écran).
@@ -24,7 +26,7 @@ import { estAndroid } from "@/lib/android";
 import { moteurVerifie } from "@/lib/moteurs";
 import { COOKIE_TACTILE, estOrdinateur } from "@/lib/ordinateur";
 import { COOKIE_PASSE, lirePasse } from "@/lib/secours";
-import { estRobot, type Connexion, type Statut } from "@/lib/sanctions";
+import { AGE_FICHIER, COOKIE_SCEAU, estRobot, leveSignee, lireSceau, statut, type Connexion } from "@/lib/sanctions";
 
 /** Les dossiers de public/ qui passent par la porte (voir aussi config.matcher de proxy.ts). */
 export const FICHIERS = /^\/(?:media|audio|radio|explorer|ecritures|connexion|fond|marks|spirit)\//;
@@ -56,11 +58,12 @@ export function demandeDeLaPage(h: Headers, hote: string) {
 }
 
 /** Un ban levé par Franck, ou un laissez-passer de secours valide : l'ordinateur et le ban ne comptent plus. */
-export async function ouvertParFranck(s: Statut, cookie: (nom: string) => string | undefined) {
-  if (s.leve) return true;
-  const numero = s.ban?.n ?? cookie(COOKIE_BAN) ?? "";
-  if (!FORMAT_NUMERO.test(numero)) return false;
-  return !!(await lirePasse(cookie(COOKIE_PASSE), numero).catch(() => null));
+export async function ouvertParFranck(c: Connexion, cookie: (nom: string) => string | undefined) {
+  if (await leveSignee(cookie)) return true;
+  const passe = cookie(COOKIE_PASSE);
+  if (!passe) return false;
+  const numero = (await statut(c, cookie, AGE_FICHIER, true)).ban?.n ?? cookie(COOKIE_BAN) ?? "";
+  return FORMAT_NUMERO.test(numero) && !!(await lirePasse(passe, numero).catch(() => null));
 }
 
 /** Les en-têtes d'un fichier rendu : pas de copie partagée, pas d'intégration ailleurs, pas d'indexation. */
@@ -71,7 +74,7 @@ function marquer(res: NextResponse) {
   return res;
 }
 
-export async function porteFichier(request: NextRequest, c: Connexion, s: Statut, ipBannie: boolean) {
+export async function porteFichier(request: NextRequest, c: Connexion, ipBannie: boolean) {
   const chemin = request.nextUrl.pathname;
   const cookie = (nom: string) => request.cookies.get(nom)?.value;
   if (await moteurVerifie(c.ip, c.ua)) return marquer(NextResponse.next());
@@ -79,9 +82,10 @@ export async function porteFichier(request: NextRequest, c: Connexion, s: Statut
   if (estRobot(c.ua)) return introuvable();
   if (!demandeDeLaPage(request.headers, request.nextUrl.host)) return introuvable();
   if (LIBRES.some((r) => r.test(chemin))) return marquer(NextResponse.next());
-  if (await ouvertParFranck(s, cookie)) return marquer(NextResponse.next());
+  if (await ouvertParFranck(c, cookie)) return marquer(NextResponse.next());
   if (estOrdinateur(request.headers, cookie(COOKIE_TACTILE) === "1")) return introuvable();
-  if (s.ban || FORMAT_NUMERO.test(cookie(COOKIE_BAN) ?? "") || ipBannie || estAndroid(request.headers)) return introuvable();
+  if (lireSceau(cookie(COOKIE_SCEAU)) || FORMAT_NUMERO.test(cookie(COOKIE_BAN) ?? "") || ipBannie || estAndroid(request.headers)) return introuvable();
   if (!accordValide(cookie(COOKIE_ACCORD))) return introuvable();
+  if ((await statut(c, cookie, AGE_FICHIER, true)).ban) return introuvable();
   return marquer(NextResponse.next());
 }

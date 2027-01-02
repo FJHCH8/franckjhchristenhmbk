@@ -162,7 +162,11 @@ export function clearCookie() {
 export function readCookie(header: string | null) {
   if (!header) return "";
   const match = header.match(/(?:^|;\s*)__Host-edition=([^;]+)/);
-  return match?.[1] ? decodeURIComponent(match[1]) : "";
+  try {
+    return match?.[1] ? decodeURIComponent(match[1]) : "";
+  } catch {
+    return "";
+  }
 }
 
 export function originAllowed(origin: string | null, host: string | null, forwardedHost: string | null = null) {

@@ -1,5 +1,4 @@
-import { refusForge, reponse, sessionDe, vivante } from "@/lib/edit/http";
-import { readEtat } from "@/lib/etoiles/etat";
+import { etatDeSession, refusForge, reponse, sessionDe, siPause } from "@/lib/edit/http";
 import { estLeve, tousLesDossiers } from "@/lib/bannis";
 import { codeValide, listeCodes } from "@/lib/secours";
 
@@ -10,10 +9,17 @@ export async function GET(req: Request) {
   const { payload, forge } = sessionDe(req);
   if (forge) return refusForge(req);
   if (!payload) return reponse({ ok: false });
-  const etat = await readEtat();
-  const row = etat.sessions[payload.sid];
-  if (!vivante(row)) return reponse({ ok: false });
-  const [dossiers, codes] = await Promise.all([tousLesDossiers().catch(() => []), listeCodes().catch(() => [])]);
+  const lu = await etatDeSession(payload.sid)
+    // (des bans ou des codes illisibles ne se montrent jamais comme « zéro »)
+    .then(async (s) => {
+      if (!s) return null;
+      const [dossiers, codes] = await Promise.all([tousLesDossiers(), listeCodes()]);
+      return { ...s, dossiers, codes };
+    })
+    .catch(siPause("Le stockage du site est en pause : l’édition rouvrira à son retour."));
+  if (lu instanceof Response) return lu;
+  if (!lu) return reponse({ ok: false });
+  const { etat, row, dossiers, codes } = lu;
   const now = Date.now();
   const leves = dossiers.filter((d) => estLeve(d, now)).length;
   const actives = etat.commandes.filter((c) => !c.annulee && c.etape < 5);

@@ -50,6 +50,7 @@ function visitAction(action, button) {
     case "explore":
       if (screen !== "home") home();
       modal.close();
+      wantList();
       tour?.catalog();
       break;
     case "reveal": {

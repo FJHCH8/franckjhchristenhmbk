@@ -14,6 +14,7 @@ function json(body: unknown, status = 200) {
   res.headers.set("x-robots-tag", "noindex, nofollow");
   return res;
 }
+const PAUSE = "Le stockage du site est en pause : réessayez plus tard.";
 /** La session est finie : le laissez-passer et le témoin s'effacent. */
 function sansSession(res: NextResponse) {
   for (const nom of [COOKIE_PASSE, COOKIE_SESSION]) res.cookies.set(nom, "", { path: "/", maxAge: 0 });
@@ -27,6 +28,7 @@ function sansSession(res: NextResponse) {
  *  — « hors » : la page « Accès limité » s'est ouverte à la place d'une page interdite. Première fois : averti.
  *    Deuxième fois : la session est fermée et bannie (lib/secours.ts, pageInterdite), le dossier le note.
  * La page interdite est bloquée par proxy.ts dans tous les cas : ce compte ne fait que tirer la conséquence.
+ * Stockage en panne : la session n'est pas finie pour autant, ses cookies restent.
  */
 export async function POST(req: Request) {
   if (!origineOk(req)) return json({ erreur: "Requête refusée." }, 403);
@@ -38,7 +40,8 @@ export async function POST(req: Request) {
   }
   const jar = await cookies();
   const lu = lireSceau(jar.get(COOKIE_SCEAU)?.value)?.n ?? jar.get(COOKIE_BAN)?.value ?? "";
-  const passe = FORMAT_NUMERO.test(lu) ? await lirePasse(jar.get(COOKIE_PASSE)?.value, lu, Date.now(), true).catch(() => null) : null;
+  const passe = FORMAT_NUMERO.test(lu) ? await lirePasse(jar.get(COOKIE_PASSE)?.value, lu).catch(() => "panne" as const) : null;
+  if (passe === "panne") return b.action === "sortie" ? sansSession(json({ ok: true, ferme: true })) : json({ ok: false, erreur: PAUSE }, 503);
   if (!passe) return jar.get(COOKIE_SESSION) || jar.get(COOKIE_PASSE) ? sansSession(json({ ok: false })) : json({ ok: false });
   const { code, sid, session } = passe;
   const info = { nom: code.nom, identifiant: code.identifiant, photo: code.photo ?? "", pages: code.pages, fin: code.expire, debut: session.debut };
@@ -46,7 +49,8 @@ export async function POST(req: Request) {
   if (b.action === "lire") return json({ ok: true, ...info, avert: session.avert });
 
   if (b.action === "sortie") {
-    await fermerSession(code.id, sid);
+    // (en panne, la session reste ouverte au registre, mais ce navigateur n'a plus son laissez-passer)
+    await fermerSession(code.id, sid).catch(() => null);
     return sansSession(json({ ok: true, ferme: true }));
   }
 
@@ -55,7 +59,9 @@ export async function POST(req: Request) {
     // seule une vraie page interdite compte (pas l'accueil, la page de ban, ni une page permise)
     const compte = /^\/[a-z0-9/_-]+$/i.test(chemin) && !["/banni", "/acces-limite", "/entree"].includes(chemin) && !pageAutorisee(code.pages, chemin);
     if (!compte) return json({ ok: true, etat: "info", ...info, avert: session.avert });
-    const verdict = await pageInterdite(code.id, sid);
+    const verdict = await pageInterdite(code.id, sid).catch(() => "averti" as const);
+    // fermée entre-temps (ailleurs, ou par Franck)
+    if (!verdict) return sansSession(json({ ok: false }));
     if (verdict === "bannie") {
       await noterEvenement(lu, "intrusion").catch(() => null);
       return sansSession(json({ ok: true, etat: "bannie" }));

@@ -96,9 +96,11 @@ export function PageBans({ jeton, majJeton, fermer }: { jeton: string; majJeton:
   const charger = useCallback(
     () =>
       fetch("/api/edition/bans", { credentials: "same-origin" })
-        .then(async (r) => ({ ok: r.ok, d: (await r.json().catch(() => ({}))) as { dossiers?: DossierBan[] } }))
-        .then(({ ok, d }) => {
-          if (!ok || !d.dossiers) return setErreur("Session absente.");
+        .then(async (r) => ({ statut: r.status, d: (await r.json().catch(() => ({}))) as { dossiers?: DossierBan[]; erreur?: string } }))
+        .then(({ statut, d }) => {
+          // stockage en pause : la session est peut-être toujours là, la liste reviendra
+          if (statut !== 200 || !d.dossiers) return setErreur(statut >= 500 && d.erreur ? d.erreur : "Session absente.");
+          setErreur("");
           // la première lecture : chaque ligne du squelette cède la place à son dossier
           if (!premiere.current) {
             premiere.current = true;

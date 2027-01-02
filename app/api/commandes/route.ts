@@ -1,8 +1,8 @@
 import { accordDans } from "@/lib/accord";
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { blocked, deviceHash, freshBucket, noteFail, plainText } from "@/lib/edit/securite";
-import { clientIp, origineOk, reponse, sessionValide } from "@/lib/edit/http";
-import { readEtat, updateEtat, type CommandeRow } from "@/lib/etoiles/etat";
+import { clientIp, etatDeSession, origineOk, reponse, sessionDe, siPause, uneFois } from "@/lib/edit/http";
+import { blocageConnu, readEtat, updateEtat, type CommandeRow, type Etat } from "@/lib/etoiles/etat";
 import { auCentime, carteDe, CARTES, ligneCarte } from "@/lib/cartes";
 import { enPaquets, FORMAT_CODE, FORMAT_MDP, saisieCarte, type CartePublique, type SuiviPublic } from "@/lib/commandes";
 import { verrouLecture } from "@/lib/lecture";
@@ -31,6 +31,8 @@ const mdpOk = (c: CommandeRow, mdp: string) => {
   return a.length === b.length && timingSafeEqual(a, b);
 };
 
+const SUIVI_PAUSE = "Le stockage du site est en pause : le suivi reviendra à son retour.";
+
 const publicDe = (c: CommandeRow): SuiviPublic => ({ code: c.code, numero: c.numero, articles: c.articles, total: c.total, etape: c.etape, annulee: c.annulee, journal: c.journal, ...(c.carte ? { carte: c.carte.montant } : {}) });
 
 /**
@@ -40,11 +42,18 @@ const publicDe = (c: CommandeRow): SuiviPublic => ({ code: c.code, numero: c.num
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const etat = await readEtat();
   if (url.searchParams.get("tout") === "1") {
-    if (!(await sessionValide(req.headers.get("cookie"), req.headers.get("user-agent") ?? ""))) return reponse({ erreur: "Requête refusée." }, 403);
-    const cartes: CartePublique[] = CARTES.map((c) => ({ id: c.id, valeur: c.valeur, ...ligneCarte(etat, c.id) }));
-    return reponse({ edition: true, commandes: [...etat.commandes].sort((a, b) => b.t - a.t).map(publicDe), cartes });
+    const { payload } = sessionDe(req);
+    if (!payload) return reponse({ erreur: "Requête refusée." }, 403);
+    return etatDeSession(payload.sid)
+      .then((s) => {
+        if (!s) return reponse({ erreur: "Requête refusée." }, 403);
+        // (ligneCarte range une ligne dans ce qu'on lui donne : pas dans la copie partagée)
+        const etat = { ...s.etat, cartes: { ...s.etat.cartes } };
+        const cartes: CartePublique[] = CARTES.map((c) => ({ id: c.id, valeur: c.valeur, ...ligneCarte(etat, c.id) }));
+        return reponse({ edition: true, commandes: [...etat.commandes].sort((a, b) => b.t - a.t).map(publicDe), cartes });
+      })
+      .catch(siPause(SUIVI_PAUSE));
   }
   // l'ancien suivi par le seul code : seulement à une page du site (même origine, accord, pas un ordinateur fermé)
   const refus = await verrouLecture(req);
@@ -55,23 +64,42 @@ export async function GET(req: Request) {
     .map((c) => c.trim().toUpperCase())
     .filter((c) => FORMAT_CODE.test(c))
     .slice(0, 12);
-  const trouvees = codes.map((c) => etat.commandes.find((x) => x.code === c && !x.mdp)).filter((c): c is CommandeRow => !!c);
-  return reponse({ commandes: trouvees.map(publicDe), inconnus: codes.filter((c) => !etat.commandes.some((x) => x.code === c)) });
+  if (!codes.length) return reponse({ commandes: [], inconnus: [] });
+  return readEtat().then((etat) => {
+    const trouvees = codes.map((c) => etat.commandes.find((x) => x.code === c && !x.mdp)).filter((c): c is CommandeRow => !!c);
+    return reponse({ commandes: trouvees.map(publicDe), inconnus: absents(etat, codes) });
+  }, siPause(SUIVI_PAUSE));
+}
+
+/** Pas une seule commande : c'est plus sûrement un stockage qui va mal (fichier dit absent) qu'une boutique vide. */
+const absents = (etat: Etat, codes: string[]) => (etat.commandes.length ? codes.filter((code) => !etat.commandes.some((c) => c.code === code)) : []);
+
+let relu = 0;
+/**
+ * Les codes vraiment inconnus. Le navigateur les efface de sa liste : il faut en être sûr. L'état est donc relu (la
+ * commande vient peut-être d'arriver par un autre serveur), au plus une fois toutes les 2 s ; sinon, on n'en dit rien.
+ */
+async function vraimentInconnus(codes: string[]) {
+  if (!codes.length || Date.now() - relu < 2_000) return [];
+  relu = Date.now();
+  const etat = await readEtat(0).catch(() => null);
+  return etat ? absents(etat, codes) : [];
 }
 
 /** L'acheteur suit ses commandes : chaque code doit venir avec son mot de passe. Les essais ratés sont comptés. */
-function suivre(req: Request, body: Record<string, unknown>, ombre: boolean) {
+async function suivre(req: Request, body: Record<string, unknown>, ombre: boolean) {
   const demandes = (Array.isArray(body.suivis) ? body.suivis : [])
     .map((x) => (x && typeof x === "object" ? (x as Record<string, unknown>) : {}))
     .map((x) => ({ code: String(x.code ?? "").trim().toUpperCase(), mdp: String(x.mdp ?? "").trim().toUpperCase() }))
     .filter((x) => FORMAT_CODE.test(x.code))
     .slice(0, 12);
-  const ip = clientIp(req);
+  if (!demandes.length) return reponse({ commandes: [], inconnus: [], refuses: [] });
+  const cle = `suivi:${clientIp(req)}`;
+  const trop = () => reponse({ erreur: "Trop d’essais. Réessayez dans un quart d’heure." }, 429);
+  if (blocageConnu(cle)) return trop();
   return updateEtat((etat) => {
     const now = Date.now();
-    etat.ip[`suivi:${ip}`] ??= freshBucket();
-    const bucket = etat.ip[`suivi:${ip}`]!;
-    if (blocked(bucket, now)) return reponse({ erreur: "Trop d’essais. Réessayez dans un quart d’heure." }, 429);
+    if (blocked(etat.ip[cle] ?? freshBucket(), now)) return null;
     const commandes: SuiviPublic[] = [];
     const inconnus: string[] = [];
     const refuses: string[] = [];
@@ -83,14 +111,19 @@ function suivre(req: Request, body: Record<string, unknown>, ombre: boolean) {
       else commandes.push(publicDe(c));
     }
     // un mauvais mot de passe compte comme un essai raté (au plus 10 par quart d'heure depuis une même adresse)
-    if (refuses.length) noteFail(bucket, now, 10);
-    // au troisième blocage d'affilée (30 mauvais mots de passe), la connexion passe dans l'ombre
-    if (bucket.level >= 3 && !ombre) void marquerOmbre(connexionDe(req.headers), "force-brute");
-    return reponse({ commandes, inconnus, refuses });
-  });
+    if (refuses.length) noteFail((etat.ip[cle] ??= freshBucket()), now, 10);
+    return { commandes, inconnus, refuses, force: (etat.ip[cle]?.level ?? 0) >= 3 };
+  })
+    .then(async (v) => {
+      if (!v) return trop();
+      // au troisième blocage d'affilée (30 mauvais mots de passe), la connexion passe dans l'ombre
+      if (v.force && !ombre) void marquerOmbre(connexionDe(req.headers), "force-brute");
+      return reponse({ commandes: v.commandes, inconnus: await vraimentInconnus(v.inconnus), refuses: v.refuses });
+    })
+    .catch(siPause(SUIVI_PAUSE));
 }
 
-/** Une commande vient d'être passée (le ticket est détaché) : elle reçoit son code de suivi. */
+/** Une commande vient d'être passée (le ticket est détaché) : elle reçoit son code de suivi, une fois enregistrée. */
 export async function POST(req: Request) {
   if (!origineOk(req)) return reponse({ erreur: "Requête refusée." }, 403);
   let body: Record<string, unknown>;
@@ -119,11 +152,14 @@ export async function POST(req: Request) {
   }
   const ip = clientIp(req);
   const auteur = deviceHash(appareil, "commande");
+  const trop = () => reponse({ erreur: "Trop de commandes. Réessayez plus tard." }, 429);
+  if (blocageConnu(`cmd:${ip}`)) return trop();
+  const chercher = uneFois(() => carteDe(codeCarte));
+  // (rejouée, la commande est tirée à neuf : le code rendu au client est toujours celui qui est enregistré)
   return updateEtat(async (etat) => {
     const now = Date.now();
-    etat.ip[`cmd:${ip}`] ??= freshBucket();
-    const bucket = etat.ip[`cmd:${ip}`]!;
-    if (blocked(bucket, now)) return reponse({ erreur: "Trop de commandes. Réessayez plus tard." }, 429);
+    const bucket = (etat.ip[`cmd:${ip}`] ??= freshBucket());
+    if (blocked(bucket, now)) return trop();
     // au plus 8 commandes par quart d'heure depuis une même adresse
     noteFail(bucket, now, 8);
     // le même ticket envoyé deux fois (double appui, rechargement) garde son code
@@ -137,10 +173,9 @@ export async function POST(req: Request) {
     // la carte cadeau est débitée avec la commande, ou la commande n'est pas prise
     let carte: CommandeRow["carte"];
     if (codeCarte) {
-      etat.ip[`carte:${ip}`] ??= freshBucket();
-      const essais = etat.ip[`carte:${ip}`]!;
+      const essais = (etat.ip[`carte:${ip}`] ??= freshBucket());
       if (blocked(essais, now)) return reponse({ erreur: "Trop d’essais. Réessayez dans un quart d’heure." }, 429);
-      const c = await carteDe(codeCarte);
+      const c = await chercher();
       const ligne = c ? ligneCarte(etat, c.id) : null;
       if (!c || !ligne || ligne.bloquee) {
         noteFail(essais, now, 6);
@@ -163,5 +198,5 @@ export async function POST(req: Request) {
       etat.commandes.splice(k >= 0 ? k : 0, 1);
     }
     return reponse({ ok: true, code, mdp, ...(carte ? { carte: carte.montant } : {}) });
-  });
+  }).catch(siPause("Le stockage du site est en pause : la commande n’a pas été enregistrée."));
 }

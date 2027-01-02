@@ -4,10 +4,11 @@
  * mémoire, avec les mêmes limites (5 par adresse, 20 en tout, blocage qui double, un code ne sert qu'une fois). Ces
  * comptes sont propres à ce serveur et oubliés quand il s'arrête : c'est pourquoi ce secours ne sert qu'à lever le ban
  * d'un appareil (app/api/bannis/lever), jamais à ouvrir l'édition.
- * La mémoire suit aussi ce qui passe par le stockage (retenir) : un code ou un blocage d'avant la panne y compte encore,
- * et un code utilisé pendant la panne ne sert plus après, ni à la levée ni à l'édition (pasConnu).
+ * Le compte part de la dernière copie connue de l'état (etatConnu) : un code ou un blocage d'avant la panne y compte
+ * encore. Un code utilisé pendant la panne ne sert plus après, ni à la levée ni à l'édition (pasConnu).
  */
 import { blocked, freshBucket, noteFail, noteOk, verifyTotp, type Bucket } from "@/lib/edit/securite";
+import { etatConnu } from "@/lib/etoiles/etat";
 
 const ADRESSES_MAX = 5_000;
 type Memoire = { adresses: Map<string, Bucket>; ensemble: Bucket; pas: number };
@@ -21,20 +22,16 @@ function poser(ip: string, seau: Bucket) {
 }
 
 /** Le dernier code utilisé, connu de ce serveur. */
-export const pasConnu = () => M.pas;
+export const pasConnu = () => Math.max(M.pas, etatConnu()?.totpStep ?? 0);
 
-/** Le stockage a bien enregistré cet essai : la mémoire garde le dernier code utilisé et les blocages posés. */
-export function retenir(ip: string, pas: number, mien: Bucket, tous: Bucket, now = Date.now()) {
-  M.pas = Math.max(M.pas, pas);
-  if (blocked(mien, now)) poser(ip, { ...mien });
-  if (tous.until > M.ensemble.until) Object.assign(M.ensemble, tous);
-}
-
-/** 200 : bon code ; 401 : faux ; 429 : trop d'essais. pas : le dernier code utilisé, s'il a pu être lu. */
-export function codeEnPanne(secret: string, code: string, ip: string, pas = 0, now = Date.now()): 200 | 401 | 429 {
-  M.pas = Math.max(M.pas, pas);
-  const mien = M.adresses.get(ip) ?? poser(ip, freshBucket());
-  const verdict = verifyTotp(secret, code, M.pas, now);
+/** 200 : bon code ; 401 : faux ; 429 : trop d'essais. */
+export function codeEnPanne(secret: string, code: string, ip: string, now = Date.now()): 200 | 401 | 429 {
+  const connu = etatConnu();
+  const sien = connu?.ip[ip];
+  let mien = M.adresses.get(ip);
+  if (!mien || (sien && sien.until > mien.until)) mien = poser(ip, { ...(sien ?? freshBucket()) });
+  if (connu && connu.global.until > M.ensemble.until) Object.assign(M.ensemble, connu.global);
+  const verdict = verifyTotp(secret, code, pasConnu(), now);
   if (blocked(mien, now) || blocked(M.ensemble, now)) return 429;
   if (!verdict.ok) {
     noteFail(mien, now, 5);

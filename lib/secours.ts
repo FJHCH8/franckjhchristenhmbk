@@ -7,8 +7,9 @@
  *  — le mot de passe n'est jamais gardé : seulement son empreinte scrypt, avec un sel à lui ;
  *  — la vérification prend le même temps qu'un identifiant existe ou non (une empreinte factice est calculée) ;
  *  — l'entrée pose un laissez-passer signé (HMAC SHA-256, EDIT_SESSION_SECRET), httpOnly, lié au n° de dossier du
- *    banni et à la version du mot de passe : changer le mot de passe, désactiver ou supprimer le code, ou le laisser
- *    expirer ferme aussitôt l'accès (proxy.ts relit le registre au plus toutes les 5 secondes) ;
+ *    banni et à la version du mot de passe : changer le mot de passe, désactiver ou supprimer le code ferme l'accès,
+ *    tout de suite sur le serveur qui l'écrit et 5 secondes après au plus tard sur les autres, dont le garde
+ *    (proxy.ts garde une copie du registre) ; un code qui expire ferme à la seconde près ;
  *  — les essais sont comptés par adresse et par identifiant (app/api/bannis/secours) ; les séries de faux sont
  *    condamnées.
  * Les sessions : chaque entrée ouvre une session (gardée dans le code, sur le serveur) que porte le laissez-passer.
@@ -16,13 +17,13 @@
  * est bloquée et il est averti ; s'il recommence, la session est fermée et bannie : ce dossier ne peut plus entrer
  * avec ce code (Franck peut le pardonner en mode édition).
  * La photo de profil : choisie par Franck en mode édition (petite image gardée dans le code), sinon une silhouette.
- * En ligne : Vercel Blob (secours.json) ; en local : .data/secours.json.
+ * En ligne : Vercel Blob (secours.json) ; en local : .data/secours.json (lib/registre.ts). Un mot de passe est toujours
+ * vérifié sur une lecture fraîche ; stockage en panne, il n'est ni bon ni faux : une erreur.
  */
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { get, put } from "@vercel/blob";
 import { estPageSecours } from "@/lib/pagesSecours";
+import { Registre } from "@/lib/registre";
+import { apresReponse } from "@/lib/sanctions";
 
 export const COOKIE_PASSE = "fjhc-passe";
 /** Un simple témoin lisible par la page (sans rien de secret) : une session est ouverte, le badge peut la montrer. */
@@ -63,67 +64,15 @@ export type SessionSecours = {
   fin?: number;
   motif?: "sortie" | "bannie";
 };
-type Registre = Record<string, Code>;
-
-const FICHIER = path.join(process.cwd(), ".data", "secours.json");
-const BLOB = "secours.json";
 const MAX = 500;
-const enLigne = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+/** L'âge accepté d'une copie pour un laissez-passer : seuls ceux qui en portent un la font relire (un mot de passe, lui, relit toujours). */
+const AGE = 5_000;
 const secret = () => process.env.EDIT_SESSION_SECRET?.trim() || "";
 
-/** Les registres partis de rien (aucun fichier trouvé) : leur écriture crée le fichier, elle n'en remplace jamais un. */
-const neufs = new WeakSet<object>();
-const neuf = <T extends object>(r: T) => (neufs.add(r), r);
-// deux reprises au plus, et un délai : un stockage en panne ne fait pas attendre la page
-process.env.VERCEL_BLOB_RETRIES ??= "2";
-// (un vrai « abort » : sur un simple délai dépassé, le kit recommencerait)
-const delai = (ms: number) => {
-  const arret = new AbortController();
-  setTimeout(() => arret.abort(), ms).unref?.();
-  return arret.signal;
-};
-
-/** Le registre, ou une erreur si le stockage refuse : avant d'écrire, une panne ne doit pas passer pour un registre vide. */
-async function charger(): Promise<Registre> {
-  if (enLigne()) {
-    const r = await get(BLOB, { access: "private", useCache: false, abortSignal: delai(6_000) });
-    if (!r) return neuf({});
-    if (r.statusCode !== 200 || !r.stream) throw new Error("registre illisible");
-    return JSON.parse(await new Response(r.stream).text()) as Registre;
-  }
-  const lu = await readFile(FICHIER, "utf8").catch(() => null);
-  return lu === null ? {} : (JSON.parse(lu) as Registre);
-}
-/** Stockage en panne : la dernière copie connue, sinon rien. */
-const lire = () => charger().catch((): Registre => copie?.r ?? {});
-async function ecrire(r: Registre) {
-  if (enLigne()) {
-    await put(BLOB, JSON.stringify(r), { access: "private", allowOverwrite: !neufs.has(r), addRandomSuffix: false, contentType: "application/json", abortSignal: delai(15_000) });
-    neufs.delete(r);
-    return;
-  }
-  await mkdir(path.dirname(FICHIER), { recursive: true });
-  await writeFile(FICHIER, JSON.stringify(r));
-}
-
-let copie: { t: number; r: Registre } | null = null;
-let file: Promise<unknown> = Promise.resolve();
-function modifier<T>(fn: (r: Registre, now: number) => T): Promise<T> {
-  const tache = file.then(async () => {
-    const r = await charger();
-    const sortie = fn(r, Date.now());
-    await ecrire(r);
-    copie = { t: Date.now(), r };
-    return sortie;
-  });
-  file = tache.catch(() => undefined);
-  return tache;
-}
-async function registre(frais = false) {
-  const now = Date.now();
-  if (frais || !copie || now - copie.t > 5_000) copie = { t: now, r: await lire() };
-  return copie.r;
-}
+type Codes = Record<string, Code>;
+// globalThis : chaque route a sa copie du module, la mémoire doit être la même pour toutes
+const registre: Registre<Codes> = ((globalThis as { __fjhcSecours?: Registre<Codes> }).__fjhcSecours ??= new Registre<Codes>("secours.json", () => ({})));
+const modifier = <T,>(fn: (r: Codes, now: number) => T) => registre.modifier(fn);
 
 /* ---------------- les mots de passe ---------------- */
 
@@ -170,8 +119,9 @@ const publier = (c: Code): CodePublic => {
 export const photoValide = (v: unknown): v is string =>
   typeof v === "string" && v.length <= 60_000 && /^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/]+=*$/.test(v);
 
+/** Tous les codes (mode édition : toujours relus). */
 export async function listeCodes(): Promise<CodePublic[]> {
-  return Object.values(await registre(true))
+  return Object.values(await registre.lire(0))
     .sort((a, b) => b.creeLe - a.creeLe)
     .map(publier);
 }
@@ -183,11 +133,14 @@ export type Creation = { identifiant: string; motdepasse: string; nom: string; p
 export function creerCode(c: Creation): Promise<{ code: CodePublic; motdepasse: string } | { erreur: string }> {
   const pages = nettoyerPages(c.pages);
   if (!pages.length) return Promise.resolve({ erreur: "Choisissez au moins une page." });
+  // tirés une seule fois : si l'écriture est rejouée, c'est le même code
+  const sel = randomBytes(16).toString("base64url");
+  const id = randomBytes(9).toString("base64url");
   return modifier((r, now) => {
+    // l'écriture était passée, seule sa réponse s'était perdue
+    if (r[id]) return { code: publier(r[id]), motdepasse: c.motdepasse };
     if (Object.keys(r).length >= MAX) return { erreur: "Trop de codes." };
     if (Object.values(r).some((x) => x.identifiant === c.identifiant)) return { erreur: "Cet identifiant existe déjà." };
-    const sel = randomBytes(16).toString("base64url");
-    const id = randomBytes(9).toString("base64url");
     const code: Code = {
       id,
       identifiant: c.identifiant,
@@ -264,9 +217,8 @@ export const codeValide = (c: Code | undefined | null, now = Date.now()): c is C
  * temps constant. Rend le code s'il est bon, actif et pas expiré.
  */
 export async function verifierCode(identifiant: string, motdepasse: string): Promise<Code | null> {
-  // stockage en panne : une erreur, jamais « faux » (ni une faute comptée)
-  const r = await charger();
-  copie = { t: Date.now(), r };
+  // stockage en panne : une erreur, jamais « faux » (ni une faute comptée), et jamais une vieille copie
+  const r = await registre.lireSur(0);
   const c = Object.values(r).find((x) => x.identifiant === identifiant);
   const sel = c?.sel ?? FACTICE.sel;
   const calcule = Buffer.from(empreinte(motdepasse, sel));
@@ -277,7 +229,7 @@ export async function verifierCode(identifiant: string, motdepasse: string): Pro
 
 /** Après une entrée (bonne ou fausse) : le nombre d'utilisations, la dernière, les échecs. */
 export function noterEntree(identifiant: string, bonne: boolean) {
-  return modifier((r, now) => {
+  const p = modifier((r, now) => {
     const c = Object.values(r).find((x) => x.identifiant === identifiant);
     if (!c) return;
     if (bonne) {
@@ -286,23 +238,33 @@ export function noterEntree(identifiant: string, bonne: boolean) {
       c.echecs = 0;
     } else c.echecs += 1;
   }).catch(() => undefined);
+  // la route n'attend pas ce compte : il va quand même au bout
+  apresReponse(() => p);
+  return p;
 }
 
 /* ---------------- les sessions et le laissez-passer ---------------- */
 
 const version = (c: Code) => c.hash.slice(0, 10);
-const signer = (texte: string) => createHmac("sha256", secret()).update(`passe|${texte}`).digest("base64url").slice(0, 32);
+const signer = (texte: string, genre = "passe") => createHmac("sha256", secret()).update(`${genre}|${texte}`).digest("base64url").slice(0, 32);
+const memeSignature = (lue: string, attendue: string) => {
+  const a = Buffer.from(lue);
+  const b = Buffer.from(attendue);
+  return a.length === b.length && timingSafeEqual(a, b);
+};
 const SESSIONS_MAX = 40;
 const GARDE_FERMEES = 30 * 24 * 3600_000;
 
 /**
- * Ouvre une session pour un dossier de ban et rend son laissez-passer et sa fin (null : code plus valable, ou
- * session de ce dossier bannie). Les sessions fermées depuis plus de 30 jours sont oubliées.
+ * Ouvre une session pour un dossier de ban et rend son laissez-passer et sa fin (null : code plus valable, mot de passe
+ * changé depuis sa vérification (hash), ou session de ce dossier bannie). Les sessions fermées depuis plus de 30 jours sont oubliées.
+ * Le laissez-passer finit par l'heure où il est donné, signée à part : elle dit quelles copies du registre sont trop
+ * vieilles pour connaître sa session (lirePasse).
  */
-export function ouvrirSession(id: string, numero: string): Promise<{ valeur: string; fin: number } | null> {
-  return modifier((r, now) => {
+export async function ouvrirSession(id: string, numero: string, hash?: string): Promise<{ valeur: string; fin: number } | null> {
+  const passe = await modifier((r, now) => {
     const c = r[id];
-    if (!codeValide(c, now) || dossierRefuse(c, numero)) return null;
+    if (!codeValide(c, now) || (hash && c.hash !== hash) || dossierRefuse(c, numero)) return null;
     const sessions = (c.sessions ??= {});
     for (const [k, x] of Object.entries(sessions)) if (x.fin && now - x.fin > GARDE_FERMEES) delete sessions[k];
     // trop de sessions : les plus anciennes s'en vont
@@ -313,26 +275,48 @@ export function ouvrirSession(id: string, numero: string): Promise<{ valeur: str
     const fin = c.expire > 0 ? Math.min(c.expire, now + PASSE_MAX) : now + PASSE_MAX;
     return { valeur: `${c.id}.${numero}.${fin}.${sid}.${signer(`${c.id}|${numero}|${fin}|${sid}|${version(c)}`)}`, fin };
   });
+  if (!passe) return null;
+  const donne = `${passe.valeur}.${Date.now()}`;
+  return { valeur: `${donne}.${signer(donne, "donne")}`, fin: passe.fin };
 }
 
 export type Passe = { code: Code; sid: string; session: SessionSecours };
 
 /**
- * La session que porte un laissez-passer : signé, pour ce dossier, pas fini, session ouverte, et le code vaut
- * encore. frais : relire le registre (sinon une copie de 5 s au plus).
+ * La session que porte un laissez-passer : signé, pour ce dossier, pas fini, session ouverte, et le code vaut encore.
+ * La copie du registre a 5 secondes au plus. Une session qu'elle ne connaît pas, mais ouverte depuis moins longtemps,
+ * est cherchée dans une copie plus jeune que le laissez-passer : donnée par un autre serveur, elle est reconnue dès sa
+ * première page. Stockage en panne : la dernière copie si elle connaît la session, sinon une erreur (on ne sait pas :
+ * ce n'est pas une session finie).
  */
-export async function lirePasse(valeur: string | undefined, numero: string, now = Date.now(), frais = false): Promise<Passe | null> {
+export async function lirePasse(valeur: string | undefined, numero: string, now = Date.now()): Promise<Passe | null> {
   if (!valeur || !secret()) return null;
-  const [id = "", n = "", f = "", sid = "", mac = ""] = valeur.split(".");
+  const [id = "", n = "", f = "", sid = "", mac = "", donne, macDonne = ""] = valeur.split(".");
   const fin = Number(f);
   if (!id || !sid || n !== numero || !Number.isFinite(fin) || fin <= now || mac.length !== 32) return null;
-  const c = (await registre(frais).catch(() => ({}) as Registre))[id];
-  if (!codeValide(c, now)) return null;
-  const a = Buffer.from(mac);
-  const b = Buffer.from(signer(`${id}|${n}|${fin}|${sid}|${version(c)}`));
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
-  const session = c.sessions?.[sid];
-  return session && !session.fin && session.n === numero ? { code: c, sid, session } : null;
+  let depuis = Infinity;
+  // (les laissez-passer d'avant n'ont pas cette heure)
+  if (donne !== undefined) {
+    if (!memeSignature(macDonne, signer([id, n, f, sid, mac, donne].join("."), "donne"))) return null;
+    depuis = now - Number(donne);
+  }
+  const trouver = (r: Codes | null): Passe | null => {
+    const c = r?.[id];
+    if (!codeValide(c, now) || !memeSignature(mac, signer(`${id}|${n}|${fin}|${sid}|${version(c)}`))) return null;
+    const session = c.sessions?.[sid];
+    return session && !session.fin && session.n === numero ? { code: c, sid, session } : null;
+  };
+  try {
+    // sans cette heure, n'importe qui peut en inventer un : une copie d'une minute doit déjà le reconnaître
+    if (donne === undefined && !trouver(await registre.lireSur(60_000))) return null;
+    const passe = trouver(await registre.lireSur(AGE));
+    // inconnue : la copie est peut-être plus vieille que ce laissez-passer, donné par un autre serveur
+    return passe ?? (depuis < AGE + 1_000 ? trouver(await registre.lireSur(Math.max(0, depuis - 1_000))) : null);
+  } catch (e) {
+    const connue = trouver(registre.enMemoire());
+    if (connue) return connue;
+    throw e;
+  }
 }
 
 /** Le visiteur se déconnecte : sa session se ferme. */

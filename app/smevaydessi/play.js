@@ -556,6 +556,19 @@ modal.onclick = (e) => {
   const r = modal.getBoundingClientRect();
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dismiss();
 };
+// La carte datait : le quiz a été retiré, ou protégé, depuis que la liste a été reçue.
+function oldCard(e) {
+  if (e.status === 404) {
+    listed = asked = 0;
+    wantList();
+  } else if (e.status === 401 && (owner || !selected.locked)) {
+    // Un créateur n’a jamais besoin du mot de passe d’un quiz : sa session est finie.
+    owner = false;
+    selected.locked = true;
+    select(selected);
+  }
+  throw e;
+}
 document.addEventListener("submit", (e) => {
   e.preventDefault();
   const form = e.target,
@@ -584,7 +597,7 @@ document.addEventListener("submit", (e) => {
             ...(await openPack(selected, selected.draw)),
             ...(selected.draw === undefined ? {} : { against: selected.against }),
           }
-        : await api("open", { id: selected.id, password: data.get("password") });
+        : await api("open", { id: selected.id, password: data.get("password") }).catch(oldCard);
       form.reset();
       start(dataQuiz);
     }
@@ -643,10 +656,9 @@ document.addEventListener("click", async (e) => {
     case "logout":
       working(async () => {
         await api("logout");
-        owner = false;
+        adopt({ owner: false, quizzes: quizzes.filter((q) => q.published) });
         draft = null;
         run = null;
-        quizzes = quizzes.filter((q) => q.published);
         home();
         toast("Déconnexion réussie");
       });
@@ -654,8 +666,7 @@ document.addEventListener("click", async (e) => {
     case "refresh":
       working(async () => {
         await refresh();
-        home();
-        tour?.catalog();
+        showList();
         if (!problem) toast("Liste des quiz actualisée");
       });
       break;
@@ -804,16 +815,14 @@ async function init() {
   const query = new URLSearchParams(location.search);
   const wanted = query.get("quiz"),
     challenge = readChallenge(query.get("defi"));
-  const initial = refresh();
   home();
-  await initial;
-  firstLoad = false;
-  if (screen === "home") {
-    navbar();
-    if (quizzes.length || problem || owner) updateCatalog();
-  } else if (!modal.open && screen === "library") library();
-  if (modal.open || screen !== "home") return;
-  if (activation) return owner ? library(true) : signin();
+  // Un visiteur ne demande rien ici. Le créateur, s’il est encore connecté sur cet appareil, retrouve son espace.
+  const space = read("espace", 0) > Date.now() && refresh().then(showList);
+  if (activation) {
+    await space;
+    if (modal.open || screen !== "home") return;
+    return owner ? library(true) : signin();
+  }
   if (challenge) {
     history.replaceState(null, "", location.pathname);
     challengeDialog(challenge);
@@ -822,8 +831,13 @@ async function init() {
     select(dailyQuiz());
   } else if (wanted) {
     history.replaceState(null, "", location.pathname);
+    if (!getQuiz(wanted)) {
+      await refresh(wanted);
+      showList();
+      if (modal.open || screen !== "home") return;
+    }
     if (getQuiz(wanted)) select(getQuiz(wanted));
-    else toast("Ce quiz est indisponible.");
+    else toast(problem || "Ce quiz est indisponible.");
   }
 }
 init();

@@ -84,10 +84,10 @@ function prepareQuestion() {
           controller.abort("timeout");
         }, 45000);
         try {
-          const part = await api("media", { id: file.id, token: file.token, index }, undefined, controller.signal);
+          const { id, token, again } = file;
+          const part = await api("media", { id, token, index, again }, undefined, controller.signal);
           if (!valid()) return;
-          if (!part.size || (index < file.parts - 1 && part.size !== maxBytes))
-            throw new Error("Fichier incomplet. Vérifie ta connexion.");
+          if (!part.size || (index < file.parts - 1 && part.size !== maxBytes)) incomplete(file);
           chunks.push(part);
           done++;
           progress();
@@ -98,8 +98,8 @@ function prepareQuestion() {
       blob = new Blob(chunks, { type: file.type });
     }
     if (!valid()) return;
-    if (!blob.size || (typeof file.bytes === "number" && blob.size !== file.bytes))
-      throw new Error("Fichier incomplet. Vérifie ta connexion.");
+    if (!blob.size || (typeof file.bytes === "number" && blob.size !== file.bytes)) incomplete(file);
+    if (blob !== file) delete file.again;
     session.cache.set(key, blob);
     complete++;
     progress();
@@ -136,6 +136,7 @@ function prepareQuestion() {
             broken ??= key;
             if (valid()) {
               session.cache.delete(key);
+              takeAgain(file);
               // Un extrait illisible n’est pas gardé : « Réessayer » le télécharge de nouveau.
               if (file.clip) clipStore.delete(file.clip);
             }
@@ -170,6 +171,10 @@ function prepareQuestion() {
     question(ready);
   }
   load();
+}
+function incomplete(file) {
+  takeAgain(file);
+  throw new Error("Fichier incomplet. Vérifie ta connexion.");
 }
 function readyElement(blob, role, signal) {
   return new Promise((resolve, reject) => {

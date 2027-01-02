@@ -404,8 +404,9 @@ function AvisClients({ fermer, part }: { fermer: () => void; part?: boolean }) {
   useEffect(() => charger(), [charger]);
   const moderer = async (id: string, action: "publier" | "supprimer" | "sanctionner") => {
     const r = await fetch("/api/edition/avis", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", "x-edition-jeton": jeton }, body: JSON.stringify({ id, action }) });
-    const d = (await r.json().catch(() => ({}))) as { jeton?: string };
+    const d = (await r.json().catch(() => ({}))) as { jeton?: string; erreur?: string };
     if (d.jeton) setJeton(d.jeton);
+    if (!r.ok && d.erreur) alerteEas(t("Avis"), t(d.erreur), "PLP-AVI");
     charger();
   };
   const envoyer = async (e: React.FormEvent) => {
@@ -535,18 +536,22 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
   const [mdp, setMdp] = useState("");
   const [msg, setMsg] = useState("");
   const [ouverte, setOuverte] = useState<string | null>(null);
+  // le suivi ne peut pas être lu (stockage en pause, pas de réseau) : on le dit, les commandes gardées restent
+  const [pause, setPause] = useState("");
   const charger = useCallback(() => {
     const miens = lireSuivis();
     if (!miens.length) setListe([]);
     else
       demanderSuivis(miens)
         .then((d) => {
+          setPause(d.erreur ?? "");
+          if (d.erreur) return;
           const l = d.commandes;
           setListe(l);
           // ce qui est vu ici n'a plus besoin d'alerte ; les codes effacés par Franck quittent la liste
           ecrireSuivis(miens.filter((m) => !d.inconnus.includes(m.code)).map((m) => ({ ...m, vu: l.find((c) => c.code === m.code)?.etape ?? m.vu, annulee: l.find((c) => c.code === m.code)?.annulee })));
         })
-        .catch(() => setListe([]));
+        .catch(() => setPause("Pas de connexion. Réessayez."));
     // le mode édition : toutes les commandes
     fetch("/api/edition/session", { credentials: "same-origin" })
       .then((r) => r.json())
@@ -555,8 +560,9 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
         setJeton(s.jeton);
         return fetch("/api/commandes?tout=1", { credentials: "same-origin" })
           .then((r) => r.json())
-          .then((d: { commandes?: SuiviPublic[]; cartes?: CartePublique[] }) => {
-            setToutes(d.commandes ?? []);
+          .then((d: { commandes?: SuiviPublic[]; cartes?: CartePublique[]; erreur?: string }) => {
+            if (!d.commandes) return setPause(d.erreur ?? "");
+            setToutes(d.commandes);
             setCartes(d.cartes ?? []);
           });
       })
@@ -719,7 +725,8 @@ function SuiviCommandes({ fermer, part }: { fermer: () => void; part?: boolean }
       ) : (
         <>
           <p className="pu-lab">{t("Mes commandes")}</p>
-          {liste === null ? (
+          {pause ? <p className="pu-aide" role="status">{t(pause)}</p> : null}
+          {pause && !liste?.length ? null : liste === null ? (
             <p className="pu-aide">{t("Chargement…")}</p>
           ) : liste.length ? (
             <ul className="pu-suivi-liste">{liste.map((c, k) => carte(c, k, false))}</ul>
@@ -1028,6 +1035,8 @@ function EmailDefile({ revele }: { revele: boolean }) {
   );
 }
 
+const SUIVI_RATE = "Le suivi n’a pas pu être enregistré. Votre commande reste valable : envoyez bien l’e-mail avec le bon.";
+
 function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: { panier: Ligne[]; retirer: (k: number) => void; ajouterUn: (l: Ligne) => void; vider: () => void; fermer: () => void; part?: boolean }) {
   const t = useTraduire();
   // La commande passée, le panier se vide tout de suite (la barre redescend, les « + » reviennent) : ce qui a été
@@ -1058,6 +1067,9 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
   // le code de suivi, donné par le serveur à la commande (sans réseau : pas de suivi, la commande part quand même)
   const [suivi, setSuivi] = useState("");
   const [motSuivi, setMotSuivi] = useState("");
+  // le suivi n'a pas pu s'enregistrer (stockage en pause, pas de réseau) : on le dit, et le même envoi peut repartir
+  const [suiviRate, setSuiviRate] = useState("");
+  const corpsCommande = useRef("");
   const prixConnus = panier.map(prixLigne);
   const base = prixConnus.reduce<number>((s, p) => s + (p ?? 0), 0);
   const devis = prixConnus.some((p) => p === null);
@@ -1195,23 +1207,33 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
       setBonEtat("erreur");
     }
   };
+  const envoyerCommande = async () => {
+    const r = await fetch("/api/commandes", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: corpsCommande.current });
+    return { r, d: (await r.json().catch(() => ({}))) as { code?: string; mdp?: string; erreur?: string } };
+  };
+  const recevoir = (d: { code?: string; mdp?: string }) => {
+    if (!d.code || !FORMAT_CODE.test(d.code)) return;
+    setSuivi(d.code);
+    if (d.mdp && FORMAT_MDP.test(d.mdp)) setMotSuivi(d.mdp);
+    ajouterSuivi(d.code, 0, d.mdp);
+  };
+  /** Le ticket est déjà détaché : il ne lui manque que son suivi (le serveur reconnaît le ticket, jamais deux commandes). */
+  const suivreCommande = async () => {
+    setAttend("commande");
+    try {
+      const { r, d } = await envoyerCommande();
+      if (r.ok) recevoir(d);
+      setSuiviRate(r.ok ? "" : r.status < 500 && d.erreur ? d.erreur : SUIVI_RATE);
+    } catch {
+      setSuiviRate(SUIVI_RATE);
+    }
+    setAttend("");
+  };
   /** « Commander » : le formulaire se replie, le reçu remonte et reçoit son code de suivi, puis les deux gestes. */
   const commander = async () => {
     if (!pret || etape !== "form" || attend) return;
     // la commande reçoit son code de suivi (les noms des articles en français : c'est ce que Franck lit)
-    const envoyer = () =>
-      fetch("/api/commandes", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ numero: ticket.n, appareil: appareil(), total: `${euros(total)}${devis ? " + devis" : ""}${fois > 1 ? ` · ${fois} mois` : ""}`, articles: panier.map((l) => article(l.id).nom), ...(carteOk && carte ? { carte: carteOk.code, montant: net } : {}) }),
-      });
-    const recevoir = (d: { code?: string; mdp?: string } | null) => {
-      if (!d?.code || !FORMAT_CODE.test(d.code)) return;
-      setSuivi(d.code);
-      if (d.mdp && FORMAT_MDP.test(d.mdp)) setMotSuivi(d.mdp);
-      ajouterSuivi(d.code, 0, d.mdp);
-    };
+    corpsCommande.current = JSON.stringify({ numero: ticket.n, appareil: appareil(), total: `${euros(total)}${devis ? " + devis" : ""}${fois > 1 ? ` · ${fois} mois` : ""}`, articles: panier.map((l) => article(l.id).nom), ...(carteOk && carte ? { carte: carteOk.code, montant: net } : {}) });
     const detacher = () => {
       defile.current?.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       setEtape("detache");
@@ -1221,10 +1243,7 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
     };
     if (!carteOk || !carte) {
       detacher();
-      envoyer()
-        .then((r) => (r.ok ? r.json() : null))
-        .then(recevoir)
-        .catch(() => undefined);
+      void suivreCommande();
       return;
     }
     // avec une carte cadeau, on attend que le serveur l'ait débitée : sans sa réponse, le ticket ne se détache pas
@@ -1236,8 +1255,7 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
       champCarte.current?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     };
     try {
-      const r = await envoyer();
-      const d = (await r.json().catch(() => ({}))) as { code?: string; mdp?: string; erreur?: string };
+      const { r, d } = await envoyerCommande();
       if (r.ok && d.code) {
         recevoir(d);
         detacher();
@@ -1301,6 +1319,15 @@ function Commande({ panier: vivant, retirer, ajouterUn, vider, fermer, part }: {
                   ) : null}
                   <small>{t("Pulpys Shop › Suivi : chaque étape de votre commande s’affiche ici.")}</small>
                 </div>
+              ) : suiviRate ? (
+                <>
+                  <p className="ps-fini-txt" role="alert">
+                    {t(suiviRate)}
+                  </p>
+                  <button type="button" className="ps-p-vider" disabled={!!attend} onClick={() => void suivreCommande()}>
+                    {t("Réessayer le suivi")}
+                  </button>
+                </>
               ) : null}
             </div>
           ) : null}

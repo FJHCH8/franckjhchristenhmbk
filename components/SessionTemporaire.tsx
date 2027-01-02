@@ -5,7 +5,8 @@
  * ouverte : la photo de profil (choisie par Franck, sinon une silhouette inconnue) et le nom. Le toucher déplie une
  * carte de verre : nom, identifiant, pages permises, fin de validité, et « Se déconnecter » (la session se ferme sur
  * le serveur ; la page de ban revient). Replier rejoue le dépli à l'envers.
- * Le badge ne se montre que si le témoin fjhc-session est posé (rien n'est demandé au serveur sinon).
+ * Le badge ne se montre que si le témoin fjhc-session est posé (rien n'est demandé au serveur sinon). Il est relu à
+ * chaque page et au retour sur la fenêtre, une fois par deux minutes au plus.
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLangueSeule } from "@/components/Locale";
@@ -28,6 +29,8 @@ export function seDeconnecter() {
   return fetch("/api/bannis/secours/session", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "sortie" }) }).catch(() => null);
 }
 export const nomDePage = (chemin: string) => PAGES_SECOURS.find((p) => p.chemin === chemin)?.nom ?? chemin;
+/** Entre deux demandes au serveur, au retour sur la fenêtre. */
+const RELIRE = 120_000;
 const aTemoin = () => document.cookie.split("; ").some((c) => c === "fjhc-session=1");
 
 export function SessionTemporaire() {
@@ -39,9 +42,16 @@ export function SessionTemporaire() {
   const carte = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let lu = 0;
     const voir = () => {
-      if (!aTemoin()) return setInfo(null);
-      void lireSession().then(setInfo);
+      if (!aTemoin()) {
+        lu = 0;
+        return setInfo(null);
+      }
+      if (Date.now() - lu < RELIRE) return;
+      lu = Date.now();
+      // sans réponse (réseau, stockage en pause), le badge reste : le serveur retire le témoin d'une session finie
+      void lireSession().then((i) => setInfo((avant) => i ?? (aTemoin() ? avant : null)));
     };
     voir();
     window.addEventListener("focus", voir);

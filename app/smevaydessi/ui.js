@@ -241,9 +241,18 @@ glyphs.choice =
   '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m14 17 2.5 2.5L22 14"/>';
 glyphs.logout = '<path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/>';
 const endpoint = "/api/smevaydessi";
+// La liste des quiz de Franck ne se demande que là où elle se montre, et au plus une fois par quart d’heure et par
+// appareil. La copie gardée ici ne contient que ce que tout visiteur voit : ni brouillon, ni question, ni réponse.
+const quarter = 15 * 60000;
+const keptList = read("liste", null);
+const soundCard = (q) =>
+  /^[a-f0-9-]{36}$/.test(q?.id) && typeof q.title === "string" && Number.isInteger(q.art) && Number.isInteger(q.count);
 let screen = "home",
   owner = false,
-  quizzes = [],
+  quizzes = Array.isArray(keptList?.quizzes) ? keptList.quizzes.filter(soundCard) : [],
+  // Quand la liste a été reçue, et quand elle a été demandée pour la dernière fois.
+  listed = keptList?.t <= Date.now() ? keptList.t : 0,
+  asked = 0,
   likes = read("likes", []),
   records = read("scores", []);
 let busy = false,
@@ -258,6 +267,18 @@ const getQuiz = (id) => quizzes.find((q) => q.id === id) || packOf(id);
 let activation = /^#creation=([\w-]{110})$/.exec(location.hash)?.[1] || "";
 if (activation) history.replaceState(null, "", location.pathname + location.search);
 async function api(action, fields = {}, upload, signal) {
+  // Un morceau de média ne change jamais : demandé par GET, le navigateur le garde et ne le redemande pas.
+  // again : le morceau gardé était mauvais, il faut le reprendre au serveur. Quiz à mot de passe : rien ne reste
+  // sur l’appareil.
+  const secret = run?.source.locked || draft?.locked;
+  const piece = action === "media" && {
+    url: `${endpoint}?media=${encodeURIComponent(fields.id)}&part=${fields.index}`,
+    options: {
+      signal,
+      cache: secret ? "no-store" : fields.again ? "reload" : "default",
+      headers: { "X-Ticket": fields.token || "" },
+    },
+  };
   const headers = upload
     ? { "Content-Type": "application/octet-stream", "X-Media-Id": fields.id, "X-Part": String(fields.index) }
     : { "Content-Type": "application/json" };
@@ -265,15 +286,21 @@ async function api(action, fields = {}, upload, signal) {
   const cut = (e) => {
     throw e instanceof TypeError ? new Error("Vérifie ta connexion puis réessaie.") : e;
   };
-  const r = await fetch(endpoint, {
-    method: "POST",
-    signal,
-    ...(action === "list" && typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(12000) } : {}),
-    cache: "no-store",
-    headers,
-    body: upload || JSON.stringify({ action, ...fields }),
-  }).catch(cut);
-  if (r.ok && action === "media") return r.blob().catch(cut);
+  const r = await (
+    piece
+      ? fetch(piece.url, piece.options)
+      : fetch(endpoint, {
+          method: "POST",
+          signal,
+          ...(action === "list" && typeof AbortSignal.timeout === "function"
+            ? { signal: AbortSignal.timeout(12000) }
+            : {}),
+          cache: "no-store",
+          headers,
+          body: upload || JSON.stringify({ action, ...fields }),
+        })
+  ).catch(cut);
+  if (r.ok && piece) return r.blob().catch(cut);
   const data = await r.json().catch(() => ({ error: "Connexion au serveur impossible." }));
   if (!r.ok || data.error) {
     const error = new Error(data.error || "Réessaie dans un instant.");
@@ -298,23 +325,96 @@ async function working(task) {
     busy = false;
   }
 }
+// Une copie de confort : si l’appareil refuse de l’écrire, rien n’est perdu.
+function keep(key, val) {
+  try {
+    localStorage.setItem(prefix + key, JSON.stringify(val));
+  } catch {}
+}
 function adopt(data) {
   owner = data.owner;
   quizzes = data.quizzes;
   problem = "";
+  listed = Date.now();
+  keep("liste", { t: listed, quizzes: quizzes.filter((q) => q.published) });
+  // Un simple repère, sans aucun droit : au prochain chargement, la page demandera si l’espace créateur est ouvert.
+  keep("espace", owner ? listed + 4 * 3600000 : 0);
 }
 let latestQuery = 0;
-async function refresh() {
+// wanted : le quiz d’un lien partagé, peut-être plus récent que la copie du serveur.
+async function refresh(wanted) {
   const query = ++latestQuery;
+  asked = Date.now();
   try {
-    const data = await api("list");
+    const data = await api("list", wanted ? { id: wanted } : {});
     if (query === latestQuery) adopt(data);
   } catch (e) {
     if (query === latestQuery)
       problem = e.name === "TimeoutError" ? "Le chargement des quiz a pris trop de temps." : e.message;
   }
 }
-let firstLoad = true;
+// La liste va se montrer : la demander, sauf si elle est récente ou si on vient d’essayer.
+async function wantList() {
+  if (Date.now() - listed < quarter || Date.now() - asked < 60000) return;
+  const before = JSON.stringify([owner, quizzes, problem]);
+  await refresh();
+  if (JSON.stringify([owner, quizzes, problem]) !== before) showList();
+}
+let listWatch;
+function watchList() {
+  listWatch?.disconnect();
+  if (!window.IntersectionObserver) return wantList();
+  listWatch = new IntersectionObserver(
+    (seen) => {
+      if (!seen.some((s) => s.isIntersecting)) return;
+      listWatch.disconnect();
+      wantList();
+    },
+    { rootMargin: "0px 0px 50% 0px" },
+  );
+  listWatch.observe($("#catalog"));
+}
+// La liste vient de changer : seul ce qui la montre est refait, sans toucher à la recherche en cours.
+function showList() {
+  if (screen === "home") {
+    navbar();
+    const box = $("#groups"),
+      tall = box.offsetHeight;
+    $("#catalog .trouble")?.remove();
+    $("#catalog .awaiting")?.remove();
+    $("#catalog > .strip").insertAdjacentHTML("afterend", troubleLine());
+    box.insertAdjacentHTML("beforebegin", firstQuizCall());
+    box.innerHTML = quizGroups(normal($("#catalog input").value));
+    // Déjà plus bas dans les collections : elles restent sous les yeux.
+    if (box.getBoundingClientRect().top < 0) scrollBy({ top: box.offsetHeight - tall, behavior: "instant" });
+  } else if (modal.open) return;
+  else if (screen === "library") library();
+  else if (screen === "history" && !problem) historyPage();
+}
+const troubleLine = () =>
+  problem ? `<p class="trouble" role="alert">${esc(problem)} <button data-do="refresh">Réessayer</button></p>` : "";
+const firstQuizCall = () =>
+  owner && !quizzes.some((q) => q.published)
+    ? `<div class="awaiting">${piboPortrait}<div><h3>Aucun quiz publié pour l’instant</h3><p>Le colonel Pibo Razgema attend ton premier quiz.</p></div><button class="btn primary" data-do="create">${icon("plus", 21)}Créer un quiz</button></div>`
+    : "";
+function quizGroups(term = "") {
+  const match = (q) => normal(q.title + " " + (q.about || "")).includes(term);
+  const mine = quizzes.filter((q) => q.published && match(q)),
+    // Les collections aux nouveaux jeux passent devant.
+    built = [...packs].sort((a, b) => (b.n > 11) - (a.n > 11)).filter(match);
+  const group = (title, side, list) =>
+    list.length
+      ? `<div class="strip group-title"><h3>${title}</h3>${side}</div><div class="grid">${list.map(card).join("")}</div>`
+      : "";
+  return (
+    group("Les quiz de Franck", "", mine) +
+      group(
+        "Les collections",
+        `<span class="star-total">${icon("star", 16)}${totalStars(peepo)} / ${packs.length * 3}</span>`,
+        built,
+      ) || '<p class="nothing">Aucun résultat.</p>'
+  );
+}
 function home() {
   releaseMedia();
   page(
@@ -349,6 +449,7 @@ function home() {
   );
   mountVisit();
   updateCatalog();
+  watchList();
 }
 function updateCatalog() {
   if (screen !== "home") return;
@@ -356,55 +457,40 @@ function updateCatalog() {
   $(".today-chip").innerHTML =
     icon("calendar", 16) +
     `<span>Quiz du jour</span><b>${done ? done.marks.filter(Boolean).length + " / 8" : dailyStreak() ? icon("flame", 14) + dailyStreak() : "Nouveau"}</b>`;
-  const groups = (term = "") => {
-    const match = (q) => normal(q.title + " " + (q.about || "")).includes(term);
-    const mine = quizzes.filter((q) => q.published && match(q)),
-      // Les collections aux nouveaux jeux passent devant.
-      built = [...packs].sort((a, b) => (b.n > 11) - (a.n > 11)).filter(match);
-    const group = (title, side, list) =>
-      list.length
-        ? `<div class="strip group-title"><h3>${title}</h3>${side}</div><div class="grid">${list.map(card).join("")}</div>`
-        : "";
-    return (
-      group("Les quiz de Franck", "", mine) +
-        group(
-          "Les collections",
-          `<span class="star-total">${icon("star", 16)}${totalStars(peepo)} / ${packs.length * 3}</span>`,
-          built,
-        ) || '<p class="nothing">Aucun résultat.</p>'
-    );
-  };
-  const mine = quizzes.some((q) => q.published);
   $("#catalog").innerHTML = `<div class="strip"><h2 id="list-title">Les quiz</h2>
       <div class="row">${circle("random", "dice", "Choisir un quiz au hasard")}<label class="search">${icon("search", 18)}<input type="search" placeholder="Rechercher" aria-label="Rechercher un quiz"></label></div>
     </div>
-    ${problem ? `<p class="trouble" role="alert">${esc(problem)} <button data-do="refresh">Réessayer</button></p>` : ""}
+    ${troubleLine()}
     ${dailyCard()}
     ${endlessCard()}
     <button class="endless-card trunk-card" data-do="peepo" data-tab="style"><i>${piboPortrait}</i>
       <span><strong>Malle aux costumes</strong><small>${peepo.trunk.length} / ${costumeList.length} · un par quiz réussi</small></span>${icon("right", 22)}</button>
     <div class="reel"><div class="strip group-title"><h3>Les jeux</h3><span>${kindList().length} façons de jouer</span></div><div class="types" data-play>${kindTiles()}</div></div>
-    ${owner && !mine && !firstLoad ? `<div class="awaiting">${piboPortrait}<div><h3>Aucun quiz publié pour l’instant</h3><p>Le colonel Pibo Razgema attend ton premier quiz.</p></div><button class="btn primary" data-do="create">${icon("plus", 21)}Créer un quiz</button></div>` : ""}
-    <div id="groups">${groups()}</div>`;
+    ${firstQuizCall()}
+    <div id="groups">${quizGroups()}</div>`;
   rise($$("#catalog .today-card, #catalog .endless-card, #catalog .card, .guide .types button"));
   $("#catalog input").oninput = (e) => {
     const term = normal(e.target.value);
     for (const el of $$("#catalog :is(.today-card, .endless-card, .reel)")) el.hidden = !!term;
-    $("#groups").innerHTML = groups(term);
+    $("#groups").innerHTML = quizGroups(term);
   };
 }
 function library(studio = false) {
   if (studio && !owner) return signin();
+  // Un favori inconnu est un quiz de Franck : sa liste est utile ici.
+  const missing = !studio && likes.some((id) => !getQuiz(id));
   const list = studio ? quizzes : [...quizzes, ...packs].filter((q) => likes.includes(q.id));
   page(
     studio ? "studio" : "library",
     `<section class="block">
     <div class="strip"><h1>${studio ? "Mes quiz" : "Favoris"}</h1>${studio ? circle("logout", "logout", "Déconnexion") : ""}</div>
+    ${missing ? troubleLine() : ""}
     ${studio ? `<button class="btn primary" data-do="create">${icon("plus")}Créer un quiz</button>` : ""}
     ${studio && read("draft", null) ? `<button class="btn secondary" style="margin:12px 0" data-do="resume-draft">${icon("back")}Reprendre le quiz en cours</button>` : ""}
     ${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<div class="empty">${icon(studio ? "layers" : "heart", 44)}<h2>${studio ? "Aucun quiz créé" : "Aucun favori"}</h2><p>${studio ? "Tes brouillons et tes quiz publiés apparaîtront ici." : "Touche le cœur d’un quiz pour le retrouver ici."}</p></div>`}
     </section>`,
   );
+  if (missing) wantList();
 }
 function historyPage() {
   page(
@@ -425,6 +511,7 @@ function historyPage() {
     <p class="note">Les 20 derniers scores sont enregistrés sur cet appareil.</p>
     <button class="btn secondary" data-do="peepo" data-tab="data">${icon("download", 16)}Sauvegarder ma progression</button></section>`,
   );
+  if (records.some((r) => !getQuiz(r.id))) wantList();
 }
 function signin(target = "studio") {
   afterLogin = target;

@@ -31,8 +31,16 @@ export async function unlock(password: unknown, guard: Lock) {
 }
 
 const attempts = new Map<string, { count: number; until: number }>();
+const visitor = (req: Request, kind: string) =>
+  kind + ":" + (req.headers.get("x-forwarded-for")?.split(",")[0] || "local");
+const tooMany = () => new Problem("Trop d’essais. Réessaie dans deux minutes.", 429);
+/** Huit essais déjà comptés : refus tout de suite, avant de lire quoi que ce soit. Ne compte pas comme un essai. */
+export function refuseBlocked(req: Request, kind: string) {
+  const item = attempts.get(visitor(req, kind));
+  if (item && item.until > Date.now() && item.count >= 8) throw tooMany();
+}
 export function throttle(req: Request, kind: string) {
-  const key = kind + ":" + (req.headers.get("x-forwarded-for")?.split(",")[0] || "local");
+  const key = visitor(req, kind);
   const now = Date.now();
   if (attempts.size > 1000) for (const [k, v] of attempts) if (v.until <= now) attempts.delete(k);
   let item = attempts.get(key);
@@ -40,7 +48,7 @@ export function throttle(req: Request, kind: string) {
     item = { count: 0, until: now + 120000 };
     attempts.set(key, item);
   }
-  if (++item.count > 8) throw new Problem("Trop d’essais. Réessaie dans deux minutes.", 429);
+  if (++item.count > 8) throw tooMany();
 }
 // Une invitation signée, remise en privé, ne sert qu'à l'initialisation du compte.
 // Le dépôt ne contient que la clé publique, indépendante du mot de passe.
@@ -49,7 +57,7 @@ export async function login(req: Request, body: Record<string, unknown>) {
   throttle(req, "owner");
   const file = await read("owner");
   if (file) {
-    const guard: Lock = JSON.parse(file.data.toString());
+    const guard: Lock = JSON.parse(file.toString());
     const candidate = mac("login|" + (await derive(body.password, guard.salt)).toString("hex"));
     if (body.user !== "fjhc" || !matches(guard.hash, candidate))
       throw new Problem("Identifiant ou mot de passe incorrect.", 401);

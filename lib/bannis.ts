@@ -10,10 +10,13 @@
  * Un ban levé (pharmacie de la page de ban, ou mode édition) ne supprime pas le dossier : il est marqué levé et
  * gardé. Seul Franck supprime un dossier, en mode édition (page « Bans »), où il choisit aussi la sanction : motif,
  * durée, message personnalisé, levée.
+ *
+ * Une copie du registre reste en mémoire (lib/registre.ts). Une décision de Franck (lever, rebannir, changer le motif,
+ * la durée ou le message) vaut tout de suite sur le serveur qui l'écrit, et 60 secondes après au plus tard sur les
+ * autres, dont le garde (proxy.ts) ; le mode édition, lui, relit toujours. La levée avec le code (pharmacie) n'attend
+ * pas : son cookie est signé. Stockage en panne : la dernière copie connue sert, et rien n'est écrit.
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { get, put } from "@vercel/blob";
+import { Registre } from "@/lib/registre";
 
 export const COOKIE_BAN = "fjhc-ban";
 /** La cause du ban et, pour un ban à durée, sa fin : « android », « ip », « suspect.1796… », « clics.1796… ». */
@@ -86,7 +89,7 @@ export type Dossier = {
   /** les tentatives de forcer la pharmacie (codes de secours faux en série) */
   piratage?: number;
 };
-type Registre = Record<string, Dossier>;
+type Dossiers = Record<string, Dossier>;
 
 /** Le cookie lisible posé à la levée : le n° du dossier levé. Le garde du navigateur efface alors sa copie du ban. */
 export const COOKIE_GRACIE = "fjhc-gracie";
@@ -100,81 +103,78 @@ const noter = (d: Dossier, a: Evenement["a"], t = Date.now()) => {
 
 /** Le registre ne grossit pas sans fin. */
 const MAX = 50000;
-const FICHIER = path.join(process.cwd(), ".data", "bannis.json");
-const BLOB = "bannis.json";
-const enLigne = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+/** L'âge accepté d'une copie : pour le garde et la page de ban ; avant de décider d'un nouveau ban. */
+const AGE = 60_000;
+const AGE_DECISION = 5_000;
+/** La page de ban rechargée : une seule écriture par demi-heure et par dossier, les autres visites sont comptées ici. */
+const CALME = 30 * 60_000;
 
-/** Les registres partis de rien (aucun fichier trouvé) : leur écriture crée le fichier, elle n'en remplace jamais un. */
-const neufs = new WeakSet<object>();
-const neuf = <T extends object>(r: T) => (neufs.add(r), r);
-// deux reprises au plus, et un délai : un stockage en panne ne fait pas attendre la page
-process.env.VERCEL_BLOB_RETRIES ??= "2";
-// (un vrai « abort » : sur un simple délai dépassé, le kit recommencerait)
-const delai = (ms: number) => {
-  const arret = new AbortController();
-  setTimeout(() => arret.abort(), ms).unref?.();
-  return arret.signal;
-};
+type Compte = { n: number; t: number };
+type Memoire = { registre: Registre<Dossiers>; visites: Map<string, Compte>; ouverts: Map<string, Compte>; tous?: Compte };
+// globalThis : chaque route a sa copie du module, la mémoire doit être la même pour toutes
+const M: Memoire = ((globalThis as { __fjhcBannis?: Memoire }).__fjhcBannis ??= {
+  registre: new Registre<Dossiers>("bannis.json", () => ({})),
+  visites: new Map(),
+  ouverts: new Map(),
+});
 
-/** Le registre, ou une erreur si le stockage refuse : avant d'écrire, une panne ne doit pas passer pour un registre vide. */
-async function charger(): Promise<Registre> {
-  if (enLigne()) {
-    const r = await get(BLOB, { access: "private", useCache: false, abortSignal: delai(6_000) });
-    if (!r) return neuf({});
-    if (r.statusCode !== 200 || !r.stream) throw new Error("registre illisible");
-    return JSON.parse(await new Response(r.stream).text()) as Registre;
-  }
-  const lu = await readFile(FICHIER, "utf8").catch(() => null);
-  return lu === null ? {} : (JSON.parse(lu) as Registre);
-}
-/** Stockage en panne : la dernière copie connue, sinon rien. */
-const lire = () => charger().catch((): Registre => copie?.r ?? {});
-
-async function ecrire(r: Registre) {
-  if (enLigne()) {
-    await put(BLOB, JSON.stringify(r), { access: "private", allowOverwrite: !neufs.has(r), addRandomSuffix: false, contentType: "application/json", abortSignal: delai(15_000) });
-    neufs.delete(r);
-    return;
-  }
-  await mkdir(path.dirname(FICHIER), { recursive: true });
-  await writeFile(FICHIER, JSON.stringify(r));
+/** Une table en mémoire ne grossit pas sans fin non plus : la plus vieille ligne part. */
+function poser<T>(ou: Map<string, T>, k: string, v: T) {
+  if (!ou.has(k) && ou.size >= 5_000) ou.delete(ou.keys().next().value!);
+  ou.set(k, v);
 }
 
-let file: Promise<unknown> = Promise.resolve();
-/** une copie en mémoire, pour proxy.ts (relue au plus toutes les 15 secondes, tenue à jour après chaque écriture) */
-let copie: { t: number; r: Registre } | null = null;
-
-function modifier<T>(fn: (r: Registre, maintenant: number) => T | Promise<T>): Promise<T> {
-  const tache = file.then(async () => {
-    const r = await charger();
-    const sortie = await fn(r, Date.now());
-    await ecrire(r);
-    copie = { t: Date.now(), r };
-    return sortie;
+/** Change le registre ; les visites comptées en mémoire partent avec. */
+async function modifier<T>(fn: (r: Dossiers, maintenant: number) => T): Promise<T> {
+  let partis: [string, Compte][] = [];
+  const sortie = await M.registre.modifier((r, maintenant) => {
+    partis = [...M.visites];
+    for (const [numero, { n, t }] of partis) {
+      const d = r[numero];
+      if (!d) continue;
+      d.tentatives += n;
+      d.dernier = Math.max(d.dernier, t);
+    }
+    return fn(r, maintenant);
   });
-  file = tache.catch(() => undefined);
-  return tache;
+  for (const [numero, x] of partis) {
+    const reste = (M.visites.get(numero)?.n ?? 0) - x.n;
+    if (reste > 0) M.visites.get(numero)!.n = reste;
+    else M.visites.delete(numero);
+  }
+  return sortie;
 }
 
 /**
- * Un dossier (pour proxy.ts). frais : relu dans le registre (un banni : une levée en édition vaut tout de suite) ;
- * sinon la copie en mémoire, relue au plus toutes les 5 secondes (un visiteur levé, à chaque page).
- * proxy.ts a sa propre copie du module : ce que les routes d'API écrivent ne la met pas à jour.
+ * Un dossier, dans la copie en mémoire (proxy.ts, à chaque page d'un banni ou d'un visiteur levé). frais : avant de
+ * décider d'un nouveau ban, une copie de 5 secondes au plus (un script qui insiste ne fait pas une lecture par appel).
+ * Stockage en panne : la dernière copie, ou une erreur s'il n'y en a pas.
  */
 export async function lireDossier(numero: string, frais = false): Promise<Dossier | null> {
   if (!FORMAT_NUMERO.test(numero)) return null;
-  const now = Date.now();
-  if (frais || !copie || now - copie.t > 5_000) copie = { t: now, r: await lire() };
-  return copie.r[numero] ?? null;
+  const d = (await M.registre.lire(frais ? AGE_DECISION : AGE))[numero];
+  return d ? { ...d, tentatives: d.tentatives + (M.visites.get(numero)?.n ?? 0) } : null;
 }
 
-/** Tous les dossiers, du plus récent au plus ancien (mode édition). */
+/** Tous les dossiers, du plus récent au plus ancien (mode édition : toujours relus). */
 export async function tousLesDossiers(): Promise<(Dossier & { numero: string })[]> {
-  const r = await lire();
-  copie = { t: Date.now(), r };
-  return Object.entries(r)
-    .map(([numero, d]) => ({ numero, ...d }))
+  return Object.entries(await M.registre.lire(0))
+    .map(([numero, d]) => ({ numero, ...d, tentatives: d.tentatives + (M.visites.get(numero)?.n ?? 0) }))
     .sort((a, b) => b.dernier - a.dernier);
+}
+
+/**
+ * Vrai si ce réseau a déjà ouvert douze dossiers en une heure, ou tous les réseaux ensemble soixante (sur ce serveur) :
+ * un script, qui ferait deux écritures par appel. Son ban tient alors par ses cookies, son sceau et sa marque (envoyée
+ * avec les autres, lib/sanctions.ts), sans que le registre des dossiers soit touché.
+ */
+export function tropDeDossiers(reseau: string, maintenant = Date.now()) {
+  const un = (x?: Compte): Compte => (x && maintenant - x.t < 3_600_000 ? { n: x.n + 1, t: x.t } : { n: 1, t: maintenant });
+  const lui = un(M.ouverts.get(reseau));
+  poser(M.ouverts, reseau, lui);
+  if (lui.n > 12) return true;
+  M.tous = un(M.tous);
+  return M.tous.n > 60;
 }
 
 /** La levée : le dossier reste, marqué levé (par la pharmacie ou en édition). */
@@ -241,11 +241,20 @@ export function supprimerDossier(numero: string): Promise<boolean> {
   });
 }
 
-/** Note une visite (compter = false : on ouvre seulement le dossier, la visite de la page de ban suivra). */
-export function noterVisite(numero: string, deguise: boolean, cause: Cause = "android", compter = true): Promise<Dossier | null> {
-  const tache = file.then(async () => {
-    const r = await charger();
-    const maintenant = Date.now();
+/**
+ * Note une visite (compter = false : on ouvre seulement le dossier, la visite de la page de ban suivra). Un dossier déjà
+ * à jour n'est pas réécrit : la visite est comptée en mémoire et part avec l'écriture suivante.
+ */
+export async function noterVisite(numero: string, deguise: boolean, cause: Cause = "android", compter = true): Promise<Dossier | null> {
+  const vu = await lireDossier(numero).catch(() => null);
+  // (la première visite, elle, s'écrit toujours)
+  const aJour = !!vu && Date.now() - vu.dernier < CALME && (vu.deguise || !deguise) && (!!vu.motif || vu.cause === cause);
+  if (aJour && !compter) return vu;
+  if (aJour && vu.tentatives > 0) {
+    poser(M.visites, numero, { n: (M.visites.get(numero)?.n ?? 0) + 1, t: Date.now() });
+    return { ...vu, tentatives: vu.tentatives + 1 };
+  }
+  return modifier((r, maintenant) => {
     let d = r[numero];
     if (!d) {
       if (Object.keys(r).length >= MAX) return null;
@@ -257,10 +266,6 @@ export function noterVisite(numero: string, deguise: boolean, cause: Cause = "an
     d.deguise = d.deguise || deguise;
     // la cause choisie par Franck ne bouge plus
     if (!d.motif) d.cause = cause;
-    await ecrire(r);
-    copie = { t: Date.now(), r };
     return d;
   });
-  file = tache.catch(() => undefined);
-  return tache;
 }

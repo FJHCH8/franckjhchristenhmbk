@@ -1,5 +1,4 @@
-import { avecEcriture, refusForge, reponse, sessionDe, vivante } from "@/lib/edit/http";
-import { readEtat } from "@/lib/etoiles/etat";
+import { avecEcriture, etatDeSession, refusForge, reponse, sessionDe, siPause, uneFois } from "@/lib/edit/http";
 import { FORMAT_NUMERO, MESSAGE_MAX, estCause, estLeve, leverDossier, sanctionner, supprimerDossier, tousLesDossiers } from "@/lib/bannis";
 
 export const dynamic = "force-dynamic";
@@ -13,11 +12,14 @@ export async function GET(req: Request) {
   const { payload, forge } = sessionDe(req);
   if (forge) return refusForge(req);
   if (!payload) return reponse({ ok: false }, 401);
-  const etat = await readEtat();
-  const row = etat.sessions[payload.sid];
-  if (!vivante(row)) return reponse({ ok: false }, 401);
+  return etatDeSession(payload.sid)
+    .then(async (s) => (s ? reponse({ ok: true, dossiers: await dossiersPublics() }) : reponse({ ok: false }, 401)))
+    .catch(siPause("Le stockage du site est en pause : la liste reviendra à son retour."));
+}
+
+async function dossiersPublics() {
   const now = Date.now();
-  const dossiers = (await tousLesDossiers()).slice(0, 400).map((d) => ({
+  return (await tousLesDossiers()).slice(0, 400).map((d) => ({
     numero: d.numero,
     premier: d.premier,
     dernier: d.dernier,
@@ -32,7 +34,6 @@ export async function GET(req: Request) {
     histoire: d.histoire ?? [],
     piratage: d.piratage ?? 0,
   }));
-  return reponse({ ok: true, dossiers });
 }
 
 /**
@@ -54,7 +55,7 @@ export async function POST(req: Request) {
     if (body.duree !== undefined && !(typeof body.duree === "string" && body.duree in DUREES)) return reponse({ erreur: "Requête refusée." }, 400);
     if (body.message !== undefined && typeof body.message !== "string") return reponse({ erreur: "Requête refusée." }, 400);
   }
-  return avecEcriture(req, async () => {
+  const agir = uneFois(async () => {
     if (action === "supprimer") return (await supprimerDossier(numero)) ? { body: { ok: true } } : { body: { erreur: "Introuvable." }, status: 404 };
     if (action === "lever") return (await leverDossier(numero, "edition")) ? { body: { ok: true } } : { body: { erreur: "Introuvable." }, status: 404 };
     const message = typeof body.message === "string" ? body.message.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "").trim().slice(0, MESSAGE_MAX) : undefined;
@@ -65,4 +66,5 @@ export async function POST(req: Request) {
     });
     return d ? { body: { ok: true } } : { body: { erreur: "Introuvable." }, status: 404 };
   });
+  return avecEcriture(req, agir, true);
 }

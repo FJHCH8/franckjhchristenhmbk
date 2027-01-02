@@ -47,13 +47,14 @@ export async function POST(req: Request) {
   } catch {
     return reponse({ erreur: "Requête refusée." }, 400);
   }
+  const id = randomId(9);
   return avecEcriture(req, (etat) => {
     if (etat.etoiles.length >= 200) return { body: { erreur: "Limite atteinte." }, status: 400 };
     const known = new Set(Object.keys(etat.medias));
     const champs = lireChamps(body, known);
     if (!champs) return { body: { erreur: "Le texte manque." }, status: 400 };
     const place = placerDansPegase(champs.ra, champs.dec);
-    const etoile: Etoile = { id: randomId(9), ...champs, ...place };
+    const etoile: Etoile = { id, ...champs, ...place };
     etat.etoiles.push(etoile);
     return { body: { etoile } };
   });

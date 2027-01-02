@@ -587,10 +587,15 @@ type Resume = {
  */
 function PanneauEdition({ onOk }: { onOk: () => void }) {
   const [resume, setResume] = useState<Resume | null>(null);
+  // stockage en pause : la session n'est pas fermée pour autant ; le tableau déjà là reste, sinon on le dit
+  const [pause, setPause] = useState("");
   const charger = () =>
     fetch("/api/edition/resume", { credentials: "same-origin" })
-      .then((r) => r.json())
-      .then((d: Resume) => setResume(d))
+      .then(async (r) => {
+        const d = (await r.json()) as Resume & { erreur?: string };
+        setPause(r.status === 503 ? (d.erreur ?? "") : "");
+        if (r.status !== 503) setResume(d);
+      })
       .catch(() => setResume({ ok: false }));
   const t = useTraduire();
   // la page de connexion s'ouvre d'elle-même ; « Retour » la referme (un bouton la rouvre)
@@ -598,11 +603,21 @@ function PanneauEdition({ onOk }: { onOk: () => void }) {
   useEffect(() => {
     void charger();
     // la session fermée (bouton, ou veille de 6 minutes) : le tableau laisse place à la connexion
-    const fin = () => void charger();
+    const fin = () => {
+      setResume({ ok: false });
+      void charger();
+    };
     window.addEventListener("fjch-edition-fin", fin);
     return () => window.removeEventListener("fjch-edition-fin", fin);
   }, []);
-  if (resume === null) return <p className="p2-decode centre">…</p>;
+  if (resume === null)
+    return pause ? (
+      <p className="p2-ed-avert" role="status">
+        {t(pause)}
+      </p>
+    ) : (
+      <p className="p2-decode centre">…</p>
+    );
   if (resume.ok)
     return (
       <TableauEdition

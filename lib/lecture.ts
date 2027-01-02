@@ -5,6 +5,7 @@
  *  — l'accord des lois donné ;
  *  — pas depuis un ordinateur fermé (sauf ban levé par Franck ou laissez-passer de secours) ;
  *  — le mode édition (session valide) passe.
+ * Le stockage n'est lu que pour un ordinateur qui présente un laissez-passer : rien pour un téléphone.
  * Refus : 404 « Not Found ». Limite : les en-têtes du navigateur se falsifient depuis un programme.
  */
 import { NextResponse } from "next/server";
@@ -12,7 +13,7 @@ import { accordDans } from "@/lib/accord";
 import { sessionValide } from "@/lib/edit/http";
 import { demandeDeLaPage, ouvertParFranck } from "@/lib/fichiers";
 import { COOKIE_TACTILE, estOrdinateur } from "@/lib/ordinateur";
-import { estRobot, statutRequete } from "@/lib/sanctions";
+import { connexionDe, estRobot } from "@/lib/sanctions";
 
 const introuvable = () =>
   new NextResponse("Not Found", {
@@ -46,7 +47,6 @@ export async function verrouLecture(req: Request, { fichier = false }: { fichier
     if (site !== "same-origin" || (h.get("sec-fetch-dest") ?? "") !== "empty") return introuvable();
   } else if (!demandeDeLaPage(h, hote)) return introuvable();
   if (!accordDans(req)) return introuvable();
-  const s = await statutRequete(req);
-  if (estOrdinateur(h, lire(COOKIE_TACTILE) === "1") && !(await ouvertParFranck(s, lire))) return introuvable();
+  if (estOrdinateur(h, lire(COOKIE_TACTILE) === "1") && !(await ouvertParFranck(connexionDe(h), lire))) return introuvable();
   return null;
 }

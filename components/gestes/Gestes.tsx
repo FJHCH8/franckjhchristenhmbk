@@ -396,7 +396,8 @@ const COEUR = "M12 20.3C6.4 16.5 3 13.3 3 9.3 3 6.6 5.1 4.6 7.6 4.6c1.8 0 3.4 1 
 
 /**
  * Le cœur d'une étoile (projet, citation) : touché, il se remplit de bas en haut comme un verre, la surface ondule
- * puis se calme ; le compte monte d'un cran. Un cœur par appareil : une fois donné, il reste plein.
+ * puis se calme ; le compte monte d'un cran. Un cœur par appareil : une fois donné, il reste plein. Pas enregistré
+ * (stockage en pause, pas de réseau) : il se vide sans rien dire, on pourra le redonner.
  */
 export function CoeurLiquide({ id, n, etiquette }: { id: string; n: number; etiquette: string }) {
   const [compte, setCompte] = useState(n);
@@ -411,6 +412,7 @@ export function CoeurLiquide({ id, n, etiquette }: { id: string; n: number; etiq
   }, [id]);
   const donner = async () => {
     if (plein) return;
+    const avant = compte;
     setPlein(true);
     setVerse(true);
     setCompte((c) => c + 1);
@@ -425,8 +427,17 @@ export function CoeurLiquide({ id, n, etiquette }: { id: string; n: number; etiq
         body: JSON.stringify({ id, appareil: appareil() }),
       });
       const d = (await r.json().catch(() => ({}))) as { coeurs?: number };
-      if (r.ok && typeof d.coeurs === "number") setCompte(d.coeurs);
-    } catch {}
+      if (!r.ok) throw new Error("pas enregistré");
+      if (typeof d.coeurs === "number") setCompte(d.coeurs);
+    } catch {
+      setPlein(false);
+      setCompte(avant);
+      // (il se vide aussi doucement qu'il s'est rempli)
+      window.setTimeout(() => setVerse(false), 1200);
+      try {
+        localStorage.setItem(MES_COEURS, JSON.stringify(lireMiens().filter((x) => x !== id)));
+      } catch {}
+    }
   };
   const clip = `ge-coeur-${id.replace(/[^A-Za-z0-9_-]/g, "")}`;
   return (

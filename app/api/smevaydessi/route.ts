@@ -1,9 +1,21 @@
 import { after } from "next/server";
 import { origineOk } from "@/lib/edit/http";
 import { verrouLecture } from "@/lib/lecture";
+import { Registre, StockageIndisponible } from "@/lib/registre";
 import { statutRequete } from "@/lib/sanctions";
-import { login, isCreator, sessionCookie, throttle, ticket, validTicket, lock, unlock, type Lock } from "./auth";
-import { read, write, discard, Problem } from "./store";
+import {
+  login,
+  isCreator,
+  sessionCookie,
+  refuseBlocked,
+  throttle,
+  ticket,
+  validTicket,
+  lock,
+  unlock,
+  type Lock,
+} from "./auth";
+import { read, write, discard, localOnly, directory, Problem } from "./store";
 
 type Media = { id: string; type: string; parts: number; bytes?: number };
 type Question = {
@@ -39,7 +51,16 @@ type Quiz = {
 type Input = Record<string, unknown>;
 type GameValue = string | number | null | GameValue[];
 type GameData = { [field: string]: GameValue };
-const indexPath = "quizzes.json";
+const minute = 60_000;
+/** Tous les quiz. Un fichier abîmé compte comme une panne : il n’est ni montré vide, ni remplacé. */
+const index = new Registre<Quiz[]>(
+  directory + "quizzes.json",
+  () => [],
+  (raw) => {
+    if (!Array.isArray(raw)) throw new Error("Liste des quiz illisible.");
+    return raw;
+  },
+);
 const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
   Response.json(data, { headers: { ...headers, ...extra }, status });
@@ -421,13 +442,52 @@ function display(q: Quiz) {
 function grant(m: Media | null | undefined) {
   return m && { ...m, token: ticket(m.id) };
 }
+/** Le stockage ne répond pas : le dire avec les mots qui conviennent à ce qui était demandé. */
+const whenPaused =
+  (message: string) =>
+  (e: unknown): never => {
+    throw e instanceof StockageIndisponible ? new Problem(message, 503) : e;
+  };
+const notSaved = whenPaused(
+  "Le stockage du site est en pause : rien n’est enregistré pour l’instant. Garde cette page ouverte et réessaie plus tard.",
+);
+// Un quiz absent de la copie vient peut-être d’être publié, et une liste vide peut dater d’une panne (le stockage
+// répondait « introuvable ») : on relit alors, mais une fois par dix secondes et douze fois par heure au plus.
+let spare = { hour: 0, left: 0, next: 0 };
+function mayReread() {
+  const now = Date.now(),
+    hour = Math.floor(now / (60 * minute));
+  if (spare.hour !== hour) spare = { hour, left: 12, next: 0 };
+  if (now < spare.next || !spare.left) return false;
+  spare.left--;
+  spare.next = now + 10_000;
+  return true;
+}
+async function guardDoor(req: Request) {
+  if (await verrouLecture(req)) throw new Problem("Rouvre la page du site pour continuer.", 403);
+  const status = await statutRequete(req);
+  if (status.ban || status.ombre) throw new Problem("Accès refusé.", 403);
+}
+// Un morceau ne change jamais : chaque envoi a un nouveau numéro, et write() ne remplace rien.
+// Le navigateur qui l’a reçu (avec son ticket) le garde donc un mois ; « private » : aucun cache partagé.
+async function mediaPiece(owner: boolean, id: string, i: number, token: unknown) {
+  check(uuid.test(id) && Number.isInteger(i) && i >= 0 && i < 20);
+  if (!owner && !validTicket(id, token)) throw new Problem("Accès au média expiré. Rouvre le quiz.", 403);
+  const data = await read(piece(id, i), true);
+  if (!data) throw new Problem("Média introuvable.", 404);
+  return new Response(new Uint8Array(data), {
+    headers: {
+      ...headers,
+      "Cache-Control": "private, max-age=2592000, immutable",
+      "Content-Type": "application/octet-stream",
+    },
+  });
+}
 async function request(req: Request) {
   if (!origineOk(req)) throw new Problem("Requête refusée.", 403);
   const type = req.headers.get("content-type") || "";
   if (Number(req.headers.get("content-length")) > 3145728) throw new Problem("Fichier trop volumineux.", 413);
-  if (await verrouLecture(req)) throw new Problem("Rouvre la page du site pour continuer.", 403);
-  const status = await statutRequete(req);
-  if (status.ban || status.ombre) throw new Problem("Accès refusé.", 403);
+  await guardDoor(req);
   const owner = isCreator(req);
   if (type === "application/octet-stream") {
     if (!owner) throw new Problem("Reconnecte-toi pour ajouter ce média.", 401);
@@ -436,7 +496,7 @@ async function request(req: Request) {
     check(uuid.test(id) && Number.isInteger(idx) && idx >= 0 && idx < 20);
     const bytes = Buffer.from(await req.arrayBuffer());
     check(bytes.length && bytes.length <= 3145728);
-    await write(piece(id, idx), bytes);
+    await write(piece(id, idx), bytes).catch(notSaved);
     return json({ saved: true });
   }
   check(type.startsWith("application/json"));
@@ -445,36 +505,40 @@ async function request(req: Request) {
   const action = body.action;
   if (action === "logout") return json({ owner: false }, 200, { "Set-Cookie": sessionCookie(req, false) });
   if (action === "login") {
-    await login(req, body);
+    await login(req, body).catch(
+      whenPaused("Le stockage du site est en pause : l’espace créateur rouvrira à son retour."),
+    );
     return json({ owner: true }, 200, { "Set-Cookie": sessionCookie(req, true) });
   }
-  if (action === "media") {
-    const id = text(body.id, 36),
-      i = Number(body.index);
-    check(uuid.test(id) && Number.isInteger(i) && i >= 0 && i < 20);
-    if (!owner && !validTicket(id, body.token)) throw new Problem("Accès au média expiré. Rouvre le quiz.", 403);
-    const p = await read(piece(id, i));
-    if (!p) throw new Problem("Média introuvable.", 404);
-    return new Response(new Uint8Array(p.data), {
-      headers: { ...headers, "Content-Type": "application/octet-stream" },
-    });
-  }
+  // Les pages ouvertes avant la mise à jour demandent encore leurs médias ainsi.
+  if (action === "media") return mediaPiece(owner, text(body.id, 36), Number(body.index), body.token);
   if (!owner && !["list", "open"].includes(String(action))) throw new Problem("Connecte-toi à l’espace créateur.", 401);
-  const file = await read(indexPath);
-  const quizzes: Quiz[] = file ? JSON.parse(file.data.toString()) : [];
-  if (action === "list") return json({ owner, quizzes: quizzes.filter((q) => owner || q.published).map(display) });
-  const old = quizzes.find((q) => q.id === body.id);
-  if (action === "open") {
-    if (!old || (!old.published && !owner)) throw new Problem("Ce quiz n’est pas disponible.", 404);
-    if (!owner && old.guard) {
-      throttle(req, old.id);
-      await unlock(body.password, old.guard);
+  const id = typeof body.id === "string" && uuid.test(body.id) ? body.id : "";
+  if (action === "list" || action === "open") {
+    const gone = () => new Problem("Ce quiz n’est pas disponible.", 404);
+    if (action === "open") {
+      if (!id) throw gone();
+      if (!owner) refuseBlocked(req, id);
     }
+    // Le créateur voit toujours la dernière version ; cinq minutes de retard suffisent aux visiteurs.
+    localOnly();
+    let quizzes = await index.lire(owner ? 0 : 5 * minute);
+    const find = () => quizzes.find((q) => q.id === id && (owner || q.published));
+    if (!owner && (id ? !find() : !quizzes.length) && mayReread()) quizzes = await index.lire(10_000);
+    if (action === "list") return json({ owner, quizzes: quizzes.filter((q) => owner || q.published).map(display) });
+    // Mot de passe posé ou changé, quiz retiré : su en une minute, pas en cinq. (Un numéro inventé ne fait rien relire.)
+    if (!owner && find()) quizzes = await index.lire(minute);
+    const quiz = find();
+    if (!owner && quiz?.guard) {
+      throttle(req, quiz.id);
+      await unlock(body.password, quiz.guard);
+    }
+    if (!quiz) throw gone();
     return json({
-      ...display(old),
-      background: grant(old.background),
-      shade: old.shade ?? 55,
-      questions: old.questions.map((q) => ({
+      ...display(quiz),
+      background: grant(quiz.background),
+      shade: quiz.shade ?? 55,
+      questions: quiz.questions.map((q) => ({
         ...q,
         background: grant(q.background),
         media: grant(q.media),
@@ -484,39 +548,73 @@ async function request(req: Request) {
   }
   if (!owner) throw new Problem("Accès réservé au créateur.", 403);
   check(action === "save" || action === "remove");
-  if (body.id && (!old || old.version !== body.version))
-    throw new Problem("Cette version n’est plus à jour. Rouvre le quiz.", 409);
-  const updated = quizzes.filter((q) => q !== old);
+  // Tout se vérifie avant de toucher au stockage.
+  let item: Quiz | undefined;
   if (action === "save") {
     check(Array.isArray(body.questions) && body.questions.length >= 1 && body.questions.length <= 30);
     const art = Number(body.art);
     check(Number.isInteger(art) && art >= 0 && art < 6);
-    const guard = body.password ? await lock(body.password) : body.removeLock ? undefined : old?.guard;
-    const item: Quiz = {
-      id: old?.id || crypto.randomUUID(),
+    item = {
+      id: crypto.randomUUID(),
       title: text(body.title, 80),
       published: body.published === true,
       background: photo(body.background),
       shade: typeof body.shade === "number" ? Math.max(25, Math.min(85, Math.round(body.shade))) : 55,
       art,
-      guard,
+      guard: body.password ? await lock(body.password) : undefined,
       questions: body.questions.map(question),
       version: crypto.randomUUID(),
     };
-    updated.unshift(item);
-  } else check(old);
-  await write(indexPath, Buffer.from(JSON.stringify(updated)), file?.etag);
-  const keep = new Set(parts(updated)),
-    dropped = parts(old ? [old] : []).filter((p) => !keep.has(p));
+  }
+  localOnly();
+  // Peut être rejoué si un autre enregistrement passe au même moment (lib/registre.ts).
+  const { updated, dropped } = await index
+    .modifier((quizzes) => {
+      const old = quizzes.find((q) => q.id === body.id);
+      // L’écriture était bien passée, seule sa réponse s’était perdue.
+      if (item && quizzes.some((q) => q.version === item.version)) return { updated: quizzes, dropped: [] };
+      if (body.id && (!old || old.version !== body.version))
+        throw new Problem("Cette version n’est plus à jour. Rouvre le quiz.", 409);
+      check(item || old);
+      if (old) quizzes.splice(quizzes.indexOf(old), 1);
+      if (item)
+        quizzes.unshift({
+          ...item,
+          id: old?.id ?? item.id,
+          guard: item.guard ?? (body.removeLock ? undefined : old?.guard),
+        });
+      const keep = new Set(parts(quizzes));
+      return { updated: quizzes, dropped: parts(old ? [old] : []).filter((p) => !keep.has(p)) };
+    })
+    .catch(notSaved);
   if (dropped.length) after(() => discard(dropped).catch(() => undefined));
   return json({ owner: true, quizzes: updated.map(display) });
+}
+function failure(e: unknown) {
+  if (e instanceof Problem) return json({ error: e.message }, e.status);
+  if (e instanceof StockageIndisponible)
+    return json({ error: "Les quiz de Franck sont en pause pour l’instant. Tout le reste du jeu marche." }, 503);
+  return json({ error: "Le serveur ne répond pas. Réessaie dans un instant." }, 503);
+}
+/** Un morceau de média, et rien d’autre. Même porte que le reste ; le ticket est dans un en-tête, jamais dans l’adresse. */
+export async function GET(req: Request) {
+  try {
+    await guardDoor(req);
+    const query = new URL(req.url).searchParams;
+    return await mediaPiece(
+      isCreator(req),
+      query.get("media") ?? "",
+      Number(query.get("part") || NaN),
+      req.headers.get("x-ticket"),
+    );
+  } catch (e) {
+    return failure(e);
+  }
 }
 export async function POST(req: Request) {
   try {
     return await request(req);
   } catch (e) {
-    return e instanceof Problem
-      ? json({ error: e.message }, e.status)
-      : json({ error: "Le serveur ne répond pas. Réessaie dans un instant." }, 503);
+    return failure(e);
   }
 }

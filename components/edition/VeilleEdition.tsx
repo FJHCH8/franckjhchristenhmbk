@@ -2,8 +2,9 @@
 
 /**
  * La veille du mode édition. Tant qu'une session est ouverte dans ce navigateur, chaque geste (toucher, clic,
- * touche, défilement) compte comme un signe de vie, envoyé au serveur au plus une fois toutes les 45 s
- * (/api/edition/presence).
+ * touche, défilement) compte comme un signe de vie, envoyé au serveur au plus une fois toutes les 2 minutes
+ * (/api/edition/presence). Les gestes d'entre deux envois partent ensemble à la fin des 2 minutes, avec l'âge du
+ * dernier : le serveur connaît toujours l'heure du dernier geste avant que le message ne s'ouvre.
  *  — 5 minutes sans geste : un message s'ouvre au milieu de l'écran, seul (le reste du site ne répond plus),
  *    avec un chrono d'une minute : « Je suis toujours là ».
  *  — Sans réponse au bout de la minute (6 minutes en tout), la session se ferme.
@@ -19,7 +20,7 @@ import "./veille.css";
 export const MARQUE_EDITION = "fjhc-edition";
 const VEILLE_MS = 5 * 60_000;
 const SURSIS_MS = 60_000;
-const PING_MS = 45_000;
+const PING_MS = 120_000;
 
 const marque = (v: boolean) => {
   try {
@@ -44,6 +45,7 @@ export function VeilleEdition() {
   const [reste, setReste] = useState(60);
   const dernier = useRef(0);
   const ping = useRef(0);
+  const retard = useRef(0);
   const jeton = useRef("");
   const bouton = useRef<HTMLButtonElement>(null);
   const phaseRef = useRef<Phase>("");
@@ -76,12 +78,14 @@ export function VeilleEdition() {
     window.addEventListener("fjch-edition-fin", fin);
     if (marqueLue())
       fetch("/api/edition/session", { credentials: "same-origin" })
-        .then((r) => r.json())
-        .then((d: { ok?: boolean; jeton?: string; vu?: number }) => {
+        // stockage en pause : on ne sait pas, la marque reste pour la prochaine page
+        .then((r) => (r.status === 503 ? null : r.json()))
+        .then((d: { ok?: boolean; jeton?: string; depuis?: number } | null) => {
+          if (!d) return;
           if (!d.ok) return finir();
           ouvrir(d.jeton);
           // le dernier signe de vie connu du serveur (un autre onglet, une page rechargée)
-          if (d.vu) dernier.current = Math.min(Date.now(), d.vu);
+          dernier.current = ping.current = Date.now() - (d.depuis ?? 0);
         })
         .catch(() => undefined);
     return () => {
@@ -90,26 +94,39 @@ export function VeilleEdition() {
     };
   }, [ouvrir, finir]);
 
-  const signe = useCallback(() => fetch("/api/edition/presence", { method: "POST", credentials: "same-origin" }).then((r) => r.ok), []);
+  /**
+   * Un signe de vie : le dernier geste date de `age` ms. Faux : le serveur dit que la session est close. Stockage en
+   * pause (503) : il ne sait pas, rien ne change ici ; c'est lui qui tranchera à son retour.
+   */
+  const signe = useCallback((age: number) => {
+    window.clearTimeout(retard.current);
+    retard.current = 0;
+    ping.current = Date.now();
+    return fetch("/api/edition/presence", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ age }) }).then((r) => r.ok || r.status === 503);
+  }, []);
 
   // les gestes : un signe de vie (sauf pendant le message : il faut répondre)
   useEffect(() => {
     if (!actif) return;
+    const envoyer = () =>
+      void signe(Math.max(0, Date.now() - dernier.current))
+        .then((ok) => {
+          if (!ok) {
+            finir();
+            setPhase("close");
+          }
+        })
+        // pas de réseau : on réessaie au prochain geste, dans 30 s au plus tôt
+        .catch(() => {
+          ping.current = Date.now() - PING_MS + 30_000;
+        });
     const geste = () => {
       if (phaseRef.current) return;
       const now = Date.now();
       dernier.current = now;
-      if (now - ping.current > PING_MS) {
-        ping.current = now;
-        void signe()
-          .then((ok) => {
-            if (!ok) {
-              finir();
-              setPhase("close");
-            }
-          })
-          .catch(() => undefined);
-      }
+      const attente = PING_MS - (now - ping.current);
+      if (attente <= 0) envoyer();
+      else if (!retard.current) retard.current = window.setTimeout(envoyer, Math.min(attente, PING_MS));
     };
     const evts = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"] as const;
     evts.forEach((e) => window.addEventListener(e, geste, { passive: true, capture: true }));
@@ -123,6 +140,8 @@ export function VeilleEdition() {
     };
     window.addEventListener("pointermove", bouge, { passive: true });
     return () => {
+      window.clearTimeout(retard.current);
+      retard.current = 0;
       evts.forEach((e) => window.removeEventListener(e, geste, { capture: true }));
       window.removeEventListener("pointermove", bouge);
     };
@@ -175,7 +194,7 @@ export function VeilleEdition() {
 
   const toujoursLa = async () => {
     setPhase("reprise");
-    const ok = await signe().catch(() => false);
+    const ok = await signe(0).catch(() => false);
     if (!ok) {
       finir();
       setPhase("close");

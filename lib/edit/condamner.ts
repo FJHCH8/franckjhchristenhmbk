@@ -8,29 +8,24 @@
  * adresses d'administration sondées.
  */
 import type { NextResponse } from "next/server";
-import { COOKIE_BAN, COOKIE_CAUSE, COOKIE_GRACIE, FORMAT_NUMERO, estLeve, lireDossier, nouveauNumero, noterVisite } from "@/lib/bannis";
+import { COOKIE_BAN, COOKIE_CAUSE, COOKIE_GRACIE, FORMAT_NUMERO, estLeve, lireDossier, nouveauNumero, noterVisite, tropDeDossiers } from "@/lib/bannis";
+import { cookiesDe } from "@/lib/cookies";
 import { COOKIE_LEVE } from "@/lib/levee";
-import { COOKIE_SCEAU, connexionDe, lireSceau, marquerBan, marquerOmbre, sceau } from "@/lib/sanctions";
-
-function cookiesDe(req: Request) {
-  const jar = new Map<string, string>();
-  for (const part of (req.headers.get("cookie") ?? "").split(";")) {
-    const i = part.indexOf("=");
-    if (i > 0) jar.set(part.slice(0, i).trim(), decodeURIComponent(part.slice(i + 1).trim()));
-  }
-  return jar;
-}
+import { COOKIE_SCEAU, connexionDe, empreintes, lireSceau, marquerBan, marquerOmbre, sceau, statutRequete } from "@/lib/sanctions";
 
 export async function condamner(req: Request, res: NextResponse) {
-  const jar = cookiesDe(req);
-  const lu = lireSceau(jar.get(COOKIE_SCEAU))?.n ?? jar.get(COOKIE_BAN) ?? "";
-  const garde = FORMAT_NUMERO.test(lu) && !estLeve(await lireDossier(lu, true).catch(() => null));
-  const numero = garde ? lu : nouveauNumero();
+  const jar = cookiesDe(req.headers.get("cookie"));
   const c = connexionDe(req.headers);
+  // comme /api/bannis/signaler : un appareil déjà marqué garde son dossier même sans ses cookies, et un script qui
+  // ouvre trop de dossiers reste banni par ses cookies, son sceau et sa marque
+  const trop = tropDeDossiers(empreintes(c).reseau);
+  const lu = lireSceau(jar.get(COOKIE_SCEAU))?.n ?? jar.get(COOKIE_BAN) ?? (await statutRequete(req).catch(() => null))?.ban?.n ?? "";
+  const garde = FORMAT_NUMERO.test(lu) && !estLeve(await lireDossier(lu, !trop).catch(() => null));
+  const numero = garde ? lu : nouveauNumero();
   await Promise.all([
-    noterVisite(numero, false, "piratage", false).catch(() => null),
-    marquerBan(c, numero, "piratage"),
-    marquerOmbre(c, "force-brute"),
+    trop ? null : noterVisite(numero, false, "piratage", false).catch(() => null),
+    marquerBan(c, numero, "piratage", trop),
+    marquerOmbre(c, "force-brute", trop),
   ]);
   const secure = new URL(req.url).protocol === "https:" || req.headers.get("x-forwarded-proto") === "https";
   const options = { path: "/", maxAge: 400 * 24 * 3600, sameSite: "lax" as const, secure };

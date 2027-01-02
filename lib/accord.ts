@@ -7,6 +7,7 @@
  * Changer VERSION (nouvelles lois) redemande l'accord à tout le monde.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { cookiesDe } from "@/lib/cookies";
 
 export const COOKIE_ACCORD = "fjhc-accord";
 const VERSION = "1";
@@ -33,9 +34,5 @@ export function accordValide(valeur: string | undefined, maintenant = Date.now()
 
 /** Pour une route d'API : l'accord est-il dans l'en-tête « cookie » ? */
 export function accordDans(req: Request) {
-  for (const part of (req.headers.get("cookie") ?? "").split(";")) {
-    const i = part.indexOf("=");
-    if (i > 0 && part.slice(0, i).trim() === COOKIE_ACCORD) return accordValide(decodeURIComponent(part.slice(i + 1).trim()));
-  }
-  return false;
+  return accordValide(cookiesDe(req.headers.get("cookie")).get(COOKIE_ACCORD));
 }

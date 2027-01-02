@@ -12,14 +12,26 @@
  *    de ce qu'il envoie n'est gardé : ses avis restent « en attente » pour toujours, ses cœurs et ses commandes ne
  *    comptent pas, le suivi refuse tous ses mots de passe. Il n'en sait rien. Elle dure 30 jours.
  *
- * En ligne, le registre est un fichier privé de Vercel Blob (sanctions.json) ; en local, .data/sanctions.json.
- * proxy.ts le relit au plus toutes les 15 secondes (une copie reste en mémoire).
+ * En ligne, le registre est un fichier privé de Vercel Blob (sanctions.json) ; en local, .data/sanctions.json
+ * (lib/registre.ts). Chaque requête au stockage est comptée par l'hébergeur, alors :
+ *  — Lire : une copie reste en mémoire, vieille de 5 minutes au plus pour une page et de 30 pour un fichier du site.
+ *    Une marque, une ombre ou son effacement valent tout de suite sur le serveur qui les pose ; sur les autres, une fois
+ *    envoyés, au plus tard après ce délai. Le sceau et le cookie de levée, signés, n'attendent rien : ils ne lisent rien.
+ *    Qui a tout effacé doit redonner son accord : app/api/accord cherche alors sa marque dans une copie de 15 secondes.
+ *  — Écrire : ce qui change attend en mémoire (où il compte déjà) et part en un seul envoi. Les routes de l'API
+ *    envoient tout de suite. Le garde (proxy.ts) envoie un ban ou un scanner juste après la réponse, 3 fois par heure
+ *    pour une même adresse et 20 fois en tout ; au-delà (un script qui insiste), pas plus d'une fois par 10 minutes pour
+ *    les bans et par demi-heure pour les scanners. Les robots déclarés : une fois par heure, quel que soit leur nombre.
+ *    Une marque déjà là et encore longue n'est pas réécrite.
+ *  — Stockage en panne : la dernière copie sert ; sans copie, le site s'ouvre comme pour un visiteur sans marque (les
+ *    bans par cookie signé, Android, adresse IP et ordinateur n'ont pas besoin du registre). Rien n'est écrit ; ce
+ *    qui attend repart au retour du stockage, si le serveur tourne encore.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { get, put } from "@vercel/blob";
-import { leveeValide, COOKIE_LEVE } from "@/lib/levee";
+import { after } from "next/server";
+import { cookiesDe } from "@/lib/cookies";
+import { leveeValide, COOKIE_LEVE, DUREE_LEVEE } from "@/lib/levee";
+import { Registre } from "@/lib/registre";
 
 export const COOKIE_SCEAU = "fjhc-ban-sceau";
 const JOUR = 24 * 3600 * 1000;
@@ -29,12 +41,19 @@ export const DUREE_OMBRE = 30 * JOUR;
 export type MotifOmbre = "robot" | "scanner" | "piege" | "pot-de-miel" | "force-brute" | "trop-vite";
 type Ban = { n: string; c: string; fin: number };
 type Ombre = { m: MotifOmbre; fin: number; t: number };
-type Registre = { bans: Record<string, Ban>; ombres: Record<string, Ombre> };
+type Marques = { bans: Record<string, Ban>; ombres: Record<string, Ombre> };
 
 const MAX = 20000;
-const FICHIER = path.join(process.cwd(), ".data", "sanctions.json");
-const BLOB = "sanctions.json";
-const enLigne = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+/** L'âge accepté d'une copie : pour une page (ou une route), et pour un fichier (sa page vient d'être vérifiée). */
+const AGE_PAGE = 5 * 60_000;
+export const AGE_FICHIER = 30 * 60_000;
+/**
+ * Le temps entre deux envois groupés du garde, selon ce qui attend (tout part ensemble). Un robot déclaré attend
+ * toujours : il est déjà dans l'ombre par son nom (statut).
+ */
+const ENTRE_BANS = 10 * 60_000;
+const ENTRE_OMBRES = 30 * 60_000;
+const ENTRE_ROBOTS = 60 * 60_000;
 /** sans secret (en local), une clé fixe : les empreintes restent illisibles, mais ne valent rien ailleurs */
 const secret = () => process.env.EDIT_SESSION_SECRET?.trim() || "fjhc-local-sans-secret";
 const hmac = (texte: string) => createHmac("sha256", secret()).update(texte).digest("base64url");
@@ -84,143 +103,232 @@ export function lireSceau(valeur: string | undefined): { n: string; c: string } 
 
 /* ---------------- le registre ---------------- */
 
-const vide = (): Registre => ({ bans: {}, ombres: {} });
-let copie: { t: number; r: Registre } | null = null;
+const vide = (): Marques => ({ bans: {}, ombres: {} });
+/** Un changement pas encore écrit : la marque posée (null : effacée), et quand. */
+type Attente<T> = { v: T | null; t: number };
+type Memoire = {
+  registre: Registre<Marques>;
+  bans: Map<string, Attente<Ban>>;
+  ombres: Map<string, Attente<Ombre>>;
+  /** le dernier envoi ; le plus vieux changement en attente ; le temps entre deux envois que demande ce qui attend */
+  envoi: number;
+  depuis: number;
+  entre: number;
+};
+// globalThis : chaque route a sa copie du module, la mémoire doit être la même pour toutes
+const M: Memoire = ((globalThis as { __fjhcSanctions?: Memoire }).__fjhcSanctions ??= {
+  registre: new Registre<Marques>("sanctions.json", vide, (brut) => {
+    const v = brut as Partial<Marques> | null;
+    return { bans: v?.bans ?? {}, ombres: v?.ombres ?? {} };
+  }),
+  bans: new Map(),
+  ombres: new Map(),
+  envoi: 0,
+  depuis: 0,
+  entre: ENTRE_ROBOTS,
+});
 
-/** Les registres partis de rien (aucun fichier trouvé) : leur écriture crée le fichier, elle n'en remplace jamais un. */
-const neufs = new WeakSet<object>();
-const neuf = <T extends object>(r: T) => (neufs.add(r), r);
-// deux reprises au plus, et un délai : un stockage en panne ne fait pas attendre la page
-process.env.VERCEL_BLOB_RETRIES ??= "2";
-// (un vrai « abort » : sur un simple délai dépassé, le kit recommencerait)
-const delai = (ms: number) => {
-  const arret = new AbortController();
-  setTimeout(() => arret.abort(), ms).unref?.();
-  return arret.signal;
+/** Ce que ce serveur sait d'un visiteur : les changements en attente passent avant la copie du registre. */
+const banDe = (r: Marques, k: string, now: number) => {
+  const b = M.bans.has(k) ? M.bans.get(k)!.v : r.bans[k];
+  return b && b.fin > now ? b : null;
+};
+const ombreDe = (r: Marques, k: string, now: number) => {
+  const o = M.ombres.has(k) ? M.ombres.get(k)!.v : r.ombres[k];
+  return o && o.fin > now ? o : null;
+};
+/** La même marque, et encore longue : inutile de la réécrire. */
+const suffit = (b: Ban | null | undefined, n: string, c: string, now: number) => !!b && b.n === n && b.c === c && b.fin > now + DUREE_MARQUE / 2;
+
+function retenir<T>(ou: Map<string, Attente<T>>, k: string, v: T | null, entre: number) {
+  if (!M.bans.size && !M.ombres.size) M.depuis = Date.now();
+  // la mémoire ne grossit pas sans fin : le plus vieux changement part
+  if (!ou.has(k) && ou.size >= MAX / 4) ou.delete(ou.keys().next().value!);
+  ou.set(k, { v, t: Date.now() });
+  M.entre = Math.min(M.entre, entre);
+}
+
+/** Envoie en une fois tout ce qui attend. Ne lève jamais d'erreur : ce qui n'a pas pu partir reste en attente. */
+function envoyer(): Promise<void> {
+  M.envoi = Date.now();
+  let bans: [string, Attente<Ban>][] = [];
+  let ombres: [string, Attente<Ombre>][] = [];
+  return M.registre
+    .modifier((r, now) => {
+      bans = [...M.bans];
+      ombres = [...M.ombres];
+      let change = false;
+      for (const [k, { v, t }] of bans) {
+        const la = r.bans[k];
+        // rien à effacer, déjà marqué, ou une marque posée ailleurs depuis : on ne touche à rien
+        if (la ? la.fin - DUREE_MARQUE > t || (v && suffit(la, v.n, v.c, now)) : !v) continue;
+        if (v) r.bans[k] = v;
+        else delete r.bans[k];
+        change = true;
+      }
+      for (const [k, { v, t }] of ombres) {
+        const la = r.ombres[k];
+        if (v ? la && la.fin > now : !la || la.t > t) continue;
+        if (v) r.ombres[k] = v;
+        else delete r.ombres[k];
+        change = true;
+      }
+      if (!change) return;
+      // les marques finies partent
+      for (const [k, v] of Object.entries(r.bans)) if (v.fin <= now) delete r.bans[k];
+      for (const [k, v] of Object.entries(r.ombres)) if (v.fin <= now) delete r.ombres[k];
+      // le registre ne grossit pas sans fin : les plus vieilles ombres partent d'abord
+      const vieilles = Object.entries(r.ombres).sort((a, b) => a[1].t - b[1].t);
+      while (vieilles.length + Object.keys(r.bans).length > MAX && vieilles.length) delete r.ombres[vieilles.shift()![0]];
+    })
+    .then(
+      () => {
+        for (const [k, x] of bans) if (M.bans.get(k) === x) M.bans.delete(k);
+        for (const [k, x] of ombres) if (M.ombres.get(k) === x) M.ombres.delete(k);
+        M.depuis = Date.now();
+        if (!M.bans.size && !M.ombres.size) M.entre = ENTRE_ROBOTS;
+      },
+      () => undefined,
+    );
+}
+
+/** Après la réponse : le visiteur n'attend pas, et l'hébergeur garde le serveur éveillé jusqu'au bout. */
+export function apresReponse(f: () => Promise<unknown>) {
+  try {
+    after(f);
+  } catch {
+    // hors d'une requête (essais)
+    void f();
+  }
+}
+
+/** L'envoi groupé, quand son heure est venue. */
+function envoyerSiTemps() {
+  const now = Date.now();
+  if ((!M.bans.size && !M.ombres.size) || now - M.envoi < M.entre) return;
+  if (M.entre === ENTRE_ROBOTS && now - M.depuis < ENTRE_ROBOTS) return;
+  // (tout de suite : deux requêtes en même temps ne font qu'un envoi)
+  M.envoi = now;
+  apresReponse(envoyer);
+}
+
+/**
+ * Un ban ou un scanner vu par le garde part tout de suite après la réponse : 3 fois par heure pour une même adresse et 20
+ * fois en tout (par serveur). Au-delà, c'est un script : envoi groupé.
+ */
+const H = { heure: 0, tout: 0, par: new Map<string, number>() };
+function peutPartir(k: string, now = Date.now()) {
+  const heure = Math.floor(now / 3_600_000);
+  if (H.heure !== heure) Object.assign(H, { heure, tout: 0, par: new Map() });
+  const n = (H.par.get(k) ?? 0) + 1;
+  H.par.set(k, n);
+  return n <= 3 && ++H.tout <= 20;
+}
+
+/** fond (proxy.ts) : avec la copie telle qu'elle est, sans lecture, envoyé après la réponse. Sinon : envoyé tout de suite. */
+async function changer(fond: boolean, fn: (r: Marques, now: number) => boolean, presse = "") {
+  const r = (fond ? M.registre.enMemoire() : await M.registre.lire(AGE_PAGE).catch(() => null)) ?? vide();
+  if (!fn(r, Date.now())) return;
+  if (!fond) await envoyer();
+  else if (presse && peutPartir(presse)) apresReponse(envoyer);
+  else envoyerSiTemps();
+}
+/** Un appel que la route n'attend pas va quand même au bout. */
+const suivre = (p: Promise<void>, fond: boolean) => {
+  if (!fond) apresReponse(() => p);
+  return p;
 };
 
-/** Le registre, ou une erreur si le stockage refuse : avant d'écrire, une panne ne doit pas passer pour un registre vide. */
-async function charger(): Promise<Registre> {
-  let texte: string;
-  if (enLigne()) {
-    const r = await get(BLOB, { access: "private", useCache: false, abortSignal: delai(6_000) });
-    if (!r) return neuf(vide());
-    if (r.statusCode !== 200 || !r.stream) throw new Error("registre illisible");
-    texte = await new Response(r.stream).text();
-  } else {
-    const lu = await readFile(FICHIER, "utf8").catch(() => null);
-    if (lu === null) return vide();
-    texte = lu;
-  }
-  const v = JSON.parse(texte) as Partial<Registre>;
-  return { bans: v.bans ?? {}, ombres: v.ombres ?? {} };
-}
-/** Stockage en panne : la dernière copie connue (un banni le reste), sinon rien. */
-const lire = () => charger().catch(() => copie?.r ?? vide());
-
-async function ecrire(r: Registre) {
-  const texte = JSON.stringify(r);
-  if (enLigne()) {
-    await put(BLOB, texte, { access: "private", allowOverwrite: !neufs.has(r), addRandomSuffix: false, contentType: "application/json", abortSignal: delai(15_000) });
-    neufs.delete(r);
-    return;
-  }
-  await mkdir(path.dirname(FICHIER), { recursive: true });
-  await writeFile(FICHIER, texte);
-}
-
-/** Le registre, relu au plus toutes les 15 secondes. */
-async function registre(frais = false) {
-  const now = Date.now();
-  if (!frais && copie && now - copie.t < 15_000) return copie.r;
-  const r = await lire();
-  copie = { t: now, r };
-  return r;
-}
-
-let file: Promise<unknown> = Promise.resolve();
-function modifier(fn: (r: Registre, now: number) => boolean | void) {
-  const tache = file.then(async () => {
-    const r = await charger().catch((e) => {
-      // stockage en panne : la sanction (ou la levée) vaut au moins sur ce serveur ; rien n'est écrit
-      fn((copie ??= { t: 0, r: vide() }).r, Date.now());
-      throw e;
-    });
-    const now = Date.now();
-    // les marques finies partent
-    for (const [k, v] of Object.entries(r.bans)) if (v.fin <= now) delete r.bans[k];
-    for (const [k, v] of Object.entries(r.ombres)) if (v.fin <= now) delete r.ombres[k];
-    if (fn(r, now) === false) return;
-    // le registre ne grossit pas sans fin : les plus vieilles ombres partent d'abord
-    const ombres = Object.entries(r.ombres).sort((a, b) => a[1].t - b[1].t);
-    while (ombres.length + Object.keys(r.bans).length > MAX && ombres.length) delete r.ombres[ombres.shift()![0]];
-    await ecrire(r);
-    copie = { t: Date.now(), r };
-  });
-  file = tache.catch(() => undefined);
-  return tache.catch(() => undefined);
-}
-
 /** Marque l'appareil banni (le n° de dossier et la cause le suivront s'il efface tout). */
-export function marquerBan(c: Connexion, numero: string, cause: string) {
+export function marquerBan(c: Connexion, numero: string, cause: string, fond = false) {
   const { appareil } = empreintes(c);
   if (!appareil) return Promise.resolve();
-  return modifier((r, now) => {
-    r.bans[appareil] = { n: numero, c: cause, fin: now + DUREE_MARQUE };
-  });
+  const p = changer(fond, (r, now) => {
+    if (suffit(banDe(r, appareil, now), numero, cause, now)) return false;
+    retenir(M.bans, appareil, { n: numero, c: cause, fin: now + DUREE_MARQUE }, ENTRE_BANS);
+    return true;
+  }, empreintes(c).reseau);
+  return suivre(p, fond);
 }
 
-/** Met la connexion dans l'ombre (shadowban). Ne réécrit pas le registre si elle y est déjà. */
-export async function marquerOmbre(c: Connexion, motif: MotifOmbre) {
+/** Met la connexion dans l'ombre (shadowban). Rien à faire si elle y est déjà. */
+export function marquerOmbre(c: Connexion, motif: MotifOmbre, fond = false) {
   const { reseau: k } = empreintes(c);
-  if (!k) return;
-  const r = await registre();
-  if (r.ombres[k] && r.ombres[k].fin > Date.now()) return;
-  await modifier((reg, now) => {
-    if (reg.ombres[k] && reg.ombres[k].fin > now) return false;
-    reg.ombres[k] = { m: motif, fin: now + DUREE_OMBRE, t: now };
-  });
+  if (!k) return Promise.resolve();
+  const p = changer(fond, (r, now) => {
+    if (ombreDe(r, k, now)) return false;
+    retenir(M.ombres, k, { m: motif, fin: now + DUREE_OMBRE, t: now }, !fond ? ENTRE_BANS : motif === "robot" ? ENTRE_ROBOTS : ENTRE_OMBRES);
+    return true;
+  }, motif === "robot" ? "" : k);
+  return suivre(p, fond);
 }
 
-/** La levée par Franck (pharmacie) : la marque et l'ombre de cette connexion s'effacent. */
-export function effacer(c: Connexion) {
+/** La levée par Franck (pharmacie, édition) : la marque et l'ombre de cette connexion s'effacent. */
+export function effacer(c: Connexion, fond = false): Promise<void> {
   const { appareil, reseau: k } = empreintes(c);
-  return modifier((r) => {
-    if (!r.bans[appareil] && !r.ombres[k]) return false;
-    delete r.bans[appareil];
-    delete r.ombres[k];
-  });
+  if (!appareil) return Promise.resolve();
+  const r = M.registre.enMemoire();
+  if (fond && r && !r.bans[appareil] && !r.ombres[k]) {
+    // rien au registre : ce qui attendait encore n'est pas envoyé
+    M.bans.delete(appareil);
+    M.ombres.delete(k);
+    return Promise.resolve();
+  }
+  retenir(M.bans, appareil, null, ENTRE_BANS);
+  retenir(M.ombres, k, null, ENTRE_BANS);
+  if (!fond) return suivre(envoyer(), false);
+  apresReponse(envoyer);
+  return Promise.resolve();
 }
 
 export type Statut = { leve: boolean; ban: { n: string; c: string } | null; ombre: MotifOmbre | null };
 
+/** Vrai si Franck a levé le ban de cet appareil (cookie signé : rien n'est lu dans le stockage). */
+export const leveSignee = (cookie: (nom: string) => string | undefined) => leveeValide(cookie(COOKIE_LEVE), process.env.EDIT_SESSION_SECRET?.trim());
+
 /**
- * Où en est ce visiteur ? `cookie(nom)` lit ses cookies.
+ * Où en est ce visiteur ? `cookie(nom)` lit ses cookies ; `max` : l'âge accepté de la copie du registre.
+ * banSeul (proxy.ts, qui ne se sert pas de l'ombre) : un sceau répond à lui seul, sans lecture.
  */
-export async function statut(c: Connexion, cookie: (nom: string) => string | undefined): Promise<Statut> {
+export async function statut(c: Connexion, cookie: (nom: string) => string | undefined, max = AGE_PAGE, banSeul = false): Promise<Statut> {
+  envoyerSiTemps();
   const sce = lireSceau(cookie(COOKIE_SCEAU));
   // un appareil dont Franck a levé le ban échappe à la marque et à l'ombre ; un nouveau ban (sceau) le reprend
-  if (await leveeValide(cookie(COOKIE_LEVE), process.env.EDIT_SESSION_SECRET?.trim())) return { leve: true, ban: sce, ombre: null };
-  const r = await registre().catch(vide);
+  if (await leveSignee(cookie)) {
+    // ce que ce serveur gardait encore contre lui d'avant la levée ne part plus
+    const le = Number(cookie(COOKIE_LEVE)?.split(".")[0]) - DUREE_LEVEE;
+    const e = empreintes(c);
+    const b = M.bans.get(e.appareil), o = M.ombres.get(e.reseau);
+    if (b?.v && b.t <= le) M.bans.delete(e.appareil);
+    if (o?.v && o.t <= le) M.ombres.delete(e.reseau);
+    return { leve: true, ban: sce, ombre: null };
+  }
+  const r = (sce && banSeul ? M.registre.enMemoire() : await M.registre.lire(max).catch(() => null)) ?? vide();
   const { appareil, reseau: k } = empreintes(c);
   const now = Date.now();
-  const marque = appareil ? r.bans[appareil] : undefined;
-  const ombre = k ? r.ombres[k] : undefined;
+  const marque = appareil ? banDe(r, appareil, now) : null;
   return {
     leve: false,
-    ban: sce ?? (marque && marque.fin > now ? { n: marque.n, c: marque.c } : null),
-    ombre: ombre && ombre.fin > now ? ombre.m : null,
+    ban: sce ?? (marque && { n: marque.n, c: marque.c }),
+    ombre: (k ? ombreDe(r, k, now)?.m : null) ?? (estRobot(c.ua) ? "robot" : null),
   };
 }
 
+const ACCORDS = { heure: 0, n: 0 };
+/**
+ * Le ban de ce visiteur, d'après une copie de 15 secondes au plus (app/api/accord). Au-delà de 60 accords par heure (un
+ * script), la copie ordinaire : chaque lecture est comptée.
+ */
+export function marqueFraiche(req: Request, now = Date.now()) {
+  const heure = Math.floor(now / 3_600_000);
+  if (ACCORDS.heure !== heure) Object.assign(ACCORDS, { heure, n: 0 });
+  return statutRequete(req, ++ACCORDS.n <= 60 ? 15_000 : AGE_PAGE).then((s) => s.ban);
+}
+
 /** Le même, pour une route d'API (cookies lus dans l'en-tête). */
-export function statutRequete(req: Request) {
-  const jar = new Map<string, string>();
-  for (const part of (req.headers.get("cookie") ?? "").split(";")) {
-    const i = part.indexOf("=");
-    if (i > 0) jar.set(part.slice(0, i).trim(), decodeURIComponent(part.slice(i + 1).trim()));
-  }
-  return statut(connexionDe(req.headers), (n) => jar.get(n));
+export function statutRequete(req: Request, max = AGE_PAGE) {
+  const jar = cookiesDe(req.headers.get("cookie"));
+  return statut(connexionDe(req.headers), (n) => jar.get(n), max);
 }
 
 /* ---------------- ce qui trahit un robot ou un scanner ---------------- */

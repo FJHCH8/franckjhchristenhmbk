@@ -10,7 +10,7 @@ import { moteurVerifie } from "@/lib/moteurs";
 import { estAndroid } from "@/lib/android";
 import { COOKIE_TACTILE, estOrdinateur } from "@/lib/ordinateur";
 import { FICHIERS, porteFichier } from "@/lib/fichiers";
-import { COOKIE_SCEAU, PIEGE, SCANNER, connexionDe, effacer, estRobot, marquerBan, marquerOmbre, sceau, statut } from "@/lib/sanctions";
+import { COOKIE_SCEAU, PIEGE, SCANNER, connexionDe, effacer, estRobot, leveSignee, marquerBan, marquerOmbre, sceau, statut } from "@/lib/sanctions";
 
 /** Les pages fermées pendant la maintenance (elles renvoient vers l'accueil, où est Teodor). */
 const FERMEES = ["/projets", "/qui-suis-je", "/etoiles", "/bienvenue", "/edition", "/outils", "/pulpys"];
@@ -79,27 +79,26 @@ async function pageOuverte(request: NextRequest, chemin: string, c: ReturnType<t
  * 4. Pendant la maintenance, les pages du site renvoient vers l'accueil (Teodor).
  * 5. Les fichiers de public/ (images, sons, vidéos) ne passent que pour une page du site, sans ordinateur fermé, sans
  *    ban, et avec l'accord (lib/fichiers.ts).
+ * Le garde passe à chaque requête et l'hébergeur compte chaque lecture du stockage : il se sert de copies en mémoire
+ * (sanctions : 5 minutes ; dossiers de ban : 60 secondes ; codes de secours : 5 secondes). Une décision de Franck en mode
+ * édition vaut donc ici après ce délai au plus tard. Ce que le garde écrit part après la réponse (lib/sanctions.ts).
  */
 export async function proxy(request: NextRequest) {
   const chemin = request.nextUrl.pathname;
   const c = connexionDe(request.headers);
-  const s = await statut(c, (n) => request.cookies.get(n)?.value);
+  const cookie = (n: string) => request.cookies.get(n)?.value;
+  const leve = await leveSignee(cookie);
 
-  if (!s.leve) {
-    if (SCANNER.test(chemin)) {
-      await marquerOmbre(c, "scanner");
-      return introuvable();
-    }
-    if (chemin === PIEGE) {
-      await marquerOmbre(c, "piege");
-      return introuvable();
-    }
-    if (!s.ombre && estRobot(c.ua)) await marquerOmbre(c, "robot");
-  } else if (SCANNER.test(chemin) || chemin === PIEGE) return introuvable();
+  if (SCANNER.test(chemin) || chemin === PIEGE) {
+    if (!leve) void marquerOmbre(c, chemin === PIEGE ? "piege" : "scanner", true);
+    return introuvable();
+  }
+  if (!leve && estRobot(c.ua)) void marquerOmbre(c, "robot", true);
 
   // les fichiers du site (images, sons, vidéos…) : la porte de lib/fichiers.ts
-  if (FICHIERS.test(chemin)) return porteFichier(request, c, s, ipBannie(c.ip));
+  if (FICHIERS.test(chemin)) return porteFichier(request, c, ipBannie(c.ip));
 
+  const s = await statut(c, cookie, undefined, true);
   const lu = request.cookies.get(COOKIE_BAN)?.value ?? "";
   const causeLue = request.cookies.get(COOKIE_CAUSE)?.value?.split(".")[0];
   const gracie = request.cookies.get(COOKIE_GRACIE)?.value ?? "";
@@ -112,21 +111,23 @@ export async function proxy(request: NextRequest) {
   const ordinateur = estOrdinateur(request.headers, request.cookies.get(COOKIE_TACTILE)?.value === "1");
   const libere = !ordinateur && dossier !== "" && (s.ban?.c ?? causeLue) === "ordinateur";
   if (libere) dossier = "";
-  let fiche = dossier ? await lireDossier(dossier, true).catch(() => null) : null;
+  let fiche = dossier ? await lireDossier(dossier).catch(() => null) : null;
   // levé par Franck (pharmacie, édition) ou arrivé au bout de sa durée : le ban ne tient plus
   let gracier = s.leve && FORMAT_NUMERO.test(lu) && lu !== s.ban?.n ? lu : "";
-  let leveIci = false;
-  if (dossier && estLeve(fiche)) {
+  let leveIci = 0;
+  if (dossier && fiche && estLeve(fiche)) {
     gracier = dossier;
-    leveIci = true;
+    leveIci = (fiche.statut === "leve" ? fiche.leveLe : fiche.fin) || Date.now();
     dossier = "";
     fiche = null;
   }
-  // Franck a rebanni un dossier levé : le visiteur porte encore son n° (fjhc-gracie)
+  // Franck a rebanni un dossier levé : le visiteur porte encore son n° (fjhc-gracie). Une levée signée plus récente que
+  // ce reban l'emporte : le code vient d'être tapé, et la copie est d'avant (ou le stockage était en pause)
   let rebanni = false;
   if (!dossier && FORMAT_NUMERO.test(gracie) && gracie !== gracier) {
     const g = await lireDossier(gracie).catch(() => null);
-    if (g?.rebanni && !estLeve(g)) {
+    const levee = s.leve ? Number(cookie(COOKIE_LEVE)?.split(".")[0]) - DUREE_LEVEE : 0;
+    if (g?.rebanni && g.rebanni > levee && !estLeve(g)) {
       dossier = gracie;
       fiche = g;
       rebanni = true;
@@ -146,10 +147,11 @@ export async function proxy(request: NextRequest) {
     res.cookies.set(COOKIE_GRACIE, gracier, { ...options, maxAge: 400 * 24 * 3600 });
     const secret = process.env.EDIT_SESSION_SECRET?.trim();
     if (leveIci && !s.leve && secret) {
-      const fin = Date.now() + DUREE_LEVEE;
+      // datée de la levée, pas de cette visite : un reban que cette copie ne connaît pas encore reste plus récent qu'elle
+      const fin = Math.max(leveIci + DUREE_LEVEE, Date.now() + 30 * 24 * 3600 * 1000);
       res.cookies.set(COOKIE_LEVE, await jetonLevee(fin, secret), { ...options, expires: new Date(fin), httpOnly: true });
     }
-    if (leveIci) await effacer(c);
+    if (leveIci) void effacer(c, true);
     return res;
   }
 
@@ -191,7 +193,7 @@ export async function proxy(request: NextRequest) {
   // rebanni par Franck : la levée d'avant ne vaut plus
   if (rebanni) for (const nom of [COOKIE_LEVE, COOKIE_GRACIE]) res.cookies.set(nom, "", { path: "/", maxAge: 0 });
   // un ban de comportement s'attache aussi à l'appareil (Android et IP se repèrent seuls à chaque visite)
-  if ((!imposee || sonde) && (!s.ban || rebanni || sonde) && (!s.leve || rebanni || sonde)) await marquerBan(c, numero, cause);
+  if ((!imposee || sonde) && (!s.ban || rebanni || sonde) && (!s.leve || rebanni || sonde)) void marquerBan(c, numero, cause, true);
   return res;
 }
 

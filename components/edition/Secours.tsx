@@ -77,9 +77,11 @@ export function PageSecours({ jeton, majJeton, fermer }: { jeton: string; majJet
   const charger = useCallback(
     () =>
       fetch("/api/edition/secours", { credentials: "same-origin" })
-        .then(async (r) => ({ ok: r.ok, d: (await r.json().catch(() => ({}))) as { codes?: CodeSecours[] } }))
-        .then(({ ok, d }) => {
-          if (!ok || !d.codes) return setErreur("Session absente.");
+        .then(async (r) => ({ statut: r.status, d: (await r.json().catch(() => ({}))) as { codes?: CodeSecours[]; erreur?: string } }))
+        .then(({ statut, d }) => {
+          // stockage en pause : la session est peut-être toujours là, la liste reviendra
+          if (statut !== 200 || !d.codes) return setErreur(statut >= 500 && d.erreur ? d.erreur : "Session absente.");
+          setErreur("");
           setListe(d.codes);
           setMaintenant(Date.now());
         })

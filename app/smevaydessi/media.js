@@ -37,6 +37,10 @@ function showBackdrop(file, ready) {
   if (ready) target.append(ready);
   else showMedia(file, target, true);
 }
+// Au prochain essai, ce fichier sera repris au serveur et non dans la copie du navigateur.
+function takeAgain(file) {
+  if (!(file instanceof Blob)) file.again = true;
+}
 async function showMedia(file, target, back = false) {
   if (!file || !target) return;
   const controller = new AbortController();
@@ -54,7 +58,10 @@ async function showMedia(file, target, back = false) {
     retry.type = "button";
     retry.className = "minor";
     retry.textContent = "Réessayer";
-    retry.onclick = () => showMedia(file, target);
+    retry.onclick = () => {
+      takeAgain(file);
+      showMedia(file, target);
+    };
     target.append(retry);
   }
   if (!back) target.textContent = "Chargement du média…";
@@ -66,10 +73,12 @@ async function showMedia(file, target, back = false) {
       else {
         const chunks = [];
         for (let index = 0; index < file.parts; index++) {
-          chunks.push(await api("media", { id: file.id, token: file.token, index }, undefined, controller.signal));
+          const { id, token, again } = file;
+          chunks.push(await api("media", { id, token, index, again }, undefined, controller.signal));
           if (!valid()) return;
           if (!back) target.textContent = "Chargement · " + Math.round((chunks.length / file.parts) * 100) + " %";
         }
+        delete file.again;
         blob = new Blob(chunks, { type: file.type });
         if (back && run?.background === file) run.cache.set(assetKey(file), blob);
       }

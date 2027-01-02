@@ -1,6 +1,5 @@
-import { avecEcriture, refusForge, reponse, sessionDe, vivante } from "@/lib/edit/http";
+import { avecEcriture, etatDeSession, refusForge, reponse, sessionDe, siPause, uneFois } from "@/lib/edit/http";
 import { plainText } from "@/lib/edit/securite";
-import { readEtat } from "@/lib/etoiles/etat";
 import { DUREES_SECOURS } from "@/lib/pagesSecours";
 import {
   changerCode,
@@ -24,9 +23,9 @@ export async function GET(req: Request) {
   const { payload, forge } = sessionDe(req);
   if (forge) return refusForge(req);
   if (!payload) return reponse({ ok: false }, 401);
-  const row = (await readEtat()).sessions[payload.sid];
-  if (!vivante(row)) return reponse({ ok: false }, 401);
-  return reponse({ ok: true, codes: await listeCodes(), suggestion: { identifiant: identifiantAuHasard(), motdepasse: motDePasseAuHasard() } });
+  return etatDeSession(payload.sid)
+    .then(async (s) => (s ? reponse({ ok: true, codes: await listeCodes(), suggestion: { identifiant: identifiantAuHasard(), motdepasse: motDePasseAuHasard() } }) : reponse({ ok: false }, 401)))
+    .catch(siPause("Le stockage du site est en pause : la liste reviendra à son retour."));
 }
 
 /**
@@ -52,15 +51,16 @@ export async function POST(req: Request) {
     if (!identifiant) return refus("Identifiant : 3 à 32 lettres, chiffres, point ou tiret.");
     const motdepasse = b.motdepasse === "" || b.motdepasse === undefined ? motDePasseAuHasard() : b.motdepasse;
     if (!motDePasseValide(motdepasse)) return refus("Mot de passe : 8 signes au moins.");
-    return avecEcriture(req, async () => {
+    const creer = uneFois(async () => {
       const r = await creerCode({ identifiant, motdepasse, nom: nom ?? "", pages: b.pages, duree: duree ?? 24 * 3600_000 });
       return "erreur" in r ? { body: { erreur: r.erreur }, status: 400 } : { body: { ok: true, code: r.code, motdepasse: r.motdepasse } };
     });
+    return avecEcriture(req, creer, true);
   }
 
   const id = typeof b.id === "string" && /^[A-Za-z0-9_-]{8,20}$/.test(b.id) ? b.id : "";
   if (!id) return refus();
-  if (action === "supprimer") return avecEcriture(req, async () => ((await supprimerCode(id)) ? { body: { ok: true } } : { body: { erreur: "Introuvable." }, status: 404 }));
+  if (action === "supprimer") return avecEcriture(req, uneFois(async () => ((await supprimerCode(id)) ? { body: { ok: true } } : { body: { erreur: "Introuvable." }, status: 404 })), true);
 
   // un nouveau mot de passe : choisi (8 signes au moins) ou tiré au hasard (« hasard »)
   let motdepasse: string | undefined;
@@ -75,10 +75,11 @@ export async function POST(req: Request) {
   const photo = b.photo === undefined ? undefined : (b.photo as string);
   const pardonner = b.pardonner === true;
   const fermer = b.fermer === true;
-  return avecEcriture(req, async () => {
+  const changer = uneFois(async () => {
     const r = await changerCode(id, { pages: b.pages, duree, actif, nom, motdepasse, photo, pardonner, fermer });
     if (!r) return { body: { erreur: "Introuvable." }, status: 404 };
     if ("erreur" in r) return { body: { erreur: r.erreur }, status: 400 };
     return { body: { ok: true, code: r, ...(motdepasse ? { motdepasse } : {}) } };
   });
+  return avecEcriture(req, changer, true);
 }
