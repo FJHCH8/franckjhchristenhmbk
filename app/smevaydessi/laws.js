@@ -376,8 +376,9 @@ let awake = null,
   awakeUntil = 0;
 function stayAwake(touched) {
   if (touched) awakeUntil = Date.now() + 300000;
-  // Un long enregistrement s’écoute sans toucher l’écran : il le garde allumé jusqu’au bout.
-  const hearing = run?.listening && $("#attachment audio")?.paused === false,
+  // Un long enregistrement s’écoute sans toucher l’écran : il le garde allumé jusqu’au bout. (Le jeu de choix lit aussi
+  // ce fichier : il n’a pas de partie en cours, donc pas de « run ».)
+  const hearing = typeof run !== "undefined" && run?.listening && $("#attachment audio")?.paused === false,
     needed = ["loading", "game"].includes(screen) && !document.hidden && (hearing || Date.now() < awakeUntil);
   if (!needed) {
     awake?.release().catch(() => {});
