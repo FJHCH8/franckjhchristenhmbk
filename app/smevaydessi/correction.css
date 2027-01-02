@@ -1,0 +1,1014 @@
+/* La question répondue tient sur un seul écran. foldPage et fitPage (play.js) posent sur la page « corrected », puis
+   « snug » dès qu’il faut serrer, le cran (data-tight, de 0 à 6) et --view, la taille de la scène. */
+body:has(> main.corrected) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+main.corrected {
+  --ask: clamp(1.9rem, 4vw, 3.4rem);
+  --text: 1rem;
+  --row: 50px;
+  --peepo: 1.06;
+  --air: 16px;
+  flex: 1 1 0;
+  min-height: 0;
+  padding-bottom: 0;
+  /* Une porte ouverte ou une poussière invisible ne rallonge pas la page. */
+  overflow: visible clip;
+}
+main.corrected[data-tight="1"] {
+  --ask: clamp(1.75rem, 3.4vw, 2.7rem);
+  --row: 48px;
+  --peepo: 0.96;
+  --air: 13px;
+}
+main.corrected[data-tight="2"] {
+  --ask: clamp(1.55rem, 2.8vw, 2.2rem);
+  --row: 42px;
+  --peepo: 0.8;
+  --air: 10px;
+}
+main.corrected[data-tight="3"] {
+  --ask: clamp(1.4rem, 2.4vw, 1.9rem);
+  --text: 15px;
+  --row: 38px;
+  --peepo: 0.68;
+  --air: 8px;
+}
+main.corrected[data-tight="4"] {
+  --ask: clamp(1.3rem, 2.2vw, 1.7rem);
+  --text: 15px;
+  --row: 34px;
+  --peepo: 0.62;
+  --air: 7px;
+}
+main.corrected:is([data-tight="5"], [data-tight="6"]) {
+  --ask: clamp(1.2rem, 2vw, 1.5rem);
+  --text: 15px;
+  --row: 30px;
+  --peepo: 0.52;
+  --air: 5px;
+}
+@media (max-width: 359px) {
+  main.corrected.corrected {
+    --text: 14px;
+  }
+}
+/* En grand texte, l’énoncé se resserre aussi, mais l’explication garde 18 px au moins. */
+main.corrected.big-type {
+  --ask: clamp(2.3rem, 5vw, 4rem);
+  --text: 1.35rem;
+}
+main.corrected.big-type[data-tight="1"] {
+  --ask: clamp(2.1rem, 4vw, 3.2rem);
+}
+main.corrected.big-type[data-tight="2"] {
+  --ask: clamp(1.9rem, 3.4vw, 2.7rem);
+  --text: 1.25rem;
+}
+main.corrected.big-type:is([data-tight="3"], [data-tight="4"]) {
+  --ask: clamp(1.65rem, 2.8vw, 2.2rem);
+  --text: 18px;
+}
+main.corrected.big-type:is([data-tight="5"], [data-tight="6"]) {
+  --ask: clamp(1.3rem, 2.4vw, 1.9rem);
+  --text: 18px;
+}
+
+/* ---- Le haut de la page : une seule ligne quand il faut serrer ---- */
+body:has(> .corrected) header {
+  flex: none;
+}
+body:has(> .snug) header .wrap.bar {
+  height: 54px;
+}
+/* Au plus serré, il n’en reste que « Quitter », au bout de la ligne du score. */
+body:has(> .corrected:is([data-tight="4"], [data-tight="5"], [data-tight="6"])) header {
+  position: absolute;
+  inset: 0 0 auto;
+  border: 0;
+  background: none;
+}
+body:has(> .corrected:is([data-tight="4"], [data-tight="5"], [data-tight="6"])) header .wrap.bar {
+  width: 90%;
+  height: 36px;
+  justify-content: flex-end;
+}
+body:has(> .corrected:is([data-tight="4"], [data-tight="5"], [data-tight="6"])) header :is(.brand, .circle) {
+  display: none;
+}
+body:has(> .corrected:is([data-tight="4"], [data-tight="5"], [data-tight="6"])) header .btn {
+  gap: 0;
+  width: 44px;
+  min-height: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 0;
+}
+body:has(> .corrected:is([data-tight="5"], [data-tight="6"])) header .wrap.bar {
+  height: 30px;
+}
+body:has(> .corrected:is([data-tight="5"], [data-tight="6"])) header .btn {
+  min-height: 28px;
+  height: 28px;
+}
+main.corrected:is([data-tight="4"], [data-tight="5"], [data-tight="6"]) .scoreboard .row {
+  margin-right: 54px;
+  font-size: min(0.9rem, 4vw);
+}
+main.corrected:is([data-tight="4"], [data-tight="5"], [data-tight="6"]) #score {
+  font-size: 1em;
+}
+main.corrected:is([data-tight="4"], [data-tight="5"], [data-tight="6"]) .progress-label {
+  gap: 8px;
+  font-size: min(0.8rem, 3.55vw);
+}
+.corrected .playfield {
+  display: grid;
+  grid-template:
+    "score score" auto
+    "walk walk" auto
+    "meter meter" auto
+    "label label" auto
+    "mode mode" auto
+    ". ." minmax(14px, 1fr)
+    "ask ask" auto
+    "media media" auto
+    "reply reply" auto
+    ". ." minmax(0, 1fr)
+    "sheet sheet" auto / minmax(0, 1fr) auto;
+  height: 100%;
+  padding-top: clamp(10px, 2.4vw, 30px);
+}
+.snug .playfield {
+  grid-template:
+    "label score" auto
+    "meter meter" auto
+    "mode mode" auto
+    ". ." minmax(0, 1fr)
+    "ask ask" auto
+    "media media" auto
+    "reply reply" auto
+    ". ." minmax(0, 1fr)
+    "sheet sheet" auto / minmax(0, 1fr) auto;
+  padding-top: 8px;
+}
+.corrected .scoreboard {
+  grid-area: score;
+}
+.corrected .walk {
+  grid-area: walk;
+}
+.corrected .meter {
+  grid-area: meter;
+}
+.corrected .progress-label {
+  grid-area: label;
+}
+main.corrected .challenge {
+  grid-area: mode;
+}
+.snug :is(.walk, .game-name, .progress-label span:last-child) {
+  display: none;
+}
+.snug .scoreboard {
+  display: contents;
+}
+.snug .scoreboard .row {
+  grid-area: score;
+  gap: 10px;
+}
+main.snug .progress-label {
+  justify-content: flex-start;
+  gap: 14px;
+  min-height: 24px;
+  margin: 0;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+/* Pas la place pour la série : Peepo la dit déjà. */
+@media (max-width: 559px), (max-width: 860px) and (max-height: 459px) {
+  .snug .combo {
+    display: none;
+  }
+}
+main.snug .meter {
+  height: 4px;
+  margin: 4px 0 var(--air);
+}
+/* L’énoncé est revenu : « Question masquée » n’est plus vrai. L’écoute est finie : sa ligne part aussi. */
+main.corrected :is(.ch-memory, .listen) {
+  display: none;
+}
+main.snug .challenge {
+  margin: 0 auto var(--air);
+  padding: 5px 12px;
+}
+main.snug:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"]) .challenge {
+  display: none;
+}
+
+/* ---- L’énoncé et les réponses ---- */
+main.corrected .playfield h1.prompt {
+  grid-area: ask;
+  width: 100%;
+  margin: 0 auto calc(var(--air) * 1.2);
+  font-size: var(--ask);
+  text-wrap: balance;
+}
+.corrected.big-type .playfield:has(.viewer.clip) h1.prompt {
+  font-size: var(--ask);
+}
+.corrected #clue,
+.corrected #attachment:empty {
+  display: none;
+}
+.corrected #response {
+  grid-area: reply;
+  min-width: 0;
+  margin-bottom: var(--air);
+}
+#main.corrected #response .option {
+  min-height: var(--row);
+  padding: 5px 12px;
+  gap: 12px;
+  text-align: left;
+  animation: none;
+  /* Les couleurs changent en douceur, les tailles tout de suite : fitPage les mesure. */
+  transition:
+    background-color 0.24s,
+    border-color 0.24s;
+}
+#main.corrected #response .option b {
+  width: calc(var(--row) * 0.64);
+  height: calc(var(--row) * 0.64);
+}
+#main.snug #response .answers {
+  position: relative;
+  gap: 9px;
+}
+main.snug #attachment:not(:has(img, video)) ~ #response .answers {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Les réponses que personne n’a choisies s’effacent sur place. */
+main.snug #response .option:not(.right, .wrong) {
+  position: absolute;
+  inset: 0 0 auto;
+  visibility: hidden;
+}
+
+/* ---- Le média : il rétrécit avec la scène, l’extrait tient sur une ligne ---- */
+.corrected #attachment {
+  grid-area: media;
+  width: 100%;
+  margin: 0 auto var(--air);
+}
+main.corrected #attachment :is(img, video) {
+  max-width: calc(min(90vw, 880px) * var(--view));
+  max-height: calc(min(40svh, 460px) * var(--view));
+}
+main.corrected #attachment .zone-photo img {
+  max-height: calc(min(53svh, 510px) * var(--view));
+}
+main.snug #attachment .lc.lc-18 {
+  display: flex;
+  flex-flow: row nowrap;
+  gap: 12px;
+  padding: 4px 12px 4px 4px;
+}
+main.snug #attachment :is(.clip-note, .clip-quiet, .sb-socle, .lc-bt:not(.lc-jouer)) {
+  display: none;
+}
+main.corrected:is([data-tight="5"], [data-tight="6"]) #attachment .lc.lc-18 .lc-bt {
+  height: 34px;
+}
+main.snug #attachment .lc-touches {
+  order: -1;
+  flex: none;
+  width: auto;
+}
+main.snug #attachment .sb-info {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+main.snug #attachment .sb-temps {
+  order: 1;
+  margin: 0;
+}
+
+/* ---- Les jeux : les scènes dessinées suivent --view, les textes se resserrent ---- */
+.corrected #response :is(.rx-stage, .wl-stage, .wd-clock) {
+  zoom: var(--view);
+}
+.corrected #response :is(.im-stage, .im-pair, .im-deck, .wg-grid, .wv-safe, .we-rule, .compare) {
+  zoom: var(--view);
+  width: calc(100% * var(--view));
+  margin-inline: auto;
+}
+/* Le coffre ouvert laisse à gauche la place de sa porte : le bon code reste à l’écran. */
+.corrected:has(.success) #response .wv-safe {
+  width: calc(78% * var(--view));
+  margin-left: calc(50% - 28.5% * var(--view));
+}
+/* La porte ouverte se voit de côté : le code est rappelé au-dessus du trésor. */
+.corrected .wv-safe.open::after {
+  content: attr(data-code);
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  translate: -50%;
+  padding: 1px 10px 2px 14px;
+  border-bottom: 2px solid var(--good);
+  color: var(--good);
+  background: #080a10f0;
+  font: 400 24px/1.1 var(--heading);
+  letter-spacing: 4px;
+}
+.corrected #response .im-stage {
+  width: min(100% * var(--view), var(--im-h) * var(--r));
+}
+.corrected #response .im-pair .im-stage {
+  zoom: 1;
+  width: min(100%, var(--im-h) * var(--r));
+}
+.corrected #response .wg-grid {
+  width: min(100% * var(--view), 332px);
+}
+main.snug #response :is(.tick-row, .im-opt).calm,
+main.snug #response :is(.im-bar, .wg-top, .oath-sides, .heap, .wv-side, .we-top .wt-key, .wd-step .wt-key),
+main.snug #response :is(.kw-nest:not(:has(.kw-word)), .kw-nest:has(.calm)) {
+  display: none;
+}
+main.snug #response h3 {
+  margin: 0 0 6px;
+  font-size: calc(var(--ask) * 0.82);
+}
+main.snug #response .criteria {
+  margin: 0 auto;
+  font-size: 15px;
+  line-height: 1.35;
+}
+main.corrected #response .red + .criteria {
+  color: var(--good);
+}
+main.corrected:is([data-tight="0"], [data-tight="1"], [data-tight="2"]) #response .red + .criteria {
+  font-size: 1.1rem;
+}
+main.snug #response :is(.rx-note, .wt-note, .rx-suite, .rx-beads, .rx-numbers, .im-opts, .wc-trail) {
+  margin-top: 8px;
+}
+main.snug #response .rx-note {
+  padding: 3px 12px;
+}
+main.snug #response .rx-suite {
+  flex-wrap: nowrap;
+}
+main.snug #response .rx-suite i {
+  flex: 0 1 38px;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+}
+/* L’heure reste de chaque côté de l’horloge : il n’y a plus de boutons à loger. */
+main.snug #response .k-dial {
+  grid-template-columns: 46px auto 46px;
+  gap: 0;
+}
+main.snug #response .wd-clock {
+  grid-area: 1 / 2;
+}
+main.snug #response .wd-step {
+  display: grid;
+}
+main.snug #response .rx-numbers button {
+  min-height: var(--row);
+  font-size: 1.5rem;
+}
+main.snug #response .im-opts {
+  gap: 8px;
+}
+main.snug #response .im-opts:not(:has(.wrong)) .right {
+  grid-column: 1 / -1;
+}
+main.snug #response .im-opt {
+  min-height: var(--row);
+  padding: 4px 10px;
+}
+main.snug #response .im-opt b {
+  width: 26px;
+  height: 26px;
+}
+main.snug #response .k-multi {
+  gap: 6px;
+}
+main.snug #response .tick-row {
+  min-height: var(--row);
+  padding: 4px 12px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+main.snug #response .tick-row b {
+  width: 24px;
+  height: 24px;
+}
+main.snug #response .k-pairs {
+  grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr);
+  grid-auto-rows: auto;
+  row-gap: 5px;
+}
+main.snug #response .twin {
+  min-height: var(--row);
+  padding-block: 3px;
+}
+main.corrected.big-type[data-tight="4"] .twin {
+  --size: 16px;
+}
+main.corrected.big-type:is([data-tight="5"], [data-tight="6"]) .twin {
+  --size: 14.5px;
+}
+/* L’étiquette « L’intrus » ne mord plus sur le mot. */
+main.corrected #response .suspect:has(small) {
+  padding: 5px min(24px, 5cqw) 16px;
+}
+/* La marque se range dans le coin, loin du mot. */
+main.corrected #response .suspect b {
+  top: 3px;
+  left: 4px;
+}
+main.snug #response .suspect {
+  min-height: calc(var(--row) * 1.25);
+  padding: 6px 10px;
+}
+/* Vrai ou faux : la carte couchée porte la bonne réponse et la tienne. */
+main.snug #response .oath {
+  width: min(100%, 320px);
+  height: calc(var(--row) * 1.9);
+  margin: 0 auto 8px;
+}
+main.snug #response .oath-under {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+}
+main.snug #response .oath-under .kw-stamp {
+  padding: 1px 10px 4px;
+  border-width: 4px;
+  font-size: calc(var(--row) * 1.05);
+}
+main.snug #response .oath-under small {
+  min-height: 0;
+  font-size: 14px;
+}
+main.snug #response .oath-top canvas {
+  width: 64px;
+  height: 64px;
+}
+main.snug #response .crates {
+  --size: 1.15rem;
+}
+main.snug #response .crate-name {
+  min-height: 0;
+  padding-bottom: 11px;
+}
+main.snug #response .crate-in {
+  gap: 4px;
+  padding: 6px 5px;
+}
+main.corrected #response .crate-in .slip {
+  font-size: clamp(0.75rem, calc((var(--wide) - 30px) / var(--n, 8) / 0.41), var(--size));
+}
+main.snug #response .crate-in .slip {
+  min-height: calc(var(--row) * 0.74);
+  padding-block: 2px;
+}
+main.snug #response .crate-in .slip svg {
+  right: 1px;
+  bottom: 1px;
+  width: 10px;
+  height: 10px;
+}
+main.snug #response .k-blanks {
+  --size: 1.4rem;
+}
+main.snug #response .kw-gaps {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  line-height: calc(var(--row) * 0.92);
+}
+main.snug #response :is(.kw-gap, .kw-nest, .kw-word) {
+  min-height: calc(var(--row) * 0.8);
+}
+main.snug #response .kw-bank {
+  gap: 6px;
+}
+/* Le mot faux va bientôt descendre ici : sa place est gardée, la page ne bougera pas. */
+main.snug #response .kw-gaps:has(.wrong) + .kw-bank {
+  min-height: calc(var(--row) * 0.8);
+}
+main.snug #response .kw-chain-list {
+  gap: 4px;
+}
+main.snug #response .kw-chain-list li {
+  min-height: calc(var(--row) * 0.8);
+  padding-block: 2px 6px;
+}
+main.snug #response .we-value b {
+  font-size: min(var(--row) * 1.2, (100vw - 190px) / var(--n, 1) * 2.35);
+}
+main.snug #response .we-value small {
+  margin-top: 2px;
+}
+main.snug #response .we-rule {
+  margin-top: 6px;
+}
+main.snug #response .k-estimate {
+  box-shadow: 0 0 0 5px #06080ec7;
+}
+main.snug #response .wc-head {
+  min-height: calc(var(--row) * 1.8);
+}
+main.snug #response .wc-trail {
+  gap: 5px;
+}
+main.snug #response .wc-trail b {
+  padding: 3px 8px 5px;
+  font-size: 1.5rem;
+}
+
+/* ---- La correction : un volet posé en bas de l’écran, le bouton toujours à la même place ---- */
+.corrected #feedback {
+  position: relative;
+  z-index: 1;
+  grid-area: sheet;
+  min-width: 0;
+}
+/* Le fond va d’un bord de l’écran à l’autre ; le contenu reste aligné sur la question. */
+.corrected .feedback::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  border-top: 2px solid var(--tone);
+  background: #070a11f5;
+}
+.corrected .feedback {
+  --tone: #8d84c6;
+}
+.corrected .success {
+  --tone: var(--good);
+}
+.corrected .miss {
+  --tone: var(--bad);
+}
+/* Lignes : trois pour Peepo, puis le bonus, la note, l’explication, l’espace libre et le bouton. */
+main.corrected .playfield .feedback {
+  display: grid;
+  grid-template: repeat(6, auto) minmax(0, 1fr) auto / auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 16px;
+  height: 100%;
+  margin: 0;
+  padding: var(--air) 0 max(12px, env(safe-area-inset-bottom));
+  background: none;
+  text-align: left;
+}
+.corrected .feedback > * {
+  grid-column: 1 / -1;
+}
+.corrected .feedback .applause {
+  display: contents;
+}
+/* Peepo à gauche ; à droite son message, puis sa légende et son compteur. */
+.corrected .pp-show .pp-cast {
+  --pp-size: calc(var(--peepo) * 88px);
+  display: contents;
+}
+.corrected .feedback :is(.pp-actor, .pp-live) {
+  grid-area: 1 / 1 / span 3;
+}
+.corrected .pp-live {
+  zoom: var(--peepo);
+  margin-right: 8px;
+}
+/* Au dernier acte, le bandeau tient sur deux lignes, à la largeur de sa colonne : il ne touche pas le message. */
+.corrected .feedback .pp-finale {
+  margin-inline: max(0px, 49px - var(--pp-size) / 2);
+  margin-bottom: max(0px, 23px - var(--pp-size) * 0.24);
+}
+.corrected .pp-show .pp-finale .pp-banner {
+  width: 92px;
+  padding: 3px 2px;
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+}
+.corrected .applause > div:last-child {
+  grid-area: 1 / 2;
+}
+.corrected .pp-cast small {
+  grid-area: 2 / 2;
+  justify-self: start;
+  margin-top: 6px;
+}
+.corrected .pp-cast .act-meter {
+  grid-area: 3 / 2;
+  margin: 2px 0 0;
+}
+.corrected .pp-says {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+}
+.corrected .pp-says small {
+  margin: 0;
+  font-size: min(13px, 3.3vw);
+}
+main.corrected .feedback .applause h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+}
+main.corrected .feedback .bonus-line {
+  grid-row: 4;
+}
+main.corrected .feedback .challenge-note {
+  grid-row: 5;
+}
+main.corrected .feedback :is(.bonus-line, .challenge-note) {
+  justify-content: flex-start;
+  margin: var(--air) 0 0;
+}
+main.corrected .feedback p:not([class]) {
+  color: #d9deea;
+  grid-row: 6;
+  max-width: none;
+  margin: var(--air) 0 0;
+  font-size: var(--text);
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+main.corrected .feedback p:empty {
+  display: none;
+}
+main.corrected .feedback > .btn {
+  grid-row: 8;
+  width: 100%;
+  min-height: 50px;
+  margin: calc(var(--air) + 2px) 0 3px;
+}
+/* En révision, le second bouton se range à gauche du premier, qui ne change pas de ligne. */
+main.corrected .feedback:has(> .minor) > .btn {
+  justify-self: end;
+  width: calc(100% - 106px);
+  padding-inline: 8px;
+}
+main.corrected .feedback > .minor {
+  grid-row: 8;
+  justify-self: start;
+  width: 94px;
+  min-height: 50px;
+  margin: calc(var(--air) + 2px) 0 3px;
+  padding: 4px 2px;
+  font-size: 13px;
+  line-height: 1.25;
+  white-space: normal;
+}
+/* En examen, rien n’est dévoilé : une ligne et le bouton. */
+.corrected .sealed > svg {
+  grid-area: 6 / 1;
+}
+main.corrected .feedback.sealed p:not([class]) {
+  grid-area: 6 / 2;
+  margin: 0;
+}
+
+/* Au plus serré : la légende et le compteur partagent une ligne, puis s’effacent. */
+main.corrected:is([data-tight="3"], [data-tight="4"]) .pp-show .act-meter {
+  grid-area: 2 / 2;
+  justify-self: end;
+  width: auto;
+  margin: 6px 0 0;
+}
+main.corrected:is([data-tight="3"], [data-tight="4"]) .act-meter i,
+main.corrected:is([data-tight="5"], [data-tight="6"]) :is(.act-meter, .pp-cast small) {
+  display: none;
+}
+/* La note du défi et le bonus prennent alors leur place. */
+main.snug .feedback :is(.bonus-line, .challenge-note) {
+  font-size: min(var(--text), 17px);
+  line-height: 1.3;
+}
+main.corrected:is([data-tight="5"], [data-tight="6"]) .feedback :is(.bonus-line, .challenge-note) {
+  grid-area: 2 / 2;
+  margin: 2px 0 0;
+  font-size: 15px;
+}
+main.corrected:is([data-tight="5"], [data-tight="6"]) .feedback .bonus-line ~ .challenge-note {
+  grid-row: 3;
+}
+main.corrected:is([data-tight="5"], [data-tight="6"]) .playfield {
+  padding-top: 4px;
+}
+main.corrected:is([data-tight="5"], [data-tight="6"]) .feedback p:not([class]) {
+  line-height: 1.35;
+}
+main.corrected:is([data-tight="5"], [data-tight="6"]) .playfield .feedback {
+  column-gap: 12px;
+}
+main.corrected:is([data-tight="5"], [data-tight="6"]) .pp-says {
+  margin: 0;
+  font-size: 1.2rem;
+}
+main.corrected:is([data-tight="5"], [data-tight="6"]) .pp-says small {
+  font-size: 11.5px;
+}
+main.corrected:is([data-tight="5"], [data-tight="6"]) .feedback .applause h2 {
+  font-size: 1.35rem;
+}
+#main.corrected:is([data-tight="5"], [data-tight="6"]) #response .option {
+  font-size: min(15px, 4.4vw);
+  line-height: 1.25;
+}
+
+#main.corrected:is([data-tight="5"], [data-tight="6"]) #response .twin {
+  padding-block: 2px;
+  line-height: 1.15;
+}
+#main.corrected:is([data-tight="5"], [data-tight="6"]) #response .k-pairs {
+  row-gap: 4px;
+}
+#main.corrected:is([data-tight="5"], [data-tight="6"]) #response .criteria {
+  line-height: 1.25;
+}
+#main.corrected:is([data-tight="5"], [data-tight="6"]) #response .k-odd {
+  --size: 1.4rem;
+}
+#main.corrected:is([data-tight="5"], [data-tight="6"]) #response .suspect.long {
+  font-size: 14.5px;
+  line-height: 1.15;
+}
+#main.corrected:is([data-tight="5"], [data-tight="6"]) #response h3 {
+  margin-bottom: 4px;
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* Le dernier cran, pour un énoncé ou des réponses très longs. */
+main.corrected.corrected[data-tight="6"] {
+  --ask: 1.05rem;
+}
+main.corrected.corrected.big-type[data-tight="6"] {
+  --ask: 1.2rem;
+}
+main.corrected.big-type:is([data-tight="5"], [data-tight="6"]) .kw-chain-list span {
+  font-size: 1rem;
+}
+#main.corrected[data-tight="6"] #response .kw-chain-list li {
+  column-gap: 5px;
+  padding: 1px 7px 6px 5px;
+}
+#main.corrected[data-tight="6"] #response .kw-chain-list b {
+  flex-basis: 18px;
+  zoom: 0.8;
+}
+#main.corrected.big-type[data-tight="6"] #response .option {
+  padding-block: 3px;
+  line-height: 1.2;
+}
+main.corrected.big-type[data-tight="6"] .feedback p:not([class]) {
+  line-height: 1.28;
+}
+#main.corrected:not(.big-type)[data-tight="6"] #response :is(.option, .tick-row, .criteria, h3) {
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+#main.corrected:not(.big-type)[data-tight="6"] #response :is(.option, .tick-row) {
+  padding-block: 2px;
+}
+
+/* Les tout petits écrans */
+@media (max-width: 359px), (max-width: 700px) and (max-height: 459px) {
+  main.corrected.corrected .feedback:has(.pp-finale) .applause h2 {
+    font-size: 1.15rem;
+  }
+}
+@media (max-width: 359px) {
+  main.snug.corrected .feedback .bonus-line {
+    font-size: 13px;
+  }
+  main.snug .feedback .bonus-line svg {
+    display: none;
+  }
+  main.corrected:is([data-tight="5"], [data-tight="6"]) {
+    --ask: 1.15rem;
+    --row: 26px;
+    --peepo: 0.46;
+    --air: 4px;
+  }
+  #main.corrected:is([data-tight="5"], [data-tight="6"]) #response :is(.option, .tick-row, .criteria) {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  #main.corrected:is([data-tight="5"], [data-tight="6"]) #response .answers,
+  #main.corrected:is([data-tight="5"], [data-tight="6"]) #response .kind {
+    gap: 5px;
+  }
+  #main.corrected:is([data-tight="5"], [data-tight="6"]) #response :is(.option, .tick-row) {
+    gap: 9px;
+    padding: 3px 8px;
+  }
+  #main.corrected:is([data-tight="5"], [data-tight="6"]) #response h3 {
+    font-size: 15px;
+  }
+  #main.corrected:is([data-tight="5"], [data-tight="6"]) #response .twin {
+    --size: 13px;
+    padding-inline: 5px 11px;
+  }
+  #main.corrected:is([data-tight="5"], [data-tight="6"]) #response .twin[data-side="1"] {
+    padding-inline: 11px 5px;
+  }
+  #main.corrected:is([data-tight="5"], [data-tight="6"]) #response .twin i {
+    top: calc(50% - 6px);
+    right: -6px;
+    width: 12px;
+    height: 12px;
+  }
+  #main.corrected:is([data-tight="5"], [data-tight="6"]) #response .twin[data-side="1"] i {
+    right: auto;
+    left: -6px;
+  }
+  main.corrected:is([data-tight="5"], [data-tight="6"]) .feedback > :is(.btn, .minor) {
+    min-height: 44px;
+  }
+  #main.corrected:not(.big-type)[data-tight="6"] #response .criteria {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  #main.corrected[data-tight="6"] #response .twin {
+    --size: 12px;
+    min-height: 0;
+    line-height: 1.1;
+  }
+  #main.corrected:is([data-tight="5"], [data-tight="6"]) #response :is(.wc-goal, .wc-trail) b {
+    font-size: 1.35rem;
+  }
+  #main.corrected:is([data-tight="5"], [data-tight="6"]) #response .wc-trail {
+    gap: 3px;
+  }
+  main.corrected:is([data-tight="5"], [data-tight="6"]) .wc-cells {
+    gap: 5px;
+    margin-top: 6px;
+  }
+  main.corrected:is([data-tight="5"], [data-tight="6"]) .wc-cell {
+    height: 38px;
+  }
+  main.corrected:is([data-tight="5"], [data-tight="6"]) .wc-cells .wc-cell b {
+    font-size: 1.8rem;
+  }
+  #main.corrected:is([data-tight="5"], [data-tight="6"]) #response .suspect {
+    min-height: 0;
+    padding: 3px 6px;
+  }
+  #main.corrected:is([data-tight="5"], [data-tight="6"]) #response .suspect:has(small) {
+    padding: 3px 17px 13px;
+  }
+}
+
+/* ---- Grands écrans : Peepo, l’explication et le bouton côte à côte ---- */
+@media (min-width: 700px) and (min-height: 460px) {
+  main.corrected .feedback p:not([class]),
+  main.corrected #response .red + .criteria {
+    font-size: max(var(--text), 1.07rem);
+  }
+  .corrected .pp-show .pp-cast {
+    --pp-size: calc(var(--peepo) * 112px);
+  }
+  main.corrected .playfield .feedback {
+    grid-template: repeat(6, auto) minmax(0, 1fr) / auto minmax(0, 1fr) minmax(230px, auto);
+    column-gap: 26px;
+    padding: calc(var(--air) + 6px) 0 max(22px, env(safe-area-inset-bottom));
+  }
+  .corrected .feedback > * {
+    grid-column: 2;
+  }
+  .corrected .feedback :is(.pp-actor, .pp-live) {
+    grid-row: 1 / -1;
+  }
+  main.corrected .feedback > .btn {
+    grid-area: 1 / 3 / -1;
+    align-self: end;
+    min-height: 56px;
+    margin: 0;
+    padding-inline: 26px;
+  }
+  main.corrected .feedback:has(> .minor) > .btn {
+    width: 100%;
+  }
+  main.corrected .feedback > .minor {
+    grid-area: 1 / 3 / -1;
+    align-self: end;
+    width: 100%;
+    margin: 0 0 66px;
+  }
+}
+
+/* ---- Téléphone couché : la question à gauche, la correction à droite, le bouton en bas ---- */
+@media (max-height: 459px) and (min-width: 560px) {
+  .corrected .playfield.playfield {
+    grid-template:
+      "label score sheet" auto
+      "meter meter sheet" auto
+      "mode mode sheet" auto
+      ". . sheet" minmax(0, 1fr)
+      "ask ask sheet" auto
+      "media media sheet" auto
+      "reply reply sheet" auto
+      ". . sheet" minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 48%);
+    max-width: none;
+    padding-top: 0;
+  }
+  .corrected .playfield > :not(#feedback, .scoreboard),
+  main.corrected .playfield h1.prompt,
+  .snug .scoreboard .row {
+    width: auto;
+    margin-inline: 0 22px;
+  }
+  .corrected #feedback {
+    margin: 0 -4vw 0 0;
+  }
+  main.corrected .playfield .feedback {
+    padding: var(--air) max(4vw, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 20px;
+  }
+  .corrected .feedback::before {
+    inset: 0;
+    border-top: 0;
+    border-left: 2px solid var(--tone);
+  }
+  main.snug :is(.k-truth, .k-grid, .k-code, .k-count) {
+    display: block;
+  }
+  /* Le compte est bon : tous les nombres sur une seule ligne. */
+  main.corrected:is([data-tight="4"], [data-tight="5"], [data-tight="6"]) .wc-cells.wc-cells {
+    grid: auto / auto-flow minmax(0, 1fr);
+    gap: 5px;
+    margin-top: 8px;
+  }
+  main.corrected:is([data-tight="4"], [data-tight="5"], [data-tight="6"]) .wc-cells .wc-cell {
+    grid-column: auto;
+    height: 44px;
+  }
+  main.corrected:is([data-tight="4"], [data-tight="5"], [data-tight="6"]) .wc-cells .wc-cell b {
+    font-size: 1.6rem;
+  }
+  /* La croix « Quitter » reste au bout de la ligne du score, à gauche du volet. */
+  body:has(> .corrected:is([data-tight="4"], [data-tight="5"], [data-tight="6"])) header .wrap.bar {
+    height: 30px;
+    translate: calc(-48% - 22px);
+  }
+  body:has(> .corrected[data-tight="4"]) header .wrap.bar .btn {
+    min-height: 28px;
+    height: 28px;
+  }
+  main.corrected:is([data-tight="4"], [data-tight="5"], [data-tight="6"]) .scoreboard .row {
+    margin-right: 76px;
+  }
+}
+
+/* Petit téléphone couché : la légende de Pibo prend toute la ligne. */
+@media (max-width: 700px) and (max-height: 459px) {
+  main.corrected.corrected .pp-show .act-meter {
+    display: none;
+  }
+}
+
+/* ---- Dernier recours, pour un texte démesuré : l’explication défile seule, un dégradé le montre ---- */
+.corrected.spill .playfield {
+  grid-template-rows: auto auto auto 0 auto auto minmax(0, auto) 0 auto;
+}
+main.corrected.spill .feedback p:not([class]) {
+  max-height: max(4.4em, var(--text-max));
+}
+.corrected.spill [data-long] {
+  padding-bottom: 1.5em;
+  overflow-y: auto;
+  mask-image: linear-gradient(#000 calc(100% - 2em), #0000 calc(100% - 0.2em));
+}
+@media (max-height: 459px) and (min-width: 560px) {
+  .corrected.spill .playfield.playfield {
+    grid-template-rows: auto auto auto 0 auto auto minmax(0, auto) minmax(0, 1fr);
+  }
+  main.corrected.spill .playfield .feedback {
+    grid-template-rows: repeat(5, auto) minmax(0, auto) minmax(0, 1fr) auto;
+  }
+  main.corrected.spill .feedback p:not([class]) {
+    align-self: start;
+    max-height: 100%;
+  }
+}

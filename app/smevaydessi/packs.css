@@ -506,10 +506,9 @@ main[data-kind="choice"] .viewer img {
   max-width: 100%;
   object-fit: contain;
 }
-/* Téléphone couché : le jeu et la correction dessinée gardent l’écran, le bouton reste sous le pouce. */
+/* Téléphone couché : le jeu garde l’écran, le bouton reste sous le pouce. */
 @media (max-height: 459px) and (orientation: landscape) {
-  .game #response > [data-do="check-kind"]:not(:disabled),
-  .game .feedback > [data-do="advance"] {
+  .game #response > [data-do="check-kind"]:not(:disabled) {
     position: fixed;
     z-index: 20;
     right: max(14px, env(safe-area-inset-right));
@@ -522,55 +521,6 @@ main[data-kind="choice"] .viewer img {
   .game #response:has(> [data-do="check-kind"]:not(:disabled)) {
     padding-bottom: 74px;
   }
-  .game #feedback {
-    scroll-margin-bottom: 52px;
-  }
-  /* Un cadre qui glisse emporterait le bouton avec lui. */
-  .game .feedback {
-    animation-name: fade;
-  }
-  /* Peepo à gauche, l’explication à droite : elle se lit tout de suite, sans passer sous le bouton. */
-  .game .feedback:has(> .applause:not(.pp-show)) {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    column-gap: 24px;
-    align-content: start;
-    min-height: 150px;
-    text-align: left;
-  }
-  .game .feedback > .applause:not(.pp-show) {
-    grid-column: 1;
-    grid-row: 1 / span 6;
-    align-self: start;
-  }
-  .game .feedback:has(> .applause:not(.pp-show)) > :not(.applause) {
-    grid-column: 2;
-    justify-self: start;
-    margin: 0 0 10px;
-  }
-  .game .playfield.leaving {
-    transform: none;
-  }
-}
-.read-on[hidden] {
-  display: none;
-}
-.game .feedback > .read-on:not([hidden]) {
-  position: fixed;
-  z-index: 20;
-  left: max(14px, env(safe-area-inset-left));
-  bottom: max(12px, env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: auto;
-  min-height: 44px;
-  margin: 0;
-  padding: 8px 14px;
-  border: 1px solid #ffffff4d;
-  color: #e6ecfa;
-  background: #06080ef2;
-  box-shadow: 0 0 22px 12px #000a;
 }
 /* Le repère posé, le bouton vient sous le pouce : inutile de descendre. */
 @media (max-width: 750px) {

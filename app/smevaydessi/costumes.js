@@ -3072,7 +3072,7 @@ const dollhouse = (() => {
             }
         }
         puff(g, x, y - 2, late / 0.6, 0.8);
-        if (late > 1 && loop(late - 1, 5) < 0.3) shout(g, "CHUT !", bx + 18, top - 9);
+        if (late > 1 && loop(late - 1, 5) < 0.3) shout(g, "CHUT !", bx + 10, top - 9);
       },
     },
     // La main sur le visage.

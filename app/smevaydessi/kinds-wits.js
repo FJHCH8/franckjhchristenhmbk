@@ -1453,6 +1453,7 @@ addKind("code", {
         rows();
         $(".wv-legend", host).hidden = !tries;
         if (win) {
+          safe.dataset.code = code;
           wheels.forEach((w, i) => {
             w.at = Number(code[i]);
             roll(i);

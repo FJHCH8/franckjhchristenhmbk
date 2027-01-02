@@ -212,6 +212,7 @@ function answer(value, lost = false) {
   if (!win && run.mode === "rebound" && !run.secondTry && !left && !unheard) return tryAgain(q, value);
   // Le Combo et le deuxième essai ont leurs propres points : pas de bonus annoncé qui ne serait pas compté.
   const bonus = turn && !spec.base && !run.secondTry && run.mode !== "combo" ? cap(Math.round(turn.bonus), 0, 500) : 0;
+  const from = seats();
   closeTurn();
   run.locked = true;
   run.done = true;
@@ -277,7 +278,10 @@ function answer(value, lost = false) {
     elapsed: run.elapsed,
     secondTry: run.secondTry,
   });
-  if (exam) return examRecorded();
+  if (exam) {
+    examRecorded();
+    return foldPage(from);
+  }
   if (run.mode === "memory") {
     $(".prompt").textContent = q.text;
     $("#attachment").hidden = false;
@@ -324,7 +328,6 @@ function answer(value, lost = false) {
     $("#response .actions")?.remove();
     $("#response>h2")?.remove();
   }
-  flyPoints(points);
   if (run.practice) $(".progress-label span").textContent = "Maîtrisées " + run.correct + " / " + run.count;
   const msg = win
     ? (run.streak < 3 && run.index % 5
@@ -360,46 +363,110 @@ function answer(value, lost = false) {
     `<div class="feedback ${win ? "success" : "miss"}">${peepoReaction(win, msg)}${bonus && win ? `<p class="bonus-line">${icon("spark", 17)}Bonus d’adresse · +${bonus}</p>` : ""}${notice ? `<div class="challenge-note">${notice}</div>` : ""}${win || !expected ? "" : `<p class="unseen">Réponse attendue : ${esc(expected)}</p>`}<p>${q.kind === "draw" ? "" : esc(unbroken(q.info))}</p>
     <button class="btn primary" data-do="advance">${run.preview ? "Revenir à l’éditeur" : run.end ? "Voir les résultats" : "Question suivante"}${icon("play", 18)}</button>
     ${run.practice && !run.end ? '<button class="minor" data-do="finish-review">Terminer la révision</button>' : ""}</div>`;
-  // Téléphone couché : la correction dessinée reste à l’écran, le bouton est juste dessous.
-  const low = innerHeight < 460 && $("#response .kind");
-  (low || $("#feedback")).scrollIntoView({
-    block: low ? "start" : "nearest",
-    behavior: motion.matches || !run.conf.effects ? "instant" : "smooth",
+  foldPage(from, points);
+}
+// La place et la taille de chaque partie, notées dès la réponse ; celles qui naissent ensuite s’ajoutent après.
+function seats(known = new Map()) {
+  for (const el of $$(
+    "header .bar, .scoreboard .row, .progress-label, .meter, .prompt, #attachment > *, .option, #response > :not(.answers, .kind), .kind > *",
+  ))
+    if (!known.has(el)) known.set(el, [el.getBoundingClientRect(), parseFloat(getComputedStyle(el).fontSize)]);
+  return known;
+}
+// La question répondue tient sur un seul écran : la page passe dans l’état « corrected » (correction.css),
+// puis chaque partie glisse de son ancienne place à la nouvelle.
+function foldPage(from, points) {
+  const parts = [...seats(from)];
+  main.classList.add("corrected");
+  // Le doigt qui vient de répondre se trouve parfois sur le bouton : tant que la page se range, rien ne réagit.
+  main.style.pointerEvents = "none";
+  setTimeout(() => (main.style.pointerEvents = ""), 400);
+  scrollTo({ top: 0, behavior: "instant" });
+  fitPage();
+  watchFit.disconnect();
+  for (const el of [main, ...$$("#response, #response > *, #feedback")]) watchFit.observe(el);
+  if (calm()) return;
+  // Les points s’envolent vers la nouvelle place du score.
+  flyPoints(points);
+  const line = document.createRange();
+  line.selectNodeContents($(".prompt"));
+  const widest = innerWidth / line.getBoundingClientRect().width;
+  const moves = parts.map(([el, [from, font]]) => {
+    const to = el.getBoundingClientRect(),
+      gone = getComputedStyle(el).visibility === "hidden",
+      // L’énoncé part de ses anciennes lettres sans sortir de l’écran, une image de sa largeur ; une ligne glisse.
+      scale = el.matches(".prompt")
+        ? Math.min(widest, font / parseFloat(getComputedStyle(el).fontSize))
+        : !gone && el.closest("#response, #attachment")
+          ? from.width / to.width
+          : 1;
+    return [el, from, to, gone, scale];
   });
-  if (low) setTimeout(pointDown, 650);
-}
-// Téléphone couché : l’explication ne reste jamais sous le bouton. Il manque peu : la page monte d’autant.
-// Il manque beaucoup : un petit bouton le dit et y mène, puis il s’efface.
-function pointDown() {
-  const text = $$("#feedback .feedback > p").at(-1),
-    next = $('#feedback [data-do="advance"]');
-  if (!next || !text?.textContent.trim()) return;
-  const lines = document.createRange();
-  lines.selectNodeContents(text);
-  const missing = () => {
-    const edge = next.getBoundingClientRect();
-    return Math.max(
-      0,
-      ...[...lines.getClientRects()].map((line) =>
-        line.bottom > innerHeight || line.right > edge.left ? line.bottom + 8 - edge.top : 0,
-      ),
+  for (const [el, from, to, gone, scale] of moves) {
+    if (!from.height || !to.height) continue;
+    const place = `translate(${from.left + from.width / 2 - to.left - to.width / 2}px,${from.top - to.top}px) scale(${scale})`;
+    el.style.transformOrigin = "50% 0";
+    el.animate(
+      gone
+        ? { visibility: ["visible", "visible"], opacity: [0.45, 0], transform: [place, place] }
+        : // Le compteur passe au-dessus de la jauge : il apparaît à sa place, sans la traverser.
+          el.matches(".snug .progress-label")
+          ? { opacity: [0, 1] }
+          : { transform: [place, "none"] },
+      { duration: gone ? 160 : 340, easing: "cubic-bezier(0.3, 0, 0.15, 1)" },
     );
-  };
-  const gap = missing();
-  if (!gap) return;
-  if (gap < 90) return scrollBy({ top: gap, behavior: calm() ? "instant" : "smooth" });
-  text.insertAdjacentHTML(
-    "afterend",
-    `<button class="read-on" data-do="read-on">Explication${icon("down", 16)}</button>`,
-  );
-  const button = $(".read-on");
-  const ended = new AbortController();
-  const look = () => {
-    if (button.isConnected) button.hidden = !missing();
-    else ended.abort();
-  };
-  addEventListener("scroll", look, { passive: true, signal: ended.signal });
+  }
 }
+// Serre la page cran par cran, du plus aéré au plus fin. À chaque cran, la scène peut rétrécir jusqu’à une limite :
+// on cherche la plus grande taille qui tient.
+function fitPage(again) {
+  if (!main.matches(".corrected")) return;
+  const sheet = $("#feedback"),
+    button = $(".btn", sheet),
+    bottom = (el) => el.getBoundingClientRect().bottom;
+  // Le bas du volet, puis (téléphone couché) celui du bouton dans le volet : un mouvement en cours n’y change rien.
+  const spills = () =>
+    bottom(sheet) - bottom(sheet.parentNode) > 0.2 || button.offsetTop + button.offsetHeight + 14 > sheet.offsetHeight;
+  const over = (tight, view) => {
+    main.dataset.tight = tight;
+    main.classList.toggle("snug", tight > 0);
+    main.style.setProperty("--view", view);
+    return spills();
+  };
+  // Un jeu qui range ses pièces après coup ne fait pas bouger la page tant que tout tient ; un téléphone tourné, si.
+  const format = innerWidth + "x" + innerHeight;
+  if (again && main.dataset.format === format && !main.matches(".spill") && !spills()) return;
+  main.dataset.format = format;
+  main.classList.remove("spill");
+  for (const [tight, least] of [0.92, 0.84, 0.7, 0.55, 0.45, 0.25, 0.25].entries()) {
+    if (!tight && innerHeight < 460) continue;
+    if (!over(tight, 1)) return;
+    if (over(tight, least)) continue;
+    let low = least,
+      high = 1;
+    for (let i = 0; i < 6; i++) {
+      const view = (low + high) / 2;
+      if (over(tight, view)) high = view;
+      else low = view;
+    }
+    return over(tight, low);
+  }
+  // Un texte démesuré : l’explication défile seule, dans la place qui reste (les réponses aussi, si rien d’autre ne suffit).
+  const text = $("p:not([class])", sheet);
+  main.style.setProperty("--text-max", text.offsetHeight + bottom(sheet.parentNode) - bottom(sheet) + "px");
+  main.classList.add("spill");
+  for (const el of [text, $("#response")]) {
+    delete el.dataset.long;
+    if (el.scrollHeight <= el.clientHeight + 1) continue;
+    el.dataset.long = "";
+    el.tabIndex = 0;
+  }
+}
+const watchFit = new ResizeObserver(() => fitPage(true));
+// Le clavier du téléphone se referme après une réponse écrite : la page reste calée en haut.
+window.visualViewport?.addEventListener("resize", () => {
+  if (main.matches(".corrected")) scrollTo({ top: 0, behavior: "instant" });
+});
 function advance() {
   if (!run?.done) return;
   if (run.preview) return resumeEditor();
@@ -788,9 +855,6 @@ document.addEventListener("click", async (e) => {
       // L’écoute a pu finir pendant que la fenêtre s’ouvrait : il n’y a plus rien à passer.
       if (run?.listening) forfeit("unheard");
       else dismiss();
-      break;
-    case "read-on":
-      $("#feedback").scrollIntoView({ block: "end", behavior: calm() ? "instant" : "smooth" });
       break;
     case "advance":
       advance();

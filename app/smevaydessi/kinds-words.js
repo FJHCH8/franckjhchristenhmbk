@@ -107,7 +107,8 @@ function kwShift(list, change, t, { ms = 420, gap = 0 } = {}) {
     const r = el.getBoundingClientRect();
     return [r.left + r.width / 2, r.top + r.height / 2];
   };
-  const before = list.map(middle);
+  const before = list.map(middle),
+    shown = list.map((el) => el.offsetWidth > 0);
   change();
   if (t.calm || !Element.prototype.animate) return;
   for (const el of list) for (const a of el.getAnimations()) a.cancel();
@@ -117,7 +118,9 @@ function kwShift(list, change, t, { ms = 420, gap = 0 } = {}) {
       dy = before[i][1] - after[i][1];
     if (Math.abs(dx) + Math.abs(dy) < 1) return;
     el.style.zIndex = 6;
-    el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], {
+    // Un mot que la page corrigée avait replié n’a pas d’ancienne place : il monte sur la sienne.
+    const from = shown[i] ? { transform: `translate(${dx}px,${dy}px)` } : { opacity: 0, transform: "translateY(10px)" };
+    el.animate([from, { opacity: 1, transform: "none" }], {
       duration: ms,
       delay: i * gap,
       easing: "cubic-bezier(0.16,1,0.3,1)",
@@ -652,7 +655,7 @@ addKind("pairs", {
           late = new Set(all.filter((l) => !good.has(l))),
           old = all.flatMap((l) =>
             late.has(l) && links[l] !== null
-              ? [{ a: knob(cells[0][l]), b: knob(cells[1][links[l]]), hue: "#ff9f95", age: 0 }]
+              ? [{ ends: [cells[0][l], cells[1][links[l]]], hue: "#ff9f95", age: 0 }]
               : [],
           );
         for (const l of good) hues[l] = "#a1f0c1";
@@ -663,6 +666,11 @@ addKind("pairs", {
           );
         }
         grown = { late, part: 0, slack: 1 };
+        // La page se resserre pendant ce temps : places et distances se lisent à chaque image.
+        const follow = () => {
+          for (const end of old) [end.a, end.b] = end.ends.map(knob);
+        };
+        follow();
         loose = old;
         refresh();
         for (const l of all)
@@ -672,17 +680,18 @@ addKind("pairs", {
             $("i", el).innerHTML = icon("tick", 14);
           }
         // La colonne de droite glisse : chaque jumelle vient en face de la sienne.
-        const away = all.map((l) => cells[0][l].offsetTop - cells[1][links[l]].offsetTop),
-          wait = old.length ? 0.3 : 0.06;
+        const wait = old.length ? 0.3 : 0.06;
         glide(
           old.length ? 1500 : 1100,
           (u) => {
+            follow();
             for (const end of old) end.age = cap(u / wait);
             if (u >= wait) loose = [];
-            const k = kwSoft(cap((u - wait) / 0.4));
+            const k = kwSoft(cap((u - wait) / 0.4)),
+              away = all.map((l) => cells[0][l].offsetTop - cells[1][links[l]].offsetTop);
             all.forEach((l) => {
               shift[links[l]] = away[l] * k;
-              cells[1][links[l]].style.transform = `translateY(${away[l] * k}px)`;
+              cells[1][links[l]].style.transform = `translateY(${shift[links[l]]}px)`;
             });
             grown.slack = 1 - k;
             grown.part = kwSoft(cap((u - wait - 0.34) / (0.66 - wait)));

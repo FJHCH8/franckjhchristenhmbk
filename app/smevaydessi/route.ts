@@ -26,6 +26,7 @@ export async function GET() {
     "buddy.css",
     "laws.css",
     "packs-monde.css",
+    "correction.css",
     "domaine.js",
     "weather.js",
     "journey.js",
